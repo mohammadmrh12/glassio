@@ -2,6 +2,30 @@
 
 What changed in each version of Glassio. Downloads: [Releases](https://github.com/mohammadmrh12/glassio/releases) · [العربية](docs/CHANGELOG.ar.md)
 
+## 4.9.0-beta1 — floating icons, theme codes
+
+A beta: try it from Settings → About → Updates → *Beta*.
+
+- **Floating icons** (Settings → Dock & icons → *Floating icons, no dock*, off by default; also in the menu's Themes):
+  the dock as one row of icons standing on their own, with no dock behind them. Square, round, a wider rectangle, or
+  the logo alone. Each on a plate of a colour from a list, of the colour of the picture, title or video behind, or on
+  the theme's own glass with a colour laid on it. Their size, the room between them, a sheen, a small offset up and
+  sideways; the selected icon grows and deepens, or gets an outline (in the icon's own colour if you like); a lone
+  logo grows with a glow that follows its outline. *As many as fit* fills the row from edge to edge.
+- **The same colours on the rest of the screen**, each its own switch: the island, the menu, the page dots, the
+  search bar, the player's and the carousel's buttons, the music apps' and inputs' cards; the large clock and its
+  date; the top bar's clock, weather and the settings button's picture.
+- **Theme codes:** a look as one piece of text to hand to someone else (Settings → Look & menu → *Share this look* shows
+  it as a QR code; *Manage from phone* → Look & menu → *Theme code* copies it or takes another). Only how Glassio
+  looks: never accounts, keys or your apps.
+- **The island** opens in one even movement (it sprang past its size and back), and the open island shows the time,
+  the date and the weather; a long song name scrolls there too.
+- **The large clock's digits sit right under the date**, the same in every look.
+- **Dates in your language:** the day and the month on the wallpaper, in the menu, on the screensaver and in the
+  island were English in every language (#58).
+- **Search:** the earlier searches show only while the selection is on the search bar.
+- Fixed: a setting saved as the wrong kind of number can no longer close Glassio.
+
 ## 4.8.1 — back in the dock after an uninstall, new starting choices
 
 - **After uninstalling an app from the dock** (its menu → *App info* → Uninstall) the selection came back on the Play

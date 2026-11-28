@@ -46,12 +46,23 @@ class Settings(private val ctx: Context) {
         probe = Thread.currentThread(); probeDefaults = defaults; probeReads = reads; probeLists = lists
         try { return Triple(block(), reads, lists) } finally { probe = null; probeDefaults = false; probeReads = null; probeLists = null }
     }
+    /** Every saved setting [pick] accepts (each from the file it belongs to), plain values only: a theme code's content. */
+    fun savedOf(pick: (String) -> Boolean): Map<String, Any> {
+        val out = HashMap<String, Any>()
+        for (p in listOf(dev, own).distinct()) for ((k, v) in p.all) if (v != null && pick(k) && sp(k) === p && (v is Boolean || v is Int || v is Float || v is String)) out[k] = v
+        return out
+    }
     /** Of [keys], the ones set on this TV (or profile): what "back to default" removes. */
     fun setKeys(keys: Collection<String>): List<String> = keys.filter { sp(it).contains(it) }
 
     private fun b(k: String, d: Boolean): Boolean { rev.intValue; if (probed(k)) return d; return sp(k).getBoolean(k, d) }
-    private fun i(k: String, d: Int): Int { rev.intValue; if (probed(k)) return d; return sp(k).getInt(k, d) }
-    private fun f(k: String, d: Float): Float { rev.intValue; if (probed(k)) return d; return sp(k).getFloat(k, d) }
+    // (A number kept as the other kind of number, a whole 1 where 1.0 belongs: read as it is and written back in its
+    // own kind, never a crash. A theme code's first version lost the ".0" of whole numbers and Glassio closed at the
+    // next read: seen on the Streamer.)
+    private fun i(k: String, d: Int): Int { rev.intValue; if (probed(k)) return d; val p = sp(k)
+        return try { p.getInt(k, d) } catch (e: ClassCastException) { ((p.all[k] as? Number)?.toInt() ?: d).also { p.edit().putInt(k, it).apply() } } }
+    private fun f(k: String, d: Float): Float { rev.intValue; if (probed(k)) return d; val p = sp(k)
+        return try { p.getFloat(k, d) } catch (e: ClassCastException) { ((p.all[k] as? Number)?.toFloat() ?: d).also { p.edit().putFloat(k, it).apply() } } }
     // A value saved as another type (a list of one number set from a computer was stored as a number) is read as
     // text instead of crashing.
     private fun s(k: String, d: String): String { rev.intValue; if (probed(k)) return d; val sp = sp(k); return runCatching { sp.getString(k, d) ?: d }.getOrElse { sp.all[k]?.toString() ?: d } }
@@ -614,6 +625,48 @@ class Settings(private val ctx: Context) {
     var dockStrip: Boolean get() = b("dockStrip", true); set(v) = putB("dockStrip", v)
     /** No glass behind the dock: only the icons. */
     var dockGlassOff: Boolean get() = b("dockGlassOff", false); set(v) = putB("dockGlassOff", v)
+    /** The dock as one row of nearly square icons, each on a plate of a colour of your choice, with nothing behind them. */
+    var dockTiles: Boolean get() = b("dockTiles", false); set(v) = putB("dockTiles", v)
+    /** The square icons' plate: "theme" (the icons' own style), "auto" (the colour of the picture, video or title behind), a colour's name (ui.TileColors) or "#RRGGBB". */
+    var tilesColor: String get() = s("tilesColor", "black"); set(v) = putS("tilesColor", v)
+    /** How solid that plate is, 0.1 .. 1. */
+    var tilesAlpha: Float get() = f("tilesAlpha", 0.45f); set(v) = putF("tilesAlpha", v.coerceIn(0.1f, 1f))
+    /** A banner (a wide icon) fills its square plate, cut at the sides; off: the whole banner, smaller. */
+    var tilesFill: Boolean get() = b("tilesFill", true); set(v) = putB("tilesFill", v)
+    /** The square icons' offset from their place, in dp of a 960-wide screen: up, and to the right (negative: left). */
+    // (Up is small on purpose, his ask: 50 at most, so the pages above the icons always keep their room.)
+    var tilesUp: Int get() = i("tilesUp", 0).coerceIn(0, 50); set(v) = putI("tilesUp", v.coerceIn(0, 50))
+    var tilesSide: Int get() = i("tilesSide", 0); set(v) = putI("tilesSide", v.coerceIn(-400, 400))
+    /** The room between two of those icons, in dp of a 960-wide screen. */
+    var tilesGap: Int get() = i("tilesGap", 17); set(v) = putI("tilesGap", v.coerceIn(0, 60))
+    /** Their shape: "square" (nearly), "round", "wide" (more of a rectangle than the dock's usual icons) or "logo" (the icon alone, no plate). */
+    var tilesShape: String get() = s("tilesShape", "square"); set(v) = putS("tilesShape", v)
+    /** Their size, 0.5 .. 1: smaller icons with the same room between them. */
+    var tilesSize: Float get() = f("tilesSize", 1f); set(v) = putF("tilesSize", v.coerceIn(0.5f, 1f))
+    /** The selected one: "dark" (it grows and its plate deepens) or "rim" (a line round it, as the other docks' focus). */
+    var tilesFocus: String get() = s("tilesFocus", "dark"); set(v) = putS("tilesFocus", v)
+    /** With the line round the selected one: in the icon's own colour instead of white. */
+    var tilesRimIcon: Boolean get() = b("tilesRimIcon", false); set(v) = putB("tilesRimIcon", v)
+    /** With the theme's plate: a colour through the glass (a name of ui.TileColors, "none": clear), at [tilesAlpha]: the icons' and all the other glass, in place of [glassColor] while it is set. */
+    var tilesGlassTint: String get() = s("tilesGlassTint", "none"); set(v) = putS("tilesGlassTint", v)
+    /** The large clock and its date in the icons' plate colour (its own switch, apart from [tilesEverywhere]). */
+    var tilesClock: Boolean get() = b("tilesClock", false); set(v) = putB("tilesClock", v)
+    /** A soft light over the top of each plate, fading down, like polished glass. */
+    var tilesSheen: Boolean get() = b("tilesSheen", true); set(v) = putB("tilesSheen", v)
+    /** How strong that light is: 1 = as it was made, up to 2. */
+    var tilesSheenAmount: Float get() = f("tilesSheenAmount", 1f); set(v) = putF("tilesSheenAmount", v.coerceIn(0f, 2f))
+    /** The row spans the screen whatever the icons' size: as many icons as fit whole, not only [dockColumns]. */
+    var tilesFillRow: Boolean get() = b("tilesFillRow", true); set(v) = putB("tilesFillRow", v)
+    /** The top bar's writing (clock, date, weather) and the settings button's picture background in the icons' colour. */
+    var tilesTopBar: Boolean get() = b("tilesTopBar", false); set(v) = putB("tilesTopBar", v)
+    /** How strong the glow of a selected floating icon is (behind a logo, or round a plate): 0 .. 2, 1 = as made. */
+    var tilesGlowAmount: Float get() = f("tilesGlowAmount", 1f); set(v) = putF("tilesGlowAmount", v.coerceIn(0f, 2f))
+    /** Logo only: a soft glow behind the selected logo. */
+    var tilesLogoGlow: Boolean get() = b("tilesLogoGlow", true); set(v) = putB("tilesLogoGlow", v)
+    /** The icons' plate colour and focus look also on the island, the menu, the player's and the carousel's buttons, and the music apps' and inputs' cards. */
+    var tilesEverywhere: Boolean get() = b("tilesEverywhere", false); set(v) = putB("tilesEverywhere", v)
+    /** The square icons are what the dock is now (never the column on the left, which keeps its own shape). */
+    val tilesOn: Boolean get() = dockTiles && !(bgMode != "carousel" && dockPos == "left")
     /** Down from the dock's last row opens the Library. */
     var libraryDown: Boolean get() = b("libraryDown", true); set(v) = putB("libraryDown", v)
 
@@ -958,6 +1011,10 @@ class Settings(private val ctx: Context) {
     var inputsOrder: List<String> get() = list("inputsOrder"); set(v) = putList("inputsOrder", v)
     /** The island: a song name too long for it scrolls by (else it is shortened with "…"). */
     var islandMarquee: Boolean get() = b("islandMarquee", true); set(v) = putB("islandMarquee", v)
+    /** The open island: the time, the date and the weather beside the bars (above the song when its name is long). */
+    var islandOpenInfo: Boolean get() = b("islandOpenInfo", true); set(v) = putB("islandOpenInfo", v)
+    /** The open island: a name too long for it scrolls by, as in the small island (off: shortened with …). */
+    var islandOpenMarquee: Boolean get() = b("islandOpenMarquee", true); set(v) = putB("islandOpenMarquee", v)
     /** Seconds a paused song stays in the island before it goes (0 at once, -1 never; #49). */
     /** After a crash, its report goes without asking (off: the next start asks, with the report to read first). */
     var crashAutoSend: Boolean get() = b("crashAutoSend", false); set(v) = putB("crashAutoSend", v)

@@ -230,6 +230,10 @@ object Depth {
     }
 }
 
+/** How far the large clock's digits are moved up under the date (dp at size 1): the tall font's, and the usual one's. */
+private const val CLOCK_UP_TALL = 46f
+private const val CLOCK_UP = 20f
+
 /** How the large clock is drawn: plain white, or exactly as the dock's own glass / plate is drawn. */
 internal fun clockLook(st: Settings): String =
     // With the theme: the digits look like the dock in every theme (black on Black AMOLED, white on Black on white).
@@ -250,7 +254,13 @@ fun BigClock(st: Settings, s: Float, inSaver: Boolean = false) {
     fun now() = clockText(st.clock24h).replace(Regex("\\s*[AaPp]\\.?[Mm]\\.?$"), "")
     val time by produceState(now(), st.clock24h) { while (true) { value = now(); delay(5_000) } }
     val date by produceState(bigDate(), Unit) { while (true) { value = bigDate(); delay(60_000) } }
-    val look = clockLook(st)
+    // (*Large clock in this colour*, the floating icons: plain digits and date in their plate's colour, solid enough to read.)
+    // (Glass digits, With the theme or Still Glass, keep their glass and take the colour as a tint on it: his "why solid".)
+    val own = clockLook(st)
+    val glassDigits = own == "liquid" || own == "clear" || own.startsWith("water")
+    val wash = TileSkin.clock.value?.takeIf { glassDigits }?.let { it.copy(alpha = (it.alpha * 1.6f).coerceIn(0.38f, 0.85f)) }
+    val skin = TileSkin.clock.value?.takeIf { !glassDigits }?.let { it.copy(alpha = (0.35f + 0.65f * it.alpha).coerceAtMost(1f)) }
+    val look = if (skin != null) "white" else own
     val shade = TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.28f), blurRadius = 18f))
     // The music island at the top (the screensaver's, or the home screen's over your own background): the date and
     // time move down below it while a song plays, so the two never overlap (further while it is open).
@@ -277,20 +287,24 @@ fun BigClock(st: Settings, s: Float, inSaver: Boolean = false) {
             val big = if (apple) TextStyle(fontFamily = ClockTall, fontSize = (132 * s * k).sp, lineHeight = (118 * s * k).sp, fontWeight = FontWeight.Medium, letterSpacing = (0.5f * s * k).sp,
                     textGeometricTransform = androidx.compose.ui.text.style.TextGeometricTransform(scaleX = 0.84f),
                     lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center, androidx.compose.ui.text.style.LineHeightStyle.Trim.Both))
-                else TextStyle(fontSize = (118 * s * k).sp, lineHeight = (118 * s * k).sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-2 * s * k).sp)
+                else TextStyle(fontSize = (118 * s * k).sp, lineHeight = (118 * s * k).sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-2 * s * k).sp,
+                    lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center, androidx.compose.ui.text.style.LineHeightStyle.Trim.Both))
             // The date in the same style as the time.
             // Frosted is the blurred glass; Still, Dynamic and Clear stay sharp (all of them were blurred, and the
             // theme's clock looked the same in every theme).
             val blurOn = st.blurRadius > 0 && look == "liquid"
             // The date is always white, with a clear shadow just under its letters (the wide soft one left it unreadable
             // over a bright sky). (Its own switch, *White date*, was removed: his ask.)
-            val dateColor = if (apple) pictureTint() else Color.White.copy(alpha = 0.95f)
+            val dateColor = skin ?: if (apple) pictureTint() else Color.White.copy(alpha = 0.95f)
             Text(date, color = dateColor, style = small.merge(TextStyle(shadow =
                 Shadow(Color.Black.copy(alpha = if (apple) 0.35f else 0.6f), offset = Offset(0f, (if (apple) 1.5f else 2f) * s), blurRadius = (if (apple) 6f else 5f) * s))))
-            if (look == "white") Text(time, color = Color.White.copy(alpha = 0.94f), style = big.merge(shade))
-            // (Oswald's digits sit low in their line: moved up under the date, as on Apple's lock screen.)
-            else Box(if (apple) Modifier.offset(y = androidx.compose.ui.unit.Dp(-24 * s * k)) else Modifier) {
-                ThemedNumerals(time, big, look, blurOn = blurOn, saver = inSaver, blurDp = st.blurRadius * 0.45f, opacity = st.bgClockGlass / 100f, apple = apple)
+            // The digits right under the date, the same small gap in every look (his ask: it was wider with plain digits
+            // than with glass ones, and wider again in a colour). Both fonts leave room above their digits in the line:
+            // each is moved up by its own share ([CLOCK_UP]) so the tops of the digits end at the same place.
+            val up = Modifier.offset(y = androidx.compose.ui.unit.Dp(-(if (apple) CLOCK_UP_TALL else CLOCK_UP) * s * k))
+            if (look == "white") Text(time, color = skin ?: Color.White.copy(alpha = 0.94f), style = big.merge(shade), modifier = up)
+            else Box(up) {
+                ThemedNumerals(time, big, look, blurOn = blurOn, saver = inSaver, blurDp = st.blurRadius * 0.45f, opacity = st.bgClockGlass / 100f, apple = apple, wash = wash)
             }
         }
         // Depth: the subject drawn again over the clock, only where the clock is.
@@ -337,7 +351,9 @@ internal object ClockArt {
  * filled digits themselves, so no inner outlines show where the font's strokes overlap).
  */
 @Composable
-private fun ThemedNumerals(text: String, style: TextStyle, look: String, blurOn: Boolean, rim: Boolean = true, saver: Boolean = false, blurDp: Float = 0f, opacity: Float = 1f, apple: Boolean = false) {
+private fun ThemedNumerals(text: String, style: TextStyle, look: String, blurOn: Boolean, rim: Boolean = true, saver: Boolean = false, blurDp: Float = 0f, opacity: Float = 1f, apple: Boolean = false,
+    /** A colour laid on the glass digits (the floating icons' *Large clock in this colour*). */
+    wash: Color? = null) {
     val env = LocalGlassEnv.current
     // The screen's size (the screensaver has no home page around it to give it).
     val rootView = androidx.compose.ui.platform.LocalView.current.rootView
@@ -482,6 +498,7 @@ private fun ThemedNumerals(text: String, style: TextStyle, look: String, blurOn:
                 if (!bent) drawIntoCanvas { it.nativeCanvas.drawBitmap(pic.asAndroidBitmap(), m, paint) }
                 // Thick glass is lighter than what is behind it (Apple's digits look milky against the picture).
                 if (apple) drawRect(Color.White.copy(alpha = 0.1f))
+                if (wash != null) drawRect(wash)
                 // Between two videos the background fades through black: the digits darken with it.
                 val d = if (saver) com.glasslauncher.tv.saver.SaverFrames.dim.floatValue else VideoFrames.dim.floatValue
                 if (d > 0.003f) drawRect(Color.Black.copy(alpha = d))
@@ -551,7 +568,7 @@ private fun pictureTint(): Color {
     }
 }
 
-private fun bigDate(): String = java.text.SimpleDateFormat("EEEE d MMMM", java.util.Locale.ENGLISH).format(java.util.Date())
+private fun bigDate(): String = java.text.SimpleDateFormat("EEEE d MMMM", com.glasslauncher.tv.data.I18n.dateLocale).format(java.util.Date())
 
 /**
  * [src] blurred like a GPU blur of [radiusPx] (Skia's sigma = 0.577 × radius), at half size (scaled back up when

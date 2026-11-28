@@ -689,7 +689,7 @@ internal fun HeroSection(
             // Continue Watching as small cards above the dock (*Continue Watching cards*): the dock's Up goes to them.
             val cards = if (settings.bgContinue && settings.dockPos == "bottom") continueCards(app) else emptyList()
             if (cards.isNotEmpty())
-                ContinueCards(app, s, metrics.collapsedH + metrics.bottomMargin, metrics.sideMargin, cards, heroFocus, firstTile, onCustomUp)
+                ContinueCards(app, s, metrics.collapsedH + metrics.bottomMargin, metrics.cardsSide, cards, heroFocus, firstTile, onCustomUp)
             // Holds the dock's Up: opens the menu (or selects the settings button) straight away.
             else Box(Modifier.align(Alignment.TopStart).padding(start = (48 * s).dp, top = (300 * s).dp).size(1.dp)
                 .focusRequester(heroFocus)
@@ -932,7 +932,8 @@ private fun HeroInfo(
                     Column {
                         Spacer(Modifier.height((14 * s).dp))
                         val look = HeroLook.of(settings)
-                        if (look == null) Row(
+                        // (With *Same colours everywhere* the button is drawn by HeroPlate, in the icons' colour.)
+                        if (look == null && TileSkin.plate.value == null) Row(
                             Modifier.onGloballyPositioned { PopAnchors.play = it.boundsInRoot() }
                                 .clipR((settings.cornerRadius * 0.7f * s).dp).background(Color.White.copy(alpha = 0.94f))
                                 .padding(horizontal = (16 * s).dp, vertical = (7 * s).dp),
@@ -1063,8 +1064,10 @@ internal fun Chip(text: String, s: Float) {
 @Composable
 private fun Dots(total: Int, current: Int, mode: String, max: Int, s: Float, modifier: Modifier) {
     if (mode == "liquid") { LiquidDots(total, current, max, s, modifier); return }
+    // (*Same colours everywhere*: the floating icons' colour behind the dots.)
+    val skin = TileSkin.plate.value
     Box(
-        modifier.clipR((8 * s).dp).background(Color.Black.copy(alpha = 0.34f))
+        modifier.clipR((8 * s).dp).background(skin ?: Color.Black.copy(alpha = 0.34f))
             .padding(horizontal = (8 * s).dp, vertical = (5 * s).dp),
     ) {
         if (mode == "progress") {
@@ -1111,7 +1114,10 @@ private fun LiquidDots(total: Int, current: Int, max: Int, s: Float, modifier: M
     }
     // On a small liquid-glass capsule, the same glass as the dock.
     val st = rememberGlassStatic()
-    GlassPanel(modifier, radius = (11 * s).dp, style = "water_still", refract = st.refractionDp > 0) {
+    val skin = TileSkin.forPanels()
+    if (skin != null) Box(modifier.clipR((11 * s).dp).background(skin)) {
+        GlassDots(count, { head.value }, { tail.value }, s, Modifier.padding(horizontal = (3 * s).dp, vertical = (2 * s).dp))
+    } else GlassPanel(modifier, radius = (11 * s).dp, style = "water_still", refract = st.refractionDp > 0) {
         GlassDots(count, { head.value }, { tail.value }, s, Modifier.padding(horizontal = (3 * s).dp, vertical = (2 * s).dp))
     }
 }
@@ -1201,6 +1207,17 @@ internal class HeroLook(val style: String, val selected: String) {
 @Composable
 private fun HeroPlate(on: Boolean, zoom: Float, modifier: Modifier, radius: Dp, s: Float, look: HeroLook?, content: @Composable (Color) -> Unit) {
     val sc by animateFloatAsState(if (on) zoom else 1f, spring(0.7f, 700f), label = "heroBtnScale")
+    // *Same colours everywhere* (the floating icons): their plate, deeper when selected, or with their line.
+    val skin = TileSkin.plate.value
+    if (skin != null) {
+        val bg by androidx.compose.animation.animateColorAsState(if (on) TileSkin.picked(skin) else skin, tween(140), label = "heroBtnSkin")
+        val ink = TileSkin.ink(skin)
+        Box(modifier.graphicsLayer { scaleX = sc; scaleY = sc }.clipR(radius).background(bg)
+            .then(if (on && !TileSkin.deepen) Modifier.border(1.4.dp, ink.copy(alpha = 0.9f), RoundedCornerShape(radius)) else Modifier), contentAlignment = Alignment.Center) {
+            content(ink)
+        }
+        return
+    }
     if (look == null) {
         // Dark when not selected, white when selected.
         val bg by androidx.compose.animation.animateColorAsState(if (on) Color.White.copy(alpha = 0.95f) else Color.Black.copy(alpha = 0.55f), tween(140), label = "heroBtnBg")

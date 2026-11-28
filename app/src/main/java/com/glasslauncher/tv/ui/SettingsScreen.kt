@@ -103,6 +103,7 @@ private fun norm(t: String) = t.trim().removePrefix("→").trim().trimStart('·'
  * A new version's list replaces the last one's.
  */
 private val NEW_IN = mapOf(
+    "4.9.0" to listOf("Floating icons, no dock", "  · Their look", "Share this look", "Use a theme code", "  · Time, date and weather when open", "  · Scroll long names when open"),
     "4.0.0" to listOf("Profile", "At start", "Name", "Picture", "Greeting", "Catalogs for apps", "Apps and their catalogs",
         "Continue Watching in app carousels", "Play opens the streaming app", "Apps", "Find links with JustWatch", "Country",
         "Platform rows", "Rows per platform", "Carousel shade", "Button look", "Music & Inputs page"),
@@ -1090,12 +1091,88 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     { st.dockPos = cycle(listOf("bottom", "center", "left"), st.dockPos, it) }))
                 add(Adjust("Dock size", "Smaller makes the dock and its icons narrower", { pct(st.dockScale) }, { st.dockScale = ((st.dockScale * 20).roundToInt() + it) / 20f }))
                 add(Adjust("Apps in a row", "More apps make the icons smaller", { "${st.dockColumns}" }, { st.dockColumns += it }))
-                add(Toggle("Dock fits its apps", "With fewer apps than a full row, the dock shrinks around them", { st.dockFit }, { st.dockFit = it }))
-                add(Toggle("Dock from edge to edge", "One strip with every app: the selected app stays in the middle and the strip moves", { st.dockStrip }, { st.dockStrip = it }))
+                add(Toggle("Dock fits its apps", if (st.dockTiles) "With fewer apps than a full row, they stand in the middle" else "With fewer apps than a full row, the dock shrinks around them", { st.dockFit }, { st.dockFit = it }))
+                // (The square icons are a shape of their own: the strip's switch does nothing then.)
+                if (!st.dockTiles) add(Toggle("Dock from edge to edge", "One strip with every app: the selected app stays in the middle and the strip moves", { st.dockStrip }, { st.dockStrip = it }))
                 add(Toggle("Hide the dock", "It stays below the screen until you go down to it (the dots go down too)", { st.dockHide }, { st.dockHide = it }))
 
+                add(Note("Floating icons"))
+                add(Toggle("Floating icons, no dock", "One row of icons standing on their own, each on a plate of the colour and shape you choose, with no dock behind them (not as the column on the left)",
+                    { st.dockTiles }, { st.dockTiles = it }))
+                // Everything about them on one page, in groups (it was one long list of rows under the switch: his "a mess").
+                if (st.dockTiles) add(pageRow("  · Their look", "Shape and size, colour, the selected icon, their place, and what else takes their colour",
+                    more(listOf(when (st.tilesShape) { "round" -> "Round"; "wide" -> "Wide"; "logo" -> "Logo only"; else -> "Square" }, TileColors.label(st.tilesColor)).joinToString(" · ")),
+                    sp = SubPage("Floating icons") {
+                        val theme = st.tilesColor == TileColors.THEME
+                        val logo = st.tilesShape == "logo"
+                        val tinted = TileColors.solid(st.tilesGlassTint) != null || st.tilesGlassTint == TileColors.AUTO
+                        buildList {
+                            add(Note("Shape & size"))
+                            add(Adjust("Shape", "Square, round, a wider rectangle, or the icon alone with nothing behind it",
+                                { when (st.tilesShape) { "round" -> "Round"; "wide" -> "Wide"; "logo" -> "Logo only"; else -> "Square" } },
+                                { st.tilesShape = cycle(listOf("square", "round", "wide", "logo"), st.tilesShape, it) }))
+                            add(Adjust("Icon size", "Smaller icons, with the same room between them", { pct(st.tilesSize) }, { st.tilesSize = ((st.tilesSize * 20).roundToInt() + it) / 20f }))
+                            add(Adjust("Room between icons", "", { "${st.tilesGap}" }, { st.tilesGap += it * 2 }))
+                            // (His ask: the dock's and the look's own rows that count here too, the same settings in both places.)
+                            add(Adjust("Corner radius", "Dock and app tiles (0 = square)", { "${st.cornerRadius}" }, { st.cornerRadius += it * 2 }))
+                            add(Toggle("Sharp corners", "The menu, the dock and the icons with square corners", { st.squareCorners }, { st.squareCorners = it }))
+                            add(Toggle("As many as fit", "The row spans the screen whatever the icons' size: with smaller icons more of them show. Off: only as many as Apps in a row says",
+                                { st.tilesFillRow }, { st.tilesFillRow = it }))
+
+                            add(Note("Colour"))
+                            add(Act("Plate colour", "The colour behind every icon: one from the list, the colour of the picture behind, or the icons' own style", TileColors.label(st.tilesColor)) {
+                                fun pick(k: String, name: String, c: Color?) = PickRow(name, "", { if (st.tilesColor == k) "✓" else "" }, c) { st.tilesColor = k }
+                                dialog = PickDialog("Plate colour", "", listOf(
+                                    pick(TileColors.AUTO, "With the picture behind", null), pick(TileColors.THEME, "With the theme", null),
+                                ) + TileColors.NAMES.map { (k, n) -> pick(k, n, TileColors.solid(k)) }, st.menuStyle)
+                            })
+                            if (theme && !logo) add(Act("Colour on the glass", "With the theme's glass: a colour through it, like the glass colours Black and Petrol. All the other glass takes it too (dock menus, island, menu)",
+                                if (st.tilesGlassTint == TileColors.AUTO) "With the picture behind" else if (!tinted) "None" else TileColors.label(st.tilesGlassTint)) {
+                                fun pick(k: String, name: String, c: Color?) = PickRow(name, "", { if (st.tilesGlassTint == k || (k == "none" && st.tilesGlassTint != TileColors.AUTO && TileColors.solid(st.tilesGlassTint) == null)) "✓" else "" }, c) { st.tilesGlassTint = k; GlassTint.apply(st) }
+                                dialog = PickDialog("Colour on the glass", "", listOf(pick("none", "None", null), pick(TileColors.AUTO, "With the picture behind", null)) + TileColors.NAMES.map { (k, n) -> pick(k, n, TileColors.solid(k)) }, st.menuStyle)
+                            })
+                            if (!theme || (!logo && tinted)) add(Adjust("Colour strength", "How solid the colour is, everywhere it shows (icons, menu, island, buttons, search): lower lets the picture show through", { pct(st.tilesAlpha) },
+                                { st.tilesAlpha = ((st.tilesAlpha * 20).roundToInt() + it) / 20f; GlassTint.apply(st) }))
+                            if (!logo) add(Adjust("Sheen", "A soft light over the top of each plate, like polished glass: how strong it is",
+                                { if (!st.tilesSheen || st.tilesSheenAmount <= 0f) "Off" else pct(st.tilesSheenAmount) },
+                                { val v = (((if (st.tilesSheen) st.tilesSheenAmount else 0f) * 10).roundToInt() + it).coerceIn(0, 20) / 10f; st.tilesSheenAmount = v; st.tilesSheen = v > 0f }))
+                            if (!theme && !logo) add(Toggle("Banners fill the plate", "A wide icon fills its plate, cut a little at the sides. Off: the whole icon", { st.tilesFill }, { st.tilesFill = it }))
+
+                            add(Note("Selected icon"))
+                            if (logo) add(Toggle("Glow behind the selected logo", "The selected logo grows; with this, a soft light in its colour follows its outline", { st.tilesLogoGlow }, { st.tilesLogoGlow = it }))
+                            else if (!theme || tinted) {
+                                add(Adjust("Selected icon", "Grows and deepens: the icon grows and its colour gets darker. Outline: a line round it",
+                                    { if (st.tilesFocus == "rim") "Outline" else "Grows and deepens" }, { st.tilesFocus = cycle(listOf("dark", "rim"), st.tilesFocus, it) }))
+                                if (st.tilesFocus == "rim") add(Toggle("Outline in the icon's colour", "The line takes the selected icon's own colour instead of white", { st.tilesRimIcon }, { st.tilesRimIcon = it }))
+                            }
+                            add(Adjust("Glow strength", "How strong the selected icon's glow is (the glow itself: Look & menu → Glow, or the logo's above)",
+                                { if (st.tilesGlowAmount <= 0f) "Off" else pct(st.tilesGlowAmount) }, { st.tilesGlowAmount = ((st.tilesGlowAmount * 10).roundToInt() + it) / 10f }))
+                            // (The icons' own rows of Dock & icons, the same settings: they count for the floating icons too.)
+                            add(Toggle("Colour on focus", "Like tvOS: icons stay white, the selected one shows its colours on a light plate", { st.focusColor }, { st.focusColor = it }))
+                            if (theme && !logo) add(Adjust("  · Selected icon plate", "With Colour on focus", { PLATE_NAMES[st.focusPlate] ?: "Dark" },
+                                { st.focusPlate = cycle(PLATES, st.focusPlate, it) }))
+                            if (!logo) add(Adjust("Icon zoom on focus", "", { when (st.tileZoom) { "icon" -> "Inside the glass (the icon grows)"; "off" -> "None"; else -> "Whole tile grows" } },
+                                { st.tileZoom = cycle(listOf("tile", "icon", "off"), st.tileZoom, it) }))
+                            add(Toggle("Lift selected icon", "The selected icon rises a little, glass and all", { st.tileLift }, { st.tileLift = it }))
+                            add(Toggle("Bounce at the edges", "Pressing past the first or last icon nudges it, like tvOS", { st.edgeBounce }, { st.edgeBounce = it }))
+
+                            add(Note("Place"))
+                            add(Adjust("Up", "Moves the icons up the screen a little", { if (st.tilesUp == 0) "In place" else "${st.tilesUp}" }, { st.tilesUp += it * 5 }))
+                            add(Adjust("Sideways", "Moves the icons to the right, or to the left. They never leave the screen: fewer show at a time",
+                                { if (st.tilesSide == 0) "In place" else if (st.tilesSide > 0) "${st.tilesSide} right" else "${-st.tilesSide} left" }, { st.tilesSide += it * 40 }))
+
+                            if (!theme || (tinted && !logo)) {
+                                add(Note("The rest of the screen"))
+                                add(Toggle("Same colours everywhere", if (theme) "The player's and the carousel's buttons take this colour (the glass has it already)" else "The island, the menu, the dots, the player's and the carousel's buttons, and the music apps' and inputs' cards take this colour and the selected icon's look",
+                                    { st.tilesEverywhere }, { st.tilesEverywhere = it }))
+                                add(Toggle("Large clock in this colour", "The large clock and its date over your own background take this colour", { st.tilesClock }, { st.tilesClock = it }))
+                                add(Toggle("Top bar in this colour", "The clock, the date and the weather at the top, and the background of the settings button's picture", { st.tilesTopBar }, { st.tilesTopBar = it }))
+                            }
+                        }
+                    }))
+
                 add(Note("Dock glass"))
-                add(Toggle("Dock glass", "Off: only the icons, no glass behind them", { !st.dockGlassOff }, { st.dockGlassOff = !it }))
+                if (!st.dockTiles) add(Toggle("Dock glass", "Off: only the icons, no glass behind them", { !st.dockGlassOff }, { st.dockGlassOff = !it }))
                 add(Adjust("  · Glass style", "Behind the apps row and the Apps folder (the large clock follows it)", { styleName(st.dockStyle) },
                     { st.dockStyle = cycle(listOf("liquid", "water", "water_still", "clear", "amoled", "bow"), st.dockStyle, it); st.theme = "" }))
 
@@ -1193,6 +1270,15 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 add(Note("Theme"))
                 add(Adjust("Theme", "One look for the dock, the icons and the menu. Black ones keep the dock clear (matte)",
                     { if (st.theme.isBlank()) "Custom" else themeName(st.theme) }, { st.applyTheme(cycle(themes, st.theme.ifBlank { "liquid" }, it)) }))
+                add(Act("Share this look", "A code that holds the look (theme, colours, dock, island, clock; never accounts or apps): scan it, or copy it from Manage from phone → Look & menu", "Code") {
+                    dialog = QrCodeDialog("Theme code", com.glasslauncher.tv.data.ThemeCode.make(st), kotlinx.coroutines.flow.MutableStateFlow(""), "Scan to copy the code. It is also in Manage from phone → Look & menu, to copy and send.", alone = true)
+                })
+                add(Act("Use a theme code", "Paste a code someone shared (easiest from Manage from phone → Look & menu). The look here is replaced by it", "Paste") {
+                    dialog = TextEntry("Theme code", "", "A code that starts with GL1-") { v ->
+                        val n = com.glasslauncher.tv.data.ThemeCode.use(st, v)
+                        toast(ctx, if (n < 0) "Not a theme code" else "Theme applied")
+                    }
+                })
                 add(Adjust("Glass colour", "A tint through all the glass (dock, icons, menus, panels), still see-through, like a tinted window",
                     { GlassTint.NAMES[st.glassColor] ?: "None (clear)" }, { st.glassColor = cycle(GlassTint.NAMES.keys.toList(), st.glassColor, it); GlassTint.apply(st) }))
                 add(Adjust("  · Strength", "How deep the glass colour is", { pct(st.glassColorAmount) },
@@ -1735,6 +1821,8 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                         add(Toggle("  · Song and artist", "", { st.islandTitle }, { st.islandTitle = it }))
                         if (st.islandTitle) add(Toggle("  · Scroll long names", "A song name too long for the island scrolls by (off: shortened with …)", { st.islandMarquee }, { st.islandMarquee = it }))
                         add(Toggle("  · Progress bar", "", { st.islandProgress }, { st.islandProgress = it }))
+                        add(Toggle("  · Time, date and weather when open", "In the open island, beside the bars; above the song when its name is long. The weather shows when it is on somewhere (top bar, menu)", { st.islandOpenInfo }, { st.islandOpenInfo = it }))
+                        add(Toggle("  · Scroll long names when open", "In the open island a name too long scrolls by (off: shortened with …)", { st.islandOpenMarquee }, { st.islandOpenMarquee = it }))
                         add(Adjust("  · Bars colour", "", { if (st.islandBars == "white") "White" else "From the artwork" }, { st.islandBars = cycle(listOf("art", "white"), st.islandBars, it) }))
                         add(Adjust("  · A paused song goes", "How long the island stays once nothing plays (it comes back when a song plays, or with ▲)",
                             { when (val t = st.islandPausedSec) { 0 -> "At once"; -1 -> "Never"; 60 -> "After 1 min"; else -> "After $t s" } },

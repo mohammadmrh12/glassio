@@ -334,6 +334,13 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
             app.settings.cameras = app.settings.cameras.mapIndexed { k, l -> if (k == i) name + "|" + l.substringAfter('|') else l }; "Camera renamed"
         }
         // ---- Things typed more easily on a phone than with the remote
+        "/api/theme" -> {
+            // (Checked here, applied on the main thread like a sync's values: it redraws every screen.)
+            val code = j.optString("code")
+            require(com.glasslauncher.tv.data.ThemeCode.decode(code) != null) { "Not a theme code" }
+            android.os.Handler(android.os.Looper.getMainLooper()).post { com.glasslauncher.tv.data.ThemeCode.use(app.settings, code) }
+            "Theme applied"
+        }
         "/api/weather" -> { val c = j.optString("city").trim(); require(c.isNotBlank()) { "Type a city" }; app.settings.weatherCity = c; app.weather.reload(); "Weather city: $c" }
         "/api/profile/name" -> {
             val P = com.glasslauncher.tv.data.Profiles; val id = P.active(app); val n = j.optString("name").trim()
@@ -488,7 +495,7 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
             .put("opts", p.opts?.let { o -> JSONArray().apply { o.forEach { (v, l) -> put(JSONArray().put(v).put(l)) } } } ?: JSONObject.NULL)) }
         return JSONObject().put("prefs", pr).put("byName", PhoneHost.byName(app) ?: "").put("name", LocalName.host(app) + ".local").put("pexels", pexels).put("youtube", !com.glasslauncher.tv.data.Store.PLAY).put("addons", addons).put("bg", back).put("apps", apps).put("aerial", aerial).put("cams", cams).put("accounts", acc).put("nuvioServer", nuvioServer)
             .put("tmdb", app.settings.tmdbToken.isNotBlank()).put("ha", app.settings.haWebhook.isNotBlank())
-            .put("simklClient", app.cw.simkl.clientId.isNotBlank()).put("city", st.weatherPlace)
+            .put("simklClient", app.cw.simkl.clientId.isNotBlank()).put("city", st.weatherPlace).put("themeCode", com.glasslauncher.tv.data.ThemeCode.make(st))
             .put("profile", JSONObject().put("name", com.glasslauncher.tv.data.Profiles.nameOverride(app, com.glasslauncher.tv.data.Profiles.active(app))))
             // (Keys are write-only: only whether one is set.)
             .put("photos", JSONObject().put("source", st.photoSource).put("unsplash", st.unsplashKey.isNotBlank())

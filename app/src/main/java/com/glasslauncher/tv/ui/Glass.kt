@@ -1052,7 +1052,14 @@ object GlassTint {
         "petrol" -> Color(0xFF0B4650).copy(alpha = amount.coerceIn(0f, 0.8f))
         else -> Color.Transparent
     }
-    fun apply(st: com.glasslauncher.tv.data.Settings) { color.value = of(st.glassColor, st.glassColorAmount) }
+    fun apply(st: com.glasslauncher.tv.data.Settings) {
+        // (The floating icons with the theme's glass and a colour chosen for it: that colour through all the glass, his ask.)
+        // (Following the picture behind: the icons' row works that colour out and sets it here itself.)
+        if (st.tilesOn && st.tilesColor == TileColors.THEME && st.tilesGlassTint == TileColors.AUTO && st.tilesShape != "logo") return
+        val own = if (st.tilesOn && st.tilesColor == TileColors.THEME) TileColors.solid(st.tilesGlassTint)?.copy(alpha = st.tilesAlpha.coerceAtMost(0.8f)) else null
+        val c = own ?: of(st.glassColor, st.glassColorAmount)
+        if (color.value != c) color.value = c
+    }
 }
 
 /**

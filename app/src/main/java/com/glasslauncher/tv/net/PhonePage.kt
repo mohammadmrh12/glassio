@@ -170,6 +170,7 @@ function model(){var d=D,A=d.accounts,N=d.nuvioServer,g=d.bg,P=d.photos,H=d.home
   {t:'Settings button picture',d:'The round button at the top of Glassio',v:d.apps[0].custom?'Own picture':'',go:function(){pick('Settings button picture','',[{t:'Upload a picture from this phone',go:function(){choose('image/*',function(f){iconUp(d.apps[0].pkg,f)})}},d.apps[0].custom?{t:'Remove the picture',red:true,go:function(){act('/api/icon/reset',{pkg:d.apps[0].pkg})}}:null])}}]},
   subs:{apps:{t:'Apps',find:true,rows:function(){return appRows().slice(1)}}}},
  {id:'look',t:'Look & menu',v:d.city,rows:function(){return [
+  {h:'Theme code'},txt('Theme code','Copy it to send this look to someone; paste one to use theirs (the look here is replaced)','',{k:'theme code share look',e:{t:'Theme code',note:'Copy the code below to share. To use another, replace it and save.',f:[{k:'code',ph:'GL1-…',val:d.themeCode}],save:function(v){if(v.code&&v.code!==d.themeCode)act('/api/theme',{code:v.code})}}}),
   {h:'Weather'},txt('City','For the weather in the menu and on the clock',d.city,{k:'weather temperature',e:{t:'Weather city',f:[{k:'city',ph:'Baghdad',val:d.city}],save:function(v){if(v.city)act('/api/weather',v)}}})]}},
  {id:'bg',t:'Background & screensaver',v:BG[g.mode]||g.mode,rows:function(){return [
   {h:'Background'},

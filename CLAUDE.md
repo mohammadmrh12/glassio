@@ -63,7 +63,7 @@
 - Kotlin + Jetpack Compose (TV). One activity (`MainActivity`) with screens Home / Settings / Library, an
   accessibility service for the Home key (`HomeKeyService`), and its own screensaver (`saver/`).
 - Version: see `app/build.gradle.kts` (`versionCode` / `versionName`).
-  - The last published version is **4.8.0 (code 89, stable, 2026-11-27)**, public `a8e063b`, sha256 `50518761…f5512ffd`; 4.7.2 (code 87, `69142ca`); 4.7.1 (code 86, `b7c9f9e`); 4.7.0 (code 85, `d4db232`); 4.6.1 (code 84, `7c4dd9f`); 4.6.0 (code 83, `8b2c496`); 4.5.1 (code 82, `9fe45a7`); 4.5.0 (code 81, `2f851e8`); 4.4.2 (code 80, `c42674e`); 4.4.1 (code 79, `d81b8f9`); 4.4.0 (code 77, `4064a51`); 4.3.0 (code 76, stable, 2026-11-23): public `9af8b7c` on `origin/main`
+  - The last published version is **4.8.1 (code 91, stable, 2026-11-27)**, public `e5201db`, sha256 `d9827a34…d2431592`; 4.8.0 (code 89, `a8e063b`); 4.7.2 (code 87, `69142ca`); 4.7.1 (code 86, `b7c9f9e`); 4.7.0 (code 85, `d4db232`); 4.6.1 (code 84, `7c4dd9f`); 4.6.0 (code 83, `8b2c496`); 4.5.1 (code 82, `9fe45a7`); 4.5.0 (code 81, `2f851e8`); 4.4.2 (code 80, `c42674e`); 4.4.1 (code 79, `d81b8f9`); 4.4.0 (code 77, `4064a51`); 4.3.0 (code 76, stable, 2026-11-23): public `9af8b7c` on `origin/main`
     (parent ea23eb4, the privacy policy on 4.2.1), tag `v4.3.0`, *latest*, `Glassio.apk` and `Glassio-4.3.0.apk`
     (sha256 `5c97d378…e92f4241`, downloaded and compared, also through `releases/latest/download/Glassio.apk`; the
     same file is on the Streamer). 4.2.1 (code 74, `85cfac8`) before it.
@@ -2648,6 +2648,22 @@ Run `TV=<tv>:5555 tools/qa/glassqa.py <command>`; output goes to `build/qa/`.
   with the video around it. `glassRes` only sizes the still pictures' glass copies; the video copies are 720x405.
   His log has "Background video still: from its own picture" (a PixelCopy that worked). Suspected (not seen): the
   copy flipped or shifted on that Android 9 TV. A photo asked for on #40. Streamer restored from a full copy.
+  **His photo, measured (2026-11-28; looked into only, nothing changed, nothing posted):** the video is Jetson's
+  *Oregon* (`video_inspire_oregon_lone-ranch-beach_00001`, H.264), the page shows it at ~156 s as it is (1:1). The
+  dock shows the **same moment**, not a stale frame: the frame's **top-left ~half in each direction, enlarged about
+  2×** (place in the video ≈ place on screen × 0.47-0.5, from the top-left corner). Found by straightening the photo
+  and searching the video's frames for pieces of the dock (three pieces agree, correlation 0.92-0.95, magnification
+  2.0-2.1; a picture drawn from the real frame that way looks like his dock). So the glass's place is right and the
+  **copy itself is wrong on that TV**: `PixelCopy` of the video's `SurfaceView` (the live copies, and so the video's
+  still, the cover frame, the screensaver's glass) returns only that part of the picture. Why inside Fire OS 7 is not
+  known: stock Android 9's own code was read (`BufferQueueProducer::getLastQueuedBuffer` uses the buffer's crop, both
+  readback paths call `notifyPixelsChanged`) and is right; the Streamer (also a 4K TV with a 1080p interface) is fine.
+  Not seen on a TV. For him today: *Glass over the video* → **See-through** draws no copy. To find the cause: a log
+  line with the surface's, the video's and the view's sizes in a report from that TV; a fix would have to be tried
+  there (an explicit source rectangle for the copy, or a `TextureView` on such a TV).
+- **Issues, 2026-11-27 / 28:** #46 and #53 closed after his replies; #40 open (above). New from EB, features only,
+  not answered, not built: #55 (any glass colour, retro dock themes), #56 (widgets and a widget store, a preview
+  of the next wallpaper), #57 (animations when an app opens).
 - **Photos: subreddits out, three sources in (2026-11-27, his ask; local, not released).** `Photos.SOURCES`: Bing,
   **Windows Spotlight** (`fd.api.iris.microsoft.com/v4/api/selection?placement=88000820&bcnt=4&country=&locale=`, no
   key, four 3840x2160 pictures a call with title and copyright; 8 countries x 2 calls gave 62 different ones),
@@ -2842,7 +2858,193 @@ Run `TV=<tv>:5555 tools/qa/glassqa.py <command>`; output goes to `build/qa/`.
     with his own background opens the menu (pressed once, closed with Back); the TV settings keep the pages opened
     by *App info* under each other (leave them with Back, not with `am start`). His hidden list has the play build's
     name again (26 names, as before); his `bgMode` back to aerial.
-- The next release with new rows adds its own `NEW_IN` entry; bump `WhatsNew.ID` only if the tour changes. Code 91+.
+- **4.8.1 released as stable (2026-11-27 night, his "الستيبل ايضا حدثه لاخير اصدار"):** 4.8.1-beta1 unchanged but for
+  the version, the changelogs' heading and the READMEs (one Latest line, the beta line gone). Public `e5201db` (tree of
+  local `beta` at `cabfc59`, parent a8e063b) on `origin/main`, tag `v4.8.1`, *latest*, `Glassio.apk` and
+  `Glassio-4.8.1.apk` (sha256 `d9827a34…d2431592`, downloaded and compared, also `releases/latest/download/Glassio.apk`;
+  the Streamer's file: installed, its TV screensaver running on it, no crash; no keys sent). `origin/beta` stays
+  `3d667a0` (4.8.1-beta1, the same code). Play: bundle 91 (4.8.1) sent to Alpha, a copy in the Desktop folder. Tests,
+  lint, play scan clean. Not seen: the updater offering 4.8.1 to a TV on 4.8.0 or on the beta. No issue told.
+- **Square icons with no dock, and the island's opening (2026-11-28, his ask from another launcher's pictures and video;
+  local, not released).** His later word: only the dock, **no Continue Watching row under it**, and an offset.
+  - `dockTiles` (off; Settings → Dock & icons → *Square icons, no dock*; `TilesDock` in `ui/Dock.kt`): one row of nearly
+    square tiles (`TILE_SQUARE` 1.235), no panel, as many as *Apps in a row* whole between 48 dp margins; with more
+    apps the row moves a tile at a time (the selection kept as the app, like the strip), a tile fading past the edge.
+    Never as the column on the left (`Settings.tilesOn`). `DockMetrics(tiles, up)` holds its measures, so everything
+    that stands above the dock follows it.
+  - The plate: `tilesColor` ("black" default, `TileColors`: 14 names, *With the theme* = the icons' own style, or any
+    `#RRGGBB` typed in *Your own colour*), `tilesAlpha` (45 %), `tilesFill` (a banner fills the plate / whole).
+    `LocalTileLook` gives `DockTile` and `FolderTile` the shape and plate (`ColourPlate`, `PlateArt`: dark glyphs on a
+    light plate; *Colour on focus* only with the theme's plate).
+  - Offset: `tilesUp` (0-50, his limit; added to `metrics.bottomMargin`; in the middle position it moves the row
+    itself) and `tilesSide` (-400..400 in steps of 40). (A first version went up to 320 with a "too high: no pages"
+    rule, `dockHigh`: removed with the limit.)
+  - The island (`MusicIsland`): its shape grew on a spring (past its size and back: his "shake"). Now one tween
+    (`ISLAND_GROW_MS` 240, `IslandEase`): the content fades out in 80 ms, the shape grows, the new content fades in
+    over the last part; its first appearance is a tween too. From his video read frame by frame.
+  - Seen on the Streamer: 7 tiles on black plates over the carousel; 8 Rights (the row moved, the last whole tile
+    selected); white 60 % (dark glyphs), a typed colour with Up 100 / 30 left, the theme's plate; Search's page above
+    the tiles; Up 200: no page on the Search and Music icons; the video background with the player above the tiles;
+    the middle position with Up 60; the row's end; Down opens the Library; the Settings rows. The island's opening
+    recorded with the TV's animations slowed five times (put back to 1): empty shape 245 → 270 → 275 px wide, never
+    wider than its end, then the content. His settings put back (the option off, Title backdrops, timeout 30 s).
+  - Not seen: the Apps folder's tile in the row (his dock shows none), a real banner icon (his are glyph icons),
+    *Banners fill the plate* off, moving an app in the row, fewer apps than a row, *Dock size* below 100 %, hidden
+    dock, the play build, the TCL, the phone page (no rows there). Its rows go into the next `NEW_IN`; their words
+    are English only. Back from the Library still selects the first app, whatever the dock's shape (as before).
+- **His second list for the square icons and the open island (2026-11-28, local).** He had the option on with his own
+  values by then (grey 80 %, Up 50, 200 right, Videos behind): **read a TV's values before a test, also for a setting
+  made the same day**; they were put back, the new keys removed.
+  - `tilesShape` (square / round / wide 1.9 / logo: the icon alone, a plate or line only while selected), `tilesSize`
+    (50-100 %, the gap kept), `tilesGap` (17), `tilesFocus` ("dark" default: grows and its plate deepens, no line;
+    "rim": a line), `tilesRimIcon` (the line in the icon's colour, `Glow.colorOf`), `tilesColor` "auto"
+    (`TileColors.ofPicture`: the page's picture, the song's artwork on the player's page, a video's copy every 4 s).
+    *Plate colour* is a pop-up list with a dot per colour (`PickRow.swatch`, 23 colours); typing one is gone.
+  - Moved sideways the row starts on the screen and only icons whole on the screen count as in view (`fit` in
+    `TilesDock`), so the selection is never off the screen; the row then moves sooner.
+  - The open island: the time, date and weather beside the bars, above the song when its name is too long for both
+    (`islandOpenInfo`, on), and a long name scrolls (`islandOpenMarquee`, on; `IslandName` with a size). The weather
+    only when it is already on somewhere (top bar or menu): the island asks for nothing itself.
+  - Review, fixed: the music apps' and inputs' cards and the Apps folder's gap took the square icons' measures
+    (`DockMetrics.cardW / cardH / cardGap`, `cardsSide` for the Continue Watching cards); the colour from a video
+    with see-through glass (only the sharp copy is made then). Looked at and fine: pages above the dock, Down to
+    the Library, the menu's and tour's bottom, hide-the-dock, sync group, the column and middle positions.
+  - Seen on the Streamer: the four shapes; 200 right and 400 left / right walked to both ends (the selected icon on
+    screen each time); 60-70 % size with a gap of 30; the colour following a video, a title and a song's artwork;
+    the player's page with small icons; round with the icon-coloured line; the colour list; the open island with a
+    short name (time, date, weather beside the bars). **Not seen: a long name in the open island** (info above,
+    scrolling), the weather off, the play build, the Apps folder's tile, a banner icon, the TCL. Rows' words English.
+- **His third list (2026-11-28, local).** The option is called *Floating icons, no dock* now (it has other shapes).
+  - Logo only: no plate and no line ever; the selected logo grows by 1.3 (`TileFrame`'s `pick`, uncut: `cut`), with a
+    soft round light in its colour behind it (`tilesLogoGlow`, on; `LogoGlow`). Round: the logo has more room.
+  - *Colour on focus* counts for the floating icons too (`PlateArt`'s `lit`: white, dark on a light plate, until selected).
+  - *Same colours everywhere* (`tilesEverywhere`, off; `TileSkin`, set by `TilesDock` and cleared when it goes): the
+    plate's colour (also the one that follows the picture) and the focus look on the island, the menu (`SkinPanel`:
+    solid enough to read on), the player's buttons, the carousel's buttons (`HeroPlate`, the single Play too) and the
+    music apps' / inputs' cards (`TileSkin.cards()`). Not with *With the theme*.
+  - The open island's time, date and weather are larger (15 / 11 sp, 12 on the line above).
+  - Seen on the Streamer: the logo-only focus with its glow, round with colour on focus, navy everywhere (island, menu,
+    Play, the player's buttons). Not seen: the inputs' cards, the outline look on those buttons, a light colour
+    everywhere, the screensaver's island with it. His values put back (logo, theme, 70 %, gap 6, Up 30).
+- **His fourth list (2026-11-28, local).**
+  - The logo's glow follows the logo's outline (`logoGlow`: the icon's see-through part blurred a few pixels, made once
+    per icon, tinted; drawn under the logo in `PlateArt`). The round light spread far past it (his photo).
+  - Wide: less room round the logo. *Colour on the glass* (`tilesGlassTint`, with *With the theme*): a colour from
+    the list laid on the theme's plate at *Plate strength*. Menu → Themes → *Floating icons* (on / off).
+    The carousel's dots take the colour with *Same colours everywhere*. *Large clock in this colour* (`tilesClock`,
+    its own switch; `TileSkin.clock`): plain digits and date in the plate's colour.
+  - **The glow of a selected icon coming in from the row's edge was square until the row rested** (his report): the
+    edge fade made a picture of the tile first, as big as the tile, which cut the glow. The fade's layer is
+    `ModulateAlpha` now. From the code; one screenshot right after a step showed a round glow, the frames in between
+    were not caught.
+  - Seen on the Streamer: the outline glow, wide with petrol on the theme's glass, the clock and date in navy, the
+    dots in navy. Not seen: the menu's row. His values put back (Videos, white 50 %, logo, 85 %, everywhere on).
+- **His fifth list (2026-11-28, local).**
+  - **The menu's *Floating icons* row lost the selection** with *Same colours everywhere* on: `SkinPanel` swapped a
+    glass panel for a flat one as a whole, so the menu's content was built anew. The content now stays in place and
+    only what is behind it changes. Seen: off and on from the row, the selection stayed. While on, the row is followed
+    by *Icon shape*, *Plate colour* and *Same colours everywhere* / *Colour on the glass*; *Large clock* (its look) is
+    there too with your own background and the clock on.
+  - *Colour on the glass* (`tilesGlassTint`, with the theme's plate) now goes through **all** the glass:
+    `GlassTint.apply` takes it in place of `glassColor` while it is set (applied from `Dock` when its settings change).
+  - *Sheen* (`tilesSheen`, on; `Sheen()`): a soft light along the top of each plate, gone by the middle (from the look
+    he showed). On the coloured and the theme's plates, not on a logo alone.
+  - Not seen: the clock's row in the menu (his background was Title backdrops), the sheen switched off. His values were
+    left as found (wide, theme, white on the glass 20 %, outline in the icon's colour).
+- **His sixth list (2026-11-28, local).**
+  - The floating icons' settings are one page now: Dock & icons → *Floating icons, no dock*, then *Their look* → groups
+    *Shape & size*, *Colour*, *Selected icon*, *Place*, *The rest of the screen* (it was ~15 indented rows: "a mess").
+  - *Sheen* is a strength (`tilesSheenAmount`, Off to 200 %; `tilesSheen` still says on / off).
+  - **The large clock's digits sit right under the date, the same in every look** (`CLOCK_UP` 20, `CLOCK_UP_TALL` 46 in
+    `BackgroundExtras.kt`; the plain digits' line is trimmed too). Measured on the Streamer's screenshots, date's
+    bottom to digits' top: plain 17 px, with the theme 18, Still Glass 44, in a colour with the tall font 47 →
+    8-10 px in all four.
+  - Seen: the four clock looks, the new page (top and bottom). Not seen: the sheen at other strengths. His values put
+    back (Videos, Still Glass clock, theme plates, clock in the colour on).
+- **His seventh list (2026-11-28, local).**
+  - *As many as fit* (`tilesFillRow`, on): the row spans the screen whatever the icons' size, not only *Apps in a row*.
+  - With the theme's glass and a *Colour on the glass*, that colour now stands for the plate's (`tintOnGlass` in
+    `TilesDock`): *Same colours everywhere* gives it to the player's and the carousel's buttons, *Large clock in this
+    colour* to the clock, and *Selected icon* (deepen / outline, in the icon's colour) works on the theme's plates
+    (`ThemeFocus`). Panels and cards keep their glass, which has the colour already (`TileSkin.glass`, `forPanels()`).
+  - The *→ Icon style* link on that page did nothing (a link to a row of the same section from inside its sub-page:
+    not looked into, **`link()` may not work from a sub-page to its own section**); removed.
+  - Seen on the Streamer: theme + burgundy on the glass: the clock, the player's buttons, the outline in the icon's
+    colour, ten icons at 60 % across the screen. Not seen: the Play button and deepen in that mode. His values put back.
+- **His eighth list (2026-11-28, local).**
+  - *As many as fit*: the room between the icons gives way (down to 3 dp) when one more icon then fits (`squeezed`,
+    the row's own `gap` in `TilesDock`). Seen: nine icons at 80 % edge to edge.
+  - *Large clock in this colour* on glass digits (With the theme, Still Glass) is a tint laid on the glass
+    (`ThemedNumerals`' `wash`), solid only for the plain white clock and the two flat themes. Seen: petrol and burgundy.
+  - The settings button's picture stands on the icons' colour with *Same colours everywhere* (`TileSkin.still`,
+    `plainBackgroundTo` in `ui/TopBar.kt`): a ready-made picture's colour, and any picture whose edge is one colour
+    (a soft pattern passes, `BG_NEAR`), filled from the edges inwards. Seen: his green one in burgundy.
+  - **Asked, not built: a code that carries a theme from one person to another.** Told: a code short enough to type
+    needs somewhere to keep the settings (his Cloudflare Worker with a KV store: his account); without a server the
+    code holds the settings itself and is long, so it would go by QR / the phone page. His to choose.
+- **Theme codes and his ninth list (2026-11-28, local).**
+  - **Theme code** (`data/ThemeCode.kt`; his choice: the long code, no server). "GL1-" + the look's settings as JSON
+    grouped by kind (b / i / f / s), deflated, URL-safe base64 (~780 characters for his look). It carries only
+    `ThemeCode.carries` keys: sync's look group, the dock's shape, every `tiles…`, `bgClock…`, the island's look; never
+    accounts, keys, lists of apps. Using one sets its keys and puts every other look key back to its default.
+    Look & menu → *Share this look* (a QR of the code) / *Use a theme code* (typed or pasted); *Manage from phone* →
+    Look & menu → *Theme code* (copy, or paste another; `/api/theme`, `themeCode` in the state).
+  - **The first version closed Glassio on the Streamer**: JSON wrote 1.0 as 1, the code put an Int where a setting
+    keeps a Float, and `getFloat` threw at the next read. Fixed twice over: the code keeps each value under its kind,
+    and `Settings.i()` / `f()` read a number of the other kind and write it back right (a wrong kind can never
+    crash again, wherever it comes from). Seen after: black → code taken → red → code sent from the phone page's API
+    → black; a bad code refused; no crash. Not seen: the QR on the TV, the two Settings rows, the phone page's row in
+    a browser, a code used on another TV or profile. No unit test (no org.json in the JVM tests).
+  - The search bar and its earlier searches take the colours with *Same colours everywhere*; the earlier searches show
+    only while the selection is on the bar or on them (`topShown` in `SearchStage`). Seen on the Streamer.
+  - *Colour on the glass* can follow the picture behind (`tilesGlassTint` "auto": the row sets `GlassTint` itself).
+    The clock's tint on glass digits is stronger (×1.6, 0.38-0.85).
+- **His tenth list (2026-11-28, local).**
+  - The floating icons' page also has the icons' own rows, the **same settings in both places** by his word (against
+    "one place a setting"): *Corner radius*, *Sharp corners*, *Colour on focus*, *Selected icon plate*, *Icon zoom on
+    focus*, *Lift selected icon*, *Bounce at the edges*. A search for one of them finds two rows.
+  - *Glow strength* (`tilesGlowAmount`, Off to 200 %): the logo's glow and the plate's glow (`TileFrame`'s `glowK`).
+  - *Top bar in this colour* (`tilesTopBar`, off): the clock, date and weather at the top in the icons' colour, and the
+    settings button's picture background (that one was under *Same colours everywhere* for an hour).
+  - The theme code carries `iconPack` too (the pack must be on the other TV). Told him: a numbers-only code is not
+    shorter but about 2.4 times longer (~1,900 digits); a short code needs a server. Custom icons are files: not in it.
+  - Seen on the Streamer: the top bar in charcoal. Not seen: the copied rows, the glow's strength. **He was changing
+    settings on the TV while I tested**: his values were left alone.
+- **2026-11-28, after the tenth list (local):** the top bar's weather icon takes the colour too (it stayed white); *Colour
+  strength* rules the colour wherever it shows: the menu's and the island's flat panels were held at 78 % at least
+  (`TileSkin.panel`), the selected search bar at 70 %, the solid clock at 85 % (now 35 % + 65 % of the strength). Seen:
+  the weather icon in the colour. Not seen: the menu and island at a low strength with a plate colour.
+- **Review of the day's work (2026-11-28 night, his ask; local).** Found and fixed: the settings button's picture was
+  decoded and refilled on the main thread at every colour change (every 4 s with the colour following a video): made
+  off the main thread now, the one before staying meanwhile; the logo's halo was made for every icon as the row was
+  built: now the first time an icon is selected; a theme code from the phone page was applied on the server's thread:
+  now on the main thread like a sync's values; *Share this look* used the sign-in QR window ("or open <780
+  characters>", "and enter …", a 150 dp code): `QrCodeDialog(alone = true)`, the code alone at 300 dp.
+  **#58** (a Xiaomi TV in Spanish: the wallpaper's day and month in English): every date in words uses
+  `I18n.dateLocale` (the large clock, the menu, the screensaver, the island, the top bar); seen in Spanish in the
+  menu ("sábado, 28 noviembre"). The weather's words stay English. **#59** is the Streamer's own crash of that
+  evening's test build (the theme code's whole numbers), sent by the crash reporter: fixed in the code, **the issue
+  is his to close**. Checked at the end: his own code applied to his TV changed nothing, no crash; tests and lint
+  for both builds; the play APK builds and its scan is clean. Not seen: the QR window on the TV.
+  Nothing posted on any issue. #55-#57 (EB's ideas): #55's "any glass colour" is partly there now (*Colour on the
+  glass*, 23 colours).
+- **Speed and resources after the day's work (2026-11-29, Streamer, compiled build, a song playing, Title backdrops).**
+  Twelve steps along the dock from its middle (`dumpsys gfxinfo` reset → keys → totals; the walk crosses the Music and
+  Search icons, so page changes are in both), his floating icons (theme's frosted glass, sheen, colour following the
+  picture) against the strip dock on the same build, two runs each: frames 269-274 / 289-290; whole frame p50 18 / 21 ms,
+  p90 32-34 / 31-36, p99 61-73 / 61-69; janky 5-7 % / 6 %; **GPU p50 9 / 8, p90 18-19 / 11-12** (each icon is its own
+  glass plate there, the strip is one). At rest: 14-18 % of a core, 19-21 frames a second with nothing pressed (the
+  island's bars, as before), PSS 690-735 MB either way. No crash. Not measured: a video background, a plate colour
+  (flat plates, cheaper than glass), the TCL, 4.8.1 itself on the same day.
+  **Two measuring mistakes first, both mine:** `glassqa.py perf` ran while his side menu was open (the focus dump said
+  `dock=false` and I sent the keys anyway: they went to the menu, nothing was pressed with OK, his settings checked
+  unchanged), and then from the row's last icon (half the keys did nothing: 7 frames). A run only counts when
+  `dump_focus` says `dock=true` and the place in the row is known.
+- **Also 2026-11-28 (nothing in the code):** a reply was posted on #40 with the workaround (*Glass over the video* →
+  See-through; the issue stays open for its author). On the Streamer, at his ask: the community build of Nuvio Legacy
+  2.0.9 (`space.nuvio.nativelegacy.strictdebug`, beside his 2.0.8; Glassio only knows the old package) and SideSpeed
+  0.8.5 (`io.github.devjardins.sidespeed`; its helper runs as the shell user until the TV restarts).
+- The next release with new rows adds its own `NEW_IN` entry; bump `WhatsNew.ID` only if the tour changes. Code 92+.
 - Title links, not done or not seen:
   - He must look at the TV: the apps block screenshots, so that Apple TV and Netflix land on the title's page (and
     not their home or a profile picker) is only known from the intent in front.

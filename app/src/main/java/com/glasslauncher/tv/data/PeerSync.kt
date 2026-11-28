@@ -92,7 +92,7 @@ object PeerSync {
         k == "lockCode" || k == "lockedApps" || k.startsWith("lockHint") -> "lock"
         k in LOOK -> "look"
         k in LISTS -> "lists"
-        k.startsWith("dock") || k in setOf("hiddenApps", "showFolder", "folderPos", "showMobileApps", "inputsDock", "musicDock") -> "dock"
+        k.startsWith("dock") || prefixed(k, "tiles") || k in setOf("hiddenApps", "showFolder", "folderPos", "showMobileApps", "inputsDock", "musicDock") -> "dock"
         k.startsWith("channels") || k.startsWith("music") || k.startsWith("island") -> "channels"
         k.startsWith("saver") || k.startsWith("idle") || k == "useAppleAerials" -> "saver"
         k.startsWith("catalogs") || k == "perCatalog" -> "catalogs"
