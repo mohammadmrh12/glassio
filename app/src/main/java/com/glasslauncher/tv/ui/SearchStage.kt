@@ -379,7 +379,18 @@ internal fun SearchStage(app: GlassApp, s: Float, bottom: Float, leave: () -> Un
         }
     }
     val recent = st.searchHistory
-    val showRecent = query.isBlank() && st.searchRecent && recent.isNotEmpty()
+    // The earlier searches only while the selection is on the bar (or on them): his ask. Kept a moment after it leaves,
+    // so going from the bar down to them doesn't take them away under the selection.
+    val topHas = remember { booleanArrayOf(false, false) }
+    var topShown by remember { mutableStateOf(false) }
+    val topScope = androidx.compose.runtime.rememberCoroutineScope()
+    val topFocus: (Int, Boolean) -> Unit = { i, has ->
+        topHas[i] = has
+        if (has) topShown = true else topScope.launch { delay(260); if (!topHas[0] && !topHas[1]) topShown = false }
+    }
+    val showRecent = query.isBlank() && st.searchRecent && recent.isNotEmpty() && (topShown || editing)
+    // (*Same colours everywhere*, the floating icons: the bar and the earlier searches in their colour.)
+    val skin = TileSkin.plate.value
     // The rows in order, each with the place the selection enters it by; ▲ ▼ go to the one before and after.
     // (The three results' rows in the person's order: the one chosen first, the others as they were.)
     val order = when (st.searchFirstRow) { "youtube" -> listOf("videos", "titles", "music"); "music" -> listOf("music", "titles", "videos"); else -> listOf("titles", "videos", "music") }
@@ -477,9 +488,9 @@ internal fun SearchStage(app: GlassApp, s: Float, bottom: Float, leave: () -> Un
                 val shape = RoundedCornerShape(50)
                 Row(verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.width((430 * s).dp).height((34 * s).dp).clip(shape)
-                        .background(if (lit) Color.White.copy(alpha = 0.94f) else Color.Black.copy(alpha = 0.34f))
-                        .border((1 * s).dp, Color.White.copy(alpha = if (lit) 0f else 0.30f), shape)
-                        .focusRequester(SearchUi.entry).onFocusChanged { barFocus = it.isFocused }
+                        .background(if (skin != null) (if (lit) TileSkin.picked(skin) else skin) else if (lit) Color.White.copy(alpha = 0.94f) else Color.Black.copy(alpha = 0.34f))
+                        .border((1 * s).dp, Color.White.copy(alpha = if (lit) (if (skin != null) 0.85f else 0f) else 0.30f), shape)
+                        .focusRequester(SearchUi.entry).onFocusChanged { barFocus = it.isFocused; topFocus(0, it.isFocused) }
                         .tvPress(onKey = { ev ->
                             when (ev.key) {
                                 Key.DirectionUp -> { if (ev.type == KeyEventType.KeyDown) onUp(); true }
@@ -489,7 +500,7 @@ internal fun SearchStage(app: GlassApp, s: Float, bottom: Float, leave: () -> Un
                             }
                         }) { editing = true }
                         .padding(horizontal = (14 * s).dp)) {
-                    val ink = if (lit) Color(0xFF111114) else Color.White
+                    val ink = if (skin != null) TileSkin.ink(skin) else if (lit) Color(0xFF111114) else Color.White
                     Text("⌕", color = ink.copy(alpha = 0.7f), fontSize = (15 * s).sp)
                     Spacer(Modifier.width((8 * s).dp))
                     Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
@@ -528,12 +539,14 @@ internal fun SearchStage(app: GlassApp, s: Float, bottom: Float, leave: () -> Un
                         val reqs = remember(shown) { List(shown.size) { FocusRequester() } }
                         var sel by remember { mutableIntStateOf(0) }
                         Row(horizontalArrangement = Arrangement.spacedBy((8 * s).dp),
-                            modifier = Modifier.padding(start = side, top = (8 * s).dp, bottom = (8 * s).dp).focusRequester(entry("recent")).focusProperties { enter = { reqs.first() } }
+                            modifier = Modifier.padding(start = side, top = (8 * s).dp, bottom = (8 * s).dp).focusRequester(entry("recent")).onFocusChanged { topFocus(1, it.hasFocus) }.focusProperties { enter = { reqs.first() } }
                                 .rowKeys("recent", { sel }, { shown.lastIndex }).focusGroup()) {
                             shown.forEachIndexed { i, q ->
                                 var f by remember { mutableStateOf(false) }
-                                Plain(q, color = if (f) Color(0xFF111114) else Color.White.copy(alpha = 0.95f), fontSize = (11 * s).sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.widthIn(max = (150 * s).dp).clip(RoundedCornerShape(50)).background(if (f) Color.White.copy(alpha = 0.94f) else Color.Black.copy(alpha = 0.34f))
+                                Plain(q, color = if (skin != null) TileSkin.ink(skin) else if (f) Color(0xFF111114) else Color.White.copy(alpha = 0.95f), fontSize = (11 * s).sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.widthIn(max = (150 * s).dp).clip(RoundedCornerShape(50))
+                                        .background(if (skin != null) (if (f) TileSkin.picked(skin) else skin) else if (f) Color.White.copy(alpha = 0.94f) else Color.Black.copy(alpha = 0.34f))
+                                        .then(if (skin != null && f) Modifier.border((1 * s).dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(50)) else Modifier)
                                         .focusRequester(reqs.at(i)).onFocusChanged { f = it.isFocused; if (it.isFocused) sel = i }
                                         .tvPress { query = q; runCatching { SearchUi.entry.requestFocus() } }
                                         .padding(horizontal = (12 * s).dp, vertical = (5 * s).dp))

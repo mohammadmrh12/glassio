@@ -180,4 +180,63 @@ object HueArt {
         p.color = argb; drawRoundRect(RectF(66f, 36f, 126f, 72f), 18f, 18f, p)
         p.color = Color.WHITE; drawCircle(108f, 54f, 14f, p)
     }
+
+    // ---- The remote buttons' jobs that had no picture (his ask: the sleep timer and the others). ----
+    private val bg = Color.rgb(28, 28, 32)
+
+    /** Sleep timer: a crescent moon with two small stars. */
+    fun sleep(): ImageBitmap = draw("sleep") { p ->
+        glow(p, 92f, 54f, Color.rgb(120, 140, 255), 20f)
+        p.color = Color.WHITE; drawCircle(92f, 54f, 30f, p)
+        p.color = bg; drawCircle(106f, 44f, 27f, p)
+        p.color = Color.WHITE; drawCircle(128f, 30f, 3.5f, p); drawCircle(142f, 56f, 2.5f, p)
+    }
+
+    /** Search: a magnifying glass. */
+    fun search(): ImageBitmap = draw("search") { p ->
+        p.style = Paint.Style.STROKE; p.strokeWidth = 8f; p.strokeCap = Paint.Cap.ROUND; p.color = Color.WHITE
+        drawCircle(88f, 48f, 24f, p); drawLine(106f, 66f, 126f, 86f, p)
+    }
+
+    /** Close the app in front: a card with a cross. */
+    fun close(): ImageBitmap = draw("close") { p ->
+        p.color = Color.argb(70, 255, 255, 255); drawRoundRect(RectF(52f, 18f, 140f, 90f), 9f, 9f, p)
+        p.style = Paint.Style.STROKE; p.strokeWidth = 8f; p.strokeCap = Paint.Cap.ROUND; p.color = Color.WHITE
+        drawLine(80f, 38f, 112f, 70f, p); drawLine(112f, 38f, 80f, 70f, p)
+    }
+
+    private fun Canvas.cam(p: Paint, r: RectF, on: Boolean = true) {
+        p.reset(); p.isAntiAlias = true
+        p.color = if (on) Color.argb(235, 255, 255, 255) else Color.argb(90, 255, 255, 255); drawRoundRect(r, 4f, 4f, p)
+        // (A small lens in each, so they read as cameras and not as plain tiles.)
+        p.color = bg; drawCircle(r.centerX(), r.centerY(), minOf(r.width(), r.height()) * 0.2f, p)
+    }
+
+    /** The cameras on the whole screen: four of them filling it. */
+    fun cameras(): ImageBitmap = draw("cameras") { p ->
+        tv(p, Color.rgb(20, 20, 24))
+        val w = screen.width() / 2; val h = screen.height() / 2
+        for (r in 0..1) for (c in 0..1) cam(p, RectF(screen.left + c * w + 2, screen.top + r * h + 2, screen.left + (c + 1) * w - 2, screen.top + (r + 1) * h - 2))
+    }
+
+    /** Multi-view: the cameras in a row in the middle of the screen. */
+    fun multiview(): ImageBitmap = draw("multiview") { p ->
+        tv(p)
+        for (c in 0..2) cam(p, RectF(screen.left + 6 + c * 30f, screen.top + 18, screen.left + 32 + c * 30f, screen.top + 38))
+    }
+
+    /** The corner camera: one small picture in the screen's corner. */
+    fun corner(): ImageBitmap = draw("corner") { p ->
+        tv(p)
+        cam(p, RectF(screen.right - 40, screen.top + 5, screen.right - 5, screen.top + 27))
+    }
+
+    /** Shuffle the carousel: two crossing arrows. */
+    fun shuffle(): ImageBitmap = draw("shuffle") { p ->
+        p.style = Paint.Style.STROKE; p.strokeWidth = 7f; p.strokeCap = Paint.Cap.ROUND; p.strokeJoin = Paint.Join.ROUND; p.color = Color.WHITE
+        val a = android.graphics.Path().apply { moveTo(56f, 36f); cubicTo(92f, 36f, 100f, 72f, 136f, 72f) }
+        val b = android.graphics.Path().apply { moveTo(56f, 72f); cubicTo(92f, 72f, 100f, 36f, 136f, 36f) }
+        drawPath(a, p); drawPath(b, p)
+        for (y in listOf(36f, 72f)) { drawLine(136f, y, 124f, y - 10f, p); drawLine(136f, y, 124f, y + 10f, p) }
+    }
 }

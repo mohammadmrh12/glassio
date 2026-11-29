@@ -307,6 +307,8 @@ fun VideoBackground(list: List<String>, start: Int, playing: Boolean, advance: B
     var ready by remember { mutableStateOf(false) }
     var rendered by remember { mutableStateOf(false) }
     var aspect by remember { androidx.compose.runtime.mutableFloatStateOf(16f / 9f) }
+    // The decoded picture's own size (for the copies of a video that isn't the screen's shape).
+    val frame = remember { IntArray(2) }
     var view by remember { mutableStateOf<android.view.SurfaceView?>(null) }
     val dim = VideoFrames.dim
     val player = remember {
@@ -330,6 +332,10 @@ fun VideoBackground(list: List<String>, start: Int, playing: Boolean, advance: B
     // (Under the cameras: where the video was when it let go, and when it was taken up again; see below.)
     val camsHeld = remember { longArrayOf(-1L, 0L) }
     var cover by remember { mutableStateOf(false) }
+    // YouTube videos the note about not playing was shown for (once each while this background is up).
+    val toldAbout = remember { HashSet<String>() }
+    // This background has gone (another kind chosen meanwhile): what was still under way for it does nothing.
+    val gone = remember { BooleanArray(1) }
     androidx.compose.runtime.LaunchedEffect(cover, rendered, playing) { if (cover && rendered && playing) { kotlinx.coroutines.delay(300); cover = false } }
     val coverAlpha by androidx.compose.animation.core.animateFloatAsState(if (cover) 1f else 0f, androidx.compose.animation.core.tween(if (cover) 0 else 380), label = "cover")
     DisposableEffect(Unit) {
@@ -340,7 +346,7 @@ fun VideoBackground(list: List<String>, start: Int, playing: Boolean, advance: B
         var errors = 0
         val l = object : androidx.media3.common.Player.Listener {
             override fun onVideoSizeChanged(v: androidx.media3.common.VideoSize) {
-                if (v.width > 0 && v.height > 0) aspect = v.width * v.pixelWidthHeightRatio / v.height
+                if (v.width > 0 && v.height > 0) { aspect = v.width * v.pixelWidthHeightRatio / v.height; frame[0] = v.width; frame[1] = v.height }
             }
             override fun onRenderedFirstFrame() {
                 rendered = true; ready = true; errors = 0; VideoFrames.showing.value = true
@@ -359,11 +365,35 @@ fun VideoBackground(list: List<String>, start: Int, playing: Boolean, advance: B
                 com.glasslauncher.tv.data.MediaLog.error("Background video", player, e, hevcOf = st)
                 // That one doesn't play (gone from the feed, network): the next one, a few times.
                 if (++errors <= list.size.coerceAtMost(6) && list.size > 1) { player.seekToNextMediaItem(); player.prepare() }
+                else {
+                    // Nothing else to go to (the one video chosen, or every one failed). A YouTube video that YouTube
+                    // doesn't hand out (the ones made for children, #60 / #61: "This video is not available" to every
+                    // way of asking that needs no sign-in) left the page black while the glass still showed the video's
+                    // small picture. Its picture is the page now, with a note saying why.
+                    val u = player.currentMediaItem?.localConfiguration?.uri?.toString().orEmpty()
+                    val id = com.glasslauncher.tv.saver.AerialSource.youtubeId(u)
+                    // (Only when YouTube itself gave no stream; a network that isn't up yet is not that.)
+                    val noStream = generateSequence<Throwable>(e) { it.cause }.any { it.message?.contains("no stream") == true }
+                    if (id != null && noStream) com.glasslauncher.tv.data.Bg.io("glass-yt-still") {
+                        val bmp = listOf("maxresdefault", "sddefault", "hqdefault").firstNotNullOfOrNull { n ->
+                            runCatching { java.net.URL("https://i.ytimg.com/vi/$id/$n.jpg").openConnection().apply { connectTimeout = 6000; readTimeout = 8000 }
+                                .getInputStream().use { android.graphics.BitmapFactory.decodeStream(it) } }.getOrNull()?.takeIf { it.width >= 320 }
+                        }
+                        android.os.Handler(android.os.Looper.getMainLooper()).post {
+                            if (gone[0] || rendered) return@post
+                            if (bmp != null) { still = bmp.asImageBitmap(); cover = true }
+                            if (toldAbout.add(id)) com.glasslauncher.tv.ui.toast(ctx, com.glasslauncher.tv.data.I18n.tr(
+                                if (bmp != null) "YouTube doesn't give this video to other apps (videos made for children are like that). Its picture shows instead"
+                                else "YouTube doesn't give this video to other apps (videos made for children are like that)"))
+                        }
+                    }
+                }
             }
         }
         player.addListener(l)
         onDispose {
             Glog.i("Background video off")
+            gone[0] = true
             player.removeListener(l); runCatching { player.release() }
             VideoFrames.homeVideo = false
             com.glasslauncher.tv.MultiCamOverlay.ownVeil--
@@ -454,7 +484,7 @@ fun VideoBackground(list: List<String>, start: Int, playing: Boolean, advance: B
         kotlinx.coroutines.delay(1_500)
         if (!rendered || player.currentMediaItem?.localConfiguration?.uri?.toString() != u || !v.holder.surface.isValid) return@LaunchedEffect
         val bmp = android.graphics.Bitmap.createBitmap(960, 540, android.graphics.Bitmap.Config.ARGB_8888)
-        android.view.PixelCopy.request(v, bmp, { r -> if (r == android.view.PixelCopy.SUCCESS) CustomBackground.saveStill(v.context, src, bmp) },
+        android.view.PixelCopy.request(v, visiblePart(v, frame), bmp, { r -> if (r == android.view.PixelCopy.SUCCESS) CustomBackground.saveStill(v.context, src, bmp) },
             android.os.Handler(android.os.Looper.getMainLooper()))
     }
     // The fade in, once the first frame of a video is on screen.
@@ -526,8 +556,13 @@ fun VideoBackground(list: List<String>, start: Int, playing: Boolean, advance: B
                 val i = k++ % 4
                 val wantSharp = VideoFrames.wantSharp; val wantSoft = VideoFrames.wantSoft
                 val dst = if (wantSharp) sharpBufs[i] else smallBufs[i % 2]
+                // A video that isn't the screen's shape (tall, 4:3, wider than 16:9) is shown on a surface bigger than the
+                // screen, cut at its middle. The copy is of that same middle part: of the whole surface, the glass and the
+                // clock showed the whole video squeezed, another part than the page behind them (seen on the Streamer
+                // with a tall video, looking into #60).
+                val src = visiblePart(v, frame)
                 runCatching {
-                    android.view.PixelCopy.request(v, dst, { r ->
+                    android.view.PixelCopy.request(v, src, dst, { r ->
                         try {
                             if (r != android.view.PixelCopy.SUCCESS || myGen != VideoFrames.gen) return@request
                             val soft = softCopy(soften, softBufs[i], dst, wantSharp, wantSoft, lastSoft)
@@ -586,6 +621,20 @@ fun VideoBackground(list: List<String>, start: Int, playing: Boolean, advance: B
         val dark by remember { androidx.compose.runtime.derivedStateOf { dim.floatValue > 0.003f } }
         if (dark) Box(Modifier.fillMaxSize().graphicsLayer { alpha = dim.floatValue }.background(Color.Black))
     }
+}
+
+/**
+ * The part of an oversized video surface that is on screen (its middle), **in the video's own pixels**: the surface
+ * holds the decoded frames at their size, and the copy is asked for in those (as the trailers' copies are, see
+ * ui/Trailer.kt). null: all of it is on screen, or the video's size isn't known yet.
+ */
+private fun visiblePart(v: android.view.SurfaceView, frame: IntArray): android.graphics.Rect? {
+    val root = v.rootView ?: return null
+    val fw = frame[0]; val fh = frame[1]
+    if (root.width <= 0 || root.height <= 0 || fw <= 0 || fh <= 0 || v.width <= 0 || v.height <= 0) return null
+    if (v.width <= root.width + 2 && v.height <= root.height + 2) return null
+    val x0 = ((v.width - root.width) / 2f / v.width).coerceIn(0f, 0.49f); val y0 = ((v.height - root.height) / 2f / v.height).coerceIn(0f, 0.49f)
+    return android.graphics.Rect((x0 * fw).toInt(), (y0 * fh).toInt(), ((1f - x0) * fw).toInt(), ((1f - y0) * fh).toInt())
 }
 
 private object Shades {

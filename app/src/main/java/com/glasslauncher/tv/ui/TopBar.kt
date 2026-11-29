@@ -54,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.asAndroidBitmap
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -150,34 +151,36 @@ internal fun TopBar(app: GlassApp, s: Float, gearReq: FocusRequester, menuOpen: 
     ) {
         val right = settings.clockPos == "right"
         val gearPic = settingsPicture(app, settings.settingsIcon)
+        // (*Top bar in this colour*, the floating icons: the clock, the date and the weather in their colour.)
+        val barInk = TileSkin.still.value ?: Color.White
         // Next to a picture (larger than a glyph) the clock grows a little too.
         val ck = if (gearPic != null) 1.15f else 1f
         // Apple TV: time and date, top left.
         if (settings.showClock && !right) Column {
-            Text(time, color = Color.White, fontSize = (19 * s * ck).sp, fontWeight = FontWeight.SemiBold, style = shade)
-            if (settings.showDate) Text(date, color = Color.White.copy(alpha = 0.75f), fontSize = (8.5f * s * ck).sp,
+            Text(time, color = barInk, fontSize = (19 * s * ck).sp, fontWeight = FontWeight.SemiBold, style = shade)
+            if (settings.showDate) Text(date, color = barInk.copy(alpha = if (barInk == Color.White) 0.75f else 0.9f), fontSize = (8.5f * s * ck).sp,
                 fontWeight = FontWeight.SemiBold, letterSpacing = (0.6f * s).sp, style = shade)
         }
         Spacer(Modifier.weight(1f))
         @Composable fun weatherRow() {
             val w = wx
             if (w != null && settings.weatherMode != "off") Row(verticalAlignment = Alignment.CenterVertically) {
-                WeatherIcon(w.icon, Modifier.size((15 * s).dp))
+                WeatherIcon(w.icon, Modifier.size((15 * s).dp), barInk)
                 Spacer(Modifier.width((5 * s).dp))
                 val parts = buildList {
                     add(w.temp(settings.weatherF))
                     if (settings.weatherMode == "condition" || settings.weatherMode == "all") w.condition.takeIf { it.isNotBlank() }?.let { add(it) }
                     if (settings.weatherMode == "city" || settings.weatherMode == "all") add(w.city)
                 }
-                Text(parts.joinToString("  ·  "), color = Color.White.copy(alpha = 0.9f), fontSize = (10 * s).sp, fontWeight = FontWeight.Medium, style = shade)
+                Text(parts.joinToString("  ·  "), color = barInk.copy(alpha = if (barInk == Color.White) 0.9f else 1f), fontSize = (10 * s).sp, fontWeight = FontWeight.Medium, style = shade)
             }
         }
         if (right) Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy((4 * s).dp)) {
             // Clock next to Settings, weather under it.
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy((10 * s).dp)) {
                 if (settings.showClock) Column(horizontalAlignment = Alignment.End) {
-                    Text(time, color = Color.White, fontSize = (17 * s * ck).sp, fontWeight = FontWeight.SemiBold, style = shade)
-                    if (settings.showDate) Text(date, color = Color.White.copy(alpha = 0.75f), fontSize = (8 * s * ck).sp,
+                    Text(time, color = barInk, fontSize = (17 * s * ck).sp, fontWeight = FontWeight.SemiBold, style = shade)
+                    if (settings.showDate) Text(date, color = barInk.copy(alpha = if (barInk == Color.White) 0.75f else 0.9f), fontSize = (8 * s * ck).sp,
                         fontWeight = FontWeight.SemiBold, letterSpacing = (0.6f * s).sp, style = shade)
                 }
                 UpdateDot(app, s) { barFocused = it }
@@ -261,24 +264,61 @@ fun UpdateBanner(app: GlassApp, s: Float, modifier: Modifier) {
 }
 
 private fun dateText(): String =
-    java.text.SimpleDateFormat("d MMM ''yy", java.util.Locale.US).format(java.util.Date()).uppercase()
+    java.text.SimpleDateFormat("d MMM ''yy", com.glasslauncher.tv.data.I18n.dateLocale).format(java.util.Date()).uppercase()
 
 /**
  * The settings button's own picture (Settings → Menu & themes → Settings button → Your picture), or null.
  * With none chosen in Glassio it is the profile's picture in Nuvio (kept on the TV); the ready-made ones are drawn
  * on Nuvio's colour for them, as Nuvio shows them.
  */
+/**
+ * A picture whose background is one plain colour (nearly all of its edge is that colour): that background, reached
+ * from the edges inwards, is painted [colour] instead (*Same colours everywhere*). A photo, or a picture that fills
+ * its frame, is left as it is. Changes [pic] itself; false when nothing was changed.
+ */
+/** How far (red + green + blue, of 765) a pixel may be from the background's colour and still count as background: a soft pattern passes. */
+private const val BG_NEAR = 96
+
+internal fun plainBackgroundTo(pic: android.graphics.Bitmap, colour: Int): Boolean = runCatching {
+    val w = pic.width; val h = pic.height
+    if (!pic.isMutable || w < 8 || h < 8) return false
+    val px = IntArray(w * h); pic.getPixels(px, 0, w, 0, 0, w, h)
+    fun far(a: Int, b: Int) = kotlin.math.abs((a shr 16 and 255) - (b shr 16 and 255)) + kotlin.math.abs((a shr 8 and 255) - (b shr 8 and 255)) + kotlin.math.abs((a and 255) - (b and 255))
+    val edge = ArrayList<Int>(2 * (w + h))
+    for (x in 0 until w) { edge += x; edge += (h - 1) * w + x }
+    for (y in 1 until h - 1) { edge += y * w; edge += y * w + w - 1 }
+    // (The colour most of the edge has: taken from the top's middle, where a head and shoulders picture is still background.)
+    val bg = px[w / 2]
+    if (edge.count { far(px[it], bg) < BG_NEAR } < edge.size * 0.7f) return false
+    val seen = BooleanArray(w * h); val todo = IntArray(w * h); var n = 0
+    for (i in edge) if (!seen[i] && far(px[i], bg) < BG_NEAR) { seen[i] = true; todo[n++] = i }
+    var k = 0
+    while (k < n) {
+        val i = todo[k++]; val x = i % w
+        px[i] = colour
+        if (x > 0 && !seen[i - 1] && far(px[i - 1], bg) < BG_NEAR) { seen[i - 1] = true; todo[n++] = i - 1 }
+        if (x < w - 1 && !seen[i + 1] && far(px[i + 1], bg) < BG_NEAR) { seen[i + 1] = true; todo[n++] = i + 1 }
+        if (i >= w && !seen[i - w] && far(px[i - w], bg) < BG_NEAR) { seen[i - w] = true; todo[n++] = i - w }
+        if (i < w * (h - 1) && !seen[i + w] && far(px[i + w], bg) < BG_NEAR) { seen[i + w] = true; todo[n++] = i + w }
+    }
+    pic.setPixels(px, 0, w, 0, 0, w, h)
+    true
+}.getOrDefault(false)
+
 @Composable
 private fun settingsPicture(app: GlassApp, icon: String): androidx.compose.ui.graphics.ImageBitmap? {
     if (icon != "picture") return null
     val rev = app.icons.rev.intValue
     val nuvioRev = com.glasslauncher.tv.data.NuvioAvatars.rev.intValue
-    return remember(rev, nuvioRev) {
+    // (*Top bar in this colour*: a ready-made picture, which has no background of its own, stands on the icons' colour.)
+    val skin = TileSkin.still.value
+    fun make(skinBg: Color?): androidx.compose.ui.graphics.ImageBitmap? = run {
         val P = com.glasslauncher.tv.data.Profiles
         val mine = app.icons.fileFor(com.glasslauncher.tv.data.SETTINGS_BUTTON_ICON).takeIf { it.isFile && !com.glasslauncher.tv.data.NuvioAvatars.testOnly }
         val info = if (mine != null) null else P.known(app).firstOrNull { it.id == P.active(app) }
         val f = mine ?: info?.let { com.glasslauncher.tv.data.NuvioAvatars.ready(app, it) }
         val bg = info?.takeIf { !it.avatar.startsWith("http") }?.avatarBg?.let { c -> runCatching { android.graphics.Color.parseColor(c) }.getOrNull() }
+            ?.let { own -> skinBg?.toArgb() ?: own }
         if (f == null) null else if (bg != null) runCatching {
             // A ready-made picture has no background of its own: painted once onto its colour.
             val src = android.graphics.BitmapFactory.decodeFile(f.absolutePath, android.graphics.BitmapFactory.Options().apply {
@@ -289,15 +329,29 @@ private fun settingsPicture(app: GlassApp, icon: String): androidx.compose.ui.gr
             val out = android.graphics.Bitmap.createBitmap(src.width, src.height, android.graphics.Bitmap.Config.ARGB_8888)
             android.graphics.Canvas(out).apply { drawColor(bg); drawBitmap(src, 0f, 0f, null) }
             src.recycle()
+            // (Some ready-made pictures carry a background of their own, a pattern in one colour: that one changes too.)
+            if (skinBg != null) plainBackgroundTo(out, skinBg.toArgb())
             out.asImageBitmap()
         }.getOrNull() else runCatching {
             val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
             android.graphics.BitmapFactory.decodeFile(f.absolutePath, o)
             var sample = 1
             while (o.outHeight / sample > 256) sample *= 2
-            android.graphics.BitmapFactory.decodeFile(f.absolutePath, android.graphics.BitmapFactory.Options().apply { inSampleSize = sample })?.asImageBitmap()
+            val pic = android.graphics.BitmapFactory.decodeFile(f.absolutePath, android.graphics.BitmapFactory.Options().apply { inSampleSize = sample; inMutable = true })
+            // (A picture that stands on one plain colour takes the icons' colour for it too.)
+            if (pic != null && skinBg != null) plainBackgroundTo(pic, skinBg.toArgb())
+            pic?.asImageBitmap()
         }.getOrNull()
     }
+    // The picture as it is, made at once; in the icons' colour, made off the main thread (found in a review: with the
+    // colour following a video it was decoded and filled again every few seconds while the screen was being drawn),
+    // the one before staying until the new one is ready.
+    val plain = remember(rev, nuvioRev) { make(null) }
+    val tinted = remember(rev, nuvioRev) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    LaunchedEffect(rev, nuvioRev, skin) {
+        tinted.value = if (skin == null) null else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { make(skin) }
+    }
+    return if (skin == null) plain else tinted.value ?: plain
 }
 
 @Composable

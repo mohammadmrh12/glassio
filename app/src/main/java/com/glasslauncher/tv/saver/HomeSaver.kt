@@ -158,7 +158,7 @@ private fun OnBackgroundSaver(app: GlassApp) {
     LaunchedEffect(cur) {
         SaverControl.currentUrl = cur
         SaverControl.playingTitle = title
-        if (android.os.SystemClock.uptimeMillis() - stepAt[0] > 6_000) change++
+        if (android.os.SystemClock.uptimeMillis() - stepAt[0] > 6_000) { change++; SaverControl.videoRev.intValue++ }
     }
     LaunchedEffect(Unit) {
         while (true) {
@@ -215,7 +215,7 @@ private fun OnBackgroundSaver(app: GlassApp) {
                 if (st.saverBigClock) androidx.compose.animation.AnimatedVisibility(SaverControl.clockShown.value,
                     enter = androidx.compose.animation.slideInVertically(tween(520)) { -it } + androidx.compose.animation.fadeIn(tween(420)),
                     exit = androidx.compose.animation.slideOutVertically(tween(420)) { -it } + androidx.compose.animation.fadeOut(tween(320))) {
-                    BoxWithConstraints(Modifier.fillMaxSize()) { com.glasslauncher.tv.ui.BigClock(st, maxWidth.value / 960f) }
+                    BoxWithConstraints(Modifier.fillMaxSize()) { com.glasslauncher.tv.ui.BigClock(st, maxWidth.value / 960f, analog = st.saverClockAnalog, onSaver = true) }
                 }
                 if (pop != null) com.glasslauncher.tv.ui.PopMenuHost(pop, sc, st.menuStyle) { pop = null }
             }

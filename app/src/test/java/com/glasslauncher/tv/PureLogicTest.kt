@@ -172,6 +172,31 @@ class PureLogicTest {
         assertEquals("Hello, mohammad" to false, g("picture", "Hello", "mohammad"))
     }
 
+    /** The short theme code: what goes in comes out, typed loosely too; a wrong character is no code at all. */
+    @Test fun shortThemeCode() {
+        val T = com.glasslauncher.tv.data.ThemeCode
+        val look = mapOf<String, Any>("theme" to "water", "skinColor" to "gold", "skinAlpha" to 0.15f, "skinPlain" to false, "dockTiles" to true, "tilesShape" to "wide",
+            "tilesSide" to -120, "tilesUp" to 30, "bgClockOffset" to -0.1f, "islandScale" to 0.7f, "iconPack" to "com.example.pack", "focusLook" to "rimIcon", "cornerRadius" to 14)
+        val code = T.encodeShort(look)
+        assertTrue(code, code.startsWith("GL2-") && code.length < 110)
+        val back = T.decodeShort(code)!!
+        assertEquals(look.keys, back.keys)
+        look.forEach { (k, v) -> if (v is Float) assertEquals(k, v, back[k] as Float, 0.006f) else assertEquals(k, v, back[k]) }
+        // Typed by hand: small letters, no dashes, O for 0 and L for 1.
+        val loose = code.lowercase().replace("-", " ").replace('0', 'o').replace('1', 'l')
+        assertEquals(back, T.decodeShort(loose))
+        // One character changed: refused.
+        val i = code.length - 3; val wrong = code.substring(0, i) + (if (code[i] == 'A') 'B' else 'A') + code.substring(i + 1)
+        assertNull(T.decodeShort(wrong))
+        assertNull(T.decodeShort("GL2-"))
+        // A text longer than its length byte allows is left out, the rest of the look still comes through.
+        val long = T.decodeShort(T.encodeShort(mapOf("theme" to "water", "iconPack" to "x".repeat(300))))!!
+        assertEquals(mapOf<String, Any>("theme" to "water"), long)
+        // The tables only grow at their ends: these places are in codes people already hold.
+        assertEquals("theme", T.TABLE[0]); assertEquals("skinColor", T.TABLE[13]); assertEquals("", T.WORDS[0]); assertEquals("gold", T.WORDS[48])
+        assertEquals(T.TABLE.size, T.TABLE.toSet().size); assertEquals(T.WORDS.size, T.WORDS.toSet().size)
+    }
+
     @Test fun reportScrubbing() {
         val r = com.glasslauncher.tv.data.Report
         fun gone(private: String, text: String) { val out = r.scrub(text); assertTrue("\"$private\" is still in: $out", !out.contains(private)) }

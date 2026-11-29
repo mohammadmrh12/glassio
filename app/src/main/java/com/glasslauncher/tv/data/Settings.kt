@@ -7,11 +7,11 @@ import androidx.compose.runtime.mutableIntStateOf
  * Every launcher option lives here. Reads touch a Compose state counter, so any composable that
  * reads a property recomposes automatically when a setter bumps it.
  */
-val MENU_KEYS = listOf("library", "search", "sliders", "phone", "gear", "wifi", "bluetooth", "theme", "camera", "saver", "background", "recents", "inputs", "trailer", "profile")
+val MENU_KEYS = listOf("library", "search", "sliders", "phone", "gear", "wifi", "bluetooth", "theme", "camera", "saver", "background", "recents", "inputs", "trailer", "profile", "sleep")
 /** The menu's order on a new TV. */
-val MENU_DEFAULT = listOf("profile", "inputs", "library", "search", "camera", "sliders", "phone", "recents", "gear", "wifi", "bluetooth", "saver", "trailer", "theme", "background")
+val MENU_DEFAULT = listOf("profile", "inputs", "library", "search", "camera", "sliders", "phone", "sleep", "recents", "gear", "wifi", "bluetooth", "saver", "trailer", "theme", "background")
 val MENU_NAMES = mapOf("library" to "Library", "sliders" to "Glassio settings", "gear" to "Android settings", "wifi" to "Wi-Fi", "bluetooth" to "Bluetooth",
-    "theme" to "Themes", "camera" to "Camera", "saver" to "Screensaver", "background" to "Background", "recents" to "Recent apps", "inputs" to "Inputs", "trailer" to "Trailer", "search" to "Search", "profile" to "Profile", "phone" to "Manage from phone")
+    "theme" to "Themes", "camera" to "Camera", "saver" to "Screensaver", "background" to "Background", "recents" to "Recent apps", "inputs" to "Inputs", "trailer" to "Trailer", "search" to "Search", "profile" to "Profile", "phone" to "Manage from phone", "sleep" to "Sleep timer")
 
 class Settings(private val ctx: Context) {
     // The TV's own settings are kept once, a profile's in that profile's file (see Profiles). For the profile that
@@ -46,15 +46,34 @@ class Settings(private val ctx: Context) {
         probe = Thread.currentThread(); probeDefaults = defaults; probeReads = reads; probeLists = lists
         try { return Triple(block(), reads, lists) } finally { probe = null; probeDefaults = false; probeReads = null; probeLists = null }
     }
+    /** Every saved setting [pick] accepts (each from the file it belongs to), plain values only: a theme code's content. */
+    fun savedOf(pick: (String) -> Boolean): Map<String, Any> {
+        val out = HashMap<String, Any>()
+        for (p in listOf(dev, own).distinct()) for ((k, v) in p.all) if (v != null && pick(k) && sp(k) === p && (v is Boolean || v is Int || v is Float || v is String)) out[k] = v
+        return out
+    }
     /** Of [keys], the ones set on this TV (or profile): what "back to default" removes. */
     fun setKeys(keys: Collection<String>): List<String> = keys.filter { sp(it).contains(it) }
 
-    private fun b(k: String, d: Boolean): Boolean { rev.intValue; if (probed(k)) return d; return sp(k).getBoolean(k, d) }
-    private fun i(k: String, d: Int): Int { rev.intValue; if (probed(k)) return d; return sp(k).getInt(k, d) }
-    private fun f(k: String, d: Float): Float { rev.intValue; if (probed(k)) return d; return sp(k).getFloat(k, d) }
+    // What each setting is when nothing was saved, noted as it is read: a theme code leaves out a saved value that is
+    // only the default again (half of a look's saved settings are), which is what keeps the code short.
+    private val defaults = java.util.concurrent.ConcurrentHashMap<String, Any>()
+    /** [k]'s default, once it was read in this run; null: not known (yet). */
+    fun defaultOf(k: String): Any? = defaults[k]
+    // (A value of another kind where a switch belongs, from a code or a file made elsewhere: the default, and the
+    // wrong value is taken out, never a crash at every start.)
+    private fun b(k: String, d: Boolean): Boolean { rev.intValue; defaults.putIfAbsent(k, d); if (probed(k)) return d; val p = sp(k)
+        return try { p.getBoolean(k, d) } catch (e: ClassCastException) { p.edit().remove(k).apply(); d } }
+    // (A number kept as the other kind of number, a whole 1 where 1.0 belongs: read as it is and written back in its
+    // own kind, never a crash. A theme code's first version lost the ".0" of whole numbers and Glassio closed at the
+    // next read: seen on the Streamer.)
+    private fun i(k: String, d: Int): Int { rev.intValue; defaults.putIfAbsent(k, d); if (probed(k)) return d; val p = sp(k)
+        return try { p.getInt(k, d) } catch (e: ClassCastException) { ((p.all[k] as? Number)?.toInt() ?: d).also { p.edit().putInt(k, it).apply() } } }
+    private fun f(k: String, d: Float): Float { rev.intValue; defaults.putIfAbsent(k, d); if (probed(k)) return d; val p = sp(k)
+        return try { p.getFloat(k, d) } catch (e: ClassCastException) { ((p.all[k] as? Number)?.toFloat() ?: d).also { p.edit().putFloat(k, it).apply() } } }
     // A value saved as another type (a list of one number set from a computer was stored as a number) is read as
     // text instead of crashing.
-    private fun s(k: String, d: String): String { rev.intValue; if (probed(k)) return d; val sp = sp(k); return runCatching { sp.getString(k, d) ?: d }.getOrElse { sp.all[k]?.toString() ?: d } }
+    private fun s(k: String, d: String): String { rev.intValue; defaults.putIfAbsent(k, d); if (probed(k)) return d; val sp = sp(k); return runCatching { sp.getString(k, d) ?: d }.getOrElse { sp.all[k]?.toString() ?: d } }
     // A value written again unchanged changes nothing: every write redraws whatever read any setting (it bumps [rev]),
     // and some were written over and over with the same value.
     private fun putB(k: String, v: Boolean) { val sp = sp(k); if (sp.contains(k) && sp.getBoolean(k, !v) == v) return; sp.edit().putBoolean(k, v).apply(); wrote(k) }
@@ -95,7 +114,12 @@ class Settings(private val ctx: Context) {
         @Suppress("UNCHECKED_CAST")
         put.forEach { (k, v) -> val ed = ed(k); when (v) { is Boolean -> ed.putBoolean(k, v); is Int -> ed.putInt(k, v); is Long -> ed.putLong(k, v)
             is Float -> ed.putFloat(k, v); is String -> ed.putString(k, v); is Set<*> -> ed.putStringSet(k, v as Set<String>) } }
+        // (A look that carries the settings of before the one colour and not the colour itself, from a sync with an
+        // older Glassio: this TV's own colour goes, so the merge below makes it again from what came.)
+        if ("skinColor" !in put && put.keys.any { it in OLD_COLOUR }) ed("skinColor").remove("skinColor")
         eds.values.forEach { it.apply() }
+        // (A look from before the one colour, from a sync with an older Glassio or an old theme code: made from what came.)
+        mergeColours()
         com.glasslauncher.tv.ui.Glow.amount = glowSize
         I18n.lang = lang
         touch()
@@ -614,6 +638,90 @@ class Settings(private val ctx: Context) {
     var dockStrip: Boolean get() = b("dockStrip", true); set(v) = putB("dockStrip", v)
     /** No glass behind the dock: only the icons. */
     var dockGlassOff: Boolean get() = b("dockGlassOff", false); set(v) = putB("dockGlassOff", v)
+    /** The dock as one row of nearly square icons, each on a plate of a colour of your choice, with nothing behind them. */
+    var dockTiles: Boolean get() = b("dockTiles", false); set(v) = putB("dockTiles", v)
+    /** The square icons' plate: "theme" (the icons' own style), "auto" (the colour of the picture, video or title behind), a colour's name (ui.TileColors) or "#RRGGBB". */
+    var tilesColor: String get() = s("tilesColor", "black"); set(v) = putS("tilesColor", v)
+    /** How solid that plate is, 0.1 .. 1. */
+    var tilesAlpha: Float get() = f("tilesAlpha", 0.45f); set(v) = putF("tilesAlpha", v.coerceIn(0.1f, 1f))
+    /** A banner (a wide icon) fills its square plate, cut at the sides; off: the whole banner, smaller. */
+    var tilesFill: Boolean get() = b("tilesFill", true); set(v) = putB("tilesFill", v)
+    /** The square icons' offset from their place, in dp of a 960-wide screen: up, and to the right (negative: left). */
+    // (Up is small on purpose, his ask: 50 at most, so the pages above the icons always keep their room.)
+    var tilesUp: Int get() = i("tilesUp", 0).coerceIn(0, 50); set(v) = putI("tilesUp", v.coerceIn(0, 50))
+    var tilesSide: Int get() = i("tilesSide", 0); set(v) = putI("tilesSide", v.coerceIn(-400, 400))
+    /** The room between two of those icons, in dp of a 960-wide screen. */
+    var tilesGap: Int get() = i("tilesGap", 17); set(v) = putI("tilesGap", v.coerceIn(0, 60))
+    /** Their shape: "square" (nearly), "round", "wide" (more of a rectangle than the dock's usual icons) or "logo" (the icon alone, no plate). */
+    var tilesShape: String get() = s("tilesShape", "square"); set(v) = putS("tilesShape", v)
+    /** Their size, 0.5 .. 1: smaller icons with the same room between them. */
+    var tilesSize: Float get() = f("tilesSize", 1f); set(v) = putF("tilesSize", v.coerceIn(0.5f, 1f))
+    /** The selected one: "dark" (it grows and its plate deepens) or "rim" (a line round it, as the other docks' focus). */
+    var tilesFocus: String get() = s("tilesFocus", "dark"); set(v) = putS("tilesFocus", v)
+    /** With the line round the selected one: in the icon's own colour instead of white. */
+    var tilesRimIcon: Boolean get() = b("tilesRimIcon", false); set(v) = putB("tilesRimIcon", v)
+    /** With the theme's plate: a colour through the glass (a name of ui.TileColors, "none": clear), at [tilesAlpha]: the icons' and all the other glass, in place of [glassColor] while it is set. */
+    var tilesGlassTint: String get() = s("tilesGlassTint", "none"); set(v) = putS("tilesGlassTint", v)
+    /** The large clock and its date in the icons' plate colour (its own switch, apart from [tilesEverywhere]). */
+    var tilesClock: Boolean get() = b("tilesClock", false); set(v) = putB("tilesClock", v)
+    /** A soft light over the top of each plate, fading down, like polished glass. */
+    var tilesSheen: Boolean get() = b("tilesSheen", true); set(v) = putB("tilesSheen", v)
+    /** How strong that light is: 1 = as it was made, up to 2. */
+    var tilesSheenAmount: Float get() = f("tilesSheenAmount", 1f); set(v) = putF("tilesSheenAmount", v.coerceIn(0f, 2f))
+    /** The row spans the screen whatever the icons' size: as many icons as fit whole, not only [dockColumns]. */
+    var tilesFillRow: Boolean get() = b("tilesFillRow", true); set(v) = putB("tilesFillRow", v)
+    /** The top bar's writing (clock, date, weather) and the settings button's picture background in the icons' colour. */
+    var tilesTopBar: Boolean get() = b("tilesTopBar", false); set(v) = putB("tilesTopBar", v)
+    /** How strong the glow of a selected floating icon is (behind a logo, or round a plate): 0 .. 2, 1 = as made. */
+    var tilesGlowAmount: Float get() = f("tilesGlowAmount", 1f); set(v) = putF("tilesGlowAmount", v.coerceIn(0f, 2f))
+    /** Logo only: a soft glow behind the selected logo. */
+    var tilesLogoGlow: Boolean get() = b("tilesLogoGlow", true); set(v) = putB("tilesLogoGlow", v)
+    /** The icons' plate colour and focus look also on the island, the menu, the player's and the carousel's buttons, and the music apps' and inputs' cards. */
+    var tilesEverywhere: Boolean get() = b("tilesEverywhere", false); set(v) = putB("tilesEverywhere", v)
+    /** The square icons are what the dock is now (never the column on the left, which keeps its own shape). */
+    val tilesOn: Boolean get() = dockTiles && !(bgMode != "carousel" && dockPos == "left")
+
+    /**
+     * The look's one colour (his ask: it was three settings, the glass colour, the floating icons' plate colour and the
+     * colour on their glass): "none", "auto" (the colour of the picture, video or title behind) or a name of
+     * ui.TileColors. It goes through all the glass, whatever the dock's shape; the floating icons' plain plates are it.
+     */
+    var skinColor: String get() = s("skinColor", "none"); set(v) = putS("skinColor", v)
+    /** How strong that colour is, 0.1 .. 1 (on glass never more than 0.8). */
+    var skinAlpha: Float get() = f("skinAlpha", 0.4f); set(v) = putF("skinAlpha", v.coerceIn(0.1f, 1f))
+    /** The floating icons' plates: plain, in the colour (black with none); off: the theme's own plates, the colour through their glass. */
+    var skinPlain: Boolean get() = b("skinPlain", true); set(v) = putB("skinPlain", v)
+    /**
+     * How the selected icon shows, one choice (it was the icons' *Selected icon plate* and the floating icons' own two):
+     * "glass" (the theme's own), "light" / "dark" / "amoled" (a plate behind it, with *Colour on focus*), "deepen",
+     * "rim" (a line round it) or "rimIcon" (the line in the icon's colour).
+     */
+    var focusLook: String get() = s("focusLook", "glass"); set(v) = putS("focusLook", v)
+    /** *Colour on focus*: what the icons are until selected: "white" (dark on a light plate), "black", or "colour" (the look's colour). */
+    var focusInk: String get() = s("focusInk", "white"); set(v) = putS("focusInk", v)
+    /**
+     * The settings above made from the ones they replace, once (and again after a look from before them is taken: a
+     * theme code, a restore): while `skinColor` was never saved.
+     */
+    private val OLD_COLOUR = setOf("glassColor", "glassColorAmount", "tilesColor", "tilesGlassTint", "tilesAlpha")
+    fun mergeColours() {
+        if (sp("skinColor").contains("skinColor")) return
+        val tiles = tilesOn; val theme = tilesColor == "theme"
+        // (The floating icons' black plate was the default, never a colour through the glass. Theme plates with no
+        // colour of their own carried the glass colour, like every other glass.)
+        val colour = if (!tiles) glassColor else if (theme) tilesGlassTint.takeIf { it != "none" } ?: glassColor else tilesColor.takeIf { it != "black" } ?: "none"
+        skinColor = colour
+        // (Only where a strength was in use: with no colour the glass colour's 20 % would later be the plates' strength.)
+        if (tiles) skinAlpha = tilesAlpha else if (colour != "none") skinAlpha = glassColorAmount
+        if (tiles) skinPlain = !theme
+        // (A colour through the glass was on all the glass before; *Same colours everywhere* off now keeps it to the dock.)
+        if (colour != "none" && (!tiles || theme)) tilesEverywhere = true
+        // (Left on from a try of the floating icons: they only counted there, and now count with any dock.)
+        if (!tiles) { if (tilesClock) tilesClock = false; if (tilesTopBar) tilesTopBar = false }
+        val fl = if (tiles && tilesFocus == "rim") (if (tilesRimIcon) "rimIcon" else "rim")
+            else if (tiles && (!theme || tilesGlassTint != "none")) "deepen" else focusPlate
+        if (fl != "glass") focusLook = fl
+    }
     /** Down from the dock's last row opens the Library. */
     var libraryDown: Boolean get() = b("libraryDown", true); set(v) = putB("libraryDown", v)
 
@@ -794,6 +902,8 @@ class Settings(private val ctx: Context) {
     var bgInfoPos: String get() = s("bgInfoPos", "tl"); set(v) = putS("bgInfoPos", v)
     /** Shown for this many seconds after each change (0 = always). */
     var bgInfoSec: Int get() = i("bgInfoSec", 10); set(v) = putI("bgInfoSec", v.coerceIn(0, 600))
+    /** What [bgInfoSec] was before the menu's *Clock style* made the info stay for a small clock (0: nothing to put back). */
+    var bgInfoSecWas: Int get() = i("bgInfoSecWas", 0); set(v) = putI("bgInfoSecWas", v.coerceIn(0, 600))
     /** Your own background: a large clock in the middle, like a phone's lock screen. */
     var bgClock: Boolean get() = b("bgClock", true); set(v) = putB("bgClock", v)
     /** Your own background: Continue Watching as small glass cards above the dock (off: nothing there, as before). */
@@ -809,6 +919,14 @@ class Settings(private val ctx: Context) {
     var squareCorners: Boolean get() = b("squareCorners", false); set(v) = putB("squareCorners", v)
     /** Large clock: "theme" (glass numerals in the glass themes, black on Black on white) or "white". */
     var bgClockStyle: String get() = s("bgClockStyle", "theme"); set(v) = putS("bgClockStyle", v)
+    /** The large clock's digits in every look: tall and narrow like Still Glass's (off: the wide ones it had). */
+    var bgClockTall: Boolean get() = b("bgClockTall", true); set(v) = putB("bgClockTall", v)
+    /** The large clock as an analog one (hands and hour marks, nothing behind them): over your background, and on the screensaver. */
+    var bgClockAnalog: Boolean get() = b("bgClockAnalog", false); set(v) = putB("bgClockAnalog", v)
+    var saverClockAnalog: Boolean get() = b("saverClockAnalog", false); set(v) = putB("saverClockAnalog", v)
+    /** Where the analog clock stands: "move" (on the screensaver another place with each video, like Apple's; over the
+     *  background the middle), "middle" (the large clock's place), "left" or "right" (at the side, the same height). */
+    var bgClockAnalogPos: String get() = s("bgClockAnalogPos", "move"); set(v) = putS("bgClockAnalogPos", v)
     /** How much of the picture the large clock's glass digits show, 10–100 % (lower: clearer glass, mostly its rim). */
     var bgClockGlass: Int get() = i("bgClockGlass", 20); set(v) = putI("bgClockGlass", v.coerceIn(10, 100))
     /** The large clock's date in white, whatever the time's look. */
@@ -924,6 +1042,8 @@ class Settings(private val ctx: Context) {
     var menuSearch: Boolean get() = b("menuSearch", true); set(v) = putB("menuSearch", v)
     /** "Manage from phone" in the side menu: the phone page's QR code in two presses (#33). */
     var menuPhone: Boolean get() = b("menuPhone", true); set(v) = putB("menuPhone", v)
+    /** *Sleep timer* in the side menu: OK goes to the next time (15 min … 2 h, then off). */
+    var menuSleep: Boolean get() = b("menuSleep", false); set(v) = putB("menuSleep", v)
     /** The words searched before (newest first, one a line), and whether they are kept at all. */
     var searchRecent: Boolean get() = b("searchRecent", true); set(v) = putB("searchRecent", v)
     var searchHistory: List<String> get() = list("searchHistory"); set(v) = putList("searchHistory", v)
@@ -958,6 +1078,10 @@ class Settings(private val ctx: Context) {
     var inputsOrder: List<String> get() = list("inputsOrder"); set(v) = putList("inputsOrder", v)
     /** The island: a song name too long for it scrolls by (else it is shortened with "…"). */
     var islandMarquee: Boolean get() = b("islandMarquee", true); set(v) = putB("islandMarquee", v)
+    /** The open island: the time, the date and the weather beside the bars (above the song when its name is long). */
+    var islandOpenInfo: Boolean get() = b("islandOpenInfo", true); set(v) = putB("islandOpenInfo", v)
+    /** The open island: a name too long for it scrolls by, as in the small island (off: shortened with …). */
+    var islandOpenMarquee: Boolean get() = b("islandOpenMarquee", true); set(v) = putB("islandOpenMarquee", v)
     /** Seconds a paused song stays in the island before it goes (0 at once, -1 never; #49). */
     /** After a crash, its report goes without asking (off: the next start asks, with the report to read first). */
     var crashAutoSend: Boolean get() = b("crashAutoSend", false); set(v) = putB("crashAutoSend", v)
