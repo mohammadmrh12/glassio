@@ -302,6 +302,8 @@ object MusicUi {
 
     /** The island opened up (▲ on the screensaver) with its buttons; [islandSel] is the button selected. */
     val islandOpen = mutableStateOf(false)
+    /** How tall the open island is (dp at size 1): what stands under it keeps clear of it (the large clock). */
+    val islandTall = mutableStateOf(144f)
     val islandSel = androidx.compose.runtime.mutableIntStateOf(2)
     /** The paused song the island went away from (it isn't shown again until something plays). */
     @Volatile var awayKey: String? = null
@@ -427,6 +429,10 @@ fun MusicBars(playing: Boolean, color: Color, modifier: Modifier) {
     }
 }
 
+/** The island's opening and closing: how long its shape takes, and its curve (quick at first, easing onto its size, never past it). */
+private const val ISLAND_GROW_MS = 240
+private val IslandEase = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0f, 0f, 1f)
+
 /**
  * The island at the top of the screensaver while music plays (like the iPhone's): artwork, song, progress and the
  * bars. Black or glass, floating a little below the top or joined to it (like a MacBook's notch).
@@ -441,8 +447,10 @@ fun MusicIsland(app: GlassApp, s: Float) {
     // Its look, as the dock's panel is drawn: with the theme (Black AMOLED black, Black on white white, Frosted
     // frosted, Clear clear, Still Glass still glass), or chosen.
     val look = when (st.islandStyle) { "none" -> "none"; "black" -> "amoled"; "glass" -> "water_still"; else -> themeLook(st) }
-    val ink = if (look == "bow") Color(0xFF111114) else Color.White
-    val inkOn = if (look == "bow") Color.White else Color.Black
+    // (*Same colours everywhere*: the floating icons' plate instead of the glass, unless the island has no background.)
+    val skin = TileSkin.forPanels()?.takeIf { look != "none" }?.let { TileSkin.panel(it, TileSkin.light(it)) }
+    val ink = if (skin != null) TileSkin.ink(skin) else if (look == "bow") Color(0xFF111114) else Color.White
+    val inkOn = if (ink == Color.White) Color.Black else Color.White
     // No background at all: the song and buttons float over the picture (with a soft shadow to stay readable).
     val bare = look == "none"
     val attached = st.islandAttached
@@ -466,12 +474,15 @@ fun MusicIsland(app: GlassApp, s: Float) {
     // being drawn crashed the home screen once — "a state created after the snapshot was taken".)
     val color = remember(tr.art) { if (st.islandBars == "white") ink else MusicUi.tint(tr.art) }
     val enter = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { enter.animateTo(1f, androidx.compose.animation.core.spring(0.7f, 260f)) }
+    LaunchedEffect(Unit) { enter.animateTo(1f, tween(240, easing = IslandEase)) }
     val img = remember(tr.art) { tr.art?.asImageBitmap() }
-    // Like the iPhone's Dynamic Island: one shape that grows from its middle (springy, settling softly), its
-    // corners rounding out a little, the new content fading in once there is room for it.
-    val morph = androidx.compose.animation.core.spring<androidx.compose.ui.unit.IntSize>(0.82f, 320f)
-    val grow by animateFloatAsState(if (open) 1f else 0f, androidx.compose.animation.core.spring(0.82f, 320f), label = "island")
+    // One shape that grows from its middle in one even movement, its corners rounding out a little: what is in it
+    // fades away first, and the new content fades in once the shape is nearly there. No spring (his ask, from a
+    // recording of another launcher's island read frame by frame: empty within ~70 ms, grown within ~200, never past
+    // its size, the content in over the next ~130). It was springy: the shape went past its size and came back, which
+    // read as a shake.
+    val morph = tween<androidx.compose.ui.unit.IntSize>(ISLAND_GROW_MS, easing = IslandEase)
+    val grow by animateFloatAsState(if (open) 1f else 0f, tween(ISLAND_GROW_MS, easing = IslandEase), label = "island")
     val r = (22 * k + 6 * k * grow).dp
     val shape = if (attached) RoundedCornerShape(bottomStart = r, bottomEnd = r) else RoundedCornerShape(r)
     Box(Modifier.fillMaxWidth().padding(top = if (attached) 0.dp else (14 * s + st.islandOffset * s).dp), contentAlignment = Alignment.TopCenter) {
@@ -488,11 +499,12 @@ fun MusicIsland(app: GlassApp, s: Float) {
             val p = m.measure(androidx.compose.ui.unit.Constraints.fixed(c.maxWidth, c.maxHeight + extra))
             layout(c.maxWidth, c.maxHeight) { p.place(0, -extra) }
         } else Modifier
-        if (!bare) GlassPanel(Modifier.matchParentSize().then(up), radius = r, style = look, refract = look.startsWith("water") || look == "liquid", cache = settled) {}
+        if (skin != null) Box(Modifier.matchParentSize().then(up).clip(RoundedCornerShape(r)).background(skin))
+        else if (!bare) GlassPanel(Modifier.matchParentSize().then(up), radius = r, style = look, refract = look.startsWith("water") || look == "liquid", cache = settled) {}
         androidx.compose.animation.AnimatedContent(
             targetState = open,
             transitionSpec = {
-                (androidx.compose.animation.fadeIn(tween(220, delayMillis = 110)) togetherWith androidx.compose.animation.fadeOut(tween(110)))
+                (androidx.compose.animation.fadeIn(tween(140, delayMillis = ISLAND_GROW_MS - 60)) togetherWith androidx.compose.animation.fadeOut(tween(80)))
                     .using(androidx.compose.animation.SizeTransform(clip = true) { _, _ -> morph })
             },
             contentAlignment = Alignment.TopCenter,
@@ -542,14 +554,46 @@ fun MusicIsland(app: GlassApp, s: Float) {
                 MusicBars(tr.playing, color, Modifier.size((20 * k).dp, (16 * k).dp))
             } else Column(Modifier.padding(start = (18 * k).dp, end = (18 * k).dp, top = ((if (attached) 18 else 15) * k).dp, bottom = (16 * k).dp)) {
                 // Open: the artwork, the song, its progress and the buttons (shuffle, ◀◀, play / pause, ▶▶, stop, the app's list).
+                // The time, the date and the weather (*Time, date and weather when open*, on): beside the bars when the
+                // song's name leaves them room; a long name gets the whole line, scrolling by like the small island's
+                // (*Scroll long names when open*, on), and they go above it.
+                val time by androidx.compose.runtime.produceState(clockText(st.clock24h), st.clock24h) { while (true) { value = clockText(st.clock24h); kotlinx.coroutines.delay(5_000) } }
+                val wx by app.weather.now.collectAsState()
+                val info = st.islandOpenInfo
+                val day = remember(time) { java.text.SimpleDateFormat("EEE d MMM", com.glasslauncher.tv.data.I18n.dateLocale).format(java.util.Date()) }
+                val sky = wx?.let { w -> w.temp(st.weatherF) + (if (w.condition.isNotBlank()) " " + w.condition else "") }
+                val under = listOfNotNull(day, sky).joinToString("  ·  ")
+                val measure = androidx.compose.ui.text.rememberTextMeasurer()
+                val density = androidx.compose.ui.platform.LocalDensity.current
+                val nameStyle = androidx.compose.ui.text.TextStyle(fontSize = (13 * k).sp, fontWeight = FontWeight.SemiBold)
+                val roomPx = with(density) { (262 * k).dp.toPx() }
+                val nameW = remember(tr.title, k) { measure.measure(tr.title, nameStyle, maxLines = 1, softWrap = false).size.width }
+                val infoW = remember(time, under, k) { maxOf(
+                    measure.measure(time, androidx.compose.ui.text.TextStyle(fontSize = (15 * k).sp, fontWeight = FontWeight.Bold), maxLines = 1, softWrap = false).size.width,
+                    measure.measure(under, androidx.compose.ui.text.TextStyle(fontSize = (11 * k).sp, fontWeight = FontWeight.Medium), maxLines = 1, softWrap = false).size.width) }
+                val beside = info && nameW + infoW + with(density) { (12 * k).dp.toPx() } <= roomPx
+                androidx.compose.runtime.SideEffect { val h = if (info && !beside) 168f else 144f; if (MusicUi.islandTall.value != h) MusicUi.islandTall.value = h }
+                if (info && !beside) {
+                    Plain(time + "  ·  " + under, color = ink.copy(alpha = 0.92f), fontSize = (12 * k).sp, fontWeight = FontWeight.SemiBold, maxLines = 1, textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                        modifier = Modifier.width((358 * k).dp))
+                    Spacer(Modifier.height((7 * k).dp))
+                }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size((52 * k).dp).clip(RoundedCornerShape((10 * k).dp)).background(Color.White.copy(alpha = 0.1f))) {
                         if (img != null) Image(img, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                     }
                     Spacer(Modifier.width((12 * k).dp))
-                    Column(Modifier.width((262 * k).dp)) {
-                        Plain(tr.title, color = ink, fontSize = (13 * k).sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        if (tr.artist.isNotBlank()) Plain(tr.artist, color = ink.copy(alpha = 0.88f), fontSize = (11 * k).sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Row(Modifier.width((262 * k).dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            // (Scrolling only while it plays, as in the small island: it redraws the screen while it moves.)
+                            if (st.islandOpenMarquee && tr.playing && nameW > roomPx) androidx.compose.runtime.key(tr.title) { IslandName(tr.title, ink, k, (262 * k).dp, 13f, FontWeight.SemiBold) }
+                            else Plain(tr.title, color = ink, fontSize = (13 * k).sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            if (tr.artist.isNotBlank()) Plain(tr.artist, color = ink.copy(alpha = 0.88f), fontSize = (11 * k).sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        if (beside) Column(Modifier.padding(start = (12 * k).dp), horizontalAlignment = Alignment.End) {
+                            Plain(time, color = ink, fontSize = (15 * k).sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                            Plain(under, color = ink.copy(alpha = 0.9f), fontSize = (11 * k).sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                        }
                     }
                     Spacer(Modifier.width((10 * k).dp))
                     MusicBars(tr.playing, color, Modifier.size((22 * k).dp, (18 * k).dp))
@@ -601,7 +645,8 @@ private fun MusicButton(size: Dp, look: String, light: Boolean, modifier: Modifi
     val back = androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current
     var f by remember { mutableStateOf(false) }
     val sc by animateFloatAsState(if (f) 1.12f else 1f, androidx.compose.animation.core.spring(0.7f, 700f), label = "mb")
-    val (bg, fg) = when (look) {
+    val skin = TileSkin.plate.value
+    val (bg, fg) = if (skin != null) (if (f) TileSkin.picked(skin) else skin) to TileSkin.ink(skin) else when (look) {
         "white" -> if (f) Color.Black to Color.White else Color.White.copy(alpha = 0.92f) to Color.Black
         "black" -> if (f) Color.White to Color.Black else Color.Black.copy(alpha = 0.7f) to Color.White
         else -> if (f) (if (light) Color(0xFF111114) else Color.White.copy(alpha = 0.95f)) to (if (light) Color.White else Color.Black)
@@ -609,6 +654,7 @@ private fun MusicButton(size: Dp, look: String, light: Boolean, modifier: Modifi
     }
     Box(
         modifier.graphicsLayer { scaleX = sc; scaleY = sc }.size(size).clip(CircleShape).background(bg)
+            .then(if (skin != null && f && !TileSkin.deepen) Modifier.border(1.4.dp, fg.copy(alpha = 0.9f), CircleShape) else Modifier)
             .onFocusChanged { f = it.isFocused }
             // Back: always to the home screen's own Back (unhandled here, the first press only moved the selection
             // off the button and nothing happened).
@@ -936,7 +982,7 @@ private fun Modifier.menuLit(light: Boolean): Modifier {
  * moves by whole pixels, one step every second frame (an even 30 a second), the same as a search card's name.
  */
 @Composable
-private fun IslandName(name: String, ink: Color, k: Float, maxW: androidx.compose.ui.unit.Dp) {
+private fun IslandName(name: String, ink: Color, k: Float, maxW: androidx.compose.ui.unit.Dp, size: Float = 11f, weight: FontWeight = FontWeight.Bold) {
     val density = androidx.compose.ui.platform.LocalDensity.current
     var textW by remember(name) { androidx.compose.runtime.mutableIntStateOf(0) }
     var boxW by remember { androidx.compose.runtime.mutableIntStateOf(0) }
@@ -957,7 +1003,7 @@ private fun IslandName(name: String, ink: Color, k: Float, maxW: androidx.compos
         }
     }
     // (Material's Text with softWrap off: the name, a song's own words, is never translated.)
-    @Composable fun words(m: Modifier = Modifier) = androidx.compose.material3.Text(name, color = ink, fontSize = (11 * k).sp, fontWeight = FontWeight.Bold,
+    @Composable fun words(m: Modifier = Modifier) = androidx.compose.material3.Text(name, color = ink, fontSize = (size * k).sp, fontWeight = weight,
         maxLines = 1, softWrap = false, modifier = m)
     Box(Modifier.widthIn(max = maxW).onSizeChanged { boxW = it.width }.clipToBounds()) {
         Row(Modifier.wrapContentWidth(Alignment.Start, unbounded = true).graphicsLayer { translationX = -x.intValue.toFloat() }) {

@@ -2,6 +2,58 @@
 
 What changed in each version of Glassio. Downloads: [Releases](https://github.com/mohammadmrh12/glassio/releases) · [العربية](docs/CHANGELOG.ar.md)
 
+## 4.9.0-beta2 — one colour for the look, short theme codes
+
+A beta: try it from Settings → About → Updates → *Beta*.
+
+- **One colour for the whole look** (Settings → Look & menu → *Colour*, and the menu's Themes page): *Glass colour*,
+  the floating icons' *Plate colour* and *Colour on the glass* are one setting now, with one strength. None, the
+  colour of the picture, title or video behind, or one of 23 colours. It works with every dock, not only the floating
+  icons (asked for in #55): the regular dock and the strip take it on their glass. *Same colours everywhere* decides
+  whether the menus, the island, the buttons and the rest take it too, or only the dock and its icons. The colour that
+  follows the picture changes with the title's own fade, and stands still during the screensaver.
+- **Floating icons → Plates:** *With the theme* (the theme's own plates, the colour through them) or *Plain*.
+- **Selected icon**, one choice for every dock: as the theme, deepens, an outline (white or in the icon's colour), or
+  with *Colour on focus* a white, dark or black plate. *Colour on focus* → *Icons at rest*: white, black, or in the
+  look's colour.
+- **Short theme codes:** a look is now about 200 letters and digits in groups of five (it was about 900 characters),
+  shown large beside its QR code, so it can be read off one TV and typed on another. Small letters, spaces and missing
+  dashes are fine; a wrong character is refused. Older codes still work.
+- **Large clock:** *Tall digits* (on) gives every style the tall narrow digits Still Glass had; the colour now shows
+  on Still Glass at any *Glass* opacity; the clock moves clear of the island, open or closed, at any island size.
+- **The menu's Themes page:** Colour (opens the list), Colour strength, Same colours everywhere, Colour on focus,
+  Selected icon, Dock from edge to edge, Plates.
+- Fixed: with a background video that isn't the screen's shape (a tall one, 4:3), the dock's glass and the clock
+  showed another part of the video than the page behind them.
+- Fixed: a value of the wrong kind where a switch belongs can no longer close Glassio.
+- After the update: your glass colour, plate colour and selected-icon choice are carried over into the new settings.
+  With a glass colour in use the carousel's and the player's buttons take it too (*Same colours everywhere* turns that
+  off, together with the menus), and the large clock's digits are tall (*Tall digits* turns that off).
+
+## 4.9.0-beta1 — floating icons, theme codes
+
+A beta: try it from Settings → About → Updates → *Beta*.
+
+- **Floating icons** (Settings → Dock & icons → *Floating icons, no dock*, off by default; also in the menu's Themes):
+  the dock as one row of icons standing on their own, with no dock behind them. Square, round, a wider rectangle, or
+  the logo alone. Each on a plate of a colour from a list, of the colour of the picture, title or video behind, or on
+  the theme's own glass with a colour laid on it. Their size, the room between them, a sheen, a small offset up and
+  sideways; the selected icon grows and deepens, or gets an outline (in the icon's own colour if you like); a lone
+  logo grows with a glow that follows its outline. *As many as fit* fills the row from edge to edge.
+- **The same colours on the rest of the screen**, each its own switch: the island, the menu, the page dots, the
+  search bar, the player's and the carousel's buttons, the music apps' and inputs' cards; the large clock and its
+  date; the top bar's clock, weather and the settings button's picture.
+- **Theme codes:** a look as one piece of text to hand to someone else (Settings → Look & menu → *Share this look* shows
+  it as a QR code; *Manage from phone* → Look & menu → *Theme code* copies it or takes another). Only how Glassio
+  looks: never accounts, keys or your apps.
+- **The island** opens in one even movement (it sprang past its size and back), and the open island shows the time,
+  the date and the weather; a long song name scrolls there too.
+- **The large clock's digits sit right under the date**, the same in every look.
+- **Dates in your language:** the day and the month on the wallpaper, in the menu, on the screensaver and in the
+  island were English in every language (#58).
+- **Search:** the earlier searches show only while the selection is on the search bar.
+- Fixed: a setting saved as the wrong kind of number can no longer close Glassio.
+
 ## 4.8.1 — back in the dock after an uninstall, new starting choices
 
 - **After uninstalling an app from the dock** (its menu → *App info* → Uninstall) the selection came back on the Play

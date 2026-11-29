@@ -34,6 +34,9 @@ Latest: **4.8.1** — the selection back in the dock after an app is uninstalled
 remote buttons with a press, double press and hold, a TV inputs button, see-through glass over a video, *Recommended
 for this TV*. What changed in every version: [CHANGELOG](CHANGELOG.md).
 
+Latest beta: **4.9.0-beta2** — floating icons (the dock as icons standing on their own, in your shape and colour), one colour for the whole look with any dock, short theme codes to share a look, the island's new opening, dates in your language
+([release](https://github.com/mohammadmrh12/glassio/releases/tag/v4.9.0-beta2); Settings → About → Updates → *Beta*).
+
 - **Home screen** — an endless carousel from your Nuvio / Stremio / Jellyfin catalogs with trailers (subtitles in your
   language), logos, backdrop galleries and Continue Watching; opens titles in Nuvio, Stremio, Jellyfin or the streaming app.
 - **Search** — films, series, YouTube videos and songs, opened where you can watch them.

@@ -646,7 +646,8 @@ fun LiquidSurface(
         // (Only glass that sits on glass may leave it out: the strip dock itself bends nothing, and so do the carousel's
         // buttons and any dock with refraction at 0. They sit on the page, and lost their colour for the length of
         // every slide: the dock went a quarter brighter and back with each title.)
-        val gTint = GlassTint.color.value
+        // (*Same colours everywhere* off: only the dock's own glass and its icons carry the colour.)
+        val gTint = if (GlassTint.everywhere.value || LocalDockGlass.current) GlassTint.color.value else Color.Transparent
         val onGlass = LocalOnGlass.current
         if (gTint.alpha > 0f && DebugHide.intValue and 256 == 0) Canvas(Modifier.matchParentSize()) {
             val n = now()
@@ -1044,15 +1045,22 @@ object GlassPage {
  * A colour through all of Glassio's glass, like a tinted window film: none, black or petrol, at a strength.
  * Read while drawing, so changing it repaints the glass at once.
  */
+/** Inside the dock (its glass, its icons, the Apps folder): the look's colour shows there also with *Same colours everywhere* off. */
+val LocalDockGlass = androidx.compose.runtime.compositionLocalOf { false }
+
 object GlassTint {
     val color = androidx.compose.runtime.mutableStateOf(Color.Transparent)
-    val NAMES = linkedMapOf("none" to "None (clear)", "black" to "Black", "petrol" to "Petrol")
-    fun of(kind: String, amount: Float): Color = when (kind) {
-        "black" -> Color.Black.copy(alpha = amount.coerceIn(0f, 0.8f))
-        "petrol" -> Color(0xFF0B4650).copy(alpha = amount.coerceIn(0f, 0.8f))
-        else -> Color.Transparent
+    /** The colour goes through all the glass (*Same colours everywhere*); false: only what is in the dock ([LocalDockGlass]). */
+    val everywhere = androidx.compose.runtime.mutableStateOf(true)
+    /** The home screen's dock is up and sets the colour itself (see SkinHost in Dock.kt: it fades from one to the next). */
+    @Volatile var hosted = false
+    /** The look's colour through the glass, set at once (while no dock is up to do it: Settings, a sync, a theme code). */
+    fun apply(st: com.glasslauncher.tv.data.Settings) {
+        if (everywhere.value != st.tilesEverywhere) everywhere.value = st.tilesEverywhere
+        if (hosted) return
+        val c = TileColors.solid(st.skinColor)?.copy(alpha = st.skinAlpha.coerceAtMost(0.8f)) ?: if (st.skinColor == TileColors.AUTO) return else Color.Transparent
+        if (color.value != c) color.value = c
     }
-    fun apply(st: com.glasslauncher.tv.data.Settings) { color.value = of(st.glassColor, st.glassColorAmount) }
 }
 
 /**

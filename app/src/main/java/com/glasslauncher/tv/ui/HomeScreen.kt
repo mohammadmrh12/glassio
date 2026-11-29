@@ -865,7 +865,13 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
             slide = slideDir, slideKind = if (settings.slideAnim == "apple") SLIDE_APPLE else SLIDE_PUSH,
             pageNoSideShade = settings.slideAnim != "fade", blur = blur, blurDp = settings.blurRadius * 0.45f)
         val radius = settings.cornerRadius
-        val metrics = remember(s, maxWidth, settings.dockScale, settings.dockColumns) { DockMetrics(s, maxWidth.value, settings.dockScale, settings.dockColumns) }
+        // (The square icons: their own measures, and their *Up* counts as the dock's place for everything above it;
+        // not in the middle of the screen, where nothing stands above the dock.)
+        val tilesOn = settings.tilesOn
+        val tilesUp = if (tilesOn && !(settings.bgMode != "carousel" && settings.dockPos == "center")) settings.tilesUp else 0
+        val metrics = remember(s, maxWidth, settings.dockScale, settings.dockColumns, tilesOn, tilesUp, settings.tilesGap, settings.tilesShape, settings.tilesSize) {
+            DockMetrics(s, maxWidth.value, settings.dockScale, settings.dockColumns, tilesOn, tilesUp.toFloat(), settings.tilesGap.toFloat(), settings.tilesShape, settings.tilesSize)
+        }
 
         val envRef = androidx.compose.runtime.rememberUpdatedState(env)
         CompositionLocalProvider(LocalGlassEnv provides env, LocalGlassEnvRef provides envRef, LocalScale provides s) {

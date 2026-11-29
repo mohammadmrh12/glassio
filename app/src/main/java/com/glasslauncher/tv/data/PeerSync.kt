@@ -75,7 +75,7 @@ object PeerSync {
     )
     private val LOOK = setOf(
         "theme", "glass", "glassColor", "glassColorAmount", "glassTint", "blurRadius", "refraction", "tileStyle", "tileBacking", "tileLift",
-        "tileZoom", "dockStyle", "menuStyle", "panelStyle", "focusColor", "focusPlate", "heroButtonLook", "carouselShade", "stagePageBg", "glow", "glowSize", "cornerRadius", "squareCorners",
+        "tileZoom", "dockStyle", "menuStyle", "panelStyle", "focusColor", "focusPlate", "focusLook", "focusInk", "skinColor", "skinAlpha", "skinPlain", "heroButtonLook", "carouselShade", "stagePageBg", "glow", "glowSize", "cornerRadius", "squareCorners",
         "boldText", "settingsAccent", "settingsIcon", "settingsFrame", "logoWhite", "edgeBounce", "transitionMs", "slideAnim", "iconPack", "lang",
     )
     private val LISTS = setOf("library", "likes", "artPicks", "artChoice")
@@ -92,7 +92,7 @@ object PeerSync {
         k == "lockCode" || k == "lockedApps" || k.startsWith("lockHint") -> "lock"
         k in LOOK -> "look"
         k in LISTS -> "lists"
-        k.startsWith("dock") || k in setOf("hiddenApps", "showFolder", "folderPos", "showMobileApps", "inputsDock", "musicDock") -> "dock"
+        k.startsWith("dock") || prefixed(k, "tiles") || k in setOf("hiddenApps", "showFolder", "folderPos", "showMobileApps", "inputsDock", "musicDock") -> "dock"
         k.startsWith("channels") || k.startsWith("music") || k.startsWith("island") -> "channels"
         k.startsWith("saver") || k.startsWith("idle") || k == "useAppleAerials" -> "saver"
         k.startsWith("catalogs") || k == "perCatalog" -> "catalogs"

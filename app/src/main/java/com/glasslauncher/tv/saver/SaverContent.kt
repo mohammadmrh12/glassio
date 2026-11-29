@@ -701,7 +701,7 @@ fun SaverInfo(app: GlassApp, place: String, change: Int, look: InfoLook = InfoLo
     }
 }
 
-private fun dateLine(): String = java.text.SimpleDateFormat("EEEE, d MMMM", java.util.Locale.ENGLISH).format(java.util.Date())
+private fun dateLine(): String = java.text.SimpleDateFormat("EEEE, d MMMM", com.glasslauncher.tv.data.I18n.dateLocale).format(java.util.Date())
 
 /** Live copies of the screensaver's video for the glass clock (the home screen's own copies are in VideoFrames). */
 object SaverFrames {

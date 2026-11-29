@@ -13,6 +13,12 @@ object I18n {
     @Volatile var assets: android.content.res.AssetManager? = null
     @Volatile var lang: String = "en"
         set(v) { val was = field; field = v; load(v); if (was != v) rev.intValue++ }
+    /**
+     * The locale for a date written in words (the large clock's, the menu's, the screensaver's, the island's, the top
+     * bar's): the days' and months' names in Glassio's language, with Western digits. They were English in every
+     * language (#58: "the day of the week and month appear in English even though I have Glassio in Spanish").
+     */
+    val dateLocale: java.util.Locale get() = if (lang == "en" || lang.isBlank()) java.util.Locale.ENGLISH else runCatching { java.util.Locale.forLanguageTag("$lang-u-nu-latn") }.getOrDefault(java.util.Locale.ENGLISH)
     /** Counts the changes of language: a text on screen reads it, so it is drawn again in the new language at once. */
     val rev = androidx.compose.runtime.mutableIntStateOf(0)
 

@@ -89,6 +89,11 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
     val ink = if (light) Color(0xFF111114) else Color.White
     val soft = ink.copy(alpha = if (light) 0.55f else 0.62f)
     var themes by remember { mutableStateOf(false) }
+    // A list opened from a row of the menu (the colours).
+    var pickList by remember { mutableStateOf<DialogState?>(null) }
+    // The Themes row pressed last, by its name.
+    var pressed by remember { mutableStateOf<String?>(null) }
+    DialogHost(pickList) { pickList = null }
     var bgPage by remember { mutableStateOf(false) }
     var camPage by remember { mutableStateOf(false) }
     var saverPage by remember { mutableStateOf(false) }
@@ -111,7 +116,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
     val cams = remember(st.cameras) { st.cameras.mapNotNull { Cam.parse(it) } }
     var camIndex by remember { mutableIntStateOf(0) }
     // One requester per row: after a choice (the menu redraws in the new theme) focus comes back to the same row.
-    val reqs = remember { List(16) { FocusRequester() } }
+    val reqs = remember { List(20) { FocusRequester() } }
     var target by remember { mutableIntStateOf(0) }
     var current by remember { mutableIntStateOf(0) }
     val enter = remember { Animatable(0f) }
@@ -120,7 +125,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
     // Take focus from the settings button (or wherever it is): retry until a row has it.
     // (The row asked for, else the page's first row: a page that uses fewer rows than the one before left the row
     // number pointing at nothing (Music after Themes or Background: nothing selected, his report).)
-    LaunchedEffect(themes, bgPage, camPage, saverPage, saverSub, trailerPage, inputsPage, btPage, musicPage, phonePage, style) { inside = false; repeat(16) { delay(25); if (inside) return@LaunchedEffect
+    LaunchedEffect(themes, bgPage, camPage, saverPage, saverSub, trailerPage, inputsPage, btPage, musicPage, phonePage, style, st.dockTiles) { inside = false; repeat(16) { delay(25); if (inside) return@LaunchedEffect
         if (!runCatching { reqs[target.coerceIn(0, reqs.lastIndex)].requestFocus() }.getOrDefault(false)) runCatching { reqs[0].requestFocus() } } }
     var themesRow by remember { mutableIntStateOf(0) }
     var bgRow by remember { mutableIntStateOf(0) }
@@ -157,7 +162,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                 transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f)
             },
     ) {
-        GlassPanel(Modifier.fillMaxWidth(), radius = (24 * s).dp, style = style, darken = 0.25f) {
+        SkinPanel(Modifier.fillMaxWidth(), radius = (24 * s).dp, style = style, darken = 0.25f, darkInk = light) {
             Column(Modifier.fillMaxWidth().padding((14 * s).dp)) {
                 // A greeting for the profile in use, with its picture (Settings → Menu & themes → Greeting). It goes with
                 // the settings button just above and never says the same thing twice: a button that already reads
@@ -585,30 +590,66 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                     Box(Modifier.fillMaxWidth().padding(horizontal = (6 * s).dp).height(0.6.dp).background(ink.copy(alpha = 0.14f)))
                     Spacer(Modifier.height((6 * s).dp))
                     val n = THEMES.size
-                    // The glass's colour (none, black, petrol): OK goes to the next one.
-                    MenuRow(s, light, "Glass colour", GlassTint.NAMES[st.glassColor]?.substringBefore(" (") ?: "None",
-                        modifier = Modifier.focusRequester(reqs[n]), onFocused = { current = n },
-                        first = false, last = false, onLeft = back,
-                        glyph = { c -> drawCircle(if (st.glassColor == "petrol") Color(0xFF1E7A86) else if (st.glassColor == "black") Color.Black else c.copy(alpha = 0.25f), radius = size.minDimension * 0.32f) },
-                        onClick = { target = n; val k = GlassTint.NAMES.keys.toList(); st.glassColor = k[(k.indexOf(st.glassColor) + 1).mod(k.size)]; GlassTint.apply(st) })
+                    // The look's rows, one under the other; OK on one goes to its next choice. (One colour and one
+                    // selected-icon row: it was Glass colour, Plate colour and Colour on the glass, and Focus plate
+                    // apart from the floating icons' own: his "tidy this mess".)
                     val videoBg = st.bgMode == "video" || st.bgMode == "aerial"
-                    MenuRow(s, light, "Colour on focus", if (st.focusColor) "On" else "Off",
-                        modifier = Modifier.focusRequester(reqs[n + 1]), onFocused = { current = n + 1 },
-                        first = false, last = !st.focusColor && !videoBg, onLeft = back,
-                        glyph = { c -> glyph(if (st.focusColor) "dotOn" else "dotOff", c) }, onClick = { target = n + 1; st.focusColor = !st.focusColor })
-                    if (st.focusColor) MenuRow(s, light, "Focus plate", PLATE_NAMES[st.focusPlate] ?: "Dark",
-                        modifier = Modifier.focusRequester(reqs[n + 2]), onFocused = { current = n + 2 },
-                        first = false, last = !videoBg, onLeft = back,
-                        glyph = { c -> plateGlyph(st.focusPlate, c) },
-                        onClick = { target = n + 2; st.focusPlate = PLATES[(PLATES.indexOf(st.focusPlate) + 1).mod(PLATES.size)] })
-                    // Glass over a video background: bent (copies of the video) or see-through (as in Settings → Background).
-                    if (videoBg) {
-                        val g = n + (if (st.focusColor) 3 else 2)
-                        MenuRow(s, light, "Glass over the video", if (st.videoGlass == "clear") "See-through" else "Bent",
-                            modifier = Modifier.focusRequester(reqs[g]), onFocused = { current = g },
-                            first = false, last = true, onLeft = back,
-                            glyph = { c -> glyph(if (st.videoGlass == "clear") "dotOn" else "dotOff", c) },
-                            onClick = { target = g; st.videoGlass = if (st.videoGlass == "clear") "bent" else "clear" })
+                    val clockRow = st.bgClock && st.bgMode != "carousel"
+                    val logo = st.tilesOn && st.tilesShape == "logo"
+                    val hasColour = st.skinColor == TileColors.AUTO || TileColors.solid(st.skinColor) != null
+                    class Line(val label: String, val value: String, val glyph: DrawScope.(Color) -> Unit, val act: () -> Unit)
+                    fun dot(on: Boolean): DrawScope.(Color) -> Unit = { c -> glyph(if (on) "dotOn" else "dotOff", c) }
+                    val lines = buildList {
+                        val cols = listOf("none", TileColors.AUTO) + TileColors.NAMES.keys
+                        // (OK opens the list of colours, each with its dot, as in Settings: his ask; it went to the next one,
+                        // twenty-five presses round.)
+                        add(Line("Colour", if (st.skinColor == TileColors.AUTO) "With the picture" else if (!hasColour) "None" else TileColors.label(st.skinColor),
+                            { c -> drawCircle(TileColors.solid(st.skinColor) ?: c.copy(alpha = 0.25f), radius = size.minDimension * 0.32f) }) {
+                            fun pick(k: String, name: String, c: Color?) = PickRow(name, "", { if (st.skinColor == k || (k == "none" && !(st.skinColor == TileColors.AUTO || TileColors.solid(st.skinColor) != null))) "✓" else "" }, c) { st.skinColor = k; GlassTint.apply(st) }
+                            pickList = PickDialog("Colour", "", listOf(pick("none", "None", null), pick(TileColors.AUTO, "With the picture behind", null)) + TileColors.NAMES.map { (k, n) -> pick(k, n, TileColors.solid(k)) }, st.menuStyle)
+                        })
+                        // (How strong it is: OK goes up a step, round to the lightest again.)
+                        if (hasColour || (st.tilesOn && st.skinPlain)) add(Line("Colour strength", "${(st.skinAlpha * 100).roundToInt()}%", { c -> drawCircle(c.copy(alpha = st.skinAlpha.coerceIn(0.2f, 1f)), radius = size.minDimension * 0.32f) })
+                            { val n = (st.skinAlpha * 10).roundToInt() + 1; st.skinAlpha = (if (n > 10) 1 else n) / 10f; GlassTint.apply(st) })
+                        if (hasColour || (st.tilesOn && st.skinPlain)) add(Line("Same colours everywhere", if (st.tilesEverywhere) "On" else "Off", dot(st.tilesEverywhere)) { st.tilesEverywhere = !st.tilesEverywhere })
+                        // (Off, then on with the icons white, black, or in the look's colour until selected.)
+                        add(Line("Colour on focus", if (!st.focusColor) "Off" else when (st.focusInk) { "black" -> "Black icons"; "colour" -> "Icons in the colour"; else -> "White icons" }, dot(st.focusColor)) {
+                            val steps = listOf("off", "white", "black") + (if (hasColour) listOf("colour") else emptyList())
+                            val next = steps[(steps.indexOf(if (!st.focusColor) "off" else st.focusInk.takeIf { it in steps } ?: "white") + 1).mod(steps.size)]
+                            if (next == "off") st.focusColor = false else { st.focusInk = next; st.focusColor = true }
+                        })
+                        if (!logo) add(Line("Selected icon", FOCUS_NAMES[focusLookNow(st)] ?: "As the theme", { c -> glyph("more", c) })
+                            { val l = focusLooks(st); st.focusLook = l[(l.indexOf(focusLookNow(st)) + 1).mod(l.size)] })
+                        // Glass over a video background: bent (copies of the video) or see-through (as in Settings → Background).
+                        if (videoBg) add(Line("Glass over the video", if (st.videoGlass == "clear") "See-through" else "Bent", dot(st.videoGlass == "clear")) { st.videoGlass = if (st.videoGlass == "clear") "bent" else "clear" })
+                        // The dock as floating icons (Settings → Dock & icons → Floating icons), and its main choices while it is on.
+                        add(Line("Floating icons", if (st.dockTiles) "On" else "Off", dot(st.dockTiles)) { st.dockTiles = !st.dockTiles })
+                        // The dock as one strip from edge to edge, or the usual one (not with the floating icons or the column).
+                        if (!st.dockTiles && !(st.bgMode != "carousel" && st.dockPos == "left")) add(Line("Dock from edge to edge", if (st.dockStrip) "On" else "Off", dot(st.dockStrip)) { st.dockStrip = !st.dockStrip })
+                        if (st.dockTiles) {
+                            val shapes = listOf("square" to "Square", "round" to "Round", "wide" to "Wide", "logo" to "Logo only")
+                            add(Line("Icon shape", shapes.firstOrNull { it.first == st.tilesShape }?.second ?: "Square", { c -> glyph("more", c) })
+                                { st.tilesShape = shapes[(shapes.indexOfFirst { it.first == st.tilesShape } + 1).mod(shapes.size)].first })
+                            if (!logo) add(Line("Plates", if (st.skinPlain) "Plain" else "With the theme", dot(st.skinPlain)) { st.skinPlain = !st.skinPlain })
+                        }
+                        // The large clock's own look (as in Settings → Background), while it shows.
+                        if (clockRow) {
+                            val looks = listOf("theme" to "With the theme", "still" to "Still Glass", "white" to "White")
+                            add(Line("Large clock", looks.firstOrNull { it.first == st.bgClockStyle }?.second ?: "With the theme", { c -> glyph("more", c) })
+                                { st.bgClockStyle = looks[(looks.indexOfFirst { it.first == st.bgClockStyle } + 1).mod(looks.size)].first })
+                        }
+                    }
+                    lines.forEachIndexed { i, l ->
+                        // (Each row keeps its own place in the composition by its name: a row coming or going above it
+                        // must not hand its selection to another.)
+                        androidx.compose.runtime.key(l.label) {
+                            val at = (n + i).coerceAtMost(reqs.lastIndex)
+                            // (The row pressed keeps the selection also when its press brings rows in above it or takes
+                            // them away: its place then is another, and the old number was a different row.)
+                            if (pressed == l.label && target != at) androidx.compose.runtime.SideEffect { target = at }
+                            MenuRow(s, light, l.label, l.value, modifier = Modifier.focusRequester(reqs[at]), onFocused = { current = at; if (pressed != null && pressed != l.label) pressed = null },
+                                first = false, last = i == lines.lastIndex, onLeft = back, glyph = l.glyph, onClick = { pressed = l.label; target = at; l.act() })
+                        }
                     }
                 }
             }
@@ -784,6 +825,14 @@ private fun MenuChips(
 }
 
 /** Plates behind the selected icon with "Colour on focus". */
+/** *Selected icon*: its choices as they are named, the ones that count in the mode in use, and the one in use among them. */
+val FOCUS_NAMES = mapOf("glass" to "As the theme", "deepen" to "Deepens", "rim" to "Outline", "rimIcon" to "Outline, icon's colour", "light" to "White plate", "dark" to "Dark plate", "amoled" to "Black plate")
+fun focusLooks(st: com.glasslauncher.tv.data.Settings): List<String> {
+    // (Plain plates have no theme's plate to fall back to; a plate behind the icon only shows with Colour on focus.)
+    val plain = st.tilesOn && st.skinPlain
+    return (if (plain) emptyList() else listOf("glass")) + listOf("deepen", "rim", "rimIcon") + (if (!plain && st.focusColor) listOf("light", "dark", "amoled") else emptyList())
+}
+fun focusLookNow(st: com.glasslauncher.tv.data.Settings): String = focusLooks(st).let { l -> st.focusLook.takeIf { it in l } ?: l.first() }
 val PLATES = listOf("light", "dark", "glass", "amoled")
 val PLATE_NAMES = mapOf("light" to "White", "dark" to "Dark", "glass" to "Glass", "amoled" to "Black AMOLED")
 
@@ -808,7 +857,7 @@ private fun open(ctx: android.content.Context, action: String) {
 }
 
 private fun longDate(): String =
-    java.text.SimpleDateFormat("EEEE, d MMMM", java.util.Locale.ENGLISH).format(java.util.Date())
+    java.text.SimpleDateFormat("EEEE, d MMMM", com.glasslauncher.tv.data.I18n.dateLocale).format(java.util.Date())
 
 /** Thin line glyphs, drawn in the row's colour. */
 private fun DrawScope.glyph(kind: String, c: Color) {
