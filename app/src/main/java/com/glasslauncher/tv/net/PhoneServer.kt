@@ -322,6 +322,15 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
             st.saverPick = ""
             if (key.isNotBlank() || !j.has("key")) "Pexels saved" else "Pexels key removed"
         }
+        // Pixabay: its key (empty removes it); its videos use the same words as Pexels'. Turned on with a key.
+        "/api/pixabay" -> {
+            val st = app.settings
+            val key = j.optString("key").trim(); val px = com.glasslauncher.tv.saver.AerialSource.PIXABAY
+            // (Only when a key came: a call without one must not remove the key that is there.)
+            if (j.has("key")) { st.pixabayKey = key; st.saverSources = if (key.isNotBlank()) (st.saverSources + px).distinct() else st.saverSources - px }
+            st.saverPick = ""
+            if (key.isNotBlank() || !j.has("key")) "Pixabay saved" else "Pixabay key removed"
+        }
         "/api/simkl/client" -> { app.cw.simkl.clientId = j.optString("id").trim(); "Simkl client ID saved. Sign in on the TV: Settings → Accounts & profiles" }
         "/api/camera/add" -> {
             val name = j.optString("name").trim().replace("|", " ").ifBlank { "Camera" }; val url = j.optString("url").trim()
@@ -334,6 +343,13 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
             app.settings.cameras = app.settings.cameras.mapIndexed { k, l -> if (k == i) name + "|" + l.substringAfter('|') else l }; "Camera renamed"
         }
         // ---- Things typed more easily on a phone than with the remote
+        "/api/theme" -> {
+            // (Checked here, applied on the main thread like a sync's values: it redraws every screen.)
+            val code = j.optString("code")
+            require(com.glasslauncher.tv.data.ThemeCode.decodeShort(code) != null || com.glasslauncher.tv.data.ThemeCode.decode(code) != null) { "Not a theme code" }
+            android.os.Handler(android.os.Looper.getMainLooper()).post { com.glasslauncher.tv.data.ThemeCode.use(app.settings, code) }
+            "Theme applied"
+        }
         "/api/weather" -> { val c = j.optString("city").trim(); require(c.isNotBlank()) { "Type a city" }; app.settings.weatherCity = c; app.weather.reload(); "Weather city: $c" }
         "/api/profile/name" -> {
             val P = com.glasslauncher.tv.data.Profiles; val id = P.active(app); val n = j.optString("name").trim()
@@ -401,7 +417,8 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
         listOfNotNull(
             Pref("theme", "look", "Theme", "One look for the dock, the icons and the menu", listOf("water_still" to "Still Glass", "water" to "Dynamic Glass", "liquid" to "Frosted Glass",
                 "clear" to "Clear", "amoled" to "Black AMOLED", "bow" to "Black on white")),
-            Pref("glassColor", "look", "Glass colour", "A tint through all the glass", com.glasslauncher.tv.ui.GlassTint.NAMES.toList()),
+            Pref("glassColor", "look", "Colour", "One colour for the look: on the dock's glass and its icons (all the glass with Same colours everywhere on the TV), and the floating icons' plain plates",
+                listOf("none" to "None", com.glasslauncher.tv.ui.TileColors.AUTO to "With the picture behind") + com.glasslauncher.tv.ui.TileColors.NAMES.toList()),
             Pref("lang", "look", "Language", "Glassio's screens", com.glasslauncher.tv.data.I18n.LANGS.toList()),
             Pref("showClock", "look", "Clock at the top", "Time and date in the corner of the home screen", onOff),
             Pref("menuPhone", "look", "Manage from phone in the menu", "This page's QR code in the side menu", onOff),
@@ -426,7 +443,7 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
     }
 
     private fun prefValue(k: String): String { val st = app.settings; return when (k) {
-        "theme" -> st.theme; "glassColor" -> st.glassColor; "lang" -> st.lang; "showClock" -> st.showClock.toString()
+        "theme" -> st.theme; "glassColor" -> st.skinColor; "lang" -> st.lang; "showClock" -> st.showClock.toString()
         "menuPhone" -> st.menuPhone.toString(); "heroAutoplay" -> st.heroAutoplay.toString(); "saverMode" -> st.saverMode
         "idleSeconds" -> st.idleSeconds.toString(); "saverInHome" -> (st.saverInHome && st.saverMode != "system").toString(); "saverShuffle" -> st.saverShuffle.toString()
         "bgClock" -> st.bgClock.toString(); "searchPhoneQr" -> st.searchPhoneQr.toString(); "updateChannel" -> st.updateChannel
@@ -441,7 +458,7 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
             else opts.firstOrNull { it.first == v }?.second ?: throw IllegalArgumentException("Unknown value")
         val st = app.settings; val b = v == "true"
         when (k) {
-            "theme" -> st.applyTheme(v); "glassColor" -> { st.glassColor = v; com.glasslauncher.tv.ui.GlassTint.apply(st) }; "lang" -> st.lang = v
+            "theme" -> st.applyTheme(v); "glassColor" -> { st.skinColor = v; com.glasslauncher.tv.ui.GlassTint.apply(st) }; "lang" -> st.lang = v
             "showClock" -> st.showClock = b; "menuPhone" -> st.menuPhone = b; "heroAutoplay" -> st.heroAutoplay = b; "saverMode" -> st.saverMode = v
             "idleSeconds" -> st.idleSeconds = v.toInt(); "saverInHome" -> st.saverInHome = b; "saverShuffle" -> st.saverShuffle = b
             "bgClock" -> st.bgClock = b; "searchPhoneQr" -> st.searchPhoneQr = b; "updateChannel" -> st.updateChannel = v
@@ -483,12 +500,13 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
         val nuvioServer = JSONObject().put("custom", nv.custom).put("host", if (nv.custom) runCatching { java.net.URI(nv.server).host }.getOrNull() ?: nv.server else "")
             .put("login", if (nv.custom) nv.loginPage else "")
         val pexels = JSONObject().put("key", app.settings.pexelsKey.isNotBlank()).put("words", app.settings.pexelsQuery).put("on", com.glasslauncher.tv.saver.AerialSource.PEXELS in app.settings.saverSources)
+            .put("pixabay", app.settings.pixabayKey.isNotBlank())
         val pr = JSONArray()
         prefs.forEach { p -> pr.put(JSONObject().put("k", p.key).put("sec", p.sec).put("t", p.title).put("d", p.desc).put("v", prefValue(p.key))
             .put("opts", p.opts?.let { o -> JSONArray().apply { o.forEach { (v, l) -> put(JSONArray().put(v).put(l)) } } } ?: JSONObject.NULL)) }
         return JSONObject().put("prefs", pr).put("byName", PhoneHost.byName(app) ?: "").put("name", LocalName.host(app) + ".local").put("pexels", pexels).put("youtube", !com.glasslauncher.tv.data.Store.PLAY).put("addons", addons).put("bg", back).put("apps", apps).put("aerial", aerial).put("cams", cams).put("accounts", acc).put("nuvioServer", nuvioServer)
             .put("tmdb", app.settings.tmdbToken.isNotBlank()).put("ha", app.settings.haWebhook.isNotBlank())
-            .put("simklClient", app.cw.simkl.clientId.isNotBlank()).put("city", st.weatherPlace)
+            .put("simklClient", app.cw.simkl.clientId.isNotBlank()).put("city", st.weatherPlace).put("themeCode", com.glasslauncher.tv.data.ThemeCode.make(st))
             .put("profile", JSONObject().put("name", com.glasslauncher.tv.data.Profiles.nameOverride(app, com.glasslauncher.tv.data.Profiles.active(app))))
             // (Keys are write-only: only whether one is set.)
             .put("photos", JSONObject().put("source", st.photoSource).put("unsplash", st.unsplashKey.isNotBlank())

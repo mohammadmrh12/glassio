@@ -139,7 +139,7 @@ internal fun MusicAppsStage(app: GlassApp, s: Float, metrics: DockMetrics, radiu
                     Box(Modifier.size(1.dp).focusRequester(MusicUi.appsEntry).focusable())
                     return@Column
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(metrics.gap.dp),
+                Row(horizontalArrangement = Arrangement.spacedBy(metrics.cardGap.dp),
                     modifier = Modifier.focusRequester(MusicUi.appsEntry)
                         .focusProperties { enter = { reqs[start.coerceIn(0, reqs.lastIndex)] } }
                         .onPreviewKeyEvent { ev ->
@@ -155,12 +155,12 @@ internal fun MusicAppsStage(app: GlassApp, s: Float, metrics: DockMetrics, radiu
                         }
                         .focusGroup()) {
                     entries.forEachIndexed { i, e ->
-                        DockTile(e, app, s, radius, moving = false,
-                            modifier = Modifier.width(metrics.cellW.dp).height(metrics.tileH.dp).focusRequester(reqs[i]),
+                        androidx.compose.runtime.CompositionLocalProvider(LocalTileLook provides TileSkin.cards()) { DockTile(e, app, s, radius, moving = false,
+                            modifier = Modifier.width(metrics.cardW.dp).height(metrics.cardH.dp).focusRequester(reqs[i]),
                             onFocus = { f -> if (f) sel = i else if (sel == i) sel = -1 },
                             onMoveKey = { false },
                             onClick = { play(e.pkg) },
-                            onLong = { openMusicApp(ctx, e.pkg) })
+                            onLong = { openMusicApp(ctx, e.pkg) }) }
                     }
                 }
                 Spacer(Modifier.height((14 * s).dp))
@@ -227,7 +227,7 @@ internal fun InputsStage(app: GlassApp, s: Float, metrics: DockMetrics, radius: 
                             .focusable())
                     return@Column
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(metrics.gap.dp),
+                Row(horizontalArrangement = Arrangement.spacedBy(metrics.cardGap.dp),
                     modifier = Modifier.focusRequester(InputsUi.entry)
                         .focusProperties { enter = { reqs[start[0].coerceIn(0, reqs.lastIndex)] } }
                         .onPreviewKeyEvent { ev ->
@@ -243,12 +243,12 @@ internal fun InputsStage(app: GlassApp, s: Float, metrics: DockMetrics, radius: 
                         }
                         .focusGroup()) {
                     entries.forEachIndexed { i, e ->
-                        DockTile(e, app, s, radius, moving = false,
-                            modifier = Modifier.width(metrics.cellW.dp).height(metrics.tileH.dp).focusRequester(reqs[i]),
+                        androidx.compose.runtime.CompositionLocalProvider(LocalTileLook provides TileSkin.cards()) { DockTile(e, app, s, radius, moving = false,
+                            modifier = Modifier.width(metrics.cardW.dp).height(metrics.cardH.dp).focusRequester(reqs[i]),
                             onFocus = { f -> if (f) { sel = i; start[0] = i } else if (sel == i) sel = -1 },
                             onMoveKey = { false },
                             onClick = { com.glasslauncher.tv.data.Inputs.open(ctx, e.pkg) },
-                            onLong = { InputsUi.holdUntil = android.os.SystemClock.uptimeMillis() + 3000; onPickIcon(e) })
+                            onLong = { InputsUi.holdUntil = android.os.SystemClock.uptimeMillis() + 3000; onPickIcon(e) }) }
                     }
                 }
                 // The room of the music apps' line under their tiles (left empty: no hint here), so both pages sit at

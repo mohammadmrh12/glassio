@@ -1,5 +1,6 @@
 package com.glasslauncher.tv.ui
 
+import androidx.compose.ui.draw.clipToBounds
 import android.view.KeyEvent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -41,7 +42,7 @@ import com.glasslauncher.tv.GlassApp
  */
 object WhatsNew {
     /** Bumped when the tour has new pages: everyone who updates sees it once. */
-    const val ID = 73
+    const val ID = 74
 
     /** [support]: the page ends with "Send a gift card" and "Done" instead of "Next". */
     class Page(val title: String, val points: List<String>, val where: String, val qr: String? = null, val support: Boolean = false)
@@ -63,11 +64,40 @@ object WhatsNew {
 
     // A welcome first, then everything new since 4.0.0, newest last, then GitHub and support.
     val PAGES = listOfNotNull(
-        Page("Welcome to Glassio 4.8", listOf(
-            "Everything new since Glassio 4.0, page by page, 4.8's first. Your setup stays as it is: each new thing is a choice.",
+        Page("Welcome to Glassio 5", listOf(
+            "Everything new since Glassio 4.0, page by page, 5's first. Your setup stays as it is: each new thing is a choice.",
             "Something wrong? Settings → About → Report a problem.",
             "Press ▶ to see what's new.",
         ), "Settings → About → What's new"),
+        // (New in 5.0.)
+        Page("Floating icons", listOf(
+            "The dock as one row of icons standing on their own, with no dock behind them: square, round, wide, or the logo alone.",
+            "Their size and the room between them, plates in the theme's glass or plain, a sheen, a small move up or sideways.",
+            "The selected icon deepens, gets an outline, or with Colour on focus a plate behind it.",
+        ), "Settings → Dock & icons → Floating icons, no dock"),
+        Page("One colour for the look", listOf(
+            "One colour through all the glass, with any dock: from a list of 23, or the colour of the picture, title or video behind.",
+            "Same colours everywhere decides whether the menus, the island and the buttons take it too, or only the dock.",
+            "The large clock and the top bar can take it as well.",
+        ), "Settings → Look & menu → Colour"),
+        Page("Share your look", listOf(
+            "Your whole look as one short code: read it off the TV, scan it, or copy it from Manage from phone.",
+            "Type or paste someone else's code and your look becomes theirs. Only the look: never accounts or apps.",
+        ), "Settings → Look & menu → Share this look"),
+        Page("Clocks", listOf(
+            "Clock style, one row for the screensaver and one for the background: the large clock, an analog one, Apple's or Netflix's small one, or none.",
+            "The analog clock stands in the middle or at a side; on the screensaver it moves with each video.",
+            "Tall digits for every look of the large clock, and it keeps clear of the music island.",
+        ), "Menu → Screensaver / Background → Clock style"),
+        Page("Sleep timer", listOf(
+            "The TV goes to sleep after 15 minutes to 2 hours, whatever is on screen, with a note a minute before.",
+            "Set it from the menu, from a remote button, or from Settings.",
+        ), "Settings → System → Sleep timer"),
+        Page("More in the menu", listOf(
+            "Themes, Background and Screensaver in the menu have many more choices, and each change shows at once behind the menu.",
+            "Photos: their source and subject. Videos: collections, Pixabay with your own free key, search words, Lock & release.",
+            "The open music island shows the time, the date and the weather.",
+        ), "Menu → Themes / Background / Screensaver"),
         // (New in 4.8.)
         Page("A PIN for a profile", listOf(
             "A profile can ask for its four-digit PIN: when the TV starts, when it wakes after a while, and when you change to that profile.",
@@ -277,13 +307,17 @@ fun WhatsNewHost(app: GlassApp, s: Float, bottom: Float = 0f) {
                 }
                 Spacer(Modifier.height((18 * s).dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Row(horizontalArrangement = Arrangement.spacedBy((6 * s).dp)) {
+                    // (The dots take only the room the buttons leave: with 28 pages they pushed the two buttons of the
+                    // last page together, and Done was squeezed into one letter a line. Closer and smaller with many pages.)
+                    val many = WhatsNew.PAGES.size > 20
+                    Row(Modifier.weight(1f).clipToBounds(), horizontalArrangement = Arrangement.spacedBy(((if (many) 4 else 6) * s).dp)) {
                         WhatsNew.PAGES.indices.forEach { d ->
-                            Box(Modifier.size(if (d == i) (16 * s).dp else (6 * s).dp, (6 * s).dp).clip(CircleShape)
+                            val dot = (if (many) 5 else 6) * s
+                            Box(Modifier.size(if (d == i) (dot * 2.6f).dp else dot.dp, dot.dp).clip(CircleShape)
                                 .background(ink.copy(alpha = if (d == i) 0.9f else 0.3f)))
                         }
                     }
-                    Spacer(Modifier.weight(1f))
+                    Spacer(Modifier.width((10 * s).dp))
                     if (!com.glasslauncher.tv.data.Store.PLAY && WhatsNew.PAGES[i].support) {
                         val c = WhatsNew.choice.intValue
                         Row(horizontalArrangement = Arrangement.spacedBy((8 * s).dp)) {
@@ -306,7 +340,7 @@ fun WhatsNewHost(app: GlassApp, s: Float, bottom: Float = 0f) {
 @Composable
 private fun TourPill(text: String, on: Boolean, ink: Color, light: Boolean, s: Float) {
     Text(text, color = if (on) (if (light) Color.White else Color.Black) else ink.copy(alpha = 0.8f),
-        fontSize = (10.5f * s).sp, fontWeight = FontWeight.SemiBold,
+        fontSize = (10.5f * s).sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
         modifier = Modifier.clip(RoundedCornerShape(50)).background(ink.copy(alpha = if (on) 0.92f else 0.12f))
             .padding(horizontal = (14 * s).dp, vertical = (6 * s).dp))
 }

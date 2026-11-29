@@ -865,7 +865,13 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
             slide = slideDir, slideKind = if (settings.slideAnim == "apple") SLIDE_APPLE else SLIDE_PUSH,
             pageNoSideShade = settings.slideAnim != "fade", blur = blur, blurDp = settings.blurRadius * 0.45f)
         val radius = settings.cornerRadius
-        val metrics = remember(s, maxWidth, settings.dockScale, settings.dockColumns) { DockMetrics(s, maxWidth.value, settings.dockScale, settings.dockColumns) }
+        // (The square icons: their own measures, and their *Up* counts as the dock's place for everything above it;
+        // not in the middle of the screen, where nothing stands above the dock.)
+        val tilesOn = settings.tilesOn
+        val tilesUp = if (tilesOn && !(settings.bgMode != "carousel" && settings.dockPos == "center")) settings.tilesUp else 0
+        val metrics = remember(s, maxWidth, settings.dockScale, settings.dockColumns, tilesOn, tilesUp, settings.tilesGap, settings.tilesShape, settings.tilesSize) {
+            DockMetrics(s, maxWidth.value, settings.dockScale, settings.dockColumns, tilesOn, tilesUp.toFloat(), settings.tilesGap.toFloat(), settings.tilesShape, settings.tilesSize)
+        }
 
         val envRef = androidx.compose.runtime.rememberUpdatedState(env)
         CompositionLocalProvider(LocalGlassEnv provides env, LocalGlassEnvRef provides envRef, LocalScale provides s) {
@@ -912,7 +918,12 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
             }
             // Screensaver as background: one of its aerial videos (your links and / or Apple's feed).
             val aerialKey = settings.saverSources.joinToString() + settings.saverQuality + settings.saverPick + settings.saverMine + settings.bgAerialQuality +
-                settings.bgVideos + settings.aerialUrls.joinToString() + settings.saverYtOff.joinToString() + settings.saverHidden.joinToString() + settings.hevcFailed
+                settings.bgVideos + settings.aerialUrls.joinToString() + settings.saverYtOff.joinToString() + settings.saverHidden.joinToString() + settings.hevcFailed +
+                // (The words Pexels and Pixabay search for, and whether their keys are there: changed, the list stayed as it was.)
+                settings.pexelsQuery + settings.pexelsKey.isNotBlank() + settings.pixabayKey.isNotBlank() +
+                // (Shuffle and Only locked videos are the screensaver's and the background's alike: changed from the menu's
+                // Background page, the list is made again. The locked list itself only counts while only they play.)
+                settings.saverShuffle + (if (settings.saverLock && settings.saverLockedOnly) settings.saverLocked.joinToString() else "")
             var lastAerialKey by remember { mutableStateOf(aerialKey) }
             LaunchedEffect(settings.bgMode, aerialKey) {
                 // The screensaver's video choice changed: pick again from the new list.
@@ -964,7 +975,7 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                     // The large clock's glass digits are drawn from the sharp copy (blurred on the GPU), like the Still Glass.
                     // (See-through glass: the glass needs no copies; only the large clock's glass digits still read them.)
                     val through = settings.videoGlass == "clear"
-                    VideoFrames.wantSharp = if (through) settings.bgClock || (com.glasslauncher.tv.saver.HomeSaver.state.value == 1 && settings.saverBigClock) else st.any { it.startsWith("water") } || settings.bgClock || com.glasslauncher.tv.saver.HomeSaver.state.value == 1
+                    VideoFrames.wantSharp = if (through) (settings.bgClock && !settings.bgClockAnalog) || (com.glasslauncher.tv.saver.HomeSaver.state.value == 1 && settings.saverBigClock && !settings.saverClockAnalog) else st.any { it.startsWith("water") } || settings.bgClock || com.glasslauncher.tv.saver.HomeSaver.state.value == 1
                     VideoFrames.wantSoft = !through && st.any { it == "liquid" || it == "clear" }
                     // The frosted copy of the video follows the Glass blur setting, like the pictures' glass copies.
                     VideoFrames.softRadius = (settings.blurRadius / 13).coerceIn(1, 6)

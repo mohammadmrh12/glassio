@@ -14,6 +14,7 @@ import android.os.Looper
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -72,13 +73,17 @@ class ThumbItem(val label: String, val sub: String, val thumb: Any?, val checked
 /** A sign-in code with a QR code of the page to enter it on; closes by itself when [code] turns null. */
 /** Put a list in order: OK picks a row up, ▲ ▼ carry it, OK puts it down. [onDone] gets the keys in the new order. */
 class ReorderDialog(val title: String, val items: List<Pair<String, String>>, val onDone: (List<String>) -> Unit) : DialogState
-class QrCodeDialog(val title: String, val url: String, val code: kotlinx.coroutines.flow.StateFlow<String?>, val note: String) : DialogState
+class QrCodeDialog(val title: String, val url: String, val code: kotlinx.coroutines.flow.StateFlow<String?>, val note: String,
+    /** Only the code as a picture, large (a long text such as a theme code: nothing to open, nothing to type). */
+    val alone: Boolean = false) : DialogState
 /**
  * "Support me": a gift card code and an optional note in one window, sent from there. [clean] gives the code in its
  * proper form or null; [send] (blocking, called off the main thread) says whether it arrived.
  */
 /** A list that stays open while its rows are pressed: each shows its value now ([value]) and changes it on OK. */
-class PickRow(val label: String, val sub: String = "", val value: () -> String, val onClick: () -> Unit)
+class PickRow(val label: String, val sub: String = "", val value: () -> String,
+    /** A dot of this colour before the name (a list of colours). */
+    val swatch: Color? = null, val onClick: () -> Unit)
 /** [style]: the menus' look (Settings → Menu & themes → Look), so it is the same glass as the dock's menus and the side menu. */
 class PickDialog(val title: String, val note: String, val rows: List<PickRow>, val style: String = "liquid") : DialogState
 
@@ -366,13 +371,26 @@ private fun QrCodeDialogView(d: QrCodeDialog, onDismiss: () -> Unit) {
     val code by d.code.collectAsState()
     var seen by remember { mutableStateOf(false) }
     LaunchedEffect(code) { if (code != null) seen = true else if (seen) onDismiss() }
-    val qr = remember(d.url) { com.glasslauncher.tv.net.Net.qr(d.url, 360).asImageBitmap() }
+    val qr = remember(d.url) { com.glasslauncher.tv.net.Net.qr(d.url, if (d.alone) 900 else 360).asImageBitmap() }
     val fr = remember { FocusRequester() }
     GlassDialog(onDismissRequest = onDismiss) {
         DialogSurface(width = 460) {
             Text(d.title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
             Spacer(Modifier.height(10.dp))
-            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            if (d.alone) {
+                // The code written out large, in its groups of five, to read off the screen (asked for in #55, and his
+                // ask from another launcher's code), with its picture beside it for a phone.
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    androidx.compose.foundation.Image(qr, null, Modifier.width(150.dp).height(150.dp).clip(RoundedCornerShape(10.dp)), filterQuality = androidx.compose.ui.graphics.FilterQuality.None)
+                    Spacer(Modifier.width(14.dp))
+                    // (Whole groups on each line, five a line: wrapped by itself a group was cut in two.)
+                    val lines = remember(d.url) { if (d.url.count { it == '-' } > 3) d.url.split('-').chunked(5).joinToString("\n") { it.joinToString("-") } else d.url }
+                    Plain(lines, color = Color(0xFF8FC2FF), fontSize = if (d.url.length > 260) 10.sp else 12.5.sp, lineHeight = if (d.url.length > 260) 13.5.sp else 17.sp, fontWeight = FontWeight.Medium,
+                        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, letterSpacing = 0.6.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.weight(1f))
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(d.note, color = Color.White.copy(alpha = 0.6f), fontSize = 10.sp)
+            } else Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 androidx.compose.foundation.Image(qr, null, Modifier.width(150.dp).height(150.dp).clip(RoundedCornerShape(10.dp)))
                 Spacer(Modifier.width(16.dp))
                 Column {
@@ -493,6 +511,10 @@ private fun PickDialogView(d: PickDialog, onDismiss: () -> Unit) {
                                 .onFocusChanged { focused = it.isFocused }
                                 .clickable { r.onClick(); rev++ }
                                 .padding(horizontal = (11 * s).dp, vertical = (6 * s).dp), verticalAlignment = Alignment.CenterVertically) {
+                                r.swatch?.let { c ->
+                                    androidx.compose.foundation.layout.Box(Modifier.padding(end = (9 * s).dp).size((13 * s).dp).clip(androidx.compose.foundation.shape.CircleShape)
+                                        .background(c).border((0.8f * s).dp, on.copy(alpha = 0.45f), androidx.compose.foundation.shape.CircleShape))
+                                }
                                 // The name, and what it is from in small faint letters beside it: one short line a row.
                                 Text(r.label, color = on, fontSize = (11.5f * s).sp, fontWeight = if (value == "✓" || focused) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1,
                                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = (if (r.sub.isBlank()) 190 else 170 * 1).let { (it * s).dp }))

@@ -75,7 +75,7 @@ object PeerSync {
     )
     private val LOOK = setOf(
         "theme", "glass", "glassColor", "glassColorAmount", "glassTint", "blurRadius", "refraction", "tileStyle", "tileBacking", "tileLift",
-        "tileZoom", "dockStyle", "menuStyle", "panelStyle", "focusColor", "focusPlate", "heroButtonLook", "carouselShade", "stagePageBg", "glow", "glowSize", "cornerRadius", "squareCorners",
+        "tileZoom", "dockStyle", "menuStyle", "panelStyle", "focusColor", "focusPlate", "focusLook", "focusInk", "skinColor", "skinAlpha", "skinPlain", "heroButtonLook", "carouselShade", "stagePageBg", "glow", "glowSize", "cornerRadius", "squareCorners",
         "boldText", "settingsAccent", "settingsIcon", "settingsFrame", "logoWhite", "edgeBounce", "transitionMs", "slideAnim", "iconPack", "lang",
     )
     private val LISTS = setOf("library", "likes", "artPicks", "artChoice")
@@ -84,7 +84,9 @@ object PeerSync {
     fun groupOf(k: String): String? = when {
         k in NEVER -> null
         k in PERF -> "perf"
-        k == "tmdbToken" || k == "unsplashKey" || k == "redditAppId" || prefixed(k, "ha") -> "keys"
+        // (Pexels' and Pixabay's keys with the other keys: they fell into "home", which is on by default, so a key went
+        // to every following TV, and a follower's own key was removed when the main TV had none.)
+        k == "tmdbToken" || k == "unsplashKey" || k == "redditAppId" || k == "pexelsKey" || k == "pixabayKey" || prefixed(k, "ha") -> "keys"
         k == "hueIp" || k == "hueUser" -> "hue"
         NEVER_PREFIX.any { prefixed(k, it) } -> null
         k == "cameras" || k == "cornerCamera" || prefixed(k, "camera") || prefixed(k, "multi") || prefixed(k, "doorbell") -> "cameras"
@@ -92,7 +94,7 @@ object PeerSync {
         k == "lockCode" || k == "lockedApps" || k.startsWith("lockHint") -> "lock"
         k in LOOK -> "look"
         k in LISTS -> "lists"
-        k.startsWith("dock") || k in setOf("hiddenApps", "showFolder", "folderPos", "showMobileApps", "inputsDock", "musicDock") -> "dock"
+        k.startsWith("dock") || prefixed(k, "tiles") || k in setOf("hiddenApps", "showFolder", "folderPos", "showMobileApps", "inputsDock", "musicDock") -> "dock"
         k.startsWith("channels") || k.startsWith("music") || k.startsWith("island") -> "channels"
         k.startsWith("saver") || k.startsWith("idle") || k == "useAppleAerials" -> "saver"
         k.startsWith("catalogs") || k == "perCatalog" -> "catalogs"

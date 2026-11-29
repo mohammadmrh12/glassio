@@ -234,6 +234,8 @@ object DevHooks {
         }
         // QA: the song playing jumps to N seconds before its end (to see what happens at a song's end without waiting for it).
         if (i.hasExtra("song_end")) com.glasslauncher.tv.data.NowPlaying.qaNearEnd(i.getIntExtra("song_end", 10))
+        // The sleep timer set to end in this many seconds (0: off).
+        if (i.hasExtra("sleep_in")) com.glasslauncher.tv.data.SleepTimer.set(app, 0, i.getIntExtra("sleep_in", 0))
         if (i.getBooleanExtra("dump_media", false)) com.glasslauncher.tv.data.NowPlaying.dump()
         if (i.getBooleanExtra("dump_media", false)) com.glasslauncher.tv.data.NowPlaying.dumpSessions(app)
         if (i.getBooleanExtra("dump_channels", false)) Bg.io("glass-dev") { com.glasslauncher.tv.data.Channels.dump(app) }

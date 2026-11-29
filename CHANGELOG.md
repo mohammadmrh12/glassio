@@ -2,6 +2,52 @@
 
 What changed in each version of Glassio. Downloads: [Releases](https://github.com/mohammadmrh12/glassio/releases) · [العربية](docs/CHANGELOG.ar.md)
 
+## 5.0.0 — floating icons, one colour for the look, clocks, a sleep timer
+
+- **Floating icons** (Settings → Dock & icons → *Floating icons, no dock*, off by default; also in the menu's Themes):
+  the dock as one row of icons standing on their own, with no dock behind them. Square, round, a wider rectangle, or
+  the logo alone; their size and the room between them, a sheen, a small move up and sideways. *Plates*: the theme's
+  own glass, or plain in your colour. *As many as fit* fills the row from edge to edge.
+- **One colour for the whole look** (Settings → Look & menu → *Colour*): none, one of 23 colours, or the colour of the
+  picture, title or video behind, at a strength you set. It goes through the glass with any dock (asked for in #55).
+  *Same colours everywhere* decides whether the menus, the island, the buttons, the dots and the search bar take it
+  too, or only the dock and its icons; the large clock and the top bar can take it as well. It replaces *Glass colour*
+  and the floating icons' own colours: what you had is carried over.
+- **Selected icon**, one choice for every dock: as the theme, deepens, an outline (white or in the icon's colour), or
+  with *Colour on focus* a white, dark or black plate. *Icons at rest*: white, black, or in the look's colour.
+- **Theme codes:** your look as a short code of letters and digits in groups of five (Settings → Look & menu → *Share
+  this look*): read it off the TV, scan it, or copy it from *Manage from phone*; *Use a theme code* takes someone
+  else's. Only how Glassio looks: never accounts, keys or your apps.
+- **Clocks:** *Clock style* is one row for the screensaver and one for the background: the large clock, a new
+  **analog clock** (hands and marks with nothing behind them, in the middle or at a side; on the screensaver it moves
+  with each video), Apple's or Netflix's small clock, or none. *Tall digits* gives every look of the large clock the
+  tall narrow digits; its digits sit right under the date; it keeps clear of the music island.
+- **Sleep timer:** the TV goes to sleep after 15 minutes to 2 hours, whatever is on screen, with a note a minute
+  before. From the menu (Menu items → *Sleep timer*), a remote button, or Settings → System.
+- **More in the menu**, each change seen at once behind it (#55). Themes: colour and its strength, floating icons and
+  their shape, dock from edge to edge, sizes, corners, glass blur and refraction, glow, the carousel's buttons and
+  shade, the island's look, bold text. Background: where the photos come from and their subject, the videos'
+  collections, search words and *Lock & release*, the clock's look, size and place, the info's lines. Screensaver:
+  its clock, date, weather, place name, fade, lyrics, cameras, and *Preview now*.
+- **Pixabay:** its free videos among the screensaver's and the background's collections, and its photos as a Photos
+  source, with your own free key (pixabay.com/api/docs). More subjects and search words (ocean, night sky, cars,
+  gaming, neon …).
+- **The island** opens in one even movement (it sprang past its size and back); open, it shows the time, the date and
+  the weather, and a long song name scrolls there too.
+- **Remote buttons:** every job has its picture.
+- **Dates in your language:** the day and the month on the wallpaper, in the menu, on the screensaver and in the
+  island were English in every language (#58).
+- **Search:** the earlier searches show only while the selection is on the search bar.
+- Fixed (#60, #61): a YouTube video that YouTube doesn't hand out to other apps (videos made for children) left the
+  wallpaper black while the dock's glass showed its picture. Its picture is the wallpaper now, with a note saying why.
+- Fixed: with a background video that isn't the screen's shape (a tall one, 4:3), the dock's glass and the clock
+  showed another part of the video than the page behind them.
+- Fixed: Pexels' key no longer travels to other TVs with *Sync between TVs* unless keys are chosen there.
+- Fixed: a setting saved as the wrong kind of value can no longer close Glassio.
+- After the update: with a glass colour in use the carousel's and the player's buttons take it too (*Same colours
+  everywhere* turns that off, together with the menus), and the large clock's digits are tall (*Tall digits* turns
+  that off).
+
 ## 4.8.1 — back in the dock after an uninstall, new starting choices
 
 - **After uninstalling an app from the dock** (its menu → *App info* → Uninstall) the selection came back on the Play

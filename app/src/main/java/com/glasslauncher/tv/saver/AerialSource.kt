@@ -108,6 +108,47 @@ object AerialSource {
         if (st.saverMine) addAll(mine(app))
         SOURCES.filter { it.key in st.saverSources }.forEach { addAll(videos(app, it)) }
         if (PEXELS in st.saverSources) addAll(pexels(app))
+        if (PIXABAY in st.saverSources) addAll(pixabay(app))
+    }
+
+    /** Words for the videos Pexels and Pixabay search for (the menu and Settings offer them; any others can be typed). */
+    val WORDS = listOf("aerial", "nature", "ocean", "beach", "underwater", "forest", "mountains", "waterfall", "rain", "snow", "clouds", "sunset", "night sky", "space",
+        "city", "night city", "neon", "abstract", "gaming", "cars", "fireplace", "animals")
+
+    /** Pixabay's free videos (pixabay.com), with the person's own API key; off until a key is given. */
+    const val PIXABAY = "pixabay"
+
+    /**
+     * Blocking. Pixabay's videos for the same search words as Pexels', the 50 most popular; kept a day (its API asks for
+     * answers to be kept 24 hours, and lets apps play its videos straight from its links). Each title names its maker
+     * and Pixabay.
+     */
+    fun pixabay(app: GlassApp): List<Video> {
+        val st = app.settings
+        if (st.pixabayKey.isBlank()) return emptyList()
+        return runCatching {
+            val q = java.net.URLEncoder.encode(st.pexelsQuery.ifBlank { "aerial" }, "UTF-8")
+            val d = app.http.json("https://pixabay.com/api/videos/?key=${java.net.URLEncoder.encode(st.pixabayKey, "UTF-8")}&q=$q&video_type=film&safesearch=true&per_page=50", 24L * 3600 * 1000)
+            val a = d.optJSONArray("hits") ?: return emptyList()
+            (0 until a.length()).mapNotNull { i ->
+                val o = a.optJSONObject(i) ?: return@mapNotNull null
+                val vs = o.optJSONObject("videos") ?: return@mapNotNull null
+                val files = listOf("large", "medium", "small").mapNotNull { vs.optJSONObject(it) }
+                    .filter { it.optString("url").startsWith("http") && it.optInt("width") >= it.optInt("height") && it.optInt("height") > 0 }
+                val hd = files.filter { it.optInt("height") in 700..1080 }.maxByOrNull { it.optInt("height") }
+                val uhd = files.filter { it.optInt("height") >= 2000 }.minByOrNull { it.optInt("height") }
+                val urls = buildMap {
+                    hd?.let { put("1080-H264", it.optString("url")) }
+                    uhd?.let { put("4K-SDR", it.optString("url")) }
+                }
+                if (urls.isEmpty()) return@mapNotNull null
+                val name = o.optString("tags").split(',').map { it.trim() }.filter { it.isNotBlank() }.take(2).joinToString(", ").replaceFirstChar { it.uppercase() }.ifBlank { "Pixabay video" }
+                val by = o.optString("user")
+                Video("pixabay:" + o.optLong("id"), if (by.isNotBlank()) "$name · $by, Pixabay" else "$name · Pixabay", PIXABAY, urls,
+                    (hd ?: uhd)?.optString("thumbnail")?.takeIf { it.startsWith("http") }.orEmpty())
+            }.also { com.glasslauncher.tv.data.Glog.i("Pixabay videos: ${it.size} of ${a.length()} for \"${st.pexelsQuery}\"") }
+        // (Never the error's own words: they carry the address asked, and the key is in it.)
+        }.getOrElse { com.glasslauncher.tv.data.Glog.w("Pixabay videos: " + it.javaClass.simpleName); emptyList() }
     }
 
     /** Pexels' free videos (pexels.com), with the person's own API key; off until a key is given. */

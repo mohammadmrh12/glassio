@@ -58,6 +58,7 @@ object RemoteMap {
         m.action == "recents" -> "Opens the recent apps"
         m.action == "search" -> "Opens the search"
         m.action == "closeapp" -> "Closes the app in front"
+        m.action == "sleep" -> "Sleep timer: each press the next time, then off"
         m.action == "cameras" -> "Shows the cameras on the whole screen"
         m.action == "multiview" -> "Shows multi-view"
         m.action == "corner" -> "Shows the corner camera"
@@ -102,6 +103,11 @@ object RemoteMap {
                 a.startsWith("input:") -> Inputs.open(app, a)
                 a == "search" -> glass(app) { it.putExtra("open_search", true) }
                 a == "closeapp" -> closeFront(app)
+                // Sleep timer: each press the next time (15 min … 2 h), then off; a note says which.
+                a == "sleep" -> android.os.Handler(android.os.Looper.getMainLooper()).post {
+                    val n = SleepTimer.next(app)
+                    android.widget.Toast.makeText(app, I18n.tr("Sleep timer") + ": " + (if (n == 0) I18n.tr("Off") else "$n min"), android.widget.Toast.LENGTH_SHORT).show()
+                }
                 a == "cameras" -> com.glasslauncher.tv.MultiHost.toggle(bottom = false, full = true)
                     ?: android.widget.Toast.makeText(app, "The cameras page needs the Home button service: Glassio settings → System", android.widget.Toast.LENGTH_LONG).show()
                 // Glassio's own three buttons as jobs too, so they can sit on a double press or a hold (#30): until now

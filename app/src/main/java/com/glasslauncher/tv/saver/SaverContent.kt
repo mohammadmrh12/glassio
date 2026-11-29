@@ -59,6 +59,8 @@ object TrailerSaver { val rev = androidx.compose.runtime.mutableIntStateOf(0) }
 object SaverControl {
     /** +1 next video, -1 previous one (read and cleared by the player loop). */
     @Volatile var step = 0
+    /** Goes up with each new video of the screensaver (either kind): what moves with the videos reads it (the analog clock's place). */
+    val videoRev = androidx.compose.runtime.mutableIntStateOf(0)
     val infoHidden = androidx.compose.runtime.mutableStateOf(false)
     /** The large clock on the screensaver (shown whenever it is on in Settings). */
     val clockShown = androidx.compose.runtime.mutableStateOf(true)
@@ -359,7 +361,7 @@ internal fun SaverContent(app: GlassApp, forceSlideshow: Boolean = false) {
                 }
                 Box(Modifier.fillMaxSize().graphicsLayer { alpha = multiVeil }.background(Color.Black.copy(alpha = 0.2f)))
             }
-            val glassClock = st.saverBigClock && com.glasslauncher.tv.ui.clockLook(st) != "white" && st.dockStyle != "bow" && st.dockStyle != "amoled"
+            val glassClock = st.saverBigClock && !st.saverClockAnalog && com.glasslauncher.tv.ui.clockLook(st) != "white" && st.dockStyle != "bow" && st.dockStyle != "amoled"
             LaunchedEffect(Unit) { snapshotFlow { black.value }.collect { SaverFrames.dim.floatValue = it; com.glasslauncher.tv.ui.VideoFrames.dim.floatValue = it } }
             // Left before its video faded in (in and out quickly): the darkness it set stayed, and the home screen's
             // glass was drawn black until the screensaver had run once more. It goes with the screensaver.
@@ -458,7 +460,7 @@ internal fun SaverContent(app: GlassApp, forceSlideshow: Boolean = false) {
                     }
                 }
                 var lastBump = android.os.SystemClock.uptimeMillis()
-                start(0); title = list[0].first; change++
+                start(0); title = list[0].first; change++; SaverControl.videoRev.intValue++
                 waitFrame()
                 if (fade) black.animateTo(0f, tween(900)) else black.snapTo(0f)
                 if (single) return@LaunchedEffect
@@ -490,7 +492,7 @@ internal fun SaverContent(app: GlassApp, forceSlideshow: Boolean = false) {
                     // Browsing with ◀ ▶ keeps the info as it is (it used to vanish and come back with every press);
                     // after a pause of a few seconds a new video brings it in again.
                     val now = android.os.SystemClock.uptimeMillis()
-                    if (!quick || now - lastBump > 6_000) { change++ }
+                    if (!quick || now - lastBump > 6_000) { change++; SaverControl.videoRev.intValue++ }
                     lastBump = now
                     if (fade) black.animateTo(0f, tween(if (quick) 380 else 1000)) else black.snapTo(0f)
                 }
@@ -537,7 +539,7 @@ internal fun SaverContent(app: GlassApp, forceSlideshow: Boolean = false) {
             exit = androidx.compose.animation.slideOutVertically(tween(420)) { -it } + androidx.compose.animation.fadeOut(tween(320))) {
             // (Moves down below the music island while a song plays: see BigClock.)
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
-                com.glasslauncher.tv.ui.BigClock(st, maxWidth.value / 960f, inSaver = true)
+                com.glasslauncher.tv.ui.BigClock(st, maxWidth.value / 960f, inSaver = true, analog = st.saverClockAnalog)
             }
         }
         // Closing: to black (ScreensaverActivity.exit).
@@ -701,7 +703,7 @@ fun SaverInfo(app: GlassApp, place: String, change: Int, look: InfoLook = InfoLo
     }
 }
 
-private fun dateLine(): String = java.text.SimpleDateFormat("EEEE, d MMMM", java.util.Locale.ENGLISH).format(java.util.Date())
+private fun dateLine(): String = java.text.SimpleDateFormat("EEEE, d MMMM", com.glasslauncher.tv.data.I18n.dateLocale).format(java.util.Date())
 
 /** Live copies of the screensaver's video for the glass clock (the home screen's own copies are in VideoFrames). */
 object SaverFrames {

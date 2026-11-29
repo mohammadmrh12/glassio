@@ -24,8 +24,15 @@ object Photos {
     data class Photo(val url: String, val title: String, val credit: String)
 
     val SOURCES = listOf("bing" to "Bing photo of the day", "spotlight" to "Windows Spotlight (4K)", "commons" to "Wikimedia (featured, 4K)",
-        "art" to "Paintings (museum)", "unsplash" to "Unsplash", "pexels" to "Pexels", "mine" to "My pictures")
-    val TOPICS = listOf("nature", "mountains", "forest", "waterfalls", "city", "architecture", "space")
+        "art" to "Paintings (museum)", "unsplash" to "Unsplash", "pexels" to "Pexels", "pixabay" to "Pixabay", "mine" to "My pictures")
+    val TOPICS = listOf("nature", "mountains", "forest", "waterfalls", "ocean", "beach", "desert", "snow", "sunset", "night sky", "space", "city", "architecture",
+        "aerial", "animals", "flowers", "cars", "gaming", "technology", "neon", "abstract", "minimal")
+    /** The subjects Wikimedia has a set of featured pictures for (any other word gave its landscapes): the only ones offered with it. */
+    val COMMONS_TOPICS = listOf("nature", "mountains", "forest", "waterfalls", "city", "architecture", "space")
+    fun topicsFor(source: String) = if (source == "commons") COMMONS_TOPICS else TOPICS
+    /** The source needs a key that isn't set (its name, to say so), or null. */
+    fun missingKey(st: com.glasslauncher.tv.data.Settings, source: String): String? = when (source) {
+        "unsplash" -> "Unsplash".takeIf { st.unsplashKey.isBlank() }; "pexels" -> "Pexels".takeIf { st.pexelsKey.isBlank() }; "pixabay" -> "Pixabay".takeIf { st.pixabayKey.isBlank() }; else -> null }
     private const val UA = "Glassio/2.0 (Google TV launcher; https://github.com/mohammadmrh12/glassio)"
 
     /** The photo on screen now: [Photo.url] is the copy on the TV (file://). */
@@ -63,7 +70,7 @@ object Photos {
         while (true) {
             val st = app.settings
             if (st.bgMode != "photos") { Thread.sleep(2_000); continue }
-            val key = listOf(st.photoSource, st.photoTopic, st.unsplashKey.isNotBlank(), st.photoShuffle, st.pexelsKey.isNotBlank()).joinToString("|")
+            val key = listOf(st.photoSource, st.photoTopic, st.unsplashKey.isNotBlank(), st.photoShuffle, st.pexelsKey.isNotBlank(), st.pixabayKey.isNotBlank()).joinToString("|")
             val now = System.currentTimeMillis()
             // A setting changed (not just the first list after Glassio started): a photo from the new choice now.
             val changed = key != listKey && listKey.isNotEmpty()
@@ -77,7 +84,7 @@ object Photos {
                     while (System.currentTimeMillis() < until) {
                         Thread.sleep(2_000)
                         val s2 = app.settings
-                        if (listOf(s2.photoSource, s2.photoTopic, s2.unsplashKey.isNotBlank(), s2.photoShuffle, s2.pexelsKey.isNotBlank()).joinToString("|") != key) { failWait = 30_000L; break }
+                        if (listOf(s2.photoSource, s2.photoTopic, s2.unsplashKey.isNotBlank(), s2.photoShuffle, s2.pexelsKey.isNotBlank(), s2.pixabayKey.isNotBlank()).joinToString("|") != key) { failWait = 30_000L; break }
                     }
                     continue
                 }
@@ -179,6 +186,7 @@ object Photos {
             "spotlight" -> spotlight()
             "art" -> paintings(app)
             "pexels" -> pexels(app, st.photoTopic, st.pexelsKey)
+            "pixabay" -> pixabay(app, st.photoTopic, st.pixabayKey)
             else -> bing(app)
         }
     }
@@ -281,6 +289,29 @@ object Photos {
             }
         }.onFailure { Glog.w("Paintings (from $skip)", it) }
         if (out.isEmpty()) error("The museum didn't answer")
+        return out
+    }
+
+    /**
+     * Pixabay: landscape photos on [topic] with your own Pixabay key (the same one as its videos), the editors' picks
+     * first. Its API gives an ordinary key pictures of 1280 px at most (the larger ones only to an approved account):
+     * softer than the other sources on a 4K screen, said so where it is chosen.
+     */
+    private fun pixabay(app: GlassApp, topic: String, key: String): List<Photo> {
+        require(key.isNotBlank()) { "Pixabay needs a free key (pixabay.com/api/docs): add it in Settings" }
+        val arr = runCatching { app.http.json("https://pixabay.com/api/?key=${enc(key)}&q=${enc(topic)}&image_type=photo&orientation=horizontal&min_width=1920&safesearch=true&order=popular&per_page=150", 24 * 3600_000L) }
+            // (Never the error's own words: they could carry the address asked, and the key is in it.)
+            .getOrElse { error("Pixabay didn't answer (${it.javaClass.simpleName})") }.optJSONArray("hits") ?: JSONArray()
+        val out = ArrayList<Photo>()
+        for (k in 0 until arr.length()) {
+            val o = arr.optJSONObject(k) ?: continue
+            if (o.optInt("imageWidth") < o.optInt("imageHeight") * 1.25f) continue
+            val src = (o.optString("fullHDURL").takeIf { it.startsWith("https://") } ?: o.optString("largeImageURL").takeIf { it.startsWith("https://") }) ?: continue
+            val who = o.optString("user")
+            out += Photo(src, o.optString("tags").split(',').map { it.trim() }.filter { it.isNotBlank() }.take(2).joinToString(", ").ifBlank { topic }.replaceFirstChar { it.uppercase() }.take(80),
+                if (who.isNotBlank()) "Photo: $who · Pixabay" else "Pixabay")
+        }
+        if (out.isEmpty()) error("Pixabay found nothing for \"$topic\"")
         return out
     }
 

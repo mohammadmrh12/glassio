@@ -73,6 +73,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -120,21 +121,206 @@ private val LocalEdge = androidx.compose.runtime.compositionLocalOf<(androidx.co
 internal const val FOLDER = "__apps_folder__"
 
 /** Every dock measurement in dp, from the screen width and the "Dock size" setting (1.0 = full width). */
-internal class DockMetrics(val s: Float, val screenW: Float, dockScale: Float, val cols: Int = DOCK_COLUMNS) {
-    val padH = 18 * s * dockScale
-    val gap = 14 * s * dockScale
-    private val fullCellW = (screenW - 2 * 24 * s - 2 * 18 * s - (cols - 1) * 12 * s) / cols
-    val cellW = fullCellW * dockScale
+internal class DockMetrics(
+    val s: Float, val screenW: Float, dockScale: Float, val cols: Int = DOCK_COLUMNS,
+    /** Square icons with no dock (Settings.dockTiles): no panel's padding, their own gap, shape and size. */
+    val tiles: Boolean = false,
+    /** How far the dock stands above its place at the bottom (the square icons' *Up*), in dp at s = 1. */
+    up: Float = 0f,
+    /** The square icons: the room between two of them (dp at s = 1), their shape and their size (0.5 .. 1). */
+    tileGap: Float = 17f, shape: String = "square", size: Float = 1f,
+) {
+    val padH = if (tiles) 0f else 18 * s * dockScale
+    // (The square icons' gap is kept as it is set, whatever their size: his ask.)
+    val gap = if (tiles) tileGap * s else 14 * s * dockScale
+    /** A tile's width over its height. */
+    val ratio = if (!tiles) 1.6f else when (shape) { "round" -> 1f; "wide" -> TILE_WIDE; else -> TILE_SQUARE }
+    private val fullCellW = if (tiles) ((screenW - 2 * TILES_MARGIN * s - (cols - 1) * gap) / cols).coerceAtLeast(24 * s) else (screenW - 2 * 24 * s - 2 * 18 * s - (cols - 1) * 12 * s) / cols
+    // (A round icon is as tall as a square one would be, so it is narrower.)
+    val cellW = if (tiles) fullCellW * dockScale * size * (if (shape == "round") 1f / TILE_SQUARE else 1f) else fullCellW * dockScale
     val dockW = cols * cellW + (cols - 1) * gap + 2 * padH
     val sideMargin = (screenW - dockW) / 2f
-    val tileH = cellW / 1.6f
+    val tileH = cellW / ratio
     val cellH = tileH
     // The bottom padding is smaller than the row gap so the next row never peeks out of a collapsed dock.
-    val padTop = 12 * s * dockScale
-    val padBottom = 10 * s * dockScale
-    val bottomMargin = 22 * s
+    // (The square icons: only the room the selected one grows into.)
+    val padTop = if (tiles) 6 * s else 12 * s * dockScale
+    val padBottom = if (tiles) 6 * s else 10 * s * dockScale
+    // (Everything that stands above the dock reads this, so it moves up with the icons.)
+    val bottomMargin = 22 * s + up * s
     val collapsedH = padTop + cellH + padBottom
+    // What isn't the dock's own icons keeps the dock's usual measures, whatever shape and size the square icons have:
+    // the cards of the music apps' and the inputs' pages, and the edges the Continue Watching cards line up with.
+    // (Found in a review: with small or round icons those cards shrank with them.)
+    private val usualW = (screenW - 2 * 24 * s - 2 * 18 * s - (cols - 1) * 12 * s) / cols * dockScale
+    val cardW = if (tiles) usualW else cellW
+    val cardH = cardW / 1.6f
+    val cardGap = 14 * s * dockScale
+    val cardsSide = if (tiles) TILES_MARGIN * s else sideMargin
 }
+
+/** The square icons' shapes: a little wider than tall, and the wide one (more of a rectangle than the dock's 1.6). */
+internal const val TILE_SQUARE = 1.235f
+internal const val TILE_WIDE = 1.9f
+/** The square icons' margin at the screen's sides (dp at s = 1), and the least room they keep from its edge when moved sideways. */
+internal const val TILES_MARGIN = 48f
+internal const val TILES_EDGE = 16f
+
+/** The colours a square icon's plate can have (Settings → Dock & icons → Square icons → Plate colour). */
+object TileColors {
+    const val THEME = "theme"
+    const val AUTO = "auto"
+    val NAMES = linkedMapOf(
+        "black" to "Black", "charcoal" to "Charcoal", "grey" to "Grey", "white" to "White", "cream" to "Cream",
+        "red" to "Red", "burgundy" to "Burgundy", "rose" to "Rose", "pink" to "Pink", "orange" to "Orange", "brown" to "Brown",
+        "gold" to "Gold", "yellow" to "Yellow", "lime" to "Lime", "green" to "Green", "forest" to "Forest", "teal" to "Teal",
+        "petrol" to "Petrol", "sky" to "Sky", "blue" to "Blue", "navy" to "Navy", "indigo" to "Indigo", "purple" to "Purple",
+    )
+    private val RGB = mapOf(
+        "black" to 0x000000, "charcoal" to 0x2B2B30, "grey" to 0x8E8E93, "white" to 0xFFFFFF, "cream" to 0xEDE6D6,
+        "red" to 0xD9302B, "burgundy" to 0x8C1C3A, "rose" to 0xC4566E, "pink" to 0xE0558B, "orange" to 0xF2811D, "brown" to 0x6B4226,
+        "gold" to 0xC9A227, "yellow" to 0xF5C518, "lime" to 0x9BCB3C, "green" to 0x2FA84F, "forest" to 0x1E5B3A, "teal" to 0x1AA6A6,
+        "petrol" to 0x0B4650, "sky" to 0x4FB3E8, "blue" to 0x1F6FEB, "navy" to 0x14234B, "indigo" to 0x3F3D9E, "purple" to 0x7A3FD1,
+    )
+    /** "#RRGGBB" (the # may be left out) as a number, or null when it isn't one. */
+    private fun hex(v: String): Int? = v.trim().removePrefix("#").takeIf { it.length == 6 }?.toIntOrNull(16)
+    /** The colour itself, solid; null for the two that aren't one colour ([THEME], [AUTO]) or a value not known. */
+    fun solid(name: String): Color? = (RGB[name] ?: hex(name))?.let { Color(0xFF000000.toInt() or it) }
+    fun label(name: String): String = when (name) { THEME -> "With the theme"; AUTO -> "With the picture behind"; else -> NAMES[name] ?: name.takeIf { hex(it) != null } ?: "With the theme" }
+
+    /**
+     * The colour of a picture for a plate over it ([AUTO]): its average, a little richer and kept dark enough for
+     * white icons to read on it. Null when the picture can't be read (let go meanwhile).
+     */
+    // (Kept per picture while the picture lives: asked for in composition at every slide, for the picture coming and
+    // again for the one going, which was the one coming a moment before.)
+    private val seen = java.util.Collections.synchronizedMap(java.util.WeakHashMap<android.graphics.Bitmap, Color>())
+    fun ofPicture(img: androidx.compose.ui.graphics.ImageBitmap?): Color? {
+        img ?: return null
+        val key = runCatching { img.asAndroidBitmap() }.getOrNull() ?: return null
+        // (A video's copies are the same few pictures written over: never kept.)
+        seen[key]?.let { if (!key.isMutable) return it }
+        return ofPictureNow(img)?.also { if (!key.isMutable) seen[key] = it }
+    }
+    private fun ofPictureNow(img: androidx.compose.ui.graphics.ImageBitmap): Color? {
+        return runCatching {
+            val src = img.asAndroidBitmap()
+            if (src.isRecycled) return null
+            val soft = if (src.config == android.graphics.Bitmap.Config.HARDWARE) src.copy(android.graphics.Bitmap.Config.ARGB_8888, false) else src
+            val small = android.graphics.Bitmap.createScaledBitmap(soft, 6, 6, true)
+            if (soft !== src) soft.recycle()
+            var r = 0; var g = 0; var b = 0
+            for (y in 0 until 6) for (x in 0 until 6) { val px = small.getPixel(x, y); r += android.graphics.Color.red(px); g += android.graphics.Color.green(px); b += android.graphics.Color.blue(px) }
+            if (small !== soft) small.recycle()
+            val hsv = FloatArray(3)
+            android.graphics.Color.RGBToHSV(r / 36, g / 36, b / 36, hsv)
+            hsv[1] = (hsv[1] * 1.35f).coerceAtMost(0.85f); hsv[2] = hsv[2].coerceIn(0.22f, 0.42f)
+            Color(android.graphics.Color.HSVToColor(hsv))
+        }.getOrNull()
+    }
+}
+
+/**
+ * *Same colours everywhere*: the floating icons' plate (its colour at its strength, also the one that follows the
+ * picture) and their focus look, for what else stands on the home screen: the island, the menu, the player's and
+ * the carousel's buttons, the music apps' and the inputs' cards. Set by the icons' row while it is the dock;
+ * null: everything keeps its own look.
+ */
+object TileSkin {
+    /** The look's colour at its strength as it is now (mid-fade too), or null with none: set by [SkinHost]. */
+    val colour = mutableStateOf<Color?>(null)
+    val plate = mutableStateOf<Color?>(null)
+    /** *Colour on focus*: what an icon is drawn in until it is selected (null: white, dark on a light plate). */
+    val restInk = mutableStateOf<Color?>(null)
+    /** That icon gets a faint shadow under it (in the look's colour only). */
+    val restShadow = mutableStateOf(false)
+    /** The icons' colour where it rests (not each step of its fade), solid, with *Top bar in this colour*: the top bar's writing and the settings button's picture background. */
+    val still = mutableStateOf<Color?>(null)
+    /** The same colour for the large clock and its date (*Large clock in this colour*, its own switch); null: the clock's own look. */
+    val clock = mutableStateOf<Color?>(null)
+    /** The selected one deepens (false: a line round it); the line in the icon's colour. */
+    @Volatile var deepen = true
+    @Volatile var rimIcon = false
+    fun light(c: Color) = c.luminance() > 0.6f && c.alpha >= 0.5f
+    /** What is written or drawn on that plate. */
+    fun ink(c: Color) = if (light(c)) Color(0xFF111114) else Color.White
+    /** The plate of a selected button. */
+    fun picked(c: Color) = if (deepen) androidx.compose.ui.graphics.lerp(c, Color.Black, 0.38f).copy(alpha = (c.alpha + 0.3f).coerceAtMost(1f)) else c
+    /**
+     * A panel with writing on it (the menu, the island): on the side its writing needs. As see-through as *Colour
+     * strength* says, like everything else in the colour (his ask: it was held at 78 % at least, to read on, and the
+     * strength then did nothing for the menu and the island).
+     */
+    fun panel(c: Color, darkInk: Boolean): Color {
+        val k = c
+        return if (darkInk == (c.luminance() > 0.6f)) k else androidx.compose.ui.graphics.lerp(k, if (darkInk) Color.White else Color.Black, 0.6f)
+    }
+    /** The look for a card that is drawn like a dock icon (the music apps', the inputs'), or null. */
+    @Volatile var sheen = false
+    @Volatile var sheenK = 1f
+    /** The colour is on the theme's glass: panels and cards keep their glass, only buttons and the clock take [plate]. */
+    @Volatile var glass = false
+    /** The colour for a panel (the menu, the island, the dots), or null: its own glass. */
+    fun forPanels(): Color? = plate.value?.takeIf { !glass }
+    internal fun cards(): TileLook? = forPanels()?.let { TileLook(it, 1.6f, true, "square", null, deepen, rimIcon, sheen = sheen, sheenK = sheenK) }
+}
+
+/** A glass panel, or with *Same colours everywhere* a flat one in the icons' colour ([darkInk]: its writing is dark). */
+@Composable
+fun SkinPanel(modifier: Modifier, radius: Dp, style: String, darken: Float, darkInk: Boolean, content: @Composable BoxScope.() -> Unit) {
+    val skin = TileSkin.forPanels()
+    // (The content stays where it is whichever is behind it: swapped as a whole, the menu was built anew when the
+    // colours went on or off, and the selection in it was lost: his report, from the menu's own Floating icons row.)
+    Box(modifier) {
+        if (skin == null) GlassPanel(Modifier.matchParentSize(), radius = radius, style = style, darken = darken) {}
+        else Box(Modifier.matchParentSize().clip(RoundedCornerShape(radius)).background(TileSkin.panel(skin, darkInk)))
+        content()
+    }
+}
+
+/**
+ * The light behind a selected logo (the floating icons as *Logo only*): the logo's own outline, softened a little,
+ * so it hugs the logo (his ask; a round light spread far past it). Made once per icon: the icon drawn at 84 % in
+ * the middle of a small picture, its see-through part blurred by a few pixels, in white (tinted when drawn).
+ */
+internal const val LOGO_GLOW_INSET = 0.84f
+internal fun logoGlow(src: android.graphics.Bitmap): androidx.compose.ui.graphics.ImageBitmap? = runCatching {
+    val soft = if (src.config == android.graphics.Bitmap.Config.HARDWARE) src.copy(android.graphics.Bitmap.Config.ARGB_8888, false) else src
+    val w = 220; val h = (220f * soft.height / soft.width).roundToInt().coerceIn(8, 440)
+    val k = LOGO_GLOW_INSET
+    val pad = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+    android.graphics.Canvas(pad).drawBitmap(soft, null, android.graphics.RectF(w * (1 - k) / 2, h * (1 - k) / 2, w * (1 + k) / 2, h * (1 + k) / 2), android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+    if (soft !== src) soft.recycle()
+    val off = IntArray(2)
+    val mask = pad.extractAlpha(android.graphics.Paint().apply { maskFilter = android.graphics.BlurMaskFilter(w * 0.022f, android.graphics.BlurMaskFilter.Blur.NORMAL) }, off)
+    pad.eraseColor(0)
+    android.graphics.Canvas(pad).drawBitmap(mask, off[0].toFloat(), off[1].toFloat(), android.graphics.Paint().apply { color = android.graphics.Color.WHITE })
+    mask.recycle()
+    pad.asImageBitmap()
+}.getOrNull()
+
+/** How the dock's icons are drawn when they aren't the usual 16:10 tiles on the icons' style (the square icons). */
+internal class TileLook(
+    /** The plate's colour; null: the icons' own style (*With the theme*). */
+    val plate: Color?,
+    val ratio: Float, val fill: Boolean,
+    /** "square", "round", "wide" or "logo" (no plate at all). */
+    val shape: String,
+    /** The tile's corner, when the shape sets it (round). */
+    val corner: Dp?,
+    /** The selected one grows and its plate deepens (false: a line round it). */
+    val deepen: Boolean,
+    /** That line in the icon's own colour. */
+    val rimIcon: Boolean,
+    /** The icons' size (0.5 .. 1): the room round a logo on its plate shrinks with it. */
+    val scale: Float = 1f,
+    /** A soft light over the top of the plate, and how strong (1 = as made). */
+    val sheen: Boolean = false, val sheenK: Float = 1f,
+    /** How strong the selected icon's glow is (1 = as made). */
+    val glowK: Float = 1f,
+) { val bare get() = shape == "logo" }
+
+internal val LocalTileLook = androidx.compose.runtime.compositionLocalOf<TileLook?> { null }
 
 /** Which tile of the (bottom) dock is selected: one in a lower row is out of sight while the dock is folded. */
 internal object DockFocus {
@@ -168,6 +354,14 @@ internal fun Dock(
     /** The column on the left: Right opens the menu. */
     onRight: () -> Unit = {},
 ) {
+    // (Everything in the dock is "the dock's glass": it keeps the look's colour with *Same colours everywhere* off.)
+    if (!LocalDockGlass.current) {
+        androidx.compose.runtime.CompositionLocalProvider(LocalDockGlass provides true) {
+            Dock(app, s, metrics, screenH, radius, expanded, onExpanded, movingPkg, onMoveKey, firstTile, heroFocus, folderFocus, tileFocus, onMove,
+                onMenu, onFolder, onFolderMenu, modifier, onCover, vertical, centered, onLibrary, onRight)
+        }
+        return
+    }
     val ctx = LocalContext.current
     val settings = app.settings
     val allApps by app.apps.apps.collectAsState()
@@ -187,14 +381,24 @@ internal fun Dock(
     val edge: (androidx.compose.ui.focus.FocusDirection) -> Boolean = { d ->
         if (d == androidx.compose.ui.focus.FocusDirection.Down && settings.libraryDown) { onLibrary(); true } else false
     }
-    val strip = settings.dockStrip && !vertical
-    androidx.compose.runtime.SideEffect { DockFocus.cols = if (strip || vertical) 0 else perRow }
+    val tiles = settings.dockTiles && !vertical
+    // The look's colour, for every shape of the dock (in its own scope: it follows the picture behind).
+    SkinHost(settings, tiles)
+    val strip = settings.dockStrip && !vertical && !tiles
+    androidx.compose.runtime.SideEffect { DockFocus.cols = if (strip || vertical || tiles) 0 else perRow }
     if (vertical) {
         VerticalDock(app, s, metrics, screenH, radius, items, movingPkg, onMoveKey, firstTile, heroFocus, folderFocus, tileFocus, onMove,
             onMenu, onFolder, onFolderMenu, modifier.onPreviewKeyEvent { ev ->
                 // Right from the column: the menu (nothing else is to its right).
                 if (ev.key == Key.DirectionRight && movingPkg == null) { if (ev.type == KeyEventType.KeyDown) onRight(); true } else false
             }, edge, onExpanded)
+        return
+    }
+    if (tiles) {
+        TilesDock(app, s, metrics, radius, items, movingPkg, onMoveKey, firstTile, heroFocus, folderFocus, tileFocus, onMove,
+            onMenu, onFolder, onFolderMenu,
+            // (In the middle of the screen nothing reads the dock's place, so *Up* moves the row itself there.)
+            modifier.padding(bottom = if (centered) 0.dp else metrics.bottomMargin.dp).offset(y = if (centered) (-settings.tilesUp * s).dp else 0.dp), edge, onExpanded, onCover)
         return
     }
     if (strip) {
@@ -471,6 +675,202 @@ private fun StripDock(
     }
 }
 
+/**
+ * The look's one colour, worked out in one place for every shape of the dock: the colour chosen, or the colour of what
+ * is behind (the title's picture, your background, the video, a song's artwork on the player's page; a video's every
+ * four seconds), fading from one to the next. It goes through all the glass ([GlassTint]); with *Same colours
+ * everywhere*, *Large clock in this colour* and *Top bar in this colour* the buttons, the clock and the top bar take
+ * it ([TileSkin]). It was the floating icons' own: with another dock none of it showed (EB's ask, #55).
+ */
+@Composable
+private fun SkinHost(settings: com.glasslauncher.tv.data.Settings, tiles: Boolean) {
+    val name = settings.skinColor
+    val auto = name == TileColors.AUTO
+    val behind = remember { mutableStateOf(Color(0xFF202024)) }
+    // Following the picture behind: the colour goes from the last title's to the next one's **with the page's own
+    // crossfade** (the same progress the glass reads, [GlassEnv.mix]), so it changes with the title, never after it,
+    // and a quick run through the titles is one even change (his ask: it was worked out after each picture came and
+    // then faded over 0.7 s on its own clock, late and restless).
+    var paged: Color? = null
+    if (auto) {
+        // (The page's picture is only read here, with this choice: read always, this was composed again at every slide.)
+        val env = LocalGlassEnv.current
+        val still = env.ignoreVideo || !VideoFrames.showing.value
+        // (While the screensaver shows on the home screen the colour stays as it was: it went from video to video
+        // with it, the island and the clock changing colour all the while. His ask.)
+        val saver = com.glasslauncher.tv.saver.HomeSaver.state.value != 0
+        if (still && !saver) {
+            val cur = remember(env.bmp) { TileColors.ofPicture(env.bmp) }
+            val prev = remember(env.prevBmp) { TileColors.ofPicture(env.prevBmp) }
+            val m = env.mix?.value ?: 1f
+            paged = if (cur == null) null else if (prev != null && m < 0.999f) androidx.compose.ui.graphics.lerp(prev, cur, m) else cur
+            if (cur != null) androidx.compose.runtime.SideEffect { behind.value = cur }
+        }
+        LaunchedEffect(still, saver) {
+            while (!still && !saver) {
+                // (Whichever copy of the video is being made: with see-through glass only the small sharp one is.)
+                val c = if (VideoFrames.showing.value) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { TileColors.ofPicture(VideoFrames.soft.value ?: VideoFrames.sharp.value) } else null
+                // (Only a change that can be seen: each one repaints every plate for the length of its fade.)
+                val o = behind.value
+                if (c != null && kotlin.math.abs(c.red - o.red) + kotlin.math.abs(c.green - o.green) + kotlin.math.abs(c.blue - o.blue) > 0.06f) behind.value = c
+                delay(if (c == null) 700 else 4000)
+            }
+        }
+    }
+    val chosen = TileColors.solid(name)
+    val has = auto || chosen != null
+    val eased by androidx.compose.animation.animateColorAsState(if (auto) behind.value else chosen ?: Color.Black, tween(700), label = "skinColour")
+    val base = paged ?: eased
+    val a = settings.skinAlpha
+    // (Plain plates: the panels and cards take the colour flat with *Same colours everywhere*; else they keep their glass,
+    // which carries the colour already, and only the buttons and the clock take it.)
+    val plain = tiles && settings.skinPlain
+    val everywhere = settings.tilesEverywhere; val clock = settings.tilesClock; val bar = settings.tilesTopBar
+    val fl = settings.focusLook
+    val sheen = tiles && settings.tilesSheen && settings.tilesSheenAmount > 0f && settings.tilesShape != "logo"
+    val sheenK = settings.tilesSheenAmount
+    androidx.compose.runtime.SideEffect {
+        GlassTint.hosted = true
+        val gt = if (has) base.copy(alpha = a.coerceAtMost(0.8f)) else Color.Transparent
+        if (GlassTint.color.value != gt) GlassTint.color.value = gt
+        val c = if (has) base.copy(alpha = a) else null
+        if (TileSkin.colour.value != c) TileSkin.colour.value = c
+        TileSkin.deepen = fl != "rim" && fl != "rimIcon"; TileSkin.rimIcon = fl == "rimIcon"; TileSkin.sheen = sheen; TileSkin.sheenK = sheenK
+        TileSkin.glass = !plain
+        if (GlassTint.everywhere.value != everywhere) GlassTint.everywhere.value = everywhere
+        val ink = when (settings.focusInk) { "black" -> Color(0xFF111114); 
+            // (A little darker than the colour on the dock's glass, so the icon is seen on it.)
+            // (A logo alone has no glass behind it to be darker than: there a dark colour is lifted instead, or the
+            // logos were lost on the picture: seen on the Streamer with the colour following a dark video.)
+            "colour" -> if (!has) null else if (tiles && settings.tilesShape == "logo") base.copy(alpha = 1f).let { c -> if (c.luminance() < 0.35f) androidx.compose.ui.graphics.lerp(c, Color.White, 0.6f) else c }
+                else androidx.compose.ui.graphics.lerp(base.copy(alpha = 1f), Color.Black, 0.4f)
+            else -> null }
+        if (TileSkin.restInk.value != ink) TileSkin.restInk.value = ink
+        val shadow = ink != null && settings.focusInk == "colour"
+        if (TileSkin.restShadow.value != shadow) TileSkin.restShadow.value = shadow
+        // (Plain plates with no colour are black: that black is the skin.)
+        val skin = c ?: if (plain) Color.Black.copy(alpha = a) else null
+        val p = skin.takeIf { everywhere }
+        if (TileSkin.plate.value != p) TileSkin.plate.value = p
+        val rest = (if (!bar) null else if (auto) behind.value else chosen ?: if (plain) Color.Black else null)?.copy(alpha = 1f)
+        if (TileSkin.still.value != rest) TileSkin.still.value = rest
+        val k = skin.takeIf { clock }
+        if (TileSkin.clock.value != k) TileSkin.clock.value = k
+    }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { GlassTint.hosted = false; TileSkin.plate.value = null; TileSkin.clock.value = null; TileSkin.still.value = null } }
+}
+
+/**
+ * The dock as square icons with no dock (*Square icons, no dock*; his ask, from another launcher's look): one row of
+ * nearly square tiles, each on its own plate of a colour of his choice, nothing behind them. As many as *Apps in a
+ * row* says stand whole between the side margins; with more apps the row moves a tile at a time when the selection
+ * reaches its end, and a tile fades as it passes the edge (never half a tile at rest).
+ */
+@Composable
+private fun TilesDock(
+    app: GlassApp, s: Float, metrics: DockMetrics, radius: Int, items: List<AppEntry?>,
+    movingPkg: String?, onMoveKey: (KeyEvent) -> Boolean, firstTile: FocusRequester, heroFocus: FocusRequester,
+    folderFocus: FocusRequester, tileFocus: HashMap<String, FocusRequester>, onMove: () -> Unit,
+    onMenu: (AppEntry) -> Unit, onFolder: () -> Unit, onFolderMenu: () -> Unit, modifier: Modifier,
+    edge: (androidx.compose.ui.focus.FocusDirection) -> Boolean,
+    onExpanded: (Boolean) -> Unit,
+    onCover: (androidx.compose.ui.geometry.Rect) -> Unit,
+) {
+    val ctx = LocalContext.current
+    val settings = app.settings
+    val n = items.size.coerceAtLeast(1)
+    // *As many as fit* (on): smaller or round icons leave room in the row, and it takes more of them, up to the margins.
+    // When one more icon nearly fits, the room between the icons gives way for it (down to a sliver): his ask, the
+    // row had room left at its ends that no whole icon filled.
+    val wide = metrics.screenW - 2 * TILES_MARGIN * s
+    val least = minOf(metrics.gap, 3 * s)
+    val room = ((wide + metrics.gap) / (metrics.cellW + metrics.gap)).toInt().coerceAtLeast(1)
+    val squeezed = ((wide + least) / (metrics.cellW + least)).toInt().coerceAtLeast(1)
+    val most = minOf(n, if (settings.tilesFillRow) squeezed else minOf(metrics.cols, room))
+    val gap = if (most > 1) minOf(metrics.gap, (wide - most * metrics.cellW) / (most - 1)).coerceAtLeast(0f) else metrics.gap
+    val step = metrics.cellW + gap
+    val rowW = most * metrics.cellW + (most - 1) * gap
+    // Where the row starts: in the middle with *Dock fits its apps* (fewer apps than a row, or smaller icons), else from
+    // the left margin; then *Sideways*. Never past the screen: the start stays on it, and only the icons that stand
+    // whole on the screen from there count as in view, so the selection can't go where it isn't seen (moved to the
+    // right, the row shows fewer icons and moves sooner).
+    val edgeL = TILES_EDGE * s; val edgeR = metrics.screenW - TILES_EDGE * s
+    val x0 = ((if (settings.dockFit) (metrics.screenW - rowW) / 2f else TILES_MARGIN * s) + settings.tilesSide * s).coerceIn(edgeL, (edgeR - metrics.cellW).coerceAtLeast(edgeL))
+    val fit = minOf(most, ((edgeR - x0 + gap) / step).toInt()).coerceAtLeast(1)
+    // The first tile in view. The selection is followed as the app itself, like the strip: after the list changes (an
+    // app hidden, moved, removed) the row is where the selected app is, not where its old place was.
+    val keys = remember(items) { items.map { it?.pkg ?: FOLDER } }
+    var selKey by remember { mutableStateOf<String?>(null) }
+    var first by remember { mutableIntStateOf(0) }
+    val want = run {
+        val i = keys.indexOf(selKey)
+        (if (i < 0) first else if (i < first) i else if (i > first + fit - 1) i - fit + 1 else first).coerceIn(0, (n - fit).coerceAtLeast(0))
+    }
+    androidx.compose.runtime.SideEffect { if (first != want) first = want }
+    val shift by animateFloatAsState(want.toFloat(), tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing), label = "tilesShift")
+    val focus = remember(items) { items.map { e -> if (e == null) folderFocus else tileFocus.requester(e.pkg) } }
+    LaunchedEffect(items, movingPkg) {
+        val p = movingPkg ?: return@LaunchedEffect
+        delay(30)
+        runCatching { (if (p == FOLDER) folderFocus else tileFocus[p])?.requestFocus() }
+    }
+    LaunchedEffect(Unit) { onCover(androidx.compose.ui.geometry.Rect.Zero) }
+    // The plates: plain ones in the look's colour (black with none), or the theme's own with the colour through their glass.
+    val colour = TileSkin.colour.value
+    val plain = settings.skinPlain
+    val plate = if (plain) colour ?: Color.Black.copy(alpha = settings.skinAlpha) else null
+    val fl = settings.focusLook
+    val look = remember(plate, metrics, settings.tilesFill, settings.tilesShape, fl, settings.tilesSize, settings.tilesSheen, settings.tilesSheenAmount, settings.tilesGlowAmount) {
+        TileLook(plate, metrics.ratio, settings.tilesFill, settings.tilesShape, if (settings.tilesShape == "round") (metrics.tileH / 2f).dp else null,
+            fl != "rim" && fl != "rimIcon", fl == "rimIcon", settings.tilesSize,
+            settings.tilesSheen && settings.tilesSheenAmount > 0f && settings.tilesShape != "logo", settings.tilesSheenAmount, settings.tilesGlowAmount)
+    }
+    // (The page itself is under the icons: a clear plate, *With the theme*, draws only its tint, as with Dock glass off.)
+    androidx.compose.runtime.CompositionLocalProvider(LocalClearBehind provides true, LocalTileLook provides look) {
+        Box(modifier.fillMaxWidth().height(metrics.collapsedH.dp).padding(top = metrics.padTop.dp, bottom = metrics.padBottom.dp)) {
+            items.forEachIndexed { i, e ->
+                // How far outside the whole tiles in view this one is, in tiles (0: in view).
+                fun out(): Float { val d = i - shift; return maxOf(-d, d - (fit - 1), 0f) }
+                val edges = buildSet {
+                    add(androidx.compose.ui.focus.FocusDirection.Down)
+                    if (i == 0) add(androidx.compose.ui.focus.FocusDirection.Left)
+                    if (i == items.lastIndex) add(androidx.compose.ui.focus.FocusDirection.Right)
+                }
+                val base = Modifier.width(metrics.cellW.dp)
+                    .offset { androidx.compose.ui.unit.IntOffset(((x0 + (i - shift) * step) * density).roundToInt(), 0) }
+                    // (Its opacity goes into each of its draws, with no picture of the tile made first: such a picture is as big as the
+                    // tile, and the glow round a selected tile coming in from the edge was cut to a square until the row rested.)
+                    .graphicsLayer { alpha = (1f - out()).coerceIn(0f, 1f); compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha }
+                    .then(if (i == 0) Modifier.focusRequester(firstTile) else Modifier)
+                    .focusProperties {
+                        left = if (i > 0) focus[i - 1] else FocusRequester.Cancel
+                        right = if (i < items.lastIndex) focus[i + 1] else FocusRequester.Cancel
+                        up = if (ChannelsUi.showing) ChannelsUi.entry else if (MusicUi.appsVisible.value && e?.pkg == MusicUi.DOCK_PKG) MusicUi.appsEntry else if (InputsUi.page.value && e?.pkg == com.glasslauncher.tv.data.Inputs.DOCK_PKG) InputsUi.entry else if (SearchUi.page.value && e?.pkg == SearchUi.DOCK_PKG) SearchUi.entry else heroFocus
+                    }
+                androidx.compose.runtime.CompositionLocalProvider(LocalEdge provides edge) {
+                    if (e == null) key(FOLDER) {
+                        FolderTile(app, s, radius, moving = movingPkg == FOLDER, modifier = base.focusRequester(folderFocus).onGloballyPositioned { PopAnchors.tiles[FOLDER] = it.boundsInRoot() },
+                            onFocus = { f -> DockFocus.on(i, f); if (f) { selKey = FOLDER; onExpanded(false); onMove(); ChannelsUi.lastPkg = FOLDER } }, onMoveKey = onMoveKey, onClick = onFolder, onLong = onFolderMenu, edges = edges)
+                    } else key(e.pkg) {
+                        androidx.compose.runtime.DisposableEffect(e.pkg) { onDispose { if (ChannelsUi.dockPkg.value == e.pkg) ChannelsUi.dockPkg.value = null } }
+                        DockTile(entry = e, app = app, s = s, radius = radius, moving = movingPkg == e.pkg,
+                            modifier = base.focusRequester(focus[i])
+                                .onGloballyPositioned { PopAnchors.tiles[e.pkg] = it.boundsInRoot() },
+                            onFocus = { f ->
+                                DockFocus.on(i, f); if (f) { selKey = e.pkg; onExpanded(false); onMove(); ChannelsUi.back = null }
+                                if (f) ChannelsUi.lastPkg = e.pkg
+                                if (f) ChannelsUi.dockPkg.value = e.pkg else if (ChannelsUi.dockPkg.value == e.pkg) ChannelsUi.dockPkg.value = null
+                            },
+                            onMoveKey = onMoveKey,
+                            onClick = { com.glasslauncher.tv.ui.AppLock.open(app, ctx, e) },
+                            onLong = { onMenu(e) }, edges = edges)
+                    }
+                }
+            }
+        }
+    }
+}
+
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 private object NoScroll : androidx.compose.foundation.gestures.BringIntoViewSpec {
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float = 0f
@@ -512,7 +912,7 @@ private fun TilePlate(style: String, focused: Boolean, s: Float, radius: Dp, fla
             "water", "water_still" -> if ((!focused || android.os.Build.VERSION.SDK_INT < 33) && LocalClearBehind.current) {
                 // (The glass colour only where no dock glass is under the icon (Dock glass off): on the dock's glass it
                 // is there already, and coloured twice the plates were darker than the dock and than the selected icon.)
-                val gt = if (LocalOnGlass.current) Color.Transparent else GlassTint.color.value
+                val gt = if (LocalOnGlass.current || !(GlassTint.everywhere.value || LocalDockGlass.current)) Color.Transparent else GlassTint.color.value
                 Box(fill.clip(shape).background(Color.White.copy(alpha = if (focused) 0.05f else 0.02f)).then(if (gt.alpha > 0f) Modifier.background(gt) else Modifier)
                     .border(0.6.dp, Color.White.copy(alpha = if (focused) 0.30f else 0.16f), shape))
             } else {
@@ -541,6 +941,102 @@ private fun TilePlate(style: String, focused: Boolean, s: Float, radius: Dp, fla
     }
 }
 
+/**
+ * A square icon's plate in the colour chosen for it: flat, as see-through as its strength says. The selected one,
+ * by [TileLook.deepen] (the default): its colour deepens and gets more solid while the tile grows, no line; or a
+ * line round it ([rim]: the icon's own colour when asked, else white, dark on a light plate). Logo only: no plate
+ * at rest, the same plate or line only while selected.
+ */
+@Composable
+private fun ColourPlate(c: Color, focused: Boolean, radius: Dp, look: TileLook, rim: Color?, content: @Composable BoxScope.() -> Unit) {
+    val shape = RoundedCornerShape(radius)
+    val line = rim ?: if (c.luminance() > 0.6f) Color.Black else Color.White
+    val on = animateFloatAsState(if (focused) 1f else 0f, tween(160), label = "platePick")
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Box(Modifier.matchParentSize().drawBehind {
+            val r = androidx.compose.ui.geometry.CornerRadius(radius.toPx())
+            val k = on.value
+            // (Logo only: no plate and no line, ever. The selected logo grows, with a glow behind it when asked.)
+            val fill = if (look.bare) Color.Transparent else if (look.deepen) androidx.compose.ui.graphics.lerp(c, Color.Black, 0.38f * k).copy(alpha = (c.alpha + 0.3f * k).coerceAtMost(1f)) else c
+            if (fill.alpha > 0.004f) drawRoundRect(fill, cornerRadius = r)
+            val a = if (look.bare) 0f else if (look.deepen) 0.12f else 0.12f + 0.78f * k
+            if (a > 0.004f) {
+                val w = (if (look.deepen) 0.6f else 0.6f + 1.2f * k).dp.toPx()
+                drawRoundRect(line.copy(alpha = a), topLeft = androidx.compose.ui.geometry.Offset(w / 2, w / 2),
+                    size = androidx.compose.ui.geometry.Size(size.width - w, size.height - w),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius((r.x - w / 2).coerceAtLeast(0f)), style = androidx.compose.ui.graphics.drawscope.Stroke(w))
+            }
+        })
+        Box(Modifier.matchParentSize().clip(shape), contentAlignment = Alignment.Center) { if (look.sheen) Sheen(look.sheenK); content() }
+    }
+}
+
+/**
+ * The icon on a plate of the person's colour: a glyph (a see-through icon) in the middle with room round it, dark
+ * on a light plate; a banner filling the plate, cut at its sides ([TileLook.fill]), or whole across it. Logo only:
+ * the icon alone, a little larger.
+ */
+@Composable
+private fun PlateArt(art: Art?, label: String, s: Float, plate: Color, look: TileLook, lit: androidx.compose.runtime.State<Float>? = null,
+    /** The light behind the selected logo: its colour and how far it is on (0..1). */
+    glow: Color? = null, glowOn: androidx.compose.runtime.State<Float>? = null) {
+    val onLight = !look.bare && plate.luminance() > 0.6f && plate.alpha >= 0.5f
+    if (art == null) {
+        Text(label, color = if (onLight) Color.Black else Color.White, fontSize = (11 * s).sp, maxLines = 2, textAlign = TextAlign.Center)
+        return
+    }
+    val bm = art.bmp
+    val banner = bm.width > bm.height * 1.3f && !art.transparent
+    val scale = if (banner && look.fill && !look.bare) ContentScale.Crop else ContentScale.Fit
+    val mod = Modifier.fillMaxSize().padding(if (banner) (if (look.bare) (4 * s).dp else 0.dp) else ((if (look.bare) 6 else if (look.shape == "round") 8 else if (look.shape == "wide") 6 else 12) * s * look.scale).dp)
+    val own = if (art.transparent && onLight) art.onLight else bm
+    if (glow != null && glowOn != null) {
+        // (Made the first time the icon is selected, not for every icon as the row is built.)
+        val wanted = remember(art) { mutableStateOf(false) }
+        if (!wanted.value) LaunchedEffect(art) { androidx.compose.runtime.snapshotFlow { glowOn.value > 0f }.collect { if (it) wanted.value = true } }
+        val halo = if (wanted.value) remember(art) { logoGlow(bm.asAndroidBitmap()) } else null
+        if (halo != null) Image(halo, null, colorFilter = ColorFilter.tint(glow, BlendMode.SrcIn), contentScale = scale,
+            modifier = mod.graphicsLayer { scaleX = 1f / LOGO_GLOW_INSET; scaleY = scaleX; alpha = (glowOn.value * 0.7f * look.glowK).coerceAtMost(1f); compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha })
+    }
+    if (lit == null) { Image(own, label, filterQuality = androidx.compose.ui.graphics.FilterQuality.High, contentScale = scale, modifier = mod); return }
+    // *Colour on focus*: white (dark on a light plate, grey for a banner) until selected, then its own colours.
+    if (art.transparent) RestShadow(art, scale, mod) { 1f - lit.value }
+    Image(bm, label, colorFilter = if (art.transparent) restGlyph(if (onLight) blackGlyph else whiteGlyph) else grayscale, contentScale = scale,
+        filterQuality = androidx.compose.ui.graphics.FilterQuality.High,
+        modifier = mod.graphicsLayer { alpha = (1f - lit.value) * if (art.transparent) 0.92f else 0.75f; compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha })
+    Image(own, label, contentScale = scale, filterQuality = androidx.compose.ui.graphics.FilterQuality.High,
+        modifier = mod.graphicsLayer { alpha = lit.value; compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha })
+}
+
+/**
+ * The sheen on a plate (*Sheen*, on; from the look he showed): a soft light that is strongest along the top and
+ * gone by the middle, with a faint darkening at the very bottom, as on a polished pane. Drawn inside the plate's shape.
+ */
+@Composable
+private fun Sheen(k: Float = 1f) {
+    Box(Modifier.fillMaxSize().drawBehind {
+        drawRect(Brush.verticalGradient(0f to Color.White.copy(alpha = (0.20f * k).coerceAtMost(0.6f)), 0.22f to Color.White.copy(alpha = (0.08f * k).coerceAtMost(0.3f)), 0.55f to Color.Transparent,
+            0.8f to Color.Transparent, 1f to Color.Black.copy(alpha = (0.10f * k).coerceAtMost(0.25f))))
+    })
+}
+
+/** On the theme's plate, in any dock: the selected icon deeper, or a line round it (*Selected icon*: Deepens, Outline). */
+@Composable
+private fun ThemeFocus(deepen: Boolean, focused: Boolean, radius: Dp, rim: Color?) {
+    val on = animateFloatAsState(if (focused) 1f else 0f, tween(160), label = "themePick")
+    Box(Modifier.fillMaxSize().drawBehind {
+        val k = on.value
+        if (k < 0.01f) return@drawBehind
+        if (deepen) drawRect(Color.Black.copy(alpha = 0.32f * k))
+        else {
+            val w = (1.8f * k).dp.toPx()
+            drawRoundRect((rim ?: Color.White).copy(alpha = 0.9f * k), topLeft = androidx.compose.ui.geometry.Offset(w / 2, w / 2),
+                size = androidx.compose.ui.geometry.Size(size.width - w, size.height - w),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius((radius.toPx() - w / 2).coerceAtLeast(0f)), style = androidx.compose.ui.graphics.drawscope.Stroke(w))
+        }
+    })
+}
+
 /** The dock is opening or open: its icons use plain panes (see TilePlate). */
 val LocalDockOpen = androidx.compose.runtime.compositionLocalOf { false }
 
@@ -554,6 +1050,21 @@ private val BowFocused = Brush.verticalGradient(listOf(Color(0xFFF3F0EA), Color(
 private val grayscale = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
 
 private val whiteGlyph = ColorFilter.tint(Color.White, BlendMode.SrcIn)
+/**
+ * Under an icon drawn in the look's colour (*Icons at rest* → In the colour): the same shape in black, a little lower
+ * and faint, so the icon stands off the glass with a crisp edge (his ask; a soft outline all round it, tried first,
+ * he found wrong, most of all round black icons: those are plain again).
+ */
+@Composable
+private fun RestShadow(art: Art, scale: ContentScale, mod: Modifier, shown: () -> Float) {
+    if (!TileSkin.restShadow.value) return
+    Image(art.bmp, null, colorFilter = blackGlyph, contentScale = scale, filterQuality = androidx.compose.ui.graphics.FilterQuality.High,
+        modifier = mod.graphicsLayer { translationY = 1.6f * density; alpha = shown() * 0.38f; compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha })
+}
+
+/** *Colour on focus* → *Icons at rest*: black, or the look's colour, in place of [usual]. */
+@Composable
+private fun restGlyph(usual: ColorFilter): ColorFilter { val c = TileSkin.restInk.value ?: return usual; return remember(c) { ColorFilter.tint(c, BlendMode.SrcIn) } }
 
 private val blackGlyph = ColorFilter.tint(Color(0xFF111114), BlendMode.SrcIn)
 
@@ -581,7 +1092,8 @@ private fun FocusColorArt(art: Art?, label: String, s: Float, litState: androidx
         // off-screen pass per icon (eighteen of them every frame while the dock opened).
         if (plate != "glass") Box(Modifier.fillMaxSize().graphicsLayer { alpha = litState.value; compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha }
             .background(when (plate) { "light" -> Color(0xE6E4E4EA); "glass" -> Color.Transparent; "amoled" -> Color.Black; else -> Color(0xF0141416) }))
-        Image(bm, label, colorFilter = if (art.transparent) (if (restOnLight) blackGlyph else whiteGlyph) else grayscale, contentScale = scale,
+        if (art.transparent) RestShadow(art, scale, mod) { 1f - litState.value }
+        Image(bm, label, colorFilter = if (art.transparent) restGlyph(if (restOnLight) blackGlyph else whiteGlyph) else grayscale, contentScale = scale,
             filterQuality = androidx.compose.ui.graphics.FilterQuality.High,
             modifier = mod.graphicsLayer { alpha = (1f - litState.value) * if (art.transparent) 0.92f else 0.75f; compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha })
         Image(if (light) art.onLight else bm, label, contentScale = scale, filterQuality = androidx.compose.ui.graphics.FilterQuality.High,
@@ -622,6 +1134,16 @@ private fun TileFrame(
     zoom: String = "tile",
     glow: String = "off",
     glowColor: Color? = null,
+    /** The tile's width over its height. */
+    ratio: Float = 1.6f,
+    /** The tile's corner, when its shape sets it (a round icon); else the usual one. */
+    corner: Dp? = null,
+    /** How much the selected tile grows, when its look says (a logo alone: clearly); else by [zoom]. */
+    pick: Float? = null,
+    /** The tile is cut to its shape (not a logo alone: its glow reaches past the square that isn't drawn). */
+    cut: Boolean = true,
+    /** The glow's strength (the floating icons' own setting). */
+    glowK: Float = 1f,
     plate: @Composable (focused: Boolean, radius: Dp) -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -669,9 +1191,9 @@ private fun TileFrame(
     // tvOS: the selected icon rises. Done as a layout offset so the glass behind it follows the icon.
     val rise by animateDpAsState(if (focused && lift) (-7 * s).dp else 0.dp, spring(0.7f, 420f), label = "tileRise")
     // Apple TV style: no frame. The icon lifts, grows a little and casts a soft shadow.
-    val scale by animateFloatAsState(if (focused) (if (moving) 1.14f else if (zoom == "tile") 1.09f else 1f) else 1f, spring(0.72f, 520f), label = "tileScale")
+    val scale by animateFloatAsState(if (focused) (if (moving) 1.14f else pick ?: if (zoom == "tile") 1.09f else 1f) else 1f, spring(0.72f, 520f), label = "tileScale")
     val shadow by animateDpAsState(if (focused && solid) (16 * s).dp else 0.dp, tween(180), label = "tileShadow")
-    val r = if (GlassShape.square.value) 0.dp else (radius * 0.75f * s).dp
+    val r = corner ?: if (GlassShape.square.value) 0.dp else (radius * 0.75f * s).dp
     val shape = RoundedCornerShape(r)
     Column(
         modifier
@@ -682,15 +1204,15 @@ private fun TileFrame(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
-            Modifier.fillMaxWidth().aspectRatio(1.6f)
+            Modifier.fillMaxWidth().aspectRatio(ratio)
                 .offset { androidx.compose.ui.unit.IntOffset((nudge.value.x * density).toInt(), rise.roundToPx() + (nudge.value.y * density).toInt()) }
                 // (The glow's hole has the tile's own corners: with smaller tiles (more apps in a row) its corners were
                 // sharper than the tile's, and a dark gap showed at each corner of the selected icon.)
-                .drawBehind { with(Glow) { glow(gColor, glowA.value, grow = scale, corner = r.toPx()) } }
+                .drawBehind { with(Glow) { glow(gColor, (glowA.value * glowK).coerceAtMost(1f), grow = scale, corner = r.toPx()) } }
                 .graphicsLayer {
                     scaleX = scale; scaleY = scale
                     shadowElevation = shadow.toPx()
-                    this.shape = shape; clip = true
+                    this.shape = shape; clip = cut
                     ambientShadowColor = Color.Black; spotShadowColor = Color.Black
                 },
         ) {
@@ -725,22 +1247,43 @@ internal fun DockTile(
     val pack = app.settings.iconPack
     val style = app.settings.tileStyle
     val art by produceState(app.apps.cachedArtwork(entry), entry.pkg, pack, rev) { value = app.apps.artwork(entry) }
-    val solid = style == "amoled" || style == "bow"
+    // The square icons: their own shape, and (unless *With the theme*) a plate of the person's colour.
+    val look = LocalTileLook.current
+    val own = look?.plate
+    val solid = if (look?.bare == true) false else if (own != null) own.alpha > 0.95f else style == "amoled" || style == "bow"
+    val bare = look?.bare == true
+    val sheen = look?.sheen == true
+    val logoGlow = bare && app.settings.tilesLogoGlow
     val colorOnFocus = app.settings.focusColor
+    // *Selected icon*, one choice for every dock: a plate behind it (with Colour on focus), or deeper / a line round it.
+    val fl = app.settings.focusLook
+    val rimIcon = fl == "rimIcon"
+    val themeFocus = fl == "deepen" || fl == "rim" || rimIcon
+    val focusPlate = if (themeFocus) "glass" else fl
     val zoom = app.settings.tileZoom
     val glow = app.settings.glow
     val hueApps = app.settings.hueApps && com.glasslauncher.tv.data.HueSync.ready(app.settings)
-    val artColor = if (glow == "color" || hueApps) art?.let { a -> remember(a) { Glow.colorOf("app:" + entry.pkg + rev, a.bmp.asAndroidBitmap()) } } else null
+    val artColor = if (glow == "color" || hueApps || logoGlow || rimIcon) art?.let { a -> remember(a) { Glow.colorOf("app:" + entry.pkg + rev, a.bmp.asAndroidBitmap()) } } else null
     val glowColor = if (glow == "color") artColor else null
+    // (A logo alone: no frame's glow round a square that isn't there; it grows clearly instead.)
     TileFrame(s, radius, moving, label, alwaysLabel, modifier, onFocus, onMoveKey, onClick, onLong, solid, app.settings.tileLift, app.settings.edgeBounce, edges,
-        zoom = zoom, glow = glow, glowColor = glowColor) { focused, r ->
+        zoom = zoom, glow = if (bare) "off" else glow, glowColor = glowColor, ratio = look?.ratio ?: 1.6f, corner = look?.corner, pick = if (bare) 1.3f else null, cut = !bare, glowK = look?.glowK ?: 1f) { focused, r ->
         HueFocus(app, hueApps, focused, artColor)
         // "Inside the glass": the tile stays put and only the icon grows in it.
         val iz by animateFloatAsState(if (focused && zoom == "icon") 1.12f else 1f, spring(0.72f, 520f), label = "iconZoom")
-        if (colorOnFocus) {
+        if (look != null && (own != null || bare)) {
             val lit = animateFloatAsState(if (focused) 1f else 0f, tween(220), label = "lit")
-            TilePlate(style, focused, s, r, flat) { Box(Modifier.fillMaxSize().graphicsLayer { scaleX = iz; scaleY = iz }) { FocusColorArt(art, entry.label, s, lit, app.settings.focusPlate, restOnLight = style == "bow") } }
-        } else TilePlate(style, focused, s, r, flat) { Box(Modifier.fillMaxSize().graphicsLayer { scaleX = iz; scaleY = iz }) { IconArt(art, entry.label, style, s) } }
+            ColourPlate(own ?: Color.Transparent, focused, r, look, artColor.takeIf { look.rimIcon }) {
+                Box(Modifier.fillMaxSize().graphicsLayer { scaleX = iz; scaleY = iz }) {
+                    PlateArt(art, entry.label, s, own ?: Color.Transparent, look, lit.takeIf { colorOnFocus },
+                        if (logoGlow) (artColor?.takeIf { it.luminance() > 0.12f } ?: Color.White) else null, lit)
+                }
+            }
+        }
+        else if (colorOnFocus) {
+            val lit = animateFloatAsState(if (focused) 1f else 0f, tween(220), label = "lit")
+            TilePlate(style, focused, s, r, flat) { if (sheen) Sheen(look?.sheenK ?: 1f); if (themeFocus) ThemeFocus(fl == "deepen", focused, r, artColor.takeIf { rimIcon }); Box(Modifier.fillMaxSize().graphicsLayer { scaleX = iz; scaleY = iz }) { FocusColorArt(art, entry.label, s, lit, focusPlate, restOnLight = style == "bow") } }
+        } else TilePlate(style, focused, s, r, flat) { if (sheen) Sheen(look?.sheenK ?: 1f); if (themeFocus) ThemeFocus(fl == "deepen", focused, r, artColor.takeIf { rimIcon }); Box(Modifier.fillMaxSize().graphicsLayer { scaleX = iz; scaleY = iz }) { IconArt(art, entry.label, style, s) } }
     }
 }
 
@@ -754,23 +1297,28 @@ private fun FolderTile(
     val style = app.settings.tileStyle
     val all by app.apps.apps.collectAsState()
     val preview = remember(all, app.settings.dockOrder) { app.apps.ordered(includeHidden = true).take(6) }
-    TileFrame(s, radius, moving, "Apps", false, modifier, onFocus, onMoveKey, onClick, onLong, style == "amoled" || style == "bow", app.settings.tileLift, app.settings.edgeBounce, edges) { focused, r ->
-        TilePlate(style, focused, s, r) {
-            Column(Modifier.fillMaxSize().padding((7 * s).dp), verticalArrangement = Arrangement.spacedBy((4 * s).dp)) {
+    val look = LocalTileLook.current
+    val own = look?.plate
+    val light = if (own != null) own.luminance() > 0.6f && own.alpha >= 0.5f else style == "bow"
+    val inner: @Composable BoxScope.() -> Unit = {
+            Column(Modifier.fillMaxSize().padding(((if (look?.shape == "round") 15 else 7) * s).dp), verticalArrangement = Arrangement.spacedBy((4 * s).dp)) {
                 preview.chunked(3).forEach { row ->
                     Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy((4 * s).dp)) {
                         row.forEach { e ->
                             val art by produceState(app.apps.cachedArtwork(e), e.pkg, app.settings.iconPack, app.icons.rev.intValue) { value = app.apps.artwork(e) }
                             Box(Modifier.weight(1f).fillMaxHeight().clipR((4 * s).dp)
-                                .background(if (style == "bow") Color(0xFFE8E4DC) else Color.White.copy(alpha = 0.06f))) {
-                                IconArt(art, "", style, s * 0.35f)
+                                .background(if (own != null) (if (light) Color.Black.copy(alpha = 0.08f) else Color.White.copy(alpha = 0.08f)) else if (style == "bow") Color(0xFFE8E4DC) else Color.White.copy(alpha = 0.06f))) {
+                                IconArt(art, "", if (own != null) (if (light) "bow" else "") else style, s * 0.35f)
                             }
                         }
                         repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
             }
-        }
+    }
+    TileFrame(s, radius, moving, "Apps", false, modifier, onFocus, onMoveKey, onClick, onLong, if (look?.bare == true) false else if (own != null) own.alpha > 0.95f else style == "amoled" || style == "bow", app.settings.tileLift, app.settings.edgeBounce, edges,
+        ratio = look?.ratio ?: 1.6f, corner = look?.corner) { focused, r ->
+        if (own != null) ColourPlate(own, focused, r, look, null, inner) else if (look?.bare == true) Box(Modifier.fillMaxSize(), content = inner) else TilePlate(style, focused, s, r) { if (look?.sheen == true) Sheen(look.sheenK); inner() }
     }
 }
 
@@ -782,6 +1330,10 @@ internal fun FolderOverlay(
     moving: String?, onMoveDone: () -> Unit, blocked: Boolean,
     onMenu: (AppEntry) -> Unit, onClose: () -> Unit,
 ) {
+    if (!LocalDockGlass.current) {
+        androidx.compose.runtime.CompositionLocalProvider(LocalDockGlass provides true) { FolderOverlay(app, s, metrics, radius, screenH, moving, onMoveDone, blocked, onMenu, onClose) }
+        return
+    }
     val ctx = LocalContext.current
     val all by app.apps.apps.collectAsState()
     val list = remember(all, app.settings.dockOrder, app.settings.hiddenApps, app.settings.showMobileApps) { app.apps.ordered(includeHidden = true) }
@@ -885,7 +1437,7 @@ internal fun FolderOverlay(
                     ) {
                         folderRows.forEachIndexed { r, row ->
                             Row(Modifier.fillMaxWidth().then(if (r == 0) Modifier.onSizeChanged { if (it.height != rowPx) rowPx = it.height } else Modifier),
-                                horizontalArrangement = Arrangement.spacedBy(metrics.gap.dp)) {
+                                horizontalArrangement = Arrangement.spacedBy(metrics.cardGap.dp)) {
                                 row.forEachIndexed { c, e ->
                                     key(e.pkg) {
                                         val fr = focusOf.requester(e.pkg)

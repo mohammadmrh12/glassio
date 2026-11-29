@@ -173,6 +173,7 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
         settings = Settings(this)
         // (After the settings are read: called above them since 4.3.0, it threw at every start and never merged.)
         runCatching { settings.mergeVideos() }.onFailure { com.glasslauncher.tv.data.Glog.w("Videos: merging the old choice", it) }
+        runCatching { settings.mergeColours() }.onFailure { com.glasslauncher.tv.data.Glog.w("Colours: merging the old choices", it) }
         com.glasslauncher.tv.ui.GlassTint.apply(settings)
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityStarted(a: android.app.Activity) { if (shown++ == 0) { hiddenAt = 0L; com.glasslauncher.tv.data.HueSync.resume() } }
@@ -205,6 +206,8 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
             var offSince = 0L
             val r = object : android.content.BroadcastReceiver() {
                 override fun onReceive(c: android.content.Context, i: android.content.Intent) {
+                    // (A sleep timer still running has nothing left to do, and must not go off at the next wake.)
+                    if (i.action == android.content.Intent.ACTION_SCREEN_OFF) com.glasslauncher.tv.data.SleepTimer.screenOff()
                     if (i.action == android.content.Intent.ACTION_SCREEN_ON) {
                         val slept = if (offSince > 0L) android.os.SystemClock.elapsedRealtime() - offSince else 0L
                         offSince = 0L

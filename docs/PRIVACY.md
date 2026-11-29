@@ -10,7 +10,7 @@ TV unless you choose to send a problem report, and you see all of it before it g
 
 - Your settings, your dock and icons, your Library and Continue Watching lists, your profiles.
 - The sign-in tokens of the services you connect (Nuvio, Stremio, Trakt, Simkl, your Jellyfin server) and the keys
-  you type in (TMDB, Unsplash, Pexels, Philips Hue, Home Assistant, camera links). A password typed to sign in is sent to that service
+  you type in (TMDB, Unsplash, Pexels, Pixabay, Philips Hue, Home Assistant, camera links). A password typed to sign in is sent to that service
   only and is not kept.
 - The list of apps installed on the TV: it is what a home screen shows. It is never sent anywhere.
 - A backup is a file on your TV (Downloads), made when you ask for one.
@@ -27,7 +27,7 @@ as any website does, and what is asked for:
 | Your Jellyfin server (only when you connect it) | Its libraries, your progress and favourites there, and their pictures, with your token |
 | Wikidata, JustWatch (with *Play opens the streaming app* on, or from the search) | A title's id and your country, to find where it can be watched and its page in a streaming app |
 | Open-Meteo, OpenStreetMap Nominatim | The city you typed, for the weather and the place name |
-| Unsplash and Pexels (with your key), Bing and Windows Spotlight (Microsoft), Wikimedia Commons, the Cleveland Museum of Art (paintings), Apple and GitHub (aerial videos and their list) | Background pictures and videos, when you choose that source; for Pexels, the words you chose |
+| Unsplash, Pexels and Pixabay (each with your key), Bing and Windows Spotlight (Microsoft), Wikimedia Commons, the Cleveland Museum of Art (paintings), Apple and GitHub (aerial videos and their list) | Background pictures and videos, when you choose that source; for Pexels and Pixabay, the words you chose |
 | wsrv.nl | Simkl's posters, resized |
 | YouTube (oEmbed and thumbnails) | The artwork of a video playing in a music app |
 | Hugging Face | A one-time download of the depth model for the clock behind a photo |
