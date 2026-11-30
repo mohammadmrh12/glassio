@@ -30,7 +30,7 @@ Tested on the Google TV Streamer (4K).
 
 ## Features
 
-Latest: **5.2.0** — widgets (a board over the home screen, or as the home screen: clock, weather, now playing, a live
+Latest: **5.2.1** (a fix for the widgets over a video background) · **5.2.0** — widgets (a board over the home screen, or as the home screen: clock, weather, now playing, a live
 camera, Hue rooms, games…), app-opening animations, Glassio checking itself (Health), sound on the screensaver, a loop
 that stays on its video; on 5.1 — favourite photos, *Loop this video* on the screensaver, the menu's Background and Screensaver
 pages in order with one Videos page, a PIN asked only when changing profile; on 5.0 — floating icons (the dock as icons standing on their own, in your shape and colour), one colour for

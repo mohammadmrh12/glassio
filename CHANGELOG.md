@@ -2,6 +2,12 @@
 
 What changed in each version of Glassio. Downloads: [Releases](https://github.com/mohammadmrh12/glassio/releases) · [العربية](docs/CHANGELOG.ar.md)
 
+## 5.2.1 — a fix for the widgets over a video background
+
+- With a video as the background, the widgets' board came and went and a frozen frame of the video showed instead:
+  the paused video was drawn over the board. Now nothing of the video is drawn while the board is up, and it plays on
+  when the board closes.
+
 ## 5.2.0 — widgets, app-opening animations, Glassio watching itself
 
 - **Widgets** (#56; Settings → Look & menu → *Widgets*, its icon in the dock and a row in the menu): a board of

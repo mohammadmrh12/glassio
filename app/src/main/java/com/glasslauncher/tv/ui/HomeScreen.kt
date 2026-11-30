@@ -1030,6 +1030,9 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                 val list = if (aerialMode) CustomBackground.aerials.ifEmpty { listOf(videoSrc) } else mine
                 // Not rebuilt when you come back from another app or the screensaver: the player keeps going on the new
                 // surface (a new player showed the last frame frozen in the glass, then black, until it started).
+                // (Not drawn at all under the widgets' board, which is drawn under the home screen: its paused video's
+                // still frame covered the board, a frozen picture that came and went with the board under it, his report.)
+                Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (WidgetsUi.under.value) 0f else 1f }) {
                 androidx.compose.runtime.key(if (aerialMode) list else videoSrc) {
                     // (In front or not is read inside it, for the same reason as WhenResumed.)
                     VideoBackgroundInFront(list, start = list.indexOf(videoSrc).coerceAtLeast(0),
@@ -1039,6 +1042,7 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                             !(com.glasslauncher.tv.saver.HomeSaver.state.value != 0 && !com.glasslauncher.tv.saver.HomeSaver.onBackground),
                         advance = if (aerialMode) settings.bgShuffle else settings.bgVideoShuffle,
                         onItem = { if (aerialMode) CustomBackground.aerial.value = it })
+                }
                 }
             }
             // Dock open: the whole page blurs and darkens (the glass draws the same veil, see LiquidSurface).

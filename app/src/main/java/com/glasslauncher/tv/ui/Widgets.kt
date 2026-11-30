@@ -120,7 +120,9 @@ object WidgetsUi {
         // (Where the wallpaper comes from too: at a cold start in Widget home it wasn't there yet, and the board kept
         // its plain dark ground for good.)
         "carousel" -> HeroNow.item.value?.background; "photos" -> com.glasslauncher.tv.data.Photos.current.value?.url
-        "image" -> st.bgImage; else -> (VideoFrames.sharp.value != null).toString() }
+        // (A video: only whether a copy of it was there at all; once the picture is made from one it stays, the copies
+        // stopping under the board made it come and go.)
+        "image" -> st.bgImage; else -> (loadedFrom.isNotEmpty() || VideoFrames.sharp.value != null).toString() }
     /** Reads and blurs the wallpaper (or the board's own picture), then [then] on the main thread (also with nothing: a plain dark ground). */
     fun loadBackdrop(app: GlassApp, then: () -> Unit = {}) {
         val st = app.settings
