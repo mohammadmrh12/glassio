@@ -48,8 +48,20 @@ object ProfilePin {
     /** This TV goes into [id] without its PIN (*Automatic*). */
     fun auto(ctx: Context, id: Int): Boolean = sp(ctx).getBoolean("auto$id", false)
     fun setAuto(ctx: Context, id: Int, on: Boolean) { sp(ctx).edit().putBoolean("auto$id", on).apply() }
-    /** The PIN is asked before [id] opens. */
+    /** The PIN is asked only when changing to [id], never when the TV starts or wakes on it (*When changing
+     *  profile*; #62: like Nuvio's *Remember last profile*). */
+    fun onChangeOnly(ctx: Context, id: Int): Boolean = sp(ctx).getBoolean("change$id", false)
+    fun setChangeOnly(ctx: Context, id: Int, on: Boolean) { sp(ctx).edit().putBoolean("change$id", on).apply() }
+    /** *Every time* → *When changing profile* → *Automatic* → *Every time*. */
+    fun cycleAsk(ctx: Context, id: Int) {
+        val (a, c) = when { auto(ctx, id) -> false to false; onChangeOnly(ctx, id) -> true to false; else -> false to true }
+        sp(ctx).edit().putBoolean("auto$id", a).putBoolean("change$id", c).apply()
+    }
+    fun askLabel(ctx: Context, id: Int): String = if (auto(ctx, id)) "Automatic" else if (onChangeOnly(ctx, id)) "When changing profile" else "Every time"
+    /** The PIN is asked before [id] opens when changing to it. */
     fun asks(ctx: Context, id: Int): Boolean = has(ctx, id) && !auto(ctx, id)
+    /** The PIN is asked when the TV starts or wakes on [id]. */
+    fun asksOnWake(ctx: Context, id: Int): Boolean = asks(ctx, id) && !onChangeOnly(ctx, id)
 
     /** The PIN is being asked at a start or a wake and wasn't given yet: a restart of Glassio asks again. */
     fun gate(ctx: Context): Boolean = sp(ctx).getBoolean("gate", false)
@@ -80,9 +92,9 @@ object ProfilePin {
         return true
     }
     /** Glassio's own PIN of [id] gone, and with it *Automatic* (nothing left to skip). */
-    fun clearOwn(ctx: Context, id: Int) { sp(ctx).edit().remove("own$id").remove("auto$id").apply() }
+    fun clearOwn(ctx: Context, id: Int) { sp(ctx).edit().remove("own$id").remove("auto$id").remove("change$id").apply() }
     /** Everything kept for [id] (the profile was forgotten on this TV). */
-    fun forget(ctx: Context, id: Int) { sp(ctx).edit().remove("own$id").remove("seen$id").remove("auto$id").remove("fails$id").remove("until$id").apply() }
+    fun forget(ctx: Context, id: Int) { sp(ctx).edit().remove("own$id").remove("seen$id").remove("auto$id").remove("change$id").remove("fails$id").remove("until$id").apply() }
 
     // ---- kept on the TV: "salt:hash", and a wait after wrong tries (5 wrong: 30 s, then 1, 2, 5 minutes)
     private fun local(ctx: Context, id: Int, key: String, pin: String): Result {
@@ -118,5 +130,5 @@ object ProfilePin {
     private fun unhex(s: String): ByteArray? = runCatching { ByteArray(s.length / 2) { s.substring(it * 2, it * 2 + 2).toInt(16).toByte() } }.getOrNull()?.takeIf { s.length % 2 == 0 }
 
     /** For problem reports: where each profile's PIN comes from and whether it is asked (never the PIN). */
-    fun status(ctx: Context): String = Profiles.all(ctx).filter { has(ctx, it) }.joinToString { "p$it " + source(ctx, it) + if (auto(ctx, it)) " auto" else " ask" }.ifEmpty { "none" }
+    fun status(ctx: Context): String = Profiles.all(ctx).filter { has(ctx, it) }.joinToString { "p$it " + source(ctx, it) + if (auto(ctx, it)) " auto" else if (onChangeOnly(ctx, it)) " change" else " ask" }.ifEmpty { "none" }
 }

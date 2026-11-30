@@ -36,6 +36,15 @@ object DevHooks {
         return want.isNotBlank() && MessageDigest.isEqual(given.toByteArray(), want.toByteArray())
     }
 
+    /** QA hooks that must not bring Glassio to the front (an `am start` ends the screensaver):
+     *  `adb shell am broadcast -a com.glasslauncher.tv.QA -p com.glasslauncher.tv --es dev $K --ei saver_end 4`
+     *  puts the screensaver's video (either player) 4 s before its end. */
+    fun broadcast(app: GlassApp, i: Intent) {
+        if (!allowed(app, i)) return
+        if (i.hasExtra("saver_end")) com.glasslauncher.tv.saver.SaverControl.seekNearEnd?.invoke(i.getIntExtra("saver_end", 4) * 1000L)
+            ?: com.glasslauncher.tv.data.Glog.i("QA saver_end: no video playing")
+    }
+
     /** The side menu is open (set by the home screen; for the QA focus watch). */
     @Volatile var menuOpen = false
     private var watching: Runnable? = null
@@ -414,6 +423,7 @@ object DevHooks {
             com.glasslauncher.tv.data.ProfilePin.fake = if (spec == "-") emptyMap() else spec.split(',').mapNotNull { e -> e.substringBefore(':').toIntOrNull()?.let { it to e.substringAfter(':') } }.toMap()
         }
         i.getStringExtra("pin_own")?.let { e -> e.substringBefore(':').toIntOrNull()?.let { id -> val v = e.substringAfter(':'); if (v == "-") com.glasslauncher.tv.data.ProfilePin.clearOwn(app, id) else com.glasslauncher.tv.data.ProfilePin.setOwn(app, id, v) } }
+        i.getStringExtra("pin_change")?.let { e -> e.substringBefore(':').toIntOrNull()?.let { id -> com.glasslauncher.tv.data.ProfilePin.setChangeOnly(app, id, e.substringAfter(':') == "true") } }
         i.getStringExtra("pin_auto")?.let { e -> e.substringBefore(':').toIntOrNull()?.let { id -> com.glasslauncher.tv.data.ProfilePin.setAuto(app, id, e.substringAfter(':') == "true") } }
         if (i.hasExtra("folder_fit")) com.glasslauncher.tv.ui.FolderQa.fit.intValue = i.getIntExtra("folder_fit", 0)
         if (i.getBooleanExtra("profile_ask", false)) com.glasslauncher.tv.ui.ProfilesUi.show(app)

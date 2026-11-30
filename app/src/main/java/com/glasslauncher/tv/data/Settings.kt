@@ -897,6 +897,11 @@ class Settings(private val ctx: Context) {
     /** An app's single row sits right above the dock (the large clock stays in view) instead of in the middle. */
     var channelsLow: Boolean get() = b("channelsLow", false); set(v) = putB("channelsLow", v)
     var unsplashKey: String get() = s("unsplashKey", ""); set(v) = putS("unsplashKey", v.trim())
+    /** Favourite photos: "file name<TAB>place<TAB>credit" lines, each a copy kept in files/photo-favs (the TV's: the
+     *  files are on this TV). Photos from → *Favourite photos* (`favs`) plays only them. */
+    var photoFavs: List<String> get() = list("photoFavs"); set(v) = putList("photoFavs", v)
+    /** The photo source before *Only favourites* was turned on, to go back to. */
+    var photoSourceWas: String get() = s("photoSourceWas", ""); set(v) = putS("photoSourceWas", v)
     /** The photo on screen (url, place, credit), so it comes back at once after a restart. */
     var photoLast: String get() = sp("photoLast").getString("photoLast", "") ?: ""; set(v) { sp("photoLast").edit().putString("photoLast", v).apply() }
     /** Your own background: the place / title of the video or photo, like the screensaver. */

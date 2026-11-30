@@ -114,10 +114,11 @@ Stop trailer	إيقاف الإعلان التشويقي
 Trailer	إعلان تشويقي
 Don't show it again	لا تعرضه مجددًا
 Keep this video	احتفظ بهذا المقطع
+Loop this video	كرّر هذا المقطع
 Release this video	ألغِ تثبيت هذا المقطع
 Video	مقطع
 Who is watching?	من يشاهد؟
-Won't show again · Settings → Background & screensaver → Hidden videos	لن يُعرض مجددًا · الإعدادات ← الخلفية وشاشة التوقف ← المقاطع المخفية
+Won't show again · Settings → Background & screensaver → Videos → Hidden videos	لن يُعرض مجددًا · الإعدادات ← الخلفية وشاشة التوقف ← الفيديوهات ← المقاطع المخفية
 App info	معلومات التطبيق
 App info is not available on this device	معلومات التطبيق غير متاحة على هذا الجهاز
 Apps folder hidden. Show it again: Settings → Dock & icons	تم إخفاء مجلد التطبيقات. لإظهاره من جديد: الإعدادات → شريط التطبيقات والأيقونات
@@ -271,12 +272,12 @@ A list of your earlier searches under the bar while it is empty: OK on one searc
 A live camera in the corner, over any app	كاميرا مباشرة في الزاوية فوق أي تطبيق
 A music app selected in the dock with nothing playing: its icon and Play. Off: its rows, or the carousel (its player still comes while its song is on)	تطبيق موسيقى محدد في شريط التطبيقات دون تشغيل شيء: أيقونته وPlay. عند الإيقاف: صفوفه أو العرض الدوّار (يظهر مشغّله أثناء تشغيل أغنيته)
 A Music icon (move, hide and change it like an app): opens the player	أيقونة الموسيقى (انقلها أو أخفها أو غيّرها كأي تطبيق): تفتح المشغّل
-A new one when each ends, fading through black like the screensaver	واحد جديد عند انتهاء كل منها، بانتقال تدريجي عبر الأسود كما في شاشة التوقف
 A paused song goes	اختفاء الأغنية المتوقفة مؤقتًا
 A picture or a video of your own as the background, from a link or the folder	صورة أو فيديو خاص بك كخلفية، من رابط أو من المجلد
 A pill appears next to the clock when a new version is out.	تظهر كبسولة بجانب الساعة عند توفر إصدار جديد.
 A random mix from all your catalogs (different titles each time), fetched again on its own	مزيج عشوائي من جميع كتالوجاتك (عناوين مختلفة في كل مرة)، ويُجلب من جديد تلقائيًا
 A random order (else the source's own order)	ترتيب عشوائي (وإلا فترتيب المصدر نفسه)
+A random order. Off: the collections' order	ترتيب عشوائي. عند الإيقاف: ترتيب المجموعات
 A room or a group of lights · press again: on	غرفة أو مجموعة إضاءة · اضغط مرة أخرى: تشغيل
 A row that sets it: OK goes to the next time (15 min … 2 h), then off	صف يضبطه: OK ينتقل إلى المدة التالية (15 min … 2 h)، ثم الإيقاف
 A Search row in the side menu; a remote button can open it too (System → Remote buttons)	صف «بحث» في القائمة الجانبية؛ ويمكن أيضًا فتحه بزر في جهاز التحكم (النظام ‹ أزرار جهاز التحكم)
@@ -318,6 +319,7 @@ Add-ons asked	الإضافات المستعلَم عنها
 Add-ons asked for sources	الإضافات المطلوب منها المصادر
 Add-ons from my Nuvio account	إضافات من حساب Nuvio الخاص بي
 Add-ons, tokens, icons, cameras, videos and backups from your phone's browser	الإضافات والرموز المميّزة والأيقونات والكاميرات والفيديوهات والنسخ الاحتياطية من متصفح هاتفك
+Added to your favourite photos	أُضيفت إلى صورك المفضلة
 After 1 min	بعد دقيقة
 After each new photo or video	بعد كل صورة أو فيديو جديد
 After each new trailer	بعد كل إعلان تشويقي جديد
@@ -421,6 +423,7 @@ Backdrop gallery	معرض الخلفيات
 Background	الخلفية
 Background & glass	الخلفية والزجاج
 Background & screensaver	الخلفية وشاشة التوقف
+Background video	فيديو الخلفية
 Balanced	متوازن
 Banners fill the plate	الأيقونات العريضة تملأ اللوحة
 Bar	الشريط
@@ -614,7 +617,7 @@ Every setting is as it comes	كل الإعدادات كما هي افتراضي�
 Every setting, catalog, Library and Continue Watching (no sign-ins), saved to Download/Glassio on the TV (also from the phone page)	كل الإعدادات والكتالوجات والمكتبة ومتابعة المشاهدة (دون تسجيلات الدخول)، تُحفظ في Download/Glassio على التلفاز (ومن صفحة الهاتف أيضًا)
 Every setting, catalog, Library, Continue Watching, account and token, saved to Download/Glassio on the TV (also from the phone page). Keep it private	كل الإعدادات والكتالوجات والمكتبة ومتابعة المشاهدة والحسابات والرموز المميّزة، تُحفظ في Download/Glassio على التلفاز (ومن صفحة الهاتف أيضًا). احتفظ بها بسرية
 Every time	في كل مرة
-Every time: when the TV starts or wakes, and when you change to this profile. Automatic: this TV opens it without the PIN	في كل مرة: عند تشغيل التلفاز أو استيقاظه، وعند التبديل إلى هذا الملف الشخصي. تلقائي: يفتحه هذا التلفاز دون رمز PIN
+Every time: when the TV starts or wakes, and when you change to this profile. When changing profile: only then, never at a start or a wake. Automatic: this TV opens it without the PIN	في كل مرة: عند تشغيل التلفاز أو إيقاظه، وعند التبديل إلى هذا الملف الشخصي. عند تبديل الملف الشخصي: حينها فقط، لا عند التشغيل أو الإيقاظ. تلقائي: يفتحه هذا التلفاز دون رمز
 Every title in progress, or one of them	كل العناوين قيد المتابعة، أو واحد منها
 Every title is back to the Artwork setting	عادت كل العناوين إلى إعداد الصورة الفنية
 Every video (Apple, Amazon or your link) is saved as it plays and starts at once next time	يُحفظ كل فيديو (من Apple أو Amazon أو رابطك) أثناء تشغيله ويبدأ فورًا في المرة القادمة
@@ -627,6 +630,8 @@ Fade	تلاشي
 Fade between slides (lower = faster)	التلاشي بين الشرائح (الأقل = الأسرع)
 Fade between videos	التلاشي بين الفيديوهات
 Fahrenheit	فهرنهايت
+Favourite photos	الصور المفضلة
+Favourite this photo	أضف هذه الصورة إلى المفضلة
 Favourites in the Library	المفضلة في المكتبة
 Fill the screen (no black bars), its own shape, or a window by the buttons (shaped like the trailer)	ملء الشاشة (دون أشرطة سوداء)، أو شكله الخاص، أو نافذة بجانب الأزرار (بشكل الإعلان التشويقي)
 Films	الأفلام
@@ -814,10 +819,11 @@ In the Library	في المكتبة
 In the Library: OK opens the title like the carousel. Hold OK (or Menu) to remove it.	في المكتبة: OK يفتح العنوان كما في العرض الدوّار. اضغط مطولًا على OK (أو Menu) لإزالته.
 In the middle of the screen (also: menu → Camera, then OK)	في منتصف الشاشة (وأيضًا: القائمة → الكاميرا ثم OK)
 In the middle of your own background, like a phone's lock screen	في منتصف خلفيتك الخاصة، كشاشة قفل الهاتف
+In the middle of your own background, like a phone's lock screen; its look counts for the screensaver's too	في منتصف خلفيتك، كشاشة القفل في الهاتف؛ ومظهرها يسري على ساعة شاشة التوقف أيضًا
 In the open island a name too long scrolls by (off: shortened with …)	في الجزيرة المفتوحة يتحرك الاسم الطويل (إيقاف: يُختصر بـ …)
 In the open island, beside the bars; above the song when its name is long. The weather shows when it is on somewhere (top bar, menu)	في الجزيرة المفتوحة، بجانب الأشرطة؛ وفوق الأغنية إن كان اسمها طويلًا. يظهر الطقس إن كان مفعّلًا في مكان آخر (الشريط العلوي، القائمة)
 In the search	في البحث
-Info over photos	المعلومات فوق الصور
+Info over photos and videos	المعلومات فوق الصور والفيديوهات
 Info position	موضع المعلومات
 Info shows for	تُعرض المعلومات لمدة
 Info style	نمط المعلومات
@@ -848,6 +854,7 @@ its own	الخاص به
 Its page in Stremio	صفحته في Stremio
 Its place in the area	مكانه في المنطقة
 Its player with nothing playing	مشغّله عند عدم تشغيل شيء
+Its quality, whether it moves on to the next one, and the same video as the screensaver	جودته، وهل ينتقل إلى الفيديو التالي، ونفس فيديو شاشة التوقف
 Its size, camera, how long it shows, its words and chime	حجمه وكاميرته ومدة ظهوره ونصه ونغمته
 Its TV sign-in page (optional)	صفحة تسجيل الدخول الخاصة به في التلفاز (اختياري)
 Jellyfin account	حساب Jellyfin
@@ -870,6 +877,7 @@ Language	اللغة
 Large	كبير
 Large clock	ساعة كبيرة
 Large clock in this colour	الساعة الكبيرة بهذا اللون
+Large clock on the screensaver	ساعة كبيرة على شاشة التوقف
 Large: the titles and the videos as big as fits above the dock with both rows whole. Standard: the smaller cards	كبير: العناوين والمقاطع بأكبر حجم يتسع له ما فوق شريط التطبيقات مع ظهور الصفّين كاملين. قياسي: البطاقات الأصغر
 Largest file	أكبر ملف
 Last	الأخير
@@ -906,6 +914,7 @@ Live view in the menu, like Apple TV (◀ ▶ switches camera)	عرض مباشر
 Living room	غرفة المعيشة
 Lock & release	القفل وإلغاؤه
 Lock an app: hold OK on it in the dock → Lock. It then asks for the code when opened from Glassio: ▲ ▼ change a digit, ◀ ▶ move, and it opens as soon as the code is right.	لقفل تطبيق: اضغط مطولًا على OK عليه في شريط التطبيقات → قفل. سيطلب الرمز عند فتحه من Glassio: ▲ ▼ لتغيير الرقم، ◀ ▶ للتنقل، ويُفتح بمجرد إدخال الرمز الصحيح.
+Locked and hidden videos	المقاطع المقفلة والمخفية
 Locked app: its channels don't show	تطبيق مقفل: لا تظهر قنواته
 Logo	الشعار
 Logo image, plain text, or nothing	صورة الشعار، أو نص عادي، أو لا شيء
@@ -918,6 +927,7 @@ Look & menu	المظهر والقائمة
 Looking for Glassio on your network…	جارٍ البحث عن Glassio في شبكتك…
 Looks at the latest release on GitHub	يفحص أحدث إصدار على GitHub
 Looks for the Hue bridge on this network	يبحث عن جسر Hue في هذه الشبكة
+Loops one	يكرّر مقطعًا واحدًا
 Lower	أدنى
 Lyrics	كلمات الأغاني
 Lyrics sources	مصادر كلمات الأغاني
@@ -946,6 +956,7 @@ More apps make the icons smaller	كلما زادت التطبيقات صغرت �
 More results	نتائج أكثر
 Move, hide and change it like an app	انقله أو أخفه أو غيّره كأي تطبيق
 Moves each time	يتحرك في كل مرة
+Moves on	ينتقل إلى التالي
 Moves the icons to the right, or to the left. They never leave the screen: fewer show at a time	ينقل الأيقونات إلى اليمين أو إلى اليسار. لا تخرج من الشاشة أبدًا: يظهر عدد أقل منها في كل مرة
 Moves the icons up the screen a little	يرفع الأيقونات قليلًا على الشاشة
 Moves with each video	تنتقل مع كل فيديو
@@ -963,6 +974,7 @@ Music icon	أيقونة الموسيقى
 Music island	جزيرة الموسيقى
 Music mode	وضع الموسيقى
 Music on	تشغيل الموسيقى
+Muted	مكتوم
 My picture	صورتي
 My picture: another picture from the folder every "Change every"	صورتي: صورة أخرى من المجلد في كل مرة يحين فيها "التغيير كل"
 My pictures & videos	صوري وفيديوهاتي
@@ -993,6 +1005,7 @@ New settings	إعدادات جديدة
 New titles first	العناوين الجديدة أولًا
 Next to Play (Apple TV buttons). Hold OK on Play has Trailer too	بجانب Play (أزرار Apple TV). والضغط المطول على OK على Play يتضمن الإعلان التشويقي أيضًا
 Next to the settings button	بجانب زر الإعدادات
+Next video when one ends	المقطع التالي عند انتهاء المقطع
 No add-ons yet	لا توجد إضافات بعد
 No app on this TV has published channels yet. Open YouTube, Netflix… once and come back.	لم ينشر أي تطبيق على هذا التلفاز قنوات بعد. افتح YouTube أو Netflix… مرة واحدة ثم عد.
 No background	بلا خلفية
@@ -1003,9 +1016,12 @@ No cameras yet: find them on your network or add a link above. From the phone pa
 No catalogs yet. Add an add-on first	لا توجد كتالوجات بعد. أضف إضافة أولًا
 No catalogs yet. Add an add-on first.	لا توجد كتالوجات بعد. أضف إضافة أولًا.
 No entertainment area on the bridge. Make one in the Hue app (Settings → Entertainment areas) and place the lights around the TV: each then takes the colour of its side of the screen by itself	لا توجد منطقة ترفيه على الجسر. أنشئ واحدة في تطبيق Hue (Settings → Entertainment areas) وضع الإضاءات حول التلفاز: فتأخذ كل إضاءة لون جانبها من الشاشة تلقائيًا
+No favourite photos yet: while a photo shows, ♥ it from the menu (Background page)	لا توجد صور مفضلة بعد: أثناء عرض صورة، اضغط ♥ من القائمة (صفحة الخلفية)
+No favourite photos yet: ♥ one first	لا توجد صور مفضلة بعد: اضغط ♥ على صورة أولًا
 No hidden titles	لا توجد عناوين مخفية
 No limit	بلا حد
 No main TV found. On the other TV: Settings → System → Sync between TVs → This TV → Main TV (both on the same network)	لم يتم العثور على تلفاز رئيسي. على التلفاز الآخر: الإعدادات → النظام → المزامنة بين أجهزة التلفاز → هذا التلفاز → التلفاز الرئيسي (على الشبكة نفسها)
+No photo on screen yet	لا توجد صورة على الشاشة بعد
 No results	لا توجد نتائج
 No rows of its own · OK → Rows from	لا صفوف خاصة به · OK ← صفوف من
 No sensors found	لم يتم العثور على مستشعرات
@@ -1013,7 +1029,6 @@ No streaming app on this TV yet	لا يوجد تطبيق بث على هذا ال
 No streaming service's app on this TV yet	لا يوجد تطبيق لخدمة بث على هذا التلفاز بعد
 No TV follows this one now	لا يتبع أي تلفاز هذا التلفاز حاليًا
 No TV follows this one yet.	لا يتبع أي تلفاز هذا التلفاز بعد.
-No videos yet: add a link below or upload one from your phone	لا توجد فيديوهات بعد: أضف رابطًا أدناه أو ارفع فيديو من هاتفك
 No YouTube app or SmartTube on this TV	لا يوجد تطبيق YouTube أو SmartTube على هذا التلفاز
 None	بلا
 None (original icons)	بلا (الأيقونات الأصلية)
@@ -1057,23 +1072,23 @@ Off by itself: one failed to play on this TV (a green or black picture). Only H.
 Off while the type is the TV's screensaver app (another process). On: the type becomes Videos, shown on the home screen itself	متوقف عندما يكون النوع تطبيق شاشة توقف التلفاز (عملية أخرى). عند التشغيل: يصبح النوع «الفيديوهات» ويُعرض على الشاشة الرئيسية نفسها
 Off: any device at home can show the pop-up. On: Home Assistant adds the header X-Glassio-Token (or ?token= in the link)	إيقاف: يمكن لأي جهاز في المنزل إظهار النافذة. تشغيل: يضيف Home Assistant الترويسة X-Glassio-Token (أو ?token= في الرابط)
 Off: holding OK locks a video, as always. On: a small menu to keep it or never show it again	عند الإيقاف: الضغط المطوّل على OK يثبّت المقطع كالمعتاد. عند التشغيل: قائمة صغيرة للاحتفاظ به أو عدم عرضه مجددًا
-Off: in the collections' order	إيقاف: بترتيب المجموعات
 Off: only the icons, no glass behind them	إيقاف: الأيقونات فقط، دون زجاج خلفها
 Off: the trailers play muted	إيقاف: تُشغَّل الإعلانات التشويقية بصمت
 Office	المكتب
 Official	الرسمي
 OK on a poster opens the title in Nuvio · ◀ ▶ the next or the one before	OK على ملصق يفتح العنوان في Nuvio · ◀ ▶ التالي أو السابق
 OK on a title	OK على عنوان
+OK on one: show it now, or take it out	OK على أي منها: اعرضها الآن أو أزلها
 OK picks an app up, ◀ ▶ moves it, OK puts it down. Hold OK (or Menu) for its options.	OK لالتقاط تطبيق، ◀ ▶ لنقله، OK لإفلاته. اضغط مطولًا على OK (أو Menu) لخياراته.
 OK: choose	OK: اختيار
 On	تشغيل
 On pictures and photos with open sky (yours too): what stands in front (a mountain, a tower, a tree) covers the lower part of the large clock. Worked out on the TV, once per photo (a 33 MB model is downloaded the first time)	على الصور ذات السماء المفتوحة (صورك أيضًا): ما يقف في المقدمة (جبل أو برج أو شجرة) يغطي الجزء السفلي من الساعة الكبيرة. يُحسب على التلفاز مرة لكل صورة (ويُنزَّل نموذج حجمه 33 MB في المرة الأولى)
+On screen	على الشاشة
 On the home screen too	وفي الشاشة الرئيسية أيضًا
 On the home screen: the catalog titles in a new random order	في الشاشة الرئيسية: عناوين الكتالوج بترتيب عشوائي جديد
 On the Inputs icon's page (hold OK on it there to change its icon)	في صفحة أيقونة المداخل (اضغط مطولًا على OK عليها هناك لتغيير أيقونتها)
 On the screensaver	على شاشة التوقف
 On the Search icon ▼ doesn't open the Library, and ▲ from the search bar doesn't go to the menu	على أيقونة البحث لا يفتح ▼ المكتبة، ولا ينتقل ▲ من شريط البحث إلى القائمة
-On the TV	على التلفاز
 On the video screensaver	على شاشة توقف الفيديو
 On the whole screen	على الشاشة كاملة
 On the whole screen, the selected camera's sound plays by itself (cameras that send sound)	على الشاشة كاملة، يُشغَّل صوت الكاميرا المحددة تلقائيًا (للكاميرات التي ترسل صوتًا)
@@ -1082,10 +1097,12 @@ On: following your music apps	تشغيل: يتابع تطبيقات الموسي
 On: it starts in every app when the TV is idle, not only on the home screen	تشغيل: يبدأ في كل تطبيق عندما يكون التلفاز خاملًا، وليس في الشاشة الرئيسية فقط
 On: its rows. Off: its player (also with nothing playing)	تشغيل: صفوفه. إيقاف: مشغّله (حتى عند عدم تشغيل شيء)
 On: the exact open apps, while USB debugging is on. Off, or with USB debugging off: the apps used lately, no ADB needed	تشغيل: التطبيقات المفتوحة بدقة، ما دام تصحيح USB مفعّلًا. إيقاف، أو مع إيقاف تصحيح USB: التطبيقات المستخدمة مؤخرًا، دون الحاجة إلى ADB
+On: the next video when each ends, fading through black like the screensaver (the order: Screensaver · Videos → Shuffle). Off: the same video on a loop	عند التشغيل: المقطع التالي عند انتهاء كل مقطع، مع تلاشٍ عبر الأسود كشاشة التوقف (الترتيب: شاشة التوقف · الفيديوهات ← عشوائي). عند الإيقاف: المقطع نفسه بشكل متكرر
 One by one, top left (like Netflix)	واحدًا تلو الآخر، أعلى اليسار (كما في Netflix)
 One colour	لون واحد
 One colour for the look: through all the glass (dock, icons, menus, island, panels), and the floating icons' plain plates. From the list, or the colour of the picture, video or title behind	لون واحد للمظهر: على كل الزجاج (شريط التطبيقات، الأيقونات، القوائم، الجزيرة، اللوحات)، وعلى اللوحات العادية للأيقونات العائمة. من القائمة، أو لون الصورة أو الفيديو أو العنوان في الخلف
 One Inputs icon (move, hide and change it like an app): its inputs show above the dock, like the Music icon's music apps. Hold OK on an input there: its icon, order, hide	أيقونة مداخل واحدة (انقلها أو أخفها أو غيّرها كأي تطبيق): تظهر مداخلها فوق شريط التطبيقات، كتطبيقات الموسيقى في أيقونة الموسيقى. اضغط مطولًا على OK على مدخل هناك: أيقونته وترتيبه وإخفاؤه
+One library for the screensaver and the background: collections, your videos, quality, shuffle, locked and hidden videos	مكتبة واحدة لشاشة التوقف والخلفية: المجموعات، مقاطعك، الجودة، الترتيب العشوائي، المقاطع المقفلة والمخفية
 One look for the dock, the icons and the menu. Black ones keep the dock clear (matte)	مظهر واحد لشريط التطبيقات والأيقونات والقائمة. تبقي الأنماط السوداء شريط التطبيقات شفافًا (غير لامع)
 One player	المشغّل الواحد
 One row	صف واحد
@@ -1100,6 +1117,7 @@ One video	فيديو واحد
 One way only: what you change here in a synced part is replaced by the main TV's next change. Apps not installed on this TV are left out of its dock.	باتجاه واحد فقط: ما تغيّره هنا في جزء متزامن يُستبدل بالتغيير التالي من التلفاز الرئيسي. وتُستبعد التطبيقات غير المثبّتة على هذا التلفاز من شريط تطبيقاته.
 Online	متصل
 Only apps the TV doesn't need are listed: reports, ads and installers. Starting, the remote, sound, casting, the Play Store and updates are never touched. Nothing is removed, and a reset of the TV brings everything back.	تُعرض فقط التطبيقات التي لا يحتاج إليها التلفاز: التقارير والإعلانات والمثبّتات. لا يُمَس التشغيل ولا جهاز التحكم ولا الصوت ولا البث ولا متجر Play ولا التحديثات. لا يُحذف شيء، وإعادة ضبط التلفاز تعيد كل شيء.
+Only favourites	المفضلة فقط
 Only locked videos	الفيديوهات المقفلة فقط
 Only on my services	على خدماتي فقط
 Only on the carousel	على العرض الدوّار فقط
@@ -1143,6 +1161,7 @@ Pexels key	مفتاح Pexels
 Pexels words	كلمات Pexels
 Philips Hue lights in the colours of what's on screen: the backdrop, the poster or the logo, videos and trailers, the music's artwork	إضاءات Philips Hue بألوان ما يظهر على الشاشة: الخلفية أو الملصق أو الشعار، والفيديوهات والإعلانات التشويقية، وصورة الموسيقى
 Philips Hue lights in the colours of what's on screen: the backdrop, the poster or the logo, videos, the music's artwork	إضاءات Philips Hue بألوان ما يظهر على الشاشة: الخلفية أو الملصق أو الشعار، والفيديوهات، وصورة الموسيقى
+Photo	صورة
 Photos	الصور
 Photos (4K)	الصور (4K)
 Photos from	الصور من
@@ -1174,7 +1193,6 @@ Play + Next: like Apple TV, Right or OK on the round button shows the next title
 Play my videos	تشغيل فيديوهاتي
 Play one video only	تشغيل فيديو واحد فقط
 Play only	Play فقط
-Play only one of them	تشغيل واحد منها فقط
 Play opens Jellyfin	Play يفتح Jellyfin
 Play opens the app	Play يفتح التطبيق
 Play opens the streaming app	Play يفتح تطبيق البث
@@ -1185,6 +1203,7 @@ Player size	حجم المشغّل
 Playlist	قائمة تشغيل
 Plays	يعرض
 Plays just the videos you locked (when there are some). Also in the menu's Screensaver page	يشغّل الفيديوهات التي قفلتها فقط (إن وُجدت). وفي صفحة شاشة التوقف في القائمة أيضًا
+Plays just your favourite photos (Photos from → Favourite photos)	يعرض صورك المفضلة فقط (الصور من ← الصور المفضلة)
 Plays the first that fits	يشغّل أول ما يناسب
 PlayStation gift card (PSN, USA)	بطاقة هدية PlayStation (PSN، الولايات المتحدة)
 Pop-up look	مظهر النافذة المنبثقة
@@ -1278,10 +1297,6 @@ Scan with your phone and press Upload a picture. This closes by itself when it a
 Scan, then paste the Client ID from simkl.com/settings/developer under Accounts. Sign-in follows here.	امسح الرمز ثم الصق Client ID من simkl.com/settings/developer ضمن Accounts. يتبع ذلك تسجيل الدخول هنا.
 Screensaver	شاشة التوقف
 Screensaver · Also on it	شاشة التوقف · وعليها أيضًا
-Screensaver · Locked videos	شاشة التوقف · الفيديوهات المقفلة
-Screensaver · On screen	شاشة التوقف · على الشاشة
-Screensaver · Trailers	شاشة التوقف · الإعلانات التشويقية
-Screensaver · What plays	شاشة التوقف · ما يُعرض
 Screensaver · When	شاشة التوقف · التوقيت
 Screensaver's quality	جودة شاشة التوقف
 Scroll long names	تمرير الأسماء الطويلة
@@ -1397,6 +1412,7 @@ Someone is at the door	شخص ما عند الباب
 Song and artist	الأغنية والفنان
 Sound	الصوت
 Sound follows the selection	الصوت يتبع التحديد
+Sound, size, logo, details and synopsis of the trailer screensaver	الصوت والحجم والشعار والتفاصيل والملخص لشاشة توقف الإعلانات التشويقية
 SoundCloud's songs under the titles, and Spotify's own search with the words in it	أغاني SoundCloud أسفل العناوين، وبحث Spotify نفسه بالكلمات المدخلة
 Sources	المصادر
 Sources without a direct address (marked P2P). Stremio plays them only where its streaming server runs; on most TVs they don't start	مصادر بلا عنوان مباشر (موسومة P2P). يشغّلها Stremio فقط حيث يعمل خادم البث الخاص به؛ وفي معظم أجهزة التلفاز لا تبدأ
@@ -1447,7 +1463,9 @@ Synopsis	الملخص
 Synopsis language	لغة الملخص
 System	النظام
 Take back my agreement	سحب موافقتي
+Take it out	أزلها
 Taken back	تم السحب
+Taken out of your favourite photos	أُزيلت من صورك المفضلة
 Tall digits	أرقام طويلة
 Tall, narrow digits in every style, like Still Glass's. Off: the wide ones	أرقام طويلة ونحيلة في كل الأنماط، كأرقام «زجاج ثابت». إيقاف: الأرقام العريضة
 Tell it when a title opens	إبلاغه عند فتح عنوان
@@ -1472,6 +1490,7 @@ The bridge's button wasn't pressed: press it, then Connect again	لم يُضغط
 The button at the top that opens the menu	الزر العلوي الذي يفتح القائمة
 The cameras filling the screen until Back; the arrows choose one, OK turns its sound on (also: menu → Camera → Whole screen, or a remote button)	الكاميرات تملأ الشاشة حتى الضغط على رجوع؛ تختار الأسهم إحداها، ويشغّل OK صوتها (أو: القائمة ← الكاميرا ← الشاشة كاملة، أو زر في جهاز التحكم)
 The chips under the title	الشارات تحت العنوان
+The chosen video	المقطع المختار
 The clock and the settings button hide while you browse, and come back when you go up to them	تختفي الساعة وزر الإعدادات أثناء التصفح، وتعودان عند الصعود إليهما
 The clock, the date and the weather at the top, and the background of the settings button's picture	الساعة والتاريخ والطقس في الأعلى، وخلفية صورة زر الإعدادات
 The colour of the switches in Settings, and of a row while you change it	لون المفاتيح في الإعدادات، ولون الصف أثناء تغييره
@@ -1485,7 +1504,7 @@ The grey page, Glassio's soft coloured lights, or the carousel's picture blurred
 The Hue bridge Glassio is paired with (each TV keeps its own lights and room)	جسر Hue المقترن به Glassio (يحتفظ كل تلفاز بإضاءاته وغرفته)
 The Jellyfin app isn't on this TV: install it (Google Play: Jellyfin for Android TV) and sign in there to the same server, so titles open in it.	تطبيق Jellyfin غير مثبّت على هذا التلفاز: ثبّته (Google Play: Jellyfin for Android TV) وسجّل الدخول فيه إلى الخادم نفسه لتُفتح العناوين فيه.
 The large clock and its date over your own background take the colour	الساعة الكبيرة وتاريخها فوق خلفيتك الخاصة يأخذان اللون
-The large glass clock in the middle of the screensaver (its look: Large clock, above)	الساعة الزجاجية الكبيرة في منتصف شاشة التوقف (مظهرها: ساعة كبيرة، أعلاه)
+The large glass clock in the middle of the screensaver (its look: the Large clock page, above)	الساعة الزجاجية الكبيرة في منتصف شاشة التوقف (مظهرها: صفحة الساعة الكبيرة أعلاه)
 The Library	المكتبة
 The lights follow its videos	تتبع الإضاءات فيديوهاتها
 The lights that follow the screen, the part of it each one follows and how it takes its colour	الإضاءات التي تتبع الشاشة، والجزء الذي تتبعه كل منها، وطريقة أخذها للون
@@ -1512,6 +1531,8 @@ The open apps, like the Apple TV app switcher	التطبيقات المفتوح�
 The others open a title as usual	أما البقية فتفتح العنوان كالمعتاد
 The performance mode and what it sets: picture quality, glass detail and refraction, slide animation, the backdrop gallery, caches and screensaver quality. Off: this TV keeps its own, so a weaker TV stays smooth	وضع الأداء وما يضبطه: جودة الصورة وتفاصيل الزجاج وانكساره وحركة الشرائح ومعرض الخلفيات والذاكرة المؤقتة وجودة شاشة التوقف. إيقاف: يحتفظ هذا التلفاز بإعداداته الخاصة، فيبقى التلفاز الأضعف سلسًا
 The phone page's QR code: change settings from your phone	رمز QR لصفحة الهاتف: غيّر الإعدادات من هاتفك
+The photo on screen now (also in the menu's Background page)	الصورة المعروضة الآن (وأيضًا في صفحة الخلفية في القائمة)
+The place, credit, time, date and weather over your photos or videos	المكان والمصدر والوقت والتاريخ والطقس فوق صورك أو مقاطعك
 The row at the top of the results. The others follow in their usual order	الصف الذي يظهر أعلى النتائج. تتبعه الصفوف الأخرى بترتيبها المعتاد
 The row spans the screen whatever the icons' size: with smaller icons more of them show. Off: only as many as Apps in a row says	يمتد الصف بعرض الشاشة أيًّا كان حجم الأيقونات: مع الأيقونات الأصغر يظهر عدد أكبر منها. إيقاف: فقط بالعدد المحدد في «تطبيقات في الصف»
 The same look, lighter on memory and processor: fewer pictures kept ready, less work in the background	المظهر نفسه، لكن أخف على الذاكرة والمعالج: صور أقل محفوظة مسبقًا وعمل أقل في الخلفية
@@ -1648,13 +1669,11 @@ Video from the folder	فيديو من المجلد
 Video link	رابط الفيديو
 Video words	كلمات الفيديو
 Videos	الفيديوهات
-Videos as background	الفيديوهات كخلفية
 Videos from aerial-videos.netlify.app	فيديوهات من aerial-videos.netlify.app
 Videos in the folder	الفيديوهات في المجلد
 Videos under the titles; one opens in the app below	مقاطع فيديو أسفل العناوين؛ ويُفتح أحدها في التطبيق أدناه
 Videos without it play the nearest one	الفيديوهات التي لا تحتويه تشغّل الأقرب إليه
 Videos you chose never to see again. OK on one shows it again	مقاطع اخترت ألا تراها مجددًا. OK على أحدها يعيد عرضه
-Videos · the screensaver's and the background's	الفيديوهات · لشاشة التوقف والخلفية
 Vivid	زاهٍ
 Volume	مستوى الصوت
 Waiting…	جارٍ الانتظار…
@@ -1670,6 +1689,7 @@ What it shows	ما يعرضه
 What its videos show: aerial, ocean, forest, city…	ما تعرضه مقاطعه: مناظر جوية، محيط، غابة، مدينة…
 What Jellyfin brings	ما يقدّمه Jellyfin
 What plays	ما يُعرض
+What shows over the screensaver's videos: style, clock, date, weather, place, size	ما يظهر فوق مقاطع شاشة التوقف: النمط، الساعة، التاريخ، الطقس، المكان، الحجم
 What the icons are until selected: white (dark on a light plate), black, or the look's colour	لون الأيقونات إلى أن تُحدَّد: أبيض (داكن على لوحة فاتحة)، أو أسود، أو لون المظهر
 What the lights take their colours from	مصدر ألوان الإضاءات
 What the menu shows: the clock, the weather, the Library, themes, the profile, the background and more	ما تعرضه القائمة: الساعة والطقس والمكتبة والسمات والملف الشخصي والخلفية وغيرها
@@ -1682,6 +1702,7 @@ What you paused in Stremio	ما أوقفته مؤقتًا في Stremio
 What you watch in Nuvio Legacy, the official app and forks	ما تشاهده في Nuvio Legacy والتطبيق الرسمي والنسخ المشتقة
 What you're watching as small cards above the dock, the background left whole. Up from the dock goes to them	ما تشاهده كبطاقات صغيرة فوق الشريط مع بقاء الخلفية كاملة. الضغط على ▲ من الشريط ينتقل إليها
 What's new	الجديد
+When changing profile	عند تبديل الملف الشخصي
 When Music mode is off	عند إيقاف وضع الموسيقى
 When the TV doesn't let you (restricted setting / greyed out). Needs TV access (ADB)	عندما لا يسمح لك التلفاز (إعداد مقيّد / معطّل). يتطلب الوصول إلى التلفاز (ADB)
 When the TV starts or wakes: ask who is watching, or open one profile straight away	عند تشغيل التلفاز أو استيقاظه: السؤال عن المشاهد، أو فتح ملف شخصي واحد مباشرة
@@ -1692,6 +1713,7 @@ Where and what, at the bottom of the camera	المكان والمحتوى، أس
 Where it came from	مصدره
 Where it comes from	من أين يأتي
 Where the photo or video was taken and who took it	مكان التقاط الصورة أو الفيديو ومن التقطه
+Where the photos come from, how often they change, and your favourite photos	مصدر الصور، وكم مرة تتغير، وصورك المفضلة
 Where the video was filmed	مكان تصوير الفيديو
 Where the words are looked for. All are asked at once and the best answer is kept: word by word before line by line, the song's own writing before Latin letters	أين يُبحث عن الكلمات. تُسأل جميعها معًا ويُحتفظ بأفضل نتيجة: كلمة بكلمة قبل سطر بسطر، وكتابة الأغنية الأصلية قبل الحروف اللاتينية
 Which apps are locked, the code and its reminder	التطبيقات المقفلة، والرمز وتذكيره
@@ -1733,10 +1755,10 @@ Your add-ons and the catalogs chosen from them	إضافاتك والكتالوج
 Your background	خلفيتك
 Your cameras, the corner camera and multi-view, and the doorbell	كاميراتك، وكاميرا الزاوية، والعرض المتعدد، وجرس الباب
 your city	مدينتك
+Your favourites	صورك المفضلة
 Your Jellyfin favourites as a row in the Library	مفضلتك في Jellyfin كصف في المكتبة
 Your links	روابطك
 Your links and the videos in the backgrounds folder	روابطك والفيديوهات في مجلد الخلفيات
-Your links and the videos in the backgrounds folder, with a picture of each. OK plays only that one	روابطك والفيديوهات في مجلد الخلفيات، مع صورة لكل منها. OK يشغّل ذلك الفيديو فقط
 Your links below and the videos in the backgrounds folder	روابطك أدناه والفيديوهات في مجلد الخلفيات
 Your multi-view cameras filling the screen · OK turns a camera's sound on · Back closes	كاميرات العرض المتعدد تملأ الشاشة · OK يشغّل صوت كاميرا · رجوع يغلق
 Your own mix of the settings below	مزيجك الخاص من الإعدادات أدناه
@@ -1837,13 +1859,13 @@ Island look	مظهر الجزيرة
 Large clock's look	مظهر الساعة الكبيرة
 Lyrics on it	كلمات الأغاني عليها
 Moves (screensaver)	تنتقل (شاشة التوقف)
-My videos too	فيديوهاتي أيضًا
 Needs its key (Settings)	يتطلب مفتاحه (الإعدادات)
 New photo every	صورة جديدة كل
 Next photo	الصورة التالية
 Next picture	الصورة التالية
 Next video	الفيديو التالي
 No inputs found. On a TV they come from its own list; on a box like the Google TV Streamer from HDMI-CEC (allow TV access: Glassio settings → System).	لم يتم العثور على مداخل. في التلفاز تأتي من قائمته الخاصة؛ وفي جهاز مثل Google TV Streamer تأتي من HDMI-CEC (اسمح بالوصول إلى التلفاز: إعدادات Glassio → النظام).
+No video on screen yet	لا يوجد مقطع على الشاشة بعد
 OK again to disconnect	اضغط OK مرة أخرى لقطع الاتصال
 OK: multi-view	OK: العرض المتعدد
 Outline	إطار
@@ -1852,13 +1874,14 @@ Pair a new device	إقران جهاز جديد
 Place name	اسم المكان
 Play trailer	تشغيل الإعلان التشويقي
 Posters	الملصقات
+Quality behind the glass	الجودة خلف الزجاج
 Scan with your phone (same Wi-Fi) and change any setting there	امسح الرمز بهاتفك (الشبكة Wi-Fi نفسها) وغيّر أي إعداد من هناك
 Screensaver's	الخاص بشاشة التوقف
 Selected icon's glow	توهج الأيقونة المحددة
 Starts after	يبدأ بعد
 Starts by itself	يبدأ تلقائيًا
 The remote stays connected	يبقى جهاز التحكم متصلًا
-The screensaver plays the same ones	شاشة التوقف تعرض الفيديوهات نفسها
+The screensaver and the background play the same ones	تعرض شاشة التوقف والخلفية المجموعات نفسها
 Titles	العناوين
 TV screensaver	شاشة توقف التلفاز
 White icons	أيقونات بيضاء
@@ -1866,7 +1889,7 @@ White plate	لوحة بيضاء
 Whole screen	الشاشة كاملة
 Whole tile	البلاطة كاملة
 With the picture	مع الصورة
-Won't show again · Settings → Background & screensaver → Hidden videos brings it back	لن يُعرض مجددًا · الإعدادات ← الخلفية وشاشة التوقف ← المقاطع المخفية تعيده
+Won't show again · Settings → Background & screensaver → Videos → Hidden videos brings it back	لن يُعرض مجددًا · يمكن إعادته من الإعدادات ← الخلفية وشاشة التوقف ← الفيديوهات ← المقاطع المخفية
 screensaver did not start	لم تبدأ شاشة التوقف
 **Sharp glass**: …	**زجاج حاد**: …
 Go up to Update and press OK	اصعد إلى تحديث واضغط OK
@@ -1884,6 +1907,7 @@ A paused song leaves the music island and stays gone (Island → A paused song g
 A PIN for a profile	رمز PIN لملف شخصي
 A profile can ask for its four-digit PIN: when the TV starts, when it wakes after a while, and when you change to that profile.	يمكن لملف شخصي أن يطلب رمز PIN من أربعة أرقام: عند تشغيل التلفاز، وعند استيقاظه بعد فترة، وعند التبديل إلى ذلك الملف.
 A profile with a PIN in Nuvio uses that one, checked by Nuvio. Any other profile can get a PIN made here, kept on this TV only.	الملف الشخصي الذي له رمز PIN في Nuvio يستخدم ذلك الرمز ويتحقق منه Nuvio. ويمكن لأي ملف آخر أن يحصل على رمز يُنشأ هنا ويُحفظ على هذا التلفاز فقط.
+A profile's PIN can be asked only when changing to it, not every time the TV starts.	يمكن طلب رمز الملف الشخصي عند التبديل إليه فقط، لا في كل مرة يعمل فيها التلفاز.
 A song's words beside the player, in time with the song: the line being sung is bright and lights word by word.	كلمات الأغنية بجانب المشغّل بالتزامن معها: السطر الذي يُغنّى ساطع ويضيء كلمة بكلمة.
 A tidier menu	قائمة أكثر ترتيبًا
 A title on your server opens on its page in the Jellyfin app.	يُفتح العنوان الموجود على خادمك على صفحته في تطبيق Jellyfin.
@@ -1905,6 +1929,7 @@ Each button can do three things: a press, a double press and a hold.	يمكن ل
 Every camera plays, also with a video behind it: the video waits and gives its decoder back.	تعمل كل كاميرا، حتى مع وجود فيديو خلفها: ينتظر الفيديو ويعيد مفكّك الترميز الخاص به.
 Every screen of Glassio in your language, changed at once.	كل شاشات Glassio بلغتك، ويتغير ذلك فورًا.
 Everything new since Glassio 4.0, page by page, 5's first. Your setup stays as it is: each new thing is a choice.	كل ما هو جديد منذ Glassio 4.0، صفحة بصفحة، ومعه 5 أولًا. يبقى إعدادك كما هو: كل جديد هو خيار.
+Favourite photos: ♥ the photo on screen from the menu's Background page; Only favourites plays just them.	الصور المفضلة: ♥ للصورة المعروضة من صفحة الخلفية في القائمة؛ ويعرض خيار «المفضلة فقط» هذه الصور وحدها.
 Find a film or a series and open it where it can be watched: your streaming apps, Nuvio or Stremio.	ابحث عن فيلم أو مسلسل وافتحه حيث يمكن مشاهدته: تطبيقات البث لديك أو Nuvio أو Stremio.
 Glass over the video and the video quality are in the menu too.	الزجاج فوق الفيديو وجودة الفيديو موجودان في القائمة أيضًا.
 Glassio is free and open source. Scan the code to see every version, report a problem or ask for a feature.	Glassio مجاني ومفتوح المصدر. امسح الرمز لرؤية كل الإصدارات أو للإبلاغ عن مشكلة أو لطلب ميزة.
@@ -1920,6 +1945,8 @@ Its icon is in the dock. Turn Search off in Settings if you don't want it.	أي�
 Its libraries in the carousel, what you are watching, your favourites in the Library, its titles first in the search.	مكتباته في العرض الدوّار، وما تشاهده، ومفضلتك في المكتبة، وعناوينه أولًا في البحث.
 Its QR code is in the menu and in Settings' search, ready to scan.	رمز QR الخاص بها في القائمة وفي بحث الإعدادات، جاهز للمسح.
 Lighter	أخف
+Loop this video: hold OK on a video of the screensaver; it plays again and again until ◀ ▶.	كرّر هذا المقطع: اضغط OK مطولًا على مقطع في شاشة التوقف؛ فيُعاد مرارًا حتى تضغط ◀ ▶.
+Menu → Background · Settings → Background & screensaver	القائمة ← الخلفية · الإعدادات ← الخلفية وشاشة التوقف
 Menu → Manage from phone	القائمة ← التحكم عبر الهاتف
 Menu → Screensaver / Background → Clock style	القائمة ← شاشة التوقف / الخلفية ← نمط الساعة
 Menu → Themes / Background / Screensaver	القائمة ← السمات / الخلفية / شاشة التوقف
@@ -1927,6 +1954,7 @@ Menu → Themes, Background, Screensaver · Settings → Music & app rows	الق
 More in the menu	المزيد في القائمة
 Multi-view never goes past the screen: four cameras two by two, as big as the screen allows.	لا يتجاوز العرض المتعدد حدود الشاشة: أربع كاميرات اثنتان في اثنتين، بأكبر حجم تسمح به الشاشة.
 Music icon in the dock · Settings → Music & app rows	أيقونة الموسيقى في الشريط · الإعدادات ← الموسيقى وصفوف التطبيقات
+New in 5.1	الجديد في 5.1
 New job: close the app in front and come back to Glassio.	مهمة جديدة: إغلاق التطبيق المعروض والعودة إلى Glassio.
 New Settings	إعدادات جديدة
 New: what this version added. Changed: every setting you changed, with Back to default.	جديد: ما أضافه هذا الإصدار. المُغيَّرة: كل إعداد غيّرته، مع خيار العودة إلى الافتراضي.
@@ -1991,6 +2019,7 @@ The large clock and the top bar can take it as well.	يمكن للساعة ال�
 The large clock's Still Glass style looks like the lock screen: tall digits of thick glass under the date.	نمط «الزجاج الثابت» للساعة الكبيرة يشبه شاشة القفل: أرقام طويلة من زجاج سميك أسفل التاريخ.
 The Library scrolls in one smooth movement, also with a button held down.	تتمرّر المكتبة بحركة واحدة سلسة، حتى مع الضغط المطوّل على زر.
 The lyrics button of the player and of the open island turns them on and off. Off until you turn it on: the song's name and artist go to the lyrics sources.	يشغّل زر الكلمات في المشغّل وفي الجزيرة المفتوحة الكلمات أو يوقفها. متوقفة إلى أن تشغّلها: يُرسل اسم الأغنية والفنان إلى مصادر الكلمات.
+The menu's Background and Screensaver pages in order, with one Videos page for both; Settings → Background & screensaver in short pages.	صفحتا الخلفية وشاشة التوقف في القائمة مرتبتان، مع صفحة فيديوهات واحدة لكليهما؛ والإعدادات ← الخلفية وشاشة التوقف في صفحات قصيرة.
 The music player	مشغّل الموسيقى
 The open music island shows the time, the date and the weather.	جزيرة الموسيقى المفتوحة تعرض الوقت والتاريخ والطقس.
 The page stays on with one code for this TV: save it to your phone's home screen and it keeps working.	تبقى الصفحة قيد التشغيل برمز واحد لهذا التلفاز: احفظها في الشاشة الرئيسية لهاتفك وستستمر في العمل.

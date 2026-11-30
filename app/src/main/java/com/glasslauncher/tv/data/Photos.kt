@@ -24,7 +24,7 @@ object Photos {
     data class Photo(val url: String, val title: String, val credit: String)
 
     val SOURCES = listOf("bing" to "Bing photo of the day", "spotlight" to "Windows Spotlight (4K)", "commons" to "Wikimedia (featured, 4K)",
-        "art" to "Paintings (museum)", "unsplash" to "Unsplash", "pexels" to "Pexels", "pixabay" to "Pixabay", "mine" to "My pictures")
+        "art" to "Paintings (museum)", "unsplash" to "Unsplash", "pexels" to "Pexels", "pixabay" to "Pixabay", "mine" to "My pictures", "favs" to "Favourite photos")
     val TOPICS = listOf("nature", "mountains", "forest", "waterfalls", "ocean", "beach", "desert", "snow", "sunset", "night sky", "space", "city", "architecture",
         "aerial", "animals", "flowers", "cars", "gaming", "technology", "neon", "abstract", "minimal")
     /** The subjects Wikimedia has a set of featured pictures for (any other word gave its landscapes): the only ones offered with it. */
@@ -45,6 +45,69 @@ object Photos {
     fun next() { skip = true }
 
     private fun dir(ctx: android.content.Context) = File(ctx.filesDir, "photo-cache").apply { mkdirs() }
+
+    // ── Favourite photos: each a copy of its own (the cache drops old photos, and a source's links change), listed in
+    // Settings.photoFavs; *Favourite photos* as the source plays only them.
+    private fun favDir(ctx: android.content.Context) = File(ctx.filesDir, "photo-favs").apply { mkdirs() }
+    /** The favourites, as photos on the TV (a line whose file is gone is left out). */
+    fun favourites(app: GlassApp, prune: Boolean = false): List<Photo> = synchronized(this) {
+        val st = app.settings
+        val lines = st.photoFavs
+        val ok = lines.filter { File(favDir(app), it.substringBefore('\t')).isFile }
+        // (A line whose file is gone, a backup restored on another TV, say: dropped, so the list and the files agree;
+        // only from the photo thread, never while a screen is drawn. None left while only they play: the source before.)
+        if (prune && ok.size != lines.size) { st.photoFavs = ok; if (ok.isEmpty() && st.photoSource == "favs") onlyFavs(st, false) }
+        return ok.map { line -> val p = line.split('\t'); Photo("file://" + File(favDir(app), p[0]).absolutePath, p.getOrElse(1) { "" }, p.getOrElse(2) { "" }) }
+    }
+    /** The favourites there really are (their files on the TV). */
+    fun favCount(app: GlassApp): Int = favourites(app).size
+    private fun favName(file: File) = file.name.substringBeforeLast('.') + ".jpg"
+    /** [p] (a photo on the TV, file://) is a favourite: one from the cache by its file name, one of the favourites itself. */
+    fun isFav(app: GlassApp, p: Photo?): Boolean {
+        val f = p?.url?.removePrefix("file://")?.let { File(it) } ?: return false
+        return app.settings.photoFavs.any { it.substringBefore('\t') == favName(f) }
+    }
+    /** [toggleFav] off the main thread (the copy of a 4K photo), [done] on it with the new state. */
+    fun toggleFavAsync(app: GlassApp, done: (Boolean?) -> Unit) {
+        val p = current.value
+        Bg.io("glass-photo-fav") { val r = toggleFav(app, p); android.os.Handler(android.os.Looper.getMainLooper()).post { done(r) } }
+    }
+    /** The photo on screen becomes a favourite, or stops being one. Returns the new state (null: nothing to keep). Blocking. */
+    fun toggleFav(app: GlassApp, p: Photo? = current.value): Boolean? = synchronized(this) { toggleFavLocked(app, p) }
+    // (One at a time: two quick presses both copied the photo and listed it twice.)
+    private fun toggleFavLocked(app: GlassApp, p: Photo?): Boolean? {
+        val src = p?.url?.removePrefix("file://")?.let { File(it) }?.takeIf { it.isFile } ?: return null
+        val name = favName(src)
+        val st = app.settings
+        if (st.photoFavs.any { it.substringBefore('\t') == name }) { removeFav(app, name); return false }
+        val to = File(favDir(app), name)
+        if (to.absolutePath != src.absolutePath && !runCatching { src.copyTo(to, overwrite = true) }.onFailure { Glog.w("Favourite photo", it) }.isSuccess) return null
+        st.photoFavs = st.photoFavs + listOf(name, p.title, p.credit).joinToString("\t") { it.replace('\t', ' ') }
+        Glog.i("Photos: favourite added (${st.photoFavs.size})")
+        return true
+    }
+    /** Takes [name] (a favourite's file name) out of the favourites and deletes its copy. */
+    fun removeFav(app: GlassApp, name: String) = synchronized(this) { removeFavLocked(app, name) }
+    private fun removeFavLocked(app: GlassApp, name: String) {
+        val st = app.settings
+        st.photoFavs = st.photoFavs.filter { it.substringBefore('\t') != name }
+        runCatching { File(favDir(app), name).delete() }
+        // (The last one gone while only they play: back to the source before, not an empty background.)
+        if (st.photoFavs.isEmpty() && st.photoSource == "favs") onlyFavs(st, false)
+        Glog.i("Photos: favourite removed (${app.settings.photoFavs.size})")
+    }
+    /** The favourite's file name, from its file:// url. */
+    fun favNameOf(p: Photo): String = File(p.url.removePrefix("file://")).name
+    /** Shows [p] now (a favourite picked from the list). */
+    fun showNow(app: GlassApp, p: Photo) {
+        current.value = p
+        app.settings.photoLast = listOf(p.url, p.title, p.credit).joinToString("\t") { it.replace('\t', ' ') }
+    }
+    /** *Only favourites*: the source becomes Favourite photos (on), or the one before it (off). */
+    fun onlyFavs(st: Settings, on: Boolean) {
+        if (on) { if (st.photoSource != "favs") st.photoSourceWas = st.photoSource; st.photoSource = "favs"; st.bgMode = "photos" }
+        else st.photoSource = st.photoSourceWas.takeIf { it.isNotBlank() && it != "favs" } ?: "bing"
+    }
     fun cacheUsedMb(ctx: android.content.Context): Long = (dir(ctx).listFiles().orEmpty().sumOf { it.length() } / 1048576)
 
     fun start(app: GlassApp) {
@@ -70,7 +133,7 @@ object Photos {
         while (true) {
             val st = app.settings
             if (st.bgMode != "photos") { Thread.sleep(2_000); continue }
-            val key = listOf(st.photoSource, st.photoTopic, st.unsplashKey.isNotBlank(), st.photoShuffle, st.pexelsKey.isNotBlank(), st.pixabayKey.isNotBlank()).joinToString("|")
+            val key = keyOf(st)
             val now = System.currentTimeMillis()
             // A setting changed (not just the first list after Glassio started): a photo from the new choice now.
             val changed = key != listKey && listKey.isNotEmpty()
@@ -84,7 +147,7 @@ object Photos {
                     while (System.currentTimeMillis() < until) {
                         Thread.sleep(2_000)
                         val s2 = app.settings
-                        if (listOf(s2.photoSource, s2.photoTopic, s2.unsplashKey.isNotBlank(), s2.photoShuffle, s2.pexelsKey.isNotBlank(), s2.pixabayKey.isNotBlank()).joinToString("|") != key) { failWait = 30_000L; break }
+                        if (keyOf(s2) != key) { failWait = 30_000L; break }
                     }
                     continue
                 }
@@ -124,6 +187,10 @@ object Photos {
             Thread.sleep(1_000)
         }
     }
+
+    /** What the list is made from: a change asks for it again (the favourites' count too, while they are the source). */
+    private fun keyOf(st: Settings) = listOf(st.photoSource, st.photoTopic, st.unsplashKey.isNotBlank(), st.photoShuffle, st.pexelsKey.isNotBlank(), st.pixabayKey.isNotBlank(),
+        if (st.photoSource == "favs") st.photoFavs.size else 0).joinToString("|")
 
     /** The photo as a file on the TV: kept ones at once, others downloaded first (whole, then shown). */
     private fun local(app: GlassApp, url: String): File {
@@ -181,6 +248,7 @@ object Photos {
             "mine" -> com.glasslauncher.tv.ui.CustomBackground.files(app, false)
                 .map { Photo("file://" + it.absolutePath, it.nameWithoutExtension.replace('_', ' ').replace('-', ' '), "") }
                 .also { if (it.isEmpty()) error("No pictures in the backgrounds folder yet") }
+            "favs" -> favourites(app, prune = true).also { if (it.isEmpty()) error("No favourite photos yet: while a photo shows, ♥ it from the menu's Background page") }
             "commons", "wallhaven" -> commons(st.photoTopic)
             "unsplash" -> unsplash(app, st.photoTopic, st.unsplashKey)
             "spotlight" -> spotlight()

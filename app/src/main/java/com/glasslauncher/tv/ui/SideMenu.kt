@@ -112,6 +112,10 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
     // Inside the screensaver page: "" its rows, "col" the collections, "yt" the YouTube links (as in Settings).
     var saverSub by remember { mutableStateOf("") }
     var saverSubRow by remember { mutableIntStateOf(0) }
+    // The video library's own page (shared by the Background and Screensaver pages): open, and the row it came from.
+    var libPage by remember { mutableStateOf(false) }
+    var libFrom by remember { mutableStateOf("") }
+    var libRow by remember { mutableIntStateOf(0) }
     var camRow by remember { mutableIntStateOf(0) }
     val cams = remember(st.cameras) { st.cameras.mapNotNull { Cam.parse(it) } }
     var camIndex by remember { mutableIntStateOf(0) }
@@ -125,11 +129,11 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
     // Take focus from the settings button (or wherever it is): retry until a row has it.
     // (The row asked for, else the page's first row: a page that uses fewer rows than the one before left the row
     // number pointing at nothing (Music after Themes or Background: nothing selected, his report).)
-    LaunchedEffect(themes, bgPage, camPage, saverPage, saverSub, trailerPage, inputsPage, btPage, musicPage, phonePage, style, st.dockTiles) { inside = false; repeat(16) { delay(25); if (inside) return@LaunchedEffect
+    LaunchedEffect(themes, bgPage, camPage, saverPage, saverSub, libPage, trailerPage, inputsPage, btPage, musicPage, phonePage, style, st.dockTiles) { inside = false; repeat(16) { delay(25); if (inside) return@LaunchedEffect
         if (!runCatching { reqs[target.coerceIn(0, reqs.lastIndex)].requestFocus() }.getOrDefault(false)) runCatching { reqs[0].requestFocus() } } }
     var themesRow by remember { mutableIntStateOf(0) }
     var bgRow by remember { mutableIntStateOf(0) }
-    BackHandler { if (themes) { target = themesRow; themes = false } else if (bgPage) { target = bgRow; bgPage = false } else if (camPage) { target = camRow; camPage = false } else if (saverPage && saverSub != "") { target = saverSubRow; saverSub = "" } else if (saverPage) { target = saverRow; saverPage = false } else if (trailerPage) { target = trailerRow; trailerPage = false } else if (inputsPage) { target = inputsRow; inputsPage = false } else if (btPage) { target = btRow; btPage = false } else if (phonePage) { target = phoneRow; phonePage = false } else if (musicPage) { musicPage = false } else onClose() }
+    BackHandler { if (libPage) { target = libRow; libPage = false } else if (themes) { target = themesRow; themes = false } else if (bgPage) { target = bgRow; bgPage = false } else if (camPage) { target = camRow; camPage = false } else if (saverPage && saverSub != "") { target = saverSubRow; saverSub = "" } else if (saverPage) { target = saverRow; saverPage = false } else if (trailerPage) { target = trailerRow; trailerPage = false } else if (inputsPage) { target = inputsRow; inputsPage = false } else if (btPage) { target = btRow; btPage = false } else if (phonePage) { target = phoneRow; phonePage = false } else if (musicPage) { musicPage = false } else onClose() }
 
     val time by produceState(clockText(st.clock24h), st.clock24h) { while (true) { value = clockText(st.clock24h); delay(5_000) } }
     val date by produceState(longDate(), Unit) { while (true) { value = longDate(); delay(60_000) } }
@@ -237,7 +241,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                 // (Only the page's rows scroll: the clock, the weather and the TV's numbers stay at the top. With the whole
                 // menu scrolling, going down and back up left the clock cut off at the top, his photo. Each page starts
                 // at its top.)
-                val pageScroll = remember(themes, bgPage, camPage, saverPage, saverSub, trailerPage, inputsPage, btPage, musicPage, phonePage) { androidx.compose.foundation.ScrollState(0) }
+                val pageScroll = remember(themes, bgPage, camPage, saverPage, saverSub, libPage, trailerPage, inputsPage, btPage, musicPage, phonePage) { androidx.compose.foundation.ScrollState(0) }
                 // (Never a row cut in half at the bottom, his photo: the rows' part is as tall as the whole rows that fit,
                 // the bottom of each row known from where it was placed (MenuEdges); the rest scrolls.)
                 val edges = remember(pageScroll) { androidx.compose.runtime.mutableStateMapOf<String, Float>() }
@@ -386,11 +390,56 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                         glyph = { c -> glyph("camera", c) }, onClick = {
                             onClose(); com.glasslauncher.tv.MultiHost.toggle(bottom = false, full = true)
                         })
+                } else if (libPage) {
+                    // The video library: one for the screensaver and a video background (as Settings → Videos). Opened from
+                    // either page; Back goes back to it.
+                    // (A row's height: scrolled to the bottom, a shorter heading left the top row cut in half.)
+                    Box(Modifier.height((34 * s).dp), contentAlignment = Alignment.BottomStart) {
+                        Text("Videos", color = soft, fontSize = (9 * s).sp, fontWeight = FontWeight.SemiBold, letterSpacing = (0.8f * s).sp,
+                            modifier = Modifier.padding(start = (10 * s).dp, bottom = (4 * s).dp))
+                    }
+                    val back = { target = libRow; libPage = false }
+                    val VS = com.glasslauncher.tv.saver.AerialSource
+                    val keyed = listOfNotNull((VS.PEXELS to "Pexels").takeIf { st.pexelsKey.isNotBlank() }, (VS.PIXABAY to "Pixabay").takeIf { st.pixabayKey.isNotBlank() })
+                    val all = VS.SOURCES.map { it.key to it.name } + keyed
+                    val yts = st.aerialUrls.filter { VS.isYoutube(it) }
+                    val lib = buildList<Triple<String, String, () -> Unit>> {
+                        // Where they come from.
+                        add(Triple("Collections", "${all.count { it.first in st.saverSources }} / ${all.size} ›") {
+                            pickList = PickDialog("Collections", "The screensaver and the background play the same ones", all.map { (k, name) -> PickRow(name, "", { if (k in st.saverSources) "✓" else "" }) {
+                                st.saverSources = if (k in st.saverSources) st.saverSources - k else (st.saverSources + k).distinct(); st.saverPick = "" } }, st.menuStyle) })
+                        if (keyed.any { it.first in st.saverSources }) add(Triple("Video words", st.pexelsQuery.replaceFirstChar { it.uppercase() } + " ›") {
+                            pickList = PickDialog("Video words", keyed.joinToString(" · ") { it.second }, VS.WORDS.map { w -> PickRow(w.replaceFirstChar { it.uppercase() }, "", { if (st.pexelsQuery == w) "✓" else "" }) { st.pexelsQuery = w; st.saverPick = "" } }, st.menuStyle) })
+                        add(Triple("My videos", if (st.saverMine) "On" else "Off") { st.saverMine = !st.saverMine; st.saverPick = "" })
+                        if (!com.glasslauncher.tv.data.Store.PLAY && yts.isNotEmpty()) add(Triple("YouTube lists", "${yts.count { it !in st.saverYtOff }} / ${yts.size} ›") {
+                            pickList = PickDialog("YouTube lists", "", yts.map { u -> PickRow(com.glasslauncher.tv.ui.videoName(u), "", { if (u !in st.saverYtOff) "✓" else "" }) {
+                                st.saverYtOff = if (u in st.saverYtOff) st.saverYtOff - u else (st.saverYtOff + u).distinct(); st.saverPick = "" } }, st.menuStyle) })
+                        // How they play.
+                        add(Triple("Shuffle", if (st.saverShuffle) "On" else "Off") { st.saverShuffle = !st.saverShuffle })
+                        add(Triple("Fade between videos", if (st.saverFade) "On" else "Off") { st.saverFade = !st.saverFade })
+                        add(Triple("Quality", VS.QUALITIES.firstOrNull { it.first == st.saverQuality }?.second?.substringBefore(" (") ?: st.saverQuality) {
+                            val q = VS.QUALITIES.map { it.first }
+                            st.saverQuality = q[(q.indexOf(st.saverQuality).coerceAtLeast(0) + 1).mod(q.size)]; st.ownPerf("saverQuality")
+                        })
+                        // The ones you keep.
+                        add(Triple("Lock & release", if (st.saverLock) "On" else "Off") { st.saverLock = !st.saverLock })
+                        if (st.saverLock) add(Triple("Only locked videos", if (st.saverLockedOnly) "On" else "Off · ${st.saverLocked.size}") { st.saverLockedOnly = !st.saverLockedOnly })
+                    }
+                    lib.forEachIndexed { j, (label, value, act) ->
+                        val at = (0 + j).coerceAtMost(reqs.lastIndex)
+                        androidx.compose.runtime.key(label) {
+                            MenuRow(s, light, label, value, modifier = Modifier.focusRequester(reqs[at]), onFocused = { current = at },
+                                first = 0 + j == 0, last = j == lib.lastIndex, onLeft = back,
+                                glyph = { c -> glyph(if (value == "On" || value.startsWith("On ·") || value == "✓" || value == "♥") "dotOn" else if (value == "Off" || value.startsWith("Off ·") || value.isEmpty() || value == "♡") "dotOff" else "more", c) },
+                                onClick = { target = at; act() })
+                        }
+                    }
                 } else if (bgPage) {
                     Text("Background", color = soft, fontSize = (9 * s).sp, fontWeight = FontWeight.SemiBold, letterSpacing = (0.8f * s).sp,
                         modifier = Modifier.padding(start = (10 * s).dp, bottom = (4 * s).dp))
                     val back = { target = bgRow; bgPage = false }
-                    // The kinds of background side by side; what goes with the one in use under them.
+                    // The kinds of background side by side; what goes with the one in use under them, in groups: where it
+                    // comes from, the clock, what shows over it.
                     val bgGlyph = mapOf("carousel" to "library", "image" to "background", "photos" to "saver", "aerial" to "trailer")
                     MenuChips(s, light, BG_MODES.map { (key, label) -> Chip(if (key == "carousel") "Titles" else label, bgKey(st.bgMode) == key) { c -> glyph(bgGlyph[key] ?: "dotOff", c) } }, reqs, back,
                         onFocused = { current = it }, onClick = { i ->
@@ -402,159 +451,133 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                                 else -> st.bgMode = key
                             }
                         })
-                    // Your background: shuffle (a new one by itself) and the next one now, for whichever kind it is.
-                    val extra: Pair<Pair<String, Boolean>, Pair<String, () -> Unit>>? = when (st.bgMode) {
-                        // Videos: what it plays (all, mine, one) in turn, then the next one now.
-                        "aerial", "video" -> ("Plays" to true) to ("Next video" to {
-                            when (if (st.bgMode == "video") "one" else st.bgVideos) {
-                                "all" -> st.bgVideos = "mine"
-                                "mine" -> if (st.bgVideo.isNotBlank()) { st.bgVideoShuffle = false; st.bgMode = "video" } else st.bgVideos = "all"
-                                else -> { st.bgVideos = "all"; st.bgMode = "aerial" }
-                            }
-                        })
-                        "image" -> ("Shuffle my pictures" to st.bgImageShuffle) to ("Next picture" to { st.bgImageShuffle = !st.bgImageShuffle })
-                        "photos" -> ("Shuffle photos" to st.photoShuffle) to ("Next photo" to { st.photoShuffle = !st.photoShuffle })
-                        else -> null
-                    }
-                    if (extra != null) {
-                        val n = BG_MODES.size
-                        val (shuffle, next) = extra
-                        // (Videos: what they play, in turn: All the videos, My videos, One video.)
-                        val plays = st.bgMode == "aerial" || st.bgMode == "video"
-                        val playsText = if (st.bgMode == "video") "One video" else if (st.bgVideos == "mine") "My videos" else "All the videos"
-                        MenuRow(s, light, shuffle.first, if (plays) playsText else if (shuffle.second) "On" else "Off",
-                            modifier = Modifier.focusRequester(reqs[n]), onFocused = { current = n },
-                            first = false, last = false, onLeft = back,
-                            glyph = { c -> glyph(if (plays) "more" else if (shuffle.second) "dotOn" else "dotOff", c) }, onClick = { target = n; next.second() })
-                        MenuRow(s, light, next.first, "",
-                            modifier = Modifier.focusRequester(reqs[n + 1]), onFocused = { current = n + 1 },
-                            first = false, last = false, onLeft = back,
-                            glyph = { c -> glyph("dotOff", c) }, onClick = { target = n + 1; CustomBackground.nextNow(st) })
-                        // The large clock over your own background (as in Settings → Background & screensaver).
-                        // (Continue Watching cards: only above a dock at the bottom.)
-                        val cardsRow = st.dockPos == "bottom"
-                        // The clock over your background, one choice (his ask, as on the screensaver): the large one, the
-                        // small one in Apple's or Netflix's style (the info over the background, with its clock), or none.
-                        // (The small clock is a line of the info over photos and videos: it has no place over one picture
-                        // or one video, where the choice is the large clock or none.)
-                        val infoBg = st.bgMode == "photos" || st.bgMode == "aerial"
-                        val small = infoBg && st.bgInfoClock
-                        MenuRow(s, light, "Clock style", if (st.bgClock) (if (st.bgClockAnalog) "Analog" else "Large clock") else if (!small) "Off" else if (st.bgInfoStyle == "netflix") "Netflix" else "Apple",
-                            modifier = Modifier.focusRequester(reqs[n + 2]), onFocused = { current = n + 2 },
-                            first = false, last = false, onLeft = back,
-                            glyph = { c -> glyph(if (st.bgClock || small) "dotOn" else "dotOff", c) }, onClick = {
-                                target = n + 2
-                                // (As a clock it stays: the info otherwise goes a few seconds after each new photo or video.)
-                                // (How long it showed before is kept, and put back when the small clock goes: the walk round this row
-                                // left Place and credit, Date and Weather on screen for good.)
-                                fun smallOn(style: String) { st.bgClock = false; st.bgInfoClock = true; st.bgInfoStyle = style; if (st.bgInfoSec != 0) { st.bgInfoSecWas = st.bgInfoSec; st.bgInfoSec = 0 } }
-                                fun smallOff() { st.bgInfoClock = false; if (st.bgInfoSecWas > 0) { st.bgInfoSec = st.bgInfoSecWas; st.bgInfoSecWas = 0 } }
-                                when (if (st.bgClock) (if (st.bgClockAnalog) "analog" else "large") else if (!small) "off" else st.bgInfoStyle) {
-                                    "large" -> st.bgClockAnalog = true
-                                    "analog" -> { st.bgClockAnalog = false; if (infoBg) smallOn("apple") else st.bgClock = false }
-                                    "apple" -> smallOn("netflix")
-                                    "netflix" -> { st.bgClock = false; smallOff() }
-                                    else -> { st.bgClock = true; st.bgClockAnalog = false; if (infoBg) smallOff() }
-                                }
-                            })
-                        // What you're watching as small cards above the dock (as in Settings → Background & screensaver).
-                        if (cardsRow) MenuRow(s, light, "Continue Watching cards", if (st.bgContinue) "On" else "Off",
-                            modifier = Modifier.focusRequester(reqs[n + 3]), onFocused = { current = n + 3 },
-                            first = false, last = false, onLeft = back,
-                            glyph = { c -> glyph(if (st.bgContinue) "dotOn" else "dotOff", c) }, onClick = { target = n + 3; st.bgContinue = !st.bgContinue })
-                        // The videos' quality behind the glass: 1080p (the lightest) or the screensaver's (as in Settings).
-                        val q = if (cardsRow) n + 4 else n + 3
-                        if (plays) MenuRow(s, light, "Quality", if (st.bgAerialQuality == "saver") "Screensaver's" else "1080p",
-                            modifier = Modifier.focusRequester(reqs[q]), onFocused = { current = q },
-                            first = false, last = false, onLeft = back,
-                            glyph = { c -> glyph("more", c) }, onClick = { target = q; st.bgAerialQuality = if (st.bgAerialQuality == "saver") "1080" else "saver" })
-                        // More of what shows over your background, each seen at once behind the menu (#55).
-                        var x = q + (if (plays) 1 else 0)
-                        val more = buildList<Triple<String, String, () -> Unit>> {
-                            // Where the photos or videos come from and what they show, first (his ask): each opens its list,
-                            // which stays up while you try its rows.
-                            val P = com.glasslauncher.tv.data.Photos
-                            val VS = com.glasslauncher.tv.saver.AerialSource
-                            if (st.bgMode == "photos") {
+                    val n = BG_MODES.size
+                    val P = com.glasslauncher.tv.data.Photos
+                    val plays = st.bgMode == "aerial" || st.bgMode == "video"
+                    val infoBg = st.bgMode == "photos" || st.bgMode == "aerial"
+                    val small = infoBg && st.bgInfoClock
+                    val rows = if (st.bgMode == "carousel") emptyList() else buildList<Triple<String, String, () -> Unit>> {
+                        // ── Where it comes from.
+                        when (st.bgMode) {
+                            "photos" -> {
                                 add(Triple("Photos from", (P.SOURCES.firstOrNull { it.first == st.photoSource }?.second ?: st.photoSource).substringBefore(" (") + " ›") {
-                                    pickList = PickDialog("Photos from", "", P.SOURCES.map { (k, name) -> PickRow(name, when (k) { "unsplash" -> if (st.unsplashKey.isBlank()) "Needs its key (Settings)" else ""; "pexels" -> if (st.pexelsKey.isBlank()) "Needs its key (Settings)" else ""; "pixabay" -> if (st.pixabayKey.isBlank()) "Needs its key (Settings)" else "1280 px pictures"; else -> "" },
+                                    pickList = PickDialog("Photos from", "", P.SOURCES.map { (k, name) -> PickRow(name, when (k) { "unsplash" -> if (st.unsplashKey.isBlank()) "Needs its key (Settings)" else ""; "pexels" -> if (st.pexelsKey.isBlank()) "Needs its key (Settings)" else ""; "pixabay" -> if (st.pixabayKey.isBlank()) "Needs its key (Settings)" else "1280 px pictures"; "favs" -> "${st.photoFavs.size}"; else -> "" },
                                         { if (st.photoSource == k) "✓" else "" }) {
                                             // (A source without its key showed nothing new and said nothing: not taken, with the reason.)
                                             val need = P.missingKey(st, k)
-                                            if (need != null) toast(ctx, "$need needs its free key first: Glassio settings → Background & screensaver → Photos, or Manage from phone") else st.photoSource = k } }, st.menuStyle) })
+                                            if (need != null) toast(ctx, "$need needs its free key first: Glassio settings → Background & screensaver → Photos, or Manage from phone")
+                                            else if (k == "favs" && P.favCount(app) == 0) toast(ctx, "No favourite photos yet: ♥ one first")
+                                            else { if (k == "favs" && st.photoSource != "favs") st.photoSourceWas = st.photoSource; st.photoSource = k } } }, st.menuStyle) })
                                 if (st.photoSource in setOf("commons", "unsplash", "pexels", "pixabay")) add(Triple("Subject", st.photoTopic.replaceFirstChar { it.uppercase() } + " ›") {
                                     pickList = PickDialog("Subject", "", P.topicsFor(st.photoSource).map { w -> PickRow(w.replaceFirstChar { it.uppercase() }, "", { if (st.photoTopic == w) "✓" else "" }) { st.photoTopic = w } }, st.menuStyle) })
+                                add(Triple("Next photo", "") { CustomBackground.nextNow(st) })
+                                // Favourite photos: ♥ the one on screen; *Only favourites* plays just them.
+                                add(Triple("Favourite this photo", if (P.isFav(app, P.current.value)) "♥" else "♡") {
+                                    P.toggleFavAsync(app) { r -> when (r) { true -> toast(ctx, "Added to your favourite photos (${st.photoFavs.size})"); false -> toast(ctx, "Taken out of your favourite photos"); null -> toast(ctx, "No photo on screen yet") } }
+                                })
+                                add(Triple("Only favourites", if (st.photoSource == "favs") "On · ${st.photoFavs.size}" else "Off") {
+                                    if (st.photoSource != "favs" && P.favCount(app) == 0) toast(ctx, "No favourite photos yet: ♥ one first") else P.onlyFavs(st, st.photoSource != "favs")
+                                })
+                                add(Triple("Shuffle photos", if (st.photoShuffle) "On" else "Off") { st.photoShuffle = !st.photoShuffle })
                                 add(Triple("New photo every", when (val e = st.photoEvery) { 0 -> "Never"; in 1..59 -> "$e s"; in 60..3599 -> "${e / 60} min"; else -> "${e / 3600} h" }) {
                                     val o = listOf(60, 300, 600, 1800, 3600, 21600, 0); st.photoEvery = o[(o.indexOf(st.photoEvery).coerceAtLeast(0) + 1).mod(o.size)] })
                             }
-                            // Videos: the same choices as the screensaver's page (they are one list: with One player the
-                            // background's video simply goes on as the screensaver). His ask: Lock & release and the rest were
-                            // only there.
-                            if (st.bgMode == "aerial") {
-                                val keyed = listOfNotNull((VS.PEXELS to "Pexels").takeIf { st.pexelsKey.isNotBlank() }, (VS.PIXABAY to "Pixabay").takeIf { st.pixabayKey.isNotBlank() })
-                                val all = VS.SOURCES.map { it.key to it.name } + keyed
-                                val yts = st.aerialUrls.filter { VS.isYoutube(it) }
-                                if (st.bgVideos != "mine") {
-                                    add(Triple("Collections", "${all.count { it.first in st.saverSources }} / ${all.size} ›") {
-                                        pickList = PickDialog("Collections", "The screensaver plays the same ones", all.map { (k, name) -> PickRow(name, "", { if (k in st.saverSources) "✓" else "" }) {
-                                            st.saverSources = if (k in st.saverSources) st.saverSources - k else (st.saverSources + k).distinct(); st.saverPick = "" } }, st.menuStyle) })
-                                    if (keyed.any { it.first in st.saverSources }) add(Triple("Video words", st.pexelsQuery.replaceFirstChar { it.uppercase() } + " ›") {
-                                        pickList = PickDialog("Video words", keyed.joinToString(" · ") { it.second }, VS.WORDS.map { w -> PickRow(w.replaceFirstChar { it.uppercase() }, "", { if (st.pexelsQuery == w) "✓" else "" }) { st.pexelsQuery = w; st.saverPick = "" } }, st.menuStyle) })
-                                    add(Triple("My videos too", if (st.saverMine) "On" else "Off") { st.saverMine = !st.saverMine; st.saverPick = "" })
-                                }
-                                if (!com.glasslauncher.tv.data.Store.PLAY && yts.isNotEmpty()) add(Triple("YouTube lists", "${yts.count { it !in st.saverYtOff }} / ${yts.size} ›") {
-                                    pickList = PickDialog("YouTube lists", "", yts.map { u -> PickRow(com.glasslauncher.tv.ui.videoName(u), "", { if (u !in st.saverYtOff) "✓" else "" }) {
-                                        st.saverYtOff = if (u in st.saverYtOff) st.saverYtOff - u else (st.saverYtOff + u).distinct(); st.saverPick = "" } }, st.menuStyle) })
-                                add(Triple("Shuffle", if (st.saverShuffle) "On" else "Off") { st.saverShuffle = !st.saverShuffle })
-                                add(Triple("Lock & release", if (st.saverLock) "On" else "Off") { st.saverLock = !st.saverLock })
-                                if (st.saverLock) {
-                                    // The video behind the menu now: kept (locked) or let go, and never again.
+                            "image" -> {
+                                add(Triple("Next picture", "") { CustomBackground.nextNow(st) })
+                                add(Triple("Shuffle my pictures", if (st.bgImageShuffle) "On" else "Off") { st.bgImageShuffle = !st.bgImageShuffle })
+                            }
+                            else -> {
+                                // Videos: what it plays (all, mine, one) in turn, the next one now, the library.
+                                add(Triple("Plays", if (st.bgMode == "video") "One video" else if (st.saverPick.isNotBlank()) "The chosen video" else if (st.bgVideos == "mine") "My videos" else "All the videos") {
+                                    // A video chosen with *Play one video only* made every choice here play that one (#55): the
+                                    // first press only lets it go.
+                                    if (st.saverPick.isNotBlank() && st.bgMode == "aerial") { st.saverPick = ""; return@Triple }
+                                    st.saverPick = ""
+                                    when (if (st.bgMode == "video") "one" else st.bgVideos) {
+                                        "all" -> st.bgVideos = "mine"
+                                        "mine" -> if (st.bgVideo.isNotBlank()) { st.bgVideoShuffle = false; st.bgMode = "video" } else st.bgVideos = "all"
+                                        else -> { st.bgVideos = "all"; st.bgMode = "aerial" }
+                                    }
+                                })
+                                add(Triple("Next video", "") { CustomBackground.nextNow(st) })
+                                if (st.bgMode == "aerial") {
+                                    add(Triple("Videos", "›") { libFrom = "bg"; libRow = current; target = 0; libPage = true })
+                                    // The video behind the menu now: kept (locked), or never again. (Always listed: while the list
+                                    // is made again there is no video for a moment, and the rows went from under the selection,
+                                    // which jumped to the kinds at the top.)
                                     val id = CustomBackground.nowId()
-                                    val kept = id != null && id in st.saverLocked
-                                    // (One name whether it is kept or not: a row that changed its name was another row to the menu, and lost the selection.)
-                                    if (id != null) add(Triple("Keep this video", if (kept) "On" else "Off") {
-                                        st.saverLocked = if (kept) st.saverLocked - id else (st.saverLocked + id).distinct() })
-                                    add(Triple("Only locked videos", if (st.saverLockedOnly) "On" else "Off · ${st.saverLocked.size}") { st.saverLockedOnly = !st.saverLockedOnly })
+                                    if (st.saverLock) { val kept = id != null && id in st.saverLocked; add(Triple("Keep this video", if (kept) "On" else "Off") {
+                                        if (id == null) toast(ctx, "No video on screen yet") else st.saverLocked = if (kept) st.saverLocked - id else (st.saverLocked + id).distinct() }) }
+                                    add(Triple("Don't show this video again", "") {
+                                        if (id == null) toast(ctx, "No video on screen yet") else {
+                                            val item = CustomBackground.nowItem.orEmpty()
+                                            val title = CustomBackground.aerialTitles[item]?.takeIf { it.isNotBlank() } ?: com.glasslauncher.tv.ui.videoName(item)
+                                            st.saverHidden = (st.saverHidden.filter { it.substringBefore('\t') != id } + "$id\t${title.replace('\t', ' ')}"); st.saverLocked = st.saverLocked - id
+                                            CustomBackground.nextNow(st)
+                                            toast(ctx, "Won't show again · Settings → Background & screensaver → Videos → Hidden videos brings it back")
+                                        } })
+                                    add(Triple("Next video when one ends", if (st.bgShuffle) "On" else "Off") { st.bgShuffle = !st.bgShuffle })
+                                    add(Triple("Same video as the screensaver", if (st.saverSameVideo) "On" else "Off") { st.saverSameVideo = !st.saverSameVideo })
                                 }
-                                CustomBackground.nowId()?.let { id -> add(Triple("Don't show this video again", "") {
-                                    val title = com.glasslauncher.tv.ui.videoName(CustomBackground.nowItem.orEmpty())
-                                    st.saverHidden = (st.saverHidden.filter { it.substringBefore('\t') != id } + "$id\t${title.replace('\t', ' ')}"); st.saverLocked = st.saverLocked - id
-                                    toast(ctx, "Won't show again · Settings → Background & screensaver → Hidden videos brings it back") }) }
-                                add(Triple("Same video as the screensaver", if (st.saverSameVideo) "On" else "Off") { st.saverSameVideo = !st.saverSameVideo })
+                                // The videos' quality behind the glass: 1080p (the lightest) or the screensaver's (as in Settings).
+                                add(Triple("Quality behind the glass", if (st.bgAerialQuality == "saver") "Screensaver's" else "1080p") { st.bgAerialQuality = if (st.bgAerialQuality == "saver") "1080" else "saver" })
+                                add(Triple("Glass over the video", if (st.videoGlass == "clear") "See-through" else "Bent") { st.videoGlass = if (st.videoGlass == "clear") "bent" else "clear" })
                             }
-                            if (st.bgClock && st.bgClockAnalog) add(Triple("Analog clock's place", when (st.bgClockAnalogPos) { "left" -> "Left"; "right" -> "Right"; "middle" -> "Middle"; else -> "Moves (screensaver)" }) {
-                                val o = listOf("move", "middle", "left", "right"); st.bgClockAnalogPos = o[(o.indexOf(st.bgClockAnalogPos).coerceAtLeast(0) + 1).mod(o.size)] })
-                            if (st.bgClock && !st.bgClockAnalog) {
-                                val looks = listOf("theme" to "With the theme", "still" to "Still Glass", "white" to "White")
-                                add(Triple("Large clock's look", looks.firstOrNull { it.first == st.bgClockStyle }?.second ?: "With the theme") { st.bgClockStyle = looks[(looks.indexOfFirst { it.first == st.bgClockStyle } + 1).mod(looks.size)].first })
-                                if (st.bgClockStyle != "still") add(Triple("Tall digits", if (st.bgClockTall) "On" else "Off") { st.bgClockTall = !st.bgClockTall })
-                                add(Triple("Clock size", "${(st.bgClockSize * 100).roundToInt()}%") { val o = listOf(0.6f, 0.8f, 1f, 1.2f, 1.4f); st.bgClockSize = o[(o.indexOfFirst { kotlin.math.abs(it - st.bgClockSize) < 0.05f }.coerceAtLeast(0) + 1).mod(o.size)] })
-                                add(Triple("Clock place", (st.bgClockOffset * 100).roundToInt().let { v -> if (v == 0) "Middle" else if (v < 0) "Up ${-v}" else "Down $v" }) {
-                                    val o = listOf(-0.1f, -0.06f, 0f, 0.1f, 0.2f); st.bgClockOffset = o[(o.indexOfFirst { kotlin.math.abs(it - st.bgClockOffset) < 0.015f }.coerceAtLeast(0) + 1).mod(o.size)] })
-                                add(Triple("Depth effect", if (st.bgDepth) "On" else "Off") { st.bgDepth = !st.bgDepth })
-                                add(Triple("Clock in the colour", if (st.tilesClock) "On" else "Off") { st.tilesClock = !st.tilesClock })
-                            }
-                            // (The other lines of the info over photos and videos, beside its clock: Apple's or Netflix's style.)
-                            if (infoBg) {
-                                add(Triple("Date", if (st.bgInfoDate) "On" else "Off") { st.bgInfoDate = !st.bgInfoDate })
-                                add(Triple("Weather", if (st.bgInfoWeather) "On" else "Off") { st.bgInfoWeather = !st.bgInfoWeather; app.weather.reload() })
-                                add(Triple("Place and credit", if (st.bgInfo) "On" else "Off") { st.bgInfo = !st.bgInfo })
-                            }
-                            add(Triple("Left shade", if (st.sideShadeOff) "Off" else "On") { st.sideShadeOff = !st.sideShadeOff })
-                            if (plays) add(Triple("Glass over the video", if (st.videoGlass == "clear") "See-through" else "Bent") { st.videoGlass = if (st.videoGlass == "clear") "bent" else "clear" })
                         }
-                        more.forEachIndexed { j, (label, value, act) ->
-                            val at = (x + j).coerceAtMost(reqs.lastIndex)
-                            androidx.compose.runtime.key(label) {
-                                MenuRow(s, light, label, value, modifier = Modifier.focusRequester(reqs[at]), onFocused = { current = at },
-                                    first = false, last = j == more.lastIndex, onLeft = back,
-                                    glyph = { c -> glyph(if (value == "On") "dotOn" else if (value == "Off") "dotOff" else "more", c) }, onClick = { target = at; act() })
+                        // ── The clock over it, one choice (his ask, as on the screensaver): the large one, the small one in
+                        // Apple's or Netflix's style (the info over the background, with its clock), or none. (The small
+                        // clock is a line of the info over photos and videos: over one picture or one video the choice is the
+                        // large clock or none.)
+                        add(Triple("Clock style", if (st.bgClock) (if (st.bgClockAnalog) "Analog" else "Large clock") else if (!small) "Off" else if (st.bgInfoStyle == "netflix") "Netflix" else "Apple") {
+                            // (As a clock it stays: the info otherwise goes a few seconds after each new photo or video. How long
+                            // it showed before is kept, and put back when the small clock goes.)
+                            fun smallOn(style: String) { st.bgClock = false; st.bgInfoClock = true; st.bgInfoStyle = style; if (st.bgInfoSec != 0) { st.bgInfoSecWas = st.bgInfoSec; st.bgInfoSec = 0 } }
+                            fun smallOff() { st.bgInfoClock = false; if (st.bgInfoSecWas > 0) { st.bgInfoSec = st.bgInfoSecWas; st.bgInfoSecWas = 0 } }
+                            when (if (st.bgClock) (if (st.bgClockAnalog) "analog" else "large") else if (!small) "off" else st.bgInfoStyle) {
+                                "large" -> st.bgClockAnalog = true
+                                "analog" -> { st.bgClockAnalog = false; if (infoBg) smallOn("apple") else st.bgClock = false }
+                                "apple" -> smallOn("netflix")
+                                "netflix" -> { st.bgClock = false; smallOff() }
+                                else -> { st.bgClock = true; st.bgClockAnalog = false; if (infoBg) smallOff() }
                             }
+                        })
+                        if (st.bgClock && st.bgClockAnalog) add(Triple("Analog clock's place", when (st.bgClockAnalogPos) { "left" -> "Left"; "right" -> "Right"; "middle" -> "Middle"; else -> "Moves (screensaver)" }) {
+                            val o = listOf("move", "middle", "left", "right"); st.bgClockAnalogPos = o[(o.indexOf(st.bgClockAnalogPos).coerceAtLeast(0) + 1).mod(o.size)] })
+                        if (st.bgClock && !st.bgClockAnalog) {
+                            val looks = listOf("theme" to "With the theme", "still" to "Still Glass", "white" to "White")
+                            add(Triple("Large clock's look", looks.firstOrNull { it.first == st.bgClockStyle }?.second ?: "With the theme") { st.bgClockStyle = looks[(looks.indexOfFirst { it.first == st.bgClockStyle } + 1).mod(looks.size)].first })
+                            if (st.bgClockStyle != "still") add(Triple("Tall digits", if (st.bgClockTall) "On" else "Off") { st.bgClockTall = !st.bgClockTall })
+                            add(Triple("Clock size", "${(st.bgClockSize * 100).roundToInt()}%") { val o = listOf(0.6f, 0.8f, 1f, 1.2f, 1.4f); st.bgClockSize = o[(o.indexOfFirst { kotlin.math.abs(it - st.bgClockSize) < 0.05f }.coerceAtLeast(0) + 1).mod(o.size)] })
+                            add(Triple("Clock place", (st.bgClockOffset * 100).roundToInt().let { v -> if (v == 0) "Middle" else if (v < 0) "Up ${-v}" else "Down $v" }) {
+                                val o = listOf(-0.1f, -0.06f, 0f, 0.1f, 0.2f); st.bgClockOffset = o[(o.indexOfFirst { kotlin.math.abs(it - st.bgClockOffset) < 0.015f }.coerceAtLeast(0) + 1).mod(o.size)] })
+                            add(Triple("Depth effect", if (st.bgDepth) "On" else "Off") { st.bgDepth = !st.bgDepth })
+                            add(Triple("Clock in the colour", if (st.tilesClock) "On" else "Off") { st.tilesClock = !st.tilesClock })
+                        }
+                        // ── What shows over it: the info's other lines (photos and videos), the shade, the cards.
+                        if (infoBg) {
+                            add(Triple("Date", if (st.bgInfoDate) "On" else "Off") { st.bgInfoDate = !st.bgInfoDate })
+                            add(Triple("Weather", if (st.bgInfoWeather) "On" else "Off") { st.bgInfoWeather = !st.bgInfoWeather; app.weather.reload() })
+                            add(Triple("Place and credit", if (st.bgInfo) "On" else "Off") { st.bgInfo = !st.bgInfo })
+                        }
+                        add(Triple("Left shade", if (st.sideShadeOff) "Off" else "On") { st.sideShadeOff = !st.sideShadeOff })
+                        // (Continue Watching cards: only above a dock at the bottom.)
+                        if (st.dockPos == "bottom") add(Triple("Continue Watching cards", if (st.bgContinue) "On" else "Off") { st.bgContinue = !st.bgContinue })
+                    }
+                    rows.forEachIndexed { j, (label, value, act) ->
+                        val at = (n + j).coerceAtMost(reqs.lastIndex)
+                        androidx.compose.runtime.key(label) {
+                            MenuRow(s, light, label, value, modifier = Modifier.focusRequester(reqs[at]), onFocused = { current = at },
+                                first = n + j == 0, last = j == rows.lastIndex, onLeft = back,
+                                glyph = { c -> glyph(if (value == "On" || value.startsWith("On ·") || value == "✓" || value == "♥") "dotOn" else if (value == "Off" || value.startsWith("Off ·") || value.isEmpty() || value == "♡") "dotOff" else "more", c) },
+                                onClick = { target = at; act() })
                         }
                     }
                 } else if (trailerPage) {
-                    Text("Trailer", color = soft, fontSize = (9 * s).sp, fontWeight = FontWeight.SemiBold, letterSpacing = (0.8f * s).sp,
-                        modifier = Modifier.padding(start = (10 * s).dp, bottom = (4 * s).dp))
+                    // (A row's height: scrolled to the bottom, a shorter heading left the top row cut in half.)
+                    Box(Modifier.height((34 * s).dp), contentAlignment = Alignment.BottomStart) {
+                        Text("Trailer", color = soft, fontSize = (9 * s).sp, fontWeight = FontWeight.SemiBold, letterSpacing = (0.8f * s).sp,
+                            modifier = Modifier.padding(start = (10 * s).dp, bottom = (4 * s).dp))
+                    }
                     val back = { target = trailerRow; trailerPage = false }
                     val on = Trailers.playing.value != null
                     val opts = buildList<Triple<String, String, () -> Unit>> {
@@ -586,48 +609,15 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                             onClick = { target = i; act() })
                     }
                 } else if (saverPage) {
-                    Text(when (saverSub) { "col" -> "Collections"; "yt" -> "YouTube lists"; else -> "Screensaver" }, color = soft, fontSize = (9 * s).sp, fontWeight = FontWeight.SemiBold, letterSpacing = (0.8f * s).sp,
+                    Text("Screensaver", color = soft, fontSize = (9 * s).sp, fontWeight = FontWeight.SemiBold, letterSpacing = (0.8f * s).sp,
                         modifier = Modifier.padding(start = (10 * s).dp, bottom = (4 * s).dp))
-                    val back = { if (saverSub != "") { target = saverSubRow; saverSub = "" } else { target = saverRow; saverPage = false } }
-                    val AS = com.glasslauncher.tv.saver.AerialSource
-                    val yts = st.aerialUrls.filter { AS.isYoutube(it) }
-                    val opts = if (saverSub == "col") buildList<Triple<String, String, () -> Unit>> {
-                        // The collections, as in Settings (Pexels only with its key).
-                        AS.SOURCES.forEach { src ->
-                            add(Triple(src.name, if (src.key in st.saverSources) "✓" else "") {
-                                st.saverMode = "aerial"; st.saverPick = ""
-                                st.saverSources = if (src.key in st.saverSources) st.saverSources - src.key else st.saverSources + src.key
-                            })
-                        }
-                        if (st.pixabayKey.isNotBlank()) add(Triple("Pixabay", if (AS.PIXABAY in st.saverSources) "✓" else "") {
-                            st.saverMode = "aerial"; st.saverPick = ""
-                            st.saverSources = if (AS.PIXABAY in st.saverSources) st.saverSources - AS.PIXABAY else st.saverSources + AS.PIXABAY
-                        })
-                        if (st.pexelsKey.isNotBlank()) add(Triple("Pexels", if (AS.PEXELS in st.saverSources) "✓" else "") {
-                            st.saverMode = "aerial"; st.saverPick = ""
-                            st.saverSources = if (AS.PEXELS in st.saverSources) st.saverSources - AS.PEXELS else st.saverSources + AS.PEXELS
-                        })
-                    } else if (saverSub == "yt") buildList<Triple<String, String, () -> Unit>> {
-                        yts.take(reqs.size).forEach { u ->
-                            add(Triple(com.glasslauncher.tv.ui.videoName(u), if (u !in st.saverYtOff) "✓" else "") {
-                                st.saverMode = "aerial"; st.saverPick = ""
-                                st.saverYtOff = if (u in st.saverYtOff) st.saverYtOff - u else (st.saverYtOff + u).distinct()
-                            })
-                        }
-                    } else buildList<Triple<String, String, () -> Unit>> {
-                        add(Triple("Collections", "${AS.SOURCES.count { it.key in st.saverSources } + (if (AS.PEXELS in st.saverSources && st.pexelsKey.isNotBlank()) 1 else 0) + (if (AS.PIXABAY in st.saverSources && st.pixabayKey.isNotBlank()) 1 else 0)} ›") { saverSubRow = current; target = 0; saverSub = "col" })
-                        if (!com.glasslauncher.tv.data.Store.PLAY && yts.isNotEmpty())
-                            add(Triple("YouTube lists", "${yts.count { it !in st.saverYtOff }} / ${yts.size} ›") { saverSubRow = current; target = 0; saverSub = "yt" })
-                        add(Triple("My videos", if (st.saverMode == "aerial" && st.saverMine) "✓" else "") { st.saverMode = "aerial"; st.saverMine = !st.saverMine; st.saverPick = "" })
+                    val back = { target = saverRow; saverPage = false }
+                    // The screensaver's own things; the video library (shared with a video background) is its own page.
+                    val opts = buildList<Triple<String, String, () -> Unit>> {
+                        if (st.saverMode == "aerial") add(Triple("Videos", "›") { libFrom = "saver"; libRow = current; target = 0; libPage = true })
                         // The screensaver on the home screen itself (one player, back at once).
                         // (Always here: with the TV's screensaver app as the type it reads Off, and On makes the type Videos, #40.)
                         add(Triple("One player", if (st.saverInHome && st.saverMode != "system") "On" else "Off") { st.saverInHome = !(st.saverInHome && st.saverMode != "system") })
-                        add(Triple("Shuffle", if (st.saverShuffle) "On" else "Off") { st.saverShuffle = !st.saverShuffle })
-                        if (st.saverMode == "aerial") add(Triple("Lock & release", if (st.saverLock) "On" else "Off") { st.saverLock = !st.saverLock })
-                        if (st.saverLock) add(Triple("Only locked videos", if (st.saverLockedOnly) "On" else "Off · ${st.saverLocked.size}") { st.saverLockedOnly = !st.saverLockedOnly })
-                        if (st.saverMode == "aerial" && ((AS.PEXELS in st.saverSources && st.pexelsKey.isNotBlank()) || (AS.PIXABAY in st.saverSources && st.pixabayKey.isNotBlank())))
-                            add(Triple("Video words", st.pexelsQuery.replaceFirstChar { it.uppercase() } + " ›") {
-                                pickList = PickDialog("Video words", "Pexels · Pixabay", AS.WORDS.map { w -> PickRow(w.replaceFirstChar { it.uppercase() }, "", { if (st.pexelsQuery == w) "✓" else "" }) { st.pexelsQuery = w; st.saverPick = "" } }, st.menuStyle) })
                         // Its clock, one choice (his ask): the large one in the middle, the small one in Apple's style (in a
                         // corner with the place) or Netflix's (lines one by one, top left), or none.
                         add(Triple("Clock style", if (st.saverBigClock) (if (st.saverClockAnalog) "Analog" else "Large clock") else if (!st.saverClock) "Off" else if (st.saverStyle == "netflix") "Netflix" else "Apple") {
@@ -641,41 +631,38 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                         })
                         if (st.saverBigClock && st.saverClockAnalog) add(Triple("Analog clock's place", when (st.bgClockAnalogPos) { "left" -> "Left"; "right" -> "Right"; "middle" -> "Middle"; else -> "Moves with each video" }) {
                             val o = listOf("move", "middle", "left", "right"); st.bgClockAnalogPos = o[(o.indexOf(st.bgClockAnalogPos).coerceAtLeast(0) + 1).mod(o.size)] })
-                        // What shows on it (as in Settings → Background & screensaver; seen the next time it starts, or with
-                        // Preview below).
-                        // (The lines of the small clock's info, Apple's or Netflix's: the date showed with no row here to turn it off.)
+                        // What shows on it (the small clock's lines too).
                         add(Triple("Date", if (st.saverDate) "On" else "Off") { st.saverDate = !st.saverDate })
                         add(Triple("Weather", if (st.saverWeather) "On" else "Off") { st.saverWeather = !st.saverWeather; app.weather.reload() })
                         if (st.saverMode == "aerial") add(Triple("Place name", if (st.saverPlace) "On" else "Off") { st.saverPlace = !st.saverPlace })
-                        if (st.saverMode == "aerial") add(Triple("Fade between videos", if (st.saverFade) "On" else "Off") { st.saverFade = !st.saverFade })
+                        // Also on it.
                         if (st.musicOn && st.musicIsland) add(Triple("Island look", when (st.islandStyle) { "glass" -> "Glass"; "black" -> "Black"; "none" -> "No background"; else -> "With the theme" }) {
                             val o = listOf("theme", "glass", "black", "none"); st.islandStyle = o[(o.indexOf(st.islandStyle).coerceAtLeast(0) + 1).mod(o.size)] })
-                        if (!com.glasslauncher.tv.data.Store.PLAY && st.lyricsOn) add(Triple("Lyrics on it", if (st.lyricsSaver) "On" else "Off") { st.lyricsSaver = !st.lyricsSaver })
+                        // (Only over videos: the words never show over the posters or a trailer.)
+                        if (!com.glasslauncher.tv.data.Store.PLAY && st.lyricsOn && st.saverMode == "aerial") add(Triple("Lyrics on it", if (st.lyricsSaver) "On" else "Off") { st.lyricsSaver = !st.lyricsSaver })
                         if (st.cameras.isNotEmpty()) add(Triple("Cameras on ▼", if (st.saverMultiCam) "On" else "Off") { st.saverMultiCam = !st.saverMultiCam })
-                        // The videos' quality (as in Settings → Background & screensaver): OK goes to the next one.
-                        if (st.saverMode == "aerial") add(Triple("Quality", AS.QUALITIES.firstOrNull { it.first == st.saverQuality }?.second?.substringBefore(" (") ?: st.saverQuality) {
-                            val q = AS.QUALITIES.map { it.first }
-                            st.saverQuality = q[(q.indexOf(st.saverQuality).coerceAtLeast(0) + 1).mod(q.size)]; st.ownPerf("saverQuality")
-                        })
+                        // When.
                         add(Triple("Starts after", st.idleSeconds.let { v -> if (v == 0) "Off" else if (v < 60) "$v s" else "${v / 60} min" }) {
-                            val o = listOf(0, 10, 30, 60, 120, 300, 600)
+                            // (The same times as Settings: one set there (15 or 30 min) couldn't be reached again from here.)
+                            val o = listOf(0, 10, 30, 60, 120, 180, 300, 600, 900, 1800)
                             st.idleSeconds = o[(o.indexOf(st.idleSeconds).coerceAtLeast(0) + 1).mod(o.size)]
                         })
                         // See it now: the menu closes and the screensaver starts.
-                        add(Triple("Preview now", "") { onClose(); (ctx as? android.app.Activity)?.let { a -> com.glasslauncher.tv.saver.HomeSaver.begin(a) } })
+                        add(Triple("Preview now", "▶") { onClose(); (ctx as? android.app.Activity)?.let { a -> com.glasslauncher.tv.saver.HomeSaver.begin(a) } })
                     }
                     // The screensaver's kinds side by side on its first page (Videos, Posters, Trailers); the rest down it.
-                    val kinds = if (saverSub != "") emptyList() else listOfNotNull("aerial" to "Videos", "slideshow" to "Posters",
-                        ("trailer" to "Trailers").takeIf { !com.glasslauncher.tv.data.Store.PLAY })
+                    val kinds = listOfNotNull("aerial" to "Videos", "slideshow" to "Posters", ("trailer" to "Trailers").takeIf { !com.glasslauncher.tv.data.Store.PLAY })
                     val m = kinds.size
-                    if (m > 0) MenuChips(s, light, kinds.map { (key, label) -> Chip(label, st.saverMode == key) { c -> glyph(when (key) { "aerial" -> "trailer"; "slideshow" -> "library"; else -> "play" }, c) } },
+                    MenuChips(s, light, kinds.map { (key, label) -> Chip(label, st.saverMode == key) { c -> glyph(when (key) { "aerial" -> "trailer"; "slideshow" -> "library"; else -> "play" }, c) } },
                         reqs, back, onFocused = { current = it }, onClick = { i -> target = i; st.saverMode = kinds[i].first; st.saverPick = "" })
                     opts.forEachIndexed { j, (label, value, act) ->
-                        val i = j + m
-                        MenuRow(s, light, label, value, modifier = Modifier.focusRequester(reqs[i]), onFocused = { current = i },
-                            first = i == 0, last = j == opts.lastIndex, onLeft = back,
-                            glyph = { c -> glyph(if (value == "✓" || value.startsWith("On")) "dotOn" else if (value.endsWith("›")) "more" else "dotOff", c) },
-                            onClick = { target = i; act() })
+                        val at = (m + j).coerceAtMost(reqs.lastIndex)
+                        androidx.compose.runtime.key(label) {
+                            MenuRow(s, light, label, value, modifier = Modifier.focusRequester(reqs[at]), onFocused = { current = at },
+                                first = m + j == 0, last = j == opts.lastIndex, onLeft = back,
+                                glyph = { c -> glyph(if (value == "On" || value.startsWith("On ·") || value == "✓" || value == "♥") "dotOn" else if (value == "Off" || value.startsWith("Off ·") || value.isEmpty() || value == "♡") "dotOff" else "more", c) },
+                                onClick = { target = at; act() })
+                        }
                     }
                 } else if (!themes) {
                     val rows = buildList<Triple<String, String, () -> Unit>> {

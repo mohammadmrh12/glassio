@@ -917,13 +917,16 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                 else FadeBackdrop(prevBackdrop, shownBackdrop, mix)
             }
             // Screensaver as background: one of its aerial videos (your links and / or Apple's feed).
-            val aerialKey = settings.saverSources.joinToString() + settings.saverQuality + settings.saverPick + settings.saverMine + settings.bgAerialQuality +
-                settings.bgVideos + settings.aerialUrls.joinToString() + settings.saverYtOff.joinToString() + settings.saverHidden.joinToString() + settings.hevcFailed +
+            val aerialKey = settings.saverSources.joinToString() + (if (settings.bgAerialQuality == "saver") settings.saverQuality else "") + settings.saverPick + settings.saverMine + settings.bgAerialQuality +
+                settings.bgVideos + settings.aerialUrls.joinToString() + settings.saverYtOff.joinToString() + settings.hevcFailed + com.glasslauncher.tv.saver.VideoCache.gen.intValue + CustomBackground.listRev.intValue +
                 // (The words Pexels and Pixabay search for, and whether their keys are there: changed, the list stayed as it was.)
                 settings.pexelsQuery + settings.pexelsKey.isNotBlank() + settings.pixabayKey.isNotBlank() +
                 // (Shuffle and Only locked videos are the screensaver's and the background's alike: changed from the menu's
-                // Background page, the list is made again. The locked list itself only counts while only they play.)
-                settings.saverShuffle + (if (settings.saverLock && settings.saverLockedOnly) settings.saverLocked.joinToString() else "")
+                // Background page, the list is made again. Hiding or keeping a video doesn't: the player passes over the
+                // hidden ones, and making the list again stopped the background and started it from its first video.)
+                // (The locked list itself isn't in it: a release made the list again and started it over; the player
+                // passes over a released video instead, CustomBackground.passOver.)
+                settings.saverShuffle + settings.saverLock + settings.saverLockedOnly
             var lastAerialKey by remember { mutableStateOf(aerialKey) }
             LaunchedEffect(settings.bgMode, aerialKey) {
                 // The screensaver's video choice changed: pick again from the new list.

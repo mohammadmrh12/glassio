@@ -230,7 +230,7 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
         "/api/bg/videos" -> {
             val v = j.optString("videos")
             require(v in listOf("all", "mine")) { "Unknown choice" }
-            app.settings.bgVideos = v; app.settings.bgMode = "aerial"; "Background changed"
+            app.settings.bgVideos = v; app.settings.bgMode = "aerial"; app.settings.saverPick = ""; "Background changed"
         }
         "/api/bg/link" -> {
             val u = j.optString("url").trim()
@@ -364,6 +364,8 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
         }
         "/api/photos/source" -> {
             val src = j.optString("source"); require(com.glasslauncher.tv.data.Photos.SOURCES.any { it.first == src }) { "Unknown source" }
+            require(src != "favs" || com.glasslauncher.tv.data.Photos.favCount(app) > 0) { "No favourite photos on the TV yet" }
+            if (src == "favs" && app.settings.photoSource != "favs") app.settings.photoSourceWas = app.settings.photoSource
             app.settings.photoSource = src; app.settings.bgMode = "photos"
             "The background now shows: " + com.glasslauncher.tv.data.Photos.SOURCES.first { it.first == src }.second
         }
@@ -426,7 +428,7 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
             Pref("saverMode", "bg", "Screensaver shows", "", listOfNotNull("aerial" to "Videos", "slideshow" to "Posters",
                 ("trailer" to "Trailers").takeIf { !com.glasslauncher.tv.data.Store.PLAY }, "system" to "The TV's own")),
             Pref("idleSeconds", "bg", "Screensaver starts after", "Without a key pressed on the home screen", listOf("0" to "Off", "10" to "10 s", "30" to "30 s", "60" to "1 min",
-                "120" to "2 min", "300" to "5 min", "600" to "10 min")),
+                "120" to "2 min", "180" to "3 min", "300" to "5 min", "600" to "10 min", "900" to "15 min", "1800" to "30 min")),
             Pref("saverInHome", "bg", "One player", "The screensaver plays on the home screen itself: back at once", onOff),
             Pref("saverShuffle", "bg", "Shuffle the screensaver", "", onOff),
             Pref("bgClock", "bg", "Large clock", "The big glass clock over your own background", onOff),

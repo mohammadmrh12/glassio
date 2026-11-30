@@ -194,10 +194,17 @@ object AerialSource {
     @Volatile var idOfUrl: Map<String, String> = emptyMap()
 
     /** Blocking. What the screensaver plays, as (title, link), in play order. */
+    // (@Synchronized: the screensaver's list and the background's are made on two threads, and both write [idOfUrl]
+    // and [h264Only]: entries were lost, and Keep / Don't show it again then did nothing.)
     fun playlistItems(app: GlassApp, quality: String = app.settings.saverQuality, forSaver: Boolean = true): List<Pair<String, String>> {
         val st = app.settings
-        h264Only = st.hevcFailed
+        // (The network part first, outside the lock: the other list waited for these fetches.)
         val all = all(app)
+        return synchronized(this) { itemsOf(app, all, quality, forSaver) }
+    }
+    private fun itemsOf(app: GlassApp, all: List<Video>, quality: String, forSaver: Boolean): List<Pair<String, String>> {
+        val st = app.settings
+        h264Only = st.hevcFailed
         val pick = st.saverPick
         var chosen = if (pick.isNotBlank()) all.filter { it.id == pick }.ifEmpty { all } else all
         // The videos hidden from the screensaver's menu (*Don't show it again*): never, unless that is all there is.
@@ -224,14 +231,20 @@ object AerialSource {
 
     /** Blocking. My videos only (the background's *Plays: My videos*), without the hidden ones, in [quality]. */
     fun mineItems(app: GlassApp, quality: String): List<Pair<String, String>> {
+        val mine = mine(app)
+        return synchronized(this) { mineOf(app, mine, quality) }
+    }
+    private fun mineOf(app: GlassApp, mineList: List<Video>, quality: String): List<Pair<String, String>> {
         val hidden = app.settings.saverHidden.map { it.substringBefore('\t') }.toSet()
         // *Play only one of them* (My videos) counts here too: the background on My videos (and the screensaver on
         // it, One player) played them all, shuffled, whatever was chosen (#22).
         val pick = app.settings.saverPick
-        val vids = mine(app).let { all -> all.filter { it.id == pick }.ifEmpty { all.filter { it.id !in hidden } } }
+        // (Every one hidden: all of them rather than no background at all, as the screensaver's list does.)
+        val vids = mineList.let { all -> all.filter { it.id == pick }.ifEmpty { all.filter { it.id !in hidden }.ifEmpty { all } } }
         idOfUrl = idOfUrl + vids.mapNotNull { v -> v.url(quality)?.let { it to v.id } }
         val list = vids.mapNotNull { v -> v.url(quality)?.let { v.title.ifBlank { "My video" } to it } }.distinctBy { it.second }
-        return if (app.settings.bgShuffle) list.shuffled() else list
+        // (The Videos page's Shuffle, shared with the screensaver: bgShuffle is *Next video when one ends*.)
+        return if (app.settings.saverShuffle) list.shuffled() else list
     }
 
     /** Blocking; call off the main thread. The links only (background video). */

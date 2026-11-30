@@ -103,6 +103,7 @@ private fun norm(t: String) = t.trim().removePrefix("→").trim().trimStart('·'
  * A new version's list replaces the last one's.
  */
 private val NEW_IN = mapOf(
+    "5.1.0" to listOf("Favourite this photo", "Only favourites", "Your favourites", "Background video", "Next video when one ends", "  · Ask for the PIN"),
     "5.0.0" to listOf("Floating icons, no dock", "  · Their look", "Share this look", "Use a theme code", "  · Time, date and weather when open", "  · Scroll long names when open", "Colour", "Selected icon", "  · Icons at rest", "  · Tall digits", "Plates", "Sleep timer", "  · Analog clock", "Pixabay", "  · Pixabay key", "  · Words from a list"),
     "4.0.0" to listOf("Profile", "At start", "Name", "Picture", "Greeting", "Catalogs for apps", "Apps and their catalogs",
         "Continue Watching in app carousels", "Play opens the streaming app", "Apps", "Find links with JustWatch", "Country",
@@ -494,9 +495,9 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 else -> newPin()
             }
         }
-        if (src.isNotEmpty()) rows += Act("  · Ask for the PIN", "Every time: when the TV starts or wakes, and when you change to this profile. Automatic: this TV opens it without the PIN",
-            if (Pin.auto(ctx, me)) "Automatic" else "Every time") {
-            current { Pin.setAuto(ctx, me, !Pin.auto(ctx, me)); tvRev.intValue++ }
+        if (src.isNotEmpty()) rows += Act("  · Ask for the PIN", "Every time: when the TV starts or wakes, and when you change to this profile. When changing profile: only then, never at a start or a wake. Automatic: this TV opens it without the PIN",
+            if (Pin.auto(ctx, me)) "Automatic" else if (Pin.onChangeOnly(ctx, me)) "When changing profile" else "Every time") {
+            current { Pin.cycleAsk(ctx, me); tvRev.intValue++ }
         }
         return rows
     }
@@ -1435,8 +1436,12 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     { st.bgMode = cycle(listOf("carousel", "image", "photos", "aerial"), if (st.bgMode == "video") "aerial" else st.bgMode, it) }))
                 // Videos: one library for the background and the screensaver (Videos, below); what the background plays of it.
                 if (st.bgMode == "video" || st.bgMode == "aerial") add(Adjust("Plays", "All the videos (the collections and My videos), only My videos, or one video on a loop", {
-                    if (st.bgMode == "video") "One video" else if (st.bgVideos == "mine") "My videos" else "All the videos"
+                    if (st.bgMode == "video") "One video" else if (st.saverPick.isNotBlank()) "The chosen video" else if (st.bgVideos == "mine") "My videos" else "All the videos"
                 }) { dir ->
+                    // A video chosen with *Play one video only* made every choice here play that one (#55): the first
+                    // press only lets it go (back to what Plays says under it).
+                    if (st.saverPick.isNotBlank() && st.bgMode == "aerial") { st.saverPick = ""; return@Adjust }
+                    st.saverPick = ""
                     val now = if (st.bgMode == "video") "one" else st.bgVideos
                     when (val next = cycle(listOf("all", "mine", "one"), now, dir)) {
                         "one" -> if (st.bgVideo.isBlank()) toast(ctx, "Choose the video first: My pictures & videos → Video from the folder or a link") else { st.bgVideoShuffle = false; st.bgMode = "video" }
@@ -1444,37 +1449,82 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     }
                 })
                 add(Act("Next", "The next video, picture or photo now", "") { CustomBackground.nextNow(st); toast(ctx, "Next") })
-                if (st.bgMode == "video" || st.bgMode == "aerial") add(Toggle("Let the video go while away", "In another app or the screensaver, the background video is let go after a few seconds and taken again on the way back: less memory used on a small TV", { st.bgLetGo }, { st.bgLetGo = it }))
-
-                if (st.bgMode == "photos") {
-                    add(Note("Photos"))
-                    add(Adjust("Photos from", "Bing, Windows Spotlight, Wikimedia and the paintings need no account; Unsplash, Pexels and Pixabay each need a free key (Pixabay's pictures are 1280 px: softer on a 4K screen)", {
-                        com.glasslauncher.tv.data.Photos.SOURCES.firstOrNull { it.first == st.photoSource }?.second ?: st.photoSource
-                    }, { st.photoSource = cycle(com.glasslauncher.tv.data.Photos.SOURCES.map { it.first }, st.photoSource, it); st.bgMode = "photos" }))
-                    add(Adjust("  · Subject", "What Wikimedia, Unsplash, Pexels and Pixabay photos show", { st.photoTopic.replaceFirstChar { c -> c.uppercase() } },
-                        { st.photoTopic = cycle(com.glasslauncher.tv.data.Photos.topicsFor(st.photoSource), st.photoTopic, it) }))
-                    if (st.photoSource == "unsplash")
-                        add(Act("  · Unsplash key", "Free: unsplash.com/developers → New application → Access Key. Easier to paste from your phone (Manage from phone)",
-                            if (st.unsplashKey.isBlank()) "Not set" else "Saved") {
-                            dialog = TextEntry("Unsplash Access Key", st.unsplashKey, "Access Key") { v -> st.unsplashKey = v }
-                        })
-                    if (st.photoSource == "pexels")
-                        add(Act("  · Pexels key", "Free: pexels.com/api → Your API key. The same key brings Pexels' videos to the screensaver. Easier to paste from your phone (Manage from phone)",
-                            if (st.pexelsKey.isBlank()) "Not set" else "Saved") {
-                            dialog = TextEntry("Pexels key", st.pexelsKey, "API key") { v -> st.pexelsKey = v }
-                        })
-                    if (st.photoSource == "pixabay")
-                        add(Act("  · Pixabay key", "Free: pixabay.com/api/docs shows your key once you are signed in. The same key brings Pixabay's videos to the screensaver. Easier to paste from your phone (Manage from phone)",
-                            if (st.pixabayKey.isBlank()) "Not set" else "Saved") {
-                            dialog = TextEntry("Pixabay key", st.pixabayKey, "API key") { v -> st.pixabayKey = v }
-                        })
-                    add(changeEvery())
-                    add(Toggle("  · Shuffle photos", "A random order (else the source's own order)", { st.photoShuffle }, { st.photoShuffle = it }))
-                    add(Adjust("  · Photos kept on the TV", "Shown again without downloading; the oldest go first", {
-                        "${if (st.photoCacheMb >= 1024) "${st.photoCacheMb / 1024} GB" else "${st.photoCacheMb} MB"} · ${com.glasslauncher.tv.data.Photos.cacheUsedMb(ctx)} MB used"
-                    }, { st.photoCacheMb = cycle(listOf(256, 512, 1024, 2048, 4096), st.photoCacheMb, it) }))
+                if (st.bgMode == "video" || st.bgMode == "aerial")
+                    add(Adjust("Glass over the video", "Bent: the glass shows the video bent and blurred (copies, about 15 a second). See-through: the video itself shows through the dock, the island and the menus, smooth and sharp like the large clock, without bending or blur; lighter",
+                        { if (st.videoGlass == "clear") "See-through" else "Bent" }, { st.videoGlass = cycle(listOf("bent", "clear"), st.videoGlass, it) }))
+                if (st.bgMode == "video" || st.bgMode == "aerial") add(pageRow("Background video", "Its quality, whether it moves on to the next one, and the same video as the screensaver",
+                    more(if (st.bgMode == "video") "One video" else if (st.bgShuffle) "Moves on" else "Loops one"), sp = SubPage("Background video") {
+                        buildList {
+                            if (st.bgMode == "aerial") {
+                                    add(Adjust("Quality", "1080p is lightest behind the glass; the screensaver's quality also plays the videos it saved on the TV", {
+                                        if (st.bgAerialQuality == "saver") "Screensaver's quality" else "1080p"
+                                    }, { st.bgAerialQuality = cycle(listOf("1080", "saver"), st.bgAerialQuality, it) }))
+                                add(Toggle("Next video when one ends", "On: the next video when each ends, fading through black like the screensaver (the order: Screensaver · Videos → Shuffle). Off: the same video on a loop", { st.bgShuffle }, { st.bgShuffle = it }))
+                                    add(Toggle("Same video as the screensaver", "The screensaver starts with the video playing here, where it was, and the background goes on with the one it ended on. Lighter on a TV with little memory", { st.saverSameVideo }, { st.saverSameVideo = it }))
+                            }
+                                if (st.bgMode == "video" || st.bgMode == "aerial") add(Toggle("Let the video go while away", "In another app or the screensaver, the background video is let go after a few seconds and taken again on the way back: less memory used on a small TV", { st.bgLetGo }, { st.bgLetGo = it }))
+                        }
+                    }))
+                if (st.bgMode == "photos") add(pageRow("Photos", "Where the photos come from, how often they change, and your favourite photos",
+                    more(com.glasslauncher.tv.data.Photos.SOURCES.firstOrNull { it.first == st.photoSource }?.second?.substringBefore(" (") ?: st.photoSource), sp = SubPage("Photos") {
+                        buildList {
+                            add(Adjust("Photos from", "Bing, Windows Spotlight, Wikimedia and the paintings need no account; Unsplash, Pexels and Pixabay each need a free key (Pixabay's pictures are 1280 px: softer on a 4K screen)", {
+                                com.glasslauncher.tv.data.Photos.SOURCES.firstOrNull { it.first == st.photoSource }?.second ?: st.photoSource
+                            }, {
+                                // (Favourite photos only when there are some, and the source before is kept for *Only favourites* off.)
+                                val srcs = com.glasslauncher.tv.data.Photos.SOURCES.map { s -> s.first }.filter { s -> s != "favs" || com.glasslauncher.tv.data.Photos.favCount(app) > 0 }
+                                val to = cycle(srcs, st.photoSource, it)
+                                if (to == "favs" && st.photoSource != "favs") st.photoSourceWas = st.photoSource
+                                st.photoSource = to; st.bgMode = "photos" }))
+                            add(Adjust("  · Subject", "What Wikimedia, Unsplash, Pexels and Pixabay photos show", { st.photoTopic.replaceFirstChar { c -> c.uppercase() } },
+                                { st.photoTopic = cycle(com.glasslauncher.tv.data.Photos.topicsFor(st.photoSource), st.photoTopic, it) }))
+                            if (st.photoSource == "unsplash")
+                                add(Act("  · Unsplash key", "Free: unsplash.com/developers → New application → Access Key. Easier to paste from your phone (Manage from phone)",
+                                    if (st.unsplashKey.isBlank()) "Not set" else "Saved") {
+                                    dialog = TextEntry("Unsplash Access Key", st.unsplashKey, "Access Key") { v -> st.unsplashKey = v }
+                                })
+                            if (st.photoSource == "pexels")
+                                add(Act("  · Pexels key", "Free: pexels.com/api → Your API key. The same key brings Pexels' videos to the screensaver. Easier to paste from your phone (Manage from phone)",
+                                    if (st.pexelsKey.isBlank()) "Not set" else "Saved") {
+                                    dialog = TextEntry("Pexels key", st.pexelsKey, "API key") { v -> st.pexelsKey = v }
+                                })
+                            if (st.photoSource == "pixabay")
+                                add(Act("  · Pixabay key", "Free: pixabay.com/api/docs shows your key once you are signed in. The same key brings Pixabay's videos to the screensaver. Easier to paste from your phone (Manage from phone)",
+                                    if (st.pixabayKey.isBlank()) "Not set" else "Saved") {
+                                    dialog = TextEntry("Pixabay key", st.pixabayKey, "API key") { v -> st.pixabayKey = v }
+                                })
+                            add(changeEvery())
+                            add(Toggle("  · Shuffle photos", "A random order (else the source's own order)", { st.photoShuffle }, { st.photoShuffle = it }))
+                            add(Adjust("  · Photos kept on the TV", "Shown again without downloading; the oldest go first", {
+                                "${if (st.photoCacheMb >= 1024) "${st.photoCacheMb / 1024} GB" else "${st.photoCacheMb} MB"} · ${com.glasslauncher.tv.data.Photos.cacheUsedMb(ctx)} MB used"
+                            }, { st.photoCacheMb = cycle(listOf(256, 512, 1024, 2048, 4096), st.photoCacheMb, it) }))
+                            add(Note("Favourite photos"))
+                            add(Toggle("Only favourites", if (st.photoFavs.isEmpty()) "No favourite photos yet: while a photo shows, ♥ it from the menu (Background page)" else "Plays just your favourite photos (Photos from → Favourite photos)",
+                                { st.photoSource == "favs" }, { on -> if (on && st.photoFavs.isEmpty()) toast(ctx, "No favourite photos yet: ♥ one first") else com.glasslauncher.tv.data.Photos.onlyFavs(st, on) }))
+                            add(Act("Favourite this photo", "The photo on screen now (also in the menu's Background page)", if (com.glasslauncher.tv.data.Photos.isFav(app, com.glasslauncher.tv.data.Photos.current.value)) "♥" else "♡") {
+                                com.glasslauncher.tv.data.Photos.toggleFavAsync(app) { r -> when (r) { true -> toast(ctx, "Added to your favourite photos"); false -> toast(ctx, "Taken out of your favourite photos"); null -> toast(ctx, "No photo on screen yet") } }
+                            })
+                            if (st.photoFavs.isNotEmpty()) add(pageRow("Your favourites", "OK on one: show it now, or take it out", more(st.photoFavs.size), sp = SubPage("Your favourites") {
+                                buildList {
+                                    val favs = com.glasslauncher.tv.data.Photos.favourites(app)
+                                    favs.forEachIndexed { k, ph ->
+                                        add(Act(ph.title.ifBlank { "Photo ${k + 1}" }, ph.credit, "") {
+                                            dialog = MenuDialog(ph.title.ifBlank { "Photo" }, listOf(
+                                                "Show it now" to { st.bgMode = "photos"; com.glasslauncher.tv.data.Photos.showNow(app, ph); Unit },
+                                                "Take it out" to {
+                                                    if (favs.size <= 1) closeSub() else keepRowAt(minOf(k, favs.size - 2))
+                                                    com.glasslauncher.tv.data.Photos.removeFav(app, com.glasslauncher.tv.data.Photos.favNameOf(ph)); Unit
+                                                }))
+                                        })
+                                    }
+                                }
+                            }))
+                        }
+                    }))
+                if (st.bgMode == "image") {
+                    add(Toggle("Shuffle my pictures", "My picture: another picture from the folder every \"Change every\"", { st.bgImageShuffle }, { st.bgImageShuffle = it }))
+                    if (st.bgImageShuffle) add(changeEvery())
                 }
-
                 add(Note("Your pictures & videos"))
                 add(pageRow("My pictures & videos", "A picture or a video of your own as the background, from a link or the folder", more(4), sp = SubPage("My pictures & videos") {
                         buildList {
@@ -1489,22 +1539,6 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                             add(Note("Folder for your pictures and videos: $bgFolder (copy with adb push, a file manager or a USB stick). The glass shows the picture; with a video it shows one frame of it."))
                         }
                     }))
-                if (st.bgMode == "image") {
-                    add(Toggle("Shuffle my pictures", "My picture: another picture from the folder every \"Change every\"", { st.bgImageShuffle }, { st.bgImageShuffle = it }))
-                    if (st.bgImageShuffle) add(changeEvery())
-                }
-                if (st.bgMode == "video" || st.bgMode == "aerial")
-                    add(Adjust("Glass over the video", "Bent: the glass shows the video bent and blurred (copies, about 15 a second). See-through: the video itself shows through the dock, the island and the menus, smooth and sharp like the large clock, without bending or blur; lighter",
-                        { if (st.videoGlass == "clear") "See-through" else "Bent" }, { st.videoGlass = cycle(listOf("bent", "clear"), st.videoGlass, it) }))
-                if (st.bgMode == "aerial") {
-                    add(Note("Videos as background"))
-                    add(Adjust("Quality", "1080p is lightest behind the glass; the screensaver's quality also plays the videos it saved on the TV", {
-                        if (st.bgAerialQuality == "saver") "Screensaver's quality" else "1080p"
-                    }, { st.bgAerialQuality = cycle(listOf("1080", "saver"), st.bgAerialQuality, it) }))
-                    add(Toggle("Shuffle", "A new one when each ends, fading through black like the screensaver", { st.bgShuffle }, { st.bgShuffle = it }))
-                    add(Toggle("Same video as the screensaver", "The screensaver starts with the video playing here, where it was, and the background goes on with the one it ended on. Lighter on a TV with little memory", { st.saverSameVideo }, { st.saverSameVideo = it }))
-                }
-
                 if (st.bgMode != "carousel") {
                     add(Note("Over the background"))
                     add(Toggle("Left shade", "The dark shade along the left side (it keeps the clock and text readable on bright pictures)", { !st.sideShadeOff }, { st.sideShadeOff = !it }))
@@ -1513,42 +1547,57 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 add(Toggle("Continue Watching cards", if (st.bgMode == "carousel" || st.dockPos != "bottom") "Needs your own background (not Title backdrops) and the dock at the bottom: then what you're watching shows as small cards above the dock"
                     else "What you're watching as small cards above the dock, the background left whole. Up from the dock goes to them", { st.bgContinue }, { st.bgContinue = it }))
                 if (st.bgContinue) add(Toggle("  · Apps' Continue watching", "An app with its own Continue watching row (Netflix, YouTube…) shows it as cards too, instead of its rows. Per app: Music & app rows → Apps with channels", { st.bgContinueApps }, { st.bgContinueApps = it }))
-
-                // One large clock, for the home screen and the screensaver: its look is set once here.
-                add(Note("Large clock"))
-                add(Toggle("Large clock", "In the middle of your own background, like a phone's lock screen", { st.bgClock }, { st.bgClock = it }))
-                if (st.bgClock || st.saverBigClock) {
-                    add(Adjust("  · Style", "With the theme: the digits are made exactly like the dock in your theme (its glass, tint and colour)", {
-                        when (st.bgClockStyle) { "white" -> "White"; "still" -> "Still Glass"; else -> "With the theme" }
-                    }, { st.bgClockStyle = cycle(listOf("theme", "still", "white"), st.bgClockStyle, it) }))
-                    if (st.bgClock) add(Toggle("  · Analog clock", "Hands and hour marks with nothing behind them, in place of the digits (the screensaver's is its own switch)", { st.bgClockAnalog }, { st.bgClockAnalog = it }))
-                    if (st.bgClockAnalog || st.saverClockAnalog) add(Adjust("  · Analog clock's place", "Moves: on the screensaver another place with each video (over the background: the middle). Or always in the middle, or at a side at the same height", { when (st.bgClockAnalogPos) { "left" -> "Left"; "right" -> "Right"; "middle" -> "Middle"; else -> "Moves with each video" } },
-                        { st.bgClockAnalogPos = cycle(listOf("move", "middle", "left", "right"), st.bgClockAnalogPos, it) }))
-                    if (st.bgClockStyle != "still") add(Toggle("  · Tall digits", "Tall, narrow digits in every style, like Still Glass's. Off: the wide ones", { st.bgClockTall }, { st.bgClockTall = it }))
-                    add(Adjust("  · Glass", "How much the glass digits show: lower is clearer glass (Still / Dynamic / Frosted / Clear looks)", { "${st.bgClockGlass} %" }, { st.bgClockGlass += it * 10 }))
-                    add(Adjust("  · Size", "", { pct(st.bgClockSize) }, { st.bgClockSize = ((st.bgClockSize * 10).roundToInt() + it) / 10f }))
-                    add(Adjust("  · Position", "◀ higher · lower ▶", {
-                        val v = (st.bgClockOffset * 100).roundToInt(); if (v == 0) "Middle" else if (v < 0) "Up ${-v}" else "Down $v"
-                    }, { st.bgClockOffset = ((st.bgClockOffset * 100).roundToInt() + it * 2) / 100f }))
-                    add(Toggle("  · Depth effect", Depth.status.ifBlank { "On pictures and photos with open sky (yours too): what stands in front (a mountain, a tower, a tree) covers the lower part of the large clock. Worked out on the TV, once per photo (a 33 MB model is downloaded the first time)" },
-                        { st.bgDepth }, { st.bgDepth = it }))
-                }
-
-                if (st.bgMode == "photos" || st.bgMode == "aerial") {
-                    add(Note("Info over photos"))
-                    add(Toggle("Place and credit", "Where the photo or video was taken and who took it", { st.bgInfo }, { st.bgInfo = it }))
-                    add(Toggle("Time", "", { st.bgInfoClock }, { st.bgInfoClock = it }))
-                    add(Toggle("Date", "", { st.bgInfoDate }, { st.bgInfoDate = it }))
-                    add(Toggle("Weather", "", { st.bgInfoWeather }, { st.bgInfoWeather = it }))
-                    add(Adjust("Info style", "", { if (st.bgInfoStyle == "netflix") "Netflix (one by one)" else "Apple" },
-                        { st.bgInfoStyle = cycle(listOf("apple", "netflix"), st.bgInfoStyle, it) }))
-                    add(Adjust("Info position", "", { when (st.bgInfoPos) { "tl" -> "Top left"; "tr" -> "Top right"; "br" -> "Bottom right"; "move" -> "Moves each time"; else -> "Bottom left" } },
-                        { st.bgInfoPos = cycle(listOf("bl", "br", "tl", "tr", "move"), st.bgInfoPos, it) }))
-                    add(Adjust("Info shows for", "After each new photo or video", { if (st.bgInfoSec == 0) "Always" else "${st.bgInfoSec} s" },
-                        { st.bgInfoSec = cycle(listOf(0, 10, 20, 30, 60), st.bgInfoSec, it) }))
-                }
+                // One large clock, for the home screen and the screensaver: its look is set once, on its page.
+                add(pageRow("Large clock", "In the middle of your own background, like a phone's lock screen; its look counts for the screensaver's too",
+                    more(if (st.bgClock) (if (st.bgClockAnalog) "Analog" else "On") else "Off"), sp = SubPage("Large clock") {
+                        buildList {
+                        add(Toggle("Large clock", "In the middle of your own background, like a phone's lock screen", { st.bgClock }, { st.bgClock = it }))
+                        if (st.bgClock || st.saverBigClock) {
+                            add(Adjust("  · Style", "With the theme: the digits are made exactly like the dock in your theme (its glass, tint and colour)", {
+                                when (st.bgClockStyle) { "white" -> "White"; "still" -> "Still Glass"; else -> "With the theme" }
+                            }, { st.bgClockStyle = cycle(listOf("theme", "still", "white"), st.bgClockStyle, it) }))
+                            if (st.bgClock) add(Toggle("  · Analog clock", "Hands and hour marks with nothing behind them, in place of the digits (the screensaver's is its own switch)", { st.bgClockAnalog }, { st.bgClockAnalog = it }))
+                            if (st.bgClockAnalog || st.saverClockAnalog) add(Adjust("  · Analog clock's place", "Moves: on the screensaver another place with each video (over the background: the middle). Or always in the middle, or at a side at the same height", { when (st.bgClockAnalogPos) { "left" -> "Left"; "right" -> "Right"; "middle" -> "Middle"; else -> "Moves with each video" } },
+                                { st.bgClockAnalogPos = cycle(listOf("move", "middle", "left", "right"), st.bgClockAnalogPos, it) }))
+                            if (st.bgClockStyle != "still") add(Toggle("  · Tall digits", "Tall, narrow digits in every style, like Still Glass's. Off: the wide ones", { st.bgClockTall }, { st.bgClockTall = it }))
+                            add(Adjust("  · Glass", "How much the glass digits show: lower is clearer glass (Still / Dynamic / Frosted / Clear looks)", { "${st.bgClockGlass} %" }, { st.bgClockGlass += it * 10 }))
+                            add(Adjust("  · Size", "", { pct(st.bgClockSize) }, { st.bgClockSize = ((st.bgClockSize * 10).roundToInt() + it) / 10f }))
+                            add(Adjust("  · Position", "◀ higher · lower ▶", {
+                                val v = (st.bgClockOffset * 100).roundToInt(); if (v == 0) "Middle" else if (v < 0) "Up ${-v}" else "Down $v"
+                            }, { st.bgClockOffset = ((st.bgClockOffset * 100).roundToInt() + it * 2) / 100f }))
+                            add(Toggle("  · Depth effect", Depth.status.ifBlank { "On pictures and photos with open sky (yours too): what stands in front (a mountain, a tower, a tree) covers the lower part of the large clock. Worked out on the TV, once per photo (a 33 MB model is downloaded the first time)" },
+                                { st.bgDepth }, { st.bgDepth = it }))
+                        }
+                        }
+                    }))
+                if (st.bgMode == "photos" || st.bgMode == "aerial") add(pageRow("Info over photos and videos", "The place, credit, time, date and weather over your photos or videos",
+                    more(if (st.bgInfo || st.bgInfoClock || st.bgInfoDate || st.bgInfoWeather) "On" else "Off"), sp = SubPage("Info over photos and videos") {
+                        buildList {
+                            add(Toggle("Place and credit", "Where the photo or video was taken and who took it", { st.bgInfo }, { st.bgInfo = it }))
+                            add(Toggle("Time", "", { st.bgInfoClock }, { st.bgInfoClock = it }))
+                            add(Toggle("Date", "", { st.bgInfoDate }, { st.bgInfoDate = it }))
+                            add(Toggle("Weather", "", { st.bgInfoWeather }, { st.bgInfoWeather = it }))
+                            add(Adjust("Info style", "", { if (st.bgInfoStyle == "netflix") "Netflix (one by one)" else "Apple" },
+                                { st.bgInfoStyle = cycle(listOf("apple", "netflix"), st.bgInfoStyle, it) }))
+                            add(Adjust("Info position", "", { when (st.bgInfoPos) { "tl" -> "Top left"; "tr" -> "Top right"; "br" -> "Bottom right"; "move" -> "Moves each time"; else -> "Bottom left" } },
+                                { st.bgInfoPos = cycle(listOf("bl", "br", "tl", "tr", "move"), st.bgInfoPos, it) }))
+                            add(Adjust("Info shows for", "After each new photo or video", { if (st.bgInfoSec == 0) "Always" else "${st.bgInfoSec} s" },
+                                { st.bgInfoSec = cycle(listOf(0, 10, 20, 30, 60), st.bgInfoSec, it) }))
+                        }
+                    }))
 
                 // ── The screensaver.
+                add(Note("Screensaver"))
+                add(Adjust("Type", "What plays", {
+                    when (st.saverMode) {
+                        "aerial" -> "Videos"
+                        "system" -> "The TV's screensaver app (" + (comp.substringBefore('/').substringAfterLast('.').ifBlank { "none" }) + ")"
+                        "trailer" -> "Trailers"
+                        else -> "Posters with logos"
+                    }
+                }, { st.saverMode = cycle(if (com.glasslauncher.tv.data.Store.PLAY) listOf("aerial", "slideshow", "system") else listOf("aerial", "slideshow", "trailer", "system"), st.saverMode, it) }))
+                if (st.saverMode == "slideshow") add(Note("OK on a poster opens the title in Nuvio · ◀ ▶ the next or the one before"))
+                add(Act("Preview now", "") { ctx.startActivity(Intent(ctx, ScreensaverActivity::class.java)) })
                 add(Note("Screensaver · When"))
                 add(Adjust("Start after (on the home screen)", if (ours && st.saverInHome && st.saverMode != "system") "With One player it starts here a little before the TV's own, Off or not" else if (ours) "Not needed while Glassio is the TV screensaver" else "Idle time on the launcher", { st.idleSeconds.let { v -> if (v == 0) "Off" else if (v < 60) "$v s" else "${v / 60} min" } }, {
                     st.idleSeconds = cycle(listOf(0, 10, 30, 60, 120, 180, 300, 600, 900, 1800), st.idleSeconds, it)
@@ -1578,188 +1627,162 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     tv("settings put system screen_off_timeout $next && settings put secure screensaver_activate_on_sleep 1; device_config put attention_manager_service keep_screen_on_enabled false 2>/dev/null; true", "The TV screensaver now starts after " + (if (next < 60_000) "${next / 1000} s" else "${next / 60_000} min"))
                 }))
                 add(Toggle("Back on the home screen starts it", "Like Apple TV", { st.backSaver }, { st.backSaver = it }))
-
-                add(Note("Screensaver · What plays"))
-                add(Adjust("Type", "What plays", {
-                    when (st.saverMode) {
-                        "aerial" -> "Videos"
-                        "system" -> "The TV's screensaver app (" + (comp.substringBefore('/').substringAfterLast('.').ifBlank { "none" }) + ")"
-                        "trailer" -> "Trailers"
-                        else -> "Posters with logos"
-                    }
-                }, { st.saverMode = cycle(if (com.glasslauncher.tv.data.Store.PLAY) listOf("aerial", "slideshow", "system") else listOf("aerial", "slideshow", "trailer", "system"), st.saverMode, it) }))
-                if (st.saverMode == "slideshow") add(Note("OK on a poster opens the title in Nuvio · ◀ ▶ the next or the one before"))
-                add(Act("Preview now", "") { ctx.startActivity(Intent(ctx, ScreensaverActivity::class.java)) })
-
-                if (st.saverMode == "trailer") {
-                    add(Note("Screensaver · Trailers"))
-                    add(Toggle("Sound", "Off: the trailers play muted", { !st.saverTrailerMute }, { st.saverTrailerMute = !it }))
-                    add(Adjust("  · Volume", "Also in the menu (hold OK)", { "${st.saverTrailerVolume} %" }, { st.saverTrailerVolume += it * 10 }))
-                    add(Adjust("Size", "", { if (st.saverTrailerSize == "original") "Original (whole picture)" else "Cinematic (fills the screen)" },
-                        { st.saverTrailerSize = cycle(listOf("cinema", "original"), st.saverTrailerSize, it) }))
-                    add(Toggle("Logo", "The title's logo (or its name)", { st.saverTrailerLogo }, { st.saverTrailerLogo = it }))
-                    add(Toggle("Details", "Rating, year, where it streams and genres, as on the carousel", { st.saverTrailerMeta }, { st.saverTrailerMeta = it }))
-                    add(Toggle("Synopsis", "", { st.saverTrailerSynopsis }, { st.saverTrailerSynopsis = it }))
-                    add(Adjust("Details shown for", "After each new trailer", { if (st.saverTrailerInfoSec == 0) "Always" else "${st.saverTrailerInfoSec} s" },
-                        { st.saverTrailerInfoSec = cycle(listOf(0, 6, 10, 20, 30), st.saverTrailerInfoSec, it) }))
-                    add(link("Carousel", "Subtitles", "Trailer subtitles and their size are set once, with the carousel's trailers"))
-                    add(Note("Trailers (the carousel's titles, one after another) · OK opens the title in Nuvio · hold OK for more · ◀ ▶ skip"))
-                }
-
-                // The videos: for the screensaver, and for the home screen with the screensaver's videos as the background.
-                if (st.saverMode == "aerial" || st.bgMode == "aerial") {
-                    add(Note("Videos · the screensaver's and the background's"))
-                    add(pageRow("Collections", "Videos from aerial-videos.netlify.app", more((listOf(AerialSource.PEXELS to st.pexelsKey, AerialSource.PIXABAY to st.pixabayKey).filter { it.second.isNotBlank() }.map { it.first }).let { keyed ->
-                        "${AerialSource.SOURCES.count { it.key in st.saverSources } + keyed.count { it in st.saverSources }} / ${AerialSource.SOURCES.size + keyed.size}" }), sp = SubPage("Collections") {
-                            buildList {
-                                AerialSource.SOURCES.forEach { src ->
-                                    add(Toggle(src.name, "", { src.key in st.saverSources }, { on -> st.saverSources = if (on) st.saverSources + src.key else st.saverSources - src.key; st.saverPick = "" }))
-                                }
-                                // Pexels (#22): its videos with the person's own key; each title names its maker, as Pexels asks.
-                                val px = AerialSource.PEXELS
-                                add(Toggle("Pexels", if (st.pexelsKey.isBlank()) "Free videos from pexels.com for the words below. Needs your own Pexels key" else "Free videos from pexels.com for the words below",
-                                    { px in st.saverSources && st.pexelsKey.isNotBlank() }, { on ->
-                                        if (on && st.pexelsKey.isBlank()) toast(ctx, "Add your Pexels key first")
-                                        else { st.saverSources = if (on) st.saverSources + px else st.saverSources - px; st.saverPick = "" } }))
-                                add(Act("  · Pexels key", "Free at pexels.com/api: sign in there, then copy your key. Kept on this TV only", if (st.pexelsKey.isBlank()) "Not set" else "Set") {
-                                    dialog = TextEntry("Pexels key", st.pexelsKey, "") { k -> st.pexelsKey = k; if (k.isNotBlank()) st.saverSources = st.saverSources + px }
-                                })
-                                add(Act("  · Pexels words", "What its videos show: aerial, ocean, forest, city…", st.pexelsQuery) {
-                                    dialog = TextEntry("Pexels words", st.pexelsQuery, "aerial") { q -> st.pexelsQuery = q.ifBlank { "aerial" } }
-                                })
-                                // Pixabay: the same idea with its own free key (its API lets apps play its videos from its links).
-                                val pb = AerialSource.PIXABAY
-                                add(Toggle("Pixabay", if (st.pixabayKey.isBlank()) "Free videos from pixabay.com for the same words. Needs your own Pixabay key" else "Free videos from pixabay.com for the same words",
-                                    { pb in st.saverSources && st.pixabayKey.isNotBlank() }, { on ->
-                                        if (on && st.pixabayKey.isBlank()) toast(ctx, "Add your Pixabay key first")
-                                        else { st.saverSources = if (on) (st.saverSources + pb).distinct() else st.saverSources - pb; st.saverPick = "" } }))
-                                add(Act("  · Pixabay key", "Free at pixabay.com/api/docs: sign in there and your key shows on that page. Kept on this TV only", if (st.pixabayKey.isBlank()) "Not set" else "Saved") {
-                                    dialog = TextEntry("Pixabay key", st.pixabayKey, "") { k -> st.pixabayKey = k; if (k.isNotBlank()) st.saverSources = (st.saverSources + pb).distinct() }
-                                })
-                                add(Act("  · Words from a list", "The words Pexels and Pixabay search for, from a list (or type your own above)", st.pexelsQuery) {
-                                    dialog = PickDialog("Video words", "", AerialSource.WORDS.map { w -> PickRow(w.replaceFirstChar { c -> c.uppercase() }, "", { if (st.pexelsQuery == w) "✓" else "" }) { st.pexelsQuery = w; st.saverPick = "" } }, st.menuStyle)
-                                })
-                            }
-                        }))
-                    add(pageRow("My videos", "Your links and the videos in the backgrounds folder", more(if (st.saverMine) "On · ${st.aerialUrls.size}" else "Off"), sp = SubPage("My videos") {
-                            buildList {
-                                add(Toggle("Play my videos", "Your links below and the videos in the backgrounds folder", { st.saverMine }, { st.saverMine = it; st.saverPick = "" }))
-                                add(Act("Play only one of them", "Your links and the videos in the backgrounds folder, with a picture of each. OK plays only that one", "") {
-                                    io {
-                                        val mine = AerialSource.mine(app)
-                                        if (mine.isEmpty()) return@io "No videos yet: add a link below or upload one from your phone"
-                                        fun items() = mine.map { v ->
-                                            val thumb = if (v.preview.isNotBlank()) java.io.File(v.preview) else com.glasslauncher.tv.saver.VideoThumbs.youtube(v.id) ?: thumbOf(v.id)
-                                            ThumbItem(v.title.ifBlank { videoName(v.id) }, if (v.id.startsWith("http")) hostOf(v.id) else "On the TV", thumb, checked = v.id == st.saverPick) {
-                                                st.saverMine = true; st.saverPick = v.id
-                                            }
-                                        }
-                                        dialog = ThumbDialog("My videos", items())
-                                        fillThumbs(mine.map { it.id }, "My videos") { items() }
-                                        "${mine.size} videos"
-                                    }
-                                })
-                                add(Act("Add video link", if (com.glasslauncher.tv.data.Store.PLAY) "A direct .mp4 / .mov link (Manage from phone can also save it to the TV)" else "A direct .mp4 / .mov link, or a YouTube video's link (Manage from phone can also save it to the TV)", "") {
-                                    dialog = TextEntry("Video link", "", "https://…/video.mp4") { u ->
-                                        if (u.startsWith("http")) st.aerialUrls = (st.aerialUrls + u.trim()).distinct() else toast(ctx, "The link must start with http")
-                                    }
-                                })
-                                // (github build) Each YouTube video or playlist link on or off, without removing it.
-                                val yts = st.aerialUrls.filter { AerialSource.isYoutube(it) }
-                                if (!com.glasslauncher.tv.data.Store.PLAY && yts.isNotEmpty())
-                                    add(pageRow("YouTube lists", "Your YouTube videos and playlists: each one on or off", more("${yts.count { it !in st.saverYtOff }} / ${yts.size}"), sp = SubPage("YouTube lists") {
-                                        buildList {
-                                            st.aerialUrls.filter { AerialSource.isYoutube(it) }.forEach { u ->
-                                                add(Toggle(videoName(u), if (AerialSource.isPlaylist(u)) "Playlist" else "Video", { u !in st.saverYtOff }, { on ->
-                                                    st.saverYtOff = if (on) st.saverYtOff - u else (st.saverYtOff + u).distinct(); st.saverPick = "" }))
-                                            }
-                                        }
-                                    }))
-                                if (st.aerialUrls.isNotEmpty()) add(Note("Your links"))
-                                val links = st.aerialUrls
-                                links.forEachIndexed { k, u ->
-                                    // Asked first; then the selection goes to the next link (or the one before, or
-                                    // the row above the links), never off the page.
-                                    val at = size
-                                    val above = if (at > 0 && this[at - 1] is Note) at - 2 else at - 1
-                                    add(Act(videoName(u), hostOf(u), "Remove") {
-                                        dialog = MenuDialog("Remove ${videoName(u)}?", listOf("Remove" to {
-                                            keepRowAt(if (k < links.size - 1) at else if (links.size > 1) at - 1 else above)
-                                            st.aerialUrls = st.aerialUrls - u
-                                            Unit
-                                        }))
-                                    })
-                                }
-                            }
-                        }))
-                    add(Adjust("Quality", "Videos without it play the nearest one", { AerialSource.QUALITIES.firstOrNull { it.first == st.saverQuality }?.second ?: st.saverQuality },
-                        { st.saverQuality = cycle(AerialSource.QUALITIES.map { it.first }, st.saverQuality, it); st.ownPerf("saverQuality") }))
-                    // (Only once an HEVC video failed here: H.264 only since, #53.)
-                    if (st.hevcFailed) add(Toggle("HEVC videos", "Off by itself: one failed to play on this TV (a green or black picture). Only H.264 videos play, without Amazon's",
-                        { !st.hevcFailed }, { st.hevcFailed = !it }))
-                    add(Toggle("Shuffle", "Off: in the collections' order", { st.saverShuffle }, { st.saverShuffle = it }))
-                    add(Act("Play one video only", if (st.saverPick.isBlank()) "All of them" else "One video", if (st.saverPick.isBlank()) "" else "Change") {
-                        io {
-                            val vids = AerialSource.all(app)
-                            if (vids.isEmpty()) return@io "Turn on a collection first"
-                            fun items() = listOf(ThumbItem("All of them", "Every video that's on", null, checked = st.saverPick.isBlank()) { st.saverPick = "" }) +
-                                vids.map { v -> ThumbItem(v.title.ifBlank { videoName(v.id) }, AerialSource.SOURCES.firstOrNull { it.key == v.source }?.name ?: when (v.source) { AerialSource.PEXELS -> "Pexels"; AerialSource.PIXABAY -> "Pixabay"; else -> "My videos" },
-                                    v.preview.ifBlank { null }?.let { p -> if (p.startsWith("/")) java.io.File(p) else p } ?: com.glasslauncher.tv.saver.VideoThumbs.youtube(v.id) ?: thumbOf(v.id),
-                                    checked = v.id == st.saverPick) { st.saverPick = v.id } }
-                            dialog = ThumbDialog("One video", items())
-                            fillThumbs(vids.map { it.id }, "One video") { items() }
-                            "${vids.size} videos"
-                        }
-                    })
-                    add(Toggle("Fade between videos", "", { st.saverFade }, { st.saverFade = it }))
-                    add(Toggle("Keep videos on the TV", "Every video (Apple, Amazon or your link) is saved as it plays and starts at once next time" +
-                        " · ${com.glasslauncher.tv.data.SystemInfo.gb(com.glasslauncher.tv.saver.VideoCache.used(ctx))} used", { st.saverCache }, { st.saverCache = it }))
-                    add(Adjust("  · Space for saved videos", "Applies after Glassio restarts", { "${st.saverCacheGb} GB" }, { st.saverCacheGb = cycle(listOf(1, 2, 4, 8, 16, 32), st.saverCacheGb, it) }))
-                    add(Act("  · Delete saved videos", "", "") { com.glasslauncher.tv.saver.VideoCache.clear(ctx); toast(ctx, "Deleted") })
-
-                    add(Note("Screensaver · Locked videos"))
-                    if (st.saverHidden.isNotEmpty()) add(pageRow("Hidden videos", "Videos you chose never to see again. OK on one shows it again", more(st.saverHidden.size), sp = SubPage("Hidden videos") {
+                if (st.saverMode == "aerial" || st.bgMode == "aerial") add(pageRow("Videos", "One library for the screensaver and the background: collections, your videos, quality, shuffle, locked and hidden videos",
+                    more(if (st.saverPick.isNotBlank()) "One video" else "${AerialSource.SOURCES.count { it.key in st.saverSources } + listOf(AerialSource.PEXELS, AerialSource.PIXABAY).count { it in st.saverSources } + (if (st.saverMine) 1 else 0)} sources"), sp = SubPage("Videos") {
                         buildList {
-                            val all = st.saverHidden
-                            all.forEachIndexed { k, h ->
-                                // (The selection stays on the page: on the next one, or the one before at the end.)
-                                add(Act(h.substringAfter('\t').ifBlank { "Video" }, "", "Show again") {
-                                    if (all.size <= 1) closeSub() else keepRowAt(minOf(k, all.size - 2))
-                                    st.saverHidden = st.saverHidden - h
-                                })
+                            add(pageRow("Collections", "Videos from aerial-videos.netlify.app", more((listOf(AerialSource.PEXELS to st.pexelsKey, AerialSource.PIXABAY to st.pixabayKey).filter { it.second.isNotBlank() }.map { it.first }).let { keyed ->
+                                "${AerialSource.SOURCES.count { it.key in st.saverSources } + keyed.count { it in st.saverSources }} / ${AerialSource.SOURCES.size + keyed.size}" }), sp = SubPage("Collections") {
+                                    buildList {
+                                        AerialSource.SOURCES.forEach { src ->
+                                            add(Toggle(src.name, "", { src.key in st.saverSources }, { on -> st.saverSources = if (on) st.saverSources + src.key else st.saverSources - src.key; st.saverPick = "" }))
+                                        }
+                                        // Pexels (#22): its videos with the person's own key; each title names its maker, as Pexels asks.
+                                        val px = AerialSource.PEXELS
+                                        add(Toggle("Pexels", if (st.pexelsKey.isBlank()) "Free videos from pexels.com for the words below. Needs your own Pexels key" else "Free videos from pexels.com for the words below",
+                                            { px in st.saverSources && st.pexelsKey.isNotBlank() }, { on ->
+                                                if (on && st.pexelsKey.isBlank()) toast(ctx, "Add your Pexels key first")
+                                                else { st.saverSources = if (on) st.saverSources + px else st.saverSources - px; st.saverPick = "" } }))
+                                        add(Act("  · Pexels key", "Free at pexels.com/api: sign in there, then copy your key. Kept on this TV only", if (st.pexelsKey.isBlank()) "Not set" else "Set") {
+                                            dialog = TextEntry("Pexels key", st.pexelsKey, "") { k -> st.pexelsKey = k; if (k.isNotBlank()) st.saverSources = st.saverSources + px }
+                                        })
+                                        add(Act("  · Pexels words", "What its videos show: aerial, ocean, forest, city…", st.pexelsQuery) {
+                                            dialog = TextEntry("Pexels words", st.pexelsQuery, "aerial") { q -> st.pexelsQuery = q.ifBlank { "aerial" } }
+                                        })
+                                        // Pixabay: the same idea with its own free key (its API lets apps play its videos from its links).
+                                        val pb = AerialSource.PIXABAY
+                                        add(Toggle("Pixabay", if (st.pixabayKey.isBlank()) "Free videos from pixabay.com for the same words. Needs your own Pixabay key" else "Free videos from pixabay.com for the same words",
+                                            { pb in st.saverSources && st.pixabayKey.isNotBlank() }, { on ->
+                                                if (on && st.pixabayKey.isBlank()) toast(ctx, "Add your Pixabay key first")
+                                                else { st.saverSources = if (on) (st.saverSources + pb).distinct() else st.saverSources - pb; st.saverPick = "" } }))
+                                        add(Act("  · Pixabay key", "Free at pixabay.com/api/docs: sign in there and your key shows on that page. Kept on this TV only", if (st.pixabayKey.isBlank()) "Not set" else "Saved") {
+                                            dialog = TextEntry("Pixabay key", st.pixabayKey, "") { k -> st.pixabayKey = k; if (k.isNotBlank()) st.saverSources = (st.saverSources + pb).distinct() }
+                                        })
+                                        add(Act("  · Words from a list", "The words Pexels and Pixabay search for, from a list (or type your own above)", st.pexelsQuery) {
+                                            dialog = PickDialog("Video words", "", AerialSource.WORDS.map { w -> PickRow(w.replaceFirstChar { c -> c.uppercase() }, "", { if (st.pexelsQuery == w) "✓" else "" }) { st.pexelsQuery = w; st.saverPick = "" } }, st.menuStyle)
+                                        })
+                                    }
+                                }))
+                            add(pageRow("My videos", "Your links and the videos in the backgrounds folder", more(if (st.saverMine) "On · ${st.aerialUrls.size}" else "Off"), sp = SubPage("My videos") {
+                                    buildList {
+                                        add(Toggle("Play my videos", "Your links below and the videos in the backgrounds folder", { st.saverMine }, { st.saverMine = it; st.saverPick = "" }))
+                                        add(Act("Add video link", if (com.glasslauncher.tv.data.Store.PLAY) "A direct .mp4 / .mov link (Manage from phone can also save it to the TV)" else "A direct .mp4 / .mov link, or a YouTube video's link (Manage from phone can also save it to the TV)", "") {
+                                            dialog = TextEntry("Video link", "", "https://…/video.mp4") { u ->
+                                                if (u.startsWith("http")) st.aerialUrls = (st.aerialUrls + u.trim()).distinct() else toast(ctx, "The link must start with http")
+                                            }
+                                        })
+                                        // (github build) Each YouTube video or playlist link on or off, without removing it.
+                                        val yts = st.aerialUrls.filter { AerialSource.isYoutube(it) }
+                                        if (!com.glasslauncher.tv.data.Store.PLAY && yts.isNotEmpty())
+                                            add(pageRow("YouTube lists", "Your YouTube videos and playlists: each one on or off", more("${yts.count { it !in st.saverYtOff }} / ${yts.size}"), sp = SubPage("YouTube lists") {
+                                                buildList {
+                                                    st.aerialUrls.filter { AerialSource.isYoutube(it) }.forEach { u ->
+                                                        add(Toggle(videoName(u), if (AerialSource.isPlaylist(u)) "Playlist" else "Video", { u !in st.saverYtOff }, { on ->
+                                                            st.saverYtOff = if (on) st.saverYtOff - u else (st.saverYtOff + u).distinct(); st.saverPick = "" }))
+                                                    }
+                                                }
+                                            }))
+                                        if (st.aerialUrls.isNotEmpty()) add(Note("Your links"))
+                                        val links = st.aerialUrls
+                                        links.forEachIndexed { k, u ->
+                                            // Asked first; then the selection goes to the next link (or the one before, or
+                                            // the row above the links), never off the page.
+                                            val at = size
+                                            val above = if (at > 0 && this[at - 1] is Note) at - 2 else at - 1
+                                            add(Act(videoName(u), hostOf(u), "Remove") {
+                                                dialog = MenuDialog("Remove ${videoName(u)}?", listOf("Remove" to {
+                                                    keepRowAt(if (k < links.size - 1) at else if (links.size > 1) at - 1 else above)
+                                                    st.aerialUrls = st.aerialUrls - u
+                                                    Unit
+                                                }))
+                                            })
+                                        }
+                                    }
+                                }))
+                            add(Adjust("Quality", "Videos without it play the nearest one", { AerialSource.QUALITIES.firstOrNull { it.first == st.saverQuality }?.second ?: st.saverQuality },
+                                { st.saverQuality = cycle(AerialSource.QUALITIES.map { it.first }, st.saverQuality, it); st.ownPerf("saverQuality") }))
+                            // (Only once an HEVC video failed here: H.264 only since, #53.)
+                            if (st.hevcFailed) add(Toggle("HEVC videos", "Off by itself: one failed to play on this TV (a green or black picture). Only H.264 videos play, without Amazon's",
+                                { !st.hevcFailed }, { st.hevcFailed = !it }))
+                            add(Toggle("Shuffle", "A random order. Off: the collections' order", { st.saverShuffle }, { st.saverShuffle = it }))
+                            add(Act("Play one video only", if (st.saverPick.isBlank()) "All of them" else "One video", if (st.saverPick.isBlank()) "" else "Change") {
+                                io {
+                                    val vids = AerialSource.all(app)
+                                    if (vids.isEmpty()) return@io "Turn on a collection first"
+                                    fun items() = listOf(ThumbItem("All of them", "Every video that's on", null, checked = st.saverPick.isBlank()) { st.saverPick = "" }) +
+                                        vids.map { v -> ThumbItem(v.title.ifBlank { videoName(v.id) }, AerialSource.SOURCES.firstOrNull { it.key == v.source }?.name ?: when (v.source) { AerialSource.PEXELS -> "Pexels"; AerialSource.PIXABAY -> "Pixabay"; else -> "My videos" },
+                                            v.preview.ifBlank { null }?.let { p -> if (p.startsWith("/")) java.io.File(p) else p } ?: com.glasslauncher.tv.saver.VideoThumbs.youtube(v.id) ?: thumbOf(v.id),
+                                            checked = v.id == st.saverPick) { st.saverPick = v.id } }
+                                    dialog = ThumbDialog("One video", items())
+                                    fillThumbs(vids.map { it.id }, "One video") { items() }
+                                    "${vids.size} videos"
+                                }
+                            })
+                            add(Toggle("Fade between videos", "", { st.saverFade }, { st.saverFade = it }))
+                            add(Toggle("Keep videos on the TV", "Every video (Apple, Amazon or your link) is saved as it plays and starts at once next time" +
+                                " · ${com.glasslauncher.tv.data.SystemInfo.gb(com.glasslauncher.tv.saver.VideoCache.used(ctx))} used", { st.saverCache }, { st.saverCache = it }))
+                            add(Adjust("  · Space for saved videos", "Applies after Glassio restarts", { "${st.saverCacheGb} GB" }, { st.saverCacheGb = cycle(listOf(1, 2, 4, 8, 16, 32), st.saverCacheGb, it) }))
+                            add(Act("  · Delete saved videos", "", "") { com.glasslauncher.tv.saver.VideoCache.clear(ctx); toast(ctx, "Deleted") })
+
+                            add(Note("Locked and hidden videos"))
+                            if (st.saverHidden.isNotEmpty()) add(pageRow("Hidden videos", "Videos you chose never to see again. OK on one shows it again", more(st.saverHidden.size), sp = SubPage("Hidden videos") {
+                                buildList {
+                                    val all = st.saverHidden
+                                    all.forEachIndexed { k, h ->
+                                        // (The selection stays on the page: on the next one, or the one before at the end.)
+                                        add(Act(h.substringAfter('\t').ifBlank { "Video" }, "", "Show again") {
+                                            if (all.size <= 1) closeSub() else keepRowAt(minOf(k, all.size - 2))
+                                            st.saverHidden = st.saverHidden - h; CustomBackground.listRev.intValue++
+                                        })
+                                    }
+                                }
+                            }))
+                            add(Toggle("Lock & release", "Hold OK on a video you like to lock it (a glass padlock closes); hold OK again to release it", { st.saverLock }, { st.saverLock = it }))
+                            if (st.saverLock) {
+                                add(Toggle("  · Only locked videos", "Plays just the videos you locked (when there are some). Also in the menu's Screensaver page", { st.saverLockedOnly }, { st.saverLockedOnly = it }))
+                                add(Act("  · Clear locked videos", "${st.saverLocked.size} locked", "") { st.saverLocked = emptyList() })
+                                add(Toggle("Hold OK asks", "Off: holding OK locks a video, as always. On: a small menu to keep it or never show it again", { st.saverHoldMenu }, { st.saverHoldMenu = it }))
                             }
                         }
                     }))
-                    add(Toggle("Lock & release", "Hold OK on a video you like to lock it (a glass padlock closes); hold OK again to release it", { st.saverLock }, { st.saverLock = it }))
-                    if (st.saverLock) {
-                        add(Toggle("  · Only locked videos", "Plays just the videos you locked (when there are some). Also in the menu's Screensaver page", { st.saverLockedOnly }, { st.saverLockedOnly = it }))
-                        add(Act("  · Clear locked videos", "${st.saverLocked.size} locked", "") { st.saverLocked = emptyList() })
-                        add(Toggle("Hold OK asks", "Off: holding OK locks a video, as always. On: a small menu to keep it or never show it again", { st.saverHoldMenu }, { st.saverHoldMenu = it }))
-                    }
-                }
-
-                if (st.saverMode != "system") {
-                    add(Note("Screensaver · On screen"))
-                    add(Adjust("Style", "", { if (st.saverStyle == "netflix") "One by one, top left (like Netflix)" else "Apple" }, { st.saverStyle = cycle(listOf("apple", "netflix"), st.saverStyle, it) }))
-                    if (st.saverStyle == "netflix") {
-                        add(Toggle("  · Hide when complete", "The lines go away 4 s after the last one comes in", { st.saverNetflixHide }, { st.saverNetflixHide = it }))
-                        add(Adjust("  · Bar", "The line before each one", { when (st.saverBar) { "white" -> "White"; "black" -> "Black"; "off" -> "None"; else -> "Red" } },
-                            { st.saverBar = cycle(listOf("red", "white", "black", "off"), st.saverBar, it) }))
-                    }
-                    add(Toggle("Clock", "", { st.saverClock }, { st.saverClock = it }))
-                    add(Toggle("Date", "", { st.saverDate }, { st.saverDate = it }))
-                    add(Toggle("Weather", "", { st.saverWeather }, { st.saverWeather = it; app.weather.reload() }))
-                    add(Toggle("Place", "Where the video was filmed", { st.saverPlace }, { st.saverPlace = it }))
-                    add(Toggle("TV info", "RAM, CPU, GPU, storage, IP (the ones on in Look & menu → TV info)", { st.saverSys }, { st.saverSys = it }))
-                    add(Adjust("Position", "Apple style", { when (st.saverPos) { "tl" -> "Top left"; "tr" -> "Top right"; "br" -> "Bottom right"; "bl" -> "Bottom left"; else -> "Moves with every video" } },
-                        { st.saverPos = cycle(listOf("move", "bl", "br", "tl", "tr"), st.saverPos, it) }))
-                    add(Adjust("Size", "", { pct(st.saverSize) }, { st.saverSize = ((st.saverSize * 10).roundToInt() + it) / 10f }))
-                    add(Adjust("Shows for", "After each new video", { if (st.saverShowSec == 0) "Always" else "${st.saverShowSec} s" }, { st.saverShowSec = cycle(listOf(0, 10, 20, 30, 60), st.saverShowSec, it) }))
-                    add(Note("While it plays: ◀ ▶ change the video, OK shows or hides this info, any other key ends it."))
-                }
+                if (st.saverMode != "system") add(pageRow("On screen", "What shows over the screensaver's videos: style, clock, date, weather, place, size",
+                    more(if (st.saverStyle == "netflix") "Netflix" else "Apple"), sp = SubPage("On screen") {
+                        buildList {
+                            add(Adjust("Style", "", { if (st.saverStyle == "netflix") "One by one, top left (like Netflix)" else "Apple" }, { st.saverStyle = cycle(listOf("apple", "netflix"), st.saverStyle, it) }))
+                            if (st.saverStyle == "netflix") {
+                                add(Toggle("  · Hide when complete", "The lines go away 4 s after the last one comes in", { st.saverNetflixHide }, { st.saverNetflixHide = it }))
+                                add(Adjust("  · Bar", "The line before each one", { when (st.saverBar) { "white" -> "White"; "black" -> "Black"; "off" -> "None"; else -> "Red" } },
+                                    { st.saverBar = cycle(listOf("red", "white", "black", "off"), st.saverBar, it) }))
+                            }
+                            add(Toggle("Clock", "", { st.saverClock }, { st.saverClock = it }))
+                            add(Toggle("Date", "", { st.saverDate }, { st.saverDate = it }))
+                            add(Toggle("Weather", "", { st.saverWeather }, { st.saverWeather = it; app.weather.reload() }))
+                            add(Toggle("Place", "Where the video was filmed", { st.saverPlace }, { st.saverPlace = it }))
+                            add(Toggle("TV info", "RAM, CPU, GPU, storage, IP (the ones on in Look & menu → TV info)", { st.saverSys }, { st.saverSys = it }))
+                            add(Adjust("Position", "Apple style", { when (st.saverPos) { "tl" -> "Top left"; "tr" -> "Top right"; "br" -> "Bottom right"; "bl" -> "Bottom left"; else -> "Moves with every video" } },
+                                { st.saverPos = cycle(listOf("move", "bl", "br", "tl", "tr"), st.saverPos, it) }))
+                            add(Adjust("Size", "", { pct(st.saverSize) }, { st.saverSize = ((st.saverSize * 10).roundToInt() + it) / 10f }))
+                            add(Adjust("Shows for", "After each new video", { if (st.saverShowSec == 0) "Always" else "${st.saverShowSec} s" }, { st.saverShowSec = cycle(listOf(0, 10, 20, 30, 60), st.saverShowSec, it) }))
+                            add(Note("While it plays: ◀ ▶ change the video, OK shows or hides this info, any other key ends it."))
+                        }
+                    }))
+                if (st.saverMode == "trailer") add(pageRow("Trailers", "Sound, size, logo, details and synopsis of the trailer screensaver", more(if (st.saverTrailerMute) "Muted" else "Sound"), sp = SubPage("Trailers") {
+                        buildList {
+                            add(Toggle("Sound", "Off: the trailers play muted", { !st.saverTrailerMute }, { st.saverTrailerMute = !it }))
+                            add(Adjust("  · Volume", "Also in the menu (hold OK)", { "${st.saverTrailerVolume} %" }, { st.saverTrailerVolume += it * 10 }))
+                            add(Adjust("Size", "", { if (st.saverTrailerSize == "original") "Original (whole picture)" else "Cinematic (fills the screen)" },
+                                { st.saverTrailerSize = cycle(listOf("cinema", "original"), st.saverTrailerSize, it) }))
+                            add(Toggle("Logo", "The title's logo (or its name)", { st.saverTrailerLogo }, { st.saverTrailerLogo = it }))
+                            add(Toggle("Details", "Rating, year, where it streams and genres, as on the carousel", { st.saverTrailerMeta }, { st.saverTrailerMeta = it }))
+                            add(Toggle("Synopsis", "", { st.saverTrailerSynopsis }, { st.saverTrailerSynopsis = it }))
+                            add(Adjust("Details shown for", "After each new trailer", { if (st.saverTrailerInfoSec == 0) "Always" else "${st.saverTrailerInfoSec} s" },
+                                { st.saverTrailerInfoSec = cycle(listOf(0, 6, 10, 20, 30), st.saverTrailerInfoSec, it) }))
+                            add(link("Carousel", "Subtitles", "Trailer subtitles and their size are set once, with the carousel's trailers"))
+                            add(Note("Trailers (the carousel's titles, one after another) · OK opens the title in Nuvio · hold OK for more · ◀ ▶ skip"))
+                        }
+                    }))
 
                 add(Note("Screensaver · Also on it"))
-                add(Toggle("Large clock", "The large glass clock in the middle of the screensaver (its look: Large clock, above)", { st.saverBigClock }, { st.saverBigClock = it }))
+                add(Toggle("Large clock on the screensaver", "The large glass clock in the middle of the screensaver (its look: the Large clock page, above)", { st.saverBigClock }, { st.saverBigClock = it }))
                 if (st.saverBigClock) add(Toggle("  · Analog", "Hands and hour marks in place of the digits (its place: Large clock → Analog clock's place)", { st.saverClockAnalog }, { st.saverClockAnalog = it }))
                 add(link("Smart home", "Multi-view", "Cameras on the screensaver: ▼ brings them up from the bottom", title = "Cameras"))
                 if (st.musicOn) add(link("Music & app rows", "Island", "The music island at the top of the screensaver", title = "Music island"))

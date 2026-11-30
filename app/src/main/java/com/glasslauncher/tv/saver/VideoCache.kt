@@ -61,8 +61,12 @@ object VideoCache {
     /** Bytes kept on the TV. */
     fun used(ctx: Context): Long = runCatching { cache?.cacheSpace ?: dir(ctx).walkTopDown().filter { it.isFile }.sumOf { it.length() } }.getOrDefault(0)
 
+    /** Goes up when the saved videos are deleted: the background's player (made on the cache let go) is made again. */
+    val gen = androidx.compose.runtime.mutableIntStateOf(0)
+
     @Synchronized fun clear(ctx: Context) {
         runCatching { cache?.release() }; cache = null
+        gen.intValue++
         runCatching { dir(ctx).deleteRecursively() }
     }
 }

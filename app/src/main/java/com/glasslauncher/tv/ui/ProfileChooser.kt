@@ -106,10 +106,11 @@ object ProfilesUi {
         val active = Profiles.active(app)
         val w = Profiles.onWake(Profiles.startMode(app), active, Profiles.autoId(app), known.map { it.id }, app.library.nuvio.connected)
         // Ask who is watching: with the profile in use behind its PIN, when it has one that is asked.
-        if (w == -1) { show(app, gated = ProfilePin.asks(app, active)); return }
+        if (w == -1) { show(app, gated = ProfilePin.asksOnWake(app, active)); return }
         // The profile the TV lands on (the automatic one, else the one in use): its PIN first, when it is asked.
         val land = if (w > 0) w else active
-        if (ProfilePin.asks(app, land)) {
+        // (Landing on another profile than the one in use is a change of profile: its PIN as for a change.)
+        if (if (land != active) ProfilePin.asks(app, land) else ProfilePin.asksOnWake(app, land)) {
             show(app, gated = true)
             val i = list.value.indexOfFirst { it.id == land }
             if (i >= 0) { row = i; sel.intValue = i; askPin(app, list.value[i]) }

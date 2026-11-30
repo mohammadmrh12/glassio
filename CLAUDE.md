@@ -3268,6 +3268,90 @@ Run `TV=<tv>:5555 tools/qa/glassqa.py <command>`; output goes to `build/qa/`.
   squeezed one letter a line (his photo): the dots take only the room left, the pills stay on one line (**not seen on the
   TV after the fix**). `NEW_IN` "5.0.0". A third review was cut short by a usage limit; the main points were checked by
   hand (background ids are links, `reqs` worst case ~30 of 40, no key in any log).
+  Released: public `fba8643` (tree of local `beta` at `de675ee`, parent e5201db) on `origin/main`, tag `v5.0.0`, *latest*,
+  `Glassio.apk` and `Glassio-5.0.0.apk` (sha256 `33eb72af…21790396`, downloaded and compared, also through
+  `releases/latest/download/Glassio.apk`; the Streamer's file). Play: bundle 95 (5.0.0) sent to Alpha's review (91 was
+  there), a copy in the Desktop folder. The repo's description names the floating icons, theme codes, Pixabay, clocks
+  and the sleep timer (topics are at GitHub's limit of 20). #55, #60, #61 were already closed by him; #60 and #55 told
+  what 5.0.0 does for them. `origin/beta` stays at 4.9.0-beta3 (`2fdaab6`). Code 96+ next.
+  **Checked after the release (his "افحص مره ثانية"):** GitHub build: the tour's support page with *Send a gift card*
+  and *Done* side by side on one line (28 pages); the menu's Background page over his videos (Pixabay only), all 25 rows
+  reached, none pressed; Pixabay photos as the background: "Photos: 150 from pixabay", a mountain picture on screen,
+  no key in the log ("key=" lines there are the TV's decoder). **Play build from the very AAB sent to Play** (bundletool
+  1.18.3 from the Gradle cache, `build-apks --connected-device` with the upload key → base-master, armeabi_v7a, en; run
+  `bt(){ java -cp "$CP" com.android.tools.build.bundletool.BundleToolMain "$@"; }`: zsh won't split a command in a
+  variable): setup → Later, home with the dock, the menu's main rows and its Themes (16 rows) / Screensaver (15, no
+  Trailers, no Lyrics) pages, the tour 26 pages (no Lyrics, no Support; last page "OK Done"), About ("Updates come
+  from Google Play", no gift card), the search finding *Sleep timer*; no crash. Removed after; his Glassio in front with
+  its Home button service. Not seen: the remote buttons' job pictures, the Play build's accessibility service.
+- **After 5.0.0 (2026-11-30, his "شوف الissue بدون تعليق"; local, nothing posted):**
+  - *#55 (EB): Play only one of them stuck.* Seen on the Streamer: a chosen video (`saverPick`) with *Plays* on All
+    gave "1 in the list". *Plays* (menu, Settings, phone page's `/api/bg/videos`) now clears it, and reads *The chosen
+    video* while one is chosen. Seen: 1 → My videos 7 → One video → All (his locked videos, *Only locked videos* on).
+  - *#62 (Fire TV): no PIN at every start* (Nuvio's own *Remember last profile* is kept inside Nuvio: not readable).
+    *Ask for the PIN* is Every time / **When changing profile** (`change<id>` in `profile_pins`; `asksOnWake`) /
+    Automatic. QA `--es pin_change "N:true"`. Seen with a pretend Nuvio PIN on profile 1: a wake asks nothing in the
+    new mode, asks in Every time; the row through its three values. Its words are English only.
+  - *Loop this video* (#55's ask, his "ضيف loop بالقائمة المنبثقة"): in both held-OK menus (the screensaver's own
+    screen and One player), `SaverControl.loopUrl` (in memory): the player repeats that video (`REPEAT_MODE_ONE`) until
+    ◀ ▶, Next, *Don't show it again* or the screensaver's end. On One player a kept video now also repeats through the
+    player itself (on `REPEAT_MODE_ALL` it went on at its end). QA without ending the screensaver: `am broadcast -a
+    com.glasslauncher.tv.QA -p com.glasslauncher.tv --es dev $K --ei saver_end 4` (the video to 4 s before its end).
+    Seen: TV screensaver without Loop → next video, with Loop two ends passed on East Asia, ▶ → moves on again; One
+    player (*Only locked videos* off for the test, put back) Loop on Ice Field held two ends, an unkept video moved on.
+    *Cozy Evening Fire* was released for the control and kept again (now last in his kept list).
+  - #55's theme-sharing place, #56, #57: not built.
+  - **Background & screensaver, reorganised (his "صايره هوسه"):** the section's main page went from ~90 rows to 29;
+    keys unchanged. Main page: Background, Plays, Next, Glass over the video, *Background video ›* (its Quality, *Next
+    video when one ends* = `bgShuffle`, Same video, Let the video go), *Photos ›*, Shuffle my pictures, My pictures &
+    videos ›, Left shade, Continue Watching cards, *Large clock ›*, *Info over photos and videos ›*; Screensaver: Type,
+    Preview, When rows, *Videos ›* (the one library: Collections ›, My videos ›, Quality, Shuffle, Play one video only,
+    Fade, Keep videos on the TV, Hidden videos ›, Lock & release…), *On screen ›*, *Trailers ›*, Also on it (*Large
+    clock on the screensaver*). Dropped: *Play only one of them* in My videos (the same `saverPick` as *Play one video
+    only*). Seen: the main page and the Videos page walked on the Streamer; the search finds rows in the pages.
+  - **The menu's Background and Screensaver pages, reorganised (his ask):** one video library page, *Videos ›*
+    (`libPage` in `SideMenu.kt`: Collections, Video words, My videos, YouTube lists, Shuffle, Fade, Quality, Lock &
+    release, Only locked), opened from both pages; Back returns to the row it came from. Background (after its kinds):
+    where it comes from (photos: source, subject, Next, ♥, Only favourites, shuffle, every; videos: Plays, Next video,
+    Videos ›, Keep / Don't show this video, Next video when one ends, Same video, Quality behind the glass, Glass over the
+    video), then the clock, then Date / Weather / Place, Left shade, Continue Watching cards. Screensaver (after its
+    kinds): Videos ›, One player, Clock style, Date, Weather, Place, Island, Lyrics, Cameras, Starts after, Preview. The
+    old in-page Collections / YouTube sub-lists (`saverSub`) are unused. Seen on the Streamer: all three pages walked.
+    **A snap of the menu's scroll to row edges was tried and removed** (his video: the list jumped several rows and
+    blurred going up): the Videos and Trailer pages' heading is a row's height instead, so a page scrolled to its end
+    shows whole rows (seen: Videos at the bottom and back at the top, the main list one row a step).
+  - **Every row of the menu's Background (Titles, My picture, Photos, Videos), Videos and Screensaver (Videos, Posters,
+    Trailers) pages pressed on the Streamer** (his ask, 2026-11-30): each changes its value, keeps the selection and comes
+    back; the lists (Collections, Video words, Photos from) chosen from and Back to their row; the log showed the effect
+    (list rebuilt 294 → 276 → 294, 37 waterfall videos, Bing 19 photos, 10 locked videos). Script:
+    `menunav.py` in the scratchpad (a row logs only on focus or a value change: check with ↓↑). A full copy was taken
+    first and put back after (`--es full_restore`). Fixed from it: *Lyrics on it* only with Videos, the menu's *Starts
+    after* has Settings' times. **His Starts after is 30 s: raise `idleSeconds` for a long test** (One player started
+    over the menu and took the keys).
+  - **Second review (today's code), fixed:** Keep / Don't show in the menu acted on an old video (`nowItem` is state
+    now); a looped video that failed froze the screensaver; the Videos page's Shuffle didn't reach My videos
+    (`mineItems` used `bgShuffle`); Plays with a chosen video skipped a step (the first press only lets it go; seen);
+    *Show again* and Only locked's list rebuild the background again (`CustomBackground.listRev`, the locked list in the
+    key); the error path passes hidden videos; favourites: lines without files dropped, the copy off the main thread,
+    the last one taken out goes back to the source before, `favs` refused when empty (Settings, phone page, sync); the
+    lists' network fetch outside the lock; an automatic profile change at a wake asks the PIN as a change; the network
+    retry not under the cameras or while away; the screensaver's Quality no longer rebuilds a 1080p background; the
+    toasts point to Videos → Hidden videos. Left: the new words are English in the other languages.
+  - **Favourite photos** (`photoFavs`, the TV's and never synced: "file<TAB>place<TAB>credit", each a copy in
+    `files/photo-favs`; source `favs` = *Favourite photos*; `photoSourceWas` for *Only favourites* off). Menu →
+    Background (Photos): *Favourite this photo* ♡/♥ and *Only favourites*; Settings → Photos ›: the same two and *Your
+    favourites ›* (OK: Show it now / Take it out). Seen: two photos ♥, Only favourites → "Photos: 2 from favs", both
+    taken out from the list (the page closed after the last), source back to Pixabay. Not on the phone page.
+  - **Review of the screensaver and video background (second reader), fixed:** One player held a kept video for ever
+    (with *Only locked videos* every one): only *Loop* holds now, as in the screensaver's own player (seen: a kept
+    video moved on at its end); the background's advance effect keyed on Shuffle and sets the repeat mode itself; a
+    fade cut short left the page dimmed (`toNext` finally); *Same video* matched by name (Apple repeats names): by id
+    (`SaverControl.endedId`); hiding or keeping a video rebuilt the whole background (out of `aerialKey`; `toNext`
+    passes hidden ones); *Delete saved videos* broke the live player (`VideoCache.gen` in the key); the two lists
+    wrote `idOfUrl` / `h264Only` at once (`@Synchronized`); a screensaver video that recovered was skipped anyway (no
+    step from `onPlayerError`); My videos all hidden → all of them; a background that gave up retries when the
+    network is back (`NetState.rev`). Not seen on the TV: these last ones (from the code). Left: the dream doesn't set
+    Same video's end, the cache size applies after a restart.
 - The next release with new rows adds its own `NEW_IN` entry; bump `WhatsNew.ID` only if the tour changes. Code 92+.
 - Title links, not done or not seen:
   - He must look at the TV: the apps block screenshots, so that Apple TV and Netflix land on the title's page (and

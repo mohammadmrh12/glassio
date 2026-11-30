@@ -30,7 +30,8 @@ Tested on the Google TV Streamer (4K).
 
 ## Features
 
-Latest: **5.0.0** — floating icons (the dock as icons standing on their own, in your shape and colour), one colour for
+Latest: **5.1.0** — favourite photos, *Loop this video* on the screensaver, the menu's Background and Screensaver
+pages in order with one Videos page, a PIN asked only when changing profile; on 5.0 — floating icons (the dock as icons standing on their own, in your shape and colour), one colour for
 the whole look with any dock, short theme codes to share a look, an analog clock and one *Clock style* row, a sleep
 timer, many more choices in the menu, Pixabay videos and photos with your own key; on 4.8 — a PIN for a profile, lyrics
 in time with the song, the shuffle button's "this song again", three new photo sources.

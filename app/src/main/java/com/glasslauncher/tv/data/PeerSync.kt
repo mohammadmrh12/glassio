@@ -61,6 +61,8 @@ object PeerSync {
         "saverYtOff",
         // (Whether HEVC plays is this TV's own decoder.)
         "hevcFailed",
+        // (Favourite photos are files on this TV.)
+        "photoFavs", "photoSourceWas",
     )
     // (Hue: the bridge and its key are shared on request; the lights and rooms each TV drives stay its own.)
     private val NEVER_PREFIX = listOf("hue", "sys", "saverCache", "settingsLast")
@@ -540,6 +542,8 @@ object PeerSync {
         // (Not for the opt-in parts: a key or camera this TV has stays when the main TV has none.)
         for ((k, _) in now) { val grp = groupOf(k) ?: continue; if (grp in g && grp !in EXTRAS && !glass.has(k)) remove += k }
         // A background picture or video is a file on the main TV: this TV keeps its own background then.
+        // (Favourite photos are files on the main TV: a follower without any keeps its own source.)
+        if (put["photoSource"] == "favs" && com.glasslauncher.tv.data.Photos.favCount(app) == 0) put.remove("photoSource")
         (put["bgMode"] as? String)?.let { m -> if (m == "image" && app.settings.bgImage.isBlank() || m == "video" && app.settings.bgVideo.isBlank()) put.remove("bgMode") }
         if (put.isNotEmpty() || remove.isNotEmpty()) {
             changed += put.size + remove.size

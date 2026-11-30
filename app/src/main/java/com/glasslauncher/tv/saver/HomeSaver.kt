@@ -170,7 +170,7 @@ private fun OnBackgroundSaver(app: GlassApp) {
             }
         }
     }
-    DisposableEffect(Unit) { onDispose { SaverControl.step = 0; SaverControl.infoHidden.value = false; SaverControl.lockShown.value = null } }
+    DisposableEffect(Unit) { onDispose { SaverControl.step = 0; SaverControl.loopUrl = null; SaverControl.infoHidden.value = false; SaverControl.lockShown.value = null } }
     // *Hold OK asks*: keep this video, or never show it again (as on its own screen).
     var pop by remember { mutableStateOf<com.glasslauncher.tv.ui.PopState?>(null) }
     if (st.saverHoldMenu) {
@@ -179,8 +179,9 @@ private fun OnBackgroundSaver(app: GlassApp) {
                 val t = SaverControl.currentUrl?.let { CustomBackground.aerialTitles[it] }.orEmpty()
                 pop = com.glasslauncher.tv.ui.PopState(t.ifBlank { "Video" }, listOf(
                     com.glasslauncher.tv.ui.PopOption(if (SaverControl.locked(st)) "Release this video" else "Keep this video", if (SaverControl.locked(st)) "✓" else "") { SaverControl.toggleLock(st) },
+                    com.glasslauncher.tv.ui.PopOption("Loop this video", if (SaverControl.looping()) "✓" else "") { SaverControl.toggleLoop() },
                     com.glasslauncher.tv.ui.PopOption("Don't show it again") {
-                        if (SaverControl.hideCurrent(st, t)) com.glasslauncher.tv.ui.toast(ctx, "Won't show again · Settings → Background & screensaver → Hidden videos")
+                        if (SaverControl.hideCurrent(st, t)) com.glasslauncher.tv.ui.toast(ctx, "Won't show again · Settings → Background & screensaver → Videos → Hidden videos")
                     },
                 ), null)
             }

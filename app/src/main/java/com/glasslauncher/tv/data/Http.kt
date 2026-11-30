@@ -31,7 +31,8 @@ class Http(ctx: Context) {
             try {
                 if (c.responseCode !in 200..299) throw IllegalStateException("HTTP ${c.responseCode}")
                 val body = c.inputStream.bufferedReader().use { it.readText() }
-                runCatching { f.writeText(body) }.onFailure { Glog.w("Saving a response for later", it) }
+                // (Written beside it, then put in its place: another thread could read a half-written file.)
+                runCatching { val t = java.io.File(f.path + ".tmp" + Thread.currentThread().id); t.writeText(body); if (!t.renameTo(f)) { f.writeText(body); t.delete() } }.onFailure { Glog.w("Saving a response for later", it) }
                 return body
             } finally { c.disconnect() }
         } catch (e: Exception) {

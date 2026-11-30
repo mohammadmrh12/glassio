@@ -47,7 +47,17 @@ object CustomBackground {
     /** "Next" from the menu or Settings: bumped for the next video / picture (photos have their own). */
     val next = androidx.compose.runtime.mutableIntStateOf(0)
     /** The background video playing now, as its list gives it (its link): what *Keep this video* and *Don't show it again* in the menu act on. */
-    @Volatile var nowItem: String? = null
+    // (State: the menu's Keep / Don't show rows read it, and kept the video before when it was a plain field.)
+    private val nowState = androidx.compose.runtime.mutableStateOf<String?>(null)
+    var nowItem: String? get() = nowState.value; set(v) { nowState.value = v }
+    /** A video of the list the player passes over: hidden, or released while only the locked ones play. */
+    fun passOver(st: Settings, url: String?): Boolean {
+        val id = url?.let { com.glasslauncher.tv.saver.AerialSource.idOfUrl[it] } ?: return false
+        if (st.saverHidden.any { it.substringBefore('\t') == id }) return true
+        return st.saverLock && st.saverLockedOnly && st.saverLocked.isNotEmpty() && id !in st.saverLocked
+    }
+    /** Goes up when a hidden video is shown again: the background's list is made again with it. */
+    val listRev = androidx.compose.runtime.mutableIntStateOf(0)
     /** That video's id (the ids the screensaver's Lock & release and Hidden videos use), or null. */
     fun nowId(): String? = nowItem?.let { com.glasslauncher.tv.saver.AerialSource.idOfUrl[it] }
     /** The video before (◀ on the screensaver on the home screen). */
@@ -336,6 +346,12 @@ fun VideoBackground(list: List<String>, start: Int, playing: Boolean, advance: B
     // (Under the cameras: where the video was when it let go, and when it was taken up again; see below.)
     val camsHeld = remember { longArrayOf(-1L, 0L) }
     var cover by remember { mutableStateOf(false) }
+    // Every video failed and the player gave up (often the network): tried again when the network is back.
+    val gaveUp = remember { BooleanArray(1) }
+    val netRev = com.glasslauncher.tv.data.NetState.rev.intValue
+    val camsOpen = com.glasslauncher.tv.MultiCamOverlay.open.value
+    // (Also when it plays again: the network back while Glassio was behind something left it dead.)
+    androidx.compose.runtime.LaunchedEffect(netRev, playing, camsOpen) { if (gaveUp[0] && playing && !camsOpen) { gaveUp[0] = false; Glog.i("Background video: trying again (network back)"); player.prepare() } }
     // YouTube videos the note about not playing was shown for (once each while this background is up).
     val toldAbout = remember { HashSet<String>() }
     // This background has gone (another kind chosen meanwhile): what was still under way for it does nothing.
@@ -369,8 +385,14 @@ fun VideoBackground(list: List<String>, start: Int, playing: Boolean, advance: B
             override fun onPlayerError(e: androidx.media3.common.PlaybackException) {
                 com.glasslauncher.tv.data.MediaLog.error("Background video", player, e, hevcOf = st)
                 // That one doesn't play (gone from the feed, network): the next one, a few times.
-                if (++errors <= list.size.coerceAtMost(6) && list.size > 1) { player.seekToNextMediaItem(); player.prepare() }
+                if (++errors <= list.size.coerceAtMost(6) && list.size > 1) {
+                    // (The next one that may play: the list is no longer made again when a video is hidden or released.)
+                    var to = (player.currentMediaItemIndex + 1).mod(player.mediaItemCount); var n = 0
+                    while (n++ < player.mediaItemCount && CustomBackground.passOver(st, list.getOrNull(to))) to = (to + 1).mod(player.mediaItemCount)
+                    player.seekTo(to, 0L); player.prepare()
+                }
                 else {
+                    gaveUp[0] = true
                     // Nothing else to go to (the one video chosen, or every one failed). A YouTube video that YouTube
                     // doesn't hand out (the ones made for children, #60 / #61: "This video is not available" to every
                     // way of asking that needs no sign-in) left the page black while the glass still showed the video's
@@ -458,8 +480,11 @@ fun VideoBackground(list: List<String>, start: Int, playing: Boolean, advance: B
             // screensaver's whole length on the way home (his report: "the sync isn't right").
             val sv = com.glasslauncher.tv.saver.SaverControl
             val title = sv.endedTitle.takeIf { st.saverSameVideo && st.bgMode == "aerial" && android.os.SystemClock.uptimeMillis() - sv.endedAt < 60_000L }
-            val at = title?.let { t -> list.indexOfFirst { CustomBackground.aerialTitles[it] == t } }?.takeIf { it >= 0 }
-            sv.endedTitle = null
+            // By the video's id (several of Apple's share a name: Hawaii, Los Angeles…), else by its name.
+            val endedId = sv.endedId
+            val at = title?.let { t -> list.indexOfFirst { endedId != null && com.glasslauncher.tv.saver.AerialSource.idOfUrl[it] == endedId }.takeIf { it >= 0 }
+                ?: list.indexOfFirst { CustomBackground.aerialTitles[it] == t } }?.takeIf { it >= 0 }
+            sv.endedTitle = null; sv.endedId = null
             if (at != null) {
                 // (The same video a moment further on is usually in the player's buffer already: no loading.)
                 // (The stand-in frame is from when the screensaver began: another moment, or another video. The
@@ -502,21 +527,44 @@ fun VideoBackground(list: List<String>, start: Int, playing: Boolean, advance: B
     val switching = remember { kotlinx.coroutines.sync.Mutex() }
     suspend fun toNext(fadeMs: Int, by: Int = 1) = switching.withLock {
         if (player.mediaItemCount < 2) return@withLock
-        androidx.compose.animation.core.animate(dim.floatValue, 1f, animationSpec = androidx.compose.animation.core.tween(fadeMs)) { v, _ -> dim.floatValue = v }
-        player.seekTo((player.currentMediaItemIndex + by).mod(player.mediaItemCount), 0L)
-        // The next one's first frame (from the cache: at once); not for ever, if it never comes.
-        var w = 0
-        while (!rendered && w < 10_000) { kotlinx.coroutines.delay(50); w += 50 }
-        if (!rendered) androidx.compose.animation.core.animate(dim.floatValue, 0f, animationSpec = androidx.compose.animation.core.tween(600)) { v, _ -> dim.floatValue = v }
+        com.glasslauncher.tv.saver.SaverControl.loopUrl = null
+        // The next one in that direction that may play (*Don't show it again* and a release under *Only locked videos* no
+        // longer make the list again: it started over from its first video).
+        var to = (player.currentMediaItemIndex + by).mod(player.mediaItemCount)
+        var passed = 0
+        while (passed++ < player.mediaItemCount && CustomBackground.passOver(st, list.getOrNull(to)))
+            to = (to + by).mod(player.mediaItemCount)
+        var moved = false
+        try {
+            androidx.compose.animation.core.animate(dim.floatValue, 1f, animationSpec = androidx.compose.animation.core.tween(fadeMs)) { v, _ -> dim.floatValue = v }
+            player.seekTo(to, 0L)
+            moved = true
+            // The next one's first frame (from the cache: at once); not for ever, if it never comes.
+            var w = 0
+            while (!rendered && w < 10_000) { kotlinx.coroutines.delay(50); w += 50 }
+            if (!rendered) androidx.compose.animation.core.animate(dim.floatValue, 0f, animationSpec = androidx.compose.animation.core.tween(600)) { v, _ -> dim.floatValue = v }
+        } finally {
+            // Stopped in the middle of the fade (the screensaver ended, Glassio left): the page was left part black.
+            if (!moved) kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                androidx.compose.animation.core.animate(dim.floatValue, 0f, animationSpec = androidx.compose.animation.core.tween(300)) { v, _ -> dim.floatValue = v }
+            }
+        }
     }
     // Shuffle (and the screensaver on the home screen, which always goes on to the next one unless the video is
     // kept): near the end of each video.
     val homeSaver = com.glasslauncher.tv.saver.HomeSaver.state.value == 1 && com.glasslauncher.tv.saver.HomeSaver.onBackground
-    androidx.compose.runtime.LaunchedEffect(ready, playing, homeSaver) {
+    androidx.compose.runtime.LaunchedEffect(ready, playing, homeSaver, advance) {
+        // (Set here too: only set when the player was made, a change of Shuffle left it on "repeat all".)
+        player.repeatMode = if (advance && list.size > 1) androidx.media3.common.Player.REPEAT_MODE_ALL else androidx.media3.common.Player.REPEAT_MODE_ONE
         if (!(advance || homeSaver) || list.size < 2 || !ready || !playing) return@LaunchedEffect
         while (true) {
             kotlinx.coroutines.delay(100)
-            if (homeSaver && com.glasslauncher.tv.saver.SaverControl.locked(st)) continue
+            // *Loop this video*: it plays again from its start (the player repeats it). A kept video goes on like the
+            // screensaver's own player does: with *Only locked videos* every one is kept, and One player stood still.
+            com.glasslauncher.tv.saver.SaverControl.seekNearEnd = { ms -> android.os.Handler(android.os.Looper.getMainLooper()).post { if (player.duration > ms) { player.seekTo(player.duration - ms); Glog.i("QA: background video to ${ms / 1000} s before its end") } } }
+            val hold = homeSaver && com.glasslauncher.tv.saver.SaverControl.looping()
+            player.repeatMode = if (hold || !advance) androidx.media3.common.Player.REPEAT_MODE_ONE else androidx.media3.common.Player.REPEAT_MODE_ALL
+            if (hold) continue
             val d = player.duration; val p = player.currentPosition
             if (d <= 2000 || p < d - 900) continue
             toNext(700)

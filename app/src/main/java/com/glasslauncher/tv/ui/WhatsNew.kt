@@ -42,7 +42,7 @@ import com.glasslauncher.tv.GlassApp
  */
 object WhatsNew {
     /** Bumped when the tour has new pages: everyone who updates sees it once. */
-    const val ID = 74
+    const val ID = 75
 
     /** [support]: the page ends with "Send a gift card" and "Done" instead of "Next". */
     class Page(val title: String, val points: List<String>, val where: String, val qr: String? = null, val support: Boolean = false)
@@ -69,6 +69,13 @@ object WhatsNew {
             "Something wrong? Settings → About → Report a problem.",
             "Press ▶ to see what's new.",
         ), "Settings → About → What's new"),
+        // (New in 5.1.)
+        Page("New in 5.1", listOf(
+            "Favourite photos: ♥ the photo on screen from the menu's Background page; Only favourites plays just them.",
+            "Loop this video: hold OK on a video of the screensaver; it plays again and again until ◀ ▶.",
+            "The menu's Background and Screensaver pages in order, with one Videos page for both; Settings → Background & screensaver in short pages.",
+            "A profile's PIN can be asked only when changing to it, not every time the TV starts.",
+        ), "Menu → Background · Settings → Background & screensaver"),
         // (New in 5.0.)
         Page("Floating icons", listOf(
             "The dock as one row of icons standing on their own, with no dock behind them: square, round, wide, or the logo alone.",

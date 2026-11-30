@@ -2,6 +2,29 @@
 
 What changed in each version of Glassio. Downloads: [Releases](https://github.com/mohammadmrh12/glassio/releases) · [العربية](docs/CHANGELOG.ar.md)
 
+## 5.1.0 — favourite photos, loop a video, a tidier menu and settings
+
+- **Favourite photos:** with Photos as the background, *Favourite this photo* ♥ in the menu's Background page keeps
+  the photo on screen (a copy on the TV, so it stays whatever the source does). *Only favourites* plays just them;
+  Settings → Background & screensaver → Photos → *Your favourites* shows each one now or takes it out.
+- **Loop this video** (#55): hold OK on a video of the screensaver (the menu that asks), and it plays again and again
+  until ◀ ▶ or the screensaver ends. On the screensaver's own screen and with One player.
+- **The menu's Background and Screensaver pages, in order:** where the background comes from first, then its clock,
+  then what shows over it; the screensaver's own choices on its page; the videos (collections, words, your videos,
+  shuffle, quality, Lock & release) on one *Videos* page that both open.
+- **Settings → Background & screensaver** is a short page now (29 rows instead of about 90), with pages for the
+  background video, photos, the large clock, the info, the videos, what shows on the screensaver and trailers.
+- **Ask for the PIN → When changing profile** (#62): a profile's PIN only when you change to it, never when the TV
+  starts or wakes on it.
+- **Fixes:** *Play one video only* kept playing one video after *Plays* was set to all of them (#55); One player stood
+  still on a kept video (with *Only locked videos* on, on every video); *Keep this video* / *Don't show it again* in the
+  menu could act on the video before; hiding a video no longer starts the background over from its first video, and
+  showing it again brings it back; *Same video as the screensaver* finds the video by its id (several of Apple's share
+  a name); *Delete saved videos* no longer leaves the background black; a screensaver video that recovers isn't
+  skipped, and a looped one that fails no longer freezes it; the background tries again when the network is back;
+  the Videos page's *Shuffle* also counts for My videos on the background; the menu's *Starts after* has Settings'
+  times; the menu's long pages always show whole rows.
+
 ## 5.0.0 — floating icons, one colour for the look, clocks, a sleep timer
 
 - **Floating icons** (Settings → Dock & icons → *Floating icons, no dock*, off by default; also in the menu's Themes):

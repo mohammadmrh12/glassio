@@ -224,6 +224,13 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
             else @Suppress("UnspecifiedRegisterReceiverFlag") registerReceiver(r, f)
         }
         Bg.io("glass-start") { runCatching { DevHooks.key(this) } }
+        // QA broadcasts (dev key checked inside): hooks that keep the screensaver up.
+        run {
+            val r = object : android.content.BroadcastReceiver() { override fun onReceive(c: android.content.Context, i: android.content.Intent) { DevHooks.broadcast(this@GlassApp, i) } }
+            val f = android.content.IntentFilter("com.glasslauncher.tv.QA")
+            if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(r, f, android.content.Context.RECEIVER_EXPORTED)
+            else @Suppress("UnspecifiedRegisterReceiverFlag") registerReceiver(r, f)
+        }
         // Remote buttons the TV keeps for itself, read through TV access (waits while none is mapped).
         com.glasslauncher.tv.data.RawKeys.start(this)
         // Manage from phone set to Always: the page is there whenever Glassio runs (the network may come a moment later).

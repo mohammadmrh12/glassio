@@ -115,9 +115,10 @@ Stop trailer	Fragmanı durdur
 Trailer	Fragman
 Don't show it again	Bir daha gösterme
 Keep this video	Bu videoyu sakla
+Loop this video	Bu videoyu döngüye al
 Release this video	Bu videoyu bırak
 Who is watching?	Kim izliyor?
-Won't show again · Settings → Background & screensaver → Hidden videos	Bir daha gösterilmeyecek · Ayarlar → Arka plan ve ekran koruyucu → Gizli videolar
+Won't show again · Settings → Background & screensaver → Videos → Hidden videos	Bir daha gösterilmeyecek · Ayarlar → Arka plan ve ekran koruyucu → Videolar → Gizli videolar
 App info	Uygulama bilgisi
 App info is not available on this device	Uygulama bilgisi bu cihazda yok
 Apps folder hidden. Show it again: Settings → Dock & icons	Uygulamalar klasörü gizlendi. Tekrar göstermek için: Ayarlar → Dock ve simgeler
@@ -273,12 +274,12 @@ A list of your earlier searches under the bar while it is empty: OK on one searc
 A live camera in the corner, over any app	Köşede, her uygulamanın üstünde canlı kamera
 A music app selected in the dock with nothing playing: its icon and Play. Off: its rows, or the carousel (its player still comes while its song is on)	Dock'ta seçili, hiçbir şey çalmayan bir müzik uygulaması: simgesi ve Oynat. Kapalıyken: satırları ya da karusel (şarkısı çalarken oynatıcısı yine gelir)
 A Music icon (move, hide and change it like an app): opens the player	Bir Müzik simgesi (uygulama gibi taşı, gizle, değiştir): oynatıcıyı açar
-A new one when each ends, fading through black like the screensaver	Her biri bitince yenisi, ekran koruyucu gibi siyaha geçerek
 A paused song goes	Duraklatılmış şarkı kalkar
 A picture or a video of your own as the background, from a link or the folder	Arka plan olarak kendi resmin ya da videon, bağlantıdan veya klasörden
 A pill appears next to the clock when a new version is out.	Yeni sürüm çıkınca saatin yanında bir hap görünür.
 A random mix from all your catalogs (different titles each time), fetched again on its own	Tüm kataloglarından rastgele bir karışım (her seferinde farklı yapımlar), kendiliğinden yeniden alınır
 A random order (else the source's own order)	Rastgele sıra (kapalıyken kaynağın kendi sırası)
+A random order. Off: the collections' order	Rastgele sıra. Kapalı: koleksiyonların sırası
 A room or a group of lights · press again: on	Bir oda ya da ışık grubu · tekrar bas: aç
 A row that sets it: OK goes to the next time (15 min … 2 h), then off	Bunu ayarlayan bir satır: OK sonraki süreye geçer (15 min … 2 h), sonra kapalı
 A Search row in the side menu; a remote button can open it too (System → Remote buttons)	Yan menüde bir Ara satırı; bir kumanda düğmesi de açabilir (Sistem › Kumanda düğmeleri)
@@ -320,6 +321,7 @@ Add-ons asked	Sorulan eklentiler
 Add-ons asked for sources	Kaynak için sorulan eklentiler
 Add-ons from my Nuvio account	Nuvio hesabımdaki eklentiler
 Add-ons, tokens, icons, cameras, videos and backups from your phone's browser	Eklentiler, belirteçler, simgeler, kameralar, videolar ve yedekler telefonunun tarayıcısından
+Added to your favourite photos	Favori fotoğraflarınıza eklendi
 After 1 min	1 dk sonra
 After each new photo or video	Her yeni fotoğraf ya da videodan sonra
 After each new trailer	Her yeni fragmandan sonra
@@ -422,6 +424,7 @@ Backdrop gallery	Arka görsel galerisi
 Background	Arka plan
 Background & glass	Arka plan ve cam
 Background & screensaver	Arka plan ve ekran koruyucu
+Background video	Arka plan videosu
 Balanced	Dengeli
 Banners fill the plate	Banner'lar plakayı doldurur
 Bar	Çubuk
@@ -614,7 +617,7 @@ Every setting is as it comes	Tüm ayarlar varsayılan halinde
 Every setting, catalog, Library and Continue Watching (no sign-ins), saved to Download/Glassio on the TV (also from the phone page)	Tüm ayarlar, kataloglar, Kitaplık ve İzlemeye devam (girişler hariç), TV'de Download/Glassio'ya kaydedilir (telefon sayfasından da)
 Every setting, catalog, Library, Continue Watching, account and token, saved to Download/Glassio on the TV (also from the phone page). Keep it private	Tüm ayarlar, kataloglar, Kitaplık, İzlemeye devam, hesap ve belirteçler, TV'de Download/Glassio'ya kaydedilir (telefon sayfasından da). Gizli tut
 Every time	Her seferinde
-Every time: when the TV starts or wakes, and when you change to this profile. Automatic: this TV opens it without the PIN	Her seferinde: TV açıldığında veya uyandığında ve bu profile geçtiğinizde. Otomatik: bu TV profili PIN olmadan açar
+Every time: when the TV starts or wakes, and when you change to this profile. When changing profile: only then, never at a start or a wake. Automatic: this TV opens it without the PIN	Her seferinde: TV açıldığında ya da uyandığında ve bu profile geçtiğinizde. Profil değiştirirken: yalnızca o zaman, açılışta ya da uyanışta asla. Otomatik: bu TV onu PIN olmadan açar
 Every title in progress, or one of them	Devam eden tüm yapımlar ya da yalnızca biri
 Every title is back to the Artwork setting	Tüm yapımlar Görsel ayarına döndü
 Every video (Apple, Amazon or your link) is saved as it plays and starts at once next time	Her video (Apple, Amazon ya da senin bağlantın) oynarken kaydedilir ve bir dahaki sefere hemen başlar
@@ -626,6 +629,8 @@ Extra icons	Ek simgeler
 Fade	Soldur
 Fade between slides (lower = faster)	Slaytlar arası geçiş (düşük = hızlı)
 Fade between videos	Videolar arası geçiş
+Favourite photos	Favori fotoğraflar
+Favourite this photo	Bu fotoğrafı favorilere ekle
 Favourites in the Library	Kitaplık'ta favoriler
 Fill the screen (no black bars), its own shape, or a window by the buttons (shaped like the trailer)	Ekranı doldur (siyah çubuk yok), kendi şekli ya da düğmelerin yanında bir pencere (fragman şeklinde)
 Films	Filmler
@@ -812,10 +817,11 @@ In the Library	Kitaplık'ta
 In the Library: OK opens the title like the carousel. Hold OK (or Menu) to remove it.	Kitaplık'ta: OK yapımı karusel gibi açar. Kaldırmak için OK'a (ya da Menu'ye) basılı tut.
 In the middle of the screen (also: menu → Camera, then OK)	Ekranın ortasında (ayrıca: menü → Kamera, sonra OK)
 In the middle of your own background, like a phone's lock screen	Kendi arka planının ortasında, telefon kilit ekranı gibi
+In the middle of your own background, like a phone's lock screen; its look counts for the screensaver's too	Kendi arka planınızın ortasında, telefonun kilit ekranı gibi; görünümü ekran koruyucununki için de geçerli
 In the open island a name too long scrolls by (off: shortened with …)	Açık adada çok uzun bir ad kayar (kapalıyken … ile kısaltılır)
 In the open island, beside the bars; above the song when its name is long. The weather shows when it is on somewhere (top bar, menu)	Açık adada, çubukların yanında; şarkı adı uzunsa şarkının üstünde. Hava durumu, bir yerde açıksa görünür (üst çubuk, menü)
 In the search	Aramada
-Info over photos	Fotoğrafların üstünde bilgi
+Info over photos and videos	Fotoğraf ve videoların üstündeki bilgiler
 Info position	Bilgi konumu
 Info shows for	Bilginin görünme süresi
 Info style	Bilgi stili
@@ -846,6 +852,7 @@ its own	kendi
 Its page in Stremio	Stremio'daki sayfası
 Its place in the area	Alandaki yeri
 Its player with nothing playing	Hiçbir şey çalmazken oynatıcısı
+Its quality, whether it moves on to the next one, and the same video as the screensaver	Kalitesi, sıradakine geçip geçmediği ve ekran koruyucuyla aynı video
 Its size, camera, how long it shows, its words and chime	Boyutu, kamerası, görünme süresi, yazısı ve zil sesi
 Its TV sign-in page (optional)	TV giriş sayfası (isteğe bağlı)
 Jellyfin account	Jellyfin hesabı
@@ -868,6 +875,7 @@ Language	Dil
 Large	Büyük
 Large clock	Büyük saat
 Large clock in this colour	Büyük saat bu renkte
+Large clock on the screensaver	Ekran koruyucuda büyük saat
 Large: the titles and the videos as big as fits above the dock with both rows whole. Standard: the smaller cards	Büyük: başlıklar ve videolar, iki satır da tam görünecek şekilde dock'un üstüne sığdığı kadar büyük. Standart: daha küçük kartlar
 Largest file	En büyük dosya
 Last	Son
@@ -903,6 +911,7 @@ Live view in the menu, like Apple TV (◀ ▶ switches camera)	Menüde canlı g�
 Living room	Oturma odası
 Lock & release	Kilitle ve bırak
 Lock an app: hold OK on it in the dock → Lock. It then asks for the code when opened from Glassio: ▲ ▼ change a digit, ◀ ▶ move, and it opens as soon as the code is right.	Uygulama kilitle: dock'ta üzerinde OK'a basılı tut → Kilitle. Glassio'dan açılırken kodu sorar: ▲ ▼ rakamı değiştirir, ◀ ▶ gezinir ve kod doğru olunca hemen açılır.
+Locked and hidden videos	Kilitli ve gizli videolar
 Locked app: its channels don't show	Kilitli uygulama: kanalları görünmez
 Logo image, plain text, or nothing	Logo resmi, düz yazı ya da hiçbiri
 Logo only	Yalnızca logo
@@ -914,6 +923,7 @@ Look & menu	Görünüm ve menü
 Looking for Glassio on your network…	Ağında Glassio aranıyor…
 Looks at the latest release on GitHub	GitHub'daki son sürüme bakar
 Looks for the Hue bridge on this network	Bu ağda Hue köprüsünü arar
+Loops one	Birini tekrarlar
 Lower	Daha düşük
 Lyrics	Şarkı sözleri
 Lyrics sources	Söz kaynakları
@@ -941,6 +951,7 @@ More apps make the icons smaller	Uygulama arttıkça simgeler küçülür
 More results	Daha fazla sonuç
 Move, hide and change it like an app	Uygulama gibi taşı, gizle, değiştir
 Moves each time	Her seferinde kayar
+Moves on	Sıradakine geçer
 Moves the icons to the right, or to the left. They never leave the screen: fewer show at a time	Simgeleri sağa ya da sola kaydırır. Ekrandan hiç çıkmazlar: aynı anda daha azı görünür
 Moves the icons up the screen a little	Simgeleri ekranda biraz yukarı taşır
 Moves with each video	Her videoyla hareket eder
@@ -958,6 +969,7 @@ Music icon	Müzik simgesi
 Music island	Müzik adası
 Music mode	Müzik modu
 Music on	Müzik açık
+Muted	Sessiz
 My picture	Resmim
 My picture: another picture from the folder every "Change every"	Resmim: her "Değişme sıklığı" süresinde klasörden başka bir resim
 My pictures & videos	Resimlerim ve videolarım
@@ -988,6 +1000,7 @@ New settings	Yeni ayarlar
 New titles first	Yeni yapımlar önce
 Next to Play (Apple TV buttons). Hold OK on Play has Trailer too	Oynat'ın yanında (Apple TV düğmeleri). Oynat'ta OK'a basılı tutmada da Fragman var
 Next to the settings button	Ayarlar düğmesinin yanında
+Next video when one ends	Biri bitince sonraki video
 No add-ons yet	Henüz eklenti yok
 No app on this TV has published channels yet. Open YouTube, Netflix… once and come back.	Bu TV'de henüz kanal yayınlayan uygulama yok. YouTube, Netflix… uygulamalarını bir kez açıp geri dön.
 No background	Arka plan yok
@@ -998,9 +1011,12 @@ No cameras yet: find them on your network or add a link above. From the phone pa
 No catalogs yet. Add an add-on first	Henüz katalog yok. Önce bir eklenti ekle
 No catalogs yet. Add an add-on first.	Henüz katalog yok. Önce bir eklenti ekle.
 No entertainment area on the bridge. Make one in the Hue app (Settings → Entertainment areas) and place the lights around the TV: each then takes the colour of its side of the screen by itself	Köprüde eğlence alanı yok. Hue uygulamasında (Ayarlar → Eğlence alanları) bir tane oluştur ve ışıkları TV'nin etrafına yerleştir: her biri ekranın kendi tarafının rengini kendiliğinden alır
+No favourite photos yet: while a photo shows, ♥ it from the menu (Background page)	Henüz favori fotoğraf yok: bir fotoğraf görünürken menüden (Arka plan sayfası) ♥'ya basın
+No favourite photos yet: ♥ one first	Henüz favori fotoğraf yok: önce birine ♥
 No hidden titles	Gizli yapım yok
 No limit	Sınır yok
 No main TV found. On the other TV: Settings → System → Sync between TVs → This TV → Main TV (both on the same network)	Ana TV bulunamadı. Diğer TV'de: Ayarlar → Sistem → TV'ler arası eşitleme → Bu TV → Ana TV (ikisi de aynı ağda)
+No photo on screen yet	Ekranda henüz fotoğraf yok
 No results	Sonuç yok
 No rows of its own · OK → Rows from	Kendi satırı yok · OK → Satırların kaynağı
 No sensors found	Sensör bulunamadı
@@ -1008,7 +1024,6 @@ No streaming app on this TV yet	Bu TV'de henüz yayın uygulaması yok
 No streaming service's app on this TV yet	Bu TV'de henüz bir yayın servisinin uygulaması yok
 No TV follows this one now	Şu an bu TV'yi izleyen TV yok
 No TV follows this one yet.	Bu TV'yi henüz izleyen TV yok.
-No videos yet: add a link below or upload one from your phone	Henüz video yok: aşağıdan bağlantı ekle ya da telefonundan yükle
 No YouTube app or SmartTube on this TV	Bu TV'de YouTube uygulaması veya SmartTube yok
 None	Yok
 None (original icons)	Yok (özgün simgeler)
@@ -1052,23 +1067,23 @@ Off by itself: one failed to play on this TV (a green or black picture). Only H.
 Off while the type is the TV's screensaver app (another process). On: the type becomes Videos, shown on the home screen itself	Tür TV'nin ekran koruyucu uygulaması olduğunda kapalı (başka bir işlem). Açık: tür Videolar olur ve ana ekranın kendisinde gösterilir
 Off: any device at home can show the pop-up. On: Home Assistant adds the header X-Glassio-Token (or ?token= in the link)	Kapalı: evdeki her cihaz pencereyi gösterebilir. Açık: Home Assistant X-Glassio-Token başlığını ekler (ya da bağlantıda ?token=)
 Off: holding OK locks a video, as always. On: a small menu to keep it or never show it again	Kapalı: OK'a basılı tutmak videoyu her zamanki gibi kilitler. Açık: saklamak ya da bir daha göstermemek için küçük bir menü
-Off: in the collections' order	Kapalı: koleksiyonların sırasında
 Off: only the icons, no glass behind them	Kapalı: yalnızca simgeler, arkalarında cam yok
 Off: the trailers play muted	Kapalı: fragmanlar sessiz oynar
 Office	Ofis
 Official	Resmi
 OK on a poster opens the title in Nuvio · ◀ ▶ the next or the one before	Afişte OK yapımı Nuvio'da açar · ◀ ▶ sonraki ya da önceki
 OK on a title	Bir yapımda OK
+OK on one: show it now, or take it out	Birinde OK: şimdi göster ya da çıkar
 OK picks an app up, ◀ ▶ moves it, OK puts it down. Hold OK (or Menu) for its options.	OK uygulamayı alır, ◀ ▶ taşır, OK bırakır. Seçenekler için OK'a (ya da Menu'ye) basılı tut.
 OK: choose	OK: seç
 On	Açık
 On pictures and photos with open sky (yours too): what stands in front (a mountain, a tower, a tree) covers the lower part of the large clock. Worked out on the TV, once per photo (a 33 MB model is downloaded the first time)	Açık gökyüzü olan resim ve fotoğraflarda (seninkiler de): öndeki şey (dağ, kule, ağaç) büyük saatin alt kısmını kapatır. TV'de, fotoğraf başına bir kez hesaplanır (ilk seferde 33 MB'lık bir model indirilir)
+On screen	Ekranda
 On the home screen too	Ana ekranda da
 On the home screen: the catalog titles in a new random order	Ana ekranda: katalog yapımları yeni bir rastgele sırada
 On the Inputs icon's page (hold OK on it there to change its icon)	Girişler simgesinin sayfasında (simgesini değiştirmek için orada OK'a basılı tut)
 On the screensaver	Ekran koruyucuda
 On the Search icon ▼ doesn't open the Library, and ▲ from the search bar doesn't go to the menu	Arama simgesindeyken ▼ Kitaplığı açmaz, arama çubuğundan ▲ menüye gitmez
-On the TV	TV'de
 On the video screensaver	Video ekran koruyucuda
 On the whole screen	Tam ekranda
 On the whole screen, the selected camera's sound plays by itself (cameras that send sound)	Tam ekranda seçili kameranın sesi kendiliğinden çalar (ses gönderen kameralar)
@@ -1077,10 +1092,12 @@ On: following your music apps	Açık: müzik uygulamaların izleniyor
 On: it starts in every app when the TV is idle, not only on the home screen	Açık: TV boştayken yalnızca ana ekranda değil, her uygulamada başlar
 On: its rows. Off: its player (also with nothing playing)	Açık: satırları. Kapalı: oynatıcısı (hiçbir şey çalmazken de)
 On: the exact open apps, while USB debugging is on. Off, or with USB debugging off: the apps used lately, no ADB needed	Açık: USB hata ayıklama açıkken tam olarak açık olan uygulamalar. Kapalıyken ya da USB hata ayıklama kapalıyken: son kullanılan uygulamalar, ADB gerekmez
+On: the next video when each ends, fading through black like the screensaver (the order: Screensaver · Videos → Shuffle). Off: the same video on a loop	Açık: her video bitince sonraki, ekran koruyucu gibi siyahtan geçerek (sıra: Ekran koruyucu · Videolar → Karıştır). Kapalı: aynı video döngüde
 One by one, top left (like Netflix)	Tek tek, sol üstte (Netflix gibi)
 One colour	Tek renk
 One colour for the look: through all the glass (dock, icons, menus, island, panels), and the floating icons' plain plates. From the list, or the colour of the picture, video or title behind	Görünüm için tek renk: tüm camda (dock, simgeler, menüler, ada, paneller) ve yüzen simgelerin sade plakalarında. Listeden ya da arkadaki resmin, videonun veya yapımın rengi
 One Inputs icon (move, hide and change it like an app): its inputs show above the dock, like the Music icon's music apps. Hold OK on an input there: its icon, order, hide	Tek bir Girişler simgesi (uygulama gibi taşı, gizle, değiştir): girişleri, Müzik simgesinin müzik uygulamaları gibi dock'un üstünde görünür. Orada bir girişte OK'a basılı tut: simgesi, sırası, gizleme
+One library for the screensaver and the background: collections, your videos, quality, shuffle, locked and hidden videos	Ekran koruyucu ve arka plan için tek kitaplık: koleksiyonlar, videolarınız, kalite, karıştırma, kilitli ve gizli videolar
 One look for the dock, the icons and the menu. Black ones keep the dock clear (matte)	Dock, simgeler ve menü için tek görünüm. Siyah olanlar dock'u şeffaf (mat) tutar
 One player	Tek oynatıcı
 One row	Tek satır
@@ -1095,6 +1112,7 @@ One video	Tek video
 One way only: what you change here in a synced part is replaced by the main TV's next change. Apps not installed on this TV are left out of its dock.	Tek yönlü: eşitlenen bir bölümde burada yaptığın değişiklik, ana TV'nin sonraki değişikliğiyle değişir. Bu TV'de yüklü olmayan uygulamalar dock'ta yer almaz.
 Online	Çevrimiçi
 Only apps the TV doesn't need are listed: reports, ads and installers. Starting, the remote, sound, casting, the Play Store and updates are never touched. Nothing is removed, and a reset of the TV brings everything back.	Yalnızca TV'nin ihtiyaç duymadığı uygulamalar listelenir: raporlar, reklamlar ve yükleyiciler. Başlatma, kumanda, ses, yayınlama, Play Store ve güncellemelere asla dokunulmaz. Hiçbir şey silinmez ve TV'yi sıfırlamak her şeyi geri getirir.
+Only favourites	Yalnızca favoriler
 Only locked videos	Yalnızca kilitli videolar
 Only on my services	Yalnızca servislerimde
 Only on the carousel	Yalnızca karuselde
@@ -1138,6 +1156,7 @@ Pexels key	Pexels anahtarı
 Pexels words	Pexels kelimeleri
 Philips Hue lights in the colours of what's on screen: the backdrop, the poster or the logo, videos and trailers, the music's artwork	Philips Hue ışıkları ekrandakinin renklerinde: arka görsel, afiş ya da logo, videolar ve fragmanlar, müziğin görseli
 Philips Hue lights in the colours of what's on screen: the backdrop, the poster or the logo, videos, the music's artwork	Philips Hue ışıkları ekrandakinin renklerinde: arka görsel, afiş ya da logo, videolar, müziğin görseli
+Photo	Fotoğraf
 Photos	Fotoğraflar
 Photos (4K)	Fotoğraflar (4K)
 Photos from	Fotoğrafların kaynağı
@@ -1169,7 +1188,6 @@ Play + Next: like Apple TV, Right or OK on the round button shows the next title
 Play my videos	Videolarımı oynat
 Play one video only	Yalnızca tek video oynat
 Play only	Yalnızca Oynat
-Play only one of them	Yalnızca birini oynat
 Play opens Jellyfin	Oynat Jellyfin'i açar
 Play opens the app	Oynat uygulamayı açar
 Play opens the streaming app	Oynat yayın uygulamasını açar
@@ -1180,6 +1198,7 @@ Player size	Oynatıcı boyutu
 Playlist	Oynatma listesi
 Plays	Oynatır
 Plays just the videos you locked (when there are some). Also in the menu's Screensaver page	Yalnızca kilitlediğin videoları oynatır (varsa). Menünün Ekran koruyucu sayfasında da
+Plays just your favourite photos (Photos from → Favourite photos)	Yalnızca favori fotoğraflarınızı gösterir (Fotoğrafların kaynağı → Favori fotoğraflar)
 Plays the first that fits	Uyan ilkini oynatır
 PlayStation gift card (PSN, USA)	PlayStation hediye kartı (PSN, ABD)
 Pop-up look	Pencere görünümü
@@ -1274,10 +1293,6 @@ Scan with your phone and press Upload a picture. This closes by itself when it a
 Scan, then paste the Client ID from simkl.com/settings/developer under Accounts. Sign-in follows here.	Tara, sonra simkl.com/settings/developer adresinden Accounts altındaki Client ID'yi yapıştır. Giriş burada devam eder.
 Screensaver	Ekran koruyucu
 Screensaver · Also on it	Ekran koruyucu · Üstünde ayrıca
-Screensaver · Locked videos	Ekran koruyucu · Kilitli videolar
-Screensaver · On screen	Ekran koruyucu · Ekranda
-Screensaver · Trailers	Ekran koruyucu · Fragmanlar
-Screensaver · What plays	Ekran koruyucu · Ne oynar
 Screensaver · When	Ekran koruyucu · Ne zaman
 Screensaver's quality	Ekran koruyucu kalitesi
 Scroll long names	Uzun adları kaydır
@@ -1393,6 +1408,7 @@ Someone is at the door	Kapıda biri var
 Song and artist	Şarkı ve sanatçı
 Sound	Ses
 Sound follows the selection	Ses seçimi izler
+Sound, size, logo, details and synopsis of the trailer screensaver	Fragman ekran koruyucusunun sesi, boyutu, logosu, ayrıntıları ve özeti
 SoundCloud's songs under the titles, and Spotify's own search with the words in it	Başlıkların altında SoundCloud şarkıları ve yazdığınız sözcüklerle Spotify'ın kendi araması
 Sources	Kaynaklar
 Sources without a direct address (marked P2P). Stremio plays them only where its streaming server runs; on most TVs they don't start	Doğrudan adresi olmayan kaynaklar (P2P işaretli). Stremio bunları yalnızca yayın sunucusunun çalıştığı yerde oynatır; çoğu TV'de başlamazlar
@@ -1443,7 +1459,9 @@ Synopsis	Özet
 Synopsis language	Özet dili
 System	Sistem
 Take back my agreement	Onayımı geri al
+Take it out	Çıkar
 Taken back	Geri alındı
+Taken out of your favourite photos	Favori fotoğraflarınızdan çıkarıldı
 Tall digits	Uzun rakamlar
 Tall, narrow digits in every style, like Still Glass's. Off: the wide ones	Her stilde Sabit cam'daki gibi uzun, dar rakamlar. Kapalı: geniş olanlar
 Tell it when a title opens	Bir yapım açılınca ona bildir
@@ -1468,6 +1486,7 @@ The bridge's button wasn't pressed: press it, then Connect again	Köprünün dü
 The button at the top that opens the menu	Üstteki menüyü açan düğme
 The cameras filling the screen until Back; the arrows choose one, OK turns its sound on (also: menu → Camera → Whole screen, or a remote button)	Geri'ye kadar ekranı dolduran kameralar; oklar birini seçer, OK sesini açar (ayrıca: menü → Kamera → Tam ekran veya bir kumanda tuşu)
 The chips under the title	Yapımın altındaki etiketler
+The chosen video	Seçilen video
 The clock and the settings button hide while you browse, and come back when you go up to them	Gezinirken saat ve ayarlar düğmesi gizlenir, onlara çıkınca geri gelir
 The clock, the date and the weather at the top, and the background of the settings button's picture	Üstteki saat, tarih ve hava durumu ile ayarlar düğmesi resminin arka planı
 The colour of the switches in Settings, and of a row while you change it	Ayarlar'daki anahtarların ve değiştirirken satırın rengi
@@ -1481,7 +1500,7 @@ The grey page, Glassio's soft coloured lights, or the carousel's picture blurred
 The Hue bridge Glassio is paired with (each TV keeps its own lights and room)	Glassio'nun eşleştiği Hue köprüsü (her TV kendi ışıklarını ve odasını tutar)
 The Jellyfin app isn't on this TV: install it (Google Play: Jellyfin for Android TV) and sign in there to the same server, so titles open in it.	Jellyfin uygulaması bu TV'de yok: yükleyin (Google Play: Jellyfin for Android TV) ve başlıklar orada açılsın diye aynı sunucuya giriş yapın.
 The large clock and its date over your own background take the colour	Kendi arka planınızın üzerindeki büyük saat ve tarihi rengi alır
-The large glass clock in the middle of the screensaver (its look: Large clock, above)	Ekran koruyucunun ortasındaki büyük cam saat (görünümü: yukarıdaki Büyük saat)
+The large glass clock in the middle of the screensaver (its look: the Large clock page, above)	Ekran koruyucunun ortasındaki büyük cam saat (görünümü: yukarıdaki Büyük saat sayfası)
 The Library	Kitaplık
 The lights follow its videos	Işıklar videolarını izler
 The lights that follow the screen, the part of it each one follows and how it takes its colour	Ekranı izleyen ışıklar, her birinin izlediği bölüm ve rengi nasıl aldığı
@@ -1508,6 +1527,8 @@ The open apps, like the Apple TV app switcher	Açık uygulamalar, Apple TV uygul
 The others open a title as usual	Diğerleri yapımı her zamanki gibi açar
 The performance mode and what it sets: picture quality, glass detail and refraction, slide animation, the backdrop gallery, caches and screensaver quality. Off: this TV keeps its own, so a weaker TV stays smooth	Performans modu ve ayarladıkları: resim kalitesi, cam detayı ve kırılması, slayt animasyonu, arka görsel galerisi, önbellekler ve ekran koruyucu kalitesi. Kapalı: bu TV kendininkini korur, böylece zayıf bir TV akıcı kalır
 The phone page's QR code: change settings from your phone	Telefon sayfasının QR kodu: ayarları telefonunuzdan değiştirin
+The photo on screen now (also in the menu's Background page)	Şu an ekrandaki fotoğraf (menünün Arka plan sayfasında da)
+The place, credit, time, date and weather over your photos or videos	Fotoğraf veya videolarınızın üstünde yer, emeği geçen, saat, tarih ve hava durumu
 The row at the top of the results. The others follow in their usual order	Sonuçların en üstündeki satır. Diğerleri her zamanki sırayla gelir
 The row spans the screen whatever the icons' size: with smaller icons more of them show. Off: only as many as Apps in a row says	Simgelerin boyutu ne olursa olsun satır ekranı kaplar: simgeler küçüldükçe daha fazlası görünür. Kapalı: yalnızca Satırdaki uygulamalar'ın dediği kadar
 The same look, lighter on memory and processor: fewer pictures kept ready, less work in the background	Aynı görünüm, bellek ve işlemciye daha hafif: hazır tutulan resimler daha az, arka planda daha az iş
@@ -1644,13 +1665,11 @@ Video from the folder	Klasörden video
 Video link	Video bağlantısı
 Video words	Video kelimeleri
 Videos	Videolar
-Videos as background	Arka plan olarak videolar
 Videos from aerial-videos.netlify.app	aerial-videos.netlify.app'ten videolar
 Videos in the folder	Klasördeki videolar
 Videos under the titles; one opens in the app below	Başlıkların altında videolar; biri aşağıdaki uygulamada açılır
 Videos without it play the nearest one	Olmayan videolar en yakınını oynatır
 Videos you chose never to see again. OK on one shows it again	Bir daha görmek istemediğiniz videolar. Birinin üzerinde OK onu yeniden gösterir
-Videos · the screensaver's and the background's	Videolar · ekran koruyucu ve arka plan için
 Vivid	Canlı
 Volume	Ses seviyesi
 Waiting…	Bekleniyor…
@@ -1666,6 +1685,7 @@ What it shows	Ne gösterir
 What its videos show: aerial, ocean, forest, city…	Videolarında ne olsun: havadan, okyanus, orman, şehir…
 What Jellyfin brings	Jellyfin'in getirdikleri
 What plays	Ne oynar
+What shows over the screensaver's videos: style, clock, date, weather, place, size	Ekran koruyucu videolarının üstünde görünenler: stil, saat, tarih, hava, yer, boyut
 What the icons are until selected: white (dark on a light plate), black, or the look's colour	Simgelerin seçilene kadarki hali: beyaz (açık plakada koyu), siyah ya da görünümün rengi
 What the lights take their colours from	Işıkların renklerini aldığı kaynak
 What the menu shows: the clock, the weather, the Library, themes, the profile, the background and more	Menünün gösterdikleri: saat, hava durumu, Kitaplık, temalar, profil, arka plan ve daha fazlası
@@ -1678,6 +1698,7 @@ What you paused in Stremio	Stremio'da durdurduklarına
 What you watch in Nuvio Legacy, the official app and forks	Nuvio Legacy'de, resmi uygulamada ve çatallarda izlediklerin
 What you're watching as small cards above the dock, the background left whole. Up from the dock goes to them	İzlediğiniz içerik dock'un üstünde küçük kartlar olarak, arka plan bozulmadan. Dock'tan yukarı onlara gider
 What's new	Yenilikler
+When changing profile	Profil değiştirirken
 When Music mode is off	Müzik modu kapalıyken
 When the TV doesn't let you (restricted setting / greyed out). Needs TV access (ADB)	TV izin vermediğinde (kısıtlı ayar / gri). TV erişimi (ADB) gerekir
 When the TV starts or wakes: ask who is watching, or open one profile straight away	TV açılınca ya da uyanınca: kimin izlediğini sor ya da doğrudan bir profili aç
@@ -1688,6 +1709,7 @@ Where and what, at the bottom of the camera	Kameranın altında nerede ve ne
 Where it came from	Nereden geldi
 Where it comes from	Nereden geliyor
 Where the photo or video was taken and who took it	Fotoğraf ya da videonun nerede ve kim tarafından çekildiği
+Where the photos come from, how often they change, and your favourite photos	Fotoğrafların nereden geldiği, ne sıklıkla değiştiği ve favori fotoğraflarınız
 Where the video was filmed	Videonun nerede çekildiği
 Where the words are looked for. All are asked at once and the best answer is kept: word by word before line by line, the song's own writing before Latin letters	Sözlerin nerede aranacağı. Hepsine aynı anda sorulur ve en iyi yanıt tutulur: satır satırdan önce kelime kelime, Latin harflerinden önce şarkının kendi yazısı
 Which apps are locked, the code and its reminder	Hangi uygulamalar kilitli, kod ve hatırlatması
@@ -1729,10 +1751,10 @@ Your add-ons and the catalogs chosen from them	Eklentilerin ve onlardan seçilen
 Your background	Arka planınız
 Your cameras, the corner camera and multi-view, and the doorbell	Kameraların, köşe kamerası ve çoklu görünüm ile kapı zili
 your city	şehriniz
+Your favourites	Favorileriniz
 Your Jellyfin favourites as a row in the Library	Jellyfin favorileriniz Kitaplık'ta bir satır olarak
 Your links	Bağlantıların
 Your links and the videos in the backgrounds folder	Bağlantıların ve arka planlar klasöründeki videolar
-Your links and the videos in the backgrounds folder, with a picture of each. OK plays only that one	Bağlantıların ve arka planlar klasöründeki videolar, her birinin resmiyle. OK yalnızca onu oynatır
 Your links below and the videos in the backgrounds folder	Aşağıdaki bağlantıların ve arka planlar klasöründeki videolar
 Your multi-view cameras filling the screen · OK turns a camera's sound on · Back closes	Çoklu görünüm kameralarınız ekranı doldurur · OK bir kameranın sesini açar · Geri kapatır
 Your own mix of the settings below	Aşağıdaki ayarların kendi karışımın
@@ -1832,13 +1854,13 @@ Island look	Ada görünümü
 Large clock's look	Büyük saatin görünümü
 Lyrics on it	Üzerinde şarkı sözleri
 Moves (screensaver)	Hareket eder (ekran koruyucu)
-My videos too	Videolarım da
 Needs its key (Settings)	Anahtarı gerekir (Ayarlar)
 New photo every	Yeni fotoğraf aralığı
 Next photo	Sonraki fotoğraf
 Next picture	Sonraki resim
 Next video	Sonraki video
 No inputs found. On a TV they come from its own list; on a box like the Google TV Streamer from HDMI-CEC (allow TV access: Glassio settings → System).	Giriş bulunamadı. TV'de kendi listesinden gelir; Google TV Streamer gibi cihazlarda HDMI-CEC'ten gelir (TV erişimine izin ver: Glassio ayarları → Sistem).
+No video on screen yet	Ekranda henüz video yok
 OK again to disconnect	Bağlantıyı kesmek için tekrar OK
 OK: multi-view	OK: çoklu görünüm
 Outline	Çerçeve
@@ -1847,13 +1869,14 @@ Pair a new device	Yeni cihaz eşleştir
 Place name	Yer adı
 Play trailer	Fragmanı oynat
 Posters	Afişler
+Quality behind the glass	Camın arkasındaki kalite
 Scan with your phone (same Wi-Fi) and change any setting there	Telefonunuzla (aynı Wi-Fi) tarayın ve istediğiniz ayarı orada değiştirin
 Screensaver's	Ekran koruyucunun
 Selected icon's glow	Seçili simgenin parlaması
 Starts after	Şu süre sonra başlar
 Starts by itself	Kendiliğinden başlar
 The remote stays connected	Kumanda bağlı kalır
-The screensaver plays the same ones	Ekran koruyucu aynılarını oynatır
+The screensaver and the background play the same ones	Ekran koruyucu ve arka plan aynılarını oynatır
 Titles	Başlıklar
 TV screensaver	TV ekran koruyucusu
 White icons	Beyaz simgeler
@@ -1861,7 +1884,7 @@ White plate	Beyaz plaka
 Whole screen	Tam ekran
 Whole tile	Tüm kutu
 With the picture	Resimle
-Won't show again · Settings → Background & screensaver → Hidden videos brings it back	Bir daha gösterilmeyecek · Ayarlar → Arka plan ve ekran koruyucu → Gizli videolar geri getirir
+Won't show again · Settings → Background & screensaver → Videos → Hidden videos brings it back	Bir daha gösterilmeyecek · Ayarlar → Arka plan ve ekran koruyucu → Videolar → Gizli videolar onu geri getirir
 screensaver did not start	ekran koruyucu başlamadı
 **Sharp glass**: …	**Keskin cam**: …
 Go up to Update and press OK	Güncelle'ye çık ve OK'a bas
@@ -1879,6 +1902,7 @@ A paused song leaves the music island and stays gone (Island → A paused song g
 A PIN for a profile	Profil için PIN
 A profile can ask for its four-digit PIN: when the TV starts, when it wakes after a while, and when you change to that profile.	Bir profil dört haneli PIN'ini isteyebilir: TV açıldığında, bir süre sonra uyandığında ve o profile geçtiğinizde.
 A profile with a PIN in Nuvio uses that one, checked by Nuvio. Any other profile can get a PIN made here, kept on this TV only.	Nuvio'da PIN'i olan bir profil onu kullanır, Nuvio denetler. Diğer profiller için burada bir PIN oluşturulabilir, yalnızca bu TV'de tutulur.
+A profile's PIN can be asked only when changing to it, not every time the TV starts.	Bir profilin PIN'i yalnızca ona geçerken sorulabilir, TV her açıldığında değil.
 A song's words beside the player, in time with the song: the line being sung is bright and lights word by word.	Şarkının sözleri oynatıcının yanında, şarkıyla eş zamanlı: söylenen satır parlaktır ve kelime kelime yanar.
 A tidier menu	Daha derli toplu bir menü
 A title on your server opens on its page in the Jellyfin app.	Sunucunuzdaki bir başlık, Jellyfin uygulamasında kendi sayfasında açılır.
@@ -1900,6 +1924,7 @@ Each button can do three things: a press, a double press and a hold.	Her düğme
 Every camera plays, also with a video behind it: the video waits and gives its decoder back.	Her kamera oynar, arkasında video olsa bile: video bekler ve çözücüsünü geri verir.
 Every screen of Glassio in your language, changed at once.	Glassio'nun her ekranı sizin dilinizde, anında.
 Everything new since Glassio 4.0, page by page, 5's first. Your setup stays as it is: each new thing is a choice.	Glassio 4.0'dan beri her yenilik, sayfa sayfa, önce 5'unkiler. Kurulumunuz olduğu gibi kalır: her yenilik bir seçimdir.
+Favourite photos: ♥ the photo on screen from the menu's Background page; Only favourites plays just them.	Favori fotoğraflar: menünün Arka plan sayfasından ekrandaki fotoğrafa ♥; Yalnızca favoriler sadece onları gösterir.
 Find a film or a series and open it where it can be watched: your streaming apps, Nuvio or Stremio.	Bir film veya dizi bulun ve izlenebildiği yerde açın: yayın uygulamalarınız, Nuvio veya Stremio.
 Glass over the video and the video quality are in the menu too.	Video üzerindeki cam ve video kalitesi de menüde.
 Glassio is free and open source. Scan the code to see every version, report a problem or ask for a feature.	Glassio ücretsiz ve açık kaynaktır. Tüm sürümleri görmek, sorun bildirmek ya da özellik istemek için kodu tara.
@@ -1915,6 +1940,8 @@ Its icon is in the dock. Turn Search off in Settings if you don't want it.	Simge
 Its libraries in the carousel, what you are watching, your favourites in the Library, its titles first in the search.	Karuselde kitaplıkları, izledikleriniz, Kitaplık'ta favorileriniz, aramada önce onun başlıkları.
 Its QR code is in the menu and in Settings' search, ready to scan.	QR kodu menüde ve Ayarlar aramasında, taramaya hazır.
 Lighter	Daha hafif
+Loop this video: hold OK on a video of the screensaver; it plays again and again until ◀ ▶.	Bu videoyu döngüye al: ekran koruyucudaki bir videoda OK'a basılı tutun; ◀ ▶'ye kadar tekrar tekrar oynar.
+Menu → Background · Settings → Background & screensaver	Menü → Arka plan · Ayarlar → Arka plan ve ekran koruyucu
 Menu → Manage from phone	Menü → Telefondan yönet
 Menu → Screensaver / Background → Clock style	Menü → Ekran koruyucu / Arka plan → Saat stili
 Menu → Themes / Background / Screensaver	Menü → Temalar / Arka plan / Ekran koruyucu
@@ -1922,6 +1949,7 @@ Menu → Themes, Background, Screensaver · Settings → Music & app rows	Menü 
 More in the menu	Menüde daha fazlası
 Multi-view never goes past the screen: four cameras two by two, as big as the screen allows.	Çoklu görünüm ekranı asla aşmaz: dört kamera ikiye iki, ekranın izin verdiği kadar büyük.
 Music icon in the dock · Settings → Music & app rows	Dock'taki Müzik simgesi · Ayarlar → Müzik ve uygulama satırları
+New in 5.1	5.1'de yeni
 New job: close the app in front and come back to Glassio.	Yeni görev: öndeki uygulamayı kapatıp Glassio'ya dönmek.
 New Settings	Yeni Ayarlar
 New: what this version added. Changed: every setting you changed, with Back to default.	Yeni: bu sürümün ekledikleri. Değişenler: değiştirdiğiniz her ayar, Varsayılana dön ile birlikte.
@@ -1986,6 +2014,7 @@ The large clock and the top bar can take it as well.	Büyük saat ve üst çubuk
 The large clock's Still Glass style looks like the lock screen: tall digits of thick glass under the date.	Büyük saatin Still Glass stili kilit ekranına benzer: tarihin altında kalın camdan uzun rakamlar.
 The Library scrolls in one smooth movement, also with a button held down.	Kitaplık tek ve akıcı bir hareketle kayar, bir düğme basılı tutulduğunda da.
 The lyrics button of the player and of the open island turns them on and off. Off until you turn it on: the song's name and artist go to the lyrics sources.	Oynatıcının ve açık adanın söz düğmesi onları açıp kapatır. Siz açana kadar kapalıdır: şarkının adı ve sanatçısı söz kaynaklarına gider.
+The menu's Background and Screensaver pages in order, with one Videos page for both; Settings → Background & screensaver in short pages.	Menünün Arka plan ve Ekran koruyucu sayfaları düzenli, ikisi için tek bir Videolar sayfası; Ayarlar → Arka plan ve ekran koruyucu kısa sayfalarda.
 The music player	Müzik oynatıcı
 The open music island shows the time, the date and the weather.	Açık müzik adası saati, tarihi ve hava durumunu gösterir.
 The page stays on with one code for this TV: save it to your phone's home screen and it keeps working.	Sayfa bu TV için tek bir kodla açık kalır: telefonunuzun ana ekranına kaydedin, çalışmaya devam eder.
