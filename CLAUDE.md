@@ -63,7 +63,7 @@
 - Kotlin + Jetpack Compose (TV). One activity (`MainActivity`) with screens Home / Settings / Library, an
   accessibility service for the Home key (`HomeKeyService`), and its own screensaver (`saver/`).
 - Version: see `app/build.gradle.kts` (`versionCode` / `versionName`).
-  - The last published version is **5.2.1 (code 98, stable, 2026-11-30)**; 5.2.0 (code 97); 5.1.0 (code 96, 2026-11-30), public `7d44233`, sha256 `373a5991…47045421`; 5.0.0 (code 95, 2026-11-29); 4.8.1 (code 91, 2026-11-27), public `e5201db`, sha256 `d9827a34…d2431592`; 4.8.0 (code 89, `a8e063b`); 4.7.2 (code 87, `69142ca`); 4.7.1 (code 86, `b7c9f9e`); 4.7.0 (code 85, `d4db232`); 4.6.1 (code 84, `7c4dd9f`); 4.6.0 (code 83, `8b2c496`); 4.5.1 (code 82, `9fe45a7`); 4.5.0 (code 81, `2f851e8`); 4.4.2 (code 80, `c42674e`); 4.4.1 (code 79, `d81b8f9`); 4.4.0 (code 77, `4064a51`); 4.3.0 (code 76, stable, 2026-11-23): public `9af8b7c` on `origin/main`
+  - The last published version is **5.2.2 (code 99, stable, 2026-11-30)**; 5.2.1 (code 98); 5.2.0 (code 97); 5.1.0 (code 96, 2026-11-30), public `7d44233`, sha256 `373a5991…47045421`; 5.0.0 (code 95, 2026-11-29); 4.8.1 (code 91, 2026-11-27), public `e5201db`, sha256 `d9827a34…d2431592`; 4.8.0 (code 89, `a8e063b`); 4.7.2 (code 87, `69142ca`); 4.7.1 (code 86, `b7c9f9e`); 4.7.0 (code 85, `d4db232`); 4.6.1 (code 84, `7c4dd9f`); 4.6.0 (code 83, `8b2c496`); 4.5.1 (code 82, `9fe45a7`); 4.5.0 (code 81, `2f851e8`); 4.4.2 (code 80, `c42674e`); 4.4.1 (code 79, `d81b8f9`); 4.4.0 (code 77, `4064a51`); 4.3.0 (code 76, stable, 2026-11-23): public `9af8b7c` on `origin/main`
     (parent ea23eb4, the privacy policy on 4.2.1), tag `v4.3.0`, *latest*, `Glassio.apk` and `Glassio-4.3.0.apk`
     (sha256 `5c97d378…e92f4241`, downloaded and compared, also through `releases/latest/download/Glassio.apk`; the
     same file is on the Streamer). 4.2.1 (code 74, `85cfac8`) before it.
@@ -3615,3 +3615,6 @@ Run `TV=<tv>:5555 tools/qa/glassqa.py <command>`; output goes to `build/qa/`.
   drew its still frame on top of the board. Now the whole video block is at alpha 0 while `WidgetsUi.under`, and the
   backdrop's key no longer flips with the video's copies. Seen on the Streamer over his Videos background: the board
   steady in six screenshots over 9 s, and the video moving again after Back. Not released (5.2.1 if he says so).
+- **5.2.1 released (2026-11-30 night, his "نعم"):** the widgets over a video background fix only. Public `e21e82e` (tree
+  of local `beta` at `433b003`, parent ba4e7f8), tag `v5.2.1`, *latest*, both APKs (sha256 `e55e5022…37df967ed`,
+  downloaded and compared, also `releases/latest`; the Streamer's file). Play: bundle 98 sent to Alpha. Code 99+ next.

@@ -2,6 +2,12 @@
 
 What changed in each version of Glassio. Downloads: [Releases](https://github.com/mohammadmrh12/glassio/releases) · [العربية](docs/CHANGELOG.ar.md)
 
+## 5.2.2 — Glassio opens when the TV starts
+
+- **Open Glassio when the TV starts** (#65): after the TV was fully off, the Google TV home could stay on screen (or
+  Glassio came late) on TVs where Android holds back an app opening itself at start. The Home button service now opens
+  Glassio when it comes up in the TV's first minutes.
+
 ## 5.2.1 — a fix for the widgets over a video background
 
 - With a video as the background, the widgets' board came and went and a frozen frame of the video showed instead:

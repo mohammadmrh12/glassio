@@ -272,6 +272,15 @@ class HomeKeyService : AccessibilityService() {
         // Window changes of every app (not only the Google TV launcher's): Recent apps without ADB and Nuvio's
         // playback for Home Assistant both read which app is on screen (a window change is a rare, small event).
         runCatching { serviceInfo = serviceInfo.apply { packageNames = null } }
+        // The TV has just started (#65): this service comes up after the screen came on, so its "screen on" never
+        // arrived and the Google TV home that shows was taken for an ordinary one (Glassio didn't open, or only late
+        // from the boot broadcast, which Android may hold back). In the first minutes after a start it counts as one.
+        if (android.os.SystemClock.elapsedRealtime() < 180_000) {
+            screenOnAt = android.os.SystemClock.uptimeMillis()
+            // (Within the first two minutes, Glassio not in front yet: opened from here, which Android allows a service
+            // like this one even in the background; the boot broadcast's own try may have been held back.)
+            if (android.os.SystemClock.elapsedRealtime() < 120_000 && !KeyHub.homeInFront) wakeToGlass("the TV started")
+        }
     }
 
     override fun onInterrupt() {}
