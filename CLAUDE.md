@@ -63,7 +63,7 @@
 - Kotlin + Jetpack Compose (TV). One activity (`MainActivity`) with screens Home / Settings / Library, an
   accessibility service for the Home key (`HomeKeyService`), and its own screensaver (`saver/`).
 - Version: see `app/build.gradle.kts` (`versionCode` / `versionName`).
-  - The last published version is **5.2.3 (code 100, stable, 2026-11-30)**; 5.2.2 (code 99); 5.2.1 (code 98); 5.2.0 (code 97); 5.1.0 (code 96, 2026-11-30), public `7d44233`, sha256 `373a5991…47045421`; 5.0.0 (code 95, 2026-11-29); 4.8.1 (code 91, 2026-11-27), public `e5201db`, sha256 `d9827a34…d2431592`; 4.8.0 (code 89, `a8e063b`); 4.7.2 (code 87, `69142ca`); 4.7.1 (code 86, `b7c9f9e`); 4.7.0 (code 85, `d4db232`); 4.6.1 (code 84, `7c4dd9f`); 4.6.0 (code 83, `8b2c496`); 4.5.1 (code 82, `9fe45a7`); 4.5.0 (code 81, `2f851e8`); 4.4.2 (code 80, `c42674e`); 4.4.1 (code 79, `d81b8f9`); 4.4.0 (code 77, `4064a51`); 4.3.0 (code 76, stable, 2026-11-23): public `9af8b7c` on `origin/main`
+  - The last published version is **5.2.4 (code 101, stable, 2026-11-30)**; 5.2.3 (code 100); 5.2.2 (code 99); 5.2.1 (code 98); 5.2.0 (code 97); 5.1.0 (code 96, 2026-11-30), public `7d44233`, sha256 `373a5991…47045421`; 5.0.0 (code 95, 2026-11-29); 4.8.1 (code 91, 2026-11-27), public `e5201db`, sha256 `d9827a34…d2431592`; 4.8.0 (code 89, `a8e063b`); 4.7.2 (code 87, `69142ca`); 4.7.1 (code 86, `b7c9f9e`); 4.7.0 (code 85, `d4db232`); 4.6.1 (code 84, `7c4dd9f`); 4.6.0 (code 83, `8b2c496`); 4.5.1 (code 82, `9fe45a7`); 4.5.0 (code 81, `2f851e8`); 4.4.2 (code 80, `c42674e`); 4.4.1 (code 79, `d81b8f9`); 4.4.0 (code 77, `4064a51`); 4.3.0 (code 76, stable, 2026-11-23): public `9af8b7c` on `origin/main`
     (parent ea23eb4, the privacy policy on 4.2.1), tag `v4.3.0`, *latest*, `Glassio.apk` and `Glassio-4.3.0.apk`
     (sha256 `5c97d378…e92f4241`, downloaded and compared, also through `releases/latest/download/Glassio.apk`; the
     same file is on the Streamer). 4.2.1 (code 74, `85cfac8`) before it.
@@ -3636,3 +3636,12 @@ Run `TV=<tv>:5555 tools/qa/glassqa.py <command>`; output goes to `build/qa/`.
   with *Use Recommended for this TV* (and 4K → 1080p, kept as chosen), and a toast once after an ANR / low-memory
   exit on such a TV. **Widgets on by default** (`widgetsOn` true, his ask). Seen on the Streamer: no old exit reported
   after an install. Not seen: a new ANR's report, the stall file used, the check on a small TV. Nothing posted.
+- **5.2.3 released (2026-11-30 night, his "سوي ريليس"; #66-#68 not answered: auto reports, his word):** public `817dbc1`
+  (tree `2ac8ead`, parent 3aef16f), tag `v5.2.3`, *latest*, both APKs (sha256 `3a5867a4…4a2627f7`, the Streamer's
+  file), Play bundle 100 to Alpha. Code 101+ next.
+- **#69 / #70 (2026-11-30 night; not answered: auto reports):** #69 (Mi Box 4, 5.2.3) an ANR whose "main" was another
+  thread (a download): the parser took the first `group="main"`; now `Health.mainThreadOf` takes the block whose line
+  starts with `"main" ` (`PureLogicTest.anrMainThread`). #70 (a TCL on Android 11, 5.2.2, not his) the main thread
+  held 5 s at the start building a Typeface from Inter's file: Inter, BoldInter and ClockTall are read ahead into
+  Compose's shared cache on `glass-fonts` (`createFontFamilyResolver(app).preload`). Local only (his choice: wait for
+  more reports, then one release). An install opened Glassio over his Electric Eel video: check the app in front first.

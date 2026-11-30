@@ -195,6 +195,14 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
             override fun onActivityDestroyed(a: android.app.Activity) {}
         })
         com.glasslauncher.tv.data.I18n.assets = assets
+        // Glassio's fonts read at once, off the main thread, into Compose's shared cache: read the first time a screen
+        // drew with them, they held the main thread for 5 s at the start on a slow TV (#70: Typeface from its file).
+        com.glasslauncher.tv.data.Bg.io("glass-fonts") {
+            val r = androidx.compose.ui.text.font.createFontFamilyResolver(this@GlassApp)
+            listOf(com.glasslauncher.tv.ui.Inter, com.glasslauncher.tv.ui.BoldInter, com.glasslauncher.tv.ui.ClockTall).forEach { f ->
+                runCatching { r.preload(f) }.onFailure { com.glasslauncher.tv.data.Glog.w("Fonts read ahead", it) }
+            }
+        }
         com.glasslauncher.tv.ui.PictureMemory.ctx = this
         com.glasslauncher.tv.data.I18n.lang = settings.langNow
         settings.firstRun()

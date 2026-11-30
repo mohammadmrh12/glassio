@@ -500,4 +500,15 @@ class PureLogicTest {
         val w = com.glasslauncher.tv.ui.Widget("a", "note", "m", mapOf("text" to "Hi; a=b\tc"))
         assertEquals(w, com.glasslauncher.tv.ui.Widget.parse(w.line()))
     }
+
+    /** An ANR trace: the main thread's block, not another thread's `group="main"` that comes first (#69). */
+    @Test fun anrMainThread() {
+        val trace = "\"pool-3-thread-1\" prio=5 tid=21 Native\n  | group=\"main\" sCount=0\n  at okio.Okio.read(Okio.java:132)\n\n" +
+            "\"main\" prio=5 tid=1 Blocked\n  | group=\"main\" sCount=1\n  at com.glasslauncher.tv.ui.HomeScreen.x(HomeScreen.kt:1)\n\n" +
+            "\"RenderThread\" prio=10 tid=9 Native\n"
+        val m = com.glasslauncher.tv.data.Health.mainThreadOf(trace)
+        assertTrue(m.startsWith("\"main\" prio=5 tid=1"))
+        assertTrue("HomeScreen" in m && "okio" !in m && "RenderThread" !in m)
+        assertEquals("", com.glasslauncher.tv.data.Health.mainThreadOf("no threads here"))
+    }
 }

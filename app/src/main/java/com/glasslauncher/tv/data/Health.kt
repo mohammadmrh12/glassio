@@ -106,6 +106,9 @@ object Health {
         }
     }
 
+    /** The main thread's block of an ANR trace (its line starts with `"main" `), or "". */
+    internal fun mainThreadOf(trace: String): String =
+        Regex("(?m)^\"main\" .*").find(trace)?.let { m -> trace.substring(m.range.first).substringBefore("\n\n") }.orEmpty().take(2500)
     private fun stallFile(ctx: Context) = java.io.File(ctx.filesDir, "last-stall.txt")
     /** The stuck main thread Glassio's own watch saw in the [within] ms before [at], or null; the file is used once. */
     private fun stallBefore(ctx: Context, at: Long, within: Long = 120_000): String? {
@@ -164,10 +167,12 @@ object Health {
                 // The main thread's part of the trace (the rest is every other thread).
                 val trace = runCatching { x.traceInputStream?.bufferedReader()?.use { r -> r.readText().take(60_000) } }.getOrNull().orEmpty()
                 // (No trace from Android (some TVs give none, #66): what Glassio's own watch saw just before, if anything.)
-                val mainPart = trace.substringAfter("\"main\"", "").substringBefore("\n\n").take(2500).ifBlank { stallBefore(app, x.timestamp).orEmpty() }
+                // (The main thread's own block: its line starts with "main" (#69 took another thread's `group="main"`,
+                // a download in the background, for it).
+                val mainPart = mainThreadOf(trace).ifBlank { stallBefore(app, x.timestamp).orEmpty() }
                 val key = Regex("at (com\\.glasslauncher[^(]+)").find(mainPart)?.groupValues?.get(1) ?: x.description.orEmpty().take(60)
                 event("anr", "Glassio didn't answer (ANR)$where", x.description.orEmpty() + "\n" + mainPart)
-                offer(app, "anr", "Glassio didn't answer and Android closed it (ANR)$where", "${x.description.orEmpty()}\n\n\"main\"$mainPart", key)
+                offer(app, "anr", "Glassio didn't answer and Android closed it (ANR)$where", "${x.description.orEmpty()}\n\n$mainPart", key)
             }
             android.app.ApplicationExitInfo.REASON_CRASH_NATIVE -> {
                 event("native", "Glassio closed in native code$where", x.description.orEmpty())

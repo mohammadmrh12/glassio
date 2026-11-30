@@ -2,6 +2,13 @@
 
 What changed in each version of Glassio. Downloads: [Releases](https://github.com/mohammadmrh12/glassio/releases) · [العربية](docs/CHANGELOG.ar.md)
 
+## 5.2.4 — a quicker start on slow TVs
+
+- **A quicker start on slow TVs:** Glassio's fonts are read ahead in the background; read the first time a screen
+  drew, they held the screen for seconds at the start on some TVs.
+- **Clearer reports:** a report of Glassio not answering shows where the screen itself was stuck (it could show
+  another part of Glassio instead).
+
 ## 5.2.3 — widgets on by default, clearer reports
 
 - **Widgets are on by default:** their icon in the dock and their row in the menu (Settings → Look & menu → *Widgets*
