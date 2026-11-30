@@ -36,16 +36,52 @@ object Debloat {
         // TCL
         App("com.tcl.bootadservice", "TCL start-up ads", "Ads shown when the TV starts"),
         App("com.tcl.overseasappshow", "TCL app promotions", "Suggested apps and promotions"),
+        // (More for TCL, each turned off in two or more TCL debloat lists tested by owners: cleanyourtv, TCL-TV-Debloat,
+        // dumbtv. Left out on purpose: ttvs (updates), suspension and tvinput (inputs), partnercustomizer (the T key on
+        // some boards), usercenter (a reboot on waking), exhibit (the art mode of art TVs).)
+        App("com.tcl.esticker", "TCL store stickers", "The shop's demo stickers on screen"),
+        App("com.tcl.messagebox", "TCL messages", "TCL's pushed messages and promotion pop-ups"),
+        App("com.tcl.tv.tclhome_passive", "TCL Home content", "Pushes TCL's content to the home screen at start"),
+        App("com.tcl.waterfall.overseas", "TCL Channel feed", "TCL's film and series feed (TCL's own Live TV channel list goes with it on some models)"),
+        App("com.tcl.channelplus", "TCL Live / Channel+", "TCL's free channels with ads (TCL's own Live TV channel list goes with it on some models)"),
+        App("com.tcl.tv.plus", "TCL TV+", "TCL's other free channels app"),
+        App("com.tcl.bi", "TCL analytics", "Sends usage data to TCL"),
+        App("com.tcl.logkit", "TCL log kit", "Collects the TV's logs and sends them to TCL"),
+        App("com.tcl.ocean.instructions", "TCL e-manual", "The user manual on the screen"),
+        App("com.tcl.repairguide", "TCL repair guide", "Self-diagnosis help"),
+        App("com.tcl.hotelmenu", "TCL hotel mode", "The hotel-mode portal"),
         // Fire TV (from Fire TV debloat guides; not tried on a Fire TV here)
         App("com.amazon.device.metrics", "Amazon device metrics", "Sends usage data to Amazon"),
         App("com.amazon.client.metrics", "Amazon app metrics", "Sends app usage data to Amazon"),
         App("com.amazon.wirelessmetrics.service", "Amazon network metrics", "Sends Wi-Fi data to Amazon"),
         App("com.amazon.dp.logger", "Amazon logger", "Collects the device's logs for Amazon"),
+        // (More for Fire TV, each in several Fire TV debloat lists: cleanyourtv, dumbtv, firetv-debloat, the Panasonic
+        // Fire OS 8 list. Some builds refuse one ("protected package"): the row then says so. Left out on purpose:
+        // vizzini (Alexa: "Unable to detect your remote"), device.messaging (start-up, Prime Video), hedwig (the Live
+        // tab on Fire TV Edition TVs), storm.lightning.tutorial (the phone app's pairing PIN), the screensavers.)
+        App("com.amazon.tv.acr", "Amazon content recognition", "Recognises what is on screen, HDMI inputs too, for ads"),
+        App("com.amazon.hybridadidservice", "Amazon advertising ID", "The ad ID that ads are matched to"),
+        App("com.amazon.sneakpeek", "Sneak Peek", "Sponsored previews that play by themselves on the home screen"),
+        App("com.amazon.kso.blackbird", "Home screen ads", "Fetches the ads of the Fire TV home screen"),
+        App("com.amazon.shoptv.client", "Shopping on TV", "Amazon shopping"),
+        App("com.amazon.shoptv.firetv.client", "Amazon Live shopping", "The live shopping tile"),
+        App("com.amazon.privacypassservice", "Privacy Pass", "Tokens for ads"),
+        App("com.amazon.perfc", "Amazon performance data", "Sends performance data to Amazon"),
+        App("com.amazon.perfcollection", "Amazon performance collection", "Collects performance data for Amazon"),
+        App("com.amazon.tv.fw.metrics", "Amazon system metrics", "Sends the system's metrics to Amazon"),
+        App("com.amazon.ceviche", "Amazon analytics", "Sends analytics to Amazon"),
+        App("com.amazon.tv.developer.dataservice", "Viewing data for apps", "Hands what you watch to other apps"),
+        App("com.amazon.wifilocker", "Wi-Fi locker", "Keeps your Wi-Fi passwords with Amazon (other Amazon devices then need the Wi-Fi typed at setup)"),
+        App("com.amazon.tmm.tutorial", "Remote tutorial", "The remote's how-to screens"),
+        App("com.amazon.tv.releasenotes", "What's new pop-up", "The new-features pop-up after updates"),
+        App("com.amazon.tv.easyupgrade", "Upgrade promotion", "\"Upgrade your Fire TV\" promotions (updates still come)"),
+        App("com.amazon.tv.democontent.provider", "Store demo content", "The shop's demo content"),
     )
 
     /** Never touched, whatever a list says: the TV needs them (start, remote, sound, casting, store, updates, home). */
     val NEVER = setOf("android", "com.android.systemui", "com.android.tv.settings", "com.android.providers.tv", "com.android.providers.settings",
-        "com.android.vending", "com.google.android.gms", "com.google.android.gsf", "com.google.android.tvlauncher", "com.google.android.apps.tv.launcherx",
+        "com.android.vending", "com.google.android.gms", "com.tcl.ttvs", "com.tcl.suspension", "com.tcl.tv", "com.tcl.tvinput", "com.tcl.partnercustomizer",
+        "com.tcl.usercenter", "com.tcl.guard", "com.amazon.vizzini", "com.amazon.device.messaging", "com.amazon.storm.lightning.tutorial", "com.amazon.hedwig", "com.google.android.gsf", "com.google.android.tvlauncher", "com.google.android.apps.tv.launcherx",
         "com.google.android.tungsten.setupwraith", "com.google.android.tv.axel", "com.google.android.tv.dfuservice", "com.google.android.tv.remote.service",
         "com.google.android.apps.mediashell", "com.google.android.chromecast.chromecastservice", "com.google.android.tvrecommendations",
         "com.google.android.katniss", "com.google.android.inputmethod.latin", "com.google.android.webview", "com.google.android.packageinstaller",

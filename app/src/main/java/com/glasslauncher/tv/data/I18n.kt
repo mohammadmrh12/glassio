@@ -27,6 +27,9 @@ object I18n {
         "en" to "English", "ar" to "العربية", "fa" to "فارسی", "tr" to "Türkçe", "fr" to "Français",
         "es" to "Español", "de" to "Deutsch", "ru" to "Русский", "pt" to "Português",
     )
+    /** The TV's own language, when Glassio has it; else English. */
+    fun deviceLang(): String = runCatching { android.content.res.Resources.getSystem().configuration.locales[0].language }.getOrNull()
+        ?.let { if (it == "iw") "he" else it }?.takeIf { it in LANGS } ?: "en"
     private val COLS = listOf("ar", "fa", "tr", "fr", "es", "de", "ru", "pt")
 
     /** The chosen language's words from its file, and the language they are for. */

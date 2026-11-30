@@ -15,7 +15,9 @@ import kotlinx.coroutines.launch
  * ending the app or vanishing.
  */
 object Bg {
-    private val uncaught = CoroutineExceptionHandler { c, e -> Glog.w("Background work \"${c[CoroutineName]?.name ?: "?"}\" stopped", e) }
+    /** Background jobs that stopped with an error since the start (the Health page). */
+    @Volatile var failures = 0
+    private val uncaught = CoroutineExceptionHandler { c, e -> failures++; Glog.w("Background work \"${c[CoroutineName]?.name ?: "?"}\" stopped", e) }
 
     /** Lives as long as the app. Work that blocks (network, files, the TV's shell) is what it is for. */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO + uncaught)

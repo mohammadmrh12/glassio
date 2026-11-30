@@ -17,6 +17,7 @@ object MediaLog {
     @androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
     fun underGlassio(p: androidx.media3.exoplayer.ExoPlayer) { p.videoChangeFrameRateStrategy = androidx.media3.common.C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF }
 
+    private val seen = java.util.concurrent.ConcurrentHashMap<String, Int>()
     @androidx.annotation.OptIn(markerClass = [androidx.media3.common.util.UnstableApi::class])
     fun error(where: String, player: androidx.media3.common.Player?, e: androidx.media3.common.PlaybackException, hevcOf: Settings? = null) {
         val f = (player as? androidx.media3.exoplayer.ExoPlayer)?.videoFormat
@@ -24,6 +25,11 @@ object MediaLog {
             if (it.frameRate > 0) "${it.frameRate.toInt()} fps" else null).joinToString(" ") } ?: "no video format yet"
         val why = generateSequence(e.cause) { it.cause }.take(3).joinToString(" ← ") { c -> c.javaClass.simpleName + (c.message?.let { ": " + it.take(160) } ?: "") }
         Glog.w("$where: video error ${e.errorCodeName} · $fmt" + (if (why.isNotBlank()) " · $why" else ""))
+        // (The same failure a third time since the start: a problem worth a report, Health.)
+        val key = "$where|${e.errorCodeName}|${f?.sampleMimeType}"
+        val n = (seen[key] ?: 0) + 1; seen[key] = n
+        Health.event("video", "$where: ${e.errorCodeName}", "$fmt $why")
+        if (n == 3) Health.offerApp("video", "$where: the same video error again and again (${e.errorCodeName})", "$fmt\n$why\n" + DeviceFacts.line(Health.ctxOrNull() ?: return), key)
         // The background's and the screensaver's videos (never a camera: a decoder that can't start there is often
         // one too many at once): an HEVC file that fails to decode means this TV's HEVC decoder can't be trusted
         // (#53: OMX.MS.HEVC.Decoder on a Fire TV, a green picture), so only H.264 plays here from now on.

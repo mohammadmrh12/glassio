@@ -168,6 +168,8 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
                 java.io.File(filesDir, "last-crash.txt").writeText(
                     java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date()) + "\n" + e.stackTraceToString().take(4000))
             }
+            // (Two crashes right after starting: the next start is in safe mode, Health.)
+            runCatching { com.glasslauncher.tv.data.Health.crashed(this) }
             previous?.uncaughtException(t, e)
         }
         settings = Settings(this)
@@ -175,6 +177,9 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
         runCatching { settings.mergeVideos() }.onFailure { com.glasslauncher.tv.data.Glog.w("Videos: merging the old choice", it) }
         runCatching { settings.mergeColours() }.onFailure { com.glasslauncher.tv.data.Glog.w("Colours: merging the old choices", it) }
         com.glasslauncher.tv.ui.GlassTint.apply(settings)
+        // Watching itself (Health): safe mode first (before anything reads the background), then the watches.
+        runCatching { com.glasslauncher.tv.data.Health.startCheck(this) }.onFailure { com.glasslauncher.tv.data.Glog.w("Health: safe mode check", it) }
+        com.glasslauncher.tv.data.Health.start(this)
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityStarted(a: android.app.Activity) { if (shown++ == 0) { hiddenAt = 0L; com.glasslauncher.tv.data.HueSync.resume() } }
             override fun onActivityStopped(a: android.app.Activity) {
@@ -191,7 +196,7 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
         })
         com.glasslauncher.tv.data.I18n.assets = assets
         com.glasslauncher.tv.ui.PictureMemory.ctx = this
-        com.glasslauncher.tv.data.I18n.lang = settings.lang
+        com.glasslauncher.tv.data.I18n.lang = settings.langNow
         settings.firstRun()
         com.glasslauncher.tv.data.NuvioWatch.episodeOf = { id ->
             if (this::cw.isInitialized) cw.entries.value.firstOrNull { it.imdb == id }?.let { it.season to it.episode } ?: (0 to 0) else (0 to 0)

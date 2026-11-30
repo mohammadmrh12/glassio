@@ -59,6 +59,16 @@ object CustomBackground {
     /** Goes up when a hidden video is shown again: the background's list is made again with it. */
     val listRev = androidx.compose.runtime.mutableIntStateOf(0)
     /** That video's id (the ids the screensaver's Lock & release and Hidden videos use), or null. */
+    /** A video's key for *Loop this video* (`Settings.videoLoop`): its id, else its link. */
+    fun loopKey(url: String?): String? = url?.let { com.glasslauncher.tv.saver.AerialSource.idOfUrl[it] ?: it }
+    /** Where the looped video is in [list] (the background's or the screensaver's links), or -1. */
+    fun loopIndex(st: com.glasslauncher.tv.data.Settings, list: List<String>): Int =
+        if (st.videoLoop.isBlank()) -1 else list.indexOfFirst { loopKey(it) == st.videoLoop }
+    /** The name of the video that comes next (the widgets' Background shows it), when it is known. */
+    val upNext = androidx.compose.runtime.mutableStateOf<String?>(null)
+    fun looping(st: com.glasslauncher.tv.data.Settings): Boolean = st.videoLoop.isNotBlank() && loopKey(nowItem) == st.videoLoop
+    fun toggleLoop(st: com.glasslauncher.tv.data.Settings) { st.videoLoop = if (looping(st)) "" else loopKey(nowItem).orEmpty(); Glog.i("Video loop: " + st.videoLoop.ifBlank { "off" }) }
+
     fun nowId(): String? = nowItem?.let { com.glasslauncher.tv.saver.AerialSource.idOfUrl[it] }
     /** The video before (◀ on the screensaver on the home screen). */
     val back = androidx.compose.runtime.mutableIntStateOf(0)
@@ -335,7 +345,8 @@ fun VideoBackground(list: List<String>, start: Int, playing: Boolean, advance: B
                 volume = 0f
                 // (No frame rate told to the TV: it held all of Glassio at the video's 30 frames a second at rest.)
                 com.glasslauncher.tv.data.MediaLog.underGlassio(this)
-                setMediaItems(list.map { androidx.media3.common.MediaItem.fromUri(CustomBackground.uri(it)) }, start.coerceIn(0, (list.size - 1).coerceAtLeast(0)), 0L)
+                // (A looped video starts it, whatever was playing before, his ask.)
+                setMediaItems(list.map { androidx.media3.common.MediaItem.fromUri(CustomBackground.uri(it)) }, CustomBackground.loopIndex(st, list).takeIf { it >= 0 } ?: start.coerceIn(0, (list.size - 1).coerceAtLeast(0)), 0L)
                 repeatMode = if (advance && list.size > 1) androidx.media3.common.Player.REPEAT_MODE_ALL else androidx.media3.common.Player.REPEAT_MODE_ONE
                 prepare()
             }
@@ -380,7 +391,10 @@ fun VideoBackground(list: List<String>, start: Int, playing: Boolean, advance: B
                 rendered = false
                 DecodeGate.starting()
                 val u = item?.localConfiguration?.uri?.toString() ?: return
-                list.firstOrNull { CustomBackground.uri(it) == u }?.let { Glog.i("Background video: $it"); CustomBackground.nowItem = it; onItem(it) }
+                list.firstOrNull { CustomBackground.uri(it) == u }?.let { Glog.i("Background video: $it"); CustomBackground.nowItem = it; onItem(it)
+                    // (What comes after it, for the Background widget: the list's next one when the videos go on.)
+                    val ni = (player.currentMediaItemIndex + 1).mod(player.mediaItemCount.coerceAtLeast(1))
+                    CustomBackground.upNext.value = if (advance && list.size > 1) list.getOrNull(ni)?.let { n -> CustomBackground.aerialTitles[n]?.takeIf { t -> t.isNotBlank() } ?: com.glasslauncher.tv.ui.videoName(n) } else null }
             }
             override fun onPlayerError(e: androidx.media3.common.PlaybackException) {
                 com.glasslauncher.tv.data.MediaLog.error("Background video", player, e, hevcOf = st)
@@ -484,7 +498,8 @@ fun VideoBackground(list: List<String>, start: Int, playing: Boolean, advance: B
             val endedId = sv.endedId
             val at = title?.let { t -> list.indexOfFirst { endedId != null && com.glasslauncher.tv.saver.AerialSource.idOfUrl[it] == endedId }.takeIf { it >= 0 }
                 ?: list.indexOfFirst { CustomBackground.aerialTitles[it] == t } }?.takeIf { it >= 0 }
-            sv.endedTitle = null; sv.endedId = null
+            val loopIt = sv.endedLooping
+            sv.endedTitle = null; sv.endedId = null; sv.endedLooping = false
             if (at != null) {
                 // (The same video a moment further on is usually in the player's buffer already: no loading.)
                 // (The stand-in frame is from when the screensaver began: another moment, or another video. The
@@ -493,6 +508,8 @@ fun VideoBackground(list: List<String>, start: Int, playing: Boolean, advance: B
                 if (at != player.currentMediaItemIndex) player.seekTo(at, sv.endedPos)
                 else if (kotlin.math.abs(player.currentPosition - sv.endedPos) > 1500 || let[0]) player.seekTo(sv.endedPos)
                 Glog.i("Background video: on from the screensaver's ($title, ${sv.endedPos / 1000} s)")
+                // (A loop is a setting of its own now: it goes on here by itself, #55.)
+                if (loopIt) Glog.i("Background video: on looping (from the screensaver)")
             } else if (let[0]) player.seekTo(CustomBackground.leftPos)
             if (let[0]) { let[0] = false; player.prepare() }
         }
@@ -527,7 +544,7 @@ fun VideoBackground(list: List<String>, start: Int, playing: Boolean, advance: B
     val switching = remember { kotlinx.coroutines.sync.Mutex() }
     suspend fun toNext(fadeMs: Int, by: Int = 1) = switching.withLock {
         if (player.mediaItemCount < 2) return@withLock
-        com.glasslauncher.tv.saver.SaverControl.loopUrl = null
+        // (◀ ▶ visit other videos; the loop stays on its video until it is turned off, his ask.)
         // The next one in that direction that may play (*Don't show it again* and a release under *Only locked videos* no
         // longer make the list again: it started over from its first video).
         var to = (player.currentMediaItemIndex + by).mod(player.mediaItemCount)
@@ -553,21 +570,40 @@ fun VideoBackground(list: List<String>, start: Int, playing: Boolean, advance: B
     // Shuffle (and the screensaver on the home screen, which always goes on to the next one unless the video is
     // kept): near the end of each video.
     val homeSaver = com.glasslauncher.tv.saver.HomeSaver.state.value == 1 && com.glasslauncher.tv.saver.HomeSaver.onBackground
-    androidx.compose.runtime.LaunchedEffect(ready, playing, homeSaver, advance) {
+    // Coming back (Glassio in front again, after the screensaver, another app): the looped video again, his ask.
+    androidx.compose.runtime.LaunchedEffect(playing, ready) {
+        if (!playing || !ready) return@LaunchedEffect
+        val li = CustomBackground.loopIndex(st, list)
+        if (li >= 0 && li != player.currentMediaItemIndex) { player.seekTo(li, 0L); Glog.i("Background video: back to the looped one") }
+    }
+    androidx.compose.runtime.LaunchedEffect(ready, playing, homeSaver, advance, st.videoLoop.isNotBlank()) {
         // (Set here too: only set when the player was made, a change of Shuffle left it on "repeat all".)
         player.repeatMode = if (advance && list.size > 1) androidx.media3.common.Player.REPEAT_MODE_ALL else androidx.media3.common.Player.REPEAT_MODE_ONE
-        if (!(advance || homeSaver) || list.size < 2 || !ready || !playing) return@LaunchedEffect
+        if (!(advance || homeSaver || st.videoLoop.isNotBlank()) || list.size < 2 || !ready || !playing) return@LaunchedEffect
         while (true) {
             kotlinx.coroutines.delay(100)
             // *Loop this video*: it plays again from its start (the player repeats it). A kept video goes on like the
             // screensaver's own player does: with *Only locked videos* every one is kept, and One player stood still.
             com.glasslauncher.tv.saver.SaverControl.seekNearEnd = { ms -> android.os.Handler(android.os.Looper.getMainLooper()).post { if (player.duration > ms) { player.seekTo(player.duration - ms); Glog.i("QA: background video to ${ms / 1000} s before its end") } } }
-            val hold = homeSaver && com.glasslauncher.tv.saver.SaverControl.looping()
+            val hold = CustomBackground.looping(st)
             player.repeatMode = if (hold || !advance) androidx.media3.common.Player.REPEAT_MODE_ONE else androidx.media3.common.Player.REPEAT_MODE_ALL
             if (hold) continue
             val d = player.duration; val p = player.currentPosition
             if (d <= 2000 || p < d - 900) continue
-            toNext(700)
+            // (Another video visited with ◀ ▶ while one is looped: at its end, back to the looped one.)
+            val li = CustomBackground.loopIndex(st, list)
+            if (li >= 0 && li != player.currentMediaItemIndex) toNext(700, li - player.currentMediaItemIndex) else if (advance || homeSaver) toNext(700)
+        }
+    }
+    // One player on this video: the screensaver's sound for it while the screensaver shows (#63), none on the home screen.
+    androidx.compose.runtime.LaunchedEffect(homeSaver) {
+        var v = player.volume
+        while (true) {
+            val want = if (homeSaver) com.glasslauncher.tv.saver.SaverSound.videoVolume(st) else 0f
+            v += (want - v).coerceIn(-0.05f, 0.05f)
+            player.volume = v
+            if (!homeSaver && v == 0f) break
+            kotlinx.coroutines.delay(100)
         }
     }
     // "Next video" from the menu or Settings.
@@ -584,6 +620,7 @@ fun VideoBackground(list: List<String>, start: Int, playing: Boolean, advance: B
         // One copy at a time, into buffers used in turn: a new copy never lands in the picture on screen
         // (that showed as flashes in the glass).
         val inFlight = java.util.concurrent.atomic.AtomicBoolean(false)
+        val copyAt = longArrayOf(0L)
         // The frosted glass needs only a small copy: the GPU scales the video down in the copy itself (scaling
         // a full-size copy down on the CPU took ~15 ms every time). The sharp copy is made only when a clear
         // glass theme (Still Glass / Dynamic Glass) shows it.
@@ -606,7 +643,12 @@ fun VideoBackground(list: List<String>, start: Int, playing: Boolean, advance: B
                 // screensaver until the next video. This video is still the background while this runs.)
                 val myGen = VideoFrames.gen
                 if (!VideoFrames.showing.value) VideoFrames.showing.value = true
-                if (!inFlight.compareAndSet(false, true)) continue
+                if (!inFlight.compareAndSet(false, true)) {
+                    // A copy that never answered (the glass then stood still for good): let go after 2 s (Health).
+                    if (android.os.SystemClock.uptimeMillis() - copyAt[0] > 2_000) { inFlight.set(false); com.glasslauncher.tv.data.Health.repaired(v.context, "glass copies of the video", "A copy of the background video never came back") }
+                    continue
+                }
+                copyAt[0] = android.os.SystemClock.uptimeMillis()
                 val i = k++ % 4
                 val wantSharp = VideoFrames.wantSharp; val wantSoft = VideoFrames.wantSoft
                 val dst = if (wantSharp) sharpBufs[i] else smallBufs[i % 2]
@@ -638,7 +680,8 @@ fun VideoBackground(list: List<String>, start: Int, playing: Boolean, advance: B
         val screenAspect = sw.value / sh.value
         val vw = if (aspect > screenAspect) sh * aspect else sw
         val vh = if (aspect > screenAspect) sh else sw / aspect
-        val saverCovers = com.glasslauncher.tv.saver.HomeSaver.state.value == 1 && !com.glasslauncher.tv.saver.HomeSaver.onBackground
+        // (Also under the widgets' board: drawn under the home screen, it would show through the surface's hole.)
+        val saverCovers = (com.glasslauncher.tv.saver.HomeSaver.state.value == 1 && !com.glasslauncher.tv.saver.HomeSaver.onBackground) || WidgetsUi.under.value
         AndroidView(
             factory = { c ->
                 android.view.SurfaceView(c).also { view = it }.apply {

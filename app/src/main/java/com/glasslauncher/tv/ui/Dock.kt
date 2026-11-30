@@ -84,6 +84,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clipToBounds
@@ -1266,7 +1267,10 @@ internal fun DockTile(
     val artColor = if (glow == "color" || hueApps || logoGlow || rimIcon) art?.let { a -> remember(a) { Glow.colorOf("app:" + entry.pkg + rev, a.bmp.asAndroidBitmap()) } } else null
     val glowColor = if (glow == "color") artColor else null
     // (A logo alone: no frame's glow round a square that isn't there; it grows clearly instead.)
-    TileFrame(s, radius, moving, label, alwaysLabel, modifier, onFocus, onMoveKey, onClick, onLong, solid, app.settings.tileLift, app.settings.edgeBounce, edges,
+    // (Where it is, and its jump while its app opens Like a Mac's dock: LaunchFx.)
+    val dockPlace = modifier.onGloballyPositioned { LaunchFx.tileAt[entry.pkg] = it.boundsInWindow() }
+        .graphicsLayer { if (LaunchFx.run.value?.pkg == entry.pkg) translationY = -LaunchFx.bounce.floatValue * size.height * 0.45f }
+    TileFrame(s, radius, moving, label, alwaysLabel, dockPlace, onFocus, onMoveKey, onClick, onLong, solid, app.settings.tileLift, app.settings.edgeBounce, edges,
         zoom = zoom, glow = if (bare) "off" else glow, glowColor = glowColor, ratio = look?.ratio ?: 1.6f, corner = look?.corner, pick = if (bare) 1.3f else null, cut = !bare, glowK = look?.glowK ?: 1f) { focused, r ->
         HueFocus(app, hueApps, focused, artColor)
         // "Inside the glass": the tile stays put and only the icon grows in it.

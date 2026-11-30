@@ -272,7 +272,7 @@ class MultiCamOverlay(private val ctx: Context, private val cams: List<Cam>, pri
         }
         // Sound follows the selection (a setting): the selected camera is heard when it sends sound.
         if (full && (ctx.applicationContext as GlassApp).settings.cameraSoundFollows) heard = if (audio[sel] == false) -1 else sel
-        players.forEachIndexed { i, p -> p.volume = if (i == heard) 1f else 0f }
+        players.forEachIndexed { i, p -> CamPlayer.hear(p, i == heard) }
         if (heard != heardLogged) { heardLogged = heard; com.glasslauncher.tv.data.Glog.i("Cameras page: sound on ${cams.getOrNull(heard)?.name ?: "none"} (selected ${cams.getOrNull(sel)?.name})") }
     }
     private var heardLogged = -2

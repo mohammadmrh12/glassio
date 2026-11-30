@@ -63,7 +63,7 @@
 - Kotlin + Jetpack Compose (TV). One activity (`MainActivity`) with screens Home / Settings / Library, an
   accessibility service for the Home key (`HomeKeyService`), and its own screensaver (`saver/`).
 - Version: see `app/build.gradle.kts` (`versionCode` / `versionName`).
-  - The last published version is **5.0.0 (code 95, stable, 2026-11-29)**; 4.8.1 (code 91, 2026-11-27), public `e5201db`, sha256 `d9827a34…d2431592`; 4.8.0 (code 89, `a8e063b`); 4.7.2 (code 87, `69142ca`); 4.7.1 (code 86, `b7c9f9e`); 4.7.0 (code 85, `d4db232`); 4.6.1 (code 84, `7c4dd9f`); 4.6.0 (code 83, `8b2c496`); 4.5.1 (code 82, `9fe45a7`); 4.5.0 (code 81, `2f851e8`); 4.4.2 (code 80, `c42674e`); 4.4.1 (code 79, `d81b8f9`); 4.4.0 (code 77, `4064a51`); 4.3.0 (code 76, stable, 2026-11-23): public `9af8b7c` on `origin/main`
+  - The last published version is **5.2.0 (code 97, stable, 2026-11-30)**; 5.1.0 (code 96, 2026-11-30), public `7d44233`, sha256 `373a5991…47045421`; 5.0.0 (code 95, 2026-11-29); 4.8.1 (code 91, 2026-11-27), public `e5201db`, sha256 `d9827a34…d2431592`; 4.8.0 (code 89, `a8e063b`); 4.7.2 (code 87, `69142ca`); 4.7.1 (code 86, `b7c9f9e`); 4.7.0 (code 85, `d4db232`); 4.6.1 (code 84, `7c4dd9f`); 4.6.0 (code 83, `8b2c496`); 4.5.1 (code 82, `9fe45a7`); 4.5.0 (code 81, `2f851e8`); 4.4.2 (code 80, `c42674e`); 4.4.1 (code 79, `d81b8f9`); 4.4.0 (code 77, `4064a51`); 4.3.0 (code 76, stable, 2026-11-23): public `9af8b7c` on `origin/main`
     (parent ea23eb4, the privacy policy on 4.2.1), tag `v4.3.0`, *latest*, `Glassio.apk` and `Glassio-4.3.0.apk`
     (sha256 `5c97d378…e92f4241`, downloaded and compared, also through `releases/latest/download/Glassio.apk`; the
     same file is on the Streamer). 4.2.1 (code 74, `85cfac8`) before it.
@@ -3352,6 +3352,245 @@ Run `TV=<tv>:5555 tools/qa/glassqa.py <command>`; output goes to `build/qa/`.
     step from `onPlayerError`); My videos all hidden → all of them; a background that gave up retries when the
     network is back (`NetState.rev`). Not seen on the TV: these last ones (from the code). Left: the dream doesn't set
     Same video's end, the cache size applies after a restart.
+- **5.1.0 released as stable (2026-11-30, his "افحص التصلحيات وراجعهن وترجم وسوي ريليس ورد ع التعليقات"):** favourite
+  photos, *Loop this video*, the PIN's *When changing profile*, the menu's and Settings' Background & screensaver
+  reorganised, and both reviews' fixes. Before it, on the Streamer (a full copy taken first and put back after each
+  round): Keep / Don't show act on the video on screen; *Show again* rebuilds (294 → 295); a release under *Only locked
+  videos* no longer rebuilds the list (the player passes over it, `CustomBackground.passOver`); the screensaver's Quality
+  no longer rebuilds a 1080p background; the last favourite taken out returns to the source before; *Plays* from a
+  chosen video and from One video in one press; the 5.1 tour page. Found while testing and fixed: the menu's Keep /
+  Don't show rows vanished while the list was made again (the selection jumped to the kinds); a hidden video was named
+  by its link. 48 new strings translated by hand into the eight languages (`build/i18n/<lang>.37.json`, merge: 0
+  missing); *When changing profile* is worded in SettingsScreen so it is extracted. `NEW_IN` 5.1.0 (six rows), tour
+  page *New in 5.1* (`WhatsNew.ID` 75, his `tourSeen` 74). Public `7d44233` (tree of local `beta` at `be9fba6`, parent
+  fba8643) on `origin/main`, tag `v5.1.0`, *latest*, `Glassio.apk` and `Glassio-5.1.0.apk` (sha256 `373a5991…`, downloaded
+  and compared, also `releases/latest`; the Streamer's file). Play: bundle 96 sent to Alpha's review, a copy in the
+  Desktop folder. Replied: #55 (one video, Loop, theme codes in Discussions → Show and tell), #62 (the new PIN choice).
+  Not seen on a TV: a looped video failing, the PIN on a real start, the network retry. Code 97+ next.
+- **Health, built (2026-11-30, his "ادمج النظام الذكي"; local, not released)**: `data/Health.kt`, Settings → System →
+  *Health*. (1) Measures: main-thread watch (`glass-health`, a ping each second; stuck 5 s → its stack, an event, a
+  report offer), `ApplicationExitInfo` at start (ANR with the main thread's trace, native crash, low memory ×3),
+  memory each minute, frame times by place (`FrameMetrics` on `glass-frames`, `Health.place` / `keyAt`), video errors
+  (the same failure 3 times, `MediaLog`), `Bg.failures`. (2) Reports without a crash: `Health.offer` (once per version
+  and signature, `health` file), shown on the plain home screen with **Send / Always / Never / Not now** (his choice:
+  ask first, with Always; `autoReports` ask|always|never, the TV's, never synced), sent with `auto` = the kind; the
+  relay (deployed on his Cloudflare, the account that had it) labels them `auto-error`, titles "[TV auto]".
+  (3) Checks with a fix each (Home button service, TV access: never a new connection unless asked, notification
+  access with `requestRebind`, home app, the TV's screensaver, start with the TV, phone page, Home Assistant, storage,
+  memory, background work, stalls); GitHub fixes through the shell, Play opens the TV's page; what the person turned
+  off stays off. Glass copies that never answer are let go after 2 s (`Health.repaired`; twice a day → a report).
+  **Safe mode**: two crashes within a minute of starting, within 15 min (`Health.crashed` from the crash handler) →
+  title backdrops, no One player, the settings changed in the 5 min before the first crash undone (`Settings.noteOld`
+  → `Health.noteChange`, `restoreRaw`), a window with *Back to normal*, a report. (4) Self-tuning, GitHub build,
+  Auto / Lite, `selfTune` on: moving on the home screen with > 20 % slow frames (600 frames at least) → one step of
+  `Health.LADDER` (prefetch, glass copies, picture quality, blur, slide length), kept only if 15 % better, back up
+  after 3 smooth days, never a `perfOwn` key; `tuned` file (never backed up or synced); *What Glassio adjusted* with
+  *Put it back* (the key becomes the person's own). QA (dev key): `--ez stall_test`, `--ef tune_test 0.3`,
+  `--ez safe_test` (then a restart), `--ez auto_report_test` (sends a test report: opens a real issue, not run).
+  Seen on the Streamer: the stall caught with its stack and the window with its four buttons (*Not now* pressed,
+  nothing sent); a tuning step 8 → 3 and its undo on the next evaluation; safe mode after a restart and *Back to normal*
+  (One player back); the Health page's checks all with his TV's real state. **Not tried: a real ANR / native crash /
+  low-memory kill, Always (it sends), a fix pressed, the Play build on a TV, the TCL** (it refused the Mac's adb key:
+  its "Allow USB debugging?" window may be up; not pressed). Words English only.
+- **After 5.1.0 (2026-11-30, his "نفذ الطلبات", nothing posted):**
+  - *#55 (EB): the loop goes on after the screensaver.* `CustomBackground.loopItem` (in memory): the background's own
+    *Loop this video*, held whatever *Next video when one ends* says, until ◀ ▶, Next video or another video. One
+    player's held-OK *Loop this video* sets it; the own-screen screensaver hands it over with *Same video*
+    (`SaverControl.endedLooping`). The menu's Background page (Videos) has *Loop this video*, and *Next video when one
+    ends* right under *Next video* (EB couldn't find it). Seen on the Streamer: One player loop → home, the video to 4 s
+    before its end → the same one again (his `bgShuffle` is on); off from the menu → the next one; the own screen with
+    Same video → "loop on (from the screensaver)", looped at its end.
+  - *#63 (Walter): sound on the screensaver* (`saver/SaverSound.kt`): `saverSound` (0-100, 0 = none, as before) the
+    videos' own sound in all three forms (own screen, the TV's screensaver, One player on the background's video);
+    `saverMusic` / `saverMusicVolume`: Glassio's `files/music` folder, shuffled, plus the TV's own music (MediaStore
+    IS_MUSIC, `READ_MEDIA_AUDIO`, asked from Settings; github build only: the play manifest removes it). Neither plays
+    while another app's song plays (`NowPlaying.track.playing`), no audio focus asked. Settings → Background &
+    screensaver → *Sound*; the menu's Screensaver page (*Video sound*, *Your music*, *Music volume*); the phone page's
+    Background & screensaver → Music (`/api/music/upload`, `/api/music/delete`, `/api/music/on`; a sent file turns the
+    music on). Seen: an mp3 sent with the phone page's API, the screensaver's AudioTrack (Glassio's uid) started, gone
+    after it ended. **Not heard by ear; not tried: video sound (his aerials have no sound track), the TV's own music
+    and its permission window, a song elsewhere fading it out.** A wrong file type closes the upload's connection
+    (curl 56), as the background upload already did.
+  - *Moving menu rows* (his ask): hold OK on any row of the menu's list or of its pages (Themes, Background,
+    Screensaver, Videos, Trailer; not the chips): ▲ ▼ move it, OK / ◀ ▶ / Back put it down. The main list writes
+    `menuOrder` (Settings' *Menu order*; rows switched off keep their places, `MenuOrder.mainOrder`), the pages
+    `menuRowOrder` ("page<TAB>row|row", English names; a row not named goes after its neighbour above,
+    `MenuOrder.apply`; `PureLogicTest.menuRowOrder`). Seen: Glassio settings down two and back, *Your music* up one in
+    the Screensaver page, Back while moving (it was swallowed at first: fixed and built again, the second Back not
+    seen on the TV). His `menuRowOrder` was removed after.
+  - New words English only. The next release's `NEW_IN`: *Sound*.
+- **Same day, more (local, nothing posted):** *Video sound* and *Your music* in both held-OK menus; **Opening an app**
+  (#57, `ui/LaunchFx.kt`, `launchFx` none default / zoom / fade / crt / flip / retro / random, `launchFxMs`): from
+  `AppLock.open`, played over (fade, Old TV, Retro pixels) or with (Zoom, 3D flip move the page: `LaunchFx.page` in the
+  home Box's layer, black behind it) the home page, then the app with no system animation; keys wait while it plays;
+  cleared on return only once the app was started (an intent to Glassio resumed it mid-animation and dropped the app:
+  seen and fixed). Seen in recordings on the Streamer: Old TV, 3D flip, Zoom, Retro pixels. Then (his ask) **Like a
+  Mac's dock** (`mac`: the app's dock icon jumps twice, `LaunchFx.bounce` read in DockTile's layer, then a window in
+  the icon's dark colour grows from the icon's place, `LaunchFx.tileAt` noted by every DockTile, to the whole screen)
+  and **Like the carousel's slide** (`slide`: the app's icon and name on its colour come in from the right on the
+  carousel's curve and length, the page moving left a third): both seen in recordings opening Nuvio Legacy. **Widgets** (#56,
+  `ui/Widgets.kt`): a board over everything (MainActivity) from its dock icon (`widgets:all`, `widgetsDock`), the
+  menu (`widgets` in `MENU_KEYS`, a page with small widgets, *All widgets*, *Widget store*) and a remote button;
+  eleven kinds (clock with city / hands / seconds, today, calendar, weather, now playing, TV info, countdown, note,
+  background with up next, Snake, 2048), four sizes on a grid of six, look / colour / strength and each kind's options
+  (hold OK), the store; `widgets` lines per profile, a first board until saved; `widgetsOn` off by default (**his is
+  on**). Seen: the board, an option list, Large weather re-laid out, Snake played, Back to the board and the dock, the
+  menu's page. **Unneeded apps**: 12 more for TCL and 17 for Fire TV (each in two or more owner-tested lists:
+  cleanyourtv, TCL-TV-Debloat, dumbtv, firetv-debloat, the Panasonic list), and the guides' traps added to `NEVER`.
+  `com.amazon.device.metrics` is protected on Fire OS 7/8 (its switch will say the TV refused). Not on a TCL or Fire TV.
+- **Widgets, second round (2026-11-30 evening, his photos and list; local `bec725c`):** Apple home-view look (glass cards,
+  26 corners, a rim lighter at the top, a sheen, small coloured headings, big light numbers), the home screen blurred
+  behind the board (MainActivity's `mv` blur), look "theme" by default (`Widgets.plate`: the menus' look and the look's
+  colour), `Fit` scales a widget's content to its card (no empty edges), the board's grid has room above (the selected
+  card was cut at the top), the Background widget fills its card and follows the carousel (`HeroNow`: the slide, the
+  next one, OK asks for the next), TV info with processor, Glassio's memory, network, Android, resolution, time on;
+  games Tic-tac-toe, Memory, Breakout; **Apps** and **Shortcuts** widgets (tiles inside the card, selectable; the
+  shortcuts are the remote buttons' jobs: cameras, multi-view, corner camera, Hue rooms off / on, sleep timer, search,
+  recent apps, inputs, the folder, shuffle, close the app); per widget *On the home screen* (small, top left, under the
+  clock) and *On the screensaver* (small, drifting all the time on two periods, both screensaver forms); **Widget home**
+  (`widgetsHomeMode`: the board is the home, Back stays, ⚙ and ＋ in its head); the menu's Widgets page is controls only
+  (All widgets, Widget home, store). Opening apps is *Like the carousel's slide* by default. Menu rows being moved are
+  kept in view (`BringIntoViewRequester`; his video: moved up past the top, the row went under the clock). The QA
+  broadcast takes `pref` now (a setting without bringing Glassio over an app).
+  **Third round (his photos):** the board never scrolls (`Widgets.ROWS` 3; the store says when it's full, `Widgets.add`
+  returns null), no ＋ card; its head has *Library*, *Menu*, *Widget home* on / off, ＋ and ⚙ (the board steps aside for
+  the menu, `WidgetsUi.menuUp`); each shortcut is its own widget (`shortcut`, `act` / `label`; the old one-card
+  "actions" splits into one per job, `fromOldShortcuts`), drawn with the menu's line icons (`menuGlyph`); the music
+  widget has ⏮ ⏯ ⏭ inside it (`MusicBody`); corners 16, the blur behind 14; no widgets on the screensaver (his ask).
+  Seen on the Streamer: the whole board (his widgets, four shortcuts split from his card), Menu from the board,
+  Widget home on (Back stays) and off. His `idleSeconds` back to 30. Not seen: a full board's note, the Library button,
+  the music buttons pressed, the small widgets on the home screen.
+  **Fourth round (his photos, same evening):** behind the board the wallpaper itself, blurred (`WidgetsUi.loadBackdrop`:
+  the slide's picture, the photo, the picture or the video's frame through Coil; the darkening baked in), and the home
+  screen isn't drawn under it (`covered` → alpha 0 in MainActivity), so the dock is gone too; the carousel's autoplay and
+  the video background wait while it is up, the island is hidden; frost = that picture heavily blurred at each card's
+  place, tinted by its plate in one draw (`ColorFilter.tint` SrcAtop), corners 10 by the layer's own clip; head: the
+  profile's picture (OK: who is watching), Library, Menu, Widget home, ＋, ⚙, no date; Up from the top row always goes
+  to Library, Down from the head to the card left; focus line 1.6; *Widget size* (`widgetsScale`, 0.82 default: 7 × 3
+  on 1080p; `Widgets.grid`); a size the board has no room for is refused (the camera at Large vanished); new kinds
+  *Analog clock* (seconds' hand on, moving 4 times a second) and *Camera* (live, `CameraView`; OK: the cameras page);
+  the Background widget plays the carousel's title on OK and shows its rating and year. Measured on the Streamer with
+  his board (a live camera on it keeps ~19 frames a second): GPU p50 21 → 11 ms, frame p50 36 → 25 ms. Not seen: the
+  profile chooser from the board, the camera at Large being refused, Widget home with the wallpaper behind it.
+  **Fifth round:** the board is drawn by the home screen itself (before the side menu: *Menu* opens the menu over it; its
+  close gives the board the selection again, `WidgetsUi.refocus`), the home page and its backdrop not drawn under it;
+  the profile's picture first in the head; a grid of half cells (`Tiny` 1×1 for shortcuts, apps, the analog clock,
+  today, a countdown; Small 2×2 … Big 6×4, the saved sizes look as before); each widget's content chosen by its size
+  (small TV info: two big numbers; small weather: place, temperature, sky; Tiny: the essential only), `Fit` never below
+  0.75; the camera: one name (its own LIVE mark and name off, `CameraView(labels, crop, sound)`), filled and cut, heard
+  while selected (*Sound when selected*, on); the weather's sky moving (`WeatherScene`: sun and rays, moon and stars,
+  clouds drifting, rain, snow, a storm's flash; 20 frames a second). Seen on the Streamer: all of it with his board,
+  the menu over the board and Back to it. Moving on the board with the camera and the weather: frame p50 20 ms, p90 25,
+  GPU p50 11. Not heard: a camera's sound (his have none).
+  **Sixth round (his photo) and the board's crash:** the profile's picture beside ⚙ (`HeadFace`, its own composable);
+  the weather with no sky colour (the card's glass; the moon a crescent by `Path.combine`); the cards lower under the
+  head; the Background widget turns through the carousel's titles itself (`HeroNow.items` / `shown`, every 8 s,
+  *Turns by itself* / *Every*; the carousel stays put; OK plays the one shown); game previews play themselves
+  (10 a second; still in `MiniWidgets`, `LocalWidgetStill`). **The crash** (`ClassCastException` in `remember` inside
+  `tvPress`, from the head's Library chip, 4 times that evening, also sent as #64): reproduced with random arrows
+  (within ~20 keys); logs showed it every time a head chip recomposed itself (focus in and out) and the board then
+  composed it again with a new `down`. Not the subcomposition (moving the board out of HomeScreen didn't help), not
+  the `if` with a lambda in the chain. Fixed by never giving the chip a changing argument (`down` in a holder array
+  that never changes) and plain key handling instead of `tvPress` there: 240 random keys, Library selected 18 times,
+  no crash. **The cause inside Compose is not known**; a composable with `lit` + `tvPress` and a parameter that
+  changes may meet it elsewhere. The board is now drawn by MainActivity under HomeScreen (see-through while it shows,
+  `WidgetsUi.under`, the video's surface hidden), only while Glassio is in front; the menu opens over it. Also from a
+  review: a focus guard (the selection brought back into the board), entry keys for Apps / Now playing, the card
+  beside a removed one selected, Snake one turn a step, the backdrop load always ends (old loads dropped), sizes a
+  kind doesn't have fall back to its own, the camera's retries end with it, no early exits among composables
+  (`DialogHost`, the cards' loop, `TileGrid`), `Face` sets its state on the main thread. At rest the board draws ~39
+  frames a second with a camera, the weather and three games moving (p50 19 ms, GPU 11). My test crashes put the TV
+  in safe mode (One player off): put back on.
+  **Seventh round (his photos, 2026-11-30 evening):** the head is round icons in the board's look (`HeadIcon`,
+  `headGlyph`: Library, Menu, Widget home, Search, Picture, Look, ＋, Settings, the profile), 27 dp; ▲ from a top-row
+  card (or a button inside Now playing / Apps) goes to the icon above it (`HeadNav`, `upToHead`); only ▲ leaves the
+  cards; the bar shows only once ▲ reaches it and hides on the cards (`widgetsHeadAuto`, on by default, his ask;
+  hold OK on an icon to turn it off). Hiding single icons was tried and dropped (his ask). *Picture*: a picture from the phone by QR
+  (`/widgets` on the phone page, `glassio.widgetsbg` through the icon upload; `widgets-bg.jpg`, cut to 16:9),
+  *Ready pictures* (eight drawn on the TV, `WidgetsUi.READY`), Blur on/off, Remove (`widgetsBg`, `widgetsBgBlur`).
+  *Look*: every widget's look and colour at once (`widgetsLook`, `widgetsColor`; it clears each widget's own), the
+  accents fitted to the plate (`Widgets.accent`). Search from the board over Widget home: the whole-screen search, the
+  board steps aside (`SearchUi.full`). Hue room cards (`HueLight`, `HueBody`): the bridge's real state, OK selects
+  the card, ▲ ▼ brightness by 10 %, OK on/off, ◀ ▶ / Back leave; options: brightness, off, the room's scenes
+  (`Hue.groupState` / `groupAction` / `scenes`). Music: the island's bars and a progress line. The clock's colon
+  blinks; the day number is orange red. Games: a Level each (`Widgets.level`: Easy … Expert: Snake's speed, 2048's
+  4s, Tic-tac-toe up to never losing (minimax), Memory 12-24 cards, Breakout's ball, bat and rows); Breakout by real
+  time with the bat moving while ◀ ▶ are held; every game key goes to the game from MainActivity
+  (`WidgetsUi.gameKey`), wherever the selection is; the cards aren't drawn while a game is open (Breakout p50 22 → 13
+  ms). A new widget takes a smaller size it has (down to Tiny) when its own doesn't fit. The side menu over the board
+  reads the board's picture (`WidgetsBoardGlass`). The board's focus group blocks only the arrows (a full Cancel kept
+  the side menu from being selected). Seen on the Streamer: icons and ▲ to the icon above, the Look and the colour,
+  a phone picture by curl (Blur on/off, Remove), a ready picture, Hue's adjusting (72 → 81 → 70 %, now rounded),
+  Breakout's frames, the search over Widget home, Snake turning with ▲ and ◀ (keys through the activity), the menu
+  taking the selection with the board's picture as its glass, the head's menu by a held OK and the bar hidden on the
+  cards / shown by ▲ (put back off). **Not seen: Tiny on add (it would have put a widget on his board).**
+- **Review, research and performance round (2026-11-30 night; three agents: code review of today, web research, a
+  passive performance watch on the Streamer).** Fixed: the board drawn while Glassio is STARTED, not only resumed
+  (black behind a see-through panel); the backdrop's key includes where the wallpaper comes from and a stand-in never
+  counts as loaded (Widget home at a cold start kept a plain ground); the Health watchdog posts a ping whenever none is
+  waiting and measures from when it was sent (its own late tick read as a stall and it never watched again);
+  self-tuning not in the 15 min after an update and never the glass blur; only undoable settings noted for safe mode;
+  `setProcessStateSummary(at=place)` read back with an ANR / native crash; one widget left off the board no longer
+  blocks adding or resizing (`Widgets.overflow`, `fits(l, id, before)`); entry and `after` only among the widgets
+  drawn, written in a `SideEffect`; the remote's Widgets button in Widget home doesn't blank the picture; the TV info
+  widget reads once a minute without the processor when small; the analog clock's seconds read while drawing; the
+  slide launch animation reads its progress while drawing; screensaver music stops after every file failed; the QR's
+  phone page always let go (`finally`); `HueLight` warmed at start, its adjusting dropped when the room leaves the
+  board; no early exits left among the board's composables; one `glass-frames` thread per process; `widgetsBg` never
+  synced; Expert Tic-tac-toe's corner opening. From the research: Hue room commands at most one a second, the newest
+  level replacing one still waiting, read back after the fade; camera players with small live buffers (0.5 s to
+  start, 1 s after a stall, 3-6 s kept). From the performance watch (board at rest 31-49 frames a second, Glassio 78
+  % of a core): one board clock for the sky and the games (15 steps a second, read while drawing,
+  `LocalBoardClock`): at rest 43-49 → 33 frames a second (the rest is mostly the live camera). Not done (suggested):
+  Hue API v2 / event stream, SurfaceView for the full-screen cameras, `focusRestorer` in place of the retry loops,
+  MenuRow's per-composition `RowOrder` (same pattern as the head chip's crash, no crash seen), Java heap 25 → 114 MB
+  spikes while a trailer played and native growth 377 → 499 MB in 9 min (not traced).
+- **Loop this video kept (his ask, 2026-11-30 night):** `videoLoop` (the video's id, else its link; per profile) set
+  and cleared only by *Loop this video* (the menu's Background page, both held-OK menus). ◀ ▶ visit other videos and
+  leave it; another video ending goes back to it; the screensaver and the background start on it; coming back to
+  Glassio seeks to it; *Don't show it again* on it clears it; a looped video that fails isn't gone back to in that
+  screensaver. Seen on the Streamer (home-screen screensaver over Title backdrops): loop on Fjords → ▶ Dancing → its
+  end → Fjords; Fjords' end → Fjords again; ▶ ▶, Back, start again → Fjords; loop on Dancing (#1), Back, start →
+  Dancing #1; loop off → `videoLoop` empty. **Not seen: One player over a Videos background, the TV's own
+  screensaver (dream) path, coming back from another app.** Also a log line `Widgets: picture behind them from …`.
+  Seen once and not understood (he was using the TV): with Widget home switched on for a test and Glassio started
+  from cold, the home screen showed instead of the board (`widgetsHomeMode=true` in the dump, `search=false`);
+  the cold start just before (previous build) showed the board. Looked again: three more cold starts in Widget home
+  all showed the board (with its own picture, `Widgets: picture behind them from their own`); the one home screen
+  seen was likely the TV's screensaver (dream) ending onto Glassio before the setting was read. Not seen again.
+- **"Get the key" everywhere a key is asked for (his ask):** the phone page's key windows (TMDB, Simkl, Unsplash,
+  Pexels, Pixabay) have a *Get the key ↗* button to that service's page and a short how-to (`edit`'s `get`), and the
+  TV's key windows (`TextEntry(getUrl)`, `KeyPages` in SettingsScreen) show a QR code to the same page. Seen: all five
+  on the phone page (a browser at phone size through a local relay: the Mac's browser can't reach the TV directly),
+  the Pexels key window on the TV with its QR; nothing saved.
+- **The side menu over the board took the home page's picture** (his report): `WidgetsBoardGlass` gave only
+  `LocalGlassEnv`, and glass surfaces read the picture through `LocalGlassEnvRef`: both are given now. Seen: the
+  menu's glass neutral grey like his board's picture (it was the carousel's warm picture).
+- **5.2.0-beta1 prepared (code 97; not released, 2026-11-30 night):** the 277 new strings translated into the eight
+  languages (four agents, `build/i18n/<lang>.38.json`; the tour's lines by hand, `.39.json`; merge: 0 missing);
+  `NEW_IN` 5.2.0 (Widgets, Opening an app, Health, Sound); the tour's *Widgets* page first (`WhatsNew.ID` 76, his
+  `tourSeen` put back to 75); both changelogs; a *Latest beta* line in both READMEs. **Language automatic** (his ask):
+  `lang` "auto" by default = the TV's language when Glassio has it (`I18n.deviceLang`, `Settings.langNow`), else
+  English; the Language row and the phone page have *Automatic*; one chosen stays (his is "en"). Seen: *Automatic ·
+  English* on his en-US TV, put back to English. **MenuRow** made like the head icons (its order read through one
+  holder, its effects always there, keyed). Seen: a row moved down and back, 80 random arrows in the menu, no crash.
+  Memory on the home screen at rest, 24 min with the new build: native 297 → 304 MB, PSS 488-523 (no leak there; the
+  earlier 381 → 466 came after a long session of tests). Play APK scan clean.
+- **Hue's own news and quieter cameras (his ask, same night):** `Hue.events` reads the bridge's CLIP v2 event stream
+  (HTTPS with the pinned certificate, `secure()`), and while any Hue card is on screen (`HueLight.watch`) a change of a
+  light or a room (the Hue app, a wall switch, Glassio) reads the rooms again 300 ms after the last news; the cards
+  then ask every 60 s instead of 10 (back to 10 while the stream is down; five failures in a row end it). Log `Hue:
+  listening to the bridge's news`. Camera players don't decode sound unless heard (`CamPlayer.hear`: the audio track
+  type disabled; muting alone still decoded it). Seen: the news line after a brightness step on Living room (37 → 47 →
+  37 %). Not seen: a change from the Hue app showing on the card (needs his hands), a camera with sound. Not done:
+  SurfaceView for the cameras page (no rounded corners, HA's picture drawing uses the TextureView, no gain at 1080p).
+- **Hue: the colours stopped after a widget changed a room** (his report). `HueSync.ready` needed `heldOff` empty, and
+  every widget command added its room to it (and `leave`), so one brightness step stopped the colours everywhere until
+  that room was turned on again by OK. Now `heldOff` takes only that room's lights out (`targets`; "0" all of them),
+  the widget holds a room only for Off and a scene (OK on gives it back), and while a room follows the screen
+  (`HueSync.follows`) the widget's brightness changes the colours' own brightness (`hueBri`) instead of sending a
+  level the colours would paint over. The remote's Hue button the same (no `leave`, the others go on). Seen: Living
+  room 38 → ▲ → 48 % with `hueBri` 40 → 48 (his put back to 40).
 - The next release with new rows adds its own `NEW_IN` entry; bump `WhatsNew.ID` only if the tour changes. Code 92+.
 - Title links, not done or not seen:
   - He must look at the TV: the apps block screenshots, so that Apple TV and Netflix land on the title's page (and

@@ -42,7 +42,7 @@ import com.glasslauncher.tv.GlassApp
  */
 object WhatsNew {
     /** Bumped when the tour has new pages: everyone who updates sees it once. */
-    const val ID = 75
+    const val ID = 76
 
     /** [support]: the page ends with "Send a gift card" and "Done" instead of "Next". */
     class Page(val title: String, val points: List<String>, val where: String, val qr: String? = null, val support: Boolean = false)
@@ -69,6 +69,12 @@ object WhatsNew {
             "Something wrong? Settings → About → Report a problem.",
             "Press ▶ to see what's new.",
         ), "Settings → About → What's new"),
+        // (New in 5.2.)
+        Page("Widgets", listOf(
+            "A board of widgets over the home screen, or as the home screen itself: clock, weather with a moving sky, calendar, now playing, a live camera, Hue rooms, TV info, notes, games and more.",
+            "Your own picture behind them from the phone, or a ready one; one look and colour for all of them.",
+            "Glassio watches itself (Health) and offers a short report when something goes wrong; apps can open with an animation.",
+        ), "Dock → Widgets · Settings → Look & menu → Widgets"),
         // (New in 5.1.)
         Page("New in 5.1", listOf(
             "Favourite photos: ♥ the photo on screen from the menu's Background page; Only favourites plays just them.",

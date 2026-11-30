@@ -43,6 +43,8 @@ object DevHooks {
         if (!allowed(app, i)) return
         if (i.hasExtra("saver_end")) com.glasslauncher.tv.saver.SaverControl.seekNearEnd?.invoke(i.getIntExtra("saver_end", 4) * 1000L)
             ?: com.glasslauncher.tv.data.Glog.i("QA saver_end: no video playing")
+        // A setting, without bringing Glassio to the front (over an app being watched).
+        i.getStringExtra("pref")?.let { android.os.Handler(android.os.Looper.getMainLooper()).post { app.settings.debugSet(it) } }
     }
 
     /** The side menu is open (set by the home screen; for the QA focus watch). */
@@ -81,6 +83,7 @@ object DevHooks {
         i ?: return
         // ---- Open a screen (safe for anyone)
         if (i.getBooleanExtra("open_folder", false)) app.requestFolder.value = true
+        if (i.getBooleanExtra("open_widgets", false) && app.settings.widgetsOn) com.glasslauncher.tv.ui.WidgetsUi.open(a, 300)
         // A remote button set to a locked app: its code is asked here first (AppLock).
         i.getStringExtra("open_app")?.let { pkg ->
             app.apps.ordered(includeHidden = true).firstOrNull { it.pkg == pkg }?.let { e -> com.glasslauncher.tv.ui.AppLock.open(app, a, e) }
@@ -369,6 +372,20 @@ object DevHooks {
         }
         // QA: a crash on the main thread, to try the report offered after a crash.
         if (i.getBooleanExtra("crash_clear", false)) { java.io.File(app.filesDir, "last-crash.txt").delete(); com.glasslauncher.tv.data.Glog.i("QA: last crash cleared") }
+        // Health (QA): a stuck main thread (6 s), a self-tuning step with this share of slow frames, safe mode at the
+        // next start (as after two early crashes), and a problem report sent as a test (label "test").
+        if (i.getBooleanExtra("stall_test", false)) app.getSharedPreferences("health", android.content.Context.MODE_PRIVATE).let { p -> p.edit().apply { p.all.keys.filter { it.startsWith("sent:") }.forEach { remove(it) } }.commit() }
+        if (i.getBooleanExtra("stall_test", false)) android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ Thread.sleep(6_000) }, 300)
+        if (i.hasExtra("tune_test")) com.glasslauncher.tv.data.Health.tuneOnce(app, i.getFloatExtra("tune_test", 0f))
+        if (i.getBooleanExtra("safe_test", false)) app.getSharedPreferences("health", android.content.Context.MODE_PRIVATE).edit()
+            .putString("early", "${System.currentTimeMillis() - 60_000},${System.currentTimeMillis()}").putString("changes", "[]").commit()
+        if (i.getBooleanExtra("auto_report_test", false)) Bg.io("glass-dev") {
+            val R = com.glasslauncher.tv.data.Report
+            val d = R.build(app, app.settings, app.updater.current, "Found by Glassio itself: a test of the automatic reports", emptyMap())
+                .copy(crash = "QA test", signature = com.glasslauncher.tv.data.Health.signature("stall", "qa"), auto = "stall")
+            val s = R.send(app, d, test = true)
+            com.glasslauncher.tv.data.Glog.i("QA: auto report test " + if (s.ok) "sent, issue #${s.number}" else s.note)
+        }
         if (i.getBooleanExtra("crash_test", false)) android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ throw RuntimeException("QA: a crash to try the crash report") }, 500)
         if (i.getBooleanExtra("dump_hidden", false)) android.util.Log.i("GlassPrefs", "hiddenApps(all)=" + st.hiddenApps.joinToString(","))
         i.getStringExtra("icon_pack")?.let { p ->

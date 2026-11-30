@@ -142,6 +142,30 @@ object Hue {
         JSONObject(call("GET", "http://$ip/api/$user/groups/$group")).getJSONObject("state").getBoolean("any_on")
     }.getOrElse { Glog.w("Hue group $group", it); null }
 
+    /** Whether any light of the group is on and its brightness (1-254); null when the bridge didn't answer. Blocking. */
+    fun groupState(ip: String, user: String, group: String): Pair<Boolean, Int>? = runCatching {
+        val j = JSONObject(call("GET", "http://$ip/api/$user/groups/$group"))
+        val on = j.getJSONObject("state").getBoolean("any_on")
+        // (The lights' own brightness, the ones that are on: the group's "action" is only the last command sent to it.)
+        val ids = j.optJSONArray("lights")?.let { a -> List(a.length()) { a.getString(it) } }.orEmpty()
+        val bris = if (!on || ids.isEmpty()) emptyList() else states(ip, user, ids).values.filter { it.optBoolean("on") }.map { it.optInt("bri", 254) }
+        on to (if (bris.isEmpty()) (j.optJSONObject("action")?.optInt("bri", 254) ?: 254) else bris.average().toInt())
+    }.getOrElse { Glog.w("Hue group $group state", it); null }
+
+    /** One command to the whole group (on, bri, scene …). True when the bridge took it. Blocking. */
+    fun groupAction(ip: String, user: String, group: String, cmd: JSONObject): Boolean = runCatching {
+        val r = call("PUT", "http://$ip/api/$user/groups/$group/action", cmd.put("transitiontime", cmd.optInt("transitiontime", 4)).toString(), 3000)
+        !r.contains("\"error\"")
+    }.getOrElse { Glog.w("Hue group $group: ${it.message}"); false }
+
+    /** The scenes saved for a room or zone (all of them for group "0"): id and name. Blocking. */
+    fun scenes(ip: String, user: String, group: String): List<Pair<String, String>> = runCatching {
+        val o = JSONObject(call("GET", "http://$ip/api/$user/scenes"))
+        o.keys().asSequence().mapNotNull { id -> o.optJSONObject(id)?.let { sc ->
+            if (sc.optString("type") == "GroupScene" && (group == "0" || sc.optString("group") == group)) id to sc.optString("name") else null } }
+            .sortedBy { it.second.lowercase() }.toList()
+    }.getOrElse { Glog.w("Hue scenes", it); emptyList() }
+
     fun groupOn(ip: String, user: String, group: String, on: Boolean) {
         runCatching { call("PUT", "http://$ip/api/$user/groups/$group/action", JSONObject().put("on", on).put("transitiontime", 4).toString(), 3000) }
             .onFailure { Glog.w("Hue group $group: ${it.message}") }
@@ -264,6 +288,41 @@ object Hue {
         android.util.Base64.encodeToString(java.security.MessageDigest.getInstance("SHA-256").digest(c.publicKey.encoded), android.util.Base64.NO_WRAP)
     private val v2Ids = java.util.concurrent.ConcurrentHashMap<String, String>()
     private fun https(method: String, ip: String, user: String, path: String, body: String? = null): String {
+        val c = secure(ip, path)
+        c.requestMethod = method; c.connectTimeout = 3000; c.readTimeout = 3000
+        c.setRequestProperty("hue-application-key", user)
+        if (body != null) { c.doOutput = true; c.setRequestProperty("Content-Type", "application/json"); c.outputStream.use { it.write(body.toByteArray()) } }
+        return try { c.inputStream.bufferedReader().readText() } finally { c.disconnect() }
+    }
+
+    /**
+     * The bridge's own news of its lights (CLIP v2 event stream, his ask through the research: Hue asks apps to listen
+     * instead of asking again and again): [onChange] whenever a light or a room's lights change, from the Hue app, a
+     * switch on the wall or Glassio. Blocking until the stream ends, [stop] says so, or it fails (then it throws).
+     */
+    fun events(ip: String, user: String, stop: () -> Boolean, onChange: () -> Unit) {
+        val c = secure(ip, "/eventstream/clip/v2")
+        c.connectTimeout = 3000; c.readTimeout = 120_000
+        c.setRequestProperty("hue-application-key", user); c.setRequestProperty("Accept", "text/event-stream")
+        try {
+            c.inputStream.bufferedReader().use { r ->
+                while (!stop()) {
+                    val line = r.readLine() ?: break
+                    if (!line.startsWith("data:")) continue
+                    val arr = runCatching { JSONArray(line.removePrefix("data:").trim()) }.getOrNull() ?: continue
+                    var lights = false
+                    for (i in 0 until arr.length()) {
+                        val d = arr.optJSONObject(i)?.optJSONArray("data") ?: continue
+                        for (j in 0 until d.length()) if (d.optJSONObject(j)?.optString("type") in setOf("light", "grouped_light")) lights = true
+                    }
+                    if (lights) onChange()
+                }
+            }
+        } finally { c.disconnect() }
+    }
+
+    /** A connection to the bridge's secure side, its certificate checked against the one first seen (pinned). */
+    private fun secure(ip: String, path: String): javax.net.ssl.HttpsURLConnection {
         val c = URL("https://$ip$path").openConnection() as javax.net.ssl.HttpsURLConnection
         val trust = object : javax.net.ssl.X509TrustManager {
             override fun checkClientTrusted(a: Array<out java.security.cert.X509Certificate>?, t: String?) {}
@@ -280,10 +339,7 @@ object Hue {
         }
         c.sslSocketFactory = javax.net.ssl.SSLContext.getInstance("TLS").apply { init(null, arrayOf(trust), null) }.socketFactory
         c.hostnameVerifier = javax.net.ssl.HostnameVerifier { h, _ -> h == ip }
-        c.requestMethod = method; c.connectTimeout = 3000; c.readTimeout = 3000
-        c.setRequestProperty("hue-application-key", user)
-        if (body != null) { c.doOutput = true; c.setRequestProperty("Content-Type", "application/json"); c.outputStream.use { it.write(body.toByteArray()) } }
-        return try { c.inputStream.bufferedReader().readText() } finally { c.disconnect() }
+        return c
     }
     /** One harmless request over the bridge's secure connection (a test of the certificate pin): what came of it. */
     fun secureCheck(ip: String, user: String): String = runCatching {
@@ -348,20 +404,34 @@ object HueSync {
     /** Glassio is on screen (sync allowed). */
     @Volatile var active = false
 
-    /** Rooms / zones turned off with a remote button ("0" = every light): no colours are sent while there are any. */
+    /**
+     * Rooms / zones taken out of the colours (turned off with a remote button or a widget, a scene chosen; "0" = every
+     * light): only their lights are left alone, the others go on following the screen (his report: one room changed
+     * from a widget stopped the colours everywhere, for good).
+     */
     val heldOff: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
     /** Each light's state just before a remote button turned its room off, and whether the colours were following the screen then. */
     val beforeOff = java.util.concurrent.ConcurrentHashMap<String, Pair<Map<String, JSONObject>, Boolean>>()
 
-    fun ready(st: Settings) = st.hueOn && st.hueIp.isNotBlank() && st.hueUser.isNotBlank() && heldOff.isEmpty()
+    fun ready(st: Settings) = st.hueOn && st.hueIp.isNotBlank() && st.hueUser.isNotBlank() && "0" !in heldOff
 
     @Volatile private var groupCache: List<Hue.Group>? = null
     @Volatile private var lightCache: Map<String, Hue.Light>? = null
     fun refreshGroups() { groupCache = null; lightCache = null }
 
     /** The lights to colour: the chosen rooms' and zones' lights and the chosen lights, once each. */
-    fun targets(st: Settings, groups: List<Hue.Group>): List<String> =
-        (groups.filter { it.id in st.hueGroups }.flatMap { it.lights } + st.hueLights).distinct()
+    fun targets(st: Settings, groups: List<Hue.Group>): List<String> {
+        if ("0" in heldOff) return emptyList()
+        val held = groups.filter { it.id in heldOff }.flatMap { it.lights }.toSet()
+        return (groups.filter { it.id in st.hueGroups }.flatMap { it.lights } + st.hueLights).distinct() - held
+    }
+    /** Whether [group]'s lights are among those following the screen now (the colours are on and running). */
+    fun follows(st: Settings, group: String): Boolean {
+        if (!ready(st) || !active || group in heldOff) return false
+        val gs = groupCache ?: return group in st.hueGroups
+        val mine = gs.firstOrNull { it.id == group }?.lights.orEmpty().toSet()
+        return group == "0" || group in st.hueGroups || mine.any { it in targets(st, gs) }
+    }
 
     /** Each light's part of the screen ("id:zone,…"). */
     fun zones(st: Settings): Map<String, String> = st.hueZones.split(',').mapNotNull { e -> e.split(':').takeIf { it.size == 2 }?.let { it[0] to it[1] } }.toMap()

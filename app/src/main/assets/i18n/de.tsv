@@ -17,16 +17,20 @@ Camera	Kamera
 Can't reach the camera	Kamera nicht erreichbar
 Connecting…	Verbinden…
 Continue watching	Weiterschauen
+A copy of the background video never came back	Eine Kopie des Hintergrundvideos kam nie zurück
+glass copies of the video	Glaskopien des Videos
 YouTube doesn't give this video to other apps (videos made for children are like that)	YouTube gibt dieses Video nicht an andere Apps weiter (bei Videos für Kinder ist das so)
 YouTube doesn't give this video to other apps (videos made for children are like that). Its picture shows instead	YouTube gibt dieses Video nicht an andere Apps weiter (bei Videos für Kinder ist das so). Stattdessen erscheint sein Bild
 (TV access)	(TV-Zugriff)
 1 row	1 Reihe
+Always	Immer
 and enter	und eingeben
 Automatic ·	Automatisch ·
 Button	Taste
 Cancel	Abbrechen
 Close	Schließen
 Couldn't send it. Check the internet and try again	Senden fehlgeschlagen. Internet prüfen und erneut versuchen
+Get the key	Schlüssel holen
 Gift card code	Geschenkkartencode
 Glassio comes back when you leave an app it opened, it waits while the TV asks you to allow USB debugging, and a camera or the doorbell can show over another app.	Glassio kommt zurück, wenn du eine App verlässt, die es geöffnet hat; es wartet, während der Fernseher dich bittet, USB-Debugging zu erlauben, und eine Kamera oder die Türklingel kann über einer anderen App erscheinen.
 Glassio uses Android's Accessibility API for two things: to notice the buttons of your remote, and to know which app is in front (its name only).	Glassio nutzt die Bedienungshilfen-API von Android für zwei Dinge: um die Tasten deiner Fernbedienung zu erkennen und um zu wissen, welche App im Vordergrund ist (nur ihren Namen).
@@ -37,6 +41,7 @@ It only works after you turn it on yourself in the TV's Accessibility settings, 
 Its catalogs	Seine Kataloge
 Its own rows	Eigene Reihen
 Its rows	Seine Reihen
+Never	Nie
 No catalogs yet: add an add-on in Settings → Catalogs	Noch keine Kataloge: Add-on hinzufügen unter Einstellungen → Kataloge
 Not now	Nicht jetzt
 Not set	Nicht festgelegt
@@ -53,6 +58,7 @@ Report sent	Meldung gesendet
 Save	Speichern
 Scan the code with your phone: it opens a new issue on GitHub with a short summary (this build can't send from the TV)	Code mit dem Handy scannen: Er öffnet ein neues Issue auf GitHub mit einer kurzen Zusammenfassung (diese Version kann nicht vom TV senden)
 Scan with your phone, or open	Mit dem Handy scannen oder öffnen
+Scan with your phone: it opens the page where the key is made	Mit dem Handy scannen: Es öffnet die Seite, auf der der Schlüssel erstellt wird
 Send	Senden
 Sending…	Wird gesendet…
 Sent. Thank you so much for your support!	Gesendet. Vielen Dank für deine Unterstützung!
@@ -110,16 +116,27 @@ Stop trailer	Trailer stoppen
 Don't show it again	Nicht mehr zeigen
 Keep this video	Dieses Video behalten
 Loop this video	Dieses Video wiederholen
+Off	Aus
+On	An
 Release this video	Dieses Video freigeben
+Video sound	Videoton
 Who is watching?	Wer schaut zu?
 Won't show again · Settings → Background & screensaver → Videos → Hidden videos	Wird nicht mehr gezeigt · Einstellungen → Hintergrund & Bildschirmschoner → Videos → Ausgeblendete Videos
+Your music	Deine Musik
+, and your last changes undone (	, und deine letzten Änderungen rückgängig gemacht (
+. Back to normal brings your background and One player back.	. Zurück zum Normalbetrieb bringt deinen Hintergrund und Ein Player zurück.
+. Send this report?	. Diesen Bericht senden?
 App info	App-Info
 App info is not available on this device	App-Info ist auf diesem Gerät nicht verfügbar
 Apps folder hidden. Show it again: Settings → Dock & icons	Apps-Ordner ausgeblendet. Wieder einblenden: Einstellungen → Dock & Symbole
+Back to normal	Zurück zum Normalbetrieb
 Catalogs	Kataloge
 Catalogs & add-ons	Kataloge & Add-ons
 Change icon	Symbol ändern
+Found by Glassio itself:	Von Glassio selbst gefunden:
 Glassio closed by itself. Send this report?	Glassio hat sich selbst beendet. Diesen Bericht senden?
+Glassio closed twice right after starting, so it started in safe mode: the title backdrops behind, no One player	Glassio wurde direkt nach dem Start zweimal geschlossen und ist daher im abgesicherten Modus gestartet: Titel-Hintergründe dahinter, kein Ein Player
+Glassio found a problem:	Glassio hat ein Problem gefunden:
 Hide	Ausblenden
 Hide from the dock	Im Dock ausblenden
 Hide its rows	Seine Reihen ausblenden
@@ -127,6 +144,7 @@ Lock	Sperren
 Move	Verschieben
 Open	Öffnen
 Rows from…	Reihen von…
+Safe mode	Abgesicherter Modus
 Show in dock	Im Dock anzeigen
 Show its rows	Seine Reihen anzeigen
 Unlock	Entsperren
@@ -158,6 +176,18 @@ Search icons · all packs	Symbole suchen · alle Pakete
 Search icons…	Symbole suchen…
 Suggested	Vorgeschlagen
 This pack has no icons.	Dieses Paket hat keine Symbole.
+3D flip	3D-Drehung
+A different one each time	Jedes Mal ein anderer
+Fade	Überblenden
+Like a Mac's dock	Wie das Dock eines Mac
+Like the carousel's slide	Wie das Gleiten des Karussells
+None	Keine
+Old TV	Alter Fernseher
+Quick	Schnell
+Retro pixels	Retro-Pixel
+retro, CRT TV, 3D flips	Retro, Röhrenfernseher, 3D-Drehungen
+Slow	Langsam
+Zoom in	Hineinzoomen
 Ask before removing	Vor dem Entfernen fragen
 Continue Watching	Weiterschauen
 Jellyfin · Favourites	Jellyfin · Favoriten
@@ -232,6 +262,7 @@ Source	Quelle
 The search didn't answer	Die Suche hat nicht geantwortet
 app=other app	App=andere App
 Hello, …	Hallo, …
+lock the home on the widgets	das Home auf den Widgets festhalten
 Plan to watch	Geplant
 raw button id=package	Rohtasten-ID=Paket
 Videos · My videos	Videos · Meine Videos
@@ -254,6 +285,7 @@ Videos · My videos	Videos · Meine Videos
 4 digits, 0000 at first. Asks for the current code, then the new one: OK saves it (the same code again is fine too)	4 Ziffern, anfangs 0000. Fragt erst nach dem aktuellen Code, dann nach dem neuen: OK speichert ihn (derselbe Code ist auch in Ordnung)
 : Library, add-ons and saving use it	: Mediathek, Add-ons und Speichern nutzen ihn
 : Nuvio Legacy, the official Nuvio app and forks that sync with it	: Nuvio Legacy, die offizielle Nuvio-App und Forks, die damit synchronisieren
+A board of widgets over the home screen: clock, calendar, weather, now playing, notes, a countdown, games and more	Eine Widget-Tafel über dem Startbildschirm: Uhr, Kalender, Wetter, aktuelle Wiedergabe, Notizen, ein Countdown, Spiele und mehr
 A button of your remote (Netflix, YouTube, a colour button…) opens what you choose; Glassio's own: shuffle, multi-view, corner camera	Eine Taste deiner Fernbedienung (Netflix, YouTube, eine Farbtaste…) öffnet, was du wählst; Glassios eigene: Zufall, Multiview, Eckkamera
 A code that starts with GL2- (or an older GL1- one). Small letters, spaces and dashes are fine	Ein Code, der mit GL2- beginnt (oder ein älterer mit GL1-). Kleinbuchstaben, Leerzeichen und Bindestriche sind in Ordnung
 A colour each	Je eine Farbe
@@ -274,6 +306,7 @@ A room or a group of lights · press again: on	Ein Raum oder eine Lichtgruppe ·
 A row that sets it: OK goes to the next time (15 min … 2 h), then off	Eine Zeile, die ihn stellt: OK geht zur nächsten Zeit (15 min … 2 h), dann aus
 A Search row in the side menu; a remote button can open it too (System → Remote buttons)	Eine Zeile Suche im Seitenmenü; eine Fernbedienungstaste kann sie ebenfalls öffnen (System › Fernbedienungstasten)
 A short code that holds the look (theme, colours, dock, island, clock; never accounts or apps): read it off the screen, scan it, or copy it from Manage from phone → Look & menu	Ein kurzer Code, der den Look enthält (Thema, Farben, Dock, Insel, Uhr; nie Konten oder Apps): vom Bildschirm ablesen, scannen oder aus Vom Handy verwalten → Look & Menü kopieren
+A short report to GitHub when the screen stops answering, Android closes Glassio, a video keeps failing, a repair is needed again and again. You see it before it goes, unless you chose Always	Ein kurzer Bericht an GitHub, wenn der Bildschirm nicht mehr reagiert, Android Glassio schließt, ein Video immer wieder fehlschlägt oder eine Reparatur wieder und wieder nötig ist. Du siehst ihn vor dem Senden, außer du hast Immer gewählt
 A short tour of what's new and where to change it	Eine kurze Tour: was neu ist und wo man es ändert
 A soft ding-dong when it shows	Ein sanfter Ding-Dong, wenn sie erscheint
 A soft light over the top of each plate, like polished glass: how strong it is	Ein sanftes Licht über dem oberen Rand jeder Platte, wie poliertes Glas: wie stark es ist
@@ -310,6 +343,7 @@ Add-ons asked for sources	Add-ons nach Quellen gefragt
 Add-ons from my Nuvio account	Add-ons aus meinem Nuvio-Konto
 Add-ons, tokens, icons, cameras, videos and backups from your phone's browser	Add-ons, Token, Symbole, Kameras, Videos und Backups über den Browser deines Handys
 Added to your favourite photos	Zu deinen Lieblingsfotos hinzugefügt
+Adjusts itself	Passt sich selbst an
 After 1 min	Nach 1 Min.
 After each new photo or video	Nach jedem neuen Foto oder Video
 After each new trailer	Nach jedem neuen Trailer
@@ -343,8 +377,8 @@ Allowed	Erlaubt
 Allowed: Glassio can use ADB	Erlaubt: Glassio kann ADB nutzen
 Also in the menu (hold OK)	Auch im Menü (OK halten)
 Also, if your TVs are in the same home (off unless you turn them on)	Auch, wenn deine TVs im selben Zuhause sind (aus, bis du es einschaltest)
-Always	Immer
 AMOLED black	AMOLED-Schwarz
+An animation before the app comes in: zoom, fade, an old TV switching off, a 3D flip, retro pixels	Eine Animation, bevor die App erscheint: Zoom, Überblenden, ein alter Fernseher, der ausgeht, eine 3D-Drehung, Retro-Pixel
 An app with its own Continue watching row (Netflix, YouTube…) shows it as cards too, instead of its rows. Per app: Music & app rows → Apps with channels	Eine App mit eigener Weiterschauen-Reihe (Netflix, YouTube…) zeigt sie ebenfalls als Karten statt ihrer Reihen. Pro App: Musik & App-Reihen → Apps mit Kanälen
 An icon in the dock: select it and the search bar comes up in the carousel's place; OK types. Glassio plays nothing itself: a title opens in an app	Ein Symbol im Dock: Wähle es, und die Suchleiste erscheint anstelle des Karussells; OK zum Tippen. Glassio spielt selbst nichts ab: Ein Titel öffnet sich in einer App
 Analog clock	Analoguhr
@@ -382,6 +416,7 @@ As many as fit	So viele wie passen
 As the theme	Wie das Thema
 As the theme: the theme's own selected plate. Deepens: it gets darker. Outline: a line round it, white or in the icon's colour. With Colour on focus, a white, dark or black plate behind it	Wie das Thema: die gewählte Platte des Themas. Dunkler: Sie wird dunkler. Umriss: eine Linie darum, weiß oder in der Farbe des Symbols. Mit Farbe bei Fokus eine weiße, dunkle oder schwarze Platte dahinter
 As they were before Hue Sync (they follow the screen again on the home screen)	Wie vor Hue Sync (auf dem Startbildschirm folgen sie wieder dem Bildschirm)
+Ask each time	Jedes Mal fragen
 Ask for the PIN	PIN abfragen
 Ask who is watching	Fragen, wer zuschaut
 At once	Sofort
@@ -478,7 +513,9 @@ Changes waiting	Änderungen warten
 Channels	Kanäle
 Channels on	Kanäle an
 Check	Prüfen
+Check again	Erneut prüfen
 Check for updates	Nach Updates suchen
+Checks	Prüfungen
 Chime	Klingelton
 Choose Always allow on the TV, then press OK here again	Wähle am TV „Immer zulassen“, dann drücke hier erneut OK
 Choose another button	Andere Taste wählen
@@ -543,6 +580,7 @@ Deleted	Gelöscht
 Depth effect	Tiefeneffekt
 Details shown for	Details angezeigt für
 Developer options are on	Entwickleroptionen sind an
+Didn't work:	Hat nicht funktioniert:
 Dim them	Abdunkeln
 Dock & icons	Dock & Symbole
 Dock and app tiles (0 = square)	Dock und App-Kacheln (0 = quadratisch)
@@ -576,6 +614,7 @@ e.g. year we met	z. B. Jahr, in dem wir uns trafen
 Each app has its own number for a title. Wikidata has some; JustWatch knows many more and what can be watched now, through its site's own search (not an official service)	Jede App hat für einen Titel eine eigene Nummer. Wikidata kennt einige; JustWatch kennt viel mehr und was jetzt zu sehen ist, über die eigene Suche der Website (kein offizieller Dienst)
 Each app's rows, the music player and the island	Die Reihen jeder App, der Musikplayer und die Insel
 Each app's rows: off, hidden one by one, in another order, or another app's	Die Reihen jeder App: aus, einzeln ausgeblendet, in anderer Reihenfolge oder die einer anderen App
+Each change it made, with Put it back	Jede Änderung, die es vorgenommen hat, mit Zurücksetzen
 Each film and series library as a catalog, newest first (Catalogs & add-ons → Catalogs in the carousel)	Jede Film- und Serienbibliothek als Katalog, Neueste zuerst (Kataloge & Add-ons → Kataloge im Karussell)
 Each input as an icon: move, hide and change its icon like an app	Jeder Eingang als Symbol: verschieben, ausblenden und Symbol ändern wie bei einer App
 Each light a different colour of the picture, or all of them its main colour	Jedes Licht eine andere Farbe des Bildes oder alle in dessen Hauptfarbe
@@ -602,11 +641,12 @@ Every title in progress, or one of them	Jeder angefangene Titel oder einer davon
 Every title is back to the Artwork setting	Jeder Titel folgt wieder der Artwork-Einstellung
 Every video (Apple, Amazon or your link) is saved as it plays and starts at once next time	Jedes Video (Apple, Amazon oder dein Link) wird beim Abspielen gespeichert und startet beim nächsten Mal sofort
 Every video that's on	Jedes laufende Video
+Every widget Glassio has, with what it shows	Alle Widgets von Glassio, mit dem, was sie zeigen
 Everything	Alles
 Everything is there: add-ons, backgrounds, icons, tokens, Stremio and Simkl, cameras (RTSP), backup and restore, and every setting.	Alles ist da: Add-ons, Hintergründe, Symbole, Token, Stremio und Simkl, Kameras (RTSP), Sicherung und Wiederherstellung und jede Einstellung.
+Everything works. Things you turned off stay off: Glassio never turns them back on.	Alles funktioniert. Was du ausgeschaltet hast, bleibt aus: Glassio schaltet es nie wieder ein.
 Exactly as in Nuvio	Genau wie in Nuvio
 Extra icons	Zusätzliche Symbole
-Fade	Überblenden
 Fade between slides (lower = faster)	Überblendung zwischen Folien (niedriger = schneller)
 Fade between videos	Überblendung zwischen Videos
 Favourite photos	Lieblingsfotos
@@ -678,10 +718,12 @@ Glass refraction	Glasbrechung
 Glass style	Glasstil
 Glassio blur	Glassio-Unschärfe
 Glassio can use ADB	Glassio kann ADB nutzen
+Glassio checks itself: the Home button service, TV access, music access, the home app, memory, the screen answering; with a fix for each	Glassio prüft sich selbst: den Home-Tasten-Dienst, den TV-Zugriff, den Musikzugriff, die Home-App, den Speicher, ob der Bildschirm reagiert; mit einer Lösung für jedes
 Glassio comes back as soon as the song starts in SoundCloud. Off: SoundCloud stays open	Glassio kommt zurück, sobald der Titel in SoundCloud startet. Aus: SoundCloud bleibt geöffnet
 Glassio follows what any music app plays (Spotify, YouTube Music, Apple Music, Anghami…)	Glassio folgt dem, was jede Musik-App abspielt (Spotify, YouTube Music, Apple Music, Anghami…)
 Glassio is now the TV screensaver	Glassio ist jetzt der Bildschirmschoner des TVs
 Glassio is the TV screensaver (ADB)	Glassio ist der Bildschirmschoner des TVs (ADB)
+Glassio may read the TV's music	Glassio darf die Musik des Fernsehers lesen
 Glassio opens on its own after the TV turns on. Needs "Display over other apps" for Glassio, in the TV's settings	Glassio öffnet sich von selbst, nachdem der TV angeht. Braucht „Über anderen Apps einblenden“ für Glassio in den TV-Einstellungen
 Glassio opens on its own after the TV turns on. The right to do so is given over ADB (TV → TV access (ADB))	Glassio öffnet sich von selbst, nachdem der TV angeht. Das Recht dazu wird über ADB erteilt (TV → TV-Zugriff (ADB))
 Glassio opens when the TV starts	Glassio öffnet sich beim Start des TVs
@@ -706,6 +748,7 @@ Guest room	Gästezimmer
 Hands and hour marks in place of the digits (its place: Large clock → Analog clock's place)	Zeiger und Stundenmarken statt der Ziffern (ihre Position: Große Uhr → Position der Analoguhr)
 Hands and hour marks with nothing behind them, in place of the digits (the screensaver's is its own switch)	Zeiger und Stundenmarken ohne etwas dahinter, statt der Ziffern (die des Bildschirmschoners hat ihren eigenen Schalter)
 HDR and Dolby Vision	HDR und Dolby Vision
+Health	Zustand
 Hello	Hallo
 hello (handwriting)	hallo (Handschrift)
 Hello and the profile's name at the top of the menu, with its picture (the name alone under a Hello button, no picture under a picture button)	Hallo und der Profilname oben im Menü, mit Bild (nur der Name unter einer Hallo-Taste, kein Bild unter einer Bild-Taste)
@@ -749,6 +792,7 @@ How bright the blurred card is behind the rows	Wie hell die unscharfe Karte hint
 How bright the lights are with the app's colour	Wie hell die Lichter in der Farbe der App sind
 How bright the lights are with the poster's colour	Wie hell die Lichter in der Farbe des Posters sind
 How colourful the lights are	Wie farbig die Lichter sind
+How dark the home screen is behind it	Wie dunkel der Startbildschirm dahinter ist
 How far and how strong it is	Wie weit und wie stark es ist
 How it works: Nuvio Legacy writes what you play to the TV's log (title, episode, how far). Glassio reads that log through the TV's own debugging connection (ADB), so this needs ADB once: System → TV access (ADB). Nothing leaves the TV.	So funktioniert es: Nuvio Legacy schreibt, was du abspielst, in das Protokoll des TVs (Titel, Folge, Fortschritt). Glassio liest dieses Protokoll über die eigene Debugging-Verbindung des TVs (ADB), daher braucht es einmal ADB: System → TV-Zugriff (ADB). Nichts verlässt den TV.
 How long the island stays once nothing plays (it comes back when a song plays, or with ▲)	Wie lange die Insel bleibt, wenn nichts abgespielt wird (sie kommt wieder, wenn ein Titel läuft, oder mit ▲)
@@ -776,6 +820,7 @@ Hue · Afterwards	Hue · Danach
 Icon colour	Symbolfarbe
 Icon from a link	Symbol von einem Link
 Icon from my phone (Manage from phone)	Symbol vom Handy (Vom Handy verwalten)
+Icon in the dock	Symbol im Dock
 Icon pack	Symbolpaket
 Icon packs: install any Android TV / Projectivy icon pack from Google Play, then choose it above. Every app takes the pack's icon; you can still change single apps.	Symbolpakete: Installiere ein beliebiges Android-TV- / Projectivy-Symbolpaket aus Google Play und wähle es oben. Jede App übernimmt das Symbol des Pakets; einzelne Apps kannst du weiterhin ändern.
 Icon size	Symbolgröße
@@ -787,6 +832,8 @@ Idle time on the launcher	Leerlaufzeit im Launcher
 Import icons from the folder	Symbole aus dem Ordner importieren
 In a Jellyfin app signed in to this server: your profile → Quick Connect, then enter the code (or scan this). This closes by itself.	In einer Jellyfin-App, die an diesem Server angemeldet ist: dein Profil → Quick Connect, dann den Code eingeben (oder dies scannen). Das schließt sich von selbst.
 In another app or the screensaver, the background video is let go after a few seconds and taken again on the way back: less memory used on a small TV	In einer anderen App oder im Bildschirmschoner wird das Hintergrundvideo nach ein paar Sekunden freigegeben und beim Zurückkommen wieder geladen: weniger Speicher auf einem kleinen TV
+In Auto or Lite: when moving around is slow for a while, Glassio lowers one performance setting, keeps it only if it helped, and raises it again after days of smoothness. Never a setting you set	In Auto oder Lite: Wenn die Bewegung eine Weile langsam ist, senkt Glassio eine Leistungseinstellung, behält sie nur, wenn es geholfen hat, und hebt sie nach Tagen flüssiger Bedienung wieder an. Nie eine Einstellung, die du selbst festgelegt hast
+In Glassio's music folder. Send mp3, m4a, ogg, flac or wav files from Manage from phone → Background & screensaver → Music	Im Musikordner von Glassio. Sende mp3-, m4a-, ogg-, flac- oder wav-Dateien über Vom Handy verwalten → Hintergrund & Bildschirmschoner → Musik
 In its own colour	In seiner eigenen Farbe
 In place	Fest
 In the carousel	Im Karussell
@@ -860,6 +907,7 @@ Large: the titles and the videos as big as fits above the dock with both rows wh
 Largest file	Größte Datei
 Last	Zuletzt
 Last crash	Letzter Absturz
+Lately	Zuletzt
 Leave out cinema recordings	Kinoaufnahmen auslassen
 Leave them	Lassen
 Left	Links
@@ -927,6 +975,7 @@ Mode	Modus
 More apps make the icons smaller	Mehr Apps machen die Symbole kleiner
 More results	Mehr Ergebnisse
 Move, hide and change it like an app	Verschieben, ausblenden und ändern wie eine App
+Move, hide and change it like an app · OK opens the board	Verschieben, ausblenden und ändern wie eine App · OK öffnet die Tafel
 Moves each time	Bewegt sich jedes Mal
 Moves on	Wechselt zum nächsten
 Moves the icons to the right, or to the left. They never leave the screen: fewer show at a time	Verschiebt die Symbole nach rechts oder nach links. Sie verlassen nie den Bildschirm: Es sind weniger gleichzeitig zu sehen
@@ -942,10 +991,14 @@ Music & app rows	Musik & App-Reihen
 Music & Inputs page	Musik- & Eingänge-Seite
 Music apps on this TV:	Musik-Apps auf diesem TV:
 Music apps selected in the dock: their player, or their rows (Channels) like other apps	Im Dock gewählte Musik-Apps: ihr Player oder ihre Reihen (Kanäle) wie bei anderen Apps
+Music files	Musikdateien
+Music files play under the screensaver, shuffled. Never over a song another app is playing	Musikdateien laufen gemischt unter dem Bildschirmschoner. Nie über einem Song, den eine andere App abspielt
 Music icon	Musik-Symbol
 Music island	Musik-Insel
 Music mode	Musikmodus
 Music on	Musik an
+Music on the TV and on a USB drive, as Android lists it (Glassio asks once)	Musik auf dem Fernseher und auf einem USB-Stick, wie Android sie auflistet (Glassio fragt einmal)
+Music volume	Musiklautstärke
 Muted	Stumm
 My picture	Mein Bild
 My picture: another picture from the folder every "Change every"	Mein Bild: alle „Wechseln alle“ ein anderes Bild aus dem Ordner
@@ -965,7 +1018,7 @@ Needs your own background (not Title backdrops) and the dock at the bottom: then
 Neither Spotify nor SoundCloud is on this TV	Weder Spotify noch SoundCloud ist auf diesem TV
 Netflix (one by one)	Netflix (nacheinander)
 Netflix, Apple TV, Prime Video, Disney+: the ones on this TV that have the title in your country (JustWatch)	Netflix, Apple TV, Prime Video, Disney+: die auf diesem TV, die den Titel in deinem Land haben (JustWatch)
-Never	Nie
+Never sent	Nie gesendet
 Never synced: Nuvio, Stremio, Trakt and Simkl sign-ins. Each of them hands one TV a sign-in that the next use replaces: shared, the two TVs would sign each other out. Sign in on each TV once.	Nie synchronisiert: die Anmeldungen bei Nuvio, Stremio, Trakt und Simkl. Jeder gibt einem TV eine Anmeldung, die die nächste Nutzung ersetzt: geteilt würden sich die beiden TVs gegenseitig abmelden. Melde dich auf jedem TV einmal an.
 New	Neu
 New code	Neuer Code
@@ -992,6 +1045,7 @@ No favourite photos yet: ♥ one first	Noch keine Lieblingsfotos: zuerst eines m
 No hidden titles	Keine ausgeblendeten Titel
 No limit	Kein Limit
 No main TV found. On the other TV: Settings → System → Sync between TVs → This TV → Main TV (both on the same network)	Kein Haupt-TV gefunden. Am anderen TV: Einstellungen → System → Sync zwischen TVs → Dieser TV → Haupt-TV (beide im selben Netzwerk)
+No music files yet: send them from Manage from phone	Noch keine Musikdateien: Sende sie über Vom Handy verwalten
 No photo on screen yet	Noch kein Foto auf dem Bildschirm
 No results	Keine Ergebnisse
 No rows of its own · OK → Rows from	Keine eigenen Reihen · OK → Reihen von
@@ -1001,7 +1055,6 @@ No streaming service's app on this TV yet	Noch keine App eines Streamingdienstes
 No TV follows this one now	Kein TV folgt diesem gerade
 No TV follows this one yet.	Noch kein TV folgt diesem.
 No YouTube app or SmartTube on this TV	Keine YouTube-App und kein SmartTube auf diesem TV
-None	Keine
 None (original icons)	Keine (Originalsymbole)
 none installed	keine installiert
 None linked	Keine verknüpft
@@ -1019,6 +1072,7 @@ Not set (the Hue app shows it: Settings → Bridges)	Nicht festgelegt (die Hue-A
 Not synced with another TV	Nicht mit einem anderen TV synchronisiert
 Not working	Funktioniert nicht
 Nothing playing: the app's player	Keine Wiedergabe: der Player der App
+Nothing yet. Glassio only adjusts in Auto or Lite, after moves were slow for a while.	Noch nichts. Glassio passt sich nur in Auto oder Lite an, nachdem die Bewegung eine Weile langsam war.
 Nothing: apps that were off before stay as they are	Nichts: Apps, die vorher aus waren, bleiben, wie sie sind
 Nuvio account	Nuvio-Konto
 Nuvio account connected	Nuvio-Konto verbunden
@@ -1037,7 +1091,6 @@ Nuvio server set: sign in again	Nuvio-Server gesetzt: erneut anmelden
 Nuvio's	Von Nuvio
 Nuvio's picture by itself	Nuvios Bild automatisch
 Nuvio, Trakt, Simkl or Stremio, with a dot in its colour	Nuvio, Trakt, Simkl oder Stremio, mit einem Punkt in seiner Farbe
-Off	Aus
 Off (OK opens Settings)	Aus (OK öffnet die Einstellungen)
 Off by itself: one failed to play on this TV (a green or black picture). Only H.264 videos play, without Amazon's	Automatisch ausgeschaltet: Eines konnte auf diesem Fernseher nicht abgespielt werden (grünes oder schwarzes Bild). Es werden nur H.264-Videos abgespielt, ohne die von Amazon
 Off while the type is the TV's screensaver app (another process). On: the type becomes Videos, shown on the home screen itself	Aus, solange der Typ die Bildschirmschoner-App des Fernsehers ist (anderer Prozess). An: Der Typ wird Videos und läuft auf dem Startbildschirm selbst
@@ -1047,14 +1100,15 @@ Off: only the icons, no glass behind them	Aus: nur die Symbole, kein Glas dahint
 Off: the trailers play muted	Aus: Die Trailer laufen stumm
 Office	Büro
 Official	Offiziell
+OK adds it to the board	OK fügt es der Tafel hinzu
 OK on a poster opens the title in Nuvio · ◀ ▶ the next or the one before	OK auf einem Poster öffnet den Titel in Nuvio · ◀ ▶ der nächste oder vorherige
 OK on a title	OK auf einem Titel
 OK on one: show it now, or take it out	OK auf einem: jetzt zeigen oder entfernen
 OK picks an app up, ◀ ▶ moves it, OK puts it down. Hold OK (or Menu) for its options.	OK hebt eine App auf, ◀ ▶ verschiebt sie, OK legt sie ab. OK (oder Menu) halten für ihre Optionen.
 OK: choose	OK: wählen
-On	An
 On pictures and photos with open sky (yours too): what stands in front (a mountain, a tower, a tree) covers the lower part of the large clock. Worked out on the TV, once per photo (a 33 MB model is downloaded the first time)	Bei Bildern und Fotos mit offenem Himmel (auch deinen): Was davorsteht (ein Berg, ein Turm, ein Baum), verdeckt den unteren Teil der großen Uhr. Wird auf dem TV berechnet, einmal pro Foto (beim ersten Mal wird ein 33-MB-Modell geladen)
 On screen	Auf dem Bildschirm
+On the board: OK uses a widget (a game, the song, a note, an app, a shortcut), hold OK for its size, look, colour and options, and to put it small on the home screen or the screensaver (there it drifts slowly, for OLED screens).	Auf der Tafel: OK benutzt ein Widget (ein Spiel, den Song, eine Notiz, eine App, eine Verknüpfung), OK halten für Größe, Look, Farbe und Optionen und um es klein auf den Startbildschirm oder den Bildschirmschoner zu legen (dort wandert es langsam, für OLED-Bildschirme).
 On the home screen too	Auch auf dem Startbildschirm
 On the home screen: the catalog titles in a new random order	Auf dem Startbildschirm: die Katalogtitel in neuer zufälliger Reihenfolge
 On the Inputs icon's page (hold OK on it there to change its icon)	Auf der Seite des Eingänge-Symbols (dort OK halten, um sein Symbol zu ändern)
@@ -1063,6 +1117,7 @@ On the Search icon ▼ doesn't open the Library, and ▲ from the search bar doe
 On the video screensaver	Auf dem Video-Bildschirmschoner
 On the whole screen	Im Vollbild
 On the whole screen, the selected camera's sound plays by itself (cameras that send sound)	Im Vollbild wird der Ton der gewählten Kamera automatisch abgespielt (Kameras mit Ton)
+on trial	auf Probe
 On: accounts and keys (Nuvio, Trakt, Simkl, Stremio, TMDB, Home Assistant, Hue, the lock code) go into the backup too, to move them to another TV: keep the file private. Off: they stay on each TV	An: Konten und Schlüssel (Nuvio, Trakt, Simkl, Stremio, TMDB, Home Assistant, Hue, der Sperrcode) kommen auch ins Backup, um sie auf einen anderen TV zu übertragen: Datei privat halten. Aus: Sie bleiben auf jedem TV
 On: following your music apps	An: folgt deinen Musik-Apps
 On: it starts in every app when the TV is idle, not only on the home screen	An: Er startet in jeder App, wenn der TV im Leerlauf ist, nicht nur auf dem Startbildschirm
@@ -1103,6 +1158,7 @@ Open on what I just watched	Beim zuletzt Gesehenen öffnen
 Open titles in	Titel öffnen in
 Open where it was watched	Dort öffnen, wo es geschaut wurde
 Opening a title	Titel öffnen
+Opening an app	Öffnen einer App
 Opens the app switcher (like holding Home)	Öffnet den App-Wechsler (wie Home halten)
 Opens the first place	Öffnet den ersten Ort
 Opens when you go up to it	Öffnet sich, wenn du nach oben gehst
@@ -1117,6 +1173,7 @@ Other apps (YouTube, Netflix, Apple TV…) keep their Continue Watching private 
 Other TVs & backups	Andere TVs & Backups
 Over the background	Über dem Hintergrund
 Page background	Seitenhintergrund
+Page behind the board	Seite hinter der Tafel
 Page behind the player	Seite hinter dem Player
 Page behind the search	Seite hinter der Suche
 Password	Passwort
@@ -1190,17 +1247,18 @@ Press: something else	Drücken: etwas anderes
 Pressing past the first or last icon nudges it, like tvOS	Drücken über das erste oder letzte Symbol hinaus lässt es wackeln, wie bei tvOS
 Preview now	Jetzt Vorschau
 Privacy: github.com/	Datenschutz: github.com/
+Problems Glassio finds	Probleme, die Glassio findet
 Profile	Profil
 Profile name	Profilname
 Profiles	Profile
 Progress bar	Fortschrittsbalken
 Projectivy / Android TV icon packs	Projectivy- / Android-TV-Symbolpakete
 Projectivy / Blueprint / Nova packs installed on this TV	Auf diesem TV installierte Projectivy- / Blueprint- / Nova-Pakete
+Put it back	Zurücksetzen
 Put the lights back now	Lichter jetzt zurücksetzen
 QR code	QR-Code
 QR code in Settings' search	QR-Code in der Einstellungssuche
 Quality	Qualität
-Quick	Schnell
 RAM, CPU, GPU, storage, IP (the ones on in Look & menu → TV info)	RAM, CPU, GPU, Speicher, IP (die eingeschalteten unter Look & Menü → TV-Info)
 Random order across every catalog, a new mix each time the list loads	Zufällige Reihenfolge über alle Kataloge, bei jedem Laden der Liste neu gemischt
 Rating	Bewertung
@@ -1236,6 +1294,7 @@ Right, by Settings	Rechts, bei den Einstellungen
 Room	Raum
 Room between icons	Abstand zwischen Symbolen
 Round	Rund
+Row in the menu	Zeile im Menü
 Rows	Reihen
 Rows above the dock	Reihen über dem Dock
 Rows from:	Reihen von:
@@ -1280,6 +1339,7 @@ Send a test event	Testereignis senden
 Send crash reports by themselves	Absturzberichte automatisch senden
 Send Nuvio playback	Nuvio-Wiedergabe senden
 Sends title, type and id as JSON	Sendet Titel, Typ und ID als JSON
+Sent by themselves	Automatisch gesendet
 Service apps	Dienst-Apps
 Services	Dienste
 Services first	Dienste zuerst
@@ -1364,11 +1424,13 @@ Slides	Folien
 Slides at the start	Folien am Anfang
 Slides change on their own	Folien wechseln von selbst
 Slides loaded before you get to them	Folien werden geladen, bevor du sie erreichst
-Slow	Langsam
 Small cards above the dock over your own background	Kleine Karten über dem Dock über deinem eigenen Hintergrund
+Smaller	Kleiner
 Smaller icons, with the same room between them	Kleinere Symbole, mit demselben Abstand dazwischen
 Smaller makes the dock and its icons narrower	Kleiner macht das Dock und seine Symbole schmaler
 Smaller posters leave more room at the sides	Kleinere Poster lassen mehr Platz an den Seiten
+Smaller: more of them on the board	Kleiner: mehr davon auf der Tafel
+Smallest	Am kleinsten
 Smart home	Smart Home
 Smooth	Flüssig
 Smoothest: lighter pictures, quick fades, flat glass	Flüssigste: leichtere Bilder, schnelle Überblendungen, flaches Glas
@@ -1384,6 +1446,7 @@ Sources without a direct address (marked P2P). Stremio plays them only where its
 Space	Abstand
 Space between posters	Abstand zwischen Postern
 Space for saved videos	Platz für gespeicherte Videos
+Speed	Geschwindigkeit
 Square	Quadrat
 Square, round, a wider rectangle, or the icon alone with nothing behind it	Quadratisch, rund, ein breiteres Rechteck oder nur das Symbol ohne etwas dahinter
 Stable	Stabil
@@ -1446,6 +1509,9 @@ The address the Hue app shows	Die Adresse, die die Hue-App zeigt
 The app's name over the rows: white, or in its icon's colour	Der App-Name über den Reihen: weiß oder in der Farbe ihres Symbols
 The Apple TV-style menu at the settings button	Das Menü im Apple-TV-Stil an der Einstellungstaste
 The Apps folder	Der Apps-Ordner
+The board is the home screen itself, always: Back stays on it, ⚙ on it opens Settings, apps open from an Apps widget	Die Tafel ist immer der Startbildschirm selbst: Zurück bleibt auf ihr, ⚙ darauf öffnet die Einstellungen, Apps öffnen sich über ein Apps-Widget
+The board, its icon in the dock and its row in the menu	Die Tafel, ihr Symbol im Dock und ihre Zeile im Menü
+The board, the store and Widget home from the menu	Die Tafel, der Store und Widget-Home über das Menü
 The bridge's button wasn't pressed: press it, then Connect again	Die Taste der Bridge wurde nicht gedrückt: Drücke sie, dann erneut Verbinden
 The button at the top that opens the menu	Die Taste oben, die das Menü öffnet
 The cameras filling the screen until Back; the arrows choose one, OK turns its sound on (also: menu → Camera → Whole screen, or a remote button)	Die Kameras füllen den Bildschirm bis Zurück; mit den Pfeiltasten wählst du eine, OK schaltet ihren Ton ein (auch: Menü → Kamera → Ganzer Bildschirm oder eine Fernbedienungstaste)
@@ -1525,8 +1591,12 @@ The TV's Bluetooth: remotes, headphones, speakers and controllers	Das Bluetooth 
 The TV's HDMI inputs and the devices plugged into them (found by themselves, by name over HDMI-CEC)	Die HDMI-Eingänge des TVs und die daran angeschlossenen Geräte (selbst gefunden, mit Namen über HDMI-CEC)
 The TV's inputs over any app · press again to close	Die Eingänge des TV über jeder App · erneut drücken zum Schließen
 The TV's own idle time, in any app (ADB)	Die eigene Leerlaufzeit des TVs, in jeder App (ADB)
+The TV's own music	Die Musik des Fernsehers
 The TV's screensaver app (	Die Bildschirmschoner-App des TVs (
+The videos' own sound (YouTube and your own videos have it; most aerial videos have none). Never over a song another app is playing	Der eigene Ton der Videos (YouTube und deine eigenen Videos haben ihn; die meisten Luftaufnahmen haben keinen). Nie über einem Song, den eine andere App abspielt
+The videos' own sound, and your music under the screensaver	Der eigene Ton der Videos und deine Musik unter dem Bildschirmschoner
 The welcome screen: restore, catalogs, accounts and theme	Der Willkommensbildschirm: Wiederherstellung, Kataloge, Konten und Thema
+The widgets' board over the home screen · press again to close	Die Widget-Tafel über dem Startbildschirm · erneut drücken zum Schließen
 The words also show over the screensaver's videos while a song plays (never over the posters or trailers). The island's lyrics button (▲ on the screensaver) turns Lyrics on and off	Der Songtext wird auch über den Videos des Bildschirmschoners gezeigt, solange ein Titel läuft (nie über Postern oder Trailern). Die Songtext-Taste der Insel (▲ auf dem Bildschirmschoner) schaltet Songtexte ein und aus
 The words Pexels and Pixabay search for, from a list (or type your own above)	Die Wörter, nach denen Pexels und Pixabay suchen, aus einer Liste (oder oben eigene eintippen)
 Their look	Ihr Look
@@ -1637,6 +1707,7 @@ What each service has differs by country	Was jeder Dienst bietet, unterscheidet 
 What each service has differs by country: it sets these rows too	Was jeder Dienst bietet, unterscheidet sich je nach Land: Es bestimmt auch diese Reihen
 What each service has differs by country: platform names, title links, platform rows	Was jeder Dienst bietet, unterscheidet sich je nach Land: Plattformnamen, Titel-Links, Plattform-Reihen
 What fills the screen: the title's picture, your photo, the music page	Was den Bildschirm füllt: das Bild des Titels, dein Foto, die Musikseite
+What Glassio adjusted	Was Glassio angepasst hat
 What happened, and what you did just before	Was passiert ist und was du kurz davor getan hast
 What holding the Home button does, in any app	Was das Halten der Home-Taste bewirkt, in jeder App
 What is searched	Was durchsucht wird
@@ -1689,6 +1760,9 @@ White shades only: the nearest warm or cold white ·	Nur Weißtöne: das nächst
 Whole tile grows	Ganze Kachel wächst
 Wi-Fi	WLAN
 Wide	Breit
+Widget home	Widget-Home
+Widget size	Widget-Größe
+Widget store	Widget-Store
 Window	Fenster
 Window size	Fenstergröße
 With a streaming app selected in the dock, the carousel shows the catalogs linked to it. Catalogs named after a service are linked on their own	Ist im Dock eine Streaming-App gewählt, zeigt das Karussell die mit ihr verknüpften Kataloge. Nach einem Dienst benannte Kataloge werden von selbst verknüpft
@@ -1729,6 +1803,8 @@ Your Stremio email and password (the password isn't kept)	Deine Stremio-E-Mail u
 Your TMDB key, Unsplash key and Home Assistant (address, token, webhook). They go only to TVs you paired, over your home network	Dein TMDB-Schlüssel, Unsplash-Schlüssel und Home Assistant (Adresse, Token, Webhook). Sie gehen nur an TVs, die du gekoppelt hast, über dein Heimnetzwerk
 Your video background and trailers, live	Dein Videohintergrund und Trailer, live
 Your video background, live	Dein Videohintergrund, live
+Your widgets	Deine Widgets
+Your widgets and the widget store	Deine Widgets und der Widget-Store
 Your YouTube videos and playlists: each one on or off	Deine YouTube-Videos und -Playlists: jedes an oder aus
 YouTube lists	YouTube-Listen
 YouTube opens in	YouTube öffnet sich in
@@ -1783,6 +1859,7 @@ Your catalogs, Continue Watching and Library. Sign in with your phone	Deine Kata
 ✓ Ask every time	✓ Jedes Mal fragen
 ✓ Connected	✓ Verbunden
 1280 px pictures	Bilder mit 1280 px
+All widgets	Alle Widgets
 Black icons	Schwarze Symbole
 Black plate	Schwarze Platte
 Cameras on ▼	Kameras auf ▼
@@ -1818,6 +1895,7 @@ Next photo	Nächstes Foto
 Next picture	Nächstes Bild
 Next video	Nächstes Video
 No inputs found. On a TV they come from its own list; on a box like the Google TV Streamer from HDMI-CEC (allow TV access: Glassio settings → System).	Keine Eingänge gefunden. Bei einem TV kommen sie aus dessen eigener Liste; bei einer Box wie dem Google TV Streamer über HDMI-CEC (TV-Zugriff erlauben: Glassio-Einstellungen → System).
+No music files yet: send them from Manage from phone → Background & screensaver → Music	Noch keine Musikdateien: Sende sie über Vom Handy verwalten → Hintergrund & Bildschirmschoner → Musik
 No video on screen yet	Noch kein Video auf dem Bildschirm
 OK again to disconnect	Erneut OK zum Trennen
 OK: multi-view	OK: Multiview
@@ -1856,6 +1934,7 @@ Sound off	Ton aus
 Sound on	Ton an
 move app	App verschieben
 11 sections in groups, every setting in one place, long lists on their own pages.	11 Bereiche in Gruppen, jede Einstellung an einem Ort, lange Listen auf eigenen Seiten.
+A board of widgets over the home screen, or as the home screen itself: clock, weather with a moving sky, calendar, now playing, a live camera, Hue rooms, TV info, notes, games and more.	Eine Widget-Tafel über dem Startbildschirm oder als Startbildschirm selbst: Uhr, Wetter mit bewegtem Himmel, Kalender, aktuelle Wiedergabe, Live-Kamera, Hue-Räume, TV-Infos, Notizen, Spiele und mehr.
 A paused song leaves the music island and stays gone (Island → A paused song goes).	Ein pausierter Titel verschwindet von der Musik-Insel und bleibt weg (Insel → Pausierter Titel verschwindet).
 A PIN for a profile	Eine PIN für ein Profil
 A profile can ask for its four-digit PIN: when the TV starts, when it wakes after a while, and when you change to that profile.	Ein Profil kann nach seiner vierstelligen PIN fragen: wenn der Fernseher startet, wenn er nach einer Weile aufwacht und wenn du zu diesem Profil wechselst.
@@ -1878,6 +1957,7 @@ Change the theme, language, screensaver and more from your phone.	Ändere Thema,
 Clock style, one row for the screensaver and one for the background: the large clock, an analog one, Apple's or Netflix's small one, or none.	Uhrstil, eine Zeile für den Bildschirmschoner und eine für den Hintergrund: die große Uhr, eine Analoguhr, die kleine von Apple oder Netflix oder keine.
 Clocks	Uhren
 Connect your Jellyfin server with a code (Quick Connect), nothing to type.	Verbinde deinen Jellyfin-Server mit einem Code (Quick Connect), ohne etwas zu tippen.
+Dock → Widgets · Settings → Look & menu → Widgets	Dock → Widgets · Einstellungen → Look & Menü → Widgets
 Each button can do three things: a press, a double press and a hold.	Jede Taste kann drei Dinge: Drücken, Doppeldrücken und Halten.
 Every camera plays, also with a video behind it: the video waits and gives its decoder back.	Jede Kamera spielt, auch mit einem Video dahinter: Das Video wartet und gibt seinen Decoder zurück.
 Every screen of Glassio in your language, changed at once.	Jeder Bildschirm von Glassio in deiner Sprache, sofort.
@@ -1888,6 +1968,7 @@ Glass over the video and the video quality are in the menu too.	Glas über dem V
 Glassio is free and open source. Scan the code to see every version, report a problem or ask for a feature.	Glassio ist kostenlos und Open Source. Scanne den Code, um jede Version zu sehen, ein Problem zu melden oder eine Funktion zu wünschen.
 Glassio is free, with no ads, made in my spare time.	Glassio ist kostenlos, ohne Werbung, in meiner Freizeit gemacht.
 Glassio on GitHub	Glassio auf GitHub
+Glassio watches itself (Health) and offers a short report when something goes wrong; apps can open with an animation.	Glassio überwacht sich selbst (Zustand) und bietet bei Problemen einen kurzen Bericht an; Apps können mit einer Animation öffnen.
 Hold OK on a camera that turns (PTZ): move and zoom it with the remote.	OK gedrückt halten auf einer drehbaren Kamera (PTZ): mit der Fernbedienung bewegen und zoomen.
 Hold OK on a video: keep it, or never show it again.	OK auf einem Video halten: behalten oder nie wieder zeigen.
 Home over the TV's screensaver now takes you straight to Glassio.	Home über dem Bildschirmschoner des Fernsehers führt jetzt direkt zu Glassio.
@@ -1990,7 +2071,162 @@ Up from the dock goes to them, OK opens the title. Off by default.	Hoch vom Dock
 Welcome to Glassio 5	Willkommen bei Glassio 5
 Who is watching? at start or from the menu, with Nuvio's profile pictures and a greeting at the top of the menu.	Wer schaut zu? beim Start oder aus dem Menü, mit Nuvios Profilbildern und einer Begrüßung oben im Menü.
 With Nuvio connected, the settings button becomes your Nuvio profile's picture.	Wenn Nuvio verbunden ist, wird die Einstellungstaste zum Bild deines Nuvio-Profils.
+Your own picture behind them from the phone, or a ready one; one look and colour for all of them.	Ein eigenes Bild vom Handy dahinter oder ein fertiges; ein Aussehen und eine Farbe für alle.
 Your streaming apps	Deine Streaming-Apps
 Your whole look as one short code: read it off the TV, scan it, or copy it from Manage from phone.	Dein ganzer Look als ein kurzer Code: vom Fernseher ablesen, scannen oder aus Vom Handy verwalten kopieren.
 YouTube videos and songs under the titles; a song plays while you stay in Glassio.	YouTube-Videos und Titel unter den Ergebnissen; ein Titel spielt, während du in Glassio bleibst.
 🎁  Send a gift card	🎁  Geschenkkarte senden
+(not there yet: a plain ground)	(noch nicht da: ein einfacher Grund)
+12 hours	12 Stunden
+24 hours	24 Stunden
+A clock with hands, here or in another city	Eine Uhr mit Zeigern, hier oder in einer anderen Stadt
+A few words	Ein paar Worte
+A few words of your own · OK writes them	Ein paar eigene Worte · OK schreibt sie
+All the lights off, again on	Alle Lichter aus, wieder an
+Apps in the widget	Apps im Widget
+Apps of your choice, opened from here	Apps deiner Wahl, von hier geöffnet
+As Glassio	Wie Glassio
+Aurora	Polarlicht
+Baghdad	Bagdad
+Behind your widgets: the wallpaper, or a picture of your own	Hinter deinen Widgets: das Hintergrundbild oder ein eigenes Bild
+Beijing	Peking
+Best	Bestwert
+Big	Groß
+Blur	Unschärfe
+Break the bricks with the ball · ◀ ▶ move the bat	Zerschlage die Steine mit dem Ball · ◀ ▶ bewegen den Schläger
+Calendar	Kalender
+Choose apps	Apps wählen
+Connect your Hue Bridge first: Glassio settings → Hue lights	Verbinde zuerst deine Hue Bridge: Glassio-Einstellungen → Hue-Lichter
+Countdown · its name	Countdown · sein Name
+Countdown · the date	Countdown · das Datum
+day left	Tag übrig
+days left	Tage übrig
+Digital or with hands, here or in another city, with the date	Digital oder mit Zeigern, hier oder in einer anderen Stadt, mit dem Datum
+Dusk	Dämmerung
+Easy	Leicht
+Every widget Glassio has: OK adds it to the board	Alle Widgets von Glassio: OK fügt es der Tafel hinzu
+Every widget takes it	Jedes Widget übernimmt es
+Expert	Experte
+Feels like	Gefühlt
+Feels like, wind, humidity	Gefühlt, Wind, Luftfeuchtigkeit
+Find the pairs in as few turns as you can · OK plays	Finde die Paare in möglichst wenigen Zügen · OK spielt
+Forget the best score	Bestwert vergessen
+Frosted	Mattglas
+Game	Spiel
+Game over	Spiel vorbei
+Graphite	Graphit
+Hard	Schwer
+Here	Hier
+Hidden while you are on the widgets; ▲ from the top row shows it	Ausgeblendet, solange du auf den Widgets bist; ▲ aus der obersten Reihe zeigt sie
+Hold OK to choose apps	OK halten, um Apps zu wählen
+Hours	Stunden
+How fast it goes	Wie schnell es geht
+How many cards	Wie viele Karten
+How often a 4 comes	Wie oft eine 4 kommt
+How well Glassio plays	Wie gut Glassio spielt
+Hue: off, again on	Hue: aus, wieder an
+Humidity	Luftfeuchtigkeit
+Its job	Seine Aufgabe
+Its use and heat (needs TV access)	Auslastung und Temperatur (braucht TV-Zugriff)
+Letters	Schrift
+Level	Stufe
+Medium	Mittel
+Memory	Arbeitsspeicher
+Midnight	Mitternacht
+Monday	Montag
+Move earlier	Früher verschieben
+Move later	Später verschieben
+Network	Netzwerk
+New Year	Neujahr
+No camera yet: Settings → Smart home → Cameras	Noch keine Kamera: Einstellungen → Smart Home → Kameras
+No plate	Keine Platte
+No room on the board for a bigger one: make another smaller or remove one	Kein Platz auf der Tafel für ein größeres: Verkleinere ein anderes oder entferne eines
+No scenes for this room	Keine Szenen für diesen Raum
+No weather yet: Settings → Look & menu → the weather's city	Noch kein Wetter: Einstellungen → Look & Menü → die Stadt für das Wetter
+Note	Notiz
+Now playing	Aktuelle Wiedergabe
+Now, today's high and low, how it feels, wind and humidity	Jetzt, Höchst- und Tiefstwert von heute, gefühlte Temperatur, Wind und Luftfeuchtigkeit
+Ocean	Ozean
+Off: the snake comes out on the other side	Aus: Die Schlange kommt auf der anderen Seite wieder heraus
+OK adds or takes away	OK fügt hinzu oder entfernt
+OK plays again · Back leaves	OK spielt erneut · Zurück verlässt
+OK: choose its date	OK: Datum wählen
+OK: write a note	OK: eine Notiz schreiben
+On for	An seit
+On the carousel · OK plays	Auf dem Karussell · OK spielt ab
+On the home screen	Auf dem Startbildschirm
+One job a tap away	Eine Aufgabe, nur einen Klick entfernt
+One job a tap away: the cameras, Hue lights off and on, the sleep timer, search, recent apps… (each its own widget)	Eine Aufgabe, nur einen Klick entfernt: die Kameras, Hue-Lichter aus und an, der Sleeptimer, die Suche, zuletzt genutzte Apps… (jede ein eigenes Widget)
+One of your cameras, live all the time · OK: the cameras on the whole screen	Eine deiner Kameras, immer live · OK: die Kameras im Vollbild
+Passed	Vorbei
+Plate strength	Plattenstärke
+Processor	Prozessor
+Processor, memory, storage, Glassio, the network, the TV, how long it has been on	Prozessor, Arbeitsspeicher, Speicher, Glassio, das Netzwerk, der Fernseher, wie lange er schon an ist
+Reading…	Wird gelesen…
+Ready pictures	Fertige Bilder
+Remove your picture	Dein Bild entfernen
+Riyadh	Riad
+Saturday	Samstag
+Scan with your phone and choose a picture. This closes by itself when it arrives.	Mit dem Handy scannen und ein Bild wählen. Das schließt sich von selbst, wenn es ankommt.
+Scenes	Szenen
+Score	Punkte
+Seconds	Sekunden
+Shortcut	Verknüpfung
+Show the bar only with ▲	Leiste nur mit ▲ zeigen
+Slide the tiles together up to 2048 · OK plays	Schiebe die Kacheln bis 2048 zusammen · OK spielt
+Small	Klein
+Small, at the top left, never in the way	Klein, oben links, nie im Weg
+Soft colours made for the widgets	Sanfte Farben für die Widgets
+Sound when selected	Ton bei Auswahl
+Sunday	Sonntag
+Sunset	Sonnenuntergang
+Tehran	Teheran
+The arrows play, OK chooses · Back leaves	Die Pfeile spielen, OK wählt · Zurück verlässt
+The ball's speed, the bat's size, the rows	Tempo des Balls, Größe des Schlägers, die Reihen
+The board is full: remove a widget or make one smaller first	Die Tafel ist voll: Entferne zuerst ein Widget oder verkleinere eines
+The board's	Wie die Tafel
+The camera is heard while its widget is selected	Die Kamera ist zu hören, solange ihr Widget ausgewählt ist
+The carousel's titles one after another, without moving the carousel	Die Titel des Karussells nacheinander, ohne das Karussell zu bewegen
+The classic game · OK plays, the arrows steer	Das klassische Spiel · OK spielt, die Pfeile lenken
+The day and the date in big letters, with the week's number	Der Tag und das Datum in großer Schrift, mit der Kalenderwoche
+The days left to a date of yours	Die verbleibenden Tage bis zu einem Datum deiner Wahl
+The headings, bars and coloured plates	Überschriften, Balken und farbige Platten
+The Hue Bridge didn't answer	Die Hue Bridge hat nicht geantwortet
+The look's	Wie der Look
+The look's colour	Die Farbe des Looks
+The next picture, photo or video, when it is known	Das nächste Bild, Foto oder Video, sobald es bekannt ist
+The picture softened behind the widgets	Das Bild weichgezeichnet hinter den Widgets
+The picture stays behind the widgets	Das Bild bleibt hinter den Widgets
+The room's lights at this level	Die Lichter des Raums auf dieser Stufe
+The room's scenes from the Hue app	Die Szenen des Raums aus der Hue-App
+The song playing and its artwork · OK plays or pauses	Der laufende Song und sein Cover · OK spielt ab oder pausiert
+The wallpaper again	Wieder das Hintergrundbild
+their own	ihr eigenes
+This month, today marked, the week starting on your day	Dieser Monat, heute markiert, die Woche beginnt an deinem Tag
+Three in a row against Glassio · OK plays	Drei in einer Reihe gegen Glassio · OK spielt
+Tic-tac-toe	Tic-Tac-Toe
+Tiny	Winzig
+Today	Heute
+Tokyo	Tokio
+Turn off	Ausschalten
+Turns by itself	Wechselt von selbst
+Up next	Als Nächstes
+Walls	Wände
+Week	Woche
+Week number	Kalenderwoche
+Week numbers	Kalenderwochen
+Week starts on	Woche beginnt am
+Well done	Gut gemacht
+What is behind the home screen and what comes next · OK shows the next one	Was hinter dem Startbildschirm ist und was als Nächstes kommt · OK zeigt das nächste
+Which camera	Welche Kamera
+Widget home off: Back leaves the board	Widget-Home aus: Zurück verlässt die Tafel
+Widget home on: the board is your home screen	Widget-Home an: Die Tafel ist dein Startbildschirm
+Widgets picture	Widget-Bild
+Widgets' colour	Farbe der Widgets
+Widgets' look	Look der Widgets
+With hands	Mit Zeigern
+Write the date as 2027-01-01	Schreibe das Datum als 2027-01-01
+YYYY-MM-DD, e.g. 2027-01-01	YYYY-MM-DD, z. B. 2027-01-01
+▶ Playing · OK pauses	▶ Läuft · OK pausiert
+◀ ▶ move the bat · Back leaves	◀ ▶ bewegen den Schläger · Zurück verlässt
+❚❚ Paused · OK plays	❚❚ Pausiert · OK spielt ab

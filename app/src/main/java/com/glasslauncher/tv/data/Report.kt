@@ -26,7 +26,9 @@ object Report {
 
     /** [signature]: the same crash gives the same one (the relay adds to its issue instead of opening another); empty without a crash. */
     data class Data(val description: String, val version: String, val device: String, val android: String, val profile: String,
-        val settings: String, val log: String, val crash: String, val signature: String)
+        val settings: String, val log: String, val crash: String, val signature: String,
+        /** Found by Glassio itself, no crash (Health): its kind; the relay labels it auto-error. */
+        val auto: String = "")
 
     // ---- Nothing private leaves the TV ----
 
@@ -135,7 +137,7 @@ object Report {
         return runCatching {
             val body = JSONObject().put("description", d.description).put("version", d.version).put("device", d.device).put("android", d.android)
                 .put("profile", d.profile).put("settings", d.settings).put("log", d.log).put("crash", d.crash).put("signature", d.signature)
-                .put("install", installId(ctx)).put("test", test).toString().toByteArray()
+                .put("install", installId(ctx)).put("test", test).put("auto", d.auto).toString().toByteArray()
             val c = URL(BuildConfig.REPORT_URL.trimEnd('/') + "/report").openConnection() as HttpURLConnection
             c.connectTimeout = 8000; c.readTimeout = 20000
             c.requestMethod = "POST"; c.doOutput = true

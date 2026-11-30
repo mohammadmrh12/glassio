@@ -170,7 +170,7 @@ private fun OnBackgroundSaver(app: GlassApp) {
             }
         }
     }
-    DisposableEffect(Unit) { onDispose { SaverControl.step = 0; SaverControl.loopUrl = null; SaverControl.infoHidden.value = false; SaverControl.lockShown.value = null } }
+    DisposableEffect(Unit) { onDispose { SaverControl.step = 0; SaverControl.infoHidden.value = false; SaverControl.lockShown.value = null } }
     // *Hold OK asks*: keep this video, or never show it again (as on its own screen).
     var pop by remember { mutableStateOf<com.glasslauncher.tv.ui.PopState?>(null) }
     if (st.saverHoldMenu) {
@@ -179,7 +179,11 @@ private fun OnBackgroundSaver(app: GlassApp) {
                 val t = SaverControl.currentUrl?.let { CustomBackground.aerialTitles[it] }.orEmpty()
                 pop = com.glasslauncher.tv.ui.PopState(t.ifBlank { "Video" }, listOf(
                     com.glasslauncher.tv.ui.PopOption(if (SaverControl.locked(st)) "Release this video" else "Keep this video", if (SaverControl.locked(st)) "✓" else "") { SaverControl.toggleLock(st) },
-                    com.glasslauncher.tv.ui.PopOption("Loop this video", if (SaverControl.looping()) "✓" else "") { SaverControl.toggleLoop() },
+                    // (The background's own loop: it goes on after the screensaver, on the home screen, #55.)
+                    com.glasslauncher.tv.ui.PopOption("Loop this video", if (CustomBackground.looping(st)) "✓" else "") { CustomBackground.toggleLoop(st) },
+                    // The videos' sound and your music, on and off (#63, his ask: in this menu too).
+                    com.glasslauncher.tv.ui.PopOption("Video sound", SaverSound.soundLabel(st)) { SaverSound.toggleVideo(st) },
+                    com.glasslauncher.tv.ui.PopOption("Your music", if (st.saverMusic) "On" else "Off") { st.saverMusic = !st.saverMusic },
                     com.glasslauncher.tv.ui.PopOption("Don't show it again") {
                         if (SaverControl.hideCurrent(st, t)) com.glasslauncher.tv.ui.toast(ctx, "Won't show again · Settings → Background & screensaver → Videos → Hidden videos")
                     },
@@ -219,6 +223,7 @@ private fun OnBackgroundSaver(app: GlassApp) {
                     BoxWithConstraints(Modifier.fillMaxSize()) { com.glasslauncher.tv.ui.BigClock(st, maxWidth.value / 960f, analog = st.saverClockAnalog, onSaver = true) }
                 }
                 if (pop != null) com.glasslauncher.tv.ui.PopMenuHost(pop, sc, st.menuStyle) { pop = null }
+                SaverMusic(app)
             }
         }
     }

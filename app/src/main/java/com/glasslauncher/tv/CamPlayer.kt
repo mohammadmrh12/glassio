@@ -52,6 +52,16 @@ object CamPlayer {
      * list (decoder fallback): a fourth camera on a TV whose hardware decoders were taken failed with
      * DECODER_INIT_FAILED and stayed dark (his "one camera doesn't play"); it now plays on the processor.
      */
+    /**
+     * A camera heard or not. Not heard, its sound isn't decoded at all (muting alone still decoded every camera's
+     * sound, on the processor). Its sound is still known to exist (the cameras page says *No sound* by it).
+     */
+    fun hear(p: ExoPlayer, on: Boolean) {
+        p.volume = if (on) 1f else 0f
+        val off = androidx.media3.common.C.TRACK_TYPE_AUDIO in p.trackSelectionParameters.disabledTrackTypes
+        if (off == !on) return
+        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_AUDIO, !on).build()
+    }
     fun build(ctx: Context, softwareFirst: Boolean = software(ctx)): ExoPlayer {
         val b = ExoPlayer.Builder(ctx)
         val factory = DefaultRenderersFactory(ctx).setEnableDecoderFallback(true)
@@ -62,11 +72,15 @@ object CamPlayer {
             }
         }
         b.setRenderersFactory(factory)
+        // A live camera wants little buffer: the defaults (1 s before it starts, 2 s after a stall, up to 50 s kept)
+        // put the picture seconds behind and made a start slow. Half a second to start, one after a stall, 3-6 s kept.
+        b.setLoadControl(androidx.media3.exoplayer.DefaultLoadControl.Builder()
+            .setBufferDurationsMs(3_000, 6_000, 500, 1_000).build())
         // Its own playback thread, which outlives a reply the RTSP client can't read (#28: a camera answered
         // without a CSeq header, Media3's RtspClient threw on the player's thread and Glassio closed).
         val (looper, _) = safeLooper()
         b.setPlaybackLooper(looper)
-        return b.build().apply { volume = 0f; loopers[this] = looper; com.glasslauncher.tv.data.MediaLog.underGlassio(this) }
+        return b.build().apply { volume = 0f; hear(this, false); loopers[this] = looper; com.glasslauncher.tv.data.MediaLog.underGlassio(this) }
     }
 
     private val loopers = java.util.Collections.synchronizedMap(java.util.WeakHashMap<ExoPlayer, android.os.Looper>())

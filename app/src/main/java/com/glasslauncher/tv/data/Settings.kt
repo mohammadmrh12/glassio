@@ -7,11 +7,11 @@ import androidx.compose.runtime.mutableIntStateOf
  * Every launcher option lives here. Reads touch a Compose state counter, so any composable that
  * reads a property recomposes automatically when a setter bumps it.
  */
-val MENU_KEYS = listOf("library", "search", "sliders", "phone", "gear", "wifi", "bluetooth", "theme", "camera", "saver", "background", "recents", "inputs", "trailer", "profile", "sleep")
+val MENU_KEYS = listOf("library", "search", "sliders", "phone", "gear", "wifi", "bluetooth", "theme", "camera", "saver", "background", "recents", "inputs", "trailer", "profile", "sleep", "widgets")
 /** The menu's order on a new TV. */
-val MENU_DEFAULT = listOf("profile", "inputs", "library", "search", "camera", "sliders", "phone", "sleep", "recents", "gear", "wifi", "bluetooth", "saver", "trailer", "theme", "background")
+val MENU_DEFAULT = listOf("profile", "inputs", "library", "search", "widgets", "camera", "sliders", "phone", "sleep", "recents", "gear", "wifi", "bluetooth", "saver", "trailer", "theme", "background")
 val MENU_NAMES = mapOf("library" to "Library", "sliders" to "Glassio settings", "gear" to "Android settings", "wifi" to "Wi-Fi", "bluetooth" to "Bluetooth",
-    "theme" to "Themes", "camera" to "Camera", "saver" to "Screensaver", "background" to "Background", "recents" to "Recent apps", "inputs" to "Inputs", "trailer" to "Trailer", "search" to "Search", "profile" to "Profile", "phone" to "Manage from phone", "sleep" to "Sleep timer")
+    "theme" to "Themes", "camera" to "Camera", "saver" to "Screensaver", "background" to "Background", "recents" to "Recent apps", "inputs" to "Inputs", "trailer" to "Trailer", "search" to "Search", "profile" to "Profile", "phone" to "Manage from phone", "sleep" to "Sleep timer", "widgets" to "Widgets")
 
 class Settings(private val ctx: Context) {
     // The TV's own settings are kept once, a profile's in that profile's file (see Profiles). For the profile that
@@ -76,10 +76,31 @@ class Settings(private val ctx: Context) {
     private fun s(k: String, d: String): String { rev.intValue; defaults.putIfAbsent(k, d); if (probed(k)) return d; val sp = sp(k); return runCatching { sp.getString(k, d) ?: d }.getOrElse { sp.all[k]?.toString() ?: d } }
     // A value written again unchanged changes nothing: every write redraws whatever read any setting (it bumps [rev]),
     // and some were written over and over with the same value.
-    private fun putB(k: String, v: Boolean) { val sp = sp(k); if (sp.contains(k) && sp.getBoolean(k, !v) == v) return; sp.edit().putBoolean(k, v).apply(); wrote(k) }
-    private fun putI(k: String, v: Int) { val sp = sp(k); if (sp.contains(k) && runCatching { sp.getInt(k, v - 1) }.getOrNull() == v) return; sp.edit().putInt(k, v).apply(); wrote(k) }
-    private fun putF(k: String, v: Float) { val sp = sp(k); if (sp.contains(k) && runCatching { sp.getFloat(k, v - 1f) }.getOrNull() == v) return; sp.edit().putFloat(k, v).apply(); wrote(k) }
-    private fun putS(k: String, v: String) { val sp = sp(k); if (sp.contains(k) && runCatching { sp.getString(k, null) }.getOrNull() == v) return; sp.edit().putString(k, v).apply(); wrote(k) }
+    private fun putB(k: String, v: Boolean) { val sp = sp(k); if (sp.contains(k) && sp.getBoolean(k, !v) == v) return; noteOld(sp, k); sp.edit().putBoolean(k, v).apply(); wrote(k) }
+    private fun putI(k: String, v: Int) { val sp = sp(k); if (sp.contains(k) && runCatching { sp.getInt(k, v - 1) }.getOrNull() == v) return; noteOld(sp, k); sp.edit().putInt(k, v).apply(); wrote(k) }
+    private fun putF(k: String, v: Float) { val sp = sp(k); if (sp.contains(k) && runCatching { sp.getFloat(k, v - 1f) }.getOrNull() == v) return; noteOld(sp, k); sp.edit().putFloat(k, v).apply(); wrote(k) }
+    private fun putS(k: String, v: String) { val sp = sp(k); if (sp.contains(k) && runCatching { sp.getString(k, null) }.getOrNull() == v) return; noteOld(sp, k); sp.edit().putString(k, v).apply(); wrote(k) }
+    /** What [k] held before this write, for safe mode's undo (Health): "b:", "i:", "f:", "s:" and the value, "" unset. */
+    private fun noteOld(sp: android.content.SharedPreferences, k: String) {
+        // (Only what safe mode would undo: the rest (rows remembered, the widgets' list…) filled the short list.)
+        if (!Health.undoable(k)) return
+        val o = if (!sp.contains(k)) "" else when (val v = sp.all[k]) { is Boolean -> "b:$v"; is Int -> "i:$v"; is Float -> "f:$v"; is Long -> "i:$v"; null -> ""; else -> "s:$v" }
+        Health.noteChange(k, o)
+    }
+    /** Puts [k] back to a stored form noted by [noteOld] ("" removes it: its default again). */
+    fun restoreRaw(k: String, old: String) {
+        val sp = sp(k)
+        val e = sp.edit()
+        when {
+            old.isEmpty() -> e.remove(k)
+            old.startsWith("b:") -> e.putBoolean(k, old.drop(2).toBoolean())
+            old.startsWith("i:") -> e.putInt(k, old.drop(2).toIntOrNull() ?: return)
+            old.startsWith("f:") -> e.putFloat(k, old.drop(2).toFloatOrNull() ?: return)
+            old.startsWith("s:") -> e.putString(k, old.drop(2))
+            else -> return
+        }
+        e.apply(); wrote(k)
+    }
     /** The last settings written (QA: dump_focus shows them, to find writes that redraw the screen). */
     val recentWrites = java.util.concurrent.ConcurrentLinkedDeque<String>()
     private fun wrote(k: String) {
@@ -310,6 +331,44 @@ class Settings(private val ctx: Context) {
     var menuOrder: List<String>
         get() = (if (sp("menuOrder").contains("menuOrder")) list("menuOrder") else MENU_DEFAULT).filter { it in MENU_KEYS }.let { it + MENU_KEYS.filter { k -> k !in it } }
         set(v) = putList("menuOrder", v)
+    /**
+     * The side menu's pages in the order chosen by holding OK on a row and moving it: one line per page,
+     * "page<TAB>row|row|…" (rows by their English names). Rows not named go where they would be anyway.
+     */
+    /** Widgets (#56): the board's widgets, one line each (see Widgets.kt); a first board until saved. */
+    var widgets: List<String> get() = list("widgets"); set(v) = putList("widgets", v)
+    val widgetsSaved: Boolean get() = sp("widgets").contains("widgets")
+    var widgetsOn: Boolean get() = b("widgetsOn", false); set(v) = putB("widgetsOn", v)
+    /** *Widget home*: the board is the home screen itself, always (his ask: "lock the home on the widgets"). */
+    var widgetsHomeMode: Boolean get() = b("widgetsHomeMode", false); set(v) = putB("widgetsHomeMode", v)
+    var widgetsDock: Boolean get() = b("widgetsDock", true); set(v) = putB("widgetsDock", v)
+    var menuWidgets: Boolean get() = b("menuWidgets", true); set(v) = putB("menuWidgets", v)
+    /** The widgets' size on the board: 1 standard, 0.82 smaller (default), 0.68 smallest; more fit when smaller. */
+    var widgetsScale: Float get() = f("widgetsScale", 0.82f); set(v) = putF("widgetsScale", v.coerceIn(0.6f, 1f))
+    /** How dark the page is behind the board (0.4-0.9). */
+    /**
+     * *Loop this video* (his ask, #55): the looped video (its id, else its link). Kept until it is turned off from its
+     * option: ◀ ▶ visit other videos, and the looped one comes back when another ends and when Glassio comes back.
+     */
+    var videoLoop: String get() = s("videoLoop", ""); set(v) = putS("videoLoop", v)
+    var widgetsDim: Float get() = f("widgetsDim", 0.72f); set(v) = putF("widgetsDim", v.coerceIn(0.3f, 0.95f))
+    /** The board's picture of your own (sent from the phone) in place of the wallpaper, and whether it is blurred. */
+    var widgetsBg: Boolean get() = b("widgetsBg", false); set(v) = putB("widgetsBg", v)
+    var widgetsBgBlur: Boolean get() = b("widgetsBgBlur", true); set(v) = putB("widgetsBgBlur", v)
+    /** The look of every widget that has none of its own (Widgets.LOOKS' keys). */
+    var widgetsLook: String get() = s("widgetsLook", "theme"); set(v) = putS("widgetsLook", v)
+    /** The board's colour (a TileColors name; "" = the look's own colour): its headings, bars and the "In the colour" plates. */
+    var widgetsColor: String get() = s("widgetsColor", ""); set(v) = putS("widgetsColor", v)
+    /** The board's head shown only once ▲ reaches it, hidden again on the cards (his ask: the default). */
+    var widgetsHeadAuto: Boolean get() = b("widgetsHeadAuto", true); set(v) = putB("widgetsHeadAuto", v)
+    /** Reports of problems Glassio finds by itself (no crash): "ask" (each time, with Always and Never), "always", "never". The TV's. */
+    var autoReports: String get() = s("autoReports", "ask"); set(v) = putS("autoReports", v)
+    /** GitHub build: Glassio adjusts its own performance settings in Auto or Lite when moves are slow (Health). */
+    var selfTune: Boolean get() = b("selfTune", true); set(v) = putB("selfTune", v)
+    /** How an app opens from Glassio (LaunchFx): like the carousel's slide by default (his choice). */
+    var launchFx: String get() = s("launchFx", "slide"); set(v) = putS("launchFx", v)
+    var launchFxMs: Int get() = i("launchFxMs", 450); set(v) = putI("launchFxMs", v.coerceIn(200, 1000))
+    var menuRowOrder: List<String> get() = list("menuRowOrder"); set(v) = putList("menuRowOrder", v)
     var menuAndroid: Boolean get() = b("menuAndroid", true); set(v) = putB("menuAndroid", v)
     var menuWifi: Boolean get() = b("menuWifi", false); set(v) = putB("menuWifi", v)
     /** Bluetooth in the menu: the TV's Bluetooth settings (remotes, headphones, speakers). */
@@ -779,6 +838,13 @@ class Settings(private val ctx: Context) {
     var saverCacheGb: Int get() = i("saverCacheGb", 4); set(v) = putI("saverCacheGb", v.coerceIn(1, 32))
     /** Cross-fade from one video to the next. */
     var saverFade: Boolean get() = b("saverFade", true); set(v) = putB("saverFade", v)
+    /** The screensaver's videos' own sound, 0-100 (0: none, as before; #63). Never over a song another app plays. */
+    var saverSound: Int get() = i("saverSound", 0); set(v) = putI("saverSound", v.coerceIn(0, 100))
+    /** The volume *Sound* in the held-OK menu turns it back on to (the last one used, 50 at first). */
+    var saverSoundWas: Int get() = i("saverSoundWas", 50); set(v) = putI("saverSoundWas", v.coerceIn(10, 100))
+    /** Music of your own under the screensaver (Glassio's music folder, the TV's music), and its volume (#63). */
+    var saverMusic: Boolean get() = b("saverMusic", false); set(v) = putB("saverMusic", v)
+    var saverMusicVolume: Int get() = i("saverMusicVolume", 50); set(v) = putI("saverMusicVolume", v.coerceIn(10, 100))
     var saverDate: Boolean get() = b("saverDate", true); set(v) = putB("saverDate", v)
     var saverWeather: Boolean get() = b("saverWeather", true); set(v) = putB("saverWeather", v)
     /** The place the video shows (Apple, Amazon and community videos have one). */
@@ -1167,7 +1233,12 @@ class Settings(private val ctx: Context) {
     /** Settings' search shows the phone page's QR code while nothing is typed (#33). */
     var searchPhoneQr: Boolean get() = b("searchPhoneQr", true); set(v) = putB("searchPhoneQr", v)
     /** App language, a key of I18n.LANGS. */
-    var lang: String get() = s("lang", "en"); set(v) { putS("lang", v); I18n.lang = v }
+    /**
+     * Glassio's language: the TV's own when it is one of Glassio's and none was chosen (his ask: "auto", the default),
+     * else the one chosen. [lang] is what is saved ("auto" or a code), [langNow] the language in use.
+     */
+    var lang: String get() = s("lang", "auto"); set(v) { putS("lang", v); I18n.lang = langNow }
+    val langNow: String get() = lang.let { if (it == "auto") I18n.deviceLang() else it }
     /** The first-run setup was finished (or skipped with Later). */
     var setupDone: Boolean get() = b("setupDone", false); set(v) = putB("setupDone", v)
     /** The What's new tour last seen (WhatsNew.ID). */

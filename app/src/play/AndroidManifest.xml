@@ -13,6 +13,7 @@
          the drop folder (filled from the phone page) instead. -->
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" tools:node="remove"/>
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" tools:node="remove"/>
     <!-- On Play only TVs get it: a home screen for Android TV / Google TV, never offered to phones, tablets or XR
          headsets (the GitHub build keeps leanback optional for boxes that don't declare it). -->
     <uses-feature android:name="android.software.leanback" android:required="true" tools:replace="android:required"/>

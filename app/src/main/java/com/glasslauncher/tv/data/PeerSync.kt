@@ -59,6 +59,10 @@ object PeerSync {
         "nuvioToken", "nuvioTarget", "cameraDecoder", "phoneMinutes", "phoneAlways", "photoLast", "syncAll", "nuvioPush", "aerialUrls", "bgImage", "bgVideo",
         // (Which of this TV's own links are off: the links stay on each TV, so does this.)
         "saverYtOff",
+        // (Reports and self-tuning are this TV's own.)
+        "autoReports", "selfTune",
+        // (The widgets' own picture is a file on this TV.)
+        "widgetsBg",
         // (Whether HEVC plays is this TV's own decoder.)
         "hevcFailed",
         // (Favourite photos are files on this TV.)

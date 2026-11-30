@@ -85,3 +85,16 @@ test("GitHub's PKCS#1 key is wrapped as PKCS#8", async () => {
   const key = await crypto.subtle.importKey("pkcs8", keyBytes(pkcs1), { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
   assert.equal(key.type, "private");
 });
+
+test("a problem Glassio found by itself gets its own label and title", () => {
+  const ua = "Glassio/5.1.0 (Android 14)";
+  const base = { description: "Found by Glassio itself: the screen stopped answering for 6 s", version: "5.1.0", install: "123e4567-e89b-42d3-a456-426614174000", signature: "0123456789ab" };
+  const r = check({ ...base, auto: "stall" }, ua);
+  assert.equal(r.auto, "stall");
+  assert.deepEqual(labels(r), ["bug", "report-from-tv", "auto-error"]);
+  assert.ok(title(r).startsWith("[TV auto] "));
+  assert.ok(body(r).includes("Found by Glassio itself"));
+  // An unknown kind is no kind.
+  assert.equal(check({ ...base, auto: "<b>" }, ua).auto, "");
+  assert.deepEqual(labels(check(base, ua)), ["bug", "report-from-tv"]);
+});

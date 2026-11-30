@@ -154,6 +154,43 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
             com.glasslauncher.tv.data.Glog.i("Crash report sent by itself: " + if (sent.ok) "issue #${sent.number}" else sent.note)
         } else if (dialog == null) dialog = ReportDialog(data, "Glassio closed by itself. Send this report?") { d -> R.send(ctx0, d) }
     }
+    // A problem Glassio found by itself (Health): asked once per problem (Send, Always, Never), or sent at once with
+    // Always; on the plain home screen only, never over something else.
+    val offer = com.glasslauncher.tv.data.Health.offers.firstOrNull()
+    LaunchedEffect(offer, dialog == null) {
+        val o = offer ?: return@LaunchedEffect
+        if (dialog != null) return@LaunchedEffect
+        kotlinx.coroutines.delay(2500)
+        val ctx0 = app.applicationContext
+        val R = com.glasslauncher.tv.data.Report
+        // (Taken off the list last: taken off first, this effect started again for the next one and was cancelled
+        // before it had shown anything.)
+        if (app.settings.autoReports == "never" || !R.relay) { com.glasslauncher.tv.data.Health.offers.remove(o); return@LaunchedEffect }
+        val data = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            R.build(ctx0, app.settings, app.updater.current, "Found by Glassio itself: " + o.title, emptyMap()).copy(crash = R.scrub(o.detail), signature = o.signature, auto = o.kind)
+        }
+        if (app.settings.autoReports == "always") {
+            val sent = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { R.send(ctx0, data) }
+            com.glasslauncher.tv.data.Glog.i("Problem report sent by itself (${o.kind}): " + if (sent.ok) "issue #${sent.number}" else sent.note)
+            com.glasslauncher.tv.data.Health.offers.remove(o)
+        } else {
+            dialog = ReportDialog(data, "Glassio found a problem: " + o.title + ". Send this report?", always = { app.settings.autoReports = "always" }, never = { app.settings.autoReports = "never" }) { d -> R.send(ctx0, d) }
+            com.glasslauncher.tv.data.Health.offers.remove(o)
+        }
+    }
+    // Safe mode (Health): what happened, and the way back.
+    val safe = com.glasslauncher.tv.data.Health.safeMode.value
+    LaunchedEffect(safe) {
+        if (!safe) return@LaunchedEffect
+        kotlinx.coroutines.delay(1500)
+        val undid = com.glasslauncher.tv.data.Health.safeUndid(app)
+        // (The whole sentence in a window of words: as a menu's title it was cut to one line. Shown once: leaving it
+        // without a choice stays as it is.)
+        com.glasslauncher.tv.data.Health.stayInSafeMode(app)
+        dialog = ConsentDialog("Safe mode", "Glassio closed twice right after starting, so it started in safe mode: the title backdrops behind, no One player" +
+            (if (undid.isNotEmpty()) ", and your last changes undone (" + undid.joinToString(", ") + ")" else "") +
+            ". Back to normal brings your background and One player back.", "Back to normal") { com.glasslauncher.tv.data.Health.leaveSafeMode(app) }
+    }
     var settingsCat by remember { mutableIntStateOf(0) }
     val firstTile = remember { FocusRequester() }
     val homeHasFocus = remember { booleanArrayOf(false) }
@@ -550,7 +587,7 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
     // menu took it, and the home screen came back with Play selected or nothing: his report).
     val dockWas = remember { arrayOfNulls<String>(1) }
     WhenResumed(folderOpen, screen, menuOpen) { isResumed ->
-        if (!isResumed || folderOpen || screen != Screen.Home || menuOpen || SearchUi.full.value) return@WhenResumed
+        if (!isResumed || folderOpen || screen != Screen.Home || menuOpen || SearchUi.full.value || WidgetsUi.showing(settings)) return@WhenResumed
         repeat(3) { n ->
             delay(250)
             if (homeHasFocus[0] || pop != null || dialog != null || pickerFor != null) return@WhenResumed
@@ -585,7 +622,7 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
         while (true) {
             delay(250)
             // On the plain home screen the selection must be on the page itself: held by something hidden counts as lost.
-            val plainHome = screen == Screen.Home && !folderOpen && !menuOpen && pop == null && dialog == null && pickerFor == null && !SearchUi.full.value
+            val plainHome = screen == Screen.Home && !folderOpen && !menuOpen && pop == null && dialog == null && pickerFor == null && !SearchUi.full.value && !WidgetsUi.showing(settings)
             // Only on the plain home screen: the Library and Settings keep their own selection (moving "down" for them
             // here made those pages scroll down by themselves).
             if (!plainHome) { lost = 0; tries = 0; continue }
@@ -739,7 +776,10 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
         if (shownBackdrop === b) Depth.fg.value = fg
     }
 
-    BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black).onFocusChanged { homeHasFocus[0] = it.hasFocus }) {
+    // (See-through while the widgets' board shows: it is drawn under the home screen, outside its own composition.)
+    val boardUnder = WidgetsUi.showing(settings) && screen == Screen.Home
+    androidx.compose.runtime.SideEffect { WidgetsUi.under.value = boardUnder; WidgetsUi.menuOpen.value = menuOpen }
+    BoxWithConstraints(Modifier.fillMaxSize().background(if (boardUnder) Color.Transparent else Color.Black).onFocusChanged { homeHasFocus[0] = it.hasFocus }) {
         val density = LocalDensity.current
         val rootW = with(density) { maxWidth.roundToPx() }
         val rootH = with(density) { maxHeight.roundToPx() }
@@ -896,7 +936,7 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
             // Under the Library (once it covers the whole screen) the title picture isn't drawn either: the TV GPU
             // painted every pixel four times there and the Library's scrolling lost frames.
             val libCovers = remember { mutableStateOf(false) }
-            if (!folderOpen && DebugHide.intValue and 1 == 0 && !VideoFrames.showing.value) Box(Modifier.fillMaxSize().graphicsLayer { alpha = if ((veilCovers && blur.value > 0.995f) || libCovers.value || SettingsCovers.value) 0f else 1f }) {
+            if (!folderOpen && DebugHide.intValue and 1 == 0 && !VideoFrames.showing.value) Box(Modifier.fillMaxSize().graphicsLayer { alpha = if ((veilCovers && blur.value > 0.995f) || libCovers.value || SettingsCovers.value || WidgetsUi.showing(settings)) 0f else 1f }) {
                 if (stageBack != null) {
                     // (The page it fades in over: a song's last picture, or the channels' background.)
                     // (Drawn as the music page looks, darkened: drawn plain it was brighter, and when the music page
@@ -994,7 +1034,8 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                     // (In front or not is read inside it, for the same reason as WhenResumed.)
                     VideoBackgroundInFront(list, start = list.indexOf(videoSrc).coerceAtLeast(0),
                         // (The screensaver on the home screen with its own player: this one waits, paused.)
-                        wanted = screen == Screen.Home && !folderOpen && !folderHolds && DebugHide.intValue and 4096 == 0 &&
+                        // (Not under the widgets' board: it covers the page, and the video made it heavy.)
+                        wanted = screen == Screen.Home && !folderOpen && !folderHolds && !WidgetsUi.showing(settings) && DebugHide.intValue and 4096 == 0 &&
                             !(com.glasslauncher.tv.saver.HomeSaver.state.value != 0 && !com.glasslauncher.tv.saver.HomeSaver.onBackground),
                         advance = if (aerialMode) settings.bgShuffle else settings.bgVideoShuffle,
                         onItem = { if (aerialMode) CustomBackground.aerial.value = it })
@@ -1051,8 +1092,9 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
             // (The Apps folder: at once, both ways. It covers the whole screen with its own picture, so the page fading
             // out under it was drawn for nothing, a second full-screen layer for 180 ms while the folder came up; and on
             // the way back the page is there whole under the folder as it fades.)
-            val homeAlphaState = animateFloatAsState(if ((screen == Screen.Home || (screen == Screen.Library && libFromDock)) && !folderOpen && !saverUp) 1f else 0f,
-                if (saverUp) tween(700) else if (folderOpen || folderLeft != 0L) androidx.compose.animation.core.snap() else tween(180), label = "homeAlpha")
+            // (Under the widgets' board: not drawn, at once, the dock neither.)
+            val homeAlphaState = animateFloatAsState(if ((screen == Screen.Home || (screen == Screen.Library && libFromDock)) && !folderOpen && !saverUp && !WidgetsUi.showing(settings)) 1f else 0f,
+                if (saverUp) tween(700) else if (folderOpen || folderLeft != 0L || WidgetsUi.showing(settings)) androidx.compose.animation.core.snap() else tween(180), label = "homeAlpha")
             // (The glass on the page reads the picture by its place in the page, not on screen: nothing to tell it
             // while the page slides or is away, see GlassPage.)
             val libFull by remember { androidx.compose.runtime.derivedStateOf { libScroll.value >= 0.999f } }
@@ -1348,7 +1390,8 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                 val islandA by animateFloatAsState(if ((homeIsland && !searchUp) || chanIsland) 1f else 0f, tween(if (searchUp) 70 else if (chanIsland) 260 else 200), label = "chanIsland")
                 LaunchedEffect(chanIsland, homeIsland) { if (!chanIsland && !homeIsland) MusicUi.islandOpen.value = false }
                 androidx.compose.runtime.SideEffect { com.glasslauncher.tv.saver.HomeSaver.homeIsland = settings.musicOn && !MusicUi.forced.value && ((homeIsland && !searchUp) || chanIsland) }
-                if (settings.musicOn && !MusicUi.forced.value && (homeIsland || settings.musicMode))
+                // (Never under the widgets' board, his ask.)
+                if (settings.musicOn && !MusicUi.forced.value && (homeIsland || settings.musicMode) && !WidgetsUi.showing(settings))
                     // (The screensaver on the home screen draws the island while it shows, and hands it back in one frame.)
                     Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (com.glasslauncher.tv.saver.HomeSaver.ownsIsland(settings)) 0f else islandA }) { if (islandA > 0f || (homeIsland && !searchUp)) MusicIsland(app, s) }
             }
@@ -1368,10 +1411,24 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                     },
                 )
             }
-            if (screen == Screen.Home && !folderOpen) UpdateBanner(app, s, Modifier.align(Alignment.TopEnd).padding(end = (34 * s).dp))
+            if (screen == Screen.Home && !folderOpen && !boardUnder) UpdateBanner(app, s, Modifier.align(Alignment.TopEnd).padding(end = (34 * s).dp))
+            // Small widgets at the top left (never selected), under the clock when the clock is there.
+            if (screen == Screen.Home && !folderOpen && !WidgetsUi.showing(settings) && !SearchUi.page.value && !SearchUi.full.value)
+                MiniWidgets(app, s, "home", Modifier.align(Alignment.TopStart).padding(start = (48 * s).dp, top = ((if (settings.showClock && settings.clockPos != "right") 66 else 22) * s).dp))
+            // The widgets' board (#56) over the home screen: its dock icon, the menu, a remote button. Back closes it
+            // and the selection goes back to the icon (or where it was).
+            // (Drawn by MainActivity over everything, the dock and the island too; here: the selection back to the icon.)
+            val boardUp = WidgetsUi.showing(settings)
+            val boardWas = remember { booleanArrayOf(false) }
+            LaunchedEffect(boardUp) {
+                // (Not when it only stepped aside for the menu: the menu has the selection then.)
+                if (boardWas[0] && !boardUp && !menuOpen) repeat(6) { if (runCatching { tileOf(WidgetsUi.DOCK_PKG)?.requestFocus() ?: firstTile.requestFocus() }.getOrDefault(false)) return@LaunchedEffect; delay(40) }
+                boardWas[0] = boardUp
+            }
+            if (WidgetsUi.board.value && (screen != Screen.Home || !settings.widgetsOn)) androidx.compose.runtime.SideEffect { WidgetsUi.board.value = false }
             // The search over the whole screen: where its page can't stand above the dock (the dock in the middle or as
             // a column), from OK on its icon, the menu's row or a remote button. Back, or ▼ past its last row, closes it.
-            if (SearchUi.full.value && screen == Screen.Home && settings.searchOn && !SearchUi.inPlace(settings)) {
+            if (SearchUi.full.value && screen == Screen.Home && settings.searchOn) {
                 val closeSearch = {
                     SearchUi.full.value = false
                     scope.launch { repeat(6) { if (runCatching { tileOf(SearchUi.DOCK_PKG)?.requestFocus() ?: firstTile.requestFocus() }.getOrDefault(false)) return@launch; delay(40) } }
@@ -1387,10 +1444,14 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                 val dockLow = !ownBg || settings.dockPos == "bottom"
                 if (!dockLow) 0f else metrics.collapsedH + metrics.bottomMargin + 8 * s + (if (ownBg && settings.bgContinue) 64 * s else 0f)
             }
-            if (screen == Screen.Home && menuOpen) SideMenu(
+            // (The widgets' board (#56) is drawn by MainActivity under all this, the home page not drawn over it; the menu
+            // opens over the board from here.)
+            if (screen == Screen.Home && menuOpen) WidgetsBoardGlass(boardUnder) { SideMenu(
                 app, s, bottom = menuBottom, modifier = Modifier.align(Alignment.TopEnd).onFocusChanged { menuHasFocus = it.hasFocus },
                 onClose = {
                     menuClosedAt = android.os.SystemClock.uptimeMillis()
+                    // (Opened from the widgets' board: back to the board, which stays under the menu.)
+                    if (WidgetsUi.showing(settings)) { menuHasFocus = false; menuOpen = false; WidgetsUi.refocus.intValue++; return@SideMenu }
                     // With your own background there is no carousel to go back to (its stand-in passes focus up to
                     // the settings button, which opened the menu again): back to the dock.
                     val custom = when (settings.bgMode) { "image" -> settings.bgImage.isNotBlank(); "video" -> settings.bgVideo.isNotBlank(); "aerial", "photos" -> true; else -> false }
@@ -1408,7 +1469,7 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                 },
                 onLibrary = { menuClosedAt = android.os.SystemClock.uptimeMillis(); menuOpen = false; onScreen(Screen.Library) },
                 onSettings = { menuClosedAt = android.os.SystemClock.uptimeMillis(); menuOpen = false; onScreen(Screen.Settings) },
-            )
+            ) }
             if (screen == Screen.Settings) SettingsScreen(app, settingsCat) { settingsCat = 0; onScreen(Screen.Home) }
             // Ready before you press Down: the Library is built (off screen, not drawn) once the dock is selected,
             // so the page scrolls up at once instead of waiting for it to be laid out.

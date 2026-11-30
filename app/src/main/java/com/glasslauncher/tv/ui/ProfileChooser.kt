@@ -197,10 +197,11 @@ internal fun Face(app: GlassApp, p: Profiles.Info, modifier: Modifier, letter: a
     // (true: the picture is Nuvio's ready-made one, drawn on Nuvio's colour for it.)
     var readyMade by remember(p.id) { mutableStateOf(false) }
     val own by produceState<ImageBitmap?>(null, p.id, rev, nuvioRev, p.avatar, p.avatarId) {
+        var made = false
         value = withContext(Dispatchers.IO) {
             val mine = Profiles.picture(app, p.id).takeIf { it.isFile && !com.glasslauncher.tv.data.NuvioAvatars.testOnly }
             val f = mine ?: com.glasslauncher.tv.data.NuvioAvatars.ready(app, p)
-            readyMade = mine == null && f != null && !p.avatar.startsWith("http")
+            made = mine == null && f != null && !p.avatar.startsWith("http")
             if (f == null) null else runCatching {
                 val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
                 android.graphics.BitmapFactory.decodeFile(f.absolutePath, o)
@@ -209,6 +210,8 @@ internal fun Face(app: GlassApp, p: Profiles.Info, modifier: Modifier, letter: a
                 android.graphics.BitmapFactory.decodeFile(f.absolutePath, android.graphics.BitmapFactory.Options().apply { inSampleSize = sample })?.asImageBitmap()
             }.getOrNull()
         }
+        // (Set here, on the main thread, not from the reading thread.)
+        readyMade = made
     }
     val tint = (if (readyMade && own != null) runCatching { Color(android.graphics.Color.parseColor(p.avatarBg)) }.getOrNull() else null)
         ?: runCatching { Color(android.graphics.Color.parseColor(p.color)) }.getOrNull() ?: FACE_COLORS[p.id.mod(FACE_COLORS.size)]

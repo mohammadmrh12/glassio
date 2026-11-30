@@ -74,6 +74,8 @@ class AppRepository(private val ctx: Context, private val settings: Settings, pr
         }
         if (settings.searchOn && settings.searchDock) found[com.glasslauncher.tv.ui.SearchUi.DOCK_PKG] =
             AppEntry(com.glasslauncher.tv.ui.SearchUi.DOCK_PKG, "Search", ComponentName(ctx.packageName, "search"), true)
+        if (settings.widgetsOn && settings.widgetsDock) found[com.glasslauncher.tv.ui.WidgetsUi.DOCK_PKG] =
+            AppEntry(com.glasslauncher.tv.ui.WidgetsUi.DOCK_PKG, "Widgets", ComponentName(ctx.packageName, "widgets"), true)
         if (settings.inputsIcon) found[Inputs.DOCK_PKG] = AppEntry(Inputs.DOCK_PKG, "Inputs", ComponentName(ctx.packageName, "inputs"), true)
         if (settings.musicOn && settings.musicDock) found[com.glasslauncher.tv.ui.MusicUi.DOCK_PKG] =
             AppEntry(com.glasslauncher.tv.ui.MusicUi.DOCK_PKG, "Music", ComponentName(ctx.packageName, "music"), true)
@@ -168,7 +170,7 @@ class AppRepository(private val ctx: Context, private val settings: Settings, pr
         settings.hiddenApps = h
     }
 
-    fun launchIntent(e: AppEntry): Intent? = if (Inputs.isInput(e.pkg) || e.pkg == Inputs.DOCK_PKG || e.pkg == com.glasslauncher.tv.ui.MusicUi.DOCK_PKG || e.pkg == com.glasslauncher.tv.ui.SearchUi.DOCK_PKG) null else
+    fun launchIntent(e: AppEntry): Intent? = if (Inputs.isInput(e.pkg) || e.pkg == Inputs.DOCK_PKG || e.pkg == com.glasslauncher.tv.ui.MusicUi.DOCK_PKG || e.pkg == com.glasslauncher.tv.ui.SearchUi.DOCK_PKG || e.pkg == com.glasslauncher.tv.ui.WidgetsUi.DOCK_PKG) null else
         (pm.getLeanbackLaunchIntentForPackage(e.pkg) ?: pm.getLaunchIntentForPackage(e.pkg))
             ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
@@ -196,6 +198,8 @@ class AppRepository(private val ctx: Context, private val settings: Settings, pr
                     Inputs.dockIcon()
                 } else if (e.pkg == com.glasslauncher.tv.ui.SearchUi.DOCK_PKG) {
                     com.glasslauncher.tv.ui.SearchUi.dockIcon()
+                } else if (e.pkg == com.glasslauncher.tv.ui.WidgetsUi.DOCK_PKG) {
+                    com.glasslauncher.tv.ui.WidgetsUi.dockIcon()
                 } else if (e.pkg == com.glasslauncher.tv.ui.MusicUi.DOCK_PKG) {
                     com.glasslauncher.tv.ui.MusicUi.dockIcon()
                 } else {

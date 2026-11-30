@@ -63,7 +63,9 @@ fun toast(ctx: Context, msg: String) {
 }
 
 sealed interface DialogState
-class TextEntry(val title: String, val initial: String, val hint: String, val onDone: (String) -> Unit) : DialogState
+class TextEntry(val title: String, val initial: String, val hint: String,
+    /** Where this key is got (a service's API page): shown as a QR code to open on the phone (his ask). */
+    val getUrl: String? = null, val onDone: (String) -> Unit) : DialogState
 class MenuDialog(val title: String, val options: List<Pair<String, () -> Unit>>) : DialogState
 /** A list with a small picture next to each choice (pictures, videos, screensaver videos). */
 class ThumbDialog(val title: String, val items: List<ThumbItem>) : DialogState
@@ -126,7 +128,10 @@ fun rowsFromDialog(app: com.glasslauncher.tv.GlassApp, pkg: String, label: Strin
 }
 
 /** A problem report before it goes: what will be sent, Send, and a QR code for the phone when it can't be sent from here. */
-class ReportDialog(val data: com.glasslauncher.tv.data.Report.Data, val title: String = "Report a problem", val send: (com.glasslauncher.tv.data.Report.Data) -> com.glasslauncher.tv.data.Report.Sent) : DialogState
+class ReportDialog(val data: com.glasslauncher.tv.data.Report.Data, val title: String = "Report a problem",
+    /** A problem Glassio found itself: *Always* (send such reports by themselves) and *Never* beside Send. */
+    val always: (() -> Unit)? = null, val never: (() -> Unit)? = null,
+    val send: (com.glasslauncher.tv.data.Report.Data) -> com.glasslauncher.tv.data.Report.Sent) : DialogState
 /**
  * What a right is used for, read before it is asked for (Google Play: the accessibility service needs the person's
  * agreement first). [onAgree] runs on the first button; the second, or Back, changes nothing.
@@ -136,9 +141,9 @@ class SupportDialog(val clean: (String) -> String?, val send: (String, String) -
 
 @Composable
 fun DialogHost(state: DialogState?, onDismiss: () -> Unit) {
-    if (state == null) return
     // The screensaver on the home screen: pop-ups wait (they are windows above it, and stayed over the video).
-    if (com.glasslauncher.tv.saver.HomeSaver.state.value != 0) return
+    // (One condition around it all, never an early return: the board draws its head right after this.)
+    if (state != null && com.glasslauncher.tv.saver.HomeSaver.state.value == 0) {
     // (A list of pictures is the same window when its pictures arrive (a new ThumbDialog with the same title): made
     // anew, its selection went back to the first row while the person was on another, and OK chose that one (#22).)
     androidx.compose.runtime.key(if (state is ThumbDialog) "thumbs:" + state.title else state) { OverSettings {
@@ -155,6 +160,7 @@ fun DialogHost(state: DialogState?, onDismiss: () -> Unit) {
             is PickDialog -> PickDialogView(state, onDismiss)
         }
     } }
+    }
 }
 
 @Composable
@@ -215,6 +221,22 @@ private fun TextEntryDialog(d: TextEntry, onDismiss: () -> Unit) {
             Text(d.title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
             Spacer(Modifier.height(4.dp))
             Text(d.hint, color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
+            // Where to get this key: a QR code that opens the service's page for it on the phone.
+            d.getUrl?.let { u ->
+                val qr = remember(u) { runCatching { com.glasslauncher.tv.net.Net.qr(u, 240).asImageBitmap() }.getOrNull() }
+                if (qr != null) {
+                    Spacer(Modifier.height(10.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.foundation.Image(qr, null, Modifier.size(86.dp).clip(RoundedCornerShape(8.dp)).background(Color.White).padding(4.dp))
+                        Spacer(Modifier.width(12.dp))
+                        Column {
+                            Text("Get the key", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                            Text("Scan with your phone: it opens the page where the key is made", color = Color.White.copy(alpha = 0.6f), fontSize = 10.5f.sp)
+                            Plain(u.removePrefix("https://").removePrefix("www."), color = Color.White.copy(alpha = 0.45f), fontSize = 10.sp, maxLines = 1)
+                        }
+                    }
+                }
+            }
             Spacer(Modifier.height(10.dp))
             BasicTextField(
                 value = text, onValueChange = { text = it }, singleLine = true,
@@ -591,7 +613,14 @@ private fun ReportDialogView(d: ReportDialog, onDismiss: () -> Unit) {
                         kotlinx.coroutines.delay(80); runCatching { sendBtn.requestFocus() }
                     }
                 }
-                DialogButton(if (phone || sent?.ok == true) "Close" else "Cancel", if (phone || sent?.ok == true) Modifier.focusRequester(sendBtn) else Modifier, onClick = onDismiss)
+                // (A problem found by Glassio: Always sends this one and every later one by itself; Never stops asking.)
+                if (!phone && sent?.ok != true && d.always != null) DialogButton("Always") {
+                    if (busy) return@DialogButton
+                    d.always.invoke(); busy = true
+                    scope.launch { sent = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { d.send(d.data) }; busy = false; kotlinx.coroutines.delay(80); runCatching { sendBtn.requestFocus() } }
+                }
+                if (!phone && sent?.ok != true && d.never != null) DialogButton("Never") { d.never.invoke(); onDismiss() }
+                DialogButton(if (phone || sent?.ok == true) "Close" else if (d.always != null) "Not now" else "Cancel", if (phone || sent?.ok == true) Modifier.focusRequester(sendBtn) else Modifier, onClick = onDismiss)
                 if (!phone && sent?.ok != true) Text("Up: read it all", color = Color.White.copy(alpha = 0.4f), fontSize = 10.sp)
             }
         }

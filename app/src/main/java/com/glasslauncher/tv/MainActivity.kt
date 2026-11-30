@@ -48,6 +48,11 @@ class MainActivity : ComponentActivity() {
         if (android.os.Build.VERSION.SDK_INT >= 37 && checkSelfPermission(LOCAL_NETWORK) != android.content.pm.PackageManager.PERMISSION_GRANTED)
             runCatching { requestPermissions(arrayOf(LOCAL_NETWORK), 37) }
         val app = application as GlassApp
+        // Each frame's length, by place (Health: the Health page and the self-tuning), on its own quiet thread.
+        runCatching {
+            // (One thread for the process: a new activity (a restart of the screen) made another each time.)
+            window.addOnFrameMetricsAvailableListener({ _, m, _ -> com.glasslauncher.tv.data.Health.frame(m.getMetric(android.view.FrameMetrics.TOTAL_DURATION) / 1_000_000f) }, framesHandler)
+        }
         com.glasslauncher.tv.data.Backup.restarted(this)
         DevHooks.atStart(this)
         handleExtras(intent)
@@ -58,6 +63,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             // A launcher never exits on Back; it just returns to its home view.
             BackHandler(enabled = true) { screen = Screen.Home }
+            androidx.compose.runtime.SideEffect { com.glasslauncher.tv.data.Health.place = if (com.glasslauncher.tv.saver.HomeSaver.state.value != 0) "saver" else screen.name.lowercase() }
             LaunchedEffect(Unit) {
                 while (true) {
                     delay(2_000)
@@ -116,17 +122,27 @@ class MainActivity : ComponentActivity() {
                         // Multi-view cameras up: the whole home screen behind them blurs and darkens (logo, details,
                         // buttons and dock too), quickly.
                         val multi = com.glasslauncher.tv.MultiCamOverlay.open.value
-                        val mv by androidx.compose.animation.core.animateFloatAsState(if (multi) 1f else 0f,
+                        val mv0 by androidx.compose.animation.core.animateFloatAsState(if (multi) 1f else 0f,
                             androidx.compose.animation.core.tween(if (multi) 180 else 150), label = "multiBlur")
+                        val mv = mv0
+                        // (Black behind the page while Zoom or 3D flip moves it: the window's own picture showed there.)
+                        if (com.glasslauncher.tv.ui.LaunchFx.run.value?.style.let { it == "zoom" || it == "flip" })
+                            androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black))
+                        // The widgets' board (#56): under the home screen, which is see-through then; the side menu opens over it.
+                        if (screen == Screen.Home) com.glasslauncher.tv.ui.WidgetBoardHost(app, androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp / 960f)
                         androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().graphicsLayer {
+                            // An app opening with Zoom or 3D flip moves the page itself (#57).
+                            com.glasslauncher.tv.ui.LaunchFx.page(this)
                             renderEffect = if (mv > 0.01f && android.os.Build.VERSION.SDK_INT >= 31)
                                 androidx.compose.ui.graphics.BlurEffect(36f * mv, 36f * mv, androidx.compose.ui.graphics.TileMode.Clamp) else null
                         }) { HomeScreen(app, screen) { screen = it } }
-                        if (mv > 0.01f) androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()
-                            .graphicsLayer { alpha = mv }.background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.2f)))
+                        if (mv0 > 0.01f) androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()
+                            .graphicsLayer { alpha = mv0 }.background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.2f)))
                     }
                     // The screensaver on the home screen (*On the home screen*): over it, under the profile chooser.
                     if (!setup) com.glasslauncher.tv.saver.HomeSaverLayer(app)
+                    // An app opening (#57): its animation over everything.
+                    com.glasslauncher.tv.ui.LaunchFxLayer()
                     // Kept awake while it shows, as its own screen keeps the TV awake.
                     val saverOn = com.glasslauncher.tv.saver.HomeSaver.state.value != 0 && !sleepLetGo.value
                     androidx.compose.runtime.LaunchedEffect(saverOn) {
@@ -160,7 +176,7 @@ class MainActivity : ComponentActivity() {
                     }
                     // (Where the screensaver may be drawn on the home screen itself: see HomeSaver.homeShown. Read here, in
                     // the composition, so a change of any of them is seen: read inside the SideEffect it wasn't.)
-                    val homeShown = screen == Screen.Home && !setup && !com.glasslauncher.tv.ui.ProfilesUi.open.value && com.glasslauncher.tv.ui.PinUi.ask.value == null && !com.glasslauncher.tv.ui.WhatsNew.open.value
+                    val homeShown = screen == Screen.Home && !setup && !com.glasslauncher.tv.ui.WidgetsUi.showing(app.settings) && !com.glasslauncher.tv.ui.ProfilesUi.open.value && com.glasslauncher.tv.ui.PinUi.ask.value == null && !com.glasslauncher.tv.ui.WhatsNew.open.value
                     androidx.compose.runtime.SideEffect {
                         KeyHub.homeInFront = resumed && screen == Screen.Home && !setup
                         com.glasslauncher.tv.saver.HomeSaver.homeShown = homeShown
@@ -241,6 +257,8 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         window.decorView.removeCallbacks(seeThroughCheck)
         underSeeThrough.value = false
+        // Back from an app opened with an animation: the page as it was.
+        com.glasslauncher.tv.ui.LaunchFx.clear(onResume = true)
         // Pictures that failed while Glassio was up are asked again now (the network may be back meanwhile).
         com.glasslauncher.tv.data.NetState.retryIfFailed("back on the home screen")
         lastInput = System.currentTimeMillis(); userAt = lastInput; sleepLetGo.value = false; com.glasslauncher.tv.ui.CustomBackground.resting.value = false
@@ -256,6 +274,7 @@ class MainActivity : ComponentActivity() {
         // the screen unchanged, nothing was composed again, and Glassio counted as "not in front" until the next
         // change (a remote button meant for the home screen started Glassio again instead).
         KeyHub.homeInFront = screen == Screen.Home && (application as GlassApp).settings.setupDone
+        com.glasslauncher.tv.data.Health.place = screen.name.lowercase()
         com.glasslauncher.tv.ui.SaverGate.opening.value = false
     }
 
@@ -284,6 +303,8 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
+        /** Where the frames' lengths are counted: one quiet thread for the whole process. */
+        private val framesHandler by lazy { android.os.Handler(android.os.HandlerThread("glass-frames", android.os.Process.THREAD_PRIORITY_LOWEST).apply { start() }.looper) }
         private const val LOCAL_NETWORK = "android.permission.ACCESS_LOCAL_NETWORK"
         /** The Glassio on screen (there is only ever one: see onCreate). */
         @Volatile private var live: java.lang.ref.WeakReference<MainActivity>? = null
@@ -302,7 +323,7 @@ class MainActivity : ComponentActivity() {
         // Home pressed while we are already in front: go back to the plain home view.
         // (Not when a remote button or Hold Home asked for something: the Library, the menu, the Apps folder, an app.)
         // "keep_place": Glassio bringing itself back as it was (a song started from the search plays in its app).
-        val asked = listOf("open_library", "open_menu", "open_folder", "open_app", "open_search", "keep_place").any { intent.hasExtra(it) }
+        val asked = listOf("open_library", "open_menu", "open_folder", "open_app", "open_search", "open_widgets", "keep_place").any { intent.hasExtra(it) }
         if (intent.hasCategory(Intent.CATEGORY_HOME) && !asked) {
             screen = Screen.Home
             (application as GlassApp).homeRev.intValue++
@@ -332,7 +353,12 @@ class MainActivity : ComponentActivity() {
         // shown in this window take their keys below, before the Activity counts them (onUserInteraction): without the
         // Home button service (which counts every key on the TV) the screensaver started while the tour was being read
         // or a PIN typed. Seen with keys sent past the service: it started 1.4 s after a ▶ in the tour.
-        if (event.action == KeyEvent.ACTION_DOWN) (application as GlassApp).touch()
+        if (event.action == KeyEvent.ACTION_DOWN) { (application as GlassApp).touch(); com.glasslauncher.tv.data.Health.keyAt = android.os.SystemClock.uptimeMillis() }
+        // An app opening with its animation: keys wait (an arrow moved the dock under it).
+        if (com.glasslauncher.tv.ui.LaunchFx.busy()) return true
+        // A widget's game open: its keys go to it straight, wherever the selection happens to be (his report: the
+        // games didn't answer the arrows; the cards and the home screen under the board are focusable too).
+        com.glasslauncher.tv.ui.WidgetsUi.gameKey?.let { if (it(event)) return true }
         // The key that ended the screensaver on the home screen: its release doesn't reach the home screen.
         if (com.glasslauncher.tv.saver.HomeSaver.eatAfterEnd(event)) return true
         // The screensaver on the home screen takes the remote while it shows (◀ ▶ OK ▲ ▼; anything else ends it).

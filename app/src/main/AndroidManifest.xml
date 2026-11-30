@@ -13,6 +13,8 @@
     <!-- Granted once over adb: lets Glass keep its Home-button service enabled after updates. -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" xmlns:tools="http://schemas.android.com/tools" tools:ignore="ProtectedPermissions"/>
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+    <!-- The TV's own music under the screensaver (#63), asked for only when that is switched on. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO"/>
     <!-- The TV's channels (the rows apps publish for the home screen), shown in the carousel's place: Settings → Channels. -->
     <uses-permission android:name="android.permission.READ_TV_LISTINGS"/>
     <uses-permission android:name="com.android.providers.tv.permission.READ_EPG_DATA"/>

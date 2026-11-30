@@ -323,6 +323,12 @@ internal fun HeroSection(
     }
     val raw = if (items.isEmpty()) null else items[index.mod(items.size)]
     com.glasslauncher.tv.data.AppCatalogs.slide = raw?.name.orEmpty()
+    // (For the widgets' Background: the slide now and the one after it; their OK asks for the next slide.)
+    val after = if (items.size > 1) items[(index + 1).mod(items.size)] else null
+    androidx.compose.runtime.SideEffect { HeroNow.item.value = raw; HeroNow.upNext.value = after?.name; if (HeroNow.items.value !== items) HeroNow.items.value = items }
+    val nextAsked = HeroNow.next.intValue
+    val nextSeen = remember { intArrayOf(nextAsked) }
+    LaunchedEffect(nextAsked) { if (nextAsked != nextSeen[0]) { nextSeen[0] = nextAsked; if (items.size > 1) { app.navAt = System.currentTimeMillis(); SlideDir.dir = 1; index++ } } }
     val target = raw?.let { r -> enriched[r.key]?.copy(progress = r.progress, sub = r.sub) ?: r }
         ?.let { withArtwork(it, settings.artChoice, settings.artPick(it.key)) }
 
@@ -493,7 +499,8 @@ internal fun HeroSection(
     val stageOn = MusicUi.stageOn(settings, songOn)
     LaunchedEffect(stageOn) { if (stageOn && Trailers.playing.value?.overlay != true) Trailers.stop() }
     // The screensaver on the home screen: the carousel stands still under it.
-    val saverUp = com.glasslauncher.tv.saver.HomeSaver.state.value != 0
+    // (Also under the widgets' board: it covers the carousel.)
+    val saverUp = com.glasslauncher.tv.saver.HomeSaver.state.value != 0 || WidgetsUi.showing(settings)
     // (*Where* → Only on the carousel: while the selection is elsewhere, the dock, nothing changes.)
     val hereOk = settings.heroAutoplayWhere != "carousel" || focused
     LaunchedEffect(index, items.size, settings.heroAutoplay, settings.heroIntervalSec, hidden, paused, resumed, trailerOn, stageOn, saverUp, hereOk) {
@@ -1282,3 +1289,15 @@ private fun HeroPlate(on: Boolean, zoom: Float, modifier: Modifier, radius: Dp, 
 }
 
 private val HeroBow = androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFE9E5DD), Color(0xFFD9D4CA)))
+
+
+/** The carousel's slide now, the next one's name, and a way to ask for the next (the widgets' Background). */
+object HeroNow {
+    val item = androidx.compose.runtime.mutableStateOf<com.glasslauncher.tv.data.HeroItem?>(null)
+    val upNext = androidx.compose.runtime.mutableStateOf<String?>(null)
+    val next = androidx.compose.runtime.mutableIntStateOf(0)
+    /** The carousel's titles (the widget turns through them by itself, without moving the carousel). */
+    val items = androidx.compose.runtime.mutableStateOf<List<com.glasslauncher.tv.data.HeroItem>>(emptyList())
+    /** The title the widget shows now (OK plays it). */
+    val shown = androidx.compose.runtime.mutableStateOf<com.glasslauncher.tv.data.HeroItem?>(null)
+}

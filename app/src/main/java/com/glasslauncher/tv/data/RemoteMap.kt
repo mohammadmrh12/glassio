@@ -57,6 +57,7 @@ object RemoteMap {
         m.action == "folder" -> "Opens the Apps folder"
         m.action == "recents" -> "Opens the recent apps"
         m.action == "search" -> "Opens the search"
+        m.action == "widgets" -> "Opens the widgets"
         m.action == "closeapp" -> "Closes the app in front"
         m.action == "sleep" -> "Sleep timer: each press the next time, then off"
         m.action == "cameras" -> "Shows the cameras on the whole screen"
@@ -102,6 +103,11 @@ object RemoteMap {
                 a == "recents" -> app.startActivity(Intent(app, com.glasslauncher.tv.RecentsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 a.startsWith("input:") -> Inputs.open(app, a)
                 a == "search" -> glass(app) { it.putExtra("open_search", true) }
+                // The widgets' board (#56): on the home screen it opens and closes; elsewhere Glassio opens on it.
+                a == "widgets" -> if (com.glasslauncher.tv.KeyHub.homeInFront) android.os.Handler(android.os.Looper.getMainLooper()).post { val W = com.glasslauncher.tv.ui.WidgetsUi
+                    // (As the home screen (Widget home) the board stays: closing it there only blanked its picture.)
+                    if (app.settings.widgetsHomeMode) W.open(app) else if (W.board.value) W.closed() else W.open(app) }
+                    else glass(app) { it.putExtra("open_widgets", true) }
                 a == "closeapp" -> closeFront(app)
                 // Sleep timer: each press the next time (15 min … 2 h), then off; a note says which.
                 a == "sleep" -> android.os.Handler(android.os.Looper.getMainLooper()).post {
@@ -155,8 +161,8 @@ object RemoteMap {
                 // alone (sends nothing) until this button turns them on again.
                 val ids = Hue.groupLights(st.hueIp, st.hueUser, group)
                 HueSync.beforeOff[group] = Hue.states(st.hueIp, st.hueUser, ids) to (HueSync.active && st.hueOn)
+                // (Only this room leaves the colours: the others go on.)
                 HueSync.heldOff += group
-                HueSync.leave(st, "keep")
                 Hue.groupOn(st.hueIp, st.hueUser, group, false)
                 toastMain(app, label.ifBlank { "Hue" } + " lights off")
             } else {
@@ -167,7 +173,7 @@ object RemoteMap {
                 if (before != null && before.first.isNotEmpty()) before.first.forEach { (id, s) -> Hue.set(st.hueIp, st.hueUser, id, Hue.restoreCommand(s, 4)) }
                 else Hue.groupOn(st.hueIp, st.hueUser, group, true)
                 // (The screen's colours again only when they were following it before the lights went off.)
-                if (HueSync.heldOff.isEmpty() && com.glasslauncher.tv.KeyHub.homeInFront && before?.second != false) HueSync.resume()
+                if (com.glasslauncher.tv.KeyHub.homeInFront && before?.second != false) HueSync.resume()
                 toastMain(app, label.ifBlank { "Hue" } + " lights on")
             }
         }

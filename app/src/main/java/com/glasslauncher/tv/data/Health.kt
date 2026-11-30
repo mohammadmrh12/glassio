@@ -1,0 +1,435 @@
+package com.glasslauncher.tv.data
+
+import android.content.Context
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import com.glasslauncher.tv.GlassApp
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * Glassio watching, repairing and reporting itself (his plan of 2026-11-30, built after "ادمج النظام الذكي"):
+ *
+ *  1. **Measures** (both builds, read only): a watch on the main thread (stuck for 5 s: its stack is kept), why
+ *     Android ended Glassio last time (`ApplicationExitInfo`: ANR, native crash, low memory), memory once a minute,
+ *     frame times by place (while something moves and at rest, [frame]), video errors ([MediaLog]).
+ *  2. **Reports without a crash**: each problem once per version and signature ([offer]); the home screen asks first,
+ *     with *Always* and *Never* (`autoReports`); sent with the kind, so the relay labels it `auto-error`.
+ *  3. **Repairs**: the checks on Settings → System → *Health* ([checks]) with a fix each (the GitHub build through
+ *     the TV's shell, the Play build opens the TV's own page), and **safe mode** after two crashes within a minute
+ *     of starting ([startCheck]): the carousel as the background, no One player, the changes of the last minutes
+ *     before the first crash undone, a note with *Back to normal*. Never turns back on what the person turned off.
+ *  4. **Self-tuning** (GitHub build only, Auto or Lite, `selfTune`): when moves are slow for a while, one step down
+ *     a ladder of performance settings ([LADDER]), measured again and undone when it didn't help, a step back up
+ *     after days of smoothness. Never a setting the person set ([Settings.perfOwn]). Kept in the TV's own `tuned`
+ *     file (never in a backup or a sync), listed on *What Glassio adjusted* with *Put it back*.
+ *
+ * Costs nothing to see: no frame is drawn for it, its watch wakes once a second, memory once a minute; TV access is
+ * only ever used when a fix is asked for.
+ */
+object Health {
+    private fun prefs(ctx: Context) = ctx.getSharedPreferences("health", Context.MODE_PRIVATE)
+    private fun tunedPrefs(ctx: Context) = ctx.getSharedPreferences("tuned", Context.MODE_PRIVATE)
+    private fun version() = com.glasslauncher.tv.BuildConfig.VERSION_NAME
+
+    // ---- Events (in memory, for the Health page) ----
+
+    class Event(val at: Long, val kind: String, val title: String, val detail: String)
+    val events = mutableStateListOf<Event>()
+    fun event(kind: String, title: String, detail: String = "") {
+        val e = Event(System.currentTimeMillis(), kind, title, detail)
+        android.os.Handler(android.os.Looper.getMainLooper()).post { events.add(0, e); while (events.size > 40) events.removeAt(events.lastIndex) }
+        Glog.i("Health: $title" + if (detail.isNotBlank()) " · " + detail.lineSequence().first().take(120) else "")
+    }
+
+    // ---- Reports without a crash ----
+
+    /** A problem to report: its kind (the relay's list), a title (the issue's), what was found, a signature. */
+    class Offer(val kind: String, val title: String, val detail: String, val signature: String)
+    val offers = mutableStateListOf<Offer>()
+
+    fun signature(kind: String, key: String): String =
+        java.security.MessageDigest.getInstance("SHA-1").digest("$kind|$key".toByteArray()).joinToString("") { "%02x".format(it) }.take(12)
+
+    /** Offers a report of this problem: once per version and signature, never with *Never*. */
+    fun offer(ctx: Context, kind: String, title: String, detail: String, key: String) {
+        val st = (ctx.applicationContext as? GlassApp)?.settings ?: return
+        if (st.autoReports == "never") return
+        val sig = signature(kind, key)
+        val k = "sent:${version()}:$sig"
+        val p = prefs(ctx)
+        if (p.getBoolean(k, false)) return
+        p.edit().putBoolean(k, true).apply()
+        val o = Offer(kind, title, detail.take(3000), sig)
+        android.os.Handler(android.os.Looper.getMainLooper()).post { if (offers.none { it.signature == sig }) offers.add(o) }
+    }
+
+    /** [offer] from code without a context (the app's own). */
+    fun offerApp(kind: String, title: String, detail: String, key: String) { appCtx?.let { offer(it, kind, title, detail, key) } }
+
+    // ---- The main thread's watch ----
+
+    @Volatile private var pong = android.os.SystemClock.uptimeMillis()
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    // (A ping is waiting on the main thread since [sentAt]; cleared when it runs.)
+    private val waiting = java.util.concurrent.atomic.AtomicBoolean(false)
+    @Volatile private var sentAt = 0L
+    private val ping = Runnable { pong = android.os.SystemClock.uptimeMillis(); waiting.set(false) }
+    @Volatile var stalls = 0; private set
+
+    private fun watchMain(app: GlassApp) = Bg.io("glass-health") {
+        var reported = false
+        var summary = ""
+        val am = app.getSystemService(android.app.ActivityManager::class.java)
+        while (true) {
+            kotlinx.coroutines.delay(1_000)
+            // Where Glassio is, kept by Android with its exit record: an ANR or a native crash read at the next start
+            // says on which screen it happened (setProcessStateSummary, 128 bytes at most).
+            if (android.os.Build.VERSION.SDK_INT >= 30) { val s = "at=$place".take(120); if (s != summary) { summary = s; runCatching { am.setProcessStateSummary(s.toByteArray()) } } }
+            val now = android.os.SystemClock.uptimeMillis()
+            // A new ping whenever none is waiting: the late one is measured from when it was sent, never from the
+            // last answer (this thread itself running late, at a busy start, read as a stuck screen and then never
+            // posted again).
+            if (!waiting.get()) { reported = false; waiting.set(true); sentAt = now; main.post(ping); continue }
+            val late = now - sentAt
+            if (late >= 5_000 && !reported) {
+                reported = true; stalls++
+                val stack = android.os.Looper.getMainLooper().thread.stackTrace
+                val text = stack.take(40).joinToString("\n") { "  at $it" }
+                val key = stack.firstOrNull { it.className.startsWith("com.glasslauncher") }?.let { "${it.className}.${it.methodName}" } ?: stack.firstOrNull()?.toString().orEmpty()
+                event("stall", "The screen stopped answering for ${late / 1000} s", text)
+                offer(app, "stall", "The screen stopped answering for a few seconds", "Main thread stuck for ${late / 1000} s:\n$text", key)
+            }
+        }
+    }
+
+    // ---- Why Android ended Glassio last time ----
+
+    private fun readExits(app: GlassApp) = Bg.io("glass-health-exits") {
+        if (android.os.Build.VERSION.SDK_INT < 30) return@io
+        val am = app.getSystemService(android.app.ActivityManager::class.java)
+        val p = prefs(app)
+        val seen = p.getLong("exitsSeen", 0L)
+        val list = runCatching { am.getHistoricalProcessExitReasons(app.packageName, 0, 10) }.getOrNull().orEmpty().filter { it.timestamp > seen }
+        if (list.isEmpty()) return@io
+        p.edit().putLong("exitsSeen", list.maxOf { it.timestamp }).apply()
+        for (x in list.sortedBy { it.timestamp }) {
+          val where = runCatching { x.processStateSummary?.let { String(it) } }.getOrNull().orEmpty().let { if (it.isBlank()) "" else " · $it" }
+          when (x.reason) {
+            android.app.ApplicationExitInfo.REASON_ANR -> {
+                // The main thread's part of the trace (the rest is every other thread).
+                val trace = runCatching { x.traceInputStream?.bufferedReader()?.use { r -> r.readText().take(60_000) } }.getOrNull().orEmpty()
+                val mainPart = trace.substringAfter("\"main\"", "").substringBefore("\n\n").take(2500)
+                val key = Regex("at (com\\.glasslauncher[^(]+)").find(mainPart)?.groupValues?.get(1) ?: x.description.orEmpty().take(60)
+                event("anr", "Glassio didn't answer (ANR)$where", x.description.orEmpty() + "\n" + mainPart)
+                offer(app, "anr", "Glassio didn't answer and Android closed it (ANR)$where", "${x.description.orEmpty()}\n\n\"main\"$mainPart", key)
+            }
+            android.app.ApplicationExitInfo.REASON_CRASH_NATIVE -> {
+                event("native", "Glassio closed in native code$where", x.description.orEmpty())
+                offer(app, "native", "Glassio closed in native code (a decoder or the GPU)$where", x.description.orEmpty() + "\n" + DeviceFacts.line(app), x.description.orEmpty().take(80))
+            }
+            android.app.ApplicationExitInfo.REASON_LOW_MEMORY -> {
+                val n = p.getInt("lowmem", 0) + 1; p.edit().putInt("lowmem", n).apply()
+                event("lowmem", "Android closed Glassio for memory", "PSS ${x.pss / 1024} MB")
+                if (n >= 3) offer(app, "lowmem", "Android keeps closing Glassio for memory", "Closed for memory $n times · last PSS ${x.pss / 1024} MB, RSS ${x.rss / 1024} MB\n" + DeviceFacts.line(app), "lowmem")
+            }
+            android.app.ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> event("cpu", "Android closed Glassio for using too much$where", x.description.orEmpty())
+            else -> {}
+          }
+        }
+    }
+
+    // ---- Memory, once a minute ----
+
+    class Mem(val at: Long, val pssMb: Int, val javaMb: Int, val nativeMb: Int, val freeMb: Int, val low: Boolean)
+    val memory = java.util.concurrent.ConcurrentLinkedDeque<Mem>()
+
+    private fun watchMemory(app: GlassApp) = Bg.io("glass-health-mem") {
+        val am = app.getSystemService(android.app.ActivityManager::class.java)
+        var lowSeen = false
+        while (true) {
+            val rt = Runtime.getRuntime()
+            val mi = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+            val pss = (android.os.Debug.getPss() / 1024).toInt()
+            val m = Mem(System.currentTimeMillis(), pss, ((rt.totalMemory() - rt.freeMemory()) / 1048576).toInt(),
+                (android.os.Debug.getNativeHeapAllocatedSize() / 1048576).toInt(), (mi.availMem / 1048576).toInt(), mi.lowMemory)
+            memory.addFirst(m); while (memory.size > 60) memory.pollLast()
+            if (mi.lowMemory && !lowSeen) { lowSeen = true; event("lowmem", "The TV is low on memory", "${m.freeMb} MB free, Glassio ${m.pssMb} MB") } else if (!mi.lowMemory) lowSeen = false
+            kotlinx.coroutines.delay(60_000)
+        }
+    }
+
+    // ---- Frames, by place ----
+
+    /** Where the screen is (set by MainActivity / the home screen): home, settings, library, saver. */
+    @Volatile var place = "home"
+    /** The last key (frames within 1.5 s of one count as "while something moves"). */
+    @Volatile var keyAt = 0L
+    class Frames { @Volatile var all = 0; @Volatile var slow = 0; @Volatile var moving = 0; @Volatile var movingSlow = 0; @Volatile var worstMs = 0 }
+    val frames = java.util.concurrent.ConcurrentHashMap<String, Frames>()
+    // The self-tuning's window: moving frames on the home screen.
+    @Volatile private var winAll = 0
+    @Volatile private var winSlow = 0
+
+    /** One frame drawn, [ms] long (from FrameMetrics, on its own thread). */
+    fun frame(ms: Float) {
+        val f = frames.getOrPut(place) { Frames() }
+        val slow = ms > 34f
+        val moving = android.os.SystemClock.uptimeMillis() - keyAt < 1_500
+        f.all++; if (slow) f.slow++
+        if (moving) { f.moving++; if (slow) f.movingSlow++; if (place == "home") { winAll++; if (slow) winSlow++ } }
+        if (ms > f.worstMs) f.worstMs = ms.toInt()
+    }
+
+    // ---- Safe mode ----
+
+    @Volatile var safeMode = mutableStateOf(false)
+
+    /** From the uncaught-exception handler: a crash in the first minute of a start counts towards safe mode. */
+    fun crashed(ctx: Context) {
+        val up = android.os.SystemClock.elapsedRealtime() - android.os.Process.getStartElapsedRealtime()
+        if (up > 60_000) return
+        val p = prefs(ctx)
+        val times = p.getString("early", "").orEmpty().split(',').mapNotNull { it.toLongOrNull() } + System.currentTimeMillis()
+        p.edit().putString("early", times.takeLast(4).joinToString(",")).commit()
+    }
+
+    /** At start, after the settings: two early crashes within 15 minutes → safe mode. */
+    fun startCheck(app: GlassApp) {
+        val p = prefs(app)
+        safeMode.value = p.getBoolean("safe", false)
+        val times = p.getString("early", "").orEmpty().split(',').mapNotNull { it.toLongOrNull() }
+        val now = System.currentTimeMillis()
+        val recent = times.filter { now - it < 15 * 60_000L }
+        if (recent.size < 2 || safeMode.value) return
+        val st = app.settings
+        val first = recent.min()
+        // What changed in the minutes before the first crash (a look, a background that doesn't play here…).
+        val undo = changes(app).filter { it.at in (first - 5 * 60_000L)..first && it.key !in NOT_UNDONE && !NOT_UNDONE_PREFIX.any { x -> it.key.startsWith(x) } }
+        p.edit().putBoolean("safe", true).putString("early", "").putString("safeWas", JSONObject()
+            .put("bgMode", st.bgMode).put("saverInHome", st.saverInHome).toString())
+            .putString("safeUndid", undo.joinToString("\n") { it.key }).commit()
+        undo.reversed().forEach { st.restoreRaw(it.key, it.old) }
+        st.bgMode = "carousel"; st.saverInHome = false
+        safeMode.value = true
+        event("safemode", "Safe mode: Glassio closed twice right after starting", "Undone: " + undo.joinToString(", ") { it.key }.ifBlank { "nothing" })
+        val crash = runCatching { java.io.File(app.filesDir, "last-crash.txt").readText().take(2500) }.getOrNull().orEmpty()
+        offer(app, "safemode", "Glassio closed twice right after starting (safe mode)", "Undone: ${undo.joinToString(", ") { it.key }.ifBlank { "nothing" }}\n\n$crash", Report.signatureOf(crash).ifBlank { "safemode" })
+    }
+
+    /** What safe mode undid (for its note). */
+    fun safeUndid(ctx: Context): List<String> = prefs(ctx).getString("safeUndid", "").orEmpty().lines().filter { it.isNotBlank() }
+
+    /** *Back to normal*: the background and One player as they were (the undone changes stay undone). */
+    fun leaveSafeMode(app: GlassApp) {
+        val p = prefs(app)
+        runCatching { JSONObject(p.getString("safeWas", "{}")!!) }.getOrNull()?.let { j ->
+            j.optString("bgMode").takeIf { it.isNotBlank() }?.let { app.settings.bgMode = it }
+            if (j.has("saverInHome")) app.settings.saverInHome = j.optBoolean("saverInHome")
+        }
+        p.edit().putBoolean("safe", false).remove("safeWas").apply()
+        safeMode.value = false
+        event("safemode", "Back to normal after safe mode")
+    }
+    fun stayInSafeMode(app: GlassApp) { prefs(app).edit().putBoolean("safe", false).apply(); safeMode.value = false }
+
+    // The last changes of settings (for safe mode), kept in the TV's own file.
+    class Change(val key: String, val old: String, val at: Long)
+    private val NOT_UNDONE = setOf("tourSeen", "settingsNewFor", "settingsNewSeen", "widgets", "menuRowOrder", "perfOwn", "hevcFailed", "photoFavs", "settingsLastCat")
+    private val NOT_UNDONE_PREFIX = listOf("settingsLast", "lastRow", "qa")
+    /** A setting safe mode may undo (the others aren't noted at all). */
+    fun undoable(k: String) = k !in NOT_UNDONE && NOT_UNDONE_PREFIX.none { k.startsWith(it) }
+    private val changeLock = Any()
+    @Volatile private var appCtx: Context? = null
+    fun ctxOrNull(): Context? = appCtx
+    /** From [Settings]: [key] is about to change from [old] (its stored form, "" when it wasn't stored). */
+    fun noteChange(key: String, old: String) {
+        val ctx = appCtx ?: return
+        synchronized(changeLock) {
+            val p = prefs(ctx)
+            val arr = runCatching { JSONArray(p.getString("changes", "[]")) }.getOrDefault(JSONArray())
+            val keep = JSONArray()
+            for (i in maxOf(0, arr.length() - 19) until arr.length()) keep.put(arr.get(i))
+            keep.put(JSONObject().put("k", key).put("o", old).put("t", System.currentTimeMillis()))
+            p.edit().putString("changes", keep.toString()).apply()
+        }
+    }
+    private fun changes(ctx: Context): List<Change> = runCatching {
+        val arr = JSONArray(prefs(ctx).getString("changes", "[]")); (0 until arr.length()).map { arr.getJSONObject(it).let { j -> Change(j.getString("k"), j.getString("o"), j.getLong("t")) } }
+    }.getOrDefault(emptyList())
+
+    // ---- Repairs counted (a repair needed again and again is a problem to report) ----
+
+    fun repaired(ctx: Context, what: String, detail: String = "") {
+        event("repair", "Repaired: $what", detail)
+        val p = prefs(ctx); val day = System.currentTimeMillis() / 86_400_000L
+        val k = "rep:$what"; val was = p.getString(k, "").orEmpty().split(':')
+        val n = if (was.getOrNull(0)?.toLongOrNull() == day) (was.getOrNull(1)?.toIntOrNull() ?: 0) + 1 else 1
+        p.edit().putString(k, "$day:$n").apply()
+        if (n == 2) offer(ctx, "repair", "Glassio had to repair the same thing twice in a day: $what", detail + "\n" + DeviceFacts.line(ctx), what)
+    }
+
+    // ---- Start ----
+
+    fun start(app: GlassApp) {
+        appCtx = app
+        watchMain(app)
+        readExits(app)
+        watchMemory(app)
+        if (!Store.PLAY) watchTuning(app)
+    }
+
+    // ---- The checks (Settings → System → Health) ----
+
+    /** ok | problem | off (the person's choice: never turned on by Glassio) | info. */
+    class Check(val title: String, val state: String, val detail: String, val fixLabel: String = "", val fix: (() -> String)? = null)
+
+    /** Blocking; off the main thread. Never makes a TV-access connection itself (that's what a fix is for). */
+    fun checks(app: GlassApp): List<Check> = buildList {
+        val st = app.settings
+        val shell = LocalShell
+        // The Home button service.
+        val svcOn = SystemSetup.homeKeyOn(app)
+        val svcRuns = com.glasslauncher.tv.HomeKeyService.instance != null
+        add(when {
+            svcOn && svcRuns -> Check("Home button service", "ok", "On and running")
+            svcOn -> Check("Home button service", "problem", "Switched on in the TV's settings but not running (the TV stopped it)",
+                if (Store.PLAY) "Open the TV's page" else "Start it again") {
+                if (!Store.PLAY && SystemSetup.enableHomeKey(app)) { repaired(app, "Home button service"); "Started again" }
+                else { SystemSetup.openTvSettings(app, android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS); "The TV's page is open" } }
+            else -> Check("Home button service", "off", "Off: Home opens the TV's own home. Turn it on in Settings → System if you want it")
+        })
+        // TV access (the TV's own adb).
+        val worked = shell.worked(app)
+        add(when {
+            shell.promptUp || shell.asking() -> Check("TV access (ADB)", "problem", "The TV's \"Allow USB debugging?\" window is waiting for an answer: answer it on the TV")
+            shell.declined -> Check("TV access (ADB)", "off", "Not allowed on the TV (Cancel was pressed)", "Ask again") { shell.retryNow(); if (SystemSetup.adb(app, ask = true)) "TV access works" else "The TV didn't allow it" }
+            worked -> Check("TV access (ADB)", "ok", "Works (it is only used when needed)", "Test it") { if (SystemSetup.adb(app, ask = false)) "TV access works" else { shell.retryNow(); "The TV didn't answer: tried again later by itself" } }
+            !SystemSetup.developerOn(app) -> Check("TV access (ADB)", "off", "Developer options or USB debugging are off on the TV")
+            else -> Check("TV access (ADB)", "info", "Never used yet", "Try it") { if (SystemSetup.adb(app, ask = true)) "TV access works" else "The TV didn't allow it" }
+        })
+        if (!worked) add(Check("What needs TV access", "info", "Recent apps, the TV's inputs, buttons the TV keeps for itself, Close the app in front, CPU in the menu, starting Glassio's own compile"))
+        // Notification access (the music island and player).
+        if (st.musicOn) {
+            val access = com.glasslauncher.tv.data.NowPlaying.hasAccess(app)
+            add(when {
+                access && com.glasslauncher.tv.data.NowPlaying.track.value == null -> Check("Notification access (music)", "info", "Allowed. No song is playing now", "Connect again") {
+                    android.service.notification.NotificationListenerService.requestRebind(android.content.ComponentName(app, com.glasslauncher.tv.data.MusicListener::class.java)); repaired(app, "notification access"); "Asked Android to connect it again" }
+                access -> Check("Notification access (music)", "ok", "Allowed and connected")
+                else -> Check("Notification access (music)", "off", "Not allowed: the island and the player can't see songs", if (Store.PLAY) "Open the TV's page" else "Allow it") {
+                    if (!Store.PLAY && com.glasslauncher.tv.data.NowPlaying.grant(app)) "Allowed" else { SystemSetup.openTvSettings(app, "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"); "The TV's page is open" } }
+            })
+        }
+        // The home app and the screensaver.
+        add(if (SystemSetup.isHomeApp(app)) Check("Default home app", "ok", "Glassio")
+            else Check("Default home app", "off", "Another app is the TV's home: the Home button service takes Home to Glassio", if (Store.PLAY) "" else "Make Glassio the home app") { if (SystemSetup.makeHomeApp(app)) "Glassio is the home app" else "The TV didn't allow it" })
+        if (st.saverMode == "system" || st.saverInHome) add(if (SystemSetup.isScreensaver(app)) Check("TV's screensaver", "ok", "Glassio's")
+            else Check("TV's screensaver", "info", "Another app is the TV's screensaver (One player still shows on the home screen)"))
+        // Opening with the TV (needs "Display over other apps").
+        if (st.bootStart) add(if (android.provider.Settings.canDrawOverlays(app)) Check("Open Glassio when the TV starts", "ok", "Allowed")
+            else Check("Open Glassio when the TV starts", "problem", "\"Display over other apps\" is off, so the TV can't open Glassio at start", if (Store.PLAY) "Open the TV's page" else "Allow it") {
+                if (!Store.PLAY && LocalShell.run(app, "appops set ${app.packageName} SYSTEM_ALERT_WINDOW allow").isSuccess) { repaired(app, "display over other apps"); "Allowed" }
+                else { SystemSetup.openTvSettings(app, android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION); "The TV's page is open" } })
+        // The phone page.
+        if (st.phoneAlways) add(if (com.glasslauncher.tv.net.PhoneHost.byName(app) != null) Check("Manage from phone", "ok", "Its page is up")
+            else Check("Manage from phone", "problem", "Its page should always be up and isn't", "Start it") { if (com.glasslauncher.tv.net.PhoneHost.start(app) != null) { repaired(app, "phone page"); "Started" } else "No network" })
+        // Home Assistant.
+        if (st.haUrl.isNotBlank()) { val s0 = com.glasslauncher.tv.net.HaWatch.status
+            add(Check("Home Assistant", if (s0 == "Connected" || s0 == "Not set up") "ok" else if ("token" in s0.lowercase()) "problem" else "info", s0)) }
+        // Storage and memory.
+        val free = runCatching { android.os.StatFs(android.os.Environment.getDataDirectory().path).availableBytes / 1048576 }.getOrDefault(-1L)
+        add(if (free in 0..499) Check("Storage", "problem", "Only $free MB free on the TV", "Empty Glassio's caches") { app.cacheDir.listFiles()?.forEach { it.deleteRecursively() }; repaired(app, "storage"); "Caches emptied" }
+            else Check("Storage", "ok", if (free >= 0) "${free / 1024} GB free" else "Unknown"))
+        memory.peekFirst()?.let { m -> add(Check("Memory", if (m.low) "problem" else "ok", "Glassio ${m.pssMb} MB · the TV has ${m.freeMb} MB free" + if (m.low) " (low)" else "")) }
+        add(Check("Background work", if (Bg.failures > 0) "info" else "ok", if (Bg.failures > 0) "${Bg.failures} jobs stopped with an error since Glassio started (in the log)" else "No errors"))
+        if (stalls > 0) add(Check("The screen answering", "problem", "Stopped answering for 5 s or more $stalls times since Glassio started"))
+    }
+
+    // ---- Self-tuning (GitHub build) ----
+
+    /** One step each, in this order: things ready ahead, the glass copies, the pictures, the blur, the slides. */
+    class Step(val key: String, val name: String, val down: (Settings) -> String?, val read: (Settings) -> String, val write: (Settings, String) -> Unit)
+    val LADDER = listOf(
+        Step("prefetchDepth", "Slides prepared ahead", { s -> if (s.prefetchDepth > 3) "3" else if (s.prefetchDepth > 2) "2" else null }, { "${it.prefetchDepth}" }, { s, v -> s.prefetchDepth = v.toInt() }),
+        Step("glassRes", "Glass copies", { s -> if (s.glassRes > 480) "480" else null }, { "${it.glassRes}" }, { s, v -> s.glassRes = v.toInt() }),
+        Step("imageQuality", "Picture quality", { s -> if (s.imageQuality == "max") "high" else null }, { it.imageQuality }, { s, v -> s.imageQuality = v }),
+        // (Not the glass blur: it is a look chosen per profile, not a performance setting the person can mark as theirs.)
+        Step("transitionMs", "Slide length", { s -> if (s.transitionMs > 600) "600" else null }, { "${it.transitionMs}" }, { s, v -> s.transitionMs = v.toInt() }),
+    )
+    /** A step taken: what it changed, from what, when, how slow moves were before, and whether it is still on trial. */
+    class Tuned(val key: String, val old: String, val new: String, val at: Long, val slowBefore: Float, val trial: Boolean)
+    fun tuned(ctx: Context): List<Tuned> = runCatching {
+        val arr = JSONArray(tunedPrefs(ctx).getString("steps", "[]"))
+        (0 until arr.length()).map { arr.getJSONObject(it).let { j -> Tuned(j.getString("k"), j.getString("o"), j.getString("n"), j.getLong("t"), j.getDouble("b").toFloat(), j.optBoolean("trial")) } }
+    }.getOrDefault(emptyList())
+    private fun saveTuned(ctx: Context, l: List<Tuned>) = tunedPrefs(ctx).edit().putString("steps", JSONArray().apply {
+        l.forEach { put(JSONObject().put("k", it.key).put("o", it.old).put("n", it.new).put("t", it.at).put("b", it.slowBefore.toDouble()).put("trial", it.trial)) } }.toString()).apply()
+
+    /** Can it adjust now: GitHub build, the switch on, Auto or Lite. */
+    fun tunes(st: Settings) = !Store.PLAY && st.selfTune && (st.perfMode == "auto" || st.perfMode == "lite")
+
+    private fun watchTuning(app: GlassApp) = Bg.io("glass-tune") {
+        while (true) {
+            kotlinx.coroutines.delay(60_000)
+            val st = app.settings
+            if (!tunes(st) || winAll < 600) continue
+            val slow = winSlow.toFloat() / winAll
+            winAll = 0; winSlow = 0
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { tuneOnce(app, slow) }
+        }
+    }
+
+    /** One evaluation with the share of slow frames while moving on the home screen ([slow], 0..1). */
+    internal fun tuneOnce(app: GlassApp, slow: Float) {
+        val st = app.settings
+        // Not in the first 15 minutes after an install or update: the new build runs in the interpreter until it is
+        // compiled, every frame is slow then, and a step taken then looked like it helped once the compile landed.
+        val updated = runCatching { app.packageManager.getPackageInfo(app.packageName, 0).lastUpdateTime }.getOrDefault(0L)
+        if (System.currentTimeMillis() - updated < 15 * 60_000L && slow > 0f) return
+        val l = tuned(app).toMutableList()
+        val trial = l.lastOrNull()?.takeIf { it.trial }
+        val now = System.currentTimeMillis()
+        when {
+            // A step on trial: kept when moves got clearly smoother, else undone.
+            trial != null -> {
+                val step = LADDER.firstOrNull { it.key == trial.key }
+                if (slow <= trial.slowBefore * 0.85f) {
+                    l[l.lastIndex] = Tuned(trial.key, trial.old, trial.new, trial.at, trial.slowBefore, false)
+                    event("tune", "Kept: ${step?.name ?: trial.key} ${trial.old} → ${trial.new}", "Slow frames while moving ${pct(trial.slowBefore)} → ${pct(slow)}")
+                } else {
+                    if (trial.key !in st.perfOwn) step?.write?.invoke(st, trial.old)
+                    l.removeAt(l.lastIndex)
+                    event("tune", "Undone: ${step?.name ?: trial.key} (no smoother)", "${pct(trial.slowBefore)} → ${pct(slow)}")
+                }
+            }
+            // Moves slow for this long: the next step down.
+            slow > 0.20f -> {
+                val step = LADDER.firstOrNull { it.key !in st.perfOwn && l.none { t -> t.key == it.key } && it.down(st) != null } ?: return
+                val old = step.read(st); val new = step.down(st) ?: return
+                step.write(st, new)
+                l += Tuned(step.key, old, new, now, slow, true)
+                event("tune", "Adjusted: ${step.name} $old → $new", "Slow frames while moving: ${pct(slow)}")
+            }
+            // Smooth for three days since the last step kept: one step back up.
+            slow < 0.06f && l.isNotEmpty() && now - l.last().at > 3 * 86_400_000L -> {
+                val t = l.removeAt(l.lastIndex)
+                if (t.key !in st.perfOwn) LADDER.firstOrNull { it.key == t.key }?.write?.invoke(st, t.old)
+                event("tune", "Back up: ${LADDER.firstOrNull { it.key == t.key }?.name ?: t.key} ${t.new} → ${t.old}", "Smooth for days: ${pct(slow)} slow")
+            }
+            else -> return
+        }
+        saveTuned(app, l)
+    }
+
+    /** *Put it back*: the step undone, and that setting becomes the person's own (never adjusted again). */
+    fun putBack(app: GlassApp, key: String) {
+        val l = tuned(app).toMutableList(); val i = l.indexOfLast { it.key == key }; if (i < 0) return
+        val t = l.removeAt(i)
+        LADDER.firstOrNull { it.key == key }?.write?.invoke(app.settings, t.old)
+        app.settings.ownPerf(key)
+        saveTuned(app, l)
+        event("tune", "Put back by you: ${LADDER.firstOrNull { it.key == key }?.name ?: key}")
+    }
+
+    fun pct(f: Float) = "${(f * 100).toInt()} %"
+}

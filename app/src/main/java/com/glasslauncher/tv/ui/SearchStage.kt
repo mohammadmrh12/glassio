@@ -118,7 +118,8 @@ object SearchUi {
     val want = mutableIntStateOf(0)
     fun open(st: com.glasslauncher.tv.data.Settings) {
         pending = true; holdUntil = android.os.SystemClock.uptimeMillis() + 3000
-        if (inPlace(st)) {
+        // (Over the widgets' board, also as the home screen: the whole screen, the board steps aside for it.)
+        if (inPlace(st) && !WidgetsUi.showing(st)) {
             // The page of the app that was selected in the dock goes (its rows, the music apps, the inputs): the
             // search came up over an app's rows, both drawn, and the selection went back into the rows under it.
             ChannelsUi.stagePkg.value = null; MusicUi.appsOn.value = false; InputsUi.on.value = false

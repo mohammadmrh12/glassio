@@ -74,6 +74,8 @@ object SaverControl {
     @Volatile var endedId: String? = null
     @Volatile var endedPos = 0L
     @Volatile var endedAt = 0L
+    /** It ended on a video set to *Loop this video*: the background goes on looping it (Same video, #55). */
+    @Volatile var endedLooping = false
     /** Where the screensaver's video is now, read on the main thread (null: no video playing). */
     @Volatile var positionNow: (() -> Long)? = null
     @Volatile var playingTitle: String? = null
@@ -152,13 +154,11 @@ object SaverControl {
 
     /** The video on screen: its id and title (for the held-OK menu). */
     fun currentId(): String? = currentUrl?.let { AerialSource.idOfUrl[it] }
-    /** *Loop this video* (the held-OK menu; #55): the video it was asked on plays again and again until ◀ ▶, Next,
-     *  *Don't show it again* or the end of the screensaver. In memory only. */
-    @Volatile var loopUrl: String? = null
+    /** *Loop this video* (the held-OK menu; #55): kept in `Settings.videoLoop` until turned off (see CustomBackground). */
     /** QA (`saver_end` broadcast): the video playing goes to that many ms before its end. */
     @Volatile var seekNearEnd: ((Long) -> Unit)? = null
-    fun looping(): Boolean = loopUrl != null && loopUrl == currentUrl
-    fun toggleLoop() { loopUrl = if (looping()) null else currentUrl }
+    fun looping(st: com.glasslauncher.tv.data.Settings): Boolean = st.videoLoop.isNotBlank() && com.glasslauncher.tv.ui.CustomBackground.loopKey(currentUrl) == st.videoLoop
+    fun toggleLoop(st: com.glasslauncher.tv.data.Settings) { st.videoLoop = if (looping(st)) "" else com.glasslauncher.tv.ui.CustomBackground.loopKey(currentUrl).orEmpty() }
     fun locked(st: com.glasslauncher.tv.data.Settings) = currentId()?.let { it in st.saverLocked } == true
     /** Never shows the video on screen again and goes on to the next one. */
     /** False: the video on screen isn't known (nothing was hidden). */
@@ -166,7 +166,8 @@ object SaverControl {
         val id = currentId() ?: return false
         st.saverHidden = (st.saverHidden.filter { it.substringBefore('\t') != id } + "$id\t${title.replace('\t', ' ')}")
         st.saverLocked = st.saverLocked - id
-        loopUrl = null
+        // (A video never shown again isn't looped either.)
+        if (st.videoLoop == id || st.videoLoop == currentUrl) st.videoLoop = ""
         step = 1
         return true
     }
@@ -232,6 +233,8 @@ internal fun SaverContent(app: GlassApp, forceSlideshow: Boolean = false) {
     // The clock as it was left last time (shown or hidden); no padlock left over from last time.
     remember { SaverControl.clockShown.value = true; SaverControl.lockShown.value = null; SaverControl.out.value = false; SaverControl.ctx = ctx.applicationContext; com.glasslauncher.tv.ui.MusicUi.islandOpen.value = false; 0 }
     Box(Modifier.fillMaxSize().background(Color.Black)) {
+        // Music of your own under it (#63; not under trailers, which have their own sound).
+        if (!trailers) SaverMusic(app)
         val list = items
         if (list == null) { /* loading: black */ }
         else if (list.isNotEmpty() && !failed) {
@@ -244,7 +247,10 @@ internal fun SaverContent(app: GlassApp, forceSlideshow: Boolean = false) {
                         val t = list.firstOrNull { it.second == SaverControl.currentUrl }?.first ?: title
                         pop = com.glasslauncher.tv.ui.PopState(t.ifBlank { "Video" }, listOf(
                             com.glasslauncher.tv.ui.PopOption(if (SaverControl.locked(st)) "Release this video" else "Keep this video", if (SaverControl.locked(st)) "✓" else "") { SaverControl.toggleLock(st) },
-                            com.glasslauncher.tv.ui.PopOption("Loop this video", if (SaverControl.looping()) "✓" else "") { SaverControl.toggleLoop() },
+                            com.glasslauncher.tv.ui.PopOption("Loop this video", if (SaverControl.looping(st)) "✓" else "") { SaverControl.toggleLoop(st) },
+                            // The videos' sound and your music, on and off (#63, his ask: in this menu too).
+                            com.glasslauncher.tv.ui.PopOption("Video sound", SaverSound.soundLabel(st)) { SaverSound.toggleVideo(st) },
+                            com.glasslauncher.tv.ui.PopOption("Your music", if (st.saverMusic) "On" else "Off") { st.saverMusic = !st.saverMusic },
                             com.glasslauncher.tv.ui.PopOption("Don't show it again") { if (SaverControl.hideCurrent(st, t)) com.glasslauncher.tv.ui.toast(ctx, "Won't show again · Settings → Background & screensaver → Videos → Hidden videos") },
                         ), null)
                     }
@@ -282,6 +288,16 @@ internal fun SaverContent(app: GlassApp, forceSlideshow: Boolean = false) {
                     }
                 })
             } } }
+            // The videos' own sound (#63): at the volume chosen, none while a song plays elsewhere (eased, no jumps).
+            LaunchedEffect(Unit) {
+                var v = 0f
+                while (true) {
+                    val want = SaverSound.videoVolume(st)
+                    v += (want - v).coerceIn(-0.05f, 0.05f)
+                    players.forEach { it.volume = v }
+                    kotlinx.coroutines.delay(100)
+                }
+            }
             // The cameras up (▼, multi-view): the video waits under them and goes on from there when they close (his
             // idea). Behind the cameras it is blurred and dimmed anyway, and playing on it cost the TV a decoder's
             // work and a fresh blurred copy of it for every frame, with three or four cameras' videos on top. Paused
@@ -327,7 +343,7 @@ internal fun SaverContent(app: GlassApp, forceSlideshow: Boolean = false) {
             }
             // (What "Same video" reads is cleared with the players: left over, the next screensaver of another kind
             // handed the background an old title and a place past its end.)
-            DisposableEffect(Unit) { onDispose { players.forEach { it.release() }; SaverControl.positionNow = null; SaverControl.playingTitle = null; SaverControl.playingSince = 0L; SaverControl.playingFrom = 0L; SaverControl.step = 0; SaverControl.loopUrl = null; SaverControl.seekNearEnd = null; SaverControl.infoHidden.value = false; SaverControl.lockShown.value = null; SaverFrames.sharp.value = null; com.glasslauncher.tv.ui.MusicUi.islandOpen.value = false; com.glasslauncher.tv.HomeKeyService.instance?.closeMulti() } }
+            DisposableEffect(Unit) { onDispose { players.forEach { it.release() }; SaverControl.positionNow = null; SaverControl.playingTitle = null; SaverControl.playingSince = 0L; SaverControl.playingFrom = 0L; SaverControl.step = 0; SaverControl.seekNearEnd = null; SaverControl.infoHidden.value = false; SaverControl.lockShown.value = null; SaverFrames.sharp.value = null; com.glasslauncher.tv.ui.MusicUi.islandOpen.value = false; com.glasslauncher.tv.HomeKeyService.instance?.closeMulti() } }
             // One SurfaceView: the video goes straight to the TV at its own size and colour, so 4K is really 4K and
             // HDR / Dolby Vision is shown as HDR. Changing video fades through black with a layer above it (the
             // TV ignored a SurfaceView's own transparency, so cross-fading two of them cut instead).
@@ -478,7 +494,11 @@ internal fun SaverContent(app: GlassApp, forceSlideshow: Boolean = false) {
                     }
                 }
                 var lastBump = android.os.SystemClock.uptimeMillis()
-                start(0); title = list[0].first; change++; SaverControl.videoRev.intValue++
+                // (A looped video first, his ask; with *Same video* it is usually the first already.)
+                fun loopAt() = com.glasslauncher.tv.ui.CustomBackground.loopIndex(st, list.map { it.second })
+                var loopFailed = false
+                idx = loopAt().coerceAtLeast(0)
+                start(idx); title = list[idx].first; change++; SaverControl.videoRev.intValue++
                 waitFrame()
                 if (fade) black.animateTo(0f, tween(900)) else black.snapTo(0f)
                 if (single) return@LaunchedEffect
@@ -488,11 +508,12 @@ internal fun SaverContent(app: GlassApp, forceSlideshow: Boolean = false) {
                     while (true) {
                         delay(100)
                         // *Loop this video*: it plays again from its start, seamlessly (the player repeats it).
-                        val loop = SaverControl.looping()
+                        val loop = SaverControl.looping(st) && !loopFailed
                         p.repeatMode = if (loop) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
-                        if (SaverControl.step != 0) { manual = SaverControl.step; SaverControl.step = 0; SaverControl.loopUrl = null; break }
-                        // (A failure first: a looped video that failed stood frozen.)
-                        if (p.playerError != null) { errors++; SaverControl.loopUrl = null; com.glasslauncher.tv.data.Glog.w("Saver: error ${p.playerError?.errorCodeName}"); break }
+                        // (◀ ▶ visit other videos; the loop stays on its own video, his ask.)
+                        if (SaverControl.step != 0) { manual = SaverControl.step; SaverControl.step = 0; break }
+                        // (A failure first: a looped video that failed stood frozen; it isn't gone back to this time.)
+                        if (p.playerError != null) { errors++; if (loop) loopFailed = true; com.glasslauncher.tv.data.Glog.w("Saver: error ${p.playerError?.errorCodeName}"); break }
                         if (loop) continue
                         val d = p.duration
                         if (p.playbackState == Player.STATE_ENDED) break
@@ -503,6 +524,9 @@ internal fun SaverContent(app: GlassApp, forceSlideshow: Boolean = false) {
                     // (*Don't show it again*) is passed over: the list is the one the screensaver started with, and ◀
                     // brought the hidden one back.
                     val dir = if (manual < 0) -1 else 1
+                    // (Another video that ended by itself while one is looped: back to the looped one.)
+                    val li = loopAt()
+                    if (manual == 0 && li >= 0 && !loopFailed && li != idx.mod(list.size)) idx = li - dir
                     idx += dir
                     var passed = 0
                     while (passed++ < list.size && AerialSource.idOfUrl[list[idx.mod(list.size)].second]?.let { id -> st.saverHidden.any { it.substringBefore('\t') == id } } == true) idx += dir

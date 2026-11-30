@@ -270,7 +270,7 @@ object LocalShell {
     fun worked(ctx: Context) = everOk(ctx)
     private fun markOk(ctx: Context) { if (!everOk(ctx)) ctx.getSharedPreferences("tv_access", Context.MODE_PRIVATE).edit().putBoolean("ok", true).apply() }
     /** Cancel was chosen on the TV's window for Glassio's key (see [open]). */
-    @Volatile private var declined = false
+    @Volatile var declined = false; private set
     /** When the TV's window was last seen closing (the next one of its queue may come up right after). */
     @Volatile var promptClosedAt = 0L
 

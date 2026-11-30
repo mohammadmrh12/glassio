@@ -103,6 +103,7 @@ private fun norm(t: String) = t.trim().removePrefix("→").trim().trimStart('·'
  * A new version's list replaces the last one's.
  */
 private val NEW_IN = mapOf(
+    "5.2.0" to listOf("Widgets", "Opening an app", "Health", "Sound"),
     "5.1.0" to listOf("Favourite this photo", "Only favourites", "Your favourites", "Background video", "Next video when one ends", "  · Ask for the PIN"),
     "5.0.0" to listOf("Floating icons, no dock", "  · Their look", "Share this look", "Use a theme code", "  · Time, date and weather when open", "  · Scroll long names when open", "Colour", "Selected icon", "  · Icons at rest", "  · Tall digits", "Plates", "Sleep timer", "  · Analog clock", "Pixabay", "  · Pixabay key", "  · Words from a list"),
     "4.0.0" to listOf("Profile", "At start", "Name", "Picture", "Greeting", "Catalogs for apps", "Apps and their catalogs",
@@ -337,7 +338,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
         }
         return Act("TMDB token", "Use the API Read Access Token (long, starts eyJ…), not the short API Key",
             value, ok) {
-            dialog = TextEntry("TMDB API Read Access Token", "", "The long token starting eyJ… (not the 32-character API Key). Easier from the phone page") {
+            dialog = TextEntry("TMDB API Read Access Token", "", "The long token starting eyJ… (not the 32-character API Key). Easier from the phone page", getUrl = KeyPages.TMDB) {
                 st.tmdbToken = it; app.catalogs.clearEnrichment()
             }
         }
@@ -1235,6 +1236,11 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     { st.tileZoom = cycle(listOf("tile", "icon", "off"), st.tileZoom, it) }))
                 add(Toggle("Lift selected icon", "The selected icon rises a little, glass and all", { st.tileLift }, { st.tileLift = it }))
                 add(Toggle("Bounce at the edges", "Pressing past the first or last icon nudges it, like tvOS", { st.edgeBounce }, { st.edgeBounce = it }))
+                // An animation as an app opens (#57).
+                add(Adjust("Opening an app", "An animation before the app comes in: zoom, fade, an old TV switching off, a 3D flip, retro pixels", { LaunchFx.label(st.launchFx) },
+                    { st.launchFx = cycle(LaunchFx.STYLES.map { it.first }, st.launchFx, it) }))
+                if (st.launchFx != "none") add(Adjust("  · Speed", "", { LaunchFx.SPEEDS.firstOrNull { it.first == st.launchFxMs }?.second ?: "${st.launchFxMs} ms" },
+                    { st.launchFxMs = cycle(LaunchFx.SPEEDS.map { it.first }, st.launchFxMs, it) }))
                 add(Note("Change one icon: on the home screen hold OK on the app → Change icon. Pick from an icon pack, the Apple TV icons, a photo on the TV, a link to a PNG, or send one from your phone (Manage from phone)."))
                 add(Note("Many icons at once: copy <package>.png files (e.g. com.netflix.ninja.png) into the icon folder below, then Import."))
                 add(Note("Folder for <package>.png files: ${app.icons.dropFolder.absolutePath}"))
@@ -1347,6 +1353,26 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 add(Adjust("Menu", "The Apple TV-style menu at the settings button",
                     { when (st.menuMode) { "auto" -> "Opens when you go up to it"; "manual" -> "Opens with OK"; else -> "Off (OK opens Settings)" } },
                     { st.menuMode = cycle(listOf("auto", "manual", "off"), st.menuMode, it) }))
+                // Widgets (#56): a board over the home screen (its icon in the dock, the menu, a remote button).
+                add(pageRow("Widgets", "A board of widgets over the home screen: clock, calendar, weather, now playing, notes, a countdown, games and more",
+                    more(if (st.widgetsOn) "${Widgets.list(st).size}" else "Off"), sp = SubPage("Widgets") {
+                        buildList {
+                            add(Toggle("Widgets", "The board, its icon in the dock and its row in the menu", { st.widgetsOn }, { st.widgetsOn = it; if (it && st.widgetsDock) app.apps.placeNearFront(WidgetsUi.DOCK_PKG); app.apps.reload() }))
+                            if (st.widgetsOn) {
+                                add(Toggle("  · Icon in the dock", "Move, hide and change it like an app · OK opens the board", { st.widgetsDock }, { st.widgetsDock = it; if (it) app.apps.placeNearFront(WidgetsUi.DOCK_PKG); app.apps.reload() }))
+                                add(Toggle("  · Row in the menu", "The board, the store and Widget home from the menu", { st.menuWidgets }, { st.menuWidgets = it }))
+                                add(Toggle("Widget home", "The board is the home screen itself, always: Back stays on it, ⚙ on it opens Settings, apps open from an Apps widget", { st.widgetsHomeMode }, { st.widgetsHomeMode = it }))
+                                add(Adjust("  · Widget size", "Smaller: more of them on the board", { when { st.widgetsScale > 0.9f -> "Standard"; st.widgetsScale > 0.75f -> "Smaller"; else -> "Smallest" } },
+                                    { st.widgetsScale = cycle(listOf(1f, 0.82f, 0.68f), listOf(1f, 0.82f, 0.68f).minBy { kotlin.math.abs(it - st.widgetsScale) }, it) }))
+                                add(Adjust("  · Page behind the board", "How dark the home screen is behind it", { "${(st.widgetsDim * 100).roundToInt()} %" }, { st.widgetsDim = ((st.widgetsDim * 20).roundToInt() + it) / 20f }))
+                                add(Act("Widget store", "Every widget Glassio has, with what it shows", "${Widgets.KINDS.size}") {
+                                    dialog = PickDialog("Widget store", "OK adds it to the board", Widgets.KINDS.map { k -> PickRow(k.name, k.what, { "＋" }) { Widgets.add(st, k.key); toast(ctx, com.glasslauncher.tv.data.I18n.tr(k.name) + " · " + com.glasslauncher.tv.data.I18n.tr("added")) } }, st.menuStyle)
+                                })
+                                add(Act("Your widgets", Widgets.list(st).joinToString(" · ") { Widgets.kind(it.kind).name }, "${Widgets.list(st).size}") { onClose(); WidgetsUi.open(ctx as? android.app.Activity, 400) })
+                                add(Note("On the board: OK uses a widget (a game, the song, a note, an app, a shortcut), hold OK for its size, look, colour and options, and to put it small on the home screen or the screensaver (there it drifts slowly, for OLED screens)."))
+                            }
+                        }
+                    }))
                 if (st.menuMode != "off") {
                     add(Adjust("  · Look", "", { styleName(st.menuStyle) },
                         { st.menuStyle = cycle(listOf("liquid", "water", "water_still", "clear", "amoled", "bow"), st.menuStyle, it); st.theme = "" }))
@@ -1378,6 +1404,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                 add(Toggle("Recent apps", "Opens the app switcher (like holding Home)", { st.menuRecents }, { st.menuRecents = it }))
                                 add(Toggle("Manage from phone", "The phone page's QR code: change settings from your phone", { st.menuPhone }, { st.menuPhone = it }))
                                 add(Toggle("Sleep timer", "A row that sets it: OK goes to the next time (15 min … 2 h), then off", { st.menuSleep }, { st.menuSleep = it }))
+                                if (st.widgetsOn) add(Toggle("Widgets", "Your widgets and the widget store", { st.menuWidgets }, { st.menuWidgets = it }))
                                 if (st.searchOn) add(Toggle("Search", "Glassio's search: films, series, videos, songs", { st.menuSearch }, { st.menuSearch = it }))
                                 add(Toggle("Wi-Fi", "", { st.menuWifi }, { st.menuWifi = it }))
                                 add(Toggle("Bluetooth", "The TV's Bluetooth: remotes, headphones, speakers and controllers", { st.menuBluetooth }, { st.menuBluetooth = it }))
@@ -1481,17 +1508,17 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                             if (st.photoSource == "unsplash")
                                 add(Act("  · Unsplash key", "Free: unsplash.com/developers → New application → Access Key. Easier to paste from your phone (Manage from phone)",
                                     if (st.unsplashKey.isBlank()) "Not set" else "Saved") {
-                                    dialog = TextEntry("Unsplash Access Key", st.unsplashKey, "Access Key") { v -> st.unsplashKey = v }
+                                    dialog = TextEntry("Unsplash Access Key", st.unsplashKey, "Access Key", getUrl = KeyPages.UNSPLASH) { v -> st.unsplashKey = v }
                                 })
                             if (st.photoSource == "pexels")
                                 add(Act("  · Pexels key", "Free: pexels.com/api → Your API key. The same key brings Pexels' videos to the screensaver. Easier to paste from your phone (Manage from phone)",
                                     if (st.pexelsKey.isBlank()) "Not set" else "Saved") {
-                                    dialog = TextEntry("Pexels key", st.pexelsKey, "API key") { v -> st.pexelsKey = v }
+                                    dialog = TextEntry("Pexels key", st.pexelsKey, "API key", getUrl = KeyPages.PEXELS) { v -> st.pexelsKey = v }
                                 })
                             if (st.photoSource == "pixabay")
                                 add(Act("  · Pixabay key", "Free: pixabay.com/api/docs shows your key once you are signed in. The same key brings Pixabay's videos to the screensaver. Easier to paste from your phone (Manage from phone)",
                                     if (st.pixabayKey.isBlank()) "Not set" else "Saved") {
-                                    dialog = TextEntry("Pixabay key", st.pixabayKey, "API key") { v -> st.pixabayKey = v }
+                                    dialog = TextEntry("Pixabay key", st.pixabayKey, "API key", getUrl = KeyPages.PIXABAY) { v -> st.pixabayKey = v }
                                 })
                             add(changeEvery())
                             add(Toggle("  · Shuffle photos", "A random order (else the source's own order)", { st.photoShuffle }, { st.photoShuffle = it }))
@@ -1643,7 +1670,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                                 if (on && st.pexelsKey.isBlank()) toast(ctx, "Add your Pexels key first")
                                                 else { st.saverSources = if (on) st.saverSources + px else st.saverSources - px; st.saverPick = "" } }))
                                         add(Act("  · Pexels key", "Free at pexels.com/api: sign in there, then copy your key. Kept on this TV only", if (st.pexelsKey.isBlank()) "Not set" else "Set") {
-                                            dialog = TextEntry("Pexels key", st.pexelsKey, "") { k -> st.pexelsKey = k; if (k.isNotBlank()) st.saverSources = st.saverSources + px }
+                                            dialog = TextEntry("Pexels key", st.pexelsKey, "", getUrl = KeyPages.PEXELS) { k -> st.pexelsKey = k; if (k.isNotBlank()) st.saverSources = st.saverSources + px }
                                         })
                                         add(Act("  · Pexels words", "What its videos show: aerial, ocean, forest, city…", st.pexelsQuery) {
                                             dialog = TextEntry("Pexels words", st.pexelsQuery, "aerial") { q -> st.pexelsQuery = q.ifBlank { "aerial" } }
@@ -1655,7 +1682,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                                 if (on && st.pixabayKey.isBlank()) toast(ctx, "Add your Pixabay key first")
                                                 else { st.saverSources = if (on) (st.saverSources + pb).distinct() else st.saverSources - pb; st.saverPick = "" } }))
                                         add(Act("  · Pixabay key", "Free at pixabay.com/api/docs: sign in there and your key shows on that page. Kept on this TV only", if (st.pixabayKey.isBlank()) "Not set" else "Saved") {
-                                            dialog = TextEntry("Pixabay key", st.pixabayKey, "") { k -> st.pixabayKey = k; if (k.isNotBlank()) st.saverSources = (st.saverSources + pb).distinct() }
+                                            dialog = TextEntry("Pixabay key", st.pixabayKey, "", getUrl = KeyPages.PIXABAY) { k -> st.pixabayKey = k; if (k.isNotBlank()) st.saverSources = (st.saverSources + pb).distinct() }
                                         })
                                         add(Act("  · Words from a list", "The words Pexels and Pixabay search for, from a list (or type your own above)", st.pexelsQuery) {
                                             dialog = PickDialog("Video words", "", AerialSource.WORDS.map { w -> PickRow(w.replaceFirstChar { c -> c.uppercase() }, "", { if (st.pexelsQuery == w) "✓" else "" }) { st.pexelsQuery = w; st.saverPick = "" } }, st.menuStyle)
@@ -1763,6 +1790,28 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                             add(Adjust("Size", "", { pct(st.saverSize) }, { st.saverSize = ((st.saverSize * 10).roundToInt() + it) / 10f }))
                             add(Adjust("Shows for", "After each new video", { if (st.saverShowSec == 0) "Always" else "${st.saverShowSec} s" }, { st.saverShowSec = cycle(listOf(0, 10, 20, 30, 60), st.saverShowSec, it) }))
                             add(Note("While it plays: ◀ ▶ change the video, OK shows or hides this info, any other key ends it."))
+                        }
+                    }))
+                // Sound on the screensaver (#63): the videos' own, and music of your own under it.
+                if (st.saverMode == "aerial" || st.saverMode == "slideshow") add(pageRow("Sound", "The videos' own sound, and your music under the screensaver",
+                    more(listOfNotNull(if (st.saverSound > 0) "Video ${st.saverSound} %" else null, if (st.saverMusic) "Music" else null).joinToString(" · ").ifEmpty { "Off" }), sp = SubPage("Sound") {
+                        buildList {
+                            val S = com.glasslauncher.tv.saver.SaverSound
+                            if (st.saverMode == "aerial") add(Adjust("Video sound", "The videos' own sound (YouTube and your own videos have it; most aerial videos have none). Never over a song another app is playing",
+                                { if (st.saverSound == 0) "Off" else "${st.saverSound} %" }, { st.saverSound += it * 10 }))
+                            add(Toggle("Your music", "Music files play under the screensaver, shuffled. Never over a song another app is playing", { st.saverMusic }, { st.saverMusic = it }))
+                            if (st.saverMusic) {
+                                add(Adjust("  · Music volume", "", { "${st.saverMusicVolume} %" }, { st.saverMusicVolume += it * 10 }))
+                                val n = S.files(ctx).size
+                                add(Act("  · Music files", "In Glassio's music folder. Send mp3, m4a, ogg, flac or wav files from Manage from phone → Background & screensaver → Music", "$n") {
+                                    toast(ctx, if (n == 0) "No music files yet: send them from Manage from phone" else "$n music files")
+                                })
+                                if (!com.glasslauncher.tv.data.Store.PLAY) add(Act("  · The TV's own music", "Music on the TV and on a USB drive, as Android lists it (Glassio asks once)",
+                                    if (S.mayReadTv(ctx)) "Allowed" else "Allow") {
+                                    if (S.mayReadTv(ctx)) toast(ctx, "Glassio may read the TV's music")
+                                    else (ctx as? android.app.Activity)?.requestPermissions(arrayOf(S.READ_PERM), 63)
+                                })
+                            }
                         }
                     }))
                 if (st.saverMode == "trailer") add(pageRow("Trailers", "Sound, size, logo, details and synopsis of the trailer screensaver", more(if (st.saverTrailerMute) "Muted" else "Sound"), sp = SubPage("Trailers") {
@@ -2346,6 +2395,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 opts += ThumbItem("Sleep timer", "Each press the next time (15 min … 2 h), then off: the TV goes to sleep when it ends", HueArt.sleep()) { mapTo(code, "sleep", "Sleep timer") }
                 opts += ThumbItem("Close the app in front", "Stops the app on screen and comes back to Glassio. Needs TV access (ADB)", HueArt.close()) { mapTo(code, "closeapp", "Close the app in front") }
                 if (st.searchOn) opts += ThumbItem("Search", "Glassio's search: films, series, videos, songs", HueArt.search()) { mapTo(code, "search", "Search") }
+                if (st.widgetsOn) opts += ThumbItem("Widgets", "The widgets' board over the home screen · press again to close", WidgetsUi.dockIcon()) { mapTo(code, "widgets", "Widgets") }
                 if (st.cameras.isNotEmpty()) opts += ThumbItem("Cameras on the whole screen", "Your multi-view cameras filling the screen · OK turns a camera's sound on · Back closes", HueArt.cameras()) { mapTo(code, "cameras", "Cameras") }
                 if (st.cameras.isNotEmpty()) opts += ThumbItem("Multi-view", "Anywhere: the cameras in the middle · press again to close", HueArt.multiview()) { mapTo(code, "multiview", "Multi-view") }
                 if (st.cameras.isNotEmpty()) opts += ThumbItem("Corner camera", "Anywhere: the camera in the corner · press again to close", HueArt.corner()) { mapTo(code, "corner", "Corner camera") }
@@ -2630,7 +2680,9 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
 
                 add(Note("TV"))
                 add(Adjust("Language", "Glassio's screens in this language, at once. Made by machine: tell us where the wording is wrong",
-                    { com.glasslauncher.tv.data.I18n.LANGS[st.lang] ?: "English" }, { st.lang = cycle(com.glasslauncher.tv.data.I18n.LANGS.keys.toList(), st.lang, it) }))
+                    // (Automatic first: the TV's own language when Glassio has it.)
+                    { (if (st.lang == "auto") com.glasslauncher.tv.data.I18n.tr("Automatic") + " · " else "") + (com.glasslauncher.tv.data.I18n.LANGS[st.langNow] ?: "English") },
+                    { st.lang = cycle(listOf("auto") + com.glasslauncher.tv.data.I18n.LANGS.keys.toList(), st.lang, it) }))
                 add(pageRow("TV access (ADB)", "Continue Watching from Nuvio Legacy, Glassio as the TV screensaver, TV info, open apps, starting with the TV and silent updates use it. Three steps, once",
                     if (adbAccess == true) more("Allowed") else more("3 steps"), ok = if (adbAccess == true) true else null, sp = SubPage("TV access (ADB)") {
                         // (The page is where TV access is set up: the TV's adb is asked again from here at once.)
@@ -2664,6 +2716,66 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     }))
                 // The TV's own apps that only report, advertise or install others, turned off and on through the TV's
                 // adb (#32; see Debloat). Never in the play build.
+                // Health: Glassio's own checks with a fix each, what it found and repaired, its reports and self-tuning.
+                add(pageRow("Health", "Glassio checks itself: the Home button service, TV access, music access, the home app, memory, the screen answering; with a fix for each",
+                    more("Checks"), sp = SubPage("Health") {
+                        val H = com.glasslauncher.tv.data.Health
+                        val rev = remember { androidx.compose.runtime.mutableIntStateOf(0) }
+                        val list by produceState<List<com.glasslauncher.tv.data.Health.Check>?>(null, rev.intValue) {
+                            value = kotlinx.coroutines.withContext(Dispatchers.IO) { runCatching { H.checks(app) }.getOrDefault(emptyList()) }
+                        }
+                        buildList {
+                            val l = list
+                            if (l == null) add(Note("Checking…"))
+                            else {
+                                val bad = l.count { it.state == "problem" }
+                                add(Note(if (bad == 0) "Everything works. Things you turned off stay off: Glassio never turns them back on." else "$bad to look at. OK on a row fixes it where it can."))
+                                l.forEach { c ->
+                                    add(Act(c.title, c.detail + (if (c.fixLabel.isNotBlank()) " · OK: " + c.fixLabel else ""),
+                                        when (c.state) { "ok" -> "✓ OK"; "problem" -> "⚠ Problem"; "off" -> "Off"; else -> "" }) {
+                                        val fix = c.fix ?: return@Act
+                                        scope.launch(Dispatchers.IO) {
+                                            val r = runCatching { fix() }.getOrElse { "Didn't work: " + (it.message ?: it.javaClass.simpleName) }
+                                            toast(ctx, r)
+                                            kotlinx.coroutines.withContext(Dispatchers.Main) { rev.intValue++ }
+                                        }
+                                    })
+                                }
+                            }
+                            add(Act("Check again", "", "") { rev.intValue++ })
+                            // Reports of problems found without a crash: asked each time (with Always and Never), always, or never.
+                            add(Adjust("Problems Glassio finds", "A short report to GitHub when the screen stops answering, Android closes Glassio, a video keeps failing, a repair is needed again and again. You see it before it goes, unless you chose Always",
+                                { when (st.autoReports) { "always" -> "Sent by themselves"; "never" -> "Never sent"; else -> "Ask each time" } },
+                                { st.autoReports = cycle(listOf("ask", "always", "never"), st.autoReports, it) }))
+                            if (!com.glasslauncher.tv.data.Store.PLAY) {
+                                add(Toggle("Adjusts itself", "In Auto or Lite: when moving around is slow for a while, Glassio lowers one performance setting, keeps it only if it helped, and raises it again after days of smoothness. Never a setting you set",
+                                    { st.selfTune }, { st.selfTune = it }))
+                                val tuned = H.tuned(ctx)
+                                add(pageRow("What Glassio adjusted", "Each change it made, with Put it back", more(if (tuned.isEmpty()) "Nothing" else "${tuned.size}"), sp = SubPage("What Glassio adjusted") {
+                                    val r2 = remember { androidx.compose.runtime.mutableIntStateOf(0) }
+                                    r2.intValue
+                                    buildList {
+                                        val t = H.tuned(ctx)
+                                        if (t.isEmpty()) add(Note("Nothing yet. Glassio only adjusts in Auto or Lite, after moves were slow for a while."))
+                                        t.forEach { s0 ->
+                                            val name = H.LADDER.firstOrNull { it.key == s0.key }?.name ?: s0.key
+                                            add(Act(name, "${s0.old} → ${s0.new} · " + java.text.SimpleDateFormat("d MMM HH:mm", com.glasslauncher.tv.data.I18n.dateLocale).format(java.util.Date(s0.at)) +
+                                                (if (s0.trial) " · on trial" else "") + " · slow before: ${H.pct(s0.slowBefore)} · OK: Put it back", "Put it back") { H.putBack(app, s0.key); r2.intValue++ })
+                                        }
+                                    }
+                                }))
+                            }
+                            // What it saw: frames by place, memory, the last events.
+                            val fr = H.frames.entries.sortedBy { it.key }
+                            if (fr.isNotEmpty()) add(Note("Frames: " + fr.joinToString(" · ") { (k, f) -> "$k ${f.all} (slow ${if (f.all > 0) f.slow * 100 / f.all else 0} %, while moving ${if (f.moving > 0) f.movingSlow * 100 / f.moving else 0} %, worst ${f.worstMs} ms)" }))
+                            H.memory.peekFirst()?.let { m -> add(Note("Memory: Glassio ${m.pssMb} MB (Java ${m.javaMb}, native ${m.nativeMb}) · the TV ${m.freeMb} MB free")) }
+                            val ev = H.events.take(12)
+                            if (ev.isNotEmpty()) {
+                                add(Note("Lately"))
+                                ev.forEach { e -> add(Note(java.text.SimpleDateFormat("HH:mm", java.util.Locale.ENGLISH).format(java.util.Date(e.at)) + "  " + e.title)) }
+                            }
+                        }
+                    }))
                 if (!com.glasslauncher.tv.data.Store.PLAY) add(pageRow("Unneeded apps", "Turn off the TV's apps that only send reports, show ads or install other apps. Nothing is removed: a switch turns each back on",
                     more("Apps"), sp = SubPage("Unneeded apps") {
                         val rev = remember { androidx.compose.runtime.mutableIntStateOf(0) }
@@ -3696,3 +3808,13 @@ private fun musicIdleChoice(ctx: android.content.Context, st: com.glasslauncher.
 private val SETTINGS_ICONS = linkedMapOf("sliders" to "Sliders", "gear" to "Gear", "dots" to "Three dots", "menu" to "Three lines", "person" to "Person",
     "hello" to "Hello", "helloScript" to "hello (handwriting)", "menuText" to "Menu", "picture" to "Your picture")
 private val SETTINGS_FRAMES = linkedMapOf("square" to "Square", "circle" to "Circle", "none" to "None")
+
+
+/** Where each service's key is made (his ask: a "Get the key" everywhere a key is asked for; the phone page has the same). */
+internal object KeyPages {
+    const val TMDB = "https://www.themoviedb.org/settings/api"
+    const val UNSPLASH = "https://unsplash.com/oauth/applications/new"
+    const val PEXELS = "https://www.pexels.com/api/new/"
+    const val PIXABAY = "https://pixabay.com/api/docs/"
+    const val SIMKL = "https://simkl.com/settings/developer/new/"
+}

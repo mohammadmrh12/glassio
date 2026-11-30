@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -101,6 +102,8 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
     var trailerRow by remember { mutableIntStateOf(0) }
     var inputsPage by remember { mutableStateOf(false) }
     var btPage by remember { mutableStateOf(false) }
+    var widgetsPage by remember { mutableStateOf(false) }
+    var widgetsRow by remember { mutableIntStateOf(0) }
     // Manage from phone: its QR code right in the menu, with how long the page stays on.
     var phonePage by remember { mutableStateOf(false) }
     var phoneRow by remember { mutableIntStateOf(0) }
@@ -123,17 +126,34 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
     val reqs = remember { List(40) { FocusRequester() } }
     var target by remember { mutableIntStateOf(0) }
     var current by remember { mutableIntStateOf(0) }
+    // A row being moved (OK held on it): "page<TAB>row". ▲ ▼ move it there and then, saved at once (his ask: like
+    // Settings' *Menu order*, from anywhere in the menu).
+    var moving by remember { mutableStateOf<String?>(null) }
+    var moveRev by remember { mutableIntStateOf(0) }
+    // (After the move is laid out: two frames, so the requester is already on the moved row.)
+    LaunchedEffect(moveRev) { if (moveRev > 0) { androidx.compose.runtime.withFrameNanos { }; androidx.compose.runtime.withFrameNanos { }; runCatching { reqs[target.coerceIn(0, reqs.lastIndex)].requestFocus() } } }
+    fun <T> ordered(page: String, rows: List<T>, name: (T) -> String): List<T> = MenuOrder.apply(rows, MenuOrder.of(st.menuRowOrder, page), name)
+    // (save: where the new order goes; at: the row's place in the menu's requesters now.)
+    fun rowOrder(page: String, names: List<String>, label: String, at: Int,
+                 save: (List<String>) -> Unit = { st.menuRowOrder = MenuOrder.with(st.menuRowOrder, page, it) }) =
+        RowOrder(moving == page + "\t" + label,
+            pick = { moving = page + "\t" + label; toast(ctx, "▲ ▼ move it · OK puts it down") },
+            move = { by ->
+                val m = MenuOrder.moved(names, names.indexOf(label), by)
+                if (m !== names) { save(m); target = (at + by).coerceIn(0, reqs.lastIndex); current = target; moveRev++ }
+            },
+            drop = { moving = null }, at = at)
     val enter = remember { Animatable(0f) }
     LaunchedEffect(Unit) { enter.animateTo(1f, tween(260, easing = EASE)) }
     var inside by remember { mutableStateOf(false) }
     // Take focus from the settings button (or wherever it is): retry until a row has it.
     // (The row asked for, else the page's first row: a page that uses fewer rows than the one before left the row
     // number pointing at nothing (Music after Themes or Background: nothing selected, his report).)
-    LaunchedEffect(themes, bgPage, camPage, saverPage, saverSub, libPage, trailerPage, inputsPage, btPage, musicPage, phonePage, style, st.dockTiles) { inside = false; repeat(16) { delay(25); if (inside) return@LaunchedEffect
+    LaunchedEffect(themes, bgPage, camPage, saverPage, saverSub, libPage, trailerPage, inputsPage, btPage, musicPage, phonePage, widgetsPage, style, st.dockTiles) { inside = false; moving = null; repeat(16) { delay(25); if (inside) return@LaunchedEffect
         if (!runCatching { reqs[target.coerceIn(0, reqs.lastIndex)].requestFocus() }.getOrDefault(false)) runCatching { reqs[0].requestFocus() } } }
     var themesRow by remember { mutableIntStateOf(0) }
     var bgRow by remember { mutableIntStateOf(0) }
-    BackHandler { if (libPage) { target = libRow; libPage = false } else if (themes) { target = themesRow; themes = false } else if (bgPage) { target = bgRow; bgPage = false } else if (camPage) { target = camRow; camPage = false } else if (saverPage && saverSub != "") { target = saverSubRow; saverSub = "" } else if (saverPage) { target = saverRow; saverPage = false } else if (trailerPage) { target = trailerRow; trailerPage = false } else if (inputsPage) { target = inputsRow; inputsPage = false } else if (btPage) { target = btRow; btPage = false } else if (phonePage) { target = phoneRow; phonePage = false } else if (musicPage) { musicPage = false } else onClose() }
+    BackHandler { if (moving != null) moving = null else if (libPage) { target = libRow; libPage = false } else if (themes) { target = themesRow; themes = false } else if (bgPage) { target = bgRow; bgPage = false } else if (camPage) { target = camRow; camPage = false } else if (saverPage && saverSub != "") { target = saverSubRow; saverSub = "" } else if (saverPage) { target = saverRow; saverPage = false } else if (trailerPage) { target = trailerRow; trailerPage = false } else if (inputsPage) { target = inputsRow; inputsPage = false } else if (btPage) { target = btRow; btPage = false } else if (phonePage) { target = phoneRow; phonePage = false } else if (widgetsPage) { target = widgetsRow; widgetsPage = false } else if (musicPage) { musicPage = false } else onClose() }
 
     val time by produceState(clockText(st.clock24h), st.clock24h) { while (true) { value = clockText(st.clock24h); delay(5_000) } }
     val date by produceState(longDate(), Unit) { while (true) { value = longDate(); delay(60_000) } }
@@ -241,7 +261,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                 // (Only the page's rows scroll: the clock, the weather and the TV's numbers stay at the top. With the whole
                 // menu scrolling, going down and back up left the clock cut off at the top, his photo. Each page starts
                 // at its top.)
-                val pageScroll = remember(themes, bgPage, camPage, saverPage, saverSub, libPage, trailerPage, inputsPage, btPage, musicPage, phonePage) { androidx.compose.foundation.ScrollState(0) }
+                val pageScroll = remember(themes, bgPage, camPage, saverPage, saverSub, libPage, trailerPage, inputsPage, btPage, musicPage, phonePage, widgetsPage) { androidx.compose.foundation.ScrollState(0) }
                 // (Never a row cut in half at the bottom, his photo: the rows' part is as tall as the whole rows that fit,
                 // the bottom of each row known from where it was placed (MenuEdges); the rest scrolls.)
                 val edges = remember(pageScroll) { androidx.compose.runtime.mutableStateMapOf<String, Float>() }
@@ -328,6 +348,25 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                             }
                             if (pair.size == 1) Spacer(Modifier.weight(1f))
                         }
+                    }
+                } else if (widgetsPage) {
+                    Text("Widgets", color = soft, fontSize = (9 * s).sp, fontWeight = FontWeight.SemiBold, letterSpacing = (0.8f * s).sp,
+                        modifier = Modifier.padding(start = (10 * s).dp, bottom = (6 * s).dp))
+                    val back = { target = widgetsRow; widgetsPage = false }
+                    // Controls only (his ask): the board, the store, Widget home.
+                    val opts = listOf<Triple<String, String, () -> Unit>>(
+                        Triple("All widgets", "${Widgets.list(st).size}") { onClose(); WidgetsUi.open(ctx as? android.app.Activity, 350) },
+                        Triple("Widget size", when { st.widgetsScale > 0.9f -> "Standard"; st.widgetsScale > 0.75f -> "Smaller"; else -> "Smallest" }) {
+                            st.widgetsScale = when { st.widgetsScale > 0.9f -> 0.82f; st.widgetsScale > 0.75f -> 0.68f; else -> 1f } },
+                        Triple("Widget home", if (st.widgetsHomeMode) "On" else "Off") { st.widgetsHomeMode = !st.widgetsHomeMode; if (st.widgetsHomeMode) onClose() },
+                        Triple("Widget store", "${Widgets.KINDS.size} ›") {
+                            pickList = PickDialog("Widget store", "OK adds it to the board", Widgets.KINDS.map { k -> PickRow(k.name, k.what, { "＋" }) { Widgets.add(st, k.key); toast(ctx, com.glasslauncher.tv.data.I18n.tr(k.name) + " · " + com.glasslauncher.tv.data.I18n.tr("added")) } }, st.menuStyle)
+                        },
+                    )
+                    opts.forEachIndexed { i, (label, value, act) ->
+                        MenuRow(s, light, label, value, modifier = Modifier.focusRequester(reqs[i]), onFocused = { current = i },
+                            first = i == 0, last = i == opts.lastIndex, onLeft = back,
+                            glyph = { c -> glyph(if (i == 0) "widgets" else if (value == "On") "dotOn" else if (value == "Off") "dotOff" else "more", c) }, onClick = { target = i; act() })
                     }
                 } else if (phonePage) {
                     Text("Manage from phone", color = soft, fontSize = (9 * s).sp, fontWeight = FontWeight.SemiBold, letterSpacing = (0.8f * s).sp,
@@ -424,14 +463,15 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                         // The ones you keep.
                         add(Triple("Lock & release", if (st.saverLock) "On" else "Off") { st.saverLock = !st.saverLock })
                         if (st.saverLock) add(Triple("Only locked videos", if (st.saverLockedOnly) "On" else "Off · ${st.saverLocked.size}") { st.saverLockedOnly = !st.saverLockedOnly })
-                    }
+                    }.let { l -> ordered("lib", l) { it.first } }
+                    val libNames = lib.map { it.first }
                     lib.forEachIndexed { j, (label, value, act) ->
                         val at = (0 + j).coerceAtMost(reqs.lastIndex)
                         androidx.compose.runtime.key(label) {
                             MenuRow(s, light, label, value, modifier = Modifier.focusRequester(reqs[at]), onFocused = { current = at },
                                 first = 0 + j == 0, last = j == lib.lastIndex, onLeft = back,
                                 glyph = { c -> glyph(if (value == "On" || value.startsWith("On ·") || value == "✓" || value == "♥") "dotOn" else if (value == "Off" || value.startsWith("Off ·") || value.isEmpty() || value == "♡") "dotOff" else "more", c) },
-                                onClick = { target = at; act() })
+                                onClick = { target = at; act() }, order = rowOrder("lib", libNames, label, at))
                         }
                     }
                 } else if (bgPage) {
@@ -456,7 +496,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                     val plays = st.bgMode == "aerial" || st.bgMode == "video"
                     val infoBg = st.bgMode == "photos" || st.bgMode == "aerial"
                     val small = infoBg && st.bgInfoClock
-                    val rows = if (st.bgMode == "carousel") emptyList() else buildList<Triple<String, String, () -> Unit>> {
+                    val rows = (if (st.bgMode == "carousel") emptyList() else buildList<Triple<String, String, () -> Unit>> {
                         // ── Where it comes from.
                         when (st.bgMode) {
                             "photos" -> {
@@ -501,6 +541,13 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                                 })
                                 add(Triple("Next video", "") { CustomBackground.nextNow(st) })
                                 if (st.bgMode == "aerial") {
+                                    // (Right under Next video: it sat far down the page, and EB didn't find it, #55. Off, the
+                                    // video on screen plays again and again.)
+                                    add(Triple("Next video when one ends", if (st.bgShuffle) "On" else "Off") { st.bgShuffle = !st.bgShuffle })
+                                    // The one on screen again and again, until ◀ ▶ or Next video (also from the screensaver's
+                                    // held-OK menu, and it goes on after the screensaver, #55).
+                                    add(Triple("Loop this video", if (CustomBackground.looping(st)) "On" else "Off") {
+                                        if (CustomBackground.nowItem == null) toast(ctx, "No video on screen yet") else CustomBackground.toggleLoop(st) })
                                     add(Triple("Videos", "›") { libFrom = "bg"; libRow = current; target = 0; libPage = true })
                                     // The video behind the menu now: kept (locked), or never again. (Always listed: while the list
                                     // is made again there is no video for a moment, and the rows went from under the selection,
@@ -516,7 +563,6 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                                             CustomBackground.nextNow(st)
                                             toast(ctx, "Won't show again · Settings → Background & screensaver → Videos → Hidden videos brings it back")
                                         } })
-                                    add(Triple("Next video when one ends", if (st.bgShuffle) "On" else "Off") { st.bgShuffle = !st.bgShuffle })
                                     add(Triple("Same video as the screensaver", if (st.saverSameVideo) "On" else "Off") { st.saverSameVideo = !st.saverSameVideo })
                                 }
                                 // The videos' quality behind the glass: 1080p (the lightest) or the screensaver's (as in Settings).
@@ -562,14 +608,15 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                         add(Triple("Left shade", if (st.sideShadeOff) "Off" else "On") { st.sideShadeOff = !st.sideShadeOff })
                         // (Continue Watching cards: only above a dock at the bottom.)
                         if (st.dockPos == "bottom") add(Triple("Continue Watching cards", if (st.bgContinue) "On" else "Off") { st.bgContinue = !st.bgContinue })
-                    }
+                    }).let { l -> ordered("bg", l) { it.first } }
+                    val bgNames = rows.map { it.first }
                     rows.forEachIndexed { j, (label, value, act) ->
                         val at = (n + j).coerceAtMost(reqs.lastIndex)
                         androidx.compose.runtime.key(label) {
                             MenuRow(s, light, label, value, modifier = Modifier.focusRequester(reqs[at]), onFocused = { current = at },
                                 first = n + j == 0, last = j == rows.lastIndex, onLeft = back,
                                 glyph = { c -> glyph(if (value == "On" || value.startsWith("On ·") || value == "✓" || value == "♥") "dotOn" else if (value == "Off" || value.startsWith("Off ·") || value.isEmpty() || value == "♡") "dotOff" else "more", c) },
-                                onClick = { target = at; act() })
+                                onClick = { target = at; act() }, order = rowOrder("bg", bgNames, label, at))
                         }
                     }
                 } else if (trailerPage) {
@@ -601,13 +648,14 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                         })
                         add(Triple("Sound", if (st.trailerMute) "Off" else "On") { st.trailerMute = !st.trailerMute })
                         if (!st.trailerMute) add(Triple("Volume", "${st.trailerVolume} %") { st.trailerVolume = if (st.trailerVolume >= 100) 10 else st.trailerVolume + 10 })
-                    }
-                    opts.forEachIndexed { i, (label, value, act) ->
+                    }.let { l -> ordered("trailer", l) { trailerName(it.first) } }
+                    val trNames = opts.map { trailerName(it.first) }
+                    opts.forEachIndexed { i, (label, value, act) -> androidx.compose.runtime.key(trailerName(label)) {
                         MenuRow(s, light, label, value, modifier = Modifier.focusRequester(reqs[i]), onFocused = { current = i },
                             first = i == 0, last = i == opts.lastIndex, onLeft = back,
-                            glyph = { c -> glyph(if (i == 0) (if (on) "stop" else "play") else if (value.startsWith("On")) "dotOn" else "dotOff", c) },
-                            onClick = { target = i; act() })
-                    }
+                            glyph = { c -> glyph(if (label.endsWith(" trailer")) (if (on) "stop" else "play") else if (value.startsWith("On")) "dotOn" else "dotOff", c) },
+                            onClick = { target = i; act() }, order = rowOrder("trailer", trNames, trailerName(label), i))
+                    } }
                 } else if (saverPage) {
                     Text("Screensaver", color = soft, fontSize = (9 * s).sp, fontWeight = FontWeight.SemiBold, letterSpacing = (0.8f * s).sp,
                         modifier = Modifier.padding(start = (10 * s).dp, bottom = (4 * s).dp))
@@ -641,6 +689,16 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                         // (Only over videos: the words never show over the posters or a trailer.)
                         if (!com.glasslauncher.tv.data.Store.PLAY && st.lyricsOn && st.saverMode == "aerial") add(Triple("Lyrics on it", if (st.lyricsSaver) "On" else "Off") { st.lyricsSaver = !st.lyricsSaver })
                         if (st.cameras.isNotEmpty()) add(Triple("Cameras on ▼", if (st.saverMultiCam) "On" else "Off") { st.saverMultiCam = !st.saverMultiCam })
+                        // Sound (#63): the videos' own, and your music under it (OK goes up a step, round to Off).
+                        if (st.saverMode == "aerial") add(Triple("Video sound", if (st.saverSound == 0) "Off" else "${st.saverSound} %") { st.saverSound = if (st.saverSound >= 100) 0 else st.saverSound + 10 })
+                        if (st.saverMode == "aerial" || st.saverMode == "slideshow") {
+                            add(Triple("Your music", if (st.saverMusic) "On · ${com.glasslauncher.tv.saver.SaverSound.files(ctx).size}" else "Off") {
+                                st.saverMusic = !st.saverMusic
+                                if (st.saverMusic && com.glasslauncher.tv.saver.SaverSound.files(ctx).isEmpty() && !com.glasslauncher.tv.saver.SaverSound.mayReadTv(ctx))
+                                    toast(ctx, "No music files yet: send them from Manage from phone → Background & screensaver → Music")
+                            })
+                            if (st.saverMusic) add(Triple("Music volume", "${st.saverMusicVolume} %") { st.saverMusicVolume = if (st.saverMusicVolume >= 100) 10 else st.saverMusicVolume + 10 })
+                        }
                         // When.
                         add(Triple("Starts after", st.idleSeconds.let { v -> if (v == 0) "Off" else if (v < 60) "$v s" else "${v / 60} min" }) {
                             // (The same times as Settings: one set there (15 or 30 min) couldn't be reached again from here.)
@@ -649,7 +707,8 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                         })
                         // See it now: the menu closes and the screensaver starts.
                         add(Triple("Preview now", "▶") { onClose(); (ctx as? android.app.Activity)?.let { a -> com.glasslauncher.tv.saver.HomeSaver.begin(a) } })
-                    }
+                    }.let { l -> ordered("saver", l) { it.first } }
+                    val saverNames = opts.map { it.first }
                     // The screensaver's kinds side by side on its first page (Videos, Posters, Trailers); the rest down it.
                     val kinds = listOfNotNull("aerial" to "Videos", "slideshow" to "Posters", ("trailer" to "Trailers").takeIf { !com.glasslauncher.tv.data.Store.PLAY })
                     val m = kinds.size
@@ -661,7 +720,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                             MenuRow(s, light, label, value, modifier = Modifier.focusRequester(reqs[at]), onFocused = { current = at },
                                 first = m + j == 0, last = j == opts.lastIndex, onLeft = back,
                                 glyph = { c -> glyph(if (value == "On" || value.startsWith("On ·") || value == "✓" || value == "♥") "dotOn" else if (value == "Off" || value.startsWith("Off ·") || value.isEmpty() || value == "♡") "dotOff" else "more", c) },
-                                onClick = { target = at; act() })
+                                onClick = { target = at; act() }, order = rowOrder("saver", saverNames, label, at))
                         }
                     }
                 } else if (!themes) {
@@ -669,6 +728,8 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                         if (st.menuProfile && com.glasslauncher.tv.data.Profiles.known(ctx).size > 1) add(Triple("profile", "Profile") { onClose(); ProfilesUi.show(app) })
                         if (st.menuLibrary) add(Triple("library", "Library") { onLibrary() })
                         if (st.searchOn && st.menuSearch) add(Triple("search", "Search") { SearchUi.open(st); onClose() })
+                        // Widgets (#56): a page of them here, with the board and the store.
+                        if (st.widgetsOn && st.menuWidgets) add(Triple("widgets", "Widgets") { target = 0; widgetsPage = true })
                         add(Triple("sliders", "Glassio settings") { onSettings() })
                         if (st.menuPhone) add(Triple("phone", "Manage from phone") { target = 0; phonePage = true })
                         // Sleep timer: OK goes to the next time, then off (the row shows what is left).
@@ -687,14 +748,16 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                         if (st.menuTrailer) add(Triple("trailer", "Trailer") { target = 0; trailerPage = true })
                         if (st.menuBackground) add(Triple("background", "Background") { target = BG_MODES.indexOfFirst { it.first == bgKey(st.bgMode) }.coerceAtLeast(0); bgPage = true })
                     }.sortedBy { r -> st.menuOrder.indexOf(r.first).let { if (it < 0) 99 else it } }
+                    val mainNames = rows.map { it.first }
                     bgRow = rows.indexOfFirst { it.first == "background" }.coerceAtLeast(0)
                     phoneRow = rows.indexOfFirst { it.first == "phone" }.coerceAtLeast(0)
+                    widgetsRow = rows.indexOfFirst { it.first == "widgets" }.coerceAtLeast(0)
                     camRow = rows.indexOfFirst { it.first == "camera" }.coerceAtLeast(0)
                     saverRow = rows.indexOfFirst { it.first == "saver" }.coerceAtLeast(0)
                     btRow = rows.indexOfFirst { it.first == "bluetooth" }.coerceAtLeast(0)
                     trailerRow = rows.indexOfFirst { it.first == "trailer" }.coerceAtLeast(0)
                     themesRow = rows.indexOfFirst { it.first == "theme" }.coerceAtLeast(0)
-                    rows.forEachIndexed { i, (icon, label, act) ->
+                    rows.forEachIndexed { i, (icon, label, act) -> androidx.compose.runtime.key(icon) {
                         MenuRow(s, light, label, when (icon) { "theme" -> themeLabel(st.theme); "background" -> BG_MODES.firstOrNull { it.first == bgKey(st.bgMode) }?.second.orEmpty()
                             // What the screensaver plays, like the theme and the background beside theirs.
                             "saver" -> when (st.saverMode) { "aerial" -> "Videos"; "slideshow" -> "Posters"; "trailer" -> "Trailers"; "system" -> "TV screensaver"; else -> "" }
@@ -704,8 +767,9 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                             modifier = Modifier.focusRequester(reqs[i]), onFocused = { current = i },
                             first = i == 0, last = i == rows.lastIndex, onLeft = onClose, glyph = { c -> glyph(icon, c) }, onClick = act,
                             // ▶: the menu turns into the music player.
-                            onRight = if (st.musicOn && st.musicMenu) ({ target = 0; musicPage = true }) else null)
-                    }
+                            onRight = if (st.musicOn && st.musicMenu) ({ target = 0; musicPage = true }) else null,
+                            order = rowOrder("main", mainNames, icon, i) { st.menuOrder = MenuOrder.mainOrder(st.menuOrder, it) })
+                    } }
                 } else {
                     Text("Themes", color = soft, fontSize = (9 * s).sp, fontWeight = FontWeight.SemiBold, letterSpacing = (0.8f * s).sp,
                         modifier = Modifier.padding(start = (10 * s).dp, bottom = (4 * s).dp))
@@ -780,6 +844,8 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                         if (st.musicOn && st.musicIsland) add(Line("Island look", when (st.islandStyle) { "glass" -> "Glass"; "black" -> "Black"; "none" -> "No background"; else -> "With the theme" }, { c -> glyph("more", c) })
                             { st.islandStyle = nextOf(listOf("theme", "glass", "black", "none"), st.islandStyle) })
                         add(Line("Clock at the top", if (st.showClock) "On" else "Off", dot(st.showClock)) { st.showClock = !st.showClock })
+                        // An animation as an app opens (#57).
+                        add(Line("Opening an app", LaunchFx.label(st.launchFx), dot(st.launchFx != "none")) { st.launchFx = nextOf(LaunchFx.STYLES.map { it.first }, st.launchFx) })
                         add(Line("Bold text", if (st.boldText) "On" else "Off", dot(st.boldText)) { st.boldText = !st.boldText; TextLook.bold.value = st.boldText })
                         // The large clock's own look (as in Settings → Background), while it shows.
                         if (clockRow) {
@@ -787,7 +853,8 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                             add(Line("Large clock", looks.firstOrNull { it.first == st.bgClockStyle }?.second ?: "With the theme", { c -> glyph("more", c) })
                                 { st.bgClockStyle = looks[(looks.indexOfFirst { it.first == st.bgClockStyle } + 1).mod(looks.size)].first })
                         }
-                    }
+                    }.let { l -> ordered("themes", l) { it.label } }
+                    val lineNames = lines.map { it.label }
                     lines.forEachIndexed { i, l ->
                         // (Each row keeps its own place in the composition by its name: a row coming or going above it
                         // must not hand its selection to another.)
@@ -797,7 +864,8 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                             // them away: its place then is another, and the old number was a different row.)
                             if (pressed == l.label && target != at) androidx.compose.runtime.SideEffect { target = at }
                             MenuRow(s, light, l.label, l.value, modifier = Modifier.focusRequester(reqs[at]), onFocused = { current = at; if (pressed != null && pressed != l.label) pressed = null },
-                                first = false, last = i == lines.lastIndex, onLeft = back, glyph = l.glyph, onClick = { pressed = l.label; target = at; l.act() })
+                                first = false, last = i == lines.lastIndex, onLeft = back, glyph = l.glyph, onClick = { pressed = l.label; target = at; l.act() },
+                                order = rowOrder("themes", lineNames, l.label, at))
                         }
                     }
                 }
@@ -832,10 +900,21 @@ private fun MenuRow(
     s: Float, light: Boolean, label: String, value: String, chevron: Boolean = false, modifier: Modifier = Modifier,
     first: Boolean, last: Boolean, onLeft: () -> Unit, glyph: DrawScope.(Color) -> Unit, onClick: () -> Unit,
     onFocused: () -> Unit = {}, onRight: (() -> Unit)? = null,
+    order: RowOrder? = null,
 ) {
     var focused by remember { mutableStateOf(false) }
+    // Being moved (held OK): ▲ ▼ move it, OK (or ◀ ▶) puts it down.
+    val moving = order?.moving == true
+    // (The row's order comes new at every composition of the menu: read through one remembered holder, and the
+    // effects below are always there, keyed by what they need. A widget's head chip with a parameter that changed at
+    // each composition and effects that came and went broke Compose's slots once; the same shape is avoided here.)
+    val ord by androidx.compose.runtime.rememberUpdatedState(order)
+    // (Kept in view as it moves: moved up past the page's top it went out of sight under the clock, his video.)
+    val seeIt = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+    LaunchedEffect(moving, order?.at) { if (moving) { androidx.compose.runtime.withFrameNanos { }; androidx.compose.runtime.withFrameNanos { }; runCatching { seeIt.bringIntoView() } } }
     // (QA: the selected row, logged again when the same place shows another row.)
-    if (focused) androidx.compose.runtime.LaunchedEffect(label, value) { android.util.Log.d("GlassMenuRow", "row|$label|$value|$chevron") }
+    LaunchedEffect(focused, label, value) { if (focused) android.util.Log.d("GlassMenuRow", "row|$label|$value|$chevron") }
+    val pickNow = remember { { ord?.pick(); Unit } }
     val lit by animateFloatAsState(if (focused) 1f else 0f, tween(120), label = "rowLit")
     val ink = if (light) Color(0xFF111114) else Color.White
     val hi = if (light) Color(0xFF111114) else Color.White
@@ -846,11 +925,25 @@ private fun MenuRow(
             .fillMaxWidth()
             .height((34 * s).dp)
             .then(if (edges != null) Modifier.onPlaced { edges.note("row:" + label, it) } else Modifier)
+            .bringIntoViewRequester(seeIt)
             .clip(RoundedCornerShape((12 * s).dp))
             .background(hi.copy(alpha = 0.95f * lit))
             .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocused() }
-            .tvPress(onKey = { ev ->
+            .tvPress(onLong = if (order != null) pickNow else null, onKey = { ev ->
+                val o = ord
+                val mv = o?.moving == true
                 when {
+                    mv && ev.isSelect -> { if (ev.type == KeyEventType.KeyDown && ev.nativeKeyEvent.repeatCount == 0) o?.drop(); true }
+                    mv && ev.type == KeyEventType.KeyDown -> {
+                        when (ev.key) {
+                            Key.DirectionUp -> o?.move(-1)
+                            Key.DirectionDown -> o?.move(1)
+                            // (Back too: taken here, it never reached the menu's own Back, and the row stayed picked up.)
+                            Key.DirectionLeft, Key.DirectionRight, Key.Back -> o?.drop()
+                            else -> {}
+                        }
+                        true
+                    }
                     ev.type != KeyEventType.KeyDown -> false
                     ev.key == Key.DirectionLeft -> { onLeft(); true }
                     ev.key == Key.DirectionRight -> { onRight?.invoke(); true }
@@ -862,11 +955,12 @@ private fun MenuRow(
             .padding(horizontal = (10 * s).dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Canvas(Modifier.size((15 * s).dp)) { glyph(fg) }
+        Canvas(Modifier.size((15 * s).dp)) { if (moving) moveGlyph(fg) else glyph(fg) }
         Spacer(Modifier.width((11 * s).dp))
         Text(com.glasslauncher.tv.data.I18n.tr(label), color = fg, fontSize = (12 * s).sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-        if (value.isNotBlank()) Text(value, color = fg.copy(alpha = 0.6f), fontSize = (10 * s).sp, fontWeight = FontWeight.Medium)
-        if (chevron) {
+        if (moving) Text("▲ ▼", color = fg.copy(alpha = 0.75f), fontSize = (10 * s).sp, fontWeight = FontWeight.SemiBold)
+        else if (value.isNotBlank()) Text(value, color = fg.copy(alpha = 0.6f), fontSize = (10 * s).sp, fontWeight = FontWeight.Medium)
+        if (chevron && !moving) {
             Spacer(Modifier.width((6 * s).dp))
             Canvas(Modifier.size((8 * s).dp)) {
                 val p = Path().apply { moveTo(size.width * 0.32f, size.height * 0.15f); lineTo(size.width * 0.70f, size.height * 0.5f); lineTo(size.width * 0.32f, size.height * 0.85f) }
@@ -874,6 +968,20 @@ private fun MenuRow(
             }
         }
     }
+}
+
+/** A row that can be moved within its page: [pick] (held OK) starts, [move] goes up (-1) or down (1), [drop] ends. */
+internal class RowOrder(val moving: Boolean, val pick: () -> Unit, val move: (Int) -> Unit, val drop: () -> Unit, val at: Int = 0)
+
+/** The trailer page's first row by one name, whether it says Play or Stop. */
+private fun trailerName(label: String) = if (label == "Stop trailer") "Play trailer" else label
+
+/** Two arrows, up and down: the row is being moved. */
+private fun DrawScope.moveGlyph(c: Color) {
+    val w = size.width; val h = size.height
+    val up = Path().apply { moveTo(w * 0.5f, h * 0.06f); lineTo(w * 0.86f, h * 0.42f); lineTo(w * 0.14f, h * 0.42f); close() }
+    val down = Path().apply { moveTo(w * 0.5f, h * 0.94f); lineTo(w * 0.86f, h * 0.58f); lineTo(w * 0.14f, h * 0.58f); close() }
+    drawPath(up, c); drawPath(down, c)
 }
 
 /** One choice of a [MenuChips] row: its name, whether it is the one in use, its picture. */
@@ -1009,6 +1117,8 @@ private fun longDate(): String =
     java.text.SimpleDateFormat("EEEE, d MMMM", com.glasslauncher.tv.data.I18n.dateLocale).format(java.util.Date())
 
 /** Thin line glyphs, drawn in the row's colour. */
+/** The menu's line icons (also the widgets' shortcuts). */
+internal fun DrawScope.menuGlyph(kind: String, c: Color) = glyph(kind, c)
 private fun DrawScope.glyph(kind: String, c: Color) {
     val w = size.width
     val st = Stroke(w * 0.09f, cap = StrokeCap.Round)
@@ -1097,6 +1207,14 @@ private fun DrawScope.glyph(kind: String, c: Color) {
             // A phone with its home bar.
             drawRoundRect(c, Offset(w * 0.28f, w * 0.06f), Size(w * 0.44f, w * 0.88f), CornerRadius(w * 0.10f), style = st)
             drawLine(c, Offset(w * 0.42f, w * 0.80f), Offset(w * 0.58f, w * 0.80f), w * 0.08f, StrokeCap.Round)
+        }
+        "widgets" -> {
+            // Four rounded squares, one filled.
+            val q = w * 0.36f; val g = w * 0.08f; val o = (w - 2 * q - g) / 2f
+            drawRoundRect(c, Offset(o, o), Size(q, q), CornerRadius(q * 0.28f))
+            drawRoundRect(c, Offset(o + q + g, o), Size(q, q), CornerRadius(q * 0.28f), style = st)
+            drawRoundRect(c, Offset(o, o + q + g), Size(q, q), CornerRadius(q * 0.28f), style = st)
+            drawRoundRect(c, Offset(o + q + g, o + q + g), Size(q, q), CornerRadius(q * 0.28f), style = st)
         }
         "search" -> {
             // A magnifying glass.

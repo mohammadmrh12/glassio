@@ -472,4 +472,32 @@ class PureLogicTest {
         assertTrue(kept.byWord && kept.synced); assertEquals("netease", kept.source)
         assertEquals("lrclib", L.decode("S\n[00:01.00]hello there", 0)!!.source); assertNull(L.decode("-", 0))
     }
+
+    @Test fun menuRowOrder() {
+        val O = com.glasslauncher.tv.ui.MenuOrder
+        val lines = O.with(O.with(emptyList(), "bg", listOf("C", "A", "B")), "saver", listOf("X"))
+        assertEquals(listOf("C", "A", "B"), O.of(lines, "bg")); assertEquals(listOf("X"), O.of(lines, "saver")); assertEquals(emptyList<String>(), O.of(lines, "lib"))
+        // Replaced, not added twice.
+        assertEquals(2, O.with(lines, "bg", listOf("A")).size)
+        // A row not named goes after its neighbour above in the page's own order.
+        assertEquals(listOf("C", "A", "N", "B"), O.apply(listOf("A", "N", "B", "C"), listOf("C", "A", "B")) { it })
+        assertEquals(listOf("N", "C", "A"), O.apply(listOf("N", "A", "C"), listOf("C", "A")) { it })
+        assertEquals(listOf("A", "B"), O.apply(listOf("A", "B"), emptyList()) { it })
+        assertEquals(listOf("B", "A", "C"), O.moved(listOf("A", "B", "C"), 1, -1))
+        val same = listOf("A", "B"); assertTrue(O.moved(same, 0, -1) === same); assertTrue(O.moved(same, 1, 1) === same)
+        // The main list: the keys switched off keep their places.
+        assertEquals(listOf("b", "x", "a", "y", "c"), O.mainOrder(listOf("a", "x", "b", "y", "c"), listOf("b", "a", "c")))
+    }
+
+    @Test fun widgetsGame2048AndGrid() {
+        val K = androidx.compose.ui.input.key.Key
+        val g = intArrayOf(2, 2, 4, 0,  0, 0, 0, 0,  2, 0, 2, 2,  0, 0, 0, 0)
+        assertEquals(4 + 4, com.glasslauncher.tv.ui.slide(g, K.DirectionLeft))
+        assertEquals(listOf(4, 4, 0, 0), g.slice(0..3)); assertEquals(listOf(4, 2, 0, 0), g.slice(8..11))
+        assertEquals(-1, com.glasslauncher.tv.ui.slide(intArrayOf(2, 4, 8, 16, 4, 8, 16, 2, 8, 16, 2, 4, 16, 2, 4, 8), K.DirectionLeft))
+        // Placing: a wide one, a large one, a small one on six columns.
+        assertEquals(listOf(0 to 0, 2 to 0, 4 to 0, 0 to 1), com.glasslauncher.tv.ui.Widgets.place(listOf(2 to 1, 2 to 2, 1 to 1, 2 to 1), 6))
+        val w = com.glasslauncher.tv.ui.Widget("a", "note", "m", mapOf("text" to "Hi; a=b\tc"))
+        assertEquals(w, com.glasslauncher.tv.ui.Widget.parse(w.line()))
+    }
 }

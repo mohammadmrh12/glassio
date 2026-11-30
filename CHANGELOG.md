@@ -2,6 +2,38 @@
 
 What changed in each version of Glassio. Downloads: [Releases](https://github.com/mohammadmrh12/glassio/releases) · [العربية](docs/CHANGELOG.ar.md)
 
+## 5.2.0 — widgets, app-opening animations, Glassio watching itself
+
+- **Widgets** (#56; Settings → Look & menu → *Widgets*, its icon in the dock and a row in the menu): a board of
+  widgets over the home screen, or as the home screen itself (*Widget home*). Clock (digital or with hands, any city),
+  today, calendar, weather with a sky that moves, now playing with its buttons, bars and progress, a live camera
+  (heard while selected), Hue rooms (OK, then ▲ ▼ for the brightness; scenes in its options), TV info, notes, a
+  countdown, apps, one-tap shortcuts, the carousel's titles turning by themselves, and games with four levels (Snake,
+  2048, Tic-tac-toe, Memory, Breakout). Five sizes on a fixed board; a widget takes a smaller size when its own
+  doesn't fit. The top bar's icons (Library, menu, search, picture, look, add, Settings, your profile) show when ▲
+  reaches them. Behind them: the wallpaper blurred, your own picture from the phone (QR) or a ready one, blurred or
+  not. One look and colour for every widget from the top bar.
+- **Opening an app** (#57; Settings → Look & menu, also in the menu's Themes): like the carousel's slide (the default),
+  like a Mac's dock, zoom, fade, an old TV switching off, a 3D flip, retro pixels, or a different one each time.
+- **Health** (Settings → System → *Health*): Glassio checks itself (the Home button service, TV access, music access,
+  the home app, memory, a screen that stops answering) with a fix for each, offers a short report when something goes
+  wrong (asked first, or always, or never), starts in a safe mode after two crashes in a row, and on the GitHub build
+  can adjust its own performance settings, each undoable.
+- **Sound on the screensaver** (#63): the videos' own sound and music of your own under them (sent from the phone or
+  the TV's music), in Settings and the screensaver's held-OK menu.
+- **Loop this video** stays on that video until you turn it off: ◀ ▶ visit others and it comes back after them, and
+  the screensaver and the background start on it (#55).
+- **The menu's rows can be moved:** hold OK on a row, ▲ ▼, OK puts it down.
+- **Get the key:** every place that asks for a key (TMDB, Simkl, Unsplash, Pexels, Pixabay) links to that service's
+  page, on the phone page and as a QR code on the TV.
+- **Unneeded apps:** more for TCL and Fire TV.
+- **Hue:** a room changed from a widget or the remote no longer stops the screen's colours everywhere (only that
+  room's lights, for Off or a scene); its brightness changes the colours' brightness while they follow the screen;
+  the widgets follow the bridge's own news (a change from the Hue app shows at once).
+- **The language follows the TV** when you never chose one (Settings → System → Language → *Automatic*).
+- **Smoother and lighter:** live cameras start faster with less delay and decode no sound unless heard, Hue commands
+  spaced as Hue asks, fewer frames drawn at rest on the board, and many fixes from a review.
+
 ## 5.1.0 — favourite photos, loop a video, a tidier menu and settings
 
 - **Favourite photos:** with Photos as the background, *Favourite this photo* ♥ in the menu's Background page keeps

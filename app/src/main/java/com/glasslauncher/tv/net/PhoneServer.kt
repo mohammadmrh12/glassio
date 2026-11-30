@@ -93,6 +93,8 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
         if (method == "GET" && path == "/icon.png") { respond(c, 200, "image/png", icon, "Cache-Control: max-age=86400\r\n"); return }
         // The settings button's picture: one button that sends a picture from the phone (the QR code in Settings → Menu & themes).
         if (method == "GET" && path == "/button") { respond(c, 200, "text/html", PhonePage.BUTTON); return }
+        // The widgets' own picture: the same one-button page, sending a whole picture.
+        if (method == "GET" && path == "/widgets") { respond(c, 200, "text/html", PhonePage.BUTTON); return }
         // The page's background: Glassio's own soft lights (the setup's picture), made once.
         if (method == "GET" && path == "/bg.jpg") { respond(c, 200, "image/jpeg", lights, "Cache-Control: max-age=86400\r\n"); return }
         if (method == "GET" && path == "/api/state") { respond(c, 200, "application/json", state().toString()); return }
@@ -101,6 +103,12 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
                 "Content-Disposition: attachment; filename=\"Glassio-backup.json\"\r\n"); return
         }
         if (method != "POST") { respond(c, 404, "text/plain", "Not found"); return }
+        if (path == "/api/music/upload") {
+            // Music for the screensaver (#63): straight to Glassio's music folder, as the backgrounds are.
+            val msg = runCatching { synchronized(uploading) { musicUpload(query(q, "name"), input, len) } }
+            respond(c, 200, "application/json", msg.fold({ JSONObject().put("ok", true).put("message", it).toString() }, { err(it.message ?: "Upload failed") }))
+            return
+        }
         if (path == "/api/bg/upload") {
             // Straight to the backgrounds folder, never held in memory (videos can be hundreds of MB).
             val msg = runCatching { synchronized(uploading) { bgUpload(query(q, "name"), query(q, "use") == "1", input, len) } }
@@ -127,6 +135,15 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
 
     private fun icon(pkg: String, bytes: ByteArray): String {
         require(pkg.isNotBlank()) { "Missing app" }
+        if (pkg == "glassio.widgetsbg") {
+            // (Checked as a picture first; kept as a file, and the board reads it again.)
+            val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, o)
+            require(o.outWidth > 0) { "Not a picture" }
+            com.glasslauncher.tv.ui.WidgetsUi.bgFile(app).writeBytes(bytes)
+            android.os.Handler(android.os.Looper.getMainLooper()).post { app.settings.widgetsBg = true; com.glasslauncher.tv.ui.WidgetsUi.picRev.intValue++ }
+            return "Picture sent"
+        }
         app.icons.setFromBytes(pkg, bytes)
         return "Icon updated"
     }
@@ -165,6 +182,30 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
         f.delete(); check(part.renameTo(f)) { "Couldn't save the file" }
         if (use) useFile(f)
         return "Saved ${f.name} on the TV" + if (use) " and set as the background" else ""
+    }
+
+    /** A music file sent from the phone, into Glassio's music folder (the screensaver's music, #63). */
+    private fun musicUpload(raw: String, input: InputStream, len: Int): String {
+        val S = com.glasslauncher.tv.saver.SaverSound
+        var name = raw.substringAfterLast('/').substringBefore('?').replace(Regex("[^A-Za-z0-9._ -]"), "_").trim().take(80)
+        val ext = name.substringAfterLast('.', "").lowercase()
+        require(ext in S.EXTS) { "Use a music file (mp3, m4a, aac, ogg, opus, flac, wav)" }
+        if (name.startsWith(".")) name = "music$name"
+        require(len > 0) { "Empty file" }
+        require(len <= 300 * 1024 * 1024) { "Music files up to 300 MB" }
+        val f = java.io.File(S.folder(app), name)
+        require(len + 200L * 1024 * 1024 < (f.parentFile?.usableSpace ?: Long.MAX_VALUE)) { "Not enough space on the TV" }
+        val part = java.io.File(f.parentFile, f.name + ".part")
+        var left = len.toLong()
+        part.outputStream().buffered(256 * 1024).use { o ->
+            val buf = ByteArray(256 * 1024)
+            while (left > 0) { val n = input.read(buf, 0, minOf(buf.size.toLong(), left).toInt()); if (n < 0) break; o.write(buf, 0, n); left -= n }
+        }
+        if (left > 0) { part.delete(); error("The upload stopped before the end") }
+        f.delete(); check(part.renameTo(f)) { "Couldn't save the file" }
+        // (Sent music is meant to be heard: the screensaver's music goes on with it.)
+        if (!app.settings.saverMusic) app.settings.saverMusic = true
+        return "Saved ${f.name}: it plays under the screensaver"
     }
 
     /** Downloads a picture or video link into the backgrounds folder (in the background), then uses it. */
@@ -247,6 +288,11 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
             if (st.bgVideo == f.absolutePath) { st.bgVideo = ""; if (st.bgMode == "video") st.bgMode = "carousel" }
             f.delete(); "Deleted"
         }
+        "/api/music/delete" -> {
+            val f = java.io.File(com.glasslauncher.tv.saver.SaverSound.folder(app), j.optString("name").substringAfterLast('/')); require(f.isFile) { "Not found" }
+            f.delete(); "Deleted"
+        }
+        "/api/music/on" -> { app.settings.saverMusic = j.optBoolean("on"); if (app.settings.saverMusic) "Music on the screensaver" else "No music on the screensaver" }
         "/api/addon/add" -> runBlocking { app.catalogs.addAddon(j.optString("url")) }
         "/api/addon/remove" -> runBlocking { app.catalogs.removeAddon(j.optString("url")) }
         "/api/icon/url" -> { app.icons.setFromUrl(j.optString("pkg"), j.optString("url").trim()); "Icon updated" }
@@ -421,7 +467,7 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
                 "clear" to "Clear", "amoled" to "Black AMOLED", "bow" to "Black on white")),
             Pref("glassColor", "look", "Colour", "One colour for the look: on the dock's glass and its icons (all the glass with Same colours everywhere on the TV), and the floating icons' plain plates",
                 listOf("none" to "None", com.glasslauncher.tv.ui.TileColors.AUTO to "With the picture behind") + com.glasslauncher.tv.ui.TileColors.NAMES.toList()),
-            Pref("lang", "look", "Language", "Glassio's screens", com.glasslauncher.tv.data.I18n.LANGS.toList()),
+            Pref("lang", "look", "Language", "Glassio's screens", listOf("auto" to "Automatic (the TV's)") + com.glasslauncher.tv.data.I18n.LANGS.toList()),
             Pref("showClock", "look", "Clock at the top", "Time and date in the corner of the home screen", onOff),
             Pref("menuPhone", "look", "Manage from phone in the menu", "This page's QR code in the side menu", onOff),
             Pref("heroAutoplay", "catalogs", "Slides change on their own", "The carousel moves to the next title by itself", onOff),
@@ -490,8 +536,11 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
             files.put(JSONObject().put("name", f.name).put("video", f.extension.lowercase() in bg.videoExts).put("mb", (f.length() / 1024 / 1024).toInt())
                 .put("used", f.absolutePath == st.bgImage || f.absolutePath == st.bgVideo))
         }
+        val music = JSONArray()
+        com.glasslauncher.tv.saver.SaverSound.files(app).forEach { f -> music.put(JSONObject().put("name", f.name).put("mb", (f.length() / 1024 / 1024).toInt())) }
         fun shown(v: String) = if (v.startsWith("http")) v else v.substringAfterLast('/')
         val back = JSONObject().put("mode", st.bgMode).put("videos", st.bgVideos).put("image", shown(st.bgImage)).put("video", shown(st.bgVideo)).put("files", files)
+            .put("music", music).put("musicOn", st.saverMusic)
             .put("downloading", downloading).put("last", lastDownload)
         val cams = JSONArray()
         st.cameras.forEach { l -> cams.put(JSONObject().put("name", l.substringBefore('|')).put("host", runCatching { java.net.URI(l.substringAfter('|')).host }.getOrNull() ?: "")) }

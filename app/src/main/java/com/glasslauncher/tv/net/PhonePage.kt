@@ -42,7 +42,8 @@ dialog{padding:18px 16px 16px;width:calc(100% - 24px);max-width:460px;border-rad
 -webkit-backdrop-filter:blur(34px) saturate(180%);backdrop-filter:blur(34px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 18px 50px rgba(0,0,0,.45)}
 dialog.edit{margin:9vh auto auto}dialog.pick{margin:auto auto max(12px,env(safe-area-inset-bottom))}
 dialog:modal{overscroll-behavior:contain;max-height:84vh}dialog::backdrop{background:rgba(3,3,8,.42);overflow:hidden;overscroll-behavior:contain}
-dialog h3{font-size:17px;font-weight:650;margin:0 2px 4px}dialog p{color:var(--sub);font-size:13.5px;margin:0 2px 10px;overflow-wrap:anywhere}
+dialog h3{font-size:17px;font-weight:650;margin:0 2px 4px}
+#sh-get{display:inline-block;margin:0 2px 12px;padding:8px 14px;border-radius:12px;background:rgba(224,138,160,.16);color:#e08aa0;font-weight:600;font-size:14px;text-decoration:none}dialog p{color:var(--sub);font-size:13.5px;margin:0 2px 10px;overflow-wrap:anywhere}
 dialog label{display:block;color:var(--sub);font-size:12.5px;margin:10px 2px 4px}
 dialog input,dialog textarea{display:block;width:100%;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:var(--field);padding:11px 12px;outline:none;margin-top:8px}
 dialog input::placeholder,dialog textarea::placeholder{color:rgba(255,255,255,.42)}
@@ -62,7 +63,7 @@ background:rgba(30,30,38,.6);-webkit-backdrop-filter:blur(24px) saturate(170%);b
 <header><button id="back" type="button" aria-label="Back" hidden>&#8249;</button><h1 id="title">Glassio</h1></header>
 <main><div id="home"><input id="q" class="find" type="search" placeholder="Search" aria-label="Search every setting" autocomplete="off"><div id="menu"></div><p class="foot" id="about"></p></div><div id="view" hidden></div></main>
 <div id="msg" role="status"></div>
-<dialog id="sheet" class="edit" closedby="any" aria-labelledby="sh-t"><form id="sh-f" method="dialog"><h3 id="sh-t"></h3><p id="sh-n"></p><div id="sh-b"></div>
+<dialog id="sheet" class="edit" closedby="any" aria-labelledby="sh-t"><form id="sh-f" method="dialog"><h3 id="sh-t"></h3><p id="sh-n"></p><a id="sh-get" target="_blank" rel="noopener" hidden>Get the key ↗</a><div id="sh-b"></div>
 <div class="bar"><button type="button" id="sh-x">Cancel</button><button type="button" id="sh-alt" hidden></button><button type="submit" id="sh-ok" class="pri">Save</button></div></form></dialog>
 <dialog id="pick" class="pick" closedby="any" aria-labelledby="pk-t"><h3 id="pk-t"></h3><p id="pk-n"></p><div class="opts" id="pk-b"></div><div class="bar"><button type="button" id="pk-x">Cancel</button></div></dialog>
 <dialog id="show" class="edit" closedby="any" aria-labelledby="pv-t"><h3 id="pv-t"></h3><p id="pv-n"></p><pre id="pv-b" tabindex="0"></pre><div class="bar"><button type="button" id="pv-x">Cancel</button><button type="button" id="pv-ok" class="pri"></button></div></dialog>
@@ -85,6 +86,8 @@ function closing(d){d.addEventListener('close',function(){d.returnValue=''});
 ['sheet','pick','show'].forEach(function(i){closing(G(i))});
 G('sh-x').onclick=function(){G('sheet').close()};G('pk-x').onclick=function(){G('pick').close()};G('pv-x').onclick=function(){G('show').close()};
 function edit(o){var d=G('sheet'),b=G('sh-b');G('sh-t').textContent=o.t;G('sh-n').textContent=o.note||'';G('sh-n').hidden=!o.note;b.textContent='';
+ // Where the key is made: one tap opens that service's page (his ask).
+ var gk=G('sh-get');gk.hidden=!o.get;if(o.get)gk.href=o.get;
  var ins=o.f.map(function(f,i){var x=el(f.area?'textarea':'input');if(!f.area)x.type=f.type||'text';x.id='sh-i'+i;x.placeholder=f.ph||'';x.value=f.val||'';
   x.setAttribute('autocapitalize','off');x.setAttribute('autocomplete',f.ac||'off');x.spellcheck=!!f.area;if(f.mode)x.inputMode=f.mode;if(i==0)x.autofocus=true;
   if(f.label){var l=el('label','',f.label);l.htmlFor=x.id;b.appendChild(l)}else x.setAttribute('aria-label',f.ph||o.t);b.appendChild(x);return x});
@@ -105,6 +108,11 @@ function iconUp(pkg,f){say('Sending…',true,true);fetch('/api/icon/upload?pkg='
  .then(function(r){say(r.ok?r.message:r.error,r.ok);load()}).catch(function(){say('Upload failed',false)})}
 function bgUp(f){var x=new XMLHttpRequest();busy='Uploading 0%';draw();
  x.open('POST','/api/bg/upload?use=1&name='+encodeURIComponent(f.name)+'&t='+encodeURIComponent(T));
+ x.upload.onprogress=function(e){if(e.lengthComputable){busy='Uploading '+Math.round(e.loaded*100/e.total)+'%';say(busy,true,true)}};
+ x.onload=function(){busy='';try{var r=JSON.parse(x.responseText);say(r.ok?r.message:r.error,r.ok)}catch(e){say('Upload failed',false)}load()};
+ x.onerror=function(){busy='';say('Upload failed',false);draw()};say('Uploading…',true,true);x.send(f)}
+function musicUp(f){var x=new XMLHttpRequest();busy='Uploading 0%';draw();
+ x.open('POST','/api/music/upload?name='+encodeURIComponent(f.name)+'&t='+encodeURIComponent(T));
  x.upload.onprogress=function(e){if(e.lengthComputable){busy='Uploading '+Math.round(e.loaded*100/e.total)+'%';say(busy,true,true)}};
  x.onload=function(){busy='';try{var r=JSON.parse(x.responseText);say(r.ok?r.message:r.error,r.ok)}catch(e){say('Upload failed',false)}load()};
  x.onerror=function(){busy='';say('Upload failed',false);draw()};say('Uploading…',true,true);x.send(f)}
@@ -135,6 +143,7 @@ function model(){var d=D,A=d.accounts,N=d.nuvioServer,g=d.bg,P=d.photos,H=d.home
    x.own?null:{t:x.hidden?'Show in the dock':'Hide from the dock',go:function(){act('/api/app/hide',{pkg:x.pkg})}}])}}})}
  function fileRows(){if(!g.files.length)return [{empty:'Nothing saved on the TV yet.'}];return g.files.map(function(f){return {t:f.name,d:(f.video?'Video':'Picture')+' · '+f.mb+' MB',v:f.used?'In use':'',ok:f.used,go:function(){pick(f.name,'',[
    {t:'Use as the background',go:function(){act('/api/bg/use',{name:f.name})}},{t:'Delete from the TV',red:true,go:function(){act('/api/bg/delete',{name:f.name})}}])}}})}
+ function musicRows(){if(!g.music.length)return [{empty:'No music on the TV yet.'}];return g.music.map(function(f){return {t:f.name,d:f.mb+' MB',go:function(){ask(f.name,'','Delete from the TV',function(){act('/api/music/delete',{name:f.name})})}}})}
  function aerialRows(){var r=[{t:'Add a video link',d:d.youtube?'An mp4, or a YouTube video or playlist':'An mp4',go:function(){edit({t:'Add a video',ok:'Add',f:[{k:'url',ph:'https://…/video.mp4',mode:'url'}],save:function(v){if(v.url)act('/api/aerial/add',v)}})}},{h:plural(d.aerial.length,'video')}];
   d.aerial.forEach(function(u){r.push({t:host(u),d:u.replace(/^.*\//,'').replace(/\?.*/,''),go:function(){ask(host(u),u,'Remove this video',function(){act('/api/aerial/remove',{url:u})})}})});return r}
  function camRows(){var r=[{t:'Add a camera',d:'An rtsp:// or http(s):// stream',go:function(){edit({t:'Add a camera',ok:'Add',f:[{k:'name',ph:'Name, e.g. Garden'},{k:'url',ph:'rtsp://user:pass@camera:554/stream',mode:'url'}],save:function(v){if(v.url)act('/api/camera/add',v)}})}},{h:plural(d.cams.length,'camera')}];
@@ -157,13 +166,13 @@ function model(){var d=D,A=d.accounts,N=d.nuvioServer,g=d.bg,P=d.photos,H=d.home
   {t:'Jellyfin',d:A.jellyfin?A.jellyfinWho:'Your own server: its libraries, what you are watching, favourites and search',v:A.jellyfin?'Connected':'Sign in',ok:A.jellyfin,k:'jellyfin server media',
    go:A.jellyfin?function(){ask('Jellyfin',A.jellyfinWho,'Sign out',function(){act('/api/jellyfin/logout',{})})}:function(){edit({t:'Sign in to Jellyfin',note:'Sent to your Jellyfin server only. The password is not kept.',ok:'Sign in',
    f:[{k:'server',label:'Server',ph:'jellyfin.local:8096 or https://…',mode:'url'},{k:'user',label:'User name',ph:'User name',ac:'username'},{k:'password',label:'Password',ph:'Empty if it has none',type:'password',ac:'current-password'}],save:function(v){act('/api/jellyfin/login',v)}})}},
-  txt('Simkl client ID','Simkl asks every app for its own: simkl.com/settings/developer',setOr(d.simklClient),{okv:d.simklClient,e:{t:'Simkl client ID',f:[{k:'id',ph:'Client ID'}],save:function(v){act('/api/simkl/client',v)}}}),
+  txt('Simkl client ID','Simkl asks every app for its own: simkl.com/settings/developer',setOr(d.simklClient),{okv:d.simklClient,e:{t:'Simkl client ID',get:'https://simkl.com/settings/developer/new/',note:'Free. Sign in at simkl.com, make a new app (any name; Redirect URI: urn:ietf:wg:oauth:2.0:oob), then copy its Client ID.',f:[{k:'id',ph:'Client ID'}],save:function(v){act('/api/simkl/client',v)}}}),
   {h:'Your own Nuvio server'},
   txt('Server','Only for a self-hosted Nuvio backend. Changing it signs out',N.custom?N.host:'Official',{k:'supabase self-hosted backend',e:{t:'Nuvio server',note:'Empty address: the official server. The anon key is in Supabase → Project Settings → API. Without a TV sign-in page, sign in above with email and password.',
    f:[{k:'url',label:'Address',ph:'https://your-project.supabase.co',mode:'url'},{k:'key',label:'Anon (public) key',ph:'eyJ…'},{k:'login',label:'TV sign-in page (optional)',ph:'https://…',mode:'url',val:N.login}],save:function(v){act('/api/nuvio/server',v)}}})]}},
  {id:'catalogs',t:'Catalogs & add-ons',v:plural(d.addons.length,'add-on'),rows:function(){return [
   {t:'Add-ons',d:'Where the carousel\'s titles come from',v:d.addons.length,more:'addons'},
-  txt('TMDB token','Logos, synopsis, ratings and backdrops',setOr(d.tmdb),{okv:d.tmdb,k:'key logos ratings',e:{t:'TMDB token',note:'themoviedb.org → Settings → API: the long API Read Access Token (starts eyJ…), not the short API Key. Empty removes it.',f:[{k:'token',ph:'eyJ…'}],save:function(v){act('/api/tmdb',v)}}})]},
+  txt('TMDB token','Logos, synopsis, ratings and backdrops',setOr(d.tmdb),{okv:d.tmdb,k:'key logos ratings',e:{t:'TMDB token',get:'https://www.themoviedb.org/settings/api',note:'Free. Sign in at themoviedb.org, open Settings → API (ask for a key once: Developer, any app name), then copy the long API Read Access Token (starts eyJ…), not the short API Key. Empty removes it.',f:[{k:'token',ph:'eyJ…'}],save:function(v){act('/api/tmdb',v)}}})]},
   subs:{addons:{t:'Add-ons',rows:addonRows}}},
  {id:'dock',t:'Dock & icons',v:plural(d.apps.length-1,'app'),rows:function(){return [
   {t:'Apps',d:'Each app\'s icon, and whether it shows in the dock',v:d.apps.length-1,more:'apps'},
@@ -184,13 +193,17 @@ function model(){var d=D,A=d.accounts,N=d.nuvioServer,g=d.bg,P=d.photos,H=d.home
   {t:'Saved on the TV',d:'Pictures and videos you uploaded or saved',v:g.files.length,more:'files'},
   {h:'Photos'},
   {t:'Source',d:'Where the Photos background gets its pictures',v:(P.sources.filter(function(s){return s.id==P.source})[0]||{}).name,k:'bing spotlight unsplash pexels wikimedia paintings art',go:function(){pick('Photos from','',P.sources.map(function(s){return {t:s.name,on:s.id==P.source,go:function(){act('/api/photos/source',{source:s.id})}}}))}},
-  txt('Unsplash key','unsplash.com/developers → New application → Access Key',setOr(P.unsplash),{okv:P.unsplash,e:{t:'Unsplash Access Key',note:'Empty removes it.',f:[{k:'key',ph:'Access Key'}],save:function(v){act('/api/unsplash',v)}}}),
+  txt('Unsplash key','unsplash.com/developers → New application → Access Key',setOr(P.unsplash),{okv:P.unsplash,e:{t:'Unsplash Access Key',get:'https://unsplash.com/oauth/applications/new',note:'Free. Sign in at unsplash.com, make a new application (accept the terms, any name), then copy its Access Key. Empty removes it.',f:[{k:'key',ph:'Access Key'}],save:function(v){act('/api/unsplash',v)}}}),
   {h:'Videos'},
   {t:'Your videos',d:'Links the screensaver and the background play with the collections',v:d.aerial.length,more:'aerial',k:'aerial mp4 youtube playlist'},
-  txt('Pexels key','Free videos from pexels.com for your words: pexels.com/api → your key',d.pexels.key?'Set':'Not set',{okv:d.pexels.key,k:'pexels videos',e:{t:'Pexels key',note:'Kept on the TV only. Empty removes it.',f:[{k:'key',ph:'Your Pexels key'}],save:function(v){act('/api/pexels',v)}}}),
-  txt('Pixabay key','Free videos from pixabay.com for the same words: pixabay.com/api/docs → your key shows there once signed in',d.pexels.pixabay?'Set':'Not set',{okv:d.pexels.pixabay,k:'pixabay videos',e:{t:'Pixabay key',note:'Kept on the TV only. Empty removes it.',f:[{k:'key',ph:'Your Pixabay key'}],save:function(v){act('/api/pixabay',v)}}}),
-  txt('Pexels words','What the videos of Pexels and Pixabay show: aerial, ocean, forest, city, gaming…',d.pexels.words,{k:'pexels',e:{t:'Pexels words',f:[{k:'words',ph:'aerial',val:d.pexels.words}],save:function(v){act('/api/pexels',{words:v.words})}}})]},
-  subs:{files:{t:'Saved on the TV',rows:fileRows},aerial:{t:'Your videos',rows:aerialRows}}},
+  txt('Pexels key','Free videos from pexels.com for your words: pexels.com/api → your key',d.pexels.key?'Set':'Not set',{okv:d.pexels.key,k:'pexels videos',e:{t:'Pexels key',get:'https://www.pexels.com/api/new/',note:'Free. Sign in at pexels.com, fill in the short form (any project name) and your key shows at once. Kept on the TV only. Empty removes it.',f:[{k:'key',ph:'Your Pexels key'}],save:function(v){act('/api/pexels',v)}}}),
+  txt('Pixabay key','Free videos from pixabay.com for the same words: pixabay.com/api/docs → your key shows there once signed in',d.pexels.pixabay?'Set':'Not set',{okv:d.pexels.pixabay,k:'pixabay videos',e:{t:'Pixabay key',get:'https://pixabay.com/api/docs/',note:'Free. Sign in at pixabay.com, open the API page: your key is written there (under Parameters, "key"). Kept on the TV only. Empty removes it.',f:[{k:'key',ph:'Your Pixabay key'}],save:function(v){act('/api/pixabay',v)}}}),
+  txt('Pexels words','What the videos of Pexels and Pixabay show: aerial, ocean, forest, city, gaming…',d.pexels.words,{k:'pexels',e:{t:'Pexels words',f:[{k:'words',ph:'aerial',val:d.pexels.words}],save:function(v){act('/api/pexels',{words:v.words})}}}),
+  {h:'Music'},
+  {t:'Music on the screensaver',d:'Your music files under the screensaver, shuffled (never over a song another app plays). Volume: on the TV, Settings → Background & screensaver → Sound',v:g.musicOn?'On':'Off',ok:g.musicOn,k:'music mp3 audio sound',go:function(){act('/api/music/on',{on:!g.musicOn})}},
+  {t:'Send music from this phone',d:busy||'mp3, m4a, ogg, flac or wav, saved on the TV',k:'music mp3 audio upload',go:function(){choose('audio/*',musicUp)}},
+  {t:'Music on the TV',d:'The files sent from here',v:g.music.length,more:'music',k:'music files'}]},
+  subs:{files:{t:'Saved on the TV',rows:fileRows},aerial:{t:'Your videos',rows:aerialRows},music:{t:'Music on the TV',rows:musicRows}}},
  {id:'home',t:'Smart home',v:d.cams.length?plural(d.cams.length,'camera'):'',rows:function(){return [
   {h:'Cameras'},{t:'Cameras',d:'Shown in the menu, the corner, multi-view and for the doorbell',v:d.cams.length,more:'cams',k:'rtsp onvif'},
   {h:'Home Assistant'},
@@ -274,15 +287,18 @@ button:active{opacity:.8}button[disabled]{opacity:.5}button:focus-visible{outlin
 <script>
 var T=new URLSearchParams(location.search).get('t')||'';document.documentElement.style.setProperty('--pic','url("/bg.jpg?t='+encodeURIComponent(T)+'")');
 var f=document.getElementById('f'),b=document.getElementById('b'),m=document.getElementById('m');
+// The same page sends the widgets' own picture from /widgets (a whole screen, not a button).
+var W=location.pathname=='/widgets';if(W){document.title='Glassio · Widgets picture';document.querySelector('h1').textContent='Widgets picture';
+document.querySelector('p').textContent='Choose a picture: it stays behind your widgets on the TV.';}
 function say(t,c){m.textContent=t;m.className='msg '+(c||'')}
 f.onchange=function(){var x=f.files[0];if(!x)return;b.disabled=true;say('Sending…');
 var im=new Image();im.onload=function(){
 // Made small on the phone first (a photo can be many MB): 512 px on its longer side, as PNG.
-var s=Math.min(1,512/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+var s=Math.min(1,(W?1920:512)/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
 c.getContext('2d').drawImage(im,0,0,c.width,c.height);var pv=document.getElementById('pv'),i=new Image();i.alt='';i.src=c.toDataURL();pv.textContent='';pv.appendChild(i);
-c.toBlob(function(bl){fetch('/api/icon/upload?pkg=glassio.settingsbutton&t='+encodeURIComponent(T),{method:'POST',body:bl})
+c.toBlob(function(bl){fetch('/api/icon/upload?pkg='+(W?'glassio.widgetsbg':'glassio.settingsbutton')+'&t='+encodeURIComponent(T),{method:'POST',body:bl})
 .then(function(r){return r.json()}).then(function(r){say(r.ok?'Done ✓  Look at your TV':(r.error||'Failed'),r.ok?'ok':'bad');b.disabled=false;b.textContent='Choose another'})
-.catch(function(){say('Couldn\'t reach the TV. Same Wi-Fi?','bad');b.disabled=false})},'image/png')};
+.catch(function(){say('Couldn\'t reach the TV. Same Wi-Fi?','bad');b.disabled=false})},W?'image/jpeg':'image/png',.9)};
 im.onerror=function(){say('That file is not a picture','bad');b.disabled=false};im.src=URL.createObjectURL(x);f.value=''}
 </script></body></html>"""
 }

@@ -30,7 +30,9 @@ Tested on the Google TV Streamer (4K).
 
 ## Features
 
-Latest: **5.1.0** — favourite photos, *Loop this video* on the screensaver, the menu's Background and Screensaver
+Latest: **5.2.0** — widgets (a board over the home screen, or as the home screen: clock, weather, now playing, a live
+camera, Hue rooms, games…), app-opening animations, Glassio checking itself (Health), sound on the screensaver, a loop
+that stays on its video; on 5.1 — favourite photos, *Loop this video* on the screensaver, the menu's Background and Screensaver
 pages in order with one Videos page, a PIN asked only when changing profile; on 5.0 — floating icons (the dock as icons standing on their own, in your shape and colour), one colour for
 the whole look with any dock, short theme codes to share a look, an analog clock and one *Clock style* row, a sleep
 timer, many more choices in the menu, Pixabay videos and photos with your own key; on 4.8 — a PIN for a profile, lyrics
