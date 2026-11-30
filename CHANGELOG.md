@@ -2,6 +2,17 @@
 
 What changed in each version of Glassio. Downloads: [Releases](https://github.com/mohammadmrh12/glassio/releases) · [العربية](docs/CHANGELOG.ar.md)
 
+## 5.2.3 — widgets on by default, clearer reports
+
+- **Widgets are on by default:** their icon in the dock and their row in the menu (Settings → Look & menu → *Widgets*
+  turns them off).
+- **Health's reports:** only problems since this version was installed (at the first start of a new version, old
+  crashes kept by Android came up as new), each with when it happened and on which version; where the screen was stuck
+  when Android gives no trace; the profile line reads "profile #N · M known".
+- **Settings for this TV** (Settings → System → Health): on a TV with less than 3 GB set to Quality or 4K videos,
+  *Use Recommended for this TV* brings it back to what it holds (and the screensaver to 1080p), with a word on screen
+  once after Glassio was closed for memory or for not answering.
+
 ## 5.2.2 — Glassio opens when the TV starts
 
 - **Open Glassio when the TV starts** (#65): after the TV was fully off, the Google TV home could stay on screen (or

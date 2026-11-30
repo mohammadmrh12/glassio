@@ -63,7 +63,7 @@
 - Kotlin + Jetpack Compose (TV). One activity (`MainActivity`) with screens Home / Settings / Library, an
   accessibility service for the Home key (`HomeKeyService`), and its own screensaver (`saver/`).
 - Version: see `app/build.gradle.kts` (`versionCode` / `versionName`).
-  - The last published version is **5.2.2 (code 99, stable, 2026-11-30)**; 5.2.1 (code 98); 5.2.0 (code 97); 5.1.0 (code 96, 2026-11-30), public `7d44233`, sha256 `373a5991…47045421`; 5.0.0 (code 95, 2026-11-29); 4.8.1 (code 91, 2026-11-27), public `e5201db`, sha256 `d9827a34…d2431592`; 4.8.0 (code 89, `a8e063b`); 4.7.2 (code 87, `69142ca`); 4.7.1 (code 86, `b7c9f9e`); 4.7.0 (code 85, `d4db232`); 4.6.1 (code 84, `7c4dd9f`); 4.6.0 (code 83, `8b2c496`); 4.5.1 (code 82, `9fe45a7`); 4.5.0 (code 81, `2f851e8`); 4.4.2 (code 80, `c42674e`); 4.4.1 (code 79, `d81b8f9`); 4.4.0 (code 77, `4064a51`); 4.3.0 (code 76, stable, 2026-11-23): public `9af8b7c` on `origin/main`
+  - The last published version is **5.2.3 (code 100, stable, 2026-11-30)**; 5.2.2 (code 99); 5.2.1 (code 98); 5.2.0 (code 97); 5.1.0 (code 96, 2026-11-30), public `7d44233`, sha256 `373a5991…47045421`; 5.0.0 (code 95, 2026-11-29); 4.8.1 (code 91, 2026-11-27), public `e5201db`, sha256 `d9827a34…d2431592`; 4.8.0 (code 89, `a8e063b`); 4.7.2 (code 87, `69142ca`); 4.7.1 (code 86, `b7c9f9e`); 4.7.0 (code 85, `d4db232`); 4.6.1 (code 84, `7c4dd9f`); 4.6.0 (code 83, `8b2c496`); 4.5.1 (code 82, `9fe45a7`); 4.5.0 (code 81, `2f851e8`); 4.4.2 (code 80, `c42674e`); 4.4.1 (code 79, `d81b8f9`); 4.4.0 (code 77, `4064a51`); 4.3.0 (code 76, stable, 2026-11-23): public `9af8b7c` on `origin/main`
     (parent ea23eb4, the privacy policy on 4.2.1), tag `v4.3.0`, *latest*, `Glassio.apk` and `Glassio-4.3.0.apk`
     (sha256 `5c97d378…e92f4241`, downloaded and compared, also through `releases/latest/download/Glassio.apk`; the
     same file is on the Streamer). 4.2.1 (code 74, `85cfac8`) before it.
@@ -3618,3 +3618,21 @@ Run `TV=<tv>:5555 tools/qa/glassqa.py <command>`; output goes to `build/qa/`.
 - **5.2.1 released (2026-11-30 night, his "نعم"):** the widgets over a video background fix only. Public `e21e82e` (tree
   of local `beta` at `433b003`, parent ba4e7f8), tag `v5.2.1`, *latest*, both APKs (sha256 `e55e5022…37df967ed`,
   downloaded and compared, also `releases/latest`; the Streamer's file). Play: bundle 98 sent to Alpha. Code 99+ next.
+- **#65 and 5.2.2 (2026-11-30 night):** a TCL (Android 12) with the Google TV home as default: Glassio didn't open (or
+  late) after a full power-off. `HomeKeyService.onServiceConnected` in the TV's first minutes sets `screenOnAt` and,
+  within 120 s of boot and Glassio not in front, opens it (an accessibility service may start an activity from the
+  background; the boot broadcast may be held back). Seen on the Streamer after `adb reboot`: Google TV home 22:05:14,
+  "opening Glassio (the TV started)" 22:05:21.7, the boot receiver's own try 0.9 s later (the Streamer never showed
+  the fault). Released: public `3aef16f` (tree `23c81c7`, parent e21e82e), tag `v5.2.2`, *latest*, both APKs (sha256
+  `a41abe7c…2bdcd749`, the Streamer's file); Play bundle 99 to Alpha. #65 answered, left open for its author to try.
+  The adb relay (scratchpad `relay.py`) now survives the TV being away. Code 100+ next.
+- **#66-#68 and Health's own reports (2026-11-30 night, his "سوي التحسينات"):** three auto reports (a TCL on Android 14
+  with an ANR and a low-memory kill; an onn 4K Pro with an ANR in the TV screensaver, GPU hangs and a native crash).
+  Read on his own TCL (now allowing the Mac's adb): its only native crash was from 24/11, reported at 5.2.2's first
+  start: Health read every exit Android kept. Now: only exits after this version's install (`lastUpdateTime`); each
+  event and report says when and on which version; a stall Glassio's watch saw is kept in `last-stall.txt` and used
+  when Android's ANR trace is empty (#66 had none); the report's profile line is "profile #N · M known" ("3 of 2");
+  Health → *Settings for this TV* (`heavyForThisTv`: under 3 GB with Quality / large caches, or 4K screensaver videos)
+  with *Use Recommended for this TV* (and 4K → 1080p, kept as chosen), and a toast once after an ANR / low-memory
+  exit on such a TV. **Widgets on by default** (`widgetsOn` true, his ask). Seen on the Streamer: no old exit reported
+  after an install. Not seen: a new ANR's report, the stall file used, the check on a small TV. Nothing posted.

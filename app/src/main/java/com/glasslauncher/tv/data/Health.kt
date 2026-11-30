@@ -98,8 +98,41 @@ object Health {
                 val text = stack.take(40).joinToString("\n") { "  at $it" }
                 val key = stack.firstOrNull { it.className.startsWith("com.glasslauncher") }?.let { "${it.className}.${it.methodName}" } ?: stack.firstOrNull()?.toString().orEmpty()
                 event("stall", "The screen stopped answering for ${late / 1000} s", text)
+                // (Kept on disk too: when Android then closes Glassio (an ANR), its own trace of the main thread may be
+                // missing (#66), and this is all that says where it was stuck.)
+                runCatching { stallFile(app).writeText("${System.currentTimeMillis()}\n$place\n${late / 1000}\n$text") }
                 offer(app, "stall", "The screen stopped answering for a few seconds", "Main thread stuck for ${late / 1000} s:\n$text", key)
             }
+        }
+    }
+
+    private fun stallFile(ctx: Context) = java.io.File(ctx.filesDir, "last-stall.txt")
+    /** The stuck main thread Glassio's own watch saw in the [within] ms before [at], or null; the file is used once. */
+    private fun stallBefore(ctx: Context, at: Long, within: Long = 120_000): String? {
+        val f = stallFile(ctx)
+        val l = runCatching { f.readText() }.getOrNull()?.split('\n', limit = 4) ?: return null
+        runCatching { f.delete() }
+        val t = l.getOrNull(0)?.toLongOrNull() ?: return null
+        if (at - t !in 0..within) return null
+        return "(Glassio's own watch, ${(at - t) / 1000} s before: stuck ${l.getOrNull(2)} s at ${l.getOrNull(1)})\n" + l.getOrNull(3).orEmpty().take(2500)
+    }
+
+    /**
+     * A TV with little memory set to keep many pictures ready (Quality, or Custom at the large caches): more than it
+     * can hold, and Glassio may stop answering (#66: a 2.3 GB TV on Quality, 0.5 GB free, an ANR). Null when fine.
+     */
+    fun heavyForThisTv(ctx: Context, st: com.glasslauncher.tv.data.Settings): String? {
+        val total = runCatching { android.app.ActivityManager.MemoryInfo().also { ctx.getSystemService(android.app.ActivityManager::class.java).getMemoryInfo(it) }.totalMem }.getOrDefault(0L)
+        if (total <= 0L || total >= 3L * 1024 * 1024 * 1024) return null
+        val heavy = st.perfMode == "quality" || (st.perfMode == "custom" && st.memTier >= 2 && st.prefetchDepth > 3)
+        // (4K videos on the screensaver or behind: a weak TV's GPU hung on them, #67 #68.)
+        val video4k = st.saverQuality.startsWith("4K") || (st.bgMode == "aerial" && st.bgAerialQuality == "saver" && st.saverQuality.startsWith("4K"))
+        val gb = "%.1f GB".format(total / 1073741824.0)
+        return when {
+            heavy && video4k -> "This TV has $gb of memory, Performance is on ${if (st.perfMode == "quality") "Quality" else "Custom with large caches"} and the videos are 4K"
+            heavy -> "This TV has $gb of memory and Performance is on ${if (st.perfMode == "quality") "Quality" else "Custom with large caches"}"
+            video4k -> "This TV has $gb of memory and the screensaver's videos are 4K"
+            else -> null
         }
     }
 
@@ -110,16 +143,28 @@ object Health {
         val am = app.getSystemService(android.app.ActivityManager::class.java)
         val p = prefs(app)
         val seen = p.getLong("exitsSeen", 0L)
-        val list = runCatching { am.getHistoricalProcessExitReasons(app.packageName, 0, 10) }.getOrNull().orEmpty().filter { it.timestamp > seen }
+        // (Only what happened since this version was installed: at the first start of a new version every exit Android
+        // still kept was read as new, and a crash of a week before came up as a report, his TCL and #66-#68.)
+        val installed = runCatching { app.packageManager.getPackageInfo(app.packageName, 0).lastUpdateTime }.getOrDefault(0L)
+        val list = runCatching { am.getHistoricalProcessExitReasons(app.packageName, 0, 10) }.getOrNull().orEmpty().filter { it.timestamp > maxOf(seen, installed) }
         if (list.isEmpty()) return@io
         p.edit().putLong("exitsSeen", list.maxOf { it.timestamp }).apply()
         for (x in list.sortedBy { it.timestamp }) {
-          val where = runCatching { x.processStateSummary?.let { String(it) } }.getOrNull().orEmpty().let { if (it.isBlank()) "" else " · $it" }
+          // (When it happened, and the version then: a report says whether it is about this version.)
+          val whenAt = " · " + java.text.SimpleDateFormat("d MMM HH:mm", java.util.Locale.ENGLISH).format(java.util.Date(x.timestamp)) + " on " + com.glasslauncher.tv.BuildConfig.VERSION_NAME
+          val where = whenAt + runCatching { x.processStateSummary?.let { String(it) } }.getOrNull().orEmpty().let { if (it.isBlank()) "" else " · $it" } +
+            (heavyForThisTv(app, app.settings)?.let { " · $it" } ?: "")
+          // Closed for memory or for not answering on a TV set heavier than it holds: a word on the screen, once (#66).
+          if (x.reason == android.app.ApplicationExitInfo.REASON_ANR || x.reason == android.app.ApplicationExitInfo.REASON_LOW_MEMORY) heavyForThisTv(app, app.settings)?.let {
+              if (!p.getBoolean("heavyTold", false)) { p.edit().putBoolean("heavyTold", true).apply()
+                  main.postDelayed({ android.widget.Toast.makeText(app, com.glasslauncher.tv.data.I18n.tr("Glassio ran short of memory on this TV: Settings → System → Health → Settings for this TV"), android.widget.Toast.LENGTH_LONG).show() }, 6000) }
+          }
           when (x.reason) {
             android.app.ApplicationExitInfo.REASON_ANR -> {
                 // The main thread's part of the trace (the rest is every other thread).
                 val trace = runCatching { x.traceInputStream?.bufferedReader()?.use { r -> r.readText().take(60_000) } }.getOrNull().orEmpty()
-                val mainPart = trace.substringAfter("\"main\"", "").substringBefore("\n\n").take(2500)
+                // (No trace from Android (some TVs give none, #66): what Glassio's own watch saw just before, if anything.)
+                val mainPart = trace.substringAfter("\"main\"", "").substringBefore("\n\n").take(2500).ifBlank { stallBefore(app, x.timestamp).orEmpty() }
                 val key = Regex("at (com\\.glasslauncher[^(]+)").find(mainPart)?.groupValues?.get(1) ?: x.description.orEmpty().take(60)
                 event("anr", "Glassio didn't answer (ANR)$where", x.description.orEmpty() + "\n" + mainPart)
                 offer(app, "anr", "Glassio didn't answer and Android closed it (ANR)$where", "${x.description.orEmpty()}\n\n\"main\"$mainPart", key)
@@ -340,6 +385,13 @@ object Health {
         val free = runCatching { android.os.StatFs(android.os.Environment.getDataDirectory().path).availableBytes / 1048576 }.getOrDefault(-1L)
         add(if (free in 0..499) Check("Storage", "problem", "Only $free MB free on the TV", "Empty Glassio's caches") { app.cacheDir.listFiles()?.forEach { it.deleteRecursively() }; repaired(app, "storage"); "Caches emptied" }
             else Check("Storage", "ok", if (free >= 0) "${free / 1024} GB free" else "Unknown"))
+        // Settings heavier than this TV holds: back to what fits it (#66).
+        heavyForThisTv(app, st)?.let { why -> add(Check("Settings for this TV", "problem", "$why: more pictures kept ready than it can hold, and Glassio may stop answering",
+            "Use Recommended for this TV") {
+                st.recommendedMode()
+                // (Auto keeps 4K videos on a TV of 2.6-3 GB: they go to 1080p here, kept as chosen.)
+                if (st.saverQuality.startsWith("4K")) { st.saverQuality = "1080-SDR"; st.ownPerf("saverQuality") }
+                "Recommended for this TV is on" }) }
         memory.peekFirst()?.let { m -> add(Check("Memory", if (m.low) "problem" else "ok", "Glassio ${m.pssMb} MB · the TV has ${m.freeMb} MB free" + if (m.low) " (low)" else "")) }
         add(Check("Background work", if (Bg.failures > 0) "info" else "ok", if (Bg.failures > 0) "${Bg.failures} jobs stopped with an error since Glassio started (in the log)" else "No errors"))
         if (stalls > 0) add(Check("The screen answering", "problem", "Stopped answering for 5 s or more $stalls times since Glassio started"))

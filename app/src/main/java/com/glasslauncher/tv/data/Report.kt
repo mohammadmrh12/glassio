@@ -104,7 +104,8 @@ object Report {
             device = scrub("${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL} · ${dm.widthPixels}×${dm.heightPixels}"),
             android = "Android ${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT})",
             // (Numbers only: a profile's name is a person's name.)
-            profile = "profile ${Profiles.active(ctx)} of $known · signed in: " + signedIn.filterValues { it }.keys.joinToString(", ").ifBlank { "nothing" },
+            // (Nuvio's number of the profile, and how many profiles Glassio knows: "3 of 2" read as a mistake, #66.)
+            profile = "profile #${Profiles.active(ctx)} · $known known · signed in: " + signedIn.filterValues { it }.keys.joinToString(", ").ifBlank { "nothing" },
             settings = scrub(set),
             log = scrub(Glog.recent(MAX_LOG).joinToString("\n")),
             crash = scrub(crash),

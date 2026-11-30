@@ -338,7 +338,8 @@ class Settings(private val ctx: Context) {
     /** Widgets (#56): the board's widgets, one line each (see Widgets.kt); a first board until saved. */
     var widgets: List<String> get() = list("widgets"); set(v) = putList("widgets", v)
     val widgetsSaved: Boolean get() = sp("widgets").contains("widgets")
-    var widgetsOn: Boolean get() = b("widgetsOn", false); set(v) = putB("widgetsOn", v)
+    /** The widgets' board, its dock icon and its menu row: on by default (his ask, 5.2.2 → next). */
+    var widgetsOn: Boolean get() = b("widgetsOn", true); set(v) = putB("widgetsOn", v)
     /** *Widget home*: the board is the home screen itself, always (his ask: "lock the home on the widgets"). */
     var widgetsHomeMode: Boolean get() = b("widgetsHomeMode", false); set(v) = putB("widgetsHomeMode", v)
     var widgetsDock: Boolean get() = b("widgetsDock", true); set(v) = putB("widgetsDock", v)
