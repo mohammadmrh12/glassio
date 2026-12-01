@@ -103,6 +103,7 @@ Country|الدولة
 Accounts & profiles|الحسابات والملفات الشخصية|حساب‌ها و پروفایل‌ها|Hesaplar ve profiller|Comptes et profils|Cuentas y perfiles|Konten & Profile|Аккаунты и профили|Contas e perfis
 Continue Watching & Library|متابعة المشاهدة والمكتبة|ادامه تماشا و کتابخانه|İzlemeye devam ve Kitaplık|Reprendre et Bibliothèque|Seguir viendo y Biblioteca|Weiterschauen & Mediathek|Продолжить и Библиотека|Continuar e Biblioteca
 Look & menu|المظهر والقائمة|ظاهر و منو|Görünüm ve menü|Apparence et menu|Aspecto y menú|Aussehen & Menü|Вид и меню|Aparência e menu
+Look, menu & widgets|المظهر والقائمة والأدوات|ظاهر، منو و ابزارک‌ها|Görünüm, menü ve widget'lar|Apparence, menu et widgets|Aspecto, menú y widgets|Aussehen, Menü & Widgets|Вид, меню и виджеты|Aparência, menu e widgets
 Background & screensaver|الخلفية وشاشة التوقف|پس‌زمینه و محافظ صفحه|Arka plan ve ekran koruyucu|Fond et économiseur|Fondo y salvapantallas|Hintergrund & Bildschirmschoner|Фон и заставка|Fundo e proteção de tela
 Music & app rows|الموسيقى وصفوف التطبيقات|موسیقی و ردیف برنامه‌ها|Müzik ve uygulama satırları|Musique et rangées d'apps|Música y filas de apps|Musik & App-Reihen|Музыка и ряды приложений|Música e filas de apps
 Smart home|المنزل الذكي|خانه هوشمند|Akıllı ev|Maison connectée|Hogar inteligente|Smart Home|Умный дом|Casa inteligente

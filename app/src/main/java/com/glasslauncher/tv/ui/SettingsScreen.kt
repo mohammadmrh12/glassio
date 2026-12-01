@@ -103,6 +103,8 @@ private fun norm(t: String) = t.trim().removePrefix("→").trim().trimStart('·'
  * A new version's list replaces the last one's.
  */
 private val NEW_IN = mapOf(
+    "5.3.0" to listOf("  · On the home screen", "  · Pinned camera", "  · Change them by themselves", "  · The icon shows", "  · Moving widgets",
+        "  · Over other apps", "  · ▶ at the edge leaves the board", "  · Live alerts"),
     "5.2.0" to listOf("Widgets", "Opening an app", "Health", "Sound"),
     "5.1.0" to listOf("Favourite this photo", "Only favourites", "Your favourites", "Background video", "Next video when one ends", "  · Ask for the PIN"),
     "5.0.0" to listOf("Floating icons, no dock", "  · Their look", "Share this look", "Use a theme code", "  · Time, date and weather when open", "  · Scroll long names when open", "Colour", "Selected icon", "  · Icons at rest", "  · Tall digits", "Plates", "Sleep timer", "  · Analog clock", "Pixabay", "  · Pixabay key", "  · Words from a list"),
@@ -267,7 +269,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
     fun pageRow(title: String, desc: String, value: String, ok: Boolean? = null, sp: SubPage): SRow = Act(title, desc, value, ok, sub = sp) { openSub(sp) }
     fun closeSub() { if (subs.isNotEmpty()) { hold(); subs.removeAt(subs.lastIndex) } }
     /**
-     * The look's one colour and what takes it: the same rows in Look & menu and on the floating icons' page (his ask: one
+     * The look's one colour and what takes it: the same rows in Look, menu & widgets and on the floating icons' page (his ask: one
      * colour, one strength, one "with the picture behind", whatever the dock's shape and the plates).
      */
     fun colourRows(): List<SRow> = buildList {
@@ -1164,7 +1166,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
 
                             add(Note("Selected icon"))
                             if (logo) add(Toggle("Glow behind the selected logo", "The selected logo grows; with this, a soft light in its colour follows its outline", { st.tilesLogoGlow }, { st.tilesLogoGlow = it }))
-                            add(Adjust("Glow strength", "How strong the selected icon's glow is (the glow itself: Look & menu → Glow, or the logo's above)",
+                            add(Adjust("Glow strength", "How strong the selected icon's glow is (the glow itself: Look, menu & widgets → Glow, or the logo's above)",
                                 { if (st.tilesGlowAmount <= 0f) "Off" else pct(st.tilesGlowAmount) }, { st.tilesGlowAmount = ((st.tilesGlowAmount * 10).roundToInt() + it) / 10f }))
                             // (The icons' own rows of Dock & icons, the same settings: they count for the floating icons too.)
                             addAll(focusRows())
@@ -1275,7 +1277,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     { st.inputPlayer = cycle(listOf("auto", "tv", "glassio"), st.inputPlayer, it) }))
             }
         },
-        Category("Look & menu") {
+        Category("Look, menu & widgets") {
             val themes = listOf("bow", "amoled", "liquid", "clear", "water_still", "water")
             val icon = st.settingsIcon
             val hasPic = app.icons.has(com.glasslauncher.tv.data.SETTINGS_BUTTON_ICON)
@@ -1283,10 +1285,10 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 add(Note("Theme"))
                 add(Adjust("Theme", "One look for the dock, the icons and the menu. Black ones keep the dock clear (matte)",
                     { if (st.theme.isBlank()) "Custom" else themeName(st.theme) }, { st.applyTheme(cycle(themes, st.theme.ifBlank { "liquid" }, it)) }))
-                add(Act("Share this look", "A short code that holds the look (theme, colours, dock, island, clock; never accounts or apps): read it off the screen, scan it, or copy it from Manage from phone → Look & menu", "Code") {
-                    dialog = QrCodeDialog("Theme code", com.glasslauncher.tv.data.ThemeCode.make(st), kotlinx.coroutines.flow.MutableStateFlow(""), "Only the look, nothing is uploaded. Type it on another TV (Use a theme code), scan it, or copy it from Manage from phone → Look & menu.", alone = true)
+                add(Act("Share this look", "A short code that holds the look (theme, colours, dock, island, clock; never accounts or apps): read it off the screen, scan it, or copy it from Manage from phone → Look, menu & widgets", "Code") {
+                    dialog = QrCodeDialog("Theme code", com.glasslauncher.tv.data.ThemeCode.make(st), kotlinx.coroutines.flow.MutableStateFlow(""), "Only the look, nothing is uploaded. Type it on another TV (Use a theme code), scan it, or copy it from Manage from phone → Look, menu & widgets.", alone = true)
                 })
-                add(Act("Use a theme code", "Type or paste a code someone shared (also from Manage from phone → Look & menu). The look here is replaced by it", "Paste") {
+                add(Act("Use a theme code", "Type or paste a code someone shared (also from Manage from phone → Look, menu & widgets). The look here is replaced by it", "Paste") {
                     dialog = TextEntry("Theme code", "", "A code that starts with GL2- (or an older GL1- one). Small letters, spaces and dashes are fine") { v ->
                         val n = com.glasslauncher.tv.data.ThemeCode.use(st, v)
                         toast(ctx, if (n < 0) "Not a theme code" else "Theme applied")
@@ -1314,11 +1316,6 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     { st.glow = cycle(listOf("off", "color", "white"), st.glow, it) }))
                 add(Adjust("  · Glow size", "How far and how strong it is", { pct(st.glowSize) }, { st.glowSize = ((st.glowSize * 10).roundToInt() + it) / 10f }))
 
-                add(Note("Behind pages"))
-                add(Adjust("Settings background", "Behind settings and the icon picker", { styleName(st.panelStyle) },
-                    { st.panelStyle = cycle(listOf("liquid", "clear", "amoled"), st.panelStyle, it) }))
-
-                // ── The top bar: the settings button, and when it and the clock hide.
                 add(Note("Top bar"))
                 add(Adjust("Settings button", "The button at the top that opens the menu", { SETTINGS_ICONS[icon] ?: "Sliders" },
                     { st.settingsIcon = cycle(SETTINGS_ICONS.keys.toList(), icon, it) }))
@@ -1353,26 +1350,6 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 add(Adjust("Menu", "The Apple TV-style menu at the settings button",
                     { when (st.menuMode) { "auto" -> "Opens when you go up to it"; "manual" -> "Opens with OK"; else -> "Off (OK opens Settings)" } },
                     { st.menuMode = cycle(listOf("auto", "manual", "off"), st.menuMode, it) }))
-                // Widgets (#56): a board over the home screen (its icon in the dock, the menu, a remote button).
-                add(pageRow("Widgets", "A board of widgets over the home screen: clock, calendar, weather, now playing, notes, a countdown, games and more",
-                    more(if (st.widgetsOn) "${Widgets.list(st).size}" else "Off"), sp = SubPage("Widgets") {
-                        buildList {
-                            add(Toggle("Widgets", "The board, its icon in the dock and its row in the menu", { st.widgetsOn }, { st.widgetsOn = it; if (it && st.widgetsDock) app.apps.placeNearFront(WidgetsUi.DOCK_PKG); app.apps.reload() }))
-                            if (st.widgetsOn) {
-                                add(Toggle("  · Icon in the dock", "Move, hide and change it like an app · OK opens the board", { st.widgetsDock }, { st.widgetsDock = it; if (it) app.apps.placeNearFront(WidgetsUi.DOCK_PKG); app.apps.reload() }))
-                                add(Toggle("  · Row in the menu", "The board, the store and Widget home from the menu", { st.menuWidgets }, { st.menuWidgets = it }))
-                                add(Toggle("Widget home", "The board is the home screen itself, always: Back stays on it, ⚙ on it opens Settings, apps open from an Apps widget", { st.widgetsHomeMode }, { st.widgetsHomeMode = it }))
-                                add(Adjust("  · Widget size", "Smaller: more of them on the board", { when { st.widgetsScale > 0.9f -> "Standard"; st.widgetsScale > 0.75f -> "Smaller"; else -> "Smallest" } },
-                                    { st.widgetsScale = cycle(listOf(1f, 0.82f, 0.68f), listOf(1f, 0.82f, 0.68f).minBy { kotlin.math.abs(it - st.widgetsScale) }, it) }))
-                                add(Adjust("  · Page behind the board", "How dark the home screen is behind it", { "${(st.widgetsDim * 100).roundToInt()} %" }, { st.widgetsDim = ((st.widgetsDim * 20).roundToInt() + it) / 20f }))
-                                add(Act("Widget store", "Every widget Glassio has, with what it shows", "${Widgets.KINDS.size}") {
-                                    dialog = PickDialog("Widget store", "OK adds it to the board", Widgets.KINDS.map { k -> PickRow(k.name, k.what, { "＋" }) { Widgets.add(st, k.key); toast(ctx, com.glasslauncher.tv.data.I18n.tr(k.name) + " · " + com.glasslauncher.tv.data.I18n.tr("added")) } }, st.menuStyle)
-                                })
-                                add(Act("Your widgets", Widgets.list(st).joinToString(" · ") { Widgets.kind(it.kind).name }, "${Widgets.list(st).size}") { onClose(); WidgetsUi.open(ctx as? android.app.Activity, 400) })
-                                add(Note("On the board: OK uses a widget (a game, the song, a note, an app, a shortcut), hold OK for its size, look, colour and options, and to put it small on the home screen or the screensaver (there it drifts slowly, for OLED screens)."))
-                            }
-                        }
-                    }))
                 if (st.menuMode != "off") {
                     add(Adjust("  · Look", "", { styleName(st.menuStyle) },
                         { st.menuStyle = cycle(listOf("liquid", "water", "water_still", "clear", "amoled", "bow"), st.menuStyle, it); st.theme = "" }))
@@ -1425,6 +1402,59 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                             }
                         }))
                 }
+                // ── Widgets (#56): a board over the home screen (its icon in the dock, the menu, a remote button); their own group (his ask).
+                add(Note("Widgets"))
+                add(Toggle("Widgets", "A board of widgets over the home screen: clock, weather, prayer times, matches, now playing, games and more", { st.widgetsOn }, { st.widgetsOn = it; if (it && st.widgetsDock) app.apps.placeNearFront(WidgetsUi.DOCK_PKG); app.apps.reload() }))
+                if (st.widgetsOn) {
+                    add(Act("  · Your widgets", Widgets.list(st).joinToString(" · ") { Widgets.kind(it.kind).name }, "${Widgets.list(st).size}") { onClose(); WidgetsUi.open(ctx as? android.app.Activity, 400) })
+                    add(Act("  · Widget store", "Every widget Glassio has, with what it shows", "${Widgets.KINDS.size}") {
+                        dialog = PickDialog("Widget store", "OK adds it to the board", Widgets.KINDS.map { k -> PickRow(k.name, k.what, { "＋" }) { if (Widgets.add(st, k.key) != null) toast(ctx, com.glasslauncher.tv.data.I18n.tr(k.name) + " · " + com.glasslauncher.tv.data.I18n.tr("added")) else toast(ctx, "The board is full: remove one or make one smaller") } }, st.menuStyle)
+                    })
+                    add(Act("  · On the home screen", "Small widgets pinned at the top left of the home screen (two at most): the clock, stocks, a game's score…",
+                        "${Widgets.list(st).count { Widgets.kind(it.kind).mini && it.on("home", false) }}") {
+                        dialog = PickDialog("On the home screen", "Small at the top left, two at most · OK pins or unpins", pinRows(app), st.menuStyle)
+                    })
+                    if (LiveAlerts.pinnedCam(st) != null) add(Act("  · Pinned camera", "The camera the home screen shows (OK: the next one)", LiveAlerts.pinnedCamName(st)) { LiveAlerts.nextPinnedCam(app) })
+                    add(Adjust("  · Change them by themselves", "The home screen's widgets: two of the board's at random, others every few minutes, in place of the ones pinned",
+                        { when (st.widgetsPinShuffle) { 0 -> "Off"; 60 -> "Every hour"; else -> "Every ${st.widgetsPinShuffle} min" } },
+                        { st.widgetsPinShuffle = cycle(listOf(0, 5, 15, 30, 60), st.widgetsPinShuffle, it) }))
+                    add(Toggle("  · Widget home", "The board is the home screen itself, always: Back stays on it, ⚙ on it opens Settings, apps open from an Apps widget or the board's ⌂", { st.widgetsHomeMode }, { st.widgetsHomeMode = it }))
+                    add(Adjust("  · Widget size", "Smaller: more of them on the board", { when { st.widgetsScale > 0.9f -> "Standard"; st.widgetsScale > 0.75f -> "Smaller"; else -> "Smallest" } },
+                        { st.widgetsScale = cycle(listOf(1f, 0.82f, 0.68f), listOf(1f, 0.82f, 0.68f).minBy { kotlin.math.abs(it - st.widgetsScale) }, it) }))
+                    add(Adjust("  · Page behind the board", "How dark the picture behind it is", { "${(st.widgetsDim * 100).roundToInt()} %" }, { st.widgetsDim = ((st.widgetsDim * 20).roundToInt() + it) / 20f }))
+                    add(Toggle("  · Icon in the dock", "Move, hide and change it like an app · OK opens the board", { st.widgetsDock }, { st.widgetsDock = it; if (it) app.apps.placeNearFront(WidgetsUi.DOCK_PKG); app.apps.reload() }))
+                    add(Toggle("  · Row in the menu", "The board, the store, Widget home and the live alerts from the menu", { st.menuWidgets }, { st.menuWidgets = it }))
+                    if (st.widgetsDock) add(Adjust("  · The icon shows", "Selected in the dock: nothing until OK opens the board, or your widgets in a row above the dock, like an app's rows",
+                        { if (st.widgetsDockPage == "row") "A row above the dock" else "The board on OK" }, { st.widgetsDockPage = if (st.widgetsDockPage == "row") "board" else "row" }))
+                    add(Adjust("  · Moving widgets", "Game previews, the weather's sky, a clock's seconds, the music's bars. Only the selected one: the rest stand still, lighter on the TV",
+                        { motionName(st.widgetsMotion) }, { st.widgetsMotion = cycle(listOf("all", "selected", "off"), st.widgetsMotion, it) }))
+                    add(Toggle("  · Over other apps", "The Widgets remote button in another app shows your widgets over it, for a quick look (needs the Home button service); off: it opens Glassio", { st.widgetsOverApps }, { st.widgetsOverApps = it }))
+                    add(Toggle("  · ▶ at the edge leaves the board", "▶ on the last widget of a row goes back to the home screen, like a page swiped away", { st.widgetsEdgeExit }, { st.widgetsEdgeExit = it }))
+                    // The live alerts of the Matches and Prayer times widgets (off by default; always here, his ask: choosing
+                    // one with no such widget on the board adds it).
+                    add(pageRow("  · Live alerts", "Goals and games, prayer times: a note in the corner over any app", "${LiveAlerts.matchModeName(st)} · ${LiveAlerts.prayerModeName(st)}  ›", sp = SubPage("Live alerts") {
+                        buildList {
+                            fun on(k: String, def: Boolean) = LiveAlerts.get(st, "matches", k, if (def) "1" else "0") == "1"
+                            add(Note("Matches"))
+                            add(Adjust("Match alerts", "For your favourite teams' games or every game the widget shows", { LiveAlerts.matchModeName(st) }, { LiveAlerts.nextMatchMode(app) }))
+                            add(Toggle("  · Goals", "With the scorer and the minute", { on("goals", true) }, { LiveAlerts.set(app, "matches", "goals", if (it) "1" else "0") }))
+                            add(Toggle("  · Kick-off, half-time, full-time", "", { on("startend", true) }, { LiveAlerts.set(app, "matches", "startend", if (it) "1" else "0") }))
+                            add(Toggle("  · Red cards", "", { on("reds", true) }, { LiveAlerts.set(app, "matches", "reds", if (it) "1" else "0") }))
+                            add(Toggle("  · Alert sound", "", { on("sound", false) }, { LiveAlerts.set(app, "matches", "sound", if (it) "1" else "0") }))
+                            add(Act("  · Test a match alert", "Shows one now, as a goal would come", "Test") { LiveAlerts.testMatch(app) })
+                            add(Note("Prayer times"))
+                            add(Adjust("Prayer alerts", "At each of the five prayers, where the weather's city is", { LiveAlerts.prayerModeName(st) }, { LiveAlerts.nextPrayerMode(app) }))
+                            add(Toggle("  · Alert sound", "", { LiveAlerts.get(st, "prayer", "sound", "0") == "1" }, { LiveAlerts.set(app, "prayer", "sound", if (it) "1" else "0") }))
+                            add(Act("  · Test a prayer alert", "Shows one now, as a prayer time would come", "Test") { LiveAlerts.testPrayer(app) })
+                        }
+                    }))
+                    add(Note("On the board: OK uses a widget, hold OK for its size, look, colour and options · the ✥ above the board moves them"))
+                }
+                add(Note("Behind pages"))
+                add(Adjust("Settings background", "Behind settings and the icon picker", { styleName(st.panelStyle) },
+                    { st.panelStyle = cycle(listOf("liquid", "clear", "amoled"), st.panelStyle, it) }))
+
+                // ── The top bar: the settings button, and when it and the clock hide.
             }
         },
         Category("Background & screensaver") {
@@ -1784,7 +1814,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                             add(Toggle("Date", "", { st.saverDate }, { st.saverDate = it }))
                             add(Toggle("Weather", "", { st.saverWeather }, { st.saverWeather = it; app.weather.reload() }))
                             add(Toggle("Place", "Where the video was filmed", { st.saverPlace }, { st.saverPlace = it }))
-                            add(Toggle("TV info", "RAM, CPU, GPU, storage, IP (the ones on in Look & menu → TV info)", { st.saverSys }, { st.saverSys = it }))
+                            add(Toggle("TV info", "RAM, CPU, GPU, storage, IP (the ones on in Look, menu & widgets → TV info)", { st.saverSys }, { st.saverSys = it }))
                             add(Adjust("Position", "Apple style", { when (st.saverPos) { "tl" -> "Top left"; "tr" -> "Top right"; "br" -> "Bottom right"; "bl" -> "Bottom left"; else -> "Moves with every video" } },
                                 { st.saverPos = cycle(listOf("move", "bl", "br", "tl", "tr"), st.saverPos, it) }))
                             add(Adjust("Size", "", { pct(st.saverSize) }, { st.saverSize = ((st.saverSize * 10).roundToInt() + it) / 10f }))
@@ -2396,6 +2426,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 opts += ThumbItem("Close the app in front", "Stops the app on screen and comes back to Glassio. Needs TV access (ADB)", HueArt.close()) { mapTo(code, "closeapp", "Close the app in front") }
                 if (st.searchOn) opts += ThumbItem("Search", "Glassio's search: films, series, videos, songs", HueArt.search()) { mapTo(code, "search", "Search") }
                 if (st.widgetsOn) opts += ThumbItem("Widgets", "The widgets' board over the home screen · press again to close", WidgetsUi.dockIcon()) { mapTo(code, "widgets", "Widgets") }
+                if (st.widgetsOn) opts += ThumbItem("Widget home", "The widgets' board as your home screen, on and off", WidgetsUi.dockIcon()) { mapTo(code, "widgetshome", "Widget home") }
                 if (st.cameras.isNotEmpty()) opts += ThumbItem("Cameras on the whole screen", "Your multi-view cameras filling the screen · OK turns a camera's sound on · Back closes", HueArt.cameras()) { mapTo(code, "cameras", "Cameras") }
                 if (st.cameras.isNotEmpty()) opts += ThumbItem("Multi-view", "Anywhere: the cameras in the middle · press again to close", HueArt.multiview()) { mapTo(code, "multiview", "Multi-view") }
                 if (st.cameras.isNotEmpty()) opts += ThumbItem("Corner camera", "Anywhere: the camera in the corner · press again to close", HueArt.corner()) { mapTo(code, "corner", "Corner camera") }
@@ -2457,7 +2488,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     }))
                 add(pageRow("Manage from phone", "Add-ons, tokens, icons, cameras, videos and backups from your phone's browser", more(""), sp = SubPage("Manage from phone", Kind.Phone)))
 
-                add(Adjust("Sleep timer", "The TV goes to sleep after this long, whatever is on screen (a note shows a minute before). Also a row in the menu (Look & menu → Menu items) and a job for a remote button. It ends when Glassio or the TV restarts",
+                add(Adjust("Sleep timer", "The TV goes to sleep after this long, whatever is on screen (a note shows a minute before). Also a row in the menu (Look, menu & widgets → Menu items) and a job for a remote button. It ends when Glassio or the TV restarts",
                     { com.glasslauncher.tv.data.SleepTimer.label() }, { d -> com.glasslauncher.tv.data.SleepTimer.step(app, if (d > 0) 1 else -1) }))
 
                 add(Note("Home button & start"))
@@ -2547,6 +2578,8 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     { st.cacheMb = cycle(listOf(512, 1024, 1536, 2048, 3072, 4096), st.cacheMb, it); st.ownPerf("cacheMb") }))
                 add(Adjust("  · Prepare ahead", "Slides loaded before you get to them", { "${st.prefetchDepth}" }, { st.prefetchDepth += it; st.ownPerf("prefetchDepth") }))
 
+                if (st.widgetsOn) add(Adjust("  · Moving widgets", "What moves in the widgets for nothing: only the selected one, or none (Performance and Lite: only the selected one)",
+                    { motionName(st.widgetsMotion) }, { st.widgetsMotion = cycle(listOf("all", "selected", "off"), st.widgetsMotion, it) }))
                 add(Note("Other TVs & backups"))
                 add(pageRow("Sync between TVs", when (com.glasslauncher.tv.data.PeerSync.role) {
                     "main" -> "The main TV: the TVs that follow it take its setup"
@@ -3746,7 +3779,7 @@ internal fun videoName(u: String): String = com.glasslauncher.tv.saver.AerialSou
 /** Sections that start a new group in the list on the left (a thin line above them). */
 private val CATEGORY_BREAKS = setOf("Carousel", "Smart home")
 
-val CATEGORY_ORDER = listOf("Accounts & profiles", "Catalogs & add-ons", "Continue Watching & Library", "Carousel", "Dock & icons", "Look & menu",
+val CATEGORY_ORDER = listOf("Accounts & profiles", "Catalogs & add-ons", "Continue Watching & Library", "Carousel", "Dock & icons", "Look, menu & widgets",
     "Background & screensaver", "Music & app rows", "Smart home", "System", "About")
 
 /** Asked for instead of a section: Settings opens on System's Manage from phone page. */
@@ -3756,7 +3789,7 @@ const val PHONE_CATEGORY = 1000
 const val SETTINGS_LAYOUT = 2
 private val OLD_SECTIONS = listOf("Connections" to "Accounts & profiles", "Catalogs" to "Catalogs & add-ons", "Continue Watching" to "Continue Watching & Library",
     "Library" to "Continue Watching & Library", "Carousel" to "Carousel", "Dock & icons" to "Dock & icons", "Channels" to "Music & app rows",
-    "Menu & themes" to "Look & menu", "Cameras" to "Smart home", "Background & glass" to "Background & screensaver", "Screensaver" to "Background & screensaver",
+    "Menu & themes" to "Look, menu & widgets", "Cameras" to "Smart home", "Background & glass" to "Background & screensaver", "Screensaver" to "Background & screensaver",
     "Music" to "Music & app rows", "Hue lights" to "Smart home", "Remote mapping" to "System", "Performance" to "System", "Manage from phone" to "System",
     "Sync" to "System", "System" to "System", "About" to "About")
 /** The section that holds what section [old] of the 19 earlier ones held (the one Settings was left on, kept across the update). */
@@ -3818,3 +3851,5 @@ internal object KeyPages {
     const val PIXABAY = "https://pixabay.com/api/docs/"
     const val SIMKL = "https://simkl.com/settings/developer/new/"
 }
+
+internal fun motionName(m: String) = when (m) { "off" -> "Off"; "selected" -> "Only the selected one"; else -> "All" }

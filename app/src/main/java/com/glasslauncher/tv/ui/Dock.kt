@@ -268,12 +268,12 @@ object TileSkin {
 
 /** A glass panel, or with *Same colours everywhere* a flat one in the icons' colour ([darkInk]: its writing is dark). */
 @Composable
-fun SkinPanel(modifier: Modifier, radius: Dp, style: String, darken: Float, darkInk: Boolean, content: @Composable BoxScope.() -> Unit) {
+fun SkinPanel(modifier: Modifier, radius: Dp, style: String, darken: Float, darkInk: Boolean, refract: Boolean = true, content: @Composable BoxScope.() -> Unit) {
     val skin = TileSkin.forPanels()
     // (The content stays where it is whichever is behind it: swapped as a whole, the menu was built anew when the
     // colours went on or off, and the selection in it was lost: his report, from the menu's own Floating icons row.)
     Box(modifier) {
-        if (skin == null) GlassPanel(Modifier.matchParentSize(), radius = radius, style = style, darken = darken) {}
+        if (skin == null) GlassPanel(Modifier.matchParentSize(), radius = radius, style = style, darken = darken, refract = refract) {}
         else Box(Modifier.matchParentSize().clip(RoundedCornerShape(radius)).background(TileSkin.panel(skin, darkInk)))
         content()
     }
@@ -469,7 +469,7 @@ internal fun Dock(
                         val edges = gridEdges(c, row.size, r, rows.size, allowUp = true)
                         val base = Modifier.weight(1f)
                             .then(if (idx == 0) Modifier.focusRequester(firstTile) else Modifier)
-                            .then(if (r == 0) Modifier.focusProperties { up = if (ChannelsUi.showing) ChannelsUi.entry else if (MusicUi.appsVisible.value && e?.pkg == MusicUi.DOCK_PKG) MusicUi.appsEntry else if (InputsUi.page.value && e?.pkg == com.glasslauncher.tv.data.Inputs.DOCK_PKG) InputsUi.entry else if (SearchUi.page.value && e?.pkg == SearchUi.DOCK_PKG) SearchUi.entry else heroFocus } else Modifier)
+                            .then(if (r == 0) Modifier.focusProperties { up = if (ChannelsUi.showing) ChannelsUi.entry else if (MusicUi.appsVisible.value && e?.pkg == MusicUi.DOCK_PKG) MusicUi.appsEntry else if (InputsUi.page.value && e?.pkg == com.glasslauncher.tv.data.Inputs.DOCK_PKG) InputsUi.entry else if (WidgetsUi.rowPage.value && e?.pkg == WidgetsUi.DOCK_PKG) WidgetsUi.rowEntry else if (SearchUi.page.value && e?.pkg == SearchUi.DOCK_PKG) SearchUi.entry else heroFocus } else Modifier)
                         if (e == null) {
                             key(FOLDER) {
                                 FolderTile(
@@ -650,7 +650,7 @@ private fun StripDock(
                     .then(if (i == 0) Modifier.focusRequester(firstTile) else Modifier)
                     .focusProperties {
                         left = focus[(i - 1 + n) % n]; right = focus[(i + 1) % n]
-                        up = if (ChannelsUi.showing) ChannelsUi.entry else if (MusicUi.appsVisible.value && e?.pkg == MusicUi.DOCK_PKG) MusicUi.appsEntry else if (InputsUi.page.value && e?.pkg == com.glasslauncher.tv.data.Inputs.DOCK_PKG) InputsUi.entry else if (SearchUi.page.value && e?.pkg == SearchUi.DOCK_PKG) SearchUi.entry else heroFocus
+                        up = if (ChannelsUi.showing) ChannelsUi.entry else if (MusicUi.appsVisible.value && e?.pkg == MusicUi.DOCK_PKG) MusicUi.appsEntry else if (InputsUi.page.value && e?.pkg == com.glasslauncher.tv.data.Inputs.DOCK_PKG) InputsUi.entry else if (WidgetsUi.rowPage.value && e?.pkg == WidgetsUi.DOCK_PKG) WidgetsUi.rowEntry else if (SearchUi.page.value && e?.pkg == SearchUi.DOCK_PKG) SearchUi.entry else heroFocus
                     }
                 androidx.compose.runtime.CompositionLocalProvider(LocalEdge provides edge) {
                     if (e == null) key(FOLDER) {
@@ -846,7 +846,7 @@ private fun TilesDock(
                     .focusProperties {
                         left = if (i > 0) focus[i - 1] else FocusRequester.Cancel
                         right = if (i < items.lastIndex) focus[i + 1] else FocusRequester.Cancel
-                        up = if (ChannelsUi.showing) ChannelsUi.entry else if (MusicUi.appsVisible.value && e?.pkg == MusicUi.DOCK_PKG) MusicUi.appsEntry else if (InputsUi.page.value && e?.pkg == com.glasslauncher.tv.data.Inputs.DOCK_PKG) InputsUi.entry else if (SearchUi.page.value && e?.pkg == SearchUi.DOCK_PKG) SearchUi.entry else heroFocus
+                        up = if (ChannelsUi.showing) ChannelsUi.entry else if (MusicUi.appsVisible.value && e?.pkg == MusicUi.DOCK_PKG) MusicUi.appsEntry else if (InputsUi.page.value && e?.pkg == com.glasslauncher.tv.data.Inputs.DOCK_PKG) InputsUi.entry else if (WidgetsUi.rowPage.value && e?.pkg == WidgetsUi.DOCK_PKG) WidgetsUi.rowEntry else if (SearchUi.page.value && e?.pkg == SearchUi.DOCK_PKG) SearchUi.entry else heroFocus
                     }
                 androidx.compose.runtime.CompositionLocalProvider(LocalEdge provides edge) {
                     if (e == null) key(FOLDER) {

@@ -713,8 +713,8 @@ fun SaverTrailers(app: GlassApp) {
                 toast(ctx, if (now) "Liked · ${it.name}" else "Like removed · ${it.name}")
             },
             PopOption(if (muted) "Sound on" else "Sound off") { muted = !muted; st.saverTrailerMute = muted; cur = cur?.let { c -> c.first to c.second.copy(rev = ++rev) } },
-            PopOption("Volume", "$volume %") {
-                // Up in steps of 10 %, then round again from 10 %.
+            // (◀ ▶: down and up in steps of 10 %, his ask; OK: up, then round again from 10 %.)
+            PopOption("Volume", adjust = { d -> volume = (volume + d * 10).coerceIn(10, 100); st.saverTrailerVolume = volume }, value = { "${st.saverTrailerVolume} %" }) {
                 volume = if (volume >= 100) 10 else volume + 10; st.saverTrailerVolume = volume
                 toast(ctx, "Trailer volume $volume %")
             },

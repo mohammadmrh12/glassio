@@ -646,7 +646,9 @@ private fun MusicButton(size: Dp, look: String, light: Boolean, modifier: Modifi
     var f by remember { mutableStateOf(false) }
     val sc by animateFloatAsState(if (f) 1.12f else 1f, androidx.compose.animation.core.spring(0.7f, 700f), label = "mb")
     val skin = TileSkin.plate.value
-    val (bg, fg) = if (skin != null) (if (f) TileSkin.picked(skin) else skin) to TileSkin.ink(skin) else when (look) {
+    // (Selected: white with a dark mark whatever the colour, his ask: in a colour, a deeper shade of it couldn't be seen
+    // on the glass (Still Glass with red).)
+    val (bg, fg) = if (skin != null) (if (f) Color.White.copy(alpha = 0.95f) to Color(0xFF111114) else skin to TileSkin.ink(skin)) else when (look) {
         "white" -> if (f) Color.Black to Color.White else Color.White.copy(alpha = 0.92f) to Color.Black
         "black" -> if (f) Color.White to Color.Black else Color.Black.copy(alpha = 0.7f) to Color.White
         else -> if (f) (if (light) Color(0xFF111114) else Color.White.copy(alpha = 0.95f)) to (if (light) Color.White else Color.Black)
@@ -654,7 +656,7 @@ private fun MusicButton(size: Dp, look: String, light: Boolean, modifier: Modifi
     }
     Box(
         modifier.graphicsLayer { scaleX = sc; scaleY = sc }.size(size).clip(CircleShape).background(bg)
-            .then(if (skin != null && f && !TileSkin.deepen) Modifier.border(1.4.dp, fg.copy(alpha = 0.9f), CircleShape) else Modifier)
+
             .onFocusChanged { f = it.isFocused }
             // Back: always to the home screen's own Back (unhandled here, the first press only moved the selection
             // off the button and nothing happened).

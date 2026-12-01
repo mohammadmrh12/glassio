@@ -102,6 +102,7 @@ class ScreensaverActivity : ComponentActivity() {
         override fun onReceive(c: android.content.Context, i: android.content.Intent) { if (!isFinishing) finish() }
     }
     override fun onStart() {
+        SaverControl.inSaver = true
         super.onStart()
         runCatching {
             val f = android.content.IntentFilter(android.content.Intent.ACTION_DREAMING_STARTED)
@@ -110,6 +111,7 @@ class ScreensaverActivity : ComponentActivity() {
         }
     }
     override fun onStop() {
+        SaverControl.inSaver = false
         runCatching { unregisterReceiver(dreamReceiver) }
         super.onStop()
         // Out of sight (Home pressed, another app opened over it): it ends. Left behind the home screen it kept

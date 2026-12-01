@@ -2,6 +2,26 @@
 
 What changed in each version of Glassio. Downloads: [Releases](https://github.com/mohammadmrh12/glassio/releases) · [العربية](docs/CHANGELOG.ar.md)
 
+## 5.3.0 — widgets everywhere, new widgets, live alerts
+
+- **The widgets row above the dock** (#73): with the Widgets icon selected, your widgets stand in a row above the dock,
+  with their own order (hold OK: move one, its options, or take it out; ＋ adds more). It is on by default (the icon's
+  menu, or *The icon shows*, switches it to the board).
+- **Widgets over any app** (#73): the Widgets remote button in another app, or over a screensaver, shows the row's
+  widgets over it for a quick look (*Over other apps*; needs the Home button service). Back closes it.
+- **Widgets on the home screen:** two small widgets pinned at the top (a clock, the weather, stocks, prayer times,
+  matches, a live camera…), or two of the board's picked for you every few minutes (*Change them by themselves*).
+- **New widgets** (#72): **Prayer times** worked out on the TV for your city (15 methods, an alert at the time or
+  before), **Matches** with live scores (ESPN without a key, football-data.org and API-Football with your own keys;
+  football and other sports), **Stocks**, and **Words of the day** (a verse, a hadith or a quote; OK shows the next).
+- **Live alerts** for goals and prayer times, over any app, in your theme's look. Off until you turn them on (menu →
+  Widgets, or Settings → Look, menu & widgets → *Live alerts*).
+- **Settings:** *Look & menu* is now *Look, menu & widgets*, with every widget setting in one group, and all of them in
+  the menu's Widgets page too. *Moving widgets* (all, only the selected one, or none) follows the performance mode.
+- **YouTube videos with sound** in the screensaver (Discussion #63); ◀ ▶ change the volume in the screensaver's menus.
+- **Fixes:** the Continue Watching cards never under a page above the dock; a pinned camera plays only while it is
+  seen; low-memory reports only when Glassio was on screen (#71); Home closes the widgets' board.
+
 ## 5.2.4 — a quicker start on slow TVs
 
 - **A quicker start on slow TVs:** Glassio's fonts are read ahead in the background; read the first time a screen

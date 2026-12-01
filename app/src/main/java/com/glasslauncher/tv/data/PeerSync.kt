@@ -92,7 +92,7 @@ object PeerSync {
         k in PERF -> "perf"
         // (Pexels' and Pixabay's keys with the other keys: they fell into "home", which is on by default, so a key went
         // to every following TV, and a follower's own key was removed when the main TV had none.)
-        k == "tmdbToken" || k == "unsplashKey" || k == "redditAppId" || k == "pexelsKey" || k == "pixabayKey" || prefixed(k, "ha") -> "keys"
+        k == "tmdbToken" || k == "unsplashKey" || k == "redditAppId" || k == "pexelsKey" || k == "pixabayKey" || k == "footballDataKey" || k == "apiFootballKey" || prefixed(k, "ha") -> "keys"
         k == "hueIp" || k == "hueUser" -> "hue"
         NEVER_PREFIX.any { prefixed(k, it) } -> null
         k == "cameras" || k == "cornerCamera" || prefixed(k, "camera") || prefixed(k, "multi") || prefixed(k, "doorbell") -> "cameras"

@@ -354,14 +354,40 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                         modifier = Modifier.padding(start = (10 * s).dp, bottom = (6 * s).dp))
                     val back = { target = widgetsRow; widgetsPage = false }
                     // Controls only (his ask): the board, the store, Widget home.
+                    // (In order, his ask: the board and the store; the home screen; the icon and its row; the look; the alerts.)
+                    val pinNames = listOf(0 to "Off", 5 to "Every 5 min", 15 to "Every 15 min", 30 to "Every 30 min", 60 to "Every hour")
                     val opts = listOf<Triple<String, String, () -> Unit>>(
-                        Triple("All widgets", "${Widgets.list(st).size}") { onClose(); WidgetsUi.open(ctx as? android.app.Activity, 350) },
-                        Triple("Widget size", when { st.widgetsScale > 0.9f -> "Standard"; st.widgetsScale > 0.75f -> "Smaller"; else -> "Smallest" }) {
-                            st.widgetsScale = when { st.widgetsScale > 0.9f -> 0.82f; st.widgetsScale > 0.75f -> 0.68f; else -> 1f } },
-                        Triple("Widget home", if (st.widgetsHomeMode) "On" else "Off") { st.widgetsHomeMode = !st.widgetsHomeMode; if (st.widgetsHomeMode) onClose() },
+                        Triple("All widgets", "${Widgets.boardList(st).size}") { onClose(); WidgetsUi.open(ctx as? android.app.Activity, 350) },
                         Triple("Widget store", "${Widgets.KINDS.size} ›") {
                             pickList = PickDialog("Widget store", "OK adds it to the board", Widgets.KINDS.map { k -> PickRow(k.name, k.what, { "＋" }) { Widgets.add(st, k.key); toast(ctx, com.glasslauncher.tv.data.I18n.tr(k.name) + " · " + com.glasslauncher.tv.data.I18n.tr("added")) } }, st.menuStyle)
                         },
+                        Triple("Widget home", if (st.widgetsHomeMode) "On" else "Off") { st.widgetsHomeMode = !st.widgetsHomeMode; if (st.widgetsHomeMode) onClose() },
+                        // The home screen: what is pinned there, and whether it changes by itself.
+                        Triple("On the home screen", "${Widgets.list(st).count { Widgets.kind(it.kind).mini && Widgets.pinned(it) }} ›") {
+                            pickList = PickDialog("On the home screen", "Small at the top left, two at most · OK pins or unpins", pinRows(app), st.menuStyle)
+                        },
+                        // (Only while a camera is pinned: which camera it shows.)
+                    ) + listOfNotNull(
+                        LiveAlerts.pinnedCam(st)?.let { Triple<String, String, () -> Unit>("Pinned camera", LiveAlerts.pinnedCamName(st)) { LiveAlerts.nextPinnedCam(app) } },
+                    ) + listOf<Triple<String, String, () -> Unit>>(
+                        Triple("Change them by themselves", pinNames.firstOrNull { it.first == st.widgetsPinShuffle }?.second ?: "Off") {
+                            val l = pinNames.map { it.first }; st.widgetsPinShuffle = l[(l.indexOf(st.widgetsPinShuffle) + 1).mod(l.size)] },
+                        // The dock's icon and its row.
+                        Triple("Icon in the dock", if (st.widgetsDock) "On" else "Off") { st.widgetsDock = !st.widgetsDock; if (st.widgetsDock) app.apps.placeNearFront(WidgetsUi.DOCK_PKG); app.apps.reload() },
+                        Triple("The icon shows", if (st.widgetsDockPage == "row") "A row above the dock" else "The board on OK") { st.widgetsDockPage = if (st.widgetsDockPage == "row") "board" else "row" },
+                        // The look.
+                        Triple("Look of the widgets", Widgets.LOOKS.firstOrNull { it.first == st.widgetsLook }?.second ?: "") {
+                            val keys = Widgets.LOOKS.map { it.first }; st.widgetsLook = keys[(keys.indexOf(st.widgetsLook) + 1).mod(keys.size)] },
+                        Triple("Widget size", when { st.widgetsScale > 0.9f -> "Standard"; st.widgetsScale > 0.75f -> "Smaller"; else -> "Smallest" }) {
+                            st.widgetsScale = when { st.widgetsScale > 0.9f -> 0.82f; st.widgetsScale > 0.75f -> 0.68f; else -> 1f } },
+                        Triple("Moving widgets", motionName(st.widgetsMotion)) { st.widgetsMotion = when (st.widgetsMotion) { "all" -> "selected"; "selected" -> "off"; else -> "all" } },
+                        Triple("Page behind the board", "${(st.widgetsDim * 100).roundToInt()} %") { st.widgetsDim = (((st.widgetsDim * 20).roundToInt() + 2) % 20) / 20f },
+                        Triple("▶ at the edge leaves the board", if (st.widgetsEdgeExit) "On" else "Off") { st.widgetsEdgeExit = !st.widgetsEdgeExit },
+                        Triple("Over other apps", if (st.widgetsOverApps) "On" else "Off") { st.widgetsOverApps = !st.widgetsOverApps },
+                        // The live alerts (#72; always here: choosing one with no such widget adds it).
+                        Triple("Match alerts", LiveAlerts.matchModeName(st)) { LiveAlerts.nextMatchMode(app) },
+                        Triple("Prayer alerts", LiveAlerts.prayerModeName(st)) { LiveAlerts.nextPrayerMode(app) },
+                        Triple("Test an alert", "Goal · Prayer") { LiveAlerts.testMatch(app); LiveAlerts.testPrayer(app) },
                     )
                     opts.forEachIndexed { i, (label, value, act) ->
                         MenuRow(s, light, label, value, modifier = Modifier.focusRequester(reqs[i]), onFocused = { current = i },

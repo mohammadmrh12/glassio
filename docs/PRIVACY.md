@@ -10,7 +10,7 @@ TV unless you choose to send a problem report, and you see all of it before it g
 
 - Your settings, your dock and icons, your Library and Continue Watching lists, your profiles.
 - The sign-in tokens of the services you connect (Nuvio, Stremio, Trakt, Simkl, your Jellyfin server) and the keys
-  you type in (TMDB, Unsplash, Pexels, Pixabay, Philips Hue, Home Assistant, camera links). A password typed to sign in is sent to that service
+  you type in (TMDB, Unsplash, Pexels, Pixabay, football-data.org, API-Football, Philips Hue, Home Assistant, camera links). A password typed to sign in is sent to that service
   only and is not kept.
 - The list of apps installed on the TV: it is what a home screen shows. It is never sent anywhere.
 - A backup is a file on your TV (Downloads), made when you ask for one.
@@ -26,7 +26,10 @@ as any website does, and what is asked for:
 | Nuvio, Stremio, Trakt, Simkl (only when you sign in) | Your own lists and progress there, with your token. A profile's PIN set in Nuvio is checked by Nuvio: the digits you type go to it, and only a salted hash of the PIN it accepted stays on the TV. A PIN made in Glassio never leaves the TV |
 | Your Jellyfin server (only when you connect it) | Its libraries, your progress and favourites there, and their pictures, with your token |
 | Wikidata, JustWatch (with *Play opens the streaming app* on, or from the search) | A title's id and your country, to find where it can be watched and its page in a streaming app |
-| Open-Meteo, OpenStreetMap Nominatim | The city you typed, for the weather and the place name |
+| Open-Meteo, OpenStreetMap Nominatim | The city you typed, for the weather, the place name and the prayer times (worked out on the TV from that place) |
+| ESPN, football-data.org and API-Football (the last two with your key) | The leagues and days asked for, when a Matches widget is on the board |
+| Yahoo Finance | The symbols you chose, when a Stocks widget is on the board |
+| alquran.cloud, jsDelivr (the open hadith-api collections), ZenQuotes | The day's verse, hadith or quote, and the language, when a Words of the day widget is on the board |
 | Unsplash, Pexels and Pixabay (each with your key), Bing and Windows Spotlight (Microsoft), Wikimedia Commons, the Cleveland Museum of Art (paintings), Apple and GitHub (aerial videos and their list) | Background pictures and videos, when you choose that source; for Pexels and Pixabay, the words you chose |
 | wsrv.nl | Simkl's posters, resized |
 | YouTube (oEmbed and thumbnails) | The artwork of a video playing in a music app |
@@ -45,7 +48,7 @@ Glassio sends none of this to the developer.
 - **Accessibility service** (optional, turned on by you): to notice the buttons of your remote and which app is in
   front (its name only), so the Home button opens Glassio, the remote buttons you choose do what you set, Recent apps
   lists the apps you used, Glassio comes back when you leave an app it opened, it waits while the TV asks you to allow
-  USB debugging, and a camera or the doorbell can show over another app. It does not read what is on the screen or
+  USB debugging, and a camera, the doorbell, your widgets or an alert can show over another app. It does not read what is on the screen or
   what you type; what it notices stays on the TV, and nothing is collected or shared.
 - **Notification access** (optional): to follow what a music app is playing (the song, the artist, its artwork) and
   show it. It stays on the TV.

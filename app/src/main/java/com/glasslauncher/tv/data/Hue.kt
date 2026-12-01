@@ -618,4 +618,6 @@ object HueSync {
 
     /** Glassio is back on screen: the lights' state is read again before the next colours (you may have changed it). */
     fun resume() { active = true; sentKey.clear(); lastXy.clear() }
+    /** The colours are sent again at the next picture (their brightness changed from a widget). */
+    fun nudge() { sentKey.clear(); lastXy.clear() }
 }

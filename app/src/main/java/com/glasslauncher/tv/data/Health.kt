@@ -179,8 +179,14 @@ object Health {
                 offer(app, "native", "Glassio closed in native code (a decoder or the GPU)$where", x.description.orEmpty() + "\n" + DeviceFacts.line(app), x.description.orEmpty().take(80))
             }
             android.app.ApplicationExitInfo.REASON_LOW_MEMORY -> {
-                val n = p.getInt("lowmem", 0) + 1; p.edit().putInt("lowmem", n).apply()
-                event("lowmem", "Android closed Glassio for memory", "PSS ${x.pss / 1024} MB")
+                // Closed while on screen (or just behind a window): a problem. Closed in the background, Android making
+                // room for the app in use: what it does with any app on a small TV, not counted (#71: 0-83 MB, behind).
+                // (Foreground or visible only: with the Home button service bound, a Glassio behind another app is a
+                // "foreground service" (125), which is no "on screen".)
+                val seen = x.importance == android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND ||
+                    x.importance == android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE
+                event("lowmem", "Android closed Glassio for memory" + (if (seen) "" else " (in the background)") + where, "PSS ${x.pss / 1024} MB")
+                val n = if (seen) (p.getInt("lowmem", 0) + 1).also { p.edit().putInt("lowmem", it).apply() } else 0
                 if (n >= 3) offer(app, "lowmem", "Android keeps closing Glassio for memory", "Closed for memory $n times · last PSS ${x.pss / 1024} MB, RSS ${x.rss / 1024} MB\n" + DeviceFacts.line(app), "lowmem")
             }
             android.app.ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> event("cpu", "Android closed Glassio for using too much$where", x.description.orEmpty())

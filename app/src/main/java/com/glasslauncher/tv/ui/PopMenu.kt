@@ -63,6 +63,9 @@ class PopOption(
     val trailing: String = "",
     /** Opens a page of pictures in the menu instead of closing it. */
     val thumbs: PopThumbs? = null,
+    /** ◀ ▶ on the row change its value (-1 / +1) and the menu stays open (a volume); [value] is what it shows then. */
+    val adjust: ((Int) -> Unit)? = null,
+    val value: (() -> String)? = null,
     val onClick: () -> Unit = {},
 )
 
@@ -95,6 +98,8 @@ fun PopMenuHost(state: PopState?, s: Float, style: String, onDismiss: () -> Unit
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 private fun PopMenu(state: PopState, s: Float, style: String, onDismiss: () -> Unit) {
+    // (Read by the rows with a value, so ◀ ▶ show the new one at once.)
+    var valueRev by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     val light = style == "bow"
     val ink = if (light) Color(0xFF111114) else Color.White
     var page by remember { mutableStateOf<PopThumbs?>(null) }
@@ -158,6 +163,12 @@ private fun PopMenu(state: PopState, s: Float, style: String, onDismiss: () -> U
                             androidx.compose.ui.input.key.Key.DirectionLeft -> androidx.compose.ui.focus.FocusDirection.Left
                             else -> androidx.compose.ui.focus.FocusDirection.Right
                         }
+                        // A row with a value: ◀ ▶ change it there (a volume), the menu stays.
+                        val adj = if (page == null) state.options.getOrNull(rowAt)?.adjust else null
+                        if (adj != null && (dir == androidx.compose.ui.focus.FocusDirection.Left || dir == androidx.compose.ui.focus.FocusDirection.Right)) {
+                            adj(if (dir == androidx.compose.ui.focus.FocusDirection.Left) -1 else 1); valueRev++
+                            return@onPreviewKeyEvent true
+                        }
                         // Rows: only Up / Down; pictures: only Left / Right.
                         val inList = if (page == null) dir == androidx.compose.ui.focus.FocusDirection.Up || dir == androidx.compose.ui.focus.FocusDirection.Down
                             else dir == androidx.compose.ui.focus.FocusDirection.Left || dir == androidx.compose.ui.focus.FocusDirection.Right
@@ -180,7 +191,7 @@ private fun PopMenu(state: PopState, s: Float, style: String, onDismiss: () -> U
                     Text(p?.title ?: state.title, color = ink.copy(alpha = 0.6f), fontSize = (10.5f * s).sp, fontWeight = FontWeight.Medium,
                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = (10 * s).dp, top = (4 * s).dp, bottom = (6 * s).dp))
                     if (p == null) state.options.forEachIndexed { i, o ->
-                        PopRow(o, s, ink, light, (if (i == 0) Modifier.focusRequester(first) else Modifier).onFocusChanged { if (it.isFocused) rowAt = i }) {
+                        PopRow(o, s, ink, light, (if (i == 0) Modifier.focusRequester(first) else Modifier).onFocusChanged { if (it.isFocused) rowAt = i }, valueRev) {
                             if (o.thumbs != null) page = o.thumbs else { onDismiss(); o.onClick() }
                         }
                     } else ThumbStrip(p, s, first, { thumbAt = it }) { url -> onDismiss(); p.onPick(url) }
@@ -191,7 +202,7 @@ private fun PopMenu(state: PopState, s: Float, style: String, onDismiss: () -> U
 }
 
 @Composable
-private fun PopRow(o: PopOption, s: Float, ink: Color, light: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun PopRow(o: PopOption, s: Float, ink: Color, light: Boolean, modifier: Modifier, rev: Int = 0, onClick: () -> Unit) {
     var f by remember { mutableStateOf(false) }
     val bg by animateFloatAsState(if (f) 1f else 0f, tween(120), label = "row")
     Row(
@@ -206,8 +217,10 @@ private fun PopRow(o: PopOption, s: Float, ink: Color, light: Boolean, modifier:
         val c = if (f) (if (light) Color.White else Color(0xFF111114)) else ink
         Text(o.label, color = c, fontSize = (12.5f * s).sp, fontWeight = if (f) FontWeight.SemiBold else FontWeight.Medium,
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-        if (o.trailing.isNotBlank() || o.thumbs != null)
-            Text(if (o.thumbs != null) "›" else o.trailing, color = c.copy(alpha = 0.7f), fontSize = (12.5f * s).sp, fontWeight = FontWeight.Medium)
+        @Suppress("UNUSED_EXPRESSION") rev
+        val shown = o.value?.invoke() ?: o.trailing
+        if (shown.isNotBlank() || o.thumbs != null)
+            Text(if (o.thumbs != null) "›" else if (o.adjust != null && f) "◀ $shown ▶" else shown, color = c.copy(alpha = 0.7f), fontSize = (12.5f * s).sp, fontWeight = FontWeight.Medium)
     }
 }
 

@@ -220,6 +220,7 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
             val r = object : android.content.BroadcastReceiver() {
                 override fun onReceive(c: android.content.Context, i: android.content.Intent) {
                     // (A sleep timer still running has nothing left to do, and must not go off at the next wake.)
+                    if (i.action == android.content.Intent.ACTION_SCREEN_OFF) android.os.Handler(android.os.Looper.getMainLooper()).post { com.glasslauncher.tv.ui.WidgetsOverlay.close() }
                     if (i.action == android.content.Intent.ACTION_SCREEN_OFF) com.glasslauncher.tv.data.SleepTimer.screenOff()
                     if (i.action == android.content.Intent.ACTION_SCREEN_ON) {
                         val slept = if (offSince > 0L) android.os.SystemClock.elapsedRealtime() - offSince else 0L
@@ -269,6 +270,8 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
         com.glasslauncher.tv.data.NuvioLaunch.jellyfinCw = { k -> cw.jellyfinRef(k) }
         com.glasslauncher.tv.ui.SaverPlan.start(this)
         weather = com.glasslauncher.tv.data.Weather(settings, http, scope).also { it.start() }
+        // The matches and the prayer alerts (#72), while such a widget is on the board.
+        com.glasslauncher.tv.ui.WidgetWatch.start(this)
         library = com.glasslauncher.tv.data.Library(this, settings, http, cw.trakt, scope, cw.simkl)
         platformRows = com.glasslauncher.tv.data.PlatformRows(this, settings, http)
         // The profiles' names and pictures as they are in Nuvio now (a little after the start, off the main thread).

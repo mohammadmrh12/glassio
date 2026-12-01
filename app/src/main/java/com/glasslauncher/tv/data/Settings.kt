@@ -176,6 +176,12 @@ class Settings(private val ctx: Context) {
      * which keeps the look as it is (resolution, glass, pictures, animations) and only keeps less ready and works less.
      */
     val lean: Boolean get() = memTier == 0 || perfMode == "lite"
+    /**
+     * What moves in the widgets (game previews, the weather's sky, a clock's seconds, the music's bars): "all", "selected"
+     * (only the widget selected; the rest stand still: nothing lost, his ask) or "off". Saved: the person's; else by
+     * the performance: Performance and Lite, a small TV → "selected".
+     */
+    var widgetsMotion: String get() = s("widgetsMotion", if (lean || perfMode == "performance") "selected" else "all"); set(v) = putS("widgetsMotion", v)
     /** The tier Auto picked, for display. */
     val autoTier: String by lazy { deviceTier() }
     /** What this TV is, in a few words (memory, Android, cores, graphics). */
@@ -943,6 +949,20 @@ class Settings(private val ctx: Context) {
     var pexelsQuery: String get() = s("pexelsQuery", "aerial"); set(v) = putS("pexelsQuery", v.trim())
     /** Pixabay's free videos (pixabay.com/api): the person's own key; the words are [pexelsQuery], one setting for both. */
     var pixabayKey: String get() = s("pixabayKey", ""); set(v) = putS("pixabayKey", v.trim())
+    /** The Matches widget's own keys (optional): football-data.org and API-Football, for leagues ESPN doesn't carry. The TV's. */
+    var footballDataKey: String get() = s("footballDataKey", ""); set(v) = putS("footballDataKey", v.trim())
+    /** What the Widgets icon in the dock shows when selected: "board" (OK opens the board, as before) or "row" (#73: the
+     *  widgets in a row above the dock, like an app's rows; OK still opens the board). */
+    var widgetsDockPage: String get() = s("widgetsDockPage", "row"); set(v) = putS("widgetsDockPage", v)
+    /** The widgets pinned on the home screen change by themselves: two of the board's at random, every N minutes (0: off). */
+    var widgetsPinShuffle: Int get() = i("widgetsPinShuffle", 0); set(v) = putI("widgetsPinShuffle", v)
+    /** The row above the dock has its own widgets (set once from the board's). */
+    var widgetsRowInit: Boolean get() = b("widgetsRowInit", false); set(v) = putB("widgetsRowInit", v)
+    /** The Widgets remote button outside Glassio shows the widgets over the app in front (#73) instead of opening Glassio. */
+    var widgetsOverApps: Boolean get() = b("widgetsOverApps", true); set(v) = putB("widgetsOverApps", v)
+    /** ▶ at the widgets board's right edge goes back to the home screen (#73). */
+    var widgetsEdgeExit: Boolean get() = b("widgetsEdgeExit", true); set(v) = putB("widgetsEdgeExit", v)
+    var apiFootballKey: String get() = s("apiFootballKey", ""); set(v) = putS("apiFootballKey", v.trim())
     /** The screensaver starts with the video the aerial background is showing, and the background goes on with the one the screensaver ended on. */
     var saverSameVideo: Boolean get() = b("saverSameVideo", true); set(v) = putB("saverSameVideo", v)
     /** The screensaver drawn on the home screen itself (no screen of its own): see HomeSaver. */

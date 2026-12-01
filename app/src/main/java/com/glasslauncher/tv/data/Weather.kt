@@ -92,6 +92,24 @@ class Weather(private val settings: Settings, private val http: Http, private va
         return null
     }
 
+    /**
+     * The weather's city as a place on the map (the prayer times need it), found as the weather finds it and kept.
+     * Off the main thread: it may ask the map services the first time.
+     */
+    fun coords(): Pair<Double, Double>? {
+        val city = settings.weatherPlace.ifBlank { return null }
+        place?.takeIf { it.first == city }?.let { return it.second to it.third }
+        // (A city not found is asked again after 2, 10, then 30 minutes: the map services ask for few requests.)
+        val (fails, at) = notFound[city] ?: (0 to 0L)
+        if (fails > 0 && System.currentTimeMillis() - at < listOf(2, 10, 30)[(fails - 1).coerceAtMost(2)] * 60_000L) return null
+        val ll = locate(city) ?: run { notFound[city] = (fails + 1) to System.currentTimeMillis(); return null }
+        notFound.remove(city)
+        place = Triple(city, ll.first, ll.second)
+        return ll
+    }
+
+    private val notFound = java.util.concurrent.ConcurrentHashMap<String, Pair<Int, Long>>()
+
     /** Called when the city changes in Settings. */
     fun reload() { place = null; scope.launch(Dispatchers.IO) { runCatching { refresh() } } }
 

@@ -42,7 +42,7 @@ import com.glasslauncher.tv.GlassApp
  */
 object WhatsNew {
     /** Bumped when the tour has new pages: everyone who updates sees it once. */
-    const val ID = 76
+    const val ID = 77
 
     /** [support]: the page ends with "Send a gift card" and "Done" instead of "Next". */
     class Page(val title: String, val points: List<String>, val where: String, val qr: String? = null, val support: Boolean = false)
@@ -65,16 +65,25 @@ object WhatsNew {
     // A welcome first, then everything new since 4.0.0, newest last, then GitHub and support.
     val PAGES = listOfNotNull(
         Page("Welcome to Glassio 5", listOf(
-            "Everything new since Glassio 4.0, page by page, 5's first. Your setup stays as it is: each new thing is a choice.",
+            // (His ask: an apology for the many updates, and why.)
+            "Sorry for so many updates lately. Each one is to make Glassio better to use, and to build for what comes next. Thank you for your patience.",
+            "Everything new since Glassio 4.0, page by page, the newest first. Your setup stays as it is: each new thing is a choice.",
             "Something wrong? Settings → About → Report a problem.",
             "Press ▶ to see what's new.",
         ), "Settings → About → What's new"),
+        // (New in 5.3.)
+        Page("Widgets everywhere", listOf(
+            "Your widgets in a row above the dock when the Widgets icon is selected, with their own order: hold OK to move one, take it out or set it up; ＋ adds more.",
+            "Two small widgets pinned at the top of the home screen (or chosen for you every few minutes), and the Widgets remote button shows them over any app or screensaver.",
+            "New widgets: prayer times, football and other sports with live scores, stocks, and a verse, hadith or quote of the day.",
+            "Live alerts for goals and prayer times, off until you turn them on: menu → Widgets.",
+        ), "Menu → Widgets · Settings → Look, menu & widgets"),
         // (New in 5.2.)
         Page("Widgets", listOf(
             "A board of widgets over the home screen, or as the home screen itself: clock, weather with a moving sky, calendar, now playing, a live camera, Hue rooms, TV info, notes, games and more.",
             "Your own picture behind them from the phone, or a ready one; one look and colour for all of them.",
             "Glassio watches itself (Health) and offers a short report when something goes wrong; apps can open with an animation.",
-        ), "Dock → Widgets · Settings → Look & menu → Widgets"),
+        ), "Dock → Widgets · Settings → Look, menu & widgets → Widgets"),
         // (New in 5.1.)
         Page("New in 5.1", listOf(
             "Favourite photos: ♥ the photo on screen from the menu's Background page; Only favourites plays just them.",
@@ -92,11 +101,11 @@ object WhatsNew {
             "One colour through all the glass, with any dock: from a list of 23, or the colour of the picture, title or video behind.",
             "Same colours everywhere decides whether the menus, the island and the buttons take it too, or only the dock.",
             "The large clock and the top bar can take it as well.",
-        ), "Settings → Look & menu → Colour"),
+        ), "Settings → Look, menu & widgets → Colour"),
         Page("Share your look", listOf(
             "Your whole look as one short code: read it off the TV, scan it, or copy it from Manage from phone.",
             "Type or paste someone else's code and your look becomes theirs. Only the look: never accounts or apps.",
-        ), "Settings → Look & menu → Share this look"),
+        ), "Settings → Look, menu & widgets → Share this look"),
         Page("Clocks", listOf(
             "Clock style, one row for the screensaver and one for the background: the large clock, an analog one, Apple's or Netflix's small one, or none.",
             "The analog clock stands in the middle or at a side; on the screensaver it moves with each video.",

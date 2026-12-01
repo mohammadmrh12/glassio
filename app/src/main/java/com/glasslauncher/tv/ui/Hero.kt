@@ -694,7 +694,12 @@ internal fun HeroSection(
             if (info != null) com.glasslauncher.tv.saver.SaverInfo(app, info.first, infoChange, com.glasslauncher.tv.saver.InfoLook.background(settings), credit = info.second,
                 padTop = 30 * s, padBottom = if (settings.dockPos == "bottom") metrics.collapsedH + metrics.bottomMargin - 30 * s else 0f)
             // Continue Watching as small cards above the dock (*Continue Watching cards*): the dock's Up goes to them.
-            val cards = if (settings.bgContinue && settings.dockPos == "bottom") continueCards(app) else emptyList()
+            // (Not while another page stands above the dock (the widgets' row, the inputs, the music apps, an app's
+            // rows, the search): gone at once, never fading under it in the same place, his slow-motion video.)
+            val pageAbove = WidgetsUi.rowOn.value || InputsUi.on.value || MusicUi.appsOn.value || ChannelsUi.stagePkg.value != null || SearchUi.on.value
+            // (And back only once that page has faded out (240 ms): coming at once, they showed under it.)
+            val held by androidx.compose.runtime.produceState(pageAbove, pageAbove) { if (pageAbove) value = true else { kotlinx.coroutines.delay(260); value = false } }
+            val cards = if (settings.bgContinue && settings.dockPos == "bottom" && !pageAbove && !held) continueCards(app) else emptyList()
             if (cards.isNotEmpty())
                 ContinueCards(app, s, metrics.collapsedH + metrics.bottomMargin, metrics.cardsSide, cards, heroFocus, firstTile, onCustomUp)
             // Holds the dock's Up: opens the menu (or selects the settings button) straight away.
@@ -1217,10 +1222,11 @@ private fun HeroPlate(on: Boolean, zoom: Float, modifier: Modifier, radius: Dp, 
     // *Same colours everywhere* (the floating icons): their plate, deeper when selected, or with their line.
     val skin = TileSkin.plate.value
     if (skin != null) {
-        val bg by androidx.compose.animation.animateColorAsState(if (on) TileSkin.picked(skin) else skin, tween(140), label = "heroBtnSkin")
-        val ink = TileSkin.ink(skin)
-        Box(modifier.graphicsLayer { scaleX = sc; scaleY = sc }.clipR(radius).background(bg)
-            .then(if (on && !TileSkin.deepen) Modifier.border(1.4.dp, ink.copy(alpha = 0.9f), RoundedCornerShape(radius)) else Modifier), contentAlignment = Alignment.Center) {
+        // (Selected: white with dark writing, as the player's buttons: a deeper shade of the colour couldn't be seen on
+        // the glass, his video.)
+        val bg by androidx.compose.animation.animateColorAsState(if (on) Color.White.copy(alpha = 0.95f) else skin, tween(140), label = "heroBtnSkin")
+        val ink = if (on) Color(0xFF111114) else TileSkin.ink(skin)
+        Box(modifier.graphicsLayer { scaleX = sc; scaleY = sc }.clipR(radius).background(bg), contentAlignment = Alignment.Center) {
             content(ink)
         }
         return

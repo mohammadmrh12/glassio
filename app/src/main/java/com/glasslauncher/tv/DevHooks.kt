@@ -45,6 +45,13 @@ object DevHooks {
             ?: com.glasslauncher.tv.data.Glog.i("QA saver_end: no video playing")
         // A setting, without bringing Glassio to the front (over an app being watched).
         i.getStringExtra("pref")?.let { android.os.Handler(android.os.Looper.getMainLooper()).post { app.settings.debugSet(it) } }
+        // A remote button's job, as if it was pressed, without bringing Glassio forward: --es run_map widgets
+        if (i.hasExtra("run_map") && i.hasExtra("broadcast_map")) i.getStringExtra("run_map")?.let { act -> com.glasslauncher.tv.data.RemoteMap.run(app, com.glasslauncher.tv.data.RemoteMap.Map(0, act, "")) }
+        // The widgets over the app in front (#73), as the Widgets remote button shows them there.
+        if (i.getBooleanExtra("widgets_over", false)) android.os.Handler(android.os.Looper.getMainLooper()).post { com.glasslauncher.tv.HomeKeyService.instance?.let { com.glasslauncher.tv.ui.WidgetsOverlay.toggle(it) } }
+        // The alerts over another app (#72): a pretend goal, or any words.
+        if (i.getBooleanExtra("matches_goal", false)) com.glasslauncher.tv.data.Matches.fakeGoal()
+        i.getStringExtra("notice_test")?.let { t -> com.glasslauncher.tv.Notice.show(app, com.glasslauncher.tv.Notice.Card("Test", t.substringBefore('|'), t.substringAfter('|', ""), emptyList(), 8, null), false) }
     }
 
     /** The side menu is open (set by the home screen; for the QA focus watch). */
@@ -401,6 +408,21 @@ object DevHooks {
                 com.glasslauncher.tv.data.RemoteMap.run(app, com.glasslauncher.tv.data.RemoteMap.Map(0, act, ""))
             }, 1500)
         }
+        // Widgets for a test, at the front of the board (ids "qa…"; the person's own stay as they are, those past the board's
+        // room wait off it): --es widget_add "matches:l" (options after a second colon: "prayer:m:alert=0"); --ez widget_clear true.
+        i.getStringExtra("widget_add")?.let { a ->
+            val p = a.split(':'); val st = app.settings
+            val opts = p.getOrNull(2).orEmpty().split(';').filter { '=' in it }.associate { it.substringBefore('=') to it.substringAfter('=') }
+            val l = com.glasslauncher.tv.ui.Widgets.list(st)
+            com.glasslauncher.tv.ui.Widgets.save(st, listOf(com.glasslauncher.tv.ui.Widget("qa" + (l.count { it.id.startsWith("qa") } + 1), p[0], p.getOrElse(1) { "m" }, opts)) + l)
+        }
+        if (i.getBooleanExtra("widget_clear", false)) app.settings.let { st -> com.glasslauncher.tv.ui.Widgets.save(st, com.glasslauncher.tv.ui.Widgets.list(st).filterNot { it.id.startsWith("qa") }) }
+        // An alert in the corner, as a goal or a prayer would show it: --es notice_test "title|line".
+        i.getStringExtra("notice_test")?.let { t ->
+            com.glasslauncher.tv.Notice.show(app, com.glasslauncher.tv.Notice.Card("Test", t.substringBefore('|'), t.substringAfter('|', ""), emptyList(), 8, null), false)
+        }
+        // A goal in the first match shown (as if its score went up): the alert as it would come. --ez matches_goal true
+        if (i.getBooleanExtra("matches_goal", false)) com.glasslauncher.tv.data.Matches.fakeGoal()
         // ---- Measuring
         if (i.hasExtra("timing")) com.glasslauncher.tv.data.Glog.timing = i.getBooleanExtra("timing", false)
         if (i.hasExtra("video_ms")) com.glasslauncher.tv.ui.VideoFrames.interval = i.getLongExtra("video_ms", 66L)

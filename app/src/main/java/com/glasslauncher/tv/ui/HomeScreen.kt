@@ -1169,11 +1169,14 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                                 // (Up into the Music icon's player: still the Music icon's, Stop / pause come back to it.)
                                 if (!MusicUi.appsFocused && !MusicUi.stageFocused) MusicUi.appsOn.value = false
                                 if (!InputsUi.focused && !InputsUi.held()) InputsUi.on.value = false
+                                if (!WidgetsUi.rowFocused) WidgetsUi.rowOn.value = false
                                 if (!SearchUi.focused && !SearchUi.held()) SearchUi.on.value = false
                             }
                             return@LaunchedEffect
                         }
                         val inputsIcon = !dockMid && settings.inputsIcon && dockPkg == com.glasslauncher.tv.data.Inputs.DOCK_PKG
+                        // The Widgets icon with *The icon shows* a row (#73): its widgets above the dock, like Inputs.
+                        val widgetsIcon = !dockMid && settings.widgetsOn && settings.widgetsDockPage == "row" && dockPkg == WidgetsUi.DOCK_PKG
                         val searchIcon = SearchUi.inPlace(settings) && settings.searchOn && dockPkg == SearchUi.DOCK_PKG
                         val musicIcon = !dockMid && settings.musicOn && dockPkg == MusicUi.DOCK_PKG
                         val musicApp = !dockMid && !musicIcon && MusicUi.playerFor(ctx, settings, dockPkg)
@@ -1214,6 +1217,9 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                         val passWait = (gapMs + 120L).coerceIn(420L, 700L)
                         if (stepped) { dockMovedAt[0] = nowMs; dockStepPkg[0] = dockPkg }
                         SearchUi.passing.value = searchIcon && passing
+                        // (The widgets' row goes as soon as the selection leaves its icon, walking or not: it stayed while
+                        // the next icon's rows or player waited to come, his report.)
+                        if (!widgetsIcon) WidgetsUi.rowOn.value = false
                         // (Passing on from an icon whose page is up: that page goes now, not when the next one comes. It
                         // stayed for as long as the next icon waited, and across the ones after it while he walked on: the
                         // song's player over Stremio's icon and the input's, his report. After a rest, one press still
@@ -1227,7 +1233,7 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                         }
                         // (The same for every icon with a page of its own: on his dock the Search icon sits between the Music icon and
                         // SmartTube's rows, and walking past the three brought up three pages in turn.)
-                        val ownPage = musicIcon || musicApp || rows || inputsIcon || cats || AC.pkg.value != null
+                        val ownPage = musicIcon || musicApp || rows || inputsIcon || widgetsIcon || cats || AC.pkg.value != null
                         delay(if (searchIcon) (if (passing) passWait else 50) else if (fromSearch) 30 else if (ownPage) (if (passing) passWait else 240) else 90)
                         // (Another app's titles come in like the next slide. With nothing selected in the dock the list
                         // stays: Up to the carousel is how one of its titles is opened.)
@@ -1249,6 +1255,7 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                         MusicUi.dockApp.value = dockPkg.takeIf { musicApp }
                         MusicUi.appsOn.value = musicIcon
                         InputsUi.on.value = inputsIcon
+                        WidgetsUi.rowOn.value = widgetsIcon
                         SearchUi.on.value = searchIcon
                     }
                     LaunchedEffect(settings.channelsOn) { if (settings.channelsOn) com.glasslauncher.tv.data.Channels.start(ctx) }
@@ -1284,6 +1291,9 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                     val inputsPage = InputsUi.on.value && settings.inputsIcon && !folderOpen && screen == Screen.Home
                     val inputsShow = inputsPage && !expanded
                     androidx.compose.runtime.SideEffect { InputsUi.page.value = inputsPage }
+                    val wRowPage = WidgetsUi.rowOn.value && settings.widgetsOn && !folderOpen && screen == Screen.Home
+                    val wRowShow = wRowPage && !expanded
+                    androidx.compose.runtime.SideEffect { WidgetsUi.rowPage.value = wRowPage }
                     // The Search icon: its bar and the titles found, on the same page.
                     val searchPage = SearchUi.on.value && settings.searchOn && !folderOpen && screen == Screen.Home && SearchUi.inPlace(settings)
                     val searchShow = searchPage && !expanded
@@ -1294,7 +1304,7 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                     LaunchedEffect(appsShow) {
                         if (appsShow && MusicUi.stageFocused) { delay(60); runCatching { tileOf(MusicUi.DOCK_PKG)?.requestFocus() } }
                     }
-                    HeroSection(app, s, hidden = dockVeils || folderOpen || chanPage || appsPage || inputsPage || searchPage || (otherPageNow && !heroOwn), keepHidden = dockVeils || folderOpen || chanPage || appsPage || inputsPage || searchPage, quickHide = (chanPage || appsPage || inputsPage || searchPage || (otherPageNow && !heroOwn)) && !musicWas[0] && settings.bgMode == "carousel", paused = screen != Screen.Home || pop != null || WhatsNew.open.value || chanPage || appsPage || inputsPage, metrics = metrics, shownUrl = shownUrl, dockShown = dockShown,
+                    HeroSection(app, s, hidden = dockVeils || folderOpen || chanPage || appsPage || inputsPage || wRowPage || searchPage || (otherPageNow && !heroOwn), keepHidden = dockVeils || folderOpen || chanPage || appsPage || inputsPage || searchPage, quickHide = (chanPage || appsPage || inputsPage || searchPage || (otherPageNow && !heroOwn)) && !musicWas[0] && settings.bgMode == "carousel", paused = screen != Screen.Home || pop != null || WhatsNew.open.value || chanPage || appsPage || inputsPage, metrics = metrics, shownUrl = shownUrl, dockShown = dockShown,
                         // (Showing an app's catalogs: Down from the carousel goes back to that app, so its titles stay.)
                         heroFocus = heroFocus, firstTile = tileOf(com.glasslauncher.tv.data.AppCatalogs.pkg.value) ?: firstTile, onBackdrop = { backdrop = it },
                         onPop = { popReturn = heroFocus; pop = it },
@@ -1331,6 +1341,13 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                             onUp = toMenu,
                             onPickIcon = { e -> pickerFor = e })
                     }
+                    // The Widgets icon selected (#73): its widgets in a row, faded in and out like the inputs.
+                    val wRowA by animateFloatAsState(if (wRowShow) 1f else 0f, tween(if (wRowShow) 140 else 110), label = "widgetsRow")
+                    if (wRowShow || wRowA > 0.01f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = wRowA }) {
+                        WidgetsRowStage(app, s, bottom = metrics.collapsedH + metrics.bottomMargin + 18 * s, sideMargin = metrics.sideMargin,
+                            onDown = { if (!runCatching { tileOf(WidgetsUi.DOCK_PKG)?.requestFocus() ?: false }.getOrDefault(false)) runCatching { firstTile.requestFocus() } },
+                            onUp = toMenu)
+                    }
                     val searchA by animateFloatAsState(if (searchShow) 1f else 0f, tween(if (searchShow) 110 else 100), label = "searchPage")
                     // (Each thing's own alpha, no layer of the whole screen for the fade: one full-screen buffer less on the TV GPU.)
                     if (searchShow || searchA > 0.01f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = searchA; compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha }) {
@@ -1340,10 +1357,13 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                             toMenu = { if (!settings.searchStay) toMenu() })
                     }
                 }
+                val noticeK = androidx.compose.animation.core.animateFloatAsState(if (com.glasslauncher.tv.Notice.inApp.value != null) 1f else 0f, androidx.compose.animation.core.tween(220), label = "noticeTop")
                 if (DebugHide.intValue and 4 == 0) TopBar(app, s, gearReq, menuOpen = menuOpen, onSettings = { onScreen(Screen.Settings) },
                     // Opens at once, also right after closing: the focus now goes back to Play (not to this button) when
                     // the menu closes, so the old 400 ms wait only showed the settings button for a moment first.
-                    onMenu = { _ -> if (!menuOpen) menuOpen = true }, modifier = Modifier.fillMaxWidth().align(Alignment.TopStart))
+                    onMenu = { _ -> if (!menuOpen) menuOpen = true }, modifier = Modifier.fillMaxWidth().align(Alignment.TopStart)
+                        // (An alert in the corner hides what is under it, his ask: the top bar fades while it shows.)
+                        .graphicsLayer { alpha = 1f - noticeK.value })
                 // Your own background: the dock may sit in the middle or as a column on the left.
                 val customPos = if (settings.bgMode != "carousel") settings.dockPos else "bottom"
                 Dock(
@@ -1387,7 +1407,7 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
 // (Gone as soon as its icon is selected, before its page is up: it lingered over the bar for a moment.)
                 // (Not while the selection is only passing over its icon: the island went and came back at every crossing.)
                 val searchUp = SearchUi.page.value || SearchUi.full.value || (settings.searchOn && SearchUi.inPlace(settings) && ChannelsUi.dockPkg.value == SearchUi.DOCK_PKG && !SearchUi.passing.value)
-                val chanIsland0 = !searchUp && (ChannelsUi.shown.value || MusicUi.appsPage.value || InputsUi.page.value || (MusicUi.carouselApp.value && settings.musicMode))
+                val chanIsland0 = !searchUp && (ChannelsUi.shown.value || MusicUi.appsPage.value || InputsUi.page.value || WidgetsUi.rowPage.value || (MusicUi.carouselApp.value && settings.musicMode))
                 // (Never over the player itself: the Music icon's or a music app's own player showed it twice.)
                 val playerUp = stageWanted && !ChannelsUi.shown.value
                 val chanIsland = chanIsland0 && !playerUp
@@ -1415,10 +1435,12 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                     },
                 )
             }
-            if (screen == Screen.Home && !folderOpen && !boardUnder) UpdateBanner(app, s, Modifier.align(Alignment.TopEnd).padding(end = (34 * s).dp))
+            // (These two sit outside the home page's layer: they fade with it, so the screensaver on the home screen (One
+            // player) takes them away too, his report.)
+            if (screen == Screen.Home && !folderOpen && !boardUnder) UpdateBanner(app, s, Modifier.align(Alignment.TopEnd).padding(end = (34 * s).dp).graphicsLayer { alpha = homeAlphaState.value })
             // Small widgets at the top left (never selected), under the clock when the clock is there.
             if (screen == Screen.Home && !folderOpen && !WidgetsUi.showing(settings) && !SearchUi.page.value && !SearchUi.full.value)
-                MiniWidgets(app, s, "home", Modifier.align(Alignment.TopStart).padding(start = (48 * s).dp, top = ((if (settings.showClock && settings.clockPos != "right") 66 else 22) * s).dp))
+                MiniWidgets(app, s, "home", Modifier.align(Alignment.TopStart).graphicsLayer { alpha = homeAlphaState.value }.padding(start = (48 * s).dp, top = ((if (settings.showClock && settings.clockPos != "right") 66 else 22) * s).dp))
             // The widgets' board (#56) over the home screen: its dock icon, the menu, a remote button. Back closes it
             // and the selection goes back to the icon (or where it was).
             // (Drawn by MainActivity over everything, the dock and the island too; here: the selection back to the icon.)
@@ -1446,7 +1468,10 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
             val menuBottom = run {
                 val ownBg = settings.bgMode != "carousel"
                 val dockLow = !ownBg || settings.dockPos == "bottom"
-                if (!dockLow) 0f else metrics.collapsedH + metrics.bottomMargin + 8 * s + (if (ownBg && settings.bgContinue) 64 * s else 0f)
+                // (Above the widgets' row too while it is up: the menu opened over it, his photo.)
+                val g = Widgets.grid(settings)
+                val rowH = if (WidgetsUi.rowPage.value) (2 * g.cell + g.gap + 18) * s else 0f
+                if (!dockLow) 0f else metrics.collapsedH + metrics.bottomMargin + 8 * s + maxOf(if (ownBg && settings.bgContinue) 64 * s else 0f, rowH)
             }
             // (The widgets' board (#56) is drawn by MainActivity under all this, the home page not drawn over it; the menu
             // opens over the board from here.)
@@ -1464,7 +1489,7 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                     // (Into the search bar and the inputs too: their pages stay under the menu, the carousel's button doesn't exist then.)
                     // (The search first: asked for from the menu over an app's rows, the selection went into the rows.)
                     val back = if (SearchUi.page.value || SearchUi.pending || SearchUi.full.value) SearchUi.entry else if (ChannelsUi.showing) ChannelsUi.entry else if (MusicUi.appsVisible.value) MusicUi.appsEntry
-                        else if (InputsUi.page.value) InputsUi.entry else if (custom) firstTile else heroFocus
+                        else if (InputsUi.page.value) InputsUi.entry else if (WidgetsUi.rowPage.value) WidgetsUi.rowEntry else if (custom) firstTile else heroFocus
                     // The focus goes back first, straight from the menu, then the menu closes.
                     menuHasFocus = false
                     runCatching { back.requestFocus() }
@@ -1474,6 +1499,8 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                 onLibrary = { menuClosedAt = android.os.SystemClock.uptimeMillis(); menuOpen = false; onScreen(Screen.Library) },
                 onSettings = { menuClosedAt = android.os.SystemClock.uptimeMillis(); menuOpen = false; onScreen(Screen.Settings) },
             ) }
+            // An alert (a goal, a prayer time) on the menu's own glass, over the page as the menu is (#72); over the open menu too.
+            if (screen == Screen.Home) WidgetsBoardGlass(boardUnder) { NoticeCard(app, s, Modifier.align(Alignment.TopEnd)) }
             if (screen == Screen.Settings) SettingsScreen(app, settingsCat) { settingsCat = 0; onScreen(Screen.Home) }
             // Ready before you press Down: the Library is built (off screen, not drawn) once the dock is selected,
             // so the page scrolls up at once instead of waiting for it to be laid out.
@@ -1568,6 +1595,9 @@ private fun appMenu(
         }.onFailure { toast(ctx, "App info is not available on this device") }
     }
     if (startMove != null) opts += "Move" to startMove
+    // The Widgets icon: its widgets in a row above the dock, or the board on OK (his ask, from here too).
+    if (e.pkg == WidgetsUi.DOCK_PKG) opts += (if (app.settings.widgetsDockPage == "row") "Widgets: the board on OK" else "Widgets in a row above the dock") to {
+        app.settings.widgetsDockPage = if (app.settings.widgetsDockPage == "row") "board" else "row" }
     opts += "Change icon" to pickIcon
     // Its rows in the carousel's place (Settings → Channels): hidden or shown again from here too.
     val st = app.settings

@@ -337,7 +337,7 @@ class PureLogicTest {
         assertEquals("Accounts & profiles", now(0))               // Connections
         assertEquals("Continue Watching & Library", now(3))       // Library
         assertEquals("Music & app rows", now(6))                  // Channels
-        assertEquals("Look & menu", now(7))                       // Menu & themes
+        assertEquals("Look, menu & widgets", now(7))                       // Menu & themes
         assertEquals("Background & screensaver", now(10))         // Screensaver
         assertEquals("Smart home", now(12))                       // Hue lights
         assertEquals("System", now(16))                           // Sync
@@ -510,5 +510,29 @@ class PureLogicTest {
         assertTrue(m.startsWith("\"main\" prio=5 tid=1"))
         assertTrue("HomeScreen" in m && "okio" !in m && "RenderThread" !in m)
         assertEquals("", com.glasslauncher.tv.data.Health.mainThreadOf("no threads here"))
+    }
+
+    /** Nasiriyah, 1 December 2026, against aladhan.com's times for the same place and methods (within a minute). */
+    @Test fun prayerTimes() {
+        val P = com.glasslauncher.tv.data.Prayer
+        val d = java.time.LocalDate.of(2026, 12, 1)
+        fun check(method: String, hanafi: Boolean, want: List<String>) {
+            val got = P.times(d, 31.04, 46.26, 3.0, P.method(method), hanafi).map { P.clock(it, true) }
+            for (i in want.indices) {
+                val (a, b) = listOf(want[i], got[i]).map { it.split(':').let { (h, m) -> h.toInt() * 60 + m.toInt() } }
+                assertTrue("$method ${P.NAMES[i]}: $got against $want", kotlin.math.abs(a - b) <= 1)
+            }
+        }
+        check("mwl", false, listOf("05:10", "06:35", "11:44", "14:34", "16:52", "18:13"))
+        check("makkah", false, listOf("05:07", "06:35", "11:44", "14:34", "16:52", "18:22"))
+        check("egypt", false, listOf("05:03", "06:35", "11:44", "14:34", "16:52", "18:15"))
+        check("tehran", false, listOf("05:11", "06:35", "11:44", "14:34", "17:11", "17:58"))
+        check("jafari", false, listOf("05:19", "06:35", "11:44", "14:34", "17:09", "17:58"))
+        check("mwl", true, listOf("05:10", "06:35", "11:44", "15:16", "16:52", "18:13"))
+        check("dubai", false, listOf("05:09", "06:35", "11:47", "14:34", "16:55", "18:19"))
+        check("turkey", false, listOf("05:10", "06:28", "11:49", "14:38", "16:59", "18:13"))
+        // (Umm al-Qura in Ramadan: Isha two hours after Maghrib; 20 February 2026 is in Ramadan 1447.)
+        val r = P.times(java.time.LocalDate.of(2026, 2, 20), 31.04, 46.26, 3.0, P.method("makkah"), false)
+        assertEquals("19:46", P.clock(r[5], true)); assertEquals(120.0, r[5]!! - r[4]!!, 0.01)
     }
 }

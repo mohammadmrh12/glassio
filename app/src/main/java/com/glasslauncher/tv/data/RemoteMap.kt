@@ -58,6 +58,7 @@ object RemoteMap {
         m.action == "recents" -> "Opens the recent apps"
         m.action == "search" -> "Opens the search"
         m.action == "widgets" -> "Opens the widgets"
+        m.action == "widgetshome" -> "Turns Widget home on and off"
         m.action == "closeapp" -> "Closes the app in front"
         m.action == "sleep" -> "Sleep timer: each press the next time, then off"
         m.action == "cameras" -> "Shows the cameras on the whole screen"
@@ -104,9 +105,23 @@ object RemoteMap {
                 a.startsWith("input:") -> Inputs.open(app, a)
                 a == "search" -> glass(app) { it.putExtra("open_search", true) }
                 // The widgets' board (#56): on the home screen it opens and closes; elsewhere Glassio opens on it.
+                // Widget home on and off (his ask): the board as the home screen, or the home screen as before.
+                a == "widgetshome" -> android.os.Handler(android.os.Looper.getMainLooper()).post {
+                    val st = app.settings; st.widgetsHomeMode = !st.widgetsHomeMode
+                    if (!st.widgetsHomeMode) com.glasslauncher.tv.ui.WidgetsUi.closed()
+                    toastMain(app, if (st.widgetsHomeMode) "Widget home on" else "Widget home off")
+                    if (st.widgetsHomeMode && !com.glasslauncher.tv.KeyHub.homeInFront) glass(app) { }
+                }
+                // Over a screensaver (Glassio's on the home screen, its own screen or the TV's): the widgets over it.
+                a == "widgets" && app.settings.widgetsOverApps && com.glasslauncher.tv.HomeKeyService.instance != null &&
+                    (com.glasslauncher.tv.saver.HomeSaver.state.value == 1 || com.glasslauncher.tv.saver.GlassDreamService.current != null || com.glasslauncher.tv.saver.SaverControl.inSaver) ->
+                    android.os.Handler(android.os.Looper.getMainLooper()).post { com.glasslauncher.tv.HomeKeyService.instance?.let { com.glasslauncher.tv.ui.WidgetsOverlay.toggle(it) } }
                 a == "widgets" -> if (com.glasslauncher.tv.KeyHub.homeInFront) android.os.Handler(android.os.Looper.getMainLooper()).post { val W = com.glasslauncher.tv.ui.WidgetsUi
                     // (As the home screen (Widget home) the board stays: closing it there only blanked its picture.)
                     if (app.settings.widgetsHomeMode) W.open(app) else if (W.board.value) W.closed() else W.open(app) }
+                    // Outside Glassio: the widgets over the app in front (#73), when the Home button service can show them.
+                    else if (app.settings.widgetsOverApps && com.glasslauncher.tv.HomeKeyService.instance != null && !com.glasslauncher.tv.KeyHub.glassioInFront)
+                        android.os.Handler(android.os.Looper.getMainLooper()).post { com.glasslauncher.tv.HomeKeyService.instance?.let { com.glasslauncher.tv.ui.WidgetsOverlay.toggle(it) } }
                     else glass(app) { it.putExtra("open_widgets", true) }
                 a == "closeapp" -> closeFront(app)
                 // Sleep timer: each press the next time (15 min … 2 h), then off; a note says which.

@@ -7,6 +7,8 @@ package com.glasslauncher.tv
 object KeyHub {
     /** Glassio's home screen is the screen in front. */
     @Volatile var homeInFront = false
+    /** Any of Glassio's own screens is in front (Settings, the Library too): the Widgets button opens the board there, not the window over apps. */
+    @Volatile var glassioInFront = false
     /** Settings is waiting for "press the button you want". */
     @Volatile var capture: ((Int) -> Unit)? = null
     /** When a key last arrived while learning (any key: a raw press with a key behind it is not a raw button). */

@@ -153,6 +153,8 @@ class MainActivity : ComponentActivity() {
                     com.glasslauncher.tv.ui.ProfileChooserHost(app)
                     // A profile's PIN, over the chooser and over Settings.
                     com.glasslauncher.tv.ui.PinHost(app)
+                    // An alert (a goal, a prayer time) when the Home button service can't show it over everything.
+                    if (screen != Screen.Home || setup) com.glasslauncher.tv.ui.NoticeHost()
                     // A see-through TV page in front (Default home app, …): Settings and the setup go dark behind
                     // it, their rows showed through and mixed with its own (his video). The home screen stays: the
                     // TV's side panels are made to sit beside an app.
@@ -254,6 +256,8 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onResume() {
+        KeyHub.glassioInFront = true
+        Notice.glassioFront = true
         super.onResume()
         window.decorView.removeCallbacks(seeThroughCheck)
         underSeeThrough.value = false
@@ -289,6 +293,10 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onPause() {
+        KeyHub.glassioInFront = false
+        Notice.glassioFront = false
+        // (The card drawn inside Glassio can't be seen over another app: gone, or it kept Back and OK there.)
+        if (Notice.inApp.value != null) Notice.close()
         super.onPause()
         resumed = false
         // (Still started a moment later: something see-through is in front, see underSeeThrough.)
@@ -326,6 +334,9 @@ class MainActivity : ComponentActivity() {
         val asked = listOf("open_library", "open_menu", "open_folder", "open_app", "open_search", "open_widgets", "keep_place").any { intent.hasExtra(it) }
         if (intent.hasCategory(Intent.CATEGORY_HOME) && !asked) {
             screen = Screen.Home
+            // (The widgets' board opened over the home screen goes too: Home is the home screen. As the home screen
+            // itself (Widget home) it stays, his report.)
+            if (!(application as GlassApp).settings.widgetsHomeMode) com.glasslauncher.tv.ui.WidgetsUi.closed()
             (application as GlassApp).homeRev.intValue++
         }
         lastInput = System.currentTimeMillis(); userAt = lastInput; sleepLetGo.value = false; com.glasslauncher.tv.ui.CustomBackground.resting.value = false
@@ -354,6 +365,8 @@ class MainActivity : ComponentActivity() {
         // Home button service (which counts every key on the TV) the screensaver started while the tour was being read
         // or a PIN typed. Seen with keys sent past the service: it started 1.4 s after a ▶ in the tour.
         if (event.action == KeyEvent.ACTION_DOWN) { (application as GlassApp).touch(); com.glasslauncher.tv.data.Health.keyAt = android.os.SystemClock.uptimeMillis() }
+        // An alert drawn here (no Home button service): OK opens it, Back closes it.
+        if (Notice.inApp.value != null && Notice.key(event)) return true
         // An app opening with its animation: keys wait (an arrow moved the dock under it).
         if (com.glasslauncher.tv.ui.LaunchFx.busy()) return true
         // A widget's game open: its keys go to it straight, wherever the selection happens to be (his report: the

@@ -57,6 +57,8 @@ import kotlinx.coroutines.withContext
 object TrailerSaver { val rev = androidx.compose.runtime.mutableIntStateOf(0) }
 
 object SaverControl {
+    /** The screensaver's own screen (ScreensaverActivity) is up. */
+    @Volatile var inSaver = false
     /** +1 next video, -1 previous one (read and cleared by the player loop). */
     @Volatile var step = 0
     /** Goes up with each new video of the screensaver (either kind): what moves with the videos reads it (the analog clock's place). */
@@ -120,6 +122,8 @@ object SaverControl {
     @Volatile var ctx: android.content.Context? = null
 
     fun onKey(e: android.view.KeyEvent, st: com.glasslauncher.tv.data.Settings): Boolean {
+        // (The widgets over it: every key is theirs, his report: the keys went to the screensaver behind.)
+        if (com.glasslauncher.tv.ui.WidgetsOverlay.showing) { com.glasslauncher.tv.ui.WidgetsOverlay.key(e); return true }
         val code = e.keyCode
         // The island open: its keys (◀ ▶ choose, OK presses, ▼ / Back close it).
         if (com.glasslauncher.tv.ui.MusicUi.islandOpen.value) {
@@ -249,8 +253,10 @@ internal fun SaverContent(app: GlassApp, forceSlideshow: Boolean = false) {
                             com.glasslauncher.tv.ui.PopOption(if (SaverControl.locked(st)) "Release this video" else "Keep this video", if (SaverControl.locked(st)) "✓" else "") { SaverControl.toggleLock(st) },
                             com.glasslauncher.tv.ui.PopOption("Loop this video", if (SaverControl.looping(st)) "✓" else "") { SaverControl.toggleLoop(st) },
                             // The videos' sound and your music, on and off (#63, his ask: in this menu too).
-                            com.glasslauncher.tv.ui.PopOption("Video sound", SaverSound.soundLabel(st)) { SaverSound.toggleVideo(st) },
-                            com.glasslauncher.tv.ui.PopOption("Your music", if (st.saverMusic) "On" else "Off") { st.saverMusic = !st.saverMusic },
+                            // (◀ ▶ on these two: the volume, in steps of 10 %, his ask; OK on and off.)
+                    com.glasslauncher.tv.ui.PopOption("Video sound", adjust = { d -> st.saverSound = (st.saverSound + d * 10).coerceIn(0, 100) }, value = { SaverSound.soundLabel(st) }) { SaverSound.toggleVideo(st) },
+                            com.glasslauncher.tv.ui.PopOption("Your music", adjust = { d -> if (!st.saverMusic && d > 0) st.saverMusic = true else st.saverMusicVolume = st.saverMusicVolume + d * 10 },
+                        value = { if (st.saverMusic) "On · ${st.saverMusicVolume} %" else "Off" }) { st.saverMusic = !st.saverMusic },
                             com.glasslauncher.tv.ui.PopOption("Don't show it again") { if (SaverControl.hideCurrent(st, t)) com.glasslauncher.tv.ui.toast(ctx, "Won't show again · Settings → Background & screensaver → Videos → Hidden videos") },
                         ), null)
                     }
@@ -259,7 +265,7 @@ internal fun SaverContent(app: GlassApp, forceSlideshow: Boolean = false) {
                 }
                 LaunchedEffect(pop) { SaverControl.popOpen.value = pop != null }
             }
-            val factory = remember { VideoCache.factory(ctx, st.saverCache, st.saverCacheGb) }
+            val factory = remember { VideoCache.factory(ctx, st.saverCache, st.saverCacheGb) { st.saverSound > 0 } }
             // A frame of the new video is on screen (the fade back in waits for it).
             val rendered = remember { BooleanArray(1) }
             // More buffered before it starts (the first seconds of a new video stuttered while it downloaded).
@@ -561,6 +567,10 @@ internal fun SaverContent(app: GlassApp, forceSlideshow: Boolean = false) {
         } else {
             Slideshow(app)
         }
+        // (Under the widgets over it: its words, island and clock go, his report.)
+        val under = com.glasslauncher.tv.ui.WidgetsOverlay.up.value
+        val underA by androidx.compose.animation.core.animateFloatAsState(if (under) 0f else 1f, tween(180), label = "saverUnder")
+        androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().graphicsLayer { alpha = underA }) {
         if (list != null) SaverInfo(app, if (slideshow || list.isEmpty() || failed) "" else title, change + TrailerSaver.rev.intValue,
             avoid = if (trailers) "bl" else if (!slideshow && com.glasslauncher.tv.ui.saverLyricsShown(app)) "br" else null)
         // The song's words, over videos only (never the posters or a trailer).
@@ -588,6 +598,7 @@ internal fun SaverContent(app: GlassApp, forceSlideshow: Boolean = false) {
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
                 com.glasslauncher.tv.ui.BigClock(st, maxWidth.value / 960f, inSaver = true, analog = st.saverClockAnalog)
             }
+        }
         }
         // Closing: to black (ScreensaverActivity.exit).
         val outA by androidx.compose.animation.core.animateFloatAsState(if (SaverControl.out.value) 1f else 0f, tween(210), label = "out")

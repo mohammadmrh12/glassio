@@ -72,7 +72,7 @@ internal fun homePage(settings: Settings, musicWas: BooleanArray): HomePage {
     // (Rows chosen for the selected app, read at once: "shown" comes a frame later, and the music page flashed.)
     val rowsNow = ChannelsUi.stagePkg.value != null || ChannelsUi.shown.value
     val dockMid = settings.bgMode != "carousel" && settings.dockPos == "center"
-    val stageWanted = !dockMid && stageRaw && (songShown != null || idleNow) && !ChannelsUi.pageOn.value && !MusicUi.carouselApp.value && !InputsUi.on.value && !SearchUi.on.value &&
+    val stageWanted = !dockMid && stageRaw && (songShown != null || idleNow) && !ChannelsUi.pageOn.value && !MusicUi.carouselApp.value && !InputsUi.on.value && !WidgetsUi.rowOn.value && !SearchUi.on.value &&
         (!rowsNow || musicWas[0])
     if (!rowsNow) musicWas[0] = stageWanted
     // The hero has this page itself: the player, or an app's idle player (its icon and Play, on the grey page).
@@ -80,6 +80,7 @@ internal fun homePage(settings: Settings, musicWas: BooleanArray): HomePage {
     // for the music page, the hero was hidden meanwhile and the selection fell to the first app.)
     val heroOwn = stageWanted || (settings.musicOn && MusicUi.dockApp.value != null && !rowsNow && !MusicUi.carouselApp.value)
     val otherPageNow = !MusicUi.carouselApp.value && (stageWanted || rowsNow || MusicUi.appsShowing || idleNow || MusicUi.dockApp.value != null || InputsUi.on.value || SearchUi.on.value)
+    // (The Widgets icon's row isn't one: the page behind stays as it is, no blur (his ask); only the carousel's writing goes.)
     // (Over your own picture, video or the screensaver, the song's page is only its player with a song: an idle
     // player and an app's rows show your background, and so does the glass. The song's artwork was left in the
     // dock (and over the whole screen with a picture) after the player, until another app was chosen.)

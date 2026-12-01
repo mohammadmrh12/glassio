@@ -3591,7 +3591,185 @@ Run `TV=<tv>:5555 tools/qa/glassqa.py <command>`; output goes to `build/qa/`.
   (`HueSync.follows`) the widget's brightness changes the colours' own brightness (`hueBri`) instead of sending a
   level the colours would paint over. The remote's Hue button the same (no `leave`, the others go on). Seen: Living
   room 38 → ▲ → 48 % with `hueBri` 40 → 48 (his put back to 40).
-- The next release with new rows adds its own `NEW_IN` entry; bump `WhatsNew.ID` only if the tour changes. Code 92+.
+- **After 5.2.4 (2026-12-01, his list; local, not released):** #71 low-memory kills count only when Glassio was on
+  screen (`importance <= VISIBLE`; in the background they are logged, never reported); Home closes the widgets' board
+  (not in Widget home); a remote job *Widget home* (`widgetshome`, on and off); the Hue card while the screen's colours
+  run shows "Sync · N%" and ▲ ▼ change the colours' own brightness (`HueLight.syncing`: the room's lights among the
+  colours' ones, read from the bridge's rooms) and nudge the sender; *Arrange* in the board's head (OK picks a widget up,
+  the arrows move it, OK puts it down, Back ends) and *Move* in a widget's options. Seen on the Streamer: Home closed
+  the board twice, Widget home on / Home / off by the job, the clock moved and put back, the Hue card 85 → 95 → 85 with
+  the colours still changing after.
+  **Three widgets (#72):** *Prayer times* (`data/Prayer.kt`, worked out on the TV for the weather's city: 15 methods,
+  Automatic by time zone, Asr Standard / Hanafi; `PureLogicTest.prayerTimes` against aladhan.com; an alert at the time
+  or 5-15 min before), *Matches* (`data/Matches.kt`: ESPN first, no key; football-data.org and API-Football with the
+  person's keys (`footballDataKey`, `apiFootballKey`, the TV's, secrets); the Iraqi, Egyptian, Emirati, Qatari and
+  Moroccan leagues only through API-Football, their numbers asked of API-Football by country; leagues, favourite teams,
+  days ahead, alerts for goals / kick-off, half and full time / red cards, *Open matches in* an app), *Words of the day*
+  (`data/Daily.kt`: alquran.cloud, the hadith-api collections on jsDelivr, ZenQuotes). Alerts: `Notice.kt` (a card top
+  right over any app through the Home button service; inside Glassio without it, `NoticeHost`), OK opens the chosen
+  app, Back closes. The watcher: `WidgetWatch` (`ui/WidgetsMore.kt`). QA (dev key): `--es widget_add "kind:size"` (at
+  the front, ids `qa…`), `--ez widget_clear true`, `--ez matches_goal true` and `--es notice_test "title|line"` (also
+  by the QA broadcast). Seen: the three on the board, a pretend goal's alert over Glassio and over the TV's Settings
+  (badges, scorer), the options and the leagues list. **His weather city "dhiqar" is the village Dhī Qār (45.10 E),
+  not Nasiriyah**: its prayer times are ~5 min later than Nasiriyah's (checked: they equal aladhan's for that village).
+  Not seen: a real goal's alert, a prayer alert at its time, the keys' sources (no keys here), OK on an alert, the
+  Arabic words (new words English only). Privacy policy lists the new services.
+- **Then (2026-12-01, his second list; local):** live alerts **off by default** (Matches `alerts`, Prayer `alert`), on and
+  off from the menu's Widgets page (*Live match alerts*, *Prayer alerts*, `LiveAlerts` in `ui/WidgetsMore.kt`; shown only
+  with such a widget) and from Settings. The section **Look & menu is now "Look, menu & widgets"** (`CATEGORY_ORDER`, the
+  links, the phone page, `I18n.kt`'s table; `OLD_SECTIONS` is read by position: never add an entry in its middle):
+  widgets are their own group at its end (no sub-page any more), *Behind pages* last. The alert card follows the theme
+  (`Notice.look`: the island's rules, the look's colour on glass), the widgets' corners (10), no outline. Selected
+  player buttons, carousel buttons and earlier-search chips are **white** in a colour (`TileSkin.picked` made them
+  invisible on glass: his video). The Hue card: ▲ from off turns the room on back into the colours (`HueLight.on`).
+  A read-only review's 15 points were fixed (Arrange's OK, moves within the board, API-Football's errors and league
+  choice, postponed matches, favourites across sources, an alert queue, key presses paired, retries, Bismillah,
+  low-memory importance, the play build's agreement). Seen on the Streamer: the menu rows on/off, the board, the head,
+  Arrange with OK, Move, the prayer method list (Jafari), Words of the day's options, two alerts queued, a real Home
+  from a `hid` remote (consumer 0x0223) closing the board twice, the player in red with a white selection, the section.
+  **Not seen: the Hue card on his lights** (they were off at night).
+- **Then (2026-12-01 night, his asks and EB's #73; local):** the alert is the side menu's own glass inside Glassio
+  (`NoticeCard` in `ui/NoticeHost.kt`, drawn by HomeScreen beside the menu: `SkinPanel` in `menuStyle`, darken 0.25,
+  corners 24, the menu's entrance; its size follows the text; the top bar fades under it); over another app a small
+  `Dialog` window (TYPE_ACCESSIBILITY_OVERLAY) with the TV's background blur (`setBackgroundBlurRadius`, Android 12+)
+  in the menu's colours. #73: the Widget home icon is a pin (filled when pinned) and, pinned, a house icon *Back to the
+  home screen* unpins and leaves; the selected head icon's name shows under the title; ▶ at the board's right edge
+  leaves it (`widgetsEdgeExit`, on); the Widgets icon can show a row of the widgets above the dock
+  (`widgetsDockPage` "board" / "row", `WidgetsRowStage`, wired beside Inputs: HomePage, the dock's ▲, the page);
+  Matches has NBA, WNBA, NFL, NHL, MLB and IPL cricket from ESPN (alerts only kick-off / full-time there; cricket's
+  score as text); a Stocks widget (`data/Stocks.kt`, Yahoo Finance's chart, no key, unofficial; t–xl, the big ones with
+  the first symbol's day as a graph). All seen on the Streamer. **Seen once, not reproduced:** Settings (Look, menu &
+  widgets) opened by itself a second after the board was opened by the hook, before any key (the log has no request).
+- **Then (2026-12-01, 2 am, his photo):** a game is a tile everywhere (`MatchTile`: the badges large on top with the
+  score or time between them, the short names (ESPN's `shortDisplayName`) under them; the widget in a 1 / 2 / 2×2 / 3×2
+  grid); the match alert is that tile under its league and title, inside Glassio (`NoticeCard`, also over Settings
+  through `OverSettings`, and over the open menu) and over other apps (the view window). The Matches widget can be
+  small on the home screen (`mini`). Live alerts are always in Settings (*Live alerts* page: match alerts Off /
+  Favourite teams / Every match shown, goals, kick-off…, red cards, sound, a test; prayer alerts Off / at the time /
+  5-15 min before, sound, a test) and in the menu's Widgets page (Match alerts, Prayer alerts, Test an alert); with no
+  such widget, choosing adds one (`LiveAlerts` in `ui/WidgetsMore.kt`). Faster: a game on, ESPN every 25 s (the
+  watcher every 30 s), else 5 min; a shown widget reads at once when older than 30 s; stocks every minute; prayer
+  alerts checked every 5 s. Seen on the Streamer: the tiles, the small card on the home screen, the alerts over the
+  board, the menu and Settings, the menu's test (goal then Maghrib), the Live alerts page. His `tourSeen` is 76 now
+  (the 5.2 tour came up after an install and was closed on the TV).
+- **Then (2026-12-01, 2:30 am):** the alert smaller (both places); widgets pinned on the home screen (`MiniWidgets`) on the
+  side menu's own glass (`SkinPanel`, `menuStyle`, darken 0.25, corners 24, the menu's ink; no early exits there any
+  more); the menu's Widgets page has every widget setting (On the home screen: a list to pin / unpin any small-able
+  widget, three at most; look, page behind, icon in the dock, what the icon shows, ▶ at the edge), Settings has *On the
+  home screen* too. Seen over his video background (Videos): pinned Matches and Stocks beside the open menu (the same
+  glass), the alert over the menu, the menu's page and its pin list (Stocks unpinned and pinned again), the board.
+- **Then:** pinned widgets two at most, smaller (90 / 128 × 50, corners 18), clipped (the weather's clouds were drawn
+  outside the card; the still copy has no sky now), clear of the island and of the carousel's logo (writing starts 130
+  down; seen with Title backdrops); Now playing can't be pinned (`mini = false`: the island shows the song).
+- **Then (his "hover" = the Widgets icon's row above the dock):** the row draws Apps, Now playing and Camera with their
+  own bodies (they were empty), on the dock's glass (`SkinPanel` in `themeLook`), the page behind it not blurred (the
+  row isn't an "other page" in `homePage()` any more), Hue rooms take OK and ▲ ▼ there (`HueLight.key`), ◀ ▶ never
+  leave it at its ends (only ▼), hold OK picks a widget up (◀ ▶ move it, OK puts it down), a ＋ at its end opens the
+  store; the Widgets icon's long-press menu switches the row on / off. The board's subtitle line is always there (the
+  icon name coming and going moved every card: his video). The pin list offers every pinnable kind, those not on the
+  board added with it (`pinRows`); pinned cards' corners 7, thinner margins, content at 0.7. Alerts: thinner margins,
+  bigger badges. All seen on the Streamer (Hue 20 → 30 → 20, the order changed and put back).
+- **Then:** each widget has places (`board` default on, `row`, `home`; `Widgets.onBoard / inRow / pinned / leave`):
+  the row above the dock has its own list (`rowList`, filled once from the board's: `widgetsRowInit`), ＋ there adds to
+  the row only, pinning adds a home-only widget, removing leaves one place (gone when in none). The board counts only
+  its own (`boardList`; `overflow` filters). In the row: hold OK, ▲ shows a ✕, OK takes it out; the selection goes to
+  the one beside it, and to a new one after adding. The row is on by default (`widgetsDockPage` "row"). Pinned cards
+  sized by content (`wd`): analog clock square, weather number | city + sky (`MiniWeather`), TV info as lines
+  (`MiniSystem`); Countdown and Now playing can't be pinned. The music card's buttons fit their room. The Background
+  widget shows the carousel's titles over your own picture / video too. Alerts: the score 1.6× bigger. Seen on the
+  Streamer. Two small Stocks / Prayer widgets on his board came from the earlier pin list (left for him).
+- **Then (his video):** in the row, hold OK on Apps / Now playing picks the card up (it opened the board); the row
+  gets the board's clock (`LocalBoardClock`: the previews and the sky stood still); it scrolls with the Library's
+  `Glide` + `RowScroll` and a picked-up widget is brought into view at each step (it went off the screen). Frames on
+  the Streamer over a video, the row up: at rest whole 33 → 28 ms, a held arrow p50 30 → 26, slow frames 45 → 32 %
+  (the dock alone there: 19). Found by turning parts off: the live camera (redraws all 25 times a second) and the
+  cards' bending glass; now the row's camera is live only while selected (`CameraBody(liveOnlySelected)`) and its
+  cards don't bend (`SkinPanel(refract = false)`). Still over 16.7 ms: what is left is the many glass cards over the
+  video and the moving previews.
+- **Then:** a note with no words of its own (pinned, in the row) shows the board's note. *Moving widgets*
+  (`widgetsMotion`: all / only the selected one / off; not saved: "selected" with Performance, Lite or a small TV, else
+  "all"): `WidgetCell` gives `LocalWidgetStill` to the cards that shouldn't move; rows in Settings (widgets group and
+  System → Performance) and the menu's Widgets page. Seen: only the selected clock and the live camera changed between
+  two shots. Auto reports #74 (lowmem on 5.2.4, a 1.5 GB TV with photos), #75 / #76 (5 s stalls in Compose layout and
+  text layout, Android 14 and 11): not answered (his word), not retraced.
+- **YouTube videos had no sound** (Walter on discussion #63, 5.2.4: "Youtube Video Playlist has no sound"): the
+  background / screensaver played the YouTube page's picture stream alone (`VideoCache`'s resolver took `s.video`).
+  Now `VideoCache.WithSound` merges it with the sound stream (the page's address + `#glassio-sound` resolves to
+  `s.audio`; `MergingMediaSource`). Seen on the Streamer (Big Buck Bunny as the screensaver): before, no audio track
+  from Glassio; after, an active track at 44.1 kHz, -4.4 dB at 60 %. Not confirmed by ear yet (he was asked to listen). Not yet told on #63.
+  The held-OK menus' *Video sound* / *Your music* and the trailer screensaver's *Volume*: ◀ ▶ change the volume by
+  10 % and the menu stays (`PopOption.adjust` / `value`). Seen: 60 → 70.
+- **Then (his slow-motion video over Photos):** the Continue Watching cards and the widgets' row were drawn in the same
+  place, one fading under the other. The cards now go at once when any page stands above the dock (the widgets' row,
+  inputs, music apps, an app's rows, the search) and come back 260 ms after it, once it has faded (`pageAbove` / `held`
+  in `Hero.kt`). The row's cards are the dock's own glass (`dockStyle`, no extra darkening, bending except over a
+  video), as the Continue Watching cards are. Seen with quick screenshots on the Streamer: never both in one frame.
+  The YouTube test keys were put back exactly from the copy (aerialUrls empty, saverMine off, saverPick empty,
+  saverSound unset, saverInHome on, idle 30 s).
+- **Then:** the side menu ends above the widgets' row while it is up (`menuBottom`); the row goes the moment the
+  selection leaves its icon and fades out in 110 ms; the weather's sky is clipped to its card. EB's edit on #73: a
+  camera can be pinned on the home screen (live, small; **a negative padding there closed Glassio**: "Padding must be
+  non-negative", fixed with a layout that grows it; no other negative padding in the code); Words of the day: OK shows
+  the next one (`skip` / `skipDay`; quotes from ZenQuotes' list of fifty). #77 is the Streamer's own board crash of
+  2026-11-30 18:18, sent late: his to close. **Theme check on the Streamer** (row, a pinned widget, an alert together):
+  water with his picture colour, water + red, AMOLED, Black on white, Black on white without a colour, the floating
+  icons + red: all follow; Black on white had white writing on the row's cards (now `clearDark`, dark writing on light
+  glass). His look put back exactly.
+- **Then (his list + a read-only review of the whole day):** a game OK'd in the row starts (the board found it among
+  the board's widgets only); the pinned camera 160 × 90; *Change them by themselves* (`widgetsPinShuffle` 0/5/15/30/60
+  min: two of the board's widgets at random on the home screen); the menu's Widgets page in order (board, store, Widget
+  home, home screen + shuffle, icon, look, size, motion, page, edge, alerts) and the shuffle in Settings. From the
+  review: the row sized as the board (*Widget size* was applied twice: its content was too big, the music buttons cut);
+  hold OK in the row: Move / Options (`widgetOptions(place = "row")`) / Take it out; the row's store asks a shortcut's
+  job; the row has its own order (`ro`, `moveInRow`; it reordered the board) and its migration runs once at start
+  (`initRow`, not in composition); `rowEntry` on the ＋ when no widget takes the selection; the row's look from
+  `themeLook`; a Hue room's adjusting ends with the row; *Moving widgets* only stops motion now (`LocalWidgetHome` is
+  the pinned copy's "read once"; Stocks, Hue, the song, TV info kept fresh on the board); Apps / Now playing count as
+  selected while a button inside is; the head's pin icon always composed (no changing args: the crash pattern); a held
+  ▶ never closes the board; the alert inside Glassio closes when Glassio is left, and both cards follow `menuStyle`;
+  Matches' cache keyed by days and cleared on option changes; Stocks without a price; a YouTube video's sound stream
+  only with *Video sound* on (`VideoCache.factory(sound)`). Seen on the Streamer: the row's sizes, hold OK menu, Snake
+  from the row, pin / house / unpin with no crash, the camera, the shuffle. Not done from the review: one Matches setup
+  shared by several widgets, a still pinned camera, ▲▼ inside an Apps widget in the row.
+- **Then:** *Pinned camera* (the menu's Widgets page and Settings, while a camera is pinned; OK: the next camera;
+  `LiveAlerts.pinnedCam / nextPinnedCam`). Seen: his pinned camera Dahua 1 → 2 → … → 1 (left on Dahua 1).
+  **Tablets / touch, his question (answered, nothing built):** the UI is key-driven (90 key handlers, 29 `tvPress`, 16
+  `clickable`); taps through `tvPress` are cheap, finger scrolling (Library `Glide`, dock, carousel) is the real work,
+  portrait phones a separate project; done additively (only with a touchscreen) it needn't break the TV.
+- **Widgets over any app (EB, #73's comment):** `ui/WidgetsOverlay.kt`: the board's widgets in a row at the bottom, a
+  focusable `TYPE_ACCESSIBILITY_OVERLAY` window of the Home button service with a `ComposeView` (its own lifecycle
+  owner, like the dream), the TV's blur behind (Android 12+), dark cards. The Widgets remote button outside Glassio
+  opens / closes it (`widgetsOverApps`, on; else Glassio opens as before); ◀ ▶ along it, OK does a widget's job there
+  (shortcut, Hue, song, background, match, quote), the others open Glassio on the board (a game starts); Back closes,
+  Home closes and goes on, 30 s without a key closes. **A window a service adds is drawn in software unless
+  `FLAG_HARDWARE_ACCELERATED`**: Coil's hardware bitmaps closed Glassio ("Software rendering doesn't support hardware
+  bitmaps"); set on it and on the alert's window. QA (dev key, also by the QA broadcast): `--ez widgets_over true`.
+  Seen on the Streamer over the TV's Settings: the row, arrows only in it (Settings didn't move), Back gives the
+  selection back, Hue adjusting, Apps folder and Snake opening Glassio, every widget walked with no crash, the 30 s close.
+  Not seen: over a playing video app, the real remote button (none mapped to Widgets here), Home over it.
+- **Then:** the window over apps shows the row's widgets in the row's order (`rowList`). Over a screensaver (One player on
+  the home screen, its own screen `SaverControl.inSaver`, the TV's dream) the Widgets button opens it there (it opened
+  the board under the screensaver: the keys went to the screensaver, the Apple clock and the island stayed); the
+  screensaver's clock, info, lyrics and island hide under it (`WidgetsOverlay.up`), and keys that reach a screensaver are
+  handed to it (`WidgetsOverlay.key`, from `SaverControl.onKey` / `HomeSaver.onKey`). QA: `am broadcast … --es run_map
+  widgets --ez broadcast_map true` runs a button's job without bringing Glassio forward. Seen on the Streamer over the
+  home screensaver and over the TV's dream (started by itself with a 15 s screen time, put back to 30 s): focus in the
+  widgets, words and island gone, Back closes and the screensaver goes on.
+- **Review, web research and translations (2026-12-01, his ask; local):** the tour opens with an apology for the many
+  updates and has a *Widgets everywhere* page (`WhatsNew.ID` 77, his `tourSeen` left at 76); 168 new strings in the eight
+  languages (four agents, `build/i18n/<lang>.40.json`, `.41.json`). From the research: Dubai's and Turkey's minute
+  offsets and Umm al-Qura's two hours in Ramadan (`Method.adj`, `HijrahDate`; tested against aladhan), the window over
+  apps disposes its composition and is darker without the TV's blur, the accessibility text (`A11Y_TEXT`, the play
+  build's description, `docs/PRIVACY.md`) names widgets and alerts over apps (**Play: the Console's accessibility
+  declaration should say so too: his**). From the review: Back closes the window over apps before Compose (a frame
+  around the ComposeView; an empty row has a focusable "OK adds some"), it wakes the TV's screensaver before opening
+  anything, closes with the service and at screen off; the Widgets button over Glassio's Settings / Library opens the
+  board (`KeyHub.glassioInFront`); a pinned camera plays only while the home screen is seen (seen: its decoder let go
+  ~3 s after leaving); Matches shown no longer empties the cache (`wake`); *Move* from the row's menu puts down on one
+  OK (seen); the row's options have no *Remove*; a hidden head icon leaves `nav`; the shuffle starts on its slot; the
+  row's shortcut picker closes after one; background video fetches YouTube's sound only with One player. Seen too:
+  Back over the TV's Settings. Not seen: the empty row, the TV's screensaver path.
+- The next release with new rows adds its own `NEW_IN` entry; bump `WhatsNew.ID` only if the tour changes. Code 102+.
 - Title links, not done or not seen:
   - He must look at the TV: the apps block screenshots, so that Apple TV and Netflix land on the title's page (and
     not their home or a profile picker) is only known from the intent in front.
@@ -3645,3 +3823,6 @@ Run `TV=<tv>:5555 tools/qa/glassqa.py <command>`; output goes to `build/qa/`.
   held 5 s at the start building a Typeface from Inter's file: Inter, BoldInter and ClockTall are read ahead into
   Compose's shared cache on `glass-fonts` (`createFontFamilyResolver(app).preload`). Local only (his choice: wait for
   more reports, then one release). An install opened Glassio over his Electric Eel video: check the app in front first.
+- **5.2.4 released (2026-11-30 night, his "صلح وسوي ريليس"):** the fonts read ahead and the ANR trace's own main thread.
+  Public `c4d7be9` (tree `642fc59`, parent 817dbc1), tag `v5.2.4`, *latest*, both APKs (sha256 `ab70c37a…f841cdec`,
+  the Streamer's file), Play bundle 101 to Alpha. #69 #70 not answered (auto reports). Code 102+ next.

@@ -544,10 +544,9 @@ internal fun SearchStage(app: GlassApp, s: Float, bottom: Float, leave: () -> Un
                                 .rowKeys("recent", { sel }, { shown.lastIndex }).focusGroup()) {
                             shown.forEachIndexed { i, q ->
                                 var f by remember { mutableStateOf(false) }
-                                Plain(q, color = if (skin != null) TileSkin.ink(skin) else if (f) Color(0xFF111114) else Color.White.copy(alpha = 0.95f), fontSize = (11 * s).sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                Plain(q, color = if (f) Color(0xFF111114) else if (skin != null) TileSkin.ink(skin) else Color.White.copy(alpha = 0.95f), fontSize = (11 * s).sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.widthIn(max = (150 * s).dp).clip(RoundedCornerShape(50))
-                                        .background(if (skin != null) (if (f) TileSkin.picked(skin) else skin) else if (f) Color.White.copy(alpha = 0.94f) else Color.Black.copy(alpha = 0.34f))
-                                        .then(if (skin != null && f) Modifier.border((1 * s).dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(50)) else Modifier)
+                                        .background(if (f) Color.White.copy(alpha = 0.94f) else if (skin != null) skin else Color.Black.copy(alpha = 0.34f))
                                         .focusRequester(reqs.at(i)).onFocusChanged { f = it.isFocused; if (it.isFocused) sel = i }
                                         .tvPress { query = q; runCatching { SearchUi.entry.requestFocus() } }
                                         .padding(horizontal = (12 * s).dp, vertical = (5 * s).dp))

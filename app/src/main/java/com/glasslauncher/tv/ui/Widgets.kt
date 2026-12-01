@@ -60,6 +60,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.layout.positionInWindow
@@ -223,7 +224,20 @@ object WidgetsUi {
         return light to heavy
     }
     private var loads = 0
-    fun closed() { loads++; board.value = false; game.value = null; backdrop.value = null }
+    fun closed() { loads++; board.value = false; game.value = null; backdrop.value = null; arranging.value = false; moving.value = null }
+    /** The Widgets icon's row above the dock (#73; *Widgets icon shows* → In a row on the home screen). */
+    val rowOn = mutableStateOf(false)
+    val rowPage = mutableStateOf(false)
+    @Volatile var rowFocused = false
+    val rowEntry = FocusRequester()
+    /** The board is the home screen now (the pin icon draws itself filled; set by the board). */
+    val pinShown = mutableStateOf(false)
+    /** The name of the head icon selected now (shown under the title). */
+    val headName = mutableStateOf("")
+    /** Arranging the board (the head's Arrange icon): OK picks a widget up, the arrows move it, OK puts it down, Back ends. */
+    val arranging = mutableStateOf(false)
+    /** The widget picked up and moving with the arrows (from Arrange, or its menu's Move), or null. */
+    val moving = mutableStateOf<String?>(null)
     /** The open game's keys (set by the game while it shows): MainActivity hands every key here first. */
     @Volatile var gameKey: ((android.view.KeyEvent) -> Boolean)? = null
     /** The board is up under the home screen (set by the home screen): its video surface steps aside. */
@@ -277,16 +291,22 @@ object Widgets {
     val KINDS = listOf(
         Kind("clock", "Clock", "Digital or with hands, here or in another city, with the date", listOf("s", "m", "l"), "m"),
         Kind("analog", "Analog clock", "A clock with hands, here or in another city", listOf("t", "s", "m", "l"), "s"),
-        Kind("camera", "Camera", "One of your cameras, live all the time · OK: the cameras on the whole screen", listOf("m", "l", "xl"), "m", mini = false),
+        Kind("camera", "Camera", "One of your cameras, live all the time · OK: the cameras on the whole screen", listOf("m", "l", "xl"), "m"),
         Kind("date", "Today", "The day and the date in big letters, with the week's number", listOf("t", "s", "m"), "s"),
         Kind("calendar", "Calendar", "This month, today marked, the week starting on your day", listOf("l", "xl"), "l"),
         Kind("weather", "Weather", "Now, today's high and low, how it feels, wind and humidity", listOf("s", "m", "l"), "m"),
-        Kind("music", "Now playing", "The song playing and its artwork · OK plays or pauses", listOf("m", "l"), "m"),
+        // (Not pinned on the home screen, his ask: the island already shows the song there.)
+        Kind("music", "Now playing", "The song playing and its artwork · OK plays or pauses", listOf("m", "l"), "m", mini = false),
         Kind("system", "TV info", "Processor, memory, storage, Glassio, the network, the TV, how long it has been on", listOf("s", "m", "l", "xl"), "m"),
         Kind("apps", "Apps", "Apps of your choice, opened from here", listOf("t", "s", "m", "l", "xl"), "m", mini = false),
         Kind("shortcut", "Shortcut", "One job a tap away: the cameras, Hue lights off and on, the sleep timer, search, recent apps… (each its own widget)", listOf("t", "s", "m"), "s", mini = false),
-        Kind("countdown", "Countdown", "The days left to a date of yours", listOf("t", "s", "m"), "s"),
+        Kind("countdown", "Countdown", "The days left to a date of yours", listOf("t", "s", "m"), "s", mini = false),
         Kind("note", "Note", "A few words of your own · OK writes them", listOf("s", "m", "l"), "m"),
+        // (#72) Prayer times on the TV itself, football matches with alerts, the words of the day.
+        Kind("prayer", "Prayer times", "Today's prayer times where the weather's city is, the time to the next · an alert when it comes", listOf("t", "s", "m", "l"), "m"),
+        Kind("matches", "Matches", "Football and other sports: your leagues' and teams' games, live scores, today, the next days · alerts for goals", listOf("s", "m", "l", "xl"), "m"),
+        Kind("stocks", "Stocks", "Prices of your symbols, green or red · the big ones with the day's graph", listOf("t", "s", "m", "l", "xl"), "m"),
+        Kind("daily", "Words of the day", "A verse of the Quran, a hadith or a quote, a new one each day · OK: the next one", listOf("m", "l", "xl"), "l", mini = false),
         Kind("background", "Background", "What is behind the home screen and what comes next · OK shows the next one", listOf("m", "l"), "m", mini = false),
         Kind("snake", "Snake", "The classic game · OK plays, the arrows steer", listOf("s", "m", "l"), "s", mini = false),
         Kind("2048", "2048", "Slide the tiles together up to 2048 · OK plays", listOf("s", "m", "l"), "s", mini = false),
@@ -324,7 +344,7 @@ object Widgets {
             ?: listOf("cameras" to "Cameras", "sleep" to "Sleep timer", "search" to "Search", "recents" to "Recent apps")
         return jobs.mapIndexed { i, (a, n) -> Widget(p[0] + "s" + i, "shortcut", "s", mapOf("act" to a, "label" to n)) }
     }
-    fun save(st: Settings, l: List<Widget>) { st.widgets = l.map { it.line() } }
+    fun save(st: Settings, l: List<Widget>) { st.widgets = l.map { it.line() }; WidgetWatch.again() }
     /** The board's grid at the size chosen (*Widget size*): a cell, the gap, how many across and down (it never scrolls). */
     class Grid(val cell: Float, val gap: Float, val cols: Int, val rows: Int)
     fun grid(st: Settings): Grid {
@@ -335,9 +355,42 @@ object Widgets {
         return Grid(cell, gap, ((840f + gap) / (cell + gap)).toInt().coerceIn(8, 18), ((430f + gap) / (cell + gap)).toInt().coerceIn(4, 10))
     }
     /** Adds one, or null when the board has no room left for it. */
+    /**
+     * Where a widget shows (his ask: the row above the dock and the home screen have their own, never put on the board):
+     * on the board unless "board=0"; in the row with "row=1"; pinned on the home screen with "home=1".
+     */
+    fun onBoard(w: Widget) = w.o("board", "1") != "0"
+    fun inRow(w: Widget) = w.o("row", "0") == "1"
+    fun pinned(w: Widget) = w.o("home", "0") == "1"
+    fun boardList(st: Settings) = list(st).filter { onBoard(it) }
+    /** The row's widgets; the first time, the board's as they were (the row showed the board until now). */
+    fun rowList(st: Settings): List<Widget> = list(st).filter { inRow(it) }.sortedBy { it.o("ro", "0").toIntOrNull() ?: 0 }
+    /** Once (at start, never while drawing): the row gets the board's widgets, in the board's order. */
+    fun initRow(st: Settings) {
+        if (st.widgetsRowInit) return
+        st.widgetsRowInit = true
+        var n = 0
+        save(st, list(st).map { if (onBoard(it)) it.with("row", "1").with("ro", "${n++}") else it })
+    }
+    /** [id] one place along the row ([by] -1 / +1): the row's own order, the board's untouched. */
+    fun moveInRow(st: Settings, id: String, by: Int) {
+        val r = rowList(st); val i = r.indexOfFirst { it.id == id }; val j = i + by
+        if (i < 0 || j !in r.indices) return
+        val order = r.map { it.id }.toMutableList(); order.add(j, order.removeAt(i))
+        save(st, list(st).map { w -> order.indexOf(w.id).takeIf { it >= 0 }?.let { w.with("ro", "$it") } ?: w })
+    }
+    /** [id] off one place; gone for good when it is in none. */
+    fun leave(st: Settings, id: String, place: String) {
+        val w = list(st).firstOrNull { it.id == id } ?: return
+        val n = when (place) { "board" -> w.with("board", "0"); "row" -> w.with("row", "0"); else -> w.with("home", "0") }
+        if (!onBoard(n) && !inRow(n) && !pinned(n)) remove(st, id) else update(st, n)
+    }
     fun add(st: Settings, kind: String, opts: Map<String, String> = emptyMap()): Widget? {
         val k = kind(kind)
         val id = "w" + System.currentTimeMillis().toString(36)
+        // (Not for the board: added as it is, the board's room doesn't count; at the row's end when it is for the row.)
+        if (opts["board"] == "0") return Widget(id, kind, k.size, opts + (if (opts["row"] == "1") mapOf("ro" to "${(rowList(st).maxOfOrNull { it.o("ro", "0").toIntOrNull() ?: 0 } ?: -1) + 1}") else emptyMap()))
+            .also { save(st, list(st) + it) }
         // Its own size when there is room, else the largest smaller size it has that fits (down to Tiny, his ask).
         val area = { sz: String -> SIZES.first { it.key == sz }.let { it.w * it.h } }
         val tries = listOf(k.size) + k.sizes.filter { area(it) < area(k.size) }.sortedByDescending(area)
@@ -350,7 +403,9 @@ object Widgets {
         return null
     }
     /** The widgets of [l] that have no place on the board's rows (not drawn). */
-    fun overflow(st: Settings, l: List<Widget>): Set<String> {
+    fun overflow(st: Settings, l0: List<Widget>): Set<String> {
+        // (Only the board's widgets take room on it.)
+        val l = l0.filter { onBoard(it) }
         val g = grid(st)
         val sizes = l.map { w -> SIZES.first { it.key == w.size }.let { it.w to it.h } }
         return place(sizes, g.cols).withIndex().filter { (i, p) -> p.second + sizes[i].second > g.rows }.map { l[it.index].id }.toSet()
@@ -366,6 +421,15 @@ object Widgets {
     }
     fun update(st: Settings, w: Widget) = save(st, list(st).map { if (it.id == w.id) w else it })
     fun remove(st: Settings, id: String) = save(st, list(st).filter { it.id != id })
+    /** [id] moved to place [to] in the board's order (the board lays them out in that order). */
+    fun moveTo(st: Settings, id: String, to: Int): Boolean {
+        val before = list(st); val l = before.toMutableList(); val i = l.indexOfFirst { it.id == id }
+        if (i < 0 || to !in l.indices || to == i) return false
+        l.add(to, l.removeAt(i))
+        // (Never off the board, and no other widget pushed off it: a big one moved ahead of the others could do both.)
+        if (!fits(st, l, id, before)) return false
+        save(st, l); return true
+    }
     fun move(st: Settings, id: String, by: Int) {
         val l = list(st).toMutableList(); val i = l.indexOfFirst { it.id == id }; val j = i + by
         if (i < 0 || j !in l.indices) return
@@ -410,6 +474,8 @@ object Widgets {
             "dark" -> Color.Black.copy(alpha = 0.3f + 0.55f * strength) to Color.White
             "light" -> Color(0xFFF5F5F7).copy(alpha = 0.55f + 0.4f * strength) to dark
             "clear" -> Color.Transparent to Color.White
+            // (See-through with dark writing: on a light glass behind it (Black on white, a light colour).)
+            "clearDark" -> Color.Transparent to dark
             // (A dark veil on the frost: white writing reads on a bright picture too.)
             else -> (tint?.let { androidx.compose.ui.graphics.lerp(it, Color.Black, 0.45f).copy(alpha = 0.18f + 0.22f * strength) } ?: Color.Black.copy(alpha = 0.12f + 0.16f * strength)) to Color.White
         }
@@ -422,7 +488,9 @@ object Widgets {
 private fun Modifier.onGloballyPositionedCompat(set: (Offset) -> Unit) = this.onGloballyPositioned { set(it.positionInWindow()) }
 
 /** Drawn small on the home screen: nothing moves by itself there (no endless frames at rest). */
-private val LocalWidgetStill = androidx.compose.runtime.compositionLocalOf { false }
+/** A copy on the home screen (pinned): its data is read once, not kept fresh (motion is [LocalWidgetStill]). */
+internal val LocalWidgetHome = androidx.compose.runtime.compositionLocalOf { false }
+internal val LocalWidgetStill = androidx.compose.runtime.compositionLocalOf { false }
 /** For the parts inside a card on the board's top row: ▲ goes to the head icon above (null elsewhere). */
 private val LocalHeadUp = androidx.compose.runtime.compositionLocalOf<HeadNav?> { null }
 /** ▲ from this part to the head's icon right above it, when it is on the top row (see [LocalHeadUp]). */
@@ -438,7 +506,7 @@ private fun Modifier.upToHead(on: Boolean = true): Modifier {
  * the same step for all, read only while drawing. Each had its own clock (the sky 20 a second, each game 10, all out
  * of step), and the board drew 31-49 frames a second at rest (measured on the Streamer).
  */
-private val LocalBoardClock = androidx.compose.runtime.compositionLocalOf<androidx.compose.runtime.State<Float>?> { null }
+internal val LocalBoardClock = androidx.compose.runtime.compositionLocalOf<androidx.compose.runtime.State<Float>?> { null }
 private val NO_TIME: androidx.compose.runtime.State<Float> = androidx.compose.runtime.mutableFloatStateOf(0f)
 /** The board's time in seconds (standing still on the home screen, under a game, or outside the board). */
 @Composable
@@ -458,7 +526,7 @@ private val LocalWidgetInk = androidx.compose.runtime.compositionLocalOf { Color
 internal fun WidgetBoard(app: GlassApp, s: Float, onClose: () -> Unit) {
     val st = app.settings
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    val list = Widgets.list(st)
+    val list = Widgets.boardList(st)
     var dialog by remember { mutableStateOf<DialogState?>(null) }
     DialogHost(dialog) { dialog = null }
     val reqs = remember { HashMap<String, FocusRequester>() }
@@ -492,6 +560,53 @@ internal fun WidgetBoard(app: GlassApp, s: Float, onClose: () -> Unit) {
     LaunchedEffect(inBoard, WidgetsUi.menuOpen.value, dialog == null, game == null) {
         if (!inBoard && !WidgetsUi.menuOpen.value && dialog == null && game == null) { delay(400); WidgetsUi.refocus.intValue++ }
     }
+    // Where each widget stands now (for the arrows while one is moved): set below at every layout.
+    val placed = remember { arrayOfNulls<Pair<List<String>, List<Pair<Int, Int>>>>(1) }
+    // (The selection is on the cards, not the head: OK there picks a widget up only then.)
+    val onCards = remember { booleanArrayOf(false) }
+    // [0]: the release of the OK that picked a widget up is still to come (it must not put it down again);
+    // [1]: an OK / Back went down while one was moving (its release puts it down).
+    val okFlags = remember { booleanArrayOf(false, false) }
+    fun arrangeKey(e: androidx.compose.ui.input.key.KeyEvent): Boolean {
+        val down = e.type == KeyEventType.KeyDown
+        val isOk = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
+        val mv = WidgetsUi.moving.value
+        if (mv == null) {
+            if (!WidgetsUi.arranging.value) return false
+            if (e.key == Key.Back) { if (!down) { WidgetsUi.arranging.value = false; toast(ctx, "Arranging ended") }; return true }
+            // (OK picks up the selected widget as it goes down: its own OK never runs while arranging. Its release is let
+            // go below, then the next OK's release puts it down: picked up and put down on the same edge, one OK did both.)
+            if (isOk && onCards[0]) {
+                if (down) focused?.substringBefore(':')?.takeIf { id -> id in ids }?.let { WidgetsUi.moving.value = it; okFlags[0] = true; okFlags[1] = false }
+                return true
+            }
+            return false
+        }
+        if (isOk || e.key == Key.Back) {
+            if (down) { if (e.nativeKeyEvent.repeatCount == 0 && !okFlags[0]) okFlags[1] = true }
+            else if (okFlags[0] && isOk) okFlags[0] = false
+            else if (okFlags[1]) { okFlags[1] = false; WidgetsUi.moving.value = null }
+            return true
+        }
+        if (!down) return e.key == Key.DirectionLeft || e.key == Key.DirectionRight || e.key == Key.DirectionUp || e.key == Key.DirectionDown
+        val (order, at) = placed[0] ?: return true
+        val i = order.indexOf(mv); if (i < 0) return true
+        val (c, r) = at[i]
+        // (Only the places of widgets on the board: one left off it isn't a place to go.)
+        val drawn = order.indices.filter { order[it] in ids }
+        val to = when (e.key) {
+            Key.DirectionLeft -> drawn.lastOrNull { it < i } ?: -1
+            Key.DirectionRight -> drawn.firstOrNull { it > i } ?: -1
+            // (Up and down: to the place of the nearest widget in the row above or below.)
+            Key.DirectionUp -> drawn.filter { at[it].second < r }.maxByOrNull { at[it].second * 1000 - kotlin.math.abs(at[it].first - c) } ?: -1
+            Key.DirectionDown -> drawn.filter { at[it].second > r }.minByOrNull { at[it].second * 1000 + kotlin.math.abs(at[it].first - c) } ?: -1
+            else -> return false
+        }
+        // (Places counted on the board; the whole list holds the row's and the pinned ones too.)
+        if (to >= 0 && !Widgets.moveTo(st, mv, Widgets.list(st).indexOfFirst { it.id == order[to] })) toast(ctx, "No room for it there")
+        return true
+    }
+    val focusMgr = androidx.compose.ui.platform.LocalFocusManager.current
     val downTo = remember { arrayOfNulls<FocusRequester>(1) }
     // (A room being adjusted that is no longer on the board (removed, a sync, another profile): its keys are let go,
     // and the adjusting never outlives the board.)
@@ -519,7 +634,7 @@ internal fun WidgetBoard(app: GlassApp, s: Float, onClose: () -> Unit) {
                 } else added(Widgets.add(st, k.key), k.name)
             } }, st.menuStyle)
     }
-    fun options(w: Widget) { dialog = widgetOptions(app, w) { dialog = it } }
+    fun options(w: Widget) { dialog = widgetOptions(app, w, { dialog = it }) }
     // The board's own picture from the phone (a QR code), blurred or not, or the wallpaper again (his ask).
     fun pictureFromPhone() {
         scope.launch(kotlinx.coroutines.Dispatchers.IO) {
@@ -582,7 +697,7 @@ internal fun WidgetBoard(app: GlassApp, s: Float, onClose: () -> Unit) {
         // here kept the side menu from ever being selected, his report.)
         .focusProperties { exit = { d -> if (d == androidx.compose.ui.focus.FocusDirection.Left || d == androidx.compose.ui.focus.FocusDirection.Right
             || d == androidx.compose.ui.focus.FocusDirection.Up || d == androidx.compose.ui.focus.FocusDirection.Down) FocusRequester.Cancel else FocusRequester.Default } }.focusGroup()
-        .onPreviewKeyEvent { e -> HueLight.key(app, e) }
+        .onPreviewKeyEvent { e -> HueLight.key(app, e) || arrangeKey(e) }
         .onFocusChanged { inBoard = it.hasFocus }) {
         Column(Modifier.fillMaxSize().padding(top = (24 * s).dp)) {
             // The head: the day like Apple's home view, how to use it, the store and Settings.
@@ -594,21 +709,36 @@ internal fun WidgetBoard(app: GlassApp, s: Float, onClose: () -> Unit) {
                 // (No date here, his ask: the clock and the date widgets have it.)
                 Column(Modifier.weight(1f)) {
                     Text("Widgets", color = Color.White, fontSize = (24 * s).sp, fontWeight = FontWeight.Bold, style = TextStyle(shadow = InkShadow))
+                    // (While arranging: what the keys do; else the selected icon's name. Its line is always there, empty or
+                    // not: coming and going it moved every widget down and up, his video.)
+                    Text(if (WidgetsUi.moving.value != null) "◀ ▶ ▲ ▼ move it · OK puts it down" else if (WidgetsUi.arranging.value) "OK picks a widget up · Back ends" else WidgetsUi.headName.value.ifBlank { " " },
+                        color = Color.White.copy(alpha = 0.8f), fontSize = (10 * s).sp, maxLines = 1, style = TextStyle(shadow = InkShadow))
                 }
                 // Icons in the board's look (his ask), each remembered by its place so ▲ from a card lands on the one above it.
                 val hl = headLook
                 // (Hold OK on an icon: whether the bar shows only once ▲ reaches it, his ask; on by default.)
-                HeadIcon("library", reqs.requester("head:lib"), s, hl, nav, down = downTo, onLong = { headMenu("library") }) { if (!homeMode) onClose(); app.requestSettings.intValue = 101; app.requestSettingsRev.intValue++ }
-                HeadIcon("menu", reqs.requester("head:menu"), s, hl, nav, down = downTo, onLong = { headMenu("menu") }) { app.requestSettings.intValue = 100; app.requestSettingsRev.intValue++ }
-                HeadIcon(if (homeMode) "homeOn" else "home", reqs.requester("head:home"), s, hl, nav, down = downTo, onLong = { headMenu("home") }) {
+                HeadIcon("library", reqs.requester("head:lib"), s, hl, nav, down = downTo, onLong = { headMenu("library") }, name = "Library") { if (!homeMode) onClose(); app.requestSettings.intValue = 101; app.requestSettingsRev.intValue++ }
+                HeadIcon("menu", reqs.requester("head:menu"), s, hl, nav, down = downTo, onLong = { headMenu("menu") }, name = "Menu") { app.requestSettings.intValue = 100; app.requestSettingsRev.intValue++ }
+                // Pinned as the home screen: a clear way back to the usual one first (#73: new people found no way out).
+                androidx.compose.runtime.SideEffect { WidgetsUi.pinShown.value = homeMode }
+                HeadIcon("home", reqs.requester("head:leave"), s, hl, nav, down = downTo, name = "Back to the home screen (unpins the board)", hidden = !homeMode) {
+                    st.widgetsHomeMode = false; onClose(); toast(ctx, "The board is no longer your home screen")
+                }
+                HeadIcon("pin", reqs.requester("head:home"), s, hl, nav, down = downTo, onLong = { headMenu("home") },
+                    name = if (homeMode) "Pinned as the home screen · OK unpins" else "Pin as the home screen") {
                     st.widgetsHomeMode = !homeMode
                     toast(ctx, if (!homeMode) "Widget home on: the board is your home screen" else "Widget home off: Back leaves the board")
                 }
-                HeadIcon("search", reqs.requester("head:search"), s, hl, nav, down = downTo, onLong = { headMenu("search") }) { com.glasslauncher.tv.data.RemoteMap.run(app, com.glasslauncher.tv.data.RemoteMap.Map(0, "search", "Search")) }
-                HeadIcon("picture", reqs.requester("head:pic"), s, hl, nav, down = downTo, onLong = { headMenu("picture") }) { pictureMenu() }
-                HeadIcon("look", reqs.requester("head:look"), s, hl, nav, down = downTo, onLong = { headMenu("look") }) { lookMenu() }
-                HeadIcon("add", reqs.requester("head:add"), s, hl, nav, down = downTo, onLong = { headMenu("add") }) { store() }
-                HeadIcon("settings", reqs.requester("head:set"), s, hl, nav, down = downTo, onLong = { headMenu("settings") }) { app.requestSettings.intValue = CATEGORY_ORDER.indexOf("Look & menu").coerceAtLeast(0); app.requestSettingsRev.intValue++ }
+                HeadIcon("search", reqs.requester("head:search"), s, hl, nav, down = downTo, onLong = { headMenu("search") }, name = "Search") { com.glasslauncher.tv.data.RemoteMap.run(app, com.glasslauncher.tv.data.RemoteMap.Map(0, "search", "Search")) }
+                HeadIcon("picture", reqs.requester("head:pic"), s, hl, nav, down = downTo, onLong = { headMenu("picture") }, name = "Picture behind the board") { pictureMenu() }
+                HeadIcon("look", reqs.requester("head:look"), s, hl, nav, down = downTo, onLong = { headMenu("look") }, name = "Look of the widgets") { lookMenu() }
+                // Arrange: OK picks a widget up, the arrows move it, OK puts it down (his ask: like the dock).
+                HeadIcon("arrange", reqs.requester("head:arrange"), s, hl, nav, down = downTo, onLong = { headMenu("arrange") }, name = "Arrange") {
+                    WidgetsUi.moving.value = null; WidgetsUi.arranging.value = !WidgetsUi.arranging.value
+                    toast(ctx, if (WidgetsUi.arranging.value) "Arrange: OK picks a widget up, the arrows move it, OK puts it down · Back ends" else "Arranging ended")
+                }
+                HeadIcon("add", reqs.requester("head:add"), s, hl, nav, down = downTo, onLong = { headMenu("add") }, name = "Widget store") { store() }
+                HeadIcon("settings", reqs.requester("head:set"), s, hl, nav, down = downTo, onLong = { headMenu("settings") }, name = "Settings") { app.requestSettings.intValue = CATEGORY_ORDER.indexOf("Look, menu & widgets").coerceAtLeast(0); app.requestSettingsRev.intValue++ }
                 // The profile in use beside Settings (his ask), its picture; OK: who is watching.
                 // (Its own composable: drawn inline here, its focus change broke the board's composition and Glassio closed.)
                 HeadFace(app, reqs.requester("head:who"), s)
@@ -622,6 +752,7 @@ internal fun WidgetBoard(app: GlassApp, s: Float, onClose: () -> Unit) {
             val ks = s * st.widgetsScale
             val sizes = list.map { w -> Widgets.SIZES.first { it.key == w.size }.let { it.w to it.h } }
             val at = Widgets.place(sizes, g.cols)
+            placed[0] = list.map { it.id } to at
             val width = g.cols * CELL + (g.cols - 1) * GAP
             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.TopCenter) {
                 // (Room above: the selected card grows a little and was cut at the top, his photo.)
@@ -629,8 +760,15 @@ internal fun WidgetBoard(app: GlassApp, s: Float, onClose: () -> Unit) {
                 // (While a game is open the cards are neither drawn nor moving: the game alone gets the TV's GPU.)
                 Box(Modifier.padding(top = (12 * s).dp).width((width * s).dp).height(((g.rows * CELL + (g.rows - 1) * GAP + 12) * s).dp)
                     .graphicsLayer { alpha = if (WidgetsUi.game.value != null) 0f else 1f }
+                    .onFocusChanged { onCards[0] = it.hasFocus }
                     .focusProperties { exit = { d -> if (d == androidx.compose.ui.focus.FocusDirection.Left || d == androidx.compose.ui.focus.FocusDirection.Right
-                        || d == androidx.compose.ui.focus.FocusDirection.Down) FocusRequester.Cancel else FocusRequester.Default } }.focusGroup()) {
+                        || d == androidx.compose.ui.focus.FocusDirection.Down) FocusRequester.Cancel else FocusRequester.Default } }.focusGroup()
+                    // ▶ at the board's right edge goes back to the home screen, as a page swiped away (#73; *▶ at the edge
+                    // leaves the board*, on by default; not while pinned as the home screen, not while arranging).
+                    .onKeyEvent { e -> if (e.key == Key.DirectionRight && e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0 && st.widgetsEdgeExit && !homeMode
+                        && WidgetsUi.moving.value == null && !WidgetsUi.arranging.value && HueLight.editing.value == null) {
+                            // (Only where ▶ can't go on: tried first; at the edge the move is refused (Cancel above).)
+                            if (!focusMgr.moveFocus(androidx.compose.ui.focus.FocusDirection.Right)) onClose(); true } else false }) {
                   // (The clock stops while a game is open; nothing reads it then.)
                   val clock = produceState(0f, game == null) { if (game != null) return@produceState; val t0 = System.nanoTime(); while (true) { value = (System.nanoTime() - t0) / 1e9f; delay(66) } }
                   androidx.compose.runtime.CompositionLocalProvider(LocalWidgetStill provides (game != null), LocalBoardClock provides clock) {
@@ -662,7 +800,8 @@ internal fun WidgetBoard(app: GlassApp, s: Float, onClose: () -> Unit) {
                 }
             }
         }
-        val playing = list.firstOrNull { it.id == game }
+        // (Among every widget: a game started from the row above the dock isn't on the board, it didn't start, his report.)
+        val playing = Widgets.list(st).firstOrNull { it.id == game }
         if (playing != null) WidgetGame(app, playing, s) { WidgetsUi.game.value = null; runCatching { reqs.requester(playing.id).requestFocus() } }
         else if (game != null) androidx.compose.runtime.SideEffect { WidgetsUi.game.value = null }
     }
@@ -705,8 +844,10 @@ internal class HeadNav {
 
 /** One of the head's round icons, in the board's look (plate and ink); its arguments never change (see the crash). */
 @Composable
-private fun HeadIcon(kind: String, req: FocusRequester, s: Float, look: Pair<Color, Color>, nav: HeadNav, down: Array<FocusRequester?>? = null, onLong: () -> Unit = {}, onClick: () -> Unit) {
+private fun HeadIcon(kind: String, req: FocusRequester, s: Float, look: Pair<Color, Color>, nav: HeadNav, down: Array<FocusRequester?>? = null, onLong: () -> Unit = {}, name: String = "", hidden: Boolean = false, onClick: () -> Unit) {
     var lit by remember { mutableStateOf(false) }
+    // (The name read when selected, from its latest value: never a changed argument the state hangs on.)
+    val nameNow by androidx.compose.runtime.rememberUpdatedState(name)
     val click by androidx.compose.runtime.rememberUpdatedState(onClick)
     val long by androidx.compose.runtime.rememberUpdatedState(onLong)
     // [0] a press went down here, [1] it was held long enough for its menu.
@@ -716,11 +857,16 @@ private fun HeadIcon(kind: String, req: FocusRequester, s: Float, look: Pair<Col
     val (plate, ink) = look
     // (Selected: white with dark marks, as the menus' selected rows.)
     val fg = if (lit) Color(0xFF111114) else ink
-    Box(Modifier.padding(start = (7 * s).dp).size((27 * s).dp).clip(RoundedCornerShape(50))
+    // (Hidden: always composed, no room, no selection; inserted and taken out it shifted the head's composition, the
+    // pattern of the board's earlier crash.)
+    Box(Modifier.padding(start = if (hidden) 0.dp else (7 * s).dp).size(if (hidden) 0.dp else (27 * s).dp).clip(RoundedCornerShape(50))
         .background(if (lit) Color.White else if (plate.alpha < 0.05f) Color.White.copy(alpha = 0.12f) else plate.copy(alpha = maxOf(plate.alpha, 0.35f)))
         .border((1f * s).dp, if (lit) Color.White else ink.copy(alpha = 0.22f), RoundedCornerShape(50))
-        .onGloballyPositioned { nav.put(req, it.positionInWindow().x + it.size.width / 2f) }
-        .focusRequester(req).focusProperties { down?.get(0)?.let { this.down = it } }.onFocusChanged { lit = it.isFocused }
+        .onGloballyPositioned { if (hidden) nav.remove(req) else nav.put(req, it.positionInWindow().x + it.size.width / 2f) }
+        .focusRequester(req).focusProperties { canFocus = !hidden; down?.get(0)?.let { this.down = it } }.onFocusChanged {
+            lit = it.isFocused
+            // (Its name under the board's title while selected (#73: what each icon does wasn't clear).)
+            if (it.isFocused) WidgetsUi.headName.value = nameNow else if (WidgetsUi.headName.value == nameNow) WidgetsUi.headName.value = "" }
         .onKeyEvent { e -> if (e.isSelect) {
             // (Only a press that went down here: the release of the OK that opened the board isn't one.)
             if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) { pressed[0] = true; pressed[1] = false }
@@ -751,6 +897,12 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.headGlyph(kind: Str
             if (kind == "homeOn") drawRoundRect(c, Offset(w * 0.42f, h * 0.6f), Size(w * 0.16f, h * 0.28f), CornerRadius(sw * 0.5f))
             else drawRoundRect(c, Offset(w * 0.42f, h * 0.6f), Size(w * 0.16f, h * 0.28f), CornerRadius(sw * 0.5f), style = Stroke(sw * 0.7f))
         }
+        "pin", "pinOn" -> { // a pin: pinned (the board is the home screen) filled (#73: a house read as "take me home")
+            val head = androidx.compose.ui.graphics.Path().apply { moveTo(w * 0.32f, h * 0.1f); lineTo(w * 0.68f, h * 0.1f); lineTo(w * 0.62f, h * 0.42f)
+                lineTo(w * 0.8f, h * 0.6f); lineTo(w * 0.2f, h * 0.6f); lineTo(w * 0.38f, h * 0.42f); close() }
+            if (kind == "pinOn" || WidgetsUi.pinShown.value) drawPath(head, c) else drawPath(head, c, style = st)
+            drawLine(c, Offset(w * 0.5f, h * 0.6f), Offset(w * 0.5f, h * 0.92f), sw, StrokeCap.Round)
+        }
         "search" -> { drawCircle(c, w * 0.27f, Offset(w * 0.43f, h * 0.43f), style = st); drawLine(c, Offset(w * 0.63f, h * 0.63f), Offset(w * 0.88f, h * 0.88f), sw * 1.2f, StrokeCap.Round) }
         "picture" -> {
             drawRoundRect(c, Offset(w * 0.08f, h * 0.18f), Size(w * 0.84f, h * 0.64f), CornerRadius(sw * 1.5f), style = st)
@@ -761,6 +913,15 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.headGlyph(kind: Str
             drawCircle(c, w * 0.4f, Offset(w * 0.5f, h * 0.5f), style = st)
             for ((x, y) in listOf(0.35f to 0.34f, 0.58f to 0.28f, 0.72f to 0.48f)) drawCircle(c, w * 0.07f, Offset(w * x, h * y))
             drawCircle(c, w * 0.09f, Offset(w * 0.42f, h * 0.66f), style = Stroke(sw * 0.8f))
+        }
+        "arrange" -> { // four arrows from the middle
+            val m = Offset(w / 2, h / 2)
+            for ((dx, dy) in listOf(0f to -1f, 0f to 1f, -1f to 0f, 1f to 0f)) {
+                val tip = Offset(m.x + dx * w * 0.42f, m.y + dy * h * 0.42f)
+                drawLine(c, Offset(m.x + dx * w * 0.1f, m.y + dy * h * 0.1f), tip, sw, StrokeCap.Round)
+                drawLine(c, tip, Offset(tip.x - dx * w * 0.13f + dy * w * 0.11f, tip.y - dy * h * 0.13f + dx * h * 0.11f), sw, StrokeCap.Round)
+                drawLine(c, tip, Offset(tip.x - dx * w * 0.13f - dy * w * 0.11f, tip.y - dy * h * 0.13f - dx * h * 0.11f), sw, StrokeCap.Round)
+            }
         }
         "add" -> { drawLine(c, Offset(w * 0.5f, h * 0.16f), Offset(w * 0.5f, h * 0.84f), sw * 1.1f, StrokeCap.Round); drawLine(c, Offset(w * 0.16f, h * 0.5f), Offset(w * 0.84f, h * 0.5f), sw * 1.1f, StrokeCap.Round) }
         "settings" -> { // a cog: a ring and eight teeth
@@ -778,12 +939,14 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.headGlyph(kind: Str
  * shortcuts) and isn't selected itself.
  */
 @Composable
-private fun WidgetCell(st: Settings, s: Float, w: Widget?, req: FocusRequester?, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit, onLong: () -> Unit,
+internal fun WidgetCell(st: Settings, s: Float, w: Widget?, req: FocusRequester?, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit, onLong: () -> Unit,
                        nav: HeadNav? = null, body: @Composable () -> Unit) {
     var lit by remember { mutableStateOf(false) }
     // (Its middle across the window, for ▲ to the head icon above it.)
     val mid = remember { floatArrayOf(0f) }
-    val k by androidx.compose.animation.core.animateFloatAsState(if (lit) 1.045f else 1f, androidx.compose.animation.core.tween(160), label = "wz")
+    // (Picked up to be moved: lifted higher, its rim in the look's colour.)
+    val lifted = w != null && WidgetsUi.moving.value == w.id
+    val k by androidx.compose.animation.core.animateFloatAsState(if (lifted) 1.09f else if (lit) 1.045f else 1f, androidx.compose.animation.core.tween(160), label = "wz")
     // (Its own look, else the board's.)
     val look = w?.o("look", st.widgetsLook) ?: st.widgetsLook
     val accent = w?.let { Widgets.accent(st, it) } ?: Color.White
@@ -811,18 +974,21 @@ private fun WidgetCell(st: Settings, s: Float, w: Widget?, req: FocusRequester?,
                     colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(plate, androidx.compose.ui.graphics.BlendMode.SrcAtop))
             } else drawRect(plate)
         }
-        .border(if (lit) (1.6f * s).dp else (1f * s).dp, if (lit) Brush.verticalGradient(listOf(Color.White, Color.White)) else Brush.verticalGradient(listOf(rimTop, rimLow)), shape)
+        .border(if (lifted) (2.6f * s).dp else if (lit) (1.6f * s).dp else (1f * s).dp, if (lifted) Brush.verticalGradient(listOf(accent, accent)) else if (lit) Brush.verticalGradient(listOf(Color.White, Color.White)) else Brush.verticalGradient(listOf(rimTop, rimLow)), shape)
         // (One chain for every card, whether it is selectable itself or holds selectable parts: composable calls and
         // lambdas inside one branch of an `if` in a modifier chain broke the board's composition.)
         .onGloballyPositioned { mid[0] = it.positionInWindow().x + it.size.width / 2f }
         .focusProperties { nav?.nearest(mid[0])?.let { this.up = it } }
         .then(if (req != null) Modifier.focusRequester(req) else Modifier)
-        .onFocusChanged { lit = it.isFocused; if (it.isFocused) onFocus() }
+        // (A card holding its own buttons (apps, Now playing) counts as selected while one of them is.)
+        .onFocusChanged { lit = if (req != null) it.isFocused else it.hasFocus; if (it.isFocused) onFocus() }
         // (A card holding its own buttons (apps, Now playing) is never selected itself: its parts are.)
         .focusProperties { canFocus = req != null }
         .tvPress(onLong = onLong, onClick = onClick)
         .padding((pad * s).dp)) {
-        androidx.compose.runtime.CompositionLocalProvider(LocalWidgetInk provides ink, LocalWidgetFocused provides lit) { body() }
+        // (Still unless moving is wanted here: *Moving widgets* Off, or Only the selected one and this isn't it.)
+        val still = LocalWidgetStill.current || st.widgetsMotion == "off" || (st.widgetsMotion == "selected" && !lit)
+        androidx.compose.runtime.CompositionLocalProvider(LocalWidgetInk provides ink, LocalWidgetFocused provides lit, LocalWidgetStill provides still) { body() }
     }
 }
 
@@ -831,7 +997,7 @@ private fun WidgetCell(st: Settings, s: Float, w: Widget?, req: FocusRequester?,
  * (whichever comes first) and centred. No empty edges round a small widget, nothing cut in a big one.
  */
 @Composable
-private fun Fit(max: Float = 2.4f, min: Float = 0.75f, content: @Composable () -> Unit) {
+internal fun Fit(max: Float = 2.4f, min: Float = 0.75f, content: @Composable () -> Unit) {
     Layout(content, Modifier.fillMaxSize()) { ms, c ->
         val p = ms.first().measure(Constraints())
         val k = if (p.width == 0 || p.height == 0) 1f else minOf(c.maxWidth.toFloat() / p.width, c.maxHeight.toFloat() / p.height).coerceIn(min, max)
@@ -841,11 +1007,11 @@ private fun Fit(max: Float = 2.4f, min: Float = 0.75f, content: @Composable () -
 
 /** A widget's small heading in its colour, as on Apple's widgets. */
 @Composable
-private fun Head(text: String, accent: Color, s: Float) =
+internal fun Head(text: String, accent: Color, s: Float) =
     Plain(text.uppercase(), color = accent, fontSize = (8.5f * s).sp, fontWeight = FontWeight.Bold, letterSpacing = (0.6f * s).sp, maxLines = 1)
 
 /** OK on a widget: its own thing. */
-private fun widgetOk(app: GlassApp, w: Widget, onEdit: (DialogState) -> Unit, close: () -> Unit) {
+internal fun widgetOk(app: GlassApp, w: Widget, onEdit: (DialogState) -> Unit, close: () -> Unit) {
     val st = app.settings
     when (w.kind) {
         "shortcut" -> {
@@ -860,13 +1026,13 @@ private fun widgetOk(app: GlassApp, w: Widget, onEdit: (DialogState) -> Unit, cl
         in Widgets.GAMES -> WidgetsUi.game.value = w.id
         "music" -> com.glasslauncher.tv.data.NowPlaying.playPause()
         // The carousel's title: plays it, as the carousel's Play does (his ask); a photo, picture or video: the next one.
-        "background" -> if (st.bgMode == "carousel") (HeroNow.shown.value ?: HeroNow.item.value)?.let { close(); com.glasslauncher.tv.data.NuvioLaunch.open(app, st, app.http, it) } else CustomBackground.nextNow(st)
+        "background" -> if (st.bgMode == "carousel" || HeroNow.items.value.isNotEmpty()) (HeroNow.shown.value ?: HeroNow.item.value)?.let { close(); com.glasslauncher.tv.data.NuvioLaunch.open(app, st, app.http, it) } else CustomBackground.nextNow(st)
         "note" -> onEdit(TextEntry("Note", w.o("text", ""), "A few words") { t -> Widgets.update(st, w.with("text", t.take(300))) })
         "countdown" -> onEdit(TextEntry("Countdown · the date", w.o("date", ""), "YYYY-MM-DD, e.g. 2027-01-01") { t ->
             val ok = runCatching { java.time.LocalDate.parse(t.trim()) }.isSuccess
             if (ok) Widgets.update(st, w.with("date", t.trim())) else toast(app, "Write the date as 2027-01-01")
         })
-        else -> {}
+        else -> moreOk(app, w, close)
     }
 }
 
@@ -890,7 +1056,7 @@ private fun shortcutArt(a: String): androidx.compose.ui.graphics.ImageBitmap = w
 }
 
 /** Hold OK on a widget: its options, a list that stays open (each row goes to its next choice on OK). */
-private fun widgetOptions(app: GlassApp, w0: Widget, show: (DialogState?) -> Unit): DialogState {
+internal fun widgetOptions(app: GlassApp, w0: Widget, show: (DialogState?) -> Unit, place: String = "board"): DialogState {
     val st = app.settings
     fun cur() = Widgets.list(st).firstOrNull { it.id == w0.id } ?: w0
     fun set(k: String, v: String) = Widgets.update(st, cur().with(k, v))
@@ -921,7 +1087,8 @@ private fun widgetOptions(app: GlassApp, w0: Widget, show: (DialogState?) -> Uni
         add(PickRow("Colour", "", { TileColors.NAMES[cur().o("color", "")] ?: "The look's colour" }, Widgets.accent(st, cur())) { cycle("color", listOf("") + TileColors.NAMES.keys, "") })
         add(PickRow("Plate strength", "", { cur().o("alpha", "70") + " %" }) { cycle("alpha", listOf("30", "50", "70", "90"), "70") })
         // Small, on the home screen (never selected there).
-        if (kind.mini) add(PickRow("On the home screen", "Small, at the top left, never in the way", yes("home", false)) { flip("home", false) })
+        if (kind.mini) add(PickRow("On the home screen", "Small, at the top left, never in the way (two at most)", yes("home", false)) {
+            if (!cur().on("home", false) && Widgets.list(st).count { Widgets.pinned(it) } >= 2) toast(app, "Two at most on the home screen: unpin one first") else flip("home", false) })
         when (w0.kind) {
             "clock", "analog" -> {
                 // (The analog clock shows its seconds' hand by default.)
@@ -988,15 +1155,17 @@ private fun widgetOptions(app: GlassApp, w0: Widget, show: (DialogState?) -> Uni
             }
             "snake" -> add(PickRow("Walls", "Off: the snake comes out on the other side", yes("walls", false)) { flip("walls", false) })
         }
+        addAll(moreOptions(app, w0, { cur() }, { k, v -> set(k, v) }, show))
         // Every game's difficulty (his ask): four levels.
         if (w0.kind in Widgets.GAMES) add(PickRow("Level", Widgets.levelWhat(w0.kind), { Widgets.LEVELS.getValue(Widgets.level(cur())) }) {
             set("level", next(Widgets.LEVELS.keys.toList(), Widgets.level(cur()))) })
         if (w0.kind in Widgets.GAMES) add(PickRow("Forget the best score", "", { cur().o("best", "0") }) { set("best", "0") })
-        add(PickRow("Move earlier", "", { "◀" }) { Widgets.move(st, w0.id, -1) })
-        add(PickRow("Move later", "", { "▶" }) { Widgets.move(st, w0.id, 1) })
-        add(PickRow("Remove", "", { "" }) {
-            val l = Widgets.list(st); val i = l.indexOfFirst { it.id == w0.id }
-            Widgets.remove(st, w0.id); show(null)
+        // (Picked up: the arrows move it on the board, OK puts it down, his ask.)
+        add(PickRow("Move", "The arrows move it, OK puts it down", { "✥" }) { WidgetsUi.moving.value = w0.id; show(null); toast(app, "The arrows move it · OK puts it down") })
+        if (place != "row") add(PickRow("Remove", "", { "" }) {
+            // (Off the board only: the same widget in the row or pinned on the home screen stays there.)
+            val l = Widgets.boardList(st); val i = l.indexOfFirst { it.id == w0.id }
+            Widgets.leave(st, w0.id, place); show(null)
             // (The selection to the card beside it, never lost with the card.)
             WidgetsUi.after.value = (l.getOrNull(i + 1) ?: l.getOrNull(i - 1))?.id
             WidgetsUi.refocus.intValue++
@@ -1009,7 +1178,7 @@ private fun widgetOptions(app: GlassApp, w0: Widget, show: (DialogState?) -> Uni
  * The list of jobs a shortcut widget can have (the remote buttons' jobs, and Hue's rooms off and on); [pick] gets the
  * chosen job and its name. Hue's rooms are read from the bridge first.
  */
-private fun shortcutPicker(app: GlassApp, pick: (String, String) -> Unit): DialogState {
+internal fun shortcutPicker(app: GlassApp, pick: (String, String) -> Unit): DialogState {
     val st = app.settings
     val holder = PickDialog("Shortcut", "One job a tap away", shortcutChoices(app).map { (a, name, _) -> PickRow(name, "", { "＋" }) { pick(a, name) } } +
         (if (st.hueIp.isNotBlank() && st.hueUser.isNotBlank()) listOf(PickRow("Hue lights", "All the lights off, again on", { "＋" }) { pick("hue:0", "All the lights") }) +
@@ -1035,7 +1204,7 @@ private fun Glyph(img: androidx.compose.ui.graphics.ImageBitmap, size: androidx.
 
 /** Now playing with its buttons (his ask): ⏮ ⏯ ⏭ selectable inside the card while a song is there. */
 @Composable
-private fun MusicBody(app: GlassApp, w: Widget, s: Float, reqs: HashMap<String, FocusRequester>, onOptions: () -> Unit, onFocus: (String) -> Unit) {
+internal fun MusicBody(app: GlassApp, w: Widget, s: Float, reqs: HashMap<String, FocusRequester>, onOptions: () -> Unit, onFocus: (String) -> Unit) {
     val st = app.settings
     val ink = LocalWidgetInk.current
     val soft = ink.copy(alpha = 0.66f)
@@ -1044,16 +1213,21 @@ private fun MusicBody(app: GlassApp, w: Widget, s: Float, reqs: HashMap<String, 
     val t = tr
     val tall = w.size == "l" || w.size == "xl"
     val art = remember(t?.art) { t?.art?.asImageBitmap() }
+    // (The buttons as big as the room beside the artwork lets them be: in the row above the dock the third was cut.)
+    val btn = remember { androidx.compose.runtime.mutableFloatStateOf(34f) }
     @Composable fun Btn(i: Int, glyph: String, act: () -> Unit) {
         var lit by remember { mutableStateOf(false) }
-        Box(Modifier.size((34 * s).dp).clip(RoundedCornerShape(50)).background(if (lit) Color.White else ink.copy(alpha = 0.12f))
+        Box(Modifier.size((btn.floatValue * s).dp).clip(RoundedCornerShape(50)).background(if (lit) Color.White else ink.copy(alpha = 0.12f))
             .upToHead().focusRequester(reqs.requester(w.id + ":" + i)).onFocusChanged { lit = it.isFocused; if (it.isFocused) onFocus(w.id + ":" + i) }
             .tvPress(onLong = onOptions, onClick = act), contentAlignment = Alignment.Center) {
             Plain(glyph, color = if (lit) Color(0xFF111114) else ink, fontSize = (13 * s).sp, fontWeight = FontWeight.Bold)
         }
     }
     val controls: @Composable () -> Unit = {
-        Row(horizontalArrangement = Arrangement.spacedBy((8 * s).dp), verticalAlignment = Alignment.CenterVertically) {
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val room = maxWidth.value / s
+        androidx.compose.runtime.SideEffect { btn.floatValue = ((room - 2 * 6f) / 3f).coerceIn(18f, 34f) }
+        Row(horizontalArrangement = Arrangement.spacedBy((6 * s).dp), verticalAlignment = Alignment.CenterVertically) {
             if (t == null) Btn(1, "♪") { MusicUi.openFromDock(app) }
             else {
                 val N = com.glasslauncher.tv.data.NowPlaying
@@ -1062,8 +1236,9 @@ private fun MusicBody(app: GlassApp, w: Widget, s: Float, reqs: HashMap<String, 
                 Btn(2, "⏭") { N.next() }
             }
         }
+        }
     }
-    val still = LocalWidgetStill.current
+    val still = LocalWidgetHome.current
     // The place in the song, once a second (not on the home screen's small one).
     val pos by produceState(0f, t, still) {
         while (true) { val x = t; value = if (x != null && x.duration > 0) (x.positionNow().toFloat() / x.duration).coerceIn(0f, 1f) else 0f; if (still || x?.playing != true) break; delay(1000) }
@@ -1134,7 +1309,7 @@ private fun <T> TileGrid(w: Widget, s: Float, items: List<T>, reqs: HashMap<Stri
 }
 
 @Composable
-private fun AppsBody(app: GlassApp, w: Widget, s: Float, reqs: HashMap<String, FocusRequester>, onOptions: () -> Unit, onFocus: (String) -> Unit, close: () -> Unit) {
+internal fun AppsBody(app: GlassApp, w: Widget, s: Float, reqs: HashMap<String, FocusRequester>, onOptions: () -> Unit, onFocus: (String) -> Unit, close: () -> Unit) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val pkgs = w.o("apps", "").split(',').filter { it.isNotBlank() }
     val all = app.apps.ordered(includeHidden = true)
@@ -1222,10 +1397,11 @@ internal fun WidgetBody(app: GlassApp, w0: Widget, s: Float) {
         "weather" -> {
             val wx by app.weather.now.collectAsState()
             val x = wx
-            if (x == null) Text("No weather yet: Settings → Look & menu → the weather's city", color = soft, fontSize = (9.5f * s).sp, modifier = Modifier.padding((12 * s).dp))
+            if (x == null) Text("No weather yet: Settings → Look, menu & widgets → the weather's city", color = soft, fontSize = (9.5f * s).sp, modifier = Modifier.padding((12 * s).dp))
             else Box(Modifier.fillMaxSize()) {
               // The sky moving behind it: sun and its rays, clouds drifting, rain or snow falling, a storm's flash (his ask).
-              WeatherScene(x.icon, Modifier.matchParentSize())
+              // (Kept inside the card: the sun and the clouds were drawn past its edge, his photo.)
+              if (!LocalWidgetStill.current) WeatherScene(x.icon, Modifier.matchParentSize().clip(RoundedCornerShape((10 * s).dp)))
               Box(Modifier.fillMaxSize().padding((13 * s).dp)) { Fit {
                 fun t(c: Double) = if (c.isNaN()) "–" else ((if (st.weatherF) c * 9 / 5 + 32 else c).roundToInt().toString() + "°")
                 if (w.size == "s") Column {
@@ -1273,6 +1449,10 @@ internal fun WidgetBody(app: GlassApp, w0: Widget, s: Float) {
             }
         }
         "system" -> SystemBody(app, w, s, ink, soft, accent)
+        "prayer" -> PrayerBody(app, w, s, ink, soft, accent, now)
+        "matches" -> MatchesBody(app, w, s, ink, soft, accent)
+        "daily" -> DailyBody(app, w, s, ink, soft, accent)
+        "stocks" -> StocksBody(app, w, s, ink, soft, accent)
         "countdown" -> Fit {
             Column {
                 val date = runCatching { java.time.LocalDate.parse(w.o("date", "")) }.getOrNull()
@@ -1288,7 +1468,9 @@ internal fun WidgetBody(app: GlassApp, w0: Widget, s: Float) {
         "note" -> Column(Modifier.fillMaxSize()) {
             Head(I18n.tr("Note"), accent, s)
             Spacer(Modifier.height((4 * s).dp))
-            val txt = w.o("text", "")
+            // (A note with no words of its own (pinned on the home screen, in the row) shows the board's note, his ask:
+            // written once, seen everywhere.)
+            val txt = w.o("text", "").ifBlank { Widgets.list(st).firstOrNull { it.kind == "note" && it.o("text", "").isNotBlank() }?.o("text", "").orEmpty() }
             if (txt.isBlank()) Text("OK: write a note", color = soft, fontSize = (10 * s).sp)
             else Plain(txt, color = ink, fontSize = ((when (w.o("big", "m")) { "s" -> 10; "l" -> 18; else -> 13 }) * s).sp, lineHeight = ((when (w.o("big", "m")) { "s" -> 13; "l" -> 23; else -> 17 }) * s).sp,
                 overflow = TextOverflow.Ellipsis, style = TextStyle(shadow = sh))
@@ -1313,7 +1495,7 @@ internal fun WidgetBody(app: GlassApp, w0: Widget, s: Float) {
 @Composable
 private fun SystemBody(app: GlassApp, w: Widget, s: Float, ink: Color, soft: Color, accent: Color) {
     // (Small on the home screen: once a minute and without the processor's reading (a TV shell each time).)
-    val still = LocalWidgetStill.current
+    val still = LocalWidgetHome.current
     val cpu = w.on("cpu", true) && !still && com.glasslauncher.tv.data.LocalShell.worked(app)
     val snap by produceState(com.glasslauncher.tv.data.SystemInfo.latest, cpu, still) {
         while (true) { value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.glasslauncher.tv.data.SystemInfo.read(app, cpu) }; delay(if (still) 60_000 else 5_000) }
@@ -1421,7 +1603,9 @@ private fun BackgroundBody(app: GlassApp, w: Widget, s: Float) {
     val item = CustomBackground.nowItem
     // The carousel's titles in turn, every few seconds, by itself (his ask); the carousel itself stays where it is.
     val all = HeroNow.items.value
-    val turn = w.on("turn", true) && st.bgMode == "carousel" && all.size > 1
+    // (The carousel's titles also over your own picture or video: the carousel is there, behind it, his ask.)
+    val car = st.bgMode == "carousel" || all.isNotEmpty()
+    val turn = w.on("turn", true) && car && all.size > 1
     var at by remember { mutableIntStateOf(-1) }
     LaunchedEffect(turn, all) {
         if (!turn) { at = -1; return@LaunchedEffect }
@@ -1430,18 +1614,18 @@ private fun BackgroundBody(app: GlassApp, w: Widget, s: Float) {
     }
     val slide = if (turn && at in all.indices) all[at] else HeroNow.item.value
     androidx.compose.runtime.SideEffect { HeroNow.shown.value = slide }
-    val pic = when (st.bgMode) {
+    val pic = when (if (car) "carousel" else st.bgMode) {
         "carousel" -> slide?.background
         "photos" -> photo?.url
         else -> remember(item, st.bgMode, CustomBackground.frameRev.intValue) { CustomBackground.still(ctx, st) }
     }
-    val name = when (st.bgMode) {
+    val name = when (if (car) "carousel" else st.bgMode) {
         "carousel" -> slide?.name.orEmpty()
         "photos" -> photo?.title.orEmpty()
         "aerial", "video" -> item?.let { CustomBackground.aerialTitles[it] }?.takeIf { it.isNotBlank() } ?: item?.let { videoName(it) }.orEmpty()
         else -> I18n.tr("My picture")
     }
-    val next = if (!w.on("next", true)) null else if (st.bgMode == "carousel") (if (turn && at in all.indices) all[(at + 1).mod(all.size)].name else HeroNow.upNext.value) else CustomBackground.upNext.value
+    val next = if (!w.on("next", true)) null else if (car) (if (turn && at in all.indices) all[(at + 1).mod(all.size)].name else HeroNow.upNext.value) else CustomBackground.upNext.value
     Box(Modifier.fillMaxSize()) {
         // (One picture fading into the next.)
         androidx.compose.animation.Crossfade(pic, androidx.compose.ui.Modifier.fillMaxSize(), androidx.compose.animation.core.tween(600), label = "bgw") { p ->
@@ -1449,10 +1633,10 @@ private fun BackgroundBody(app: GlassApp, w: Widget, s: Float) {
         }
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.75f)))))
         Column(Modifier.align(Alignment.BottomStart).padding((14 * s).dp)) {
-            Text(when (st.bgMode) { "carousel" -> "On the carousel · OK plays"; "photos" -> "Photo"; "image" -> "My picture"; else -> "Video" }.uppercase(), color = Color.White.copy(alpha = 0.7f), fontSize = (8 * s).sp, fontWeight = FontWeight.Bold)
+            Text(when (if (car) "carousel" else st.bgMode) { "carousel" -> "On the carousel · OK plays"; "photos" -> "Photo"; "image" -> "My picture"; else -> "Video" }.uppercase(), color = Color.White.copy(alpha = 0.7f), fontSize = (8 * s).sp, fontWeight = FontWeight.Bold)
             Plain(name.ifBlank { "—" }, color = Color.White, fontSize = (12 * s).sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             // The title's rating and year (the carousel's).
-            if (st.bgMode == "carousel" && slide != null) Plain(listOfNotNull(slide.rating.takeIf { it.isNotBlank() }?.let { "★ $it" }, slide.year.takeIf { it.isNotBlank() }).joinToString("  ·  "),
+            if (car && slide != null) Plain(listOfNotNull(slide.rating.takeIf { it.isNotBlank() }?.let { "★ $it" }, slide.year.takeIf { it.isNotBlank() }).joinToString("  ·  "),
                 color = Color.White.copy(alpha = 0.85f), fontSize = (9 * s).sp, fontWeight = FontWeight.Medium)
             if (next != null) Plain(I18n.tr("Up next") + ": " + next, color = Color.White.copy(alpha = 0.75f), fontSize = (9 * s).sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -1878,59 +2062,92 @@ private fun Breakout(accent: Color, lvl: String, held: IntArray, onScore: (Int) 
 @Composable
 internal fun MiniWidgets(app: GlassApp, s: Float, where: String, modifier: Modifier = Modifier, drift: Boolean = false) {
     val st = app.settings
-    if (!st.widgetsOn) return
-    val list = Widgets.list(st).filter { Widgets.kind(it.kind).mini && it.on(where, false) }.take(if (where == "home") 3 else 4)
-    if (list.isEmpty()) return
-    fun wide(w: Widget) = w.kind == "system" || w.kind == "music"
+    // (No early exit among composables: nothing is drawn when there is nothing to show.)
+    // (Two at most, his ask: smaller, they end left of the island and above the carousel's logo (its writing starts
+    // 130 down, the island in the middle).)
+    // *Change them by themselves* (his ask): two of the board's widgets picked at random, others every few minutes,
+    // in place of the ones pinned.
+    val every = if (where == "home") st.widgetsPinShuffle else 0
+    val slot by produceState(if (every > 0) System.currentTimeMillis() / (every * 60_000L) else 0L, every) { if (every <= 0) return@produceState; while (true) { value = System.currentTimeMillis() / (every * 60_000L); delay(every * 60_000L - System.currentTimeMillis() % (every * 60_000L) + 500) } }
+    val list = if (!st.widgetsOn) emptyList()
+        else if (every > 0) Widgets.boardList(st).filter { Widgets.kind(it.kind).mini }.shuffled(kotlin.random.Random(slot)).take(2)
+        else Widgets.list(st).filter { Widgets.kind(it.kind).mini && it.on(where, false) }.take(2)
+    // (Each as big as what it shows, his ask: a square for the clock with hands, a wide one for a game or the lines.)
+    // (The camera larger, 16:9, his ask: at the others' height it was too small to see anything.)
+    // (A pinned camera plays only while the home screen is seen: under another app or a screensaver it held a decoder.)
+    val camLive = inFront().value && com.glasslauncher.tv.saver.HomeSaver.state.value == 0
+    fun hd(w: Widget): Int = if (w.kind == "camera") 90 else 50
+    fun wd(w: Widget): Int = when (w.kind) { "camera" -> 160; "analog" -> 50; "date" -> 62; "clock" -> if (w.o("face", "digital") == "analog") 50 else 92; "weather" -> 132
+        "system" -> 128; "matches" -> 128; "stocks", "prayer" -> 108; else -> 100 }
+    fun wide(w: Widget) = wd(w) > 110
+    // The side menu's own glass, corners and darkening (his ask: exactly the menu's), its writing in the menu's ink.
+    val light = st.menuStyle == "bow"
+    val skin = TileSkin.forPanels()?.let { TileSkin.panel(it, light) }
+    val ink = if (skin != null) TileSkin.ink(skin) else if (light) Color(0xFF111114) else Color.White
     val row: @Composable () -> Unit = {
         list.forEach { w ->
-            val accent = Widgets.accent(st, w)
-            val (plate, ink) = Widgets.plate(st, w.o("look", st.widgetsLook), accent, (w.o("alpha", "70").toIntOrNull() ?: 70) / 100f)
-            Box(Modifier.padding(end = (10 * s).dp).size(((if (wide(w)) 170 else 118) * s).dp, (66 * s).dp)
-                .clip(RoundedCornerShape((12 * s).dp)).background(plate)
-                .border((1f * s).dp, Brush.verticalGradient(listOf(ink.copy(alpha = 0.35f), ink.copy(alpha = 0.06f))), RoundedCornerShape((12 * s).dp))
-                .padding(horizontal = (10 * s).dp, vertical = (7 * s).dp)) {
-                androidx.compose.runtime.CompositionLocalProvider(LocalWidgetInk provides ink) {
-                    // (A month doesn't fit this small: today instead; the clock with hands keeps them, alone.)
-                    // (Still: no moving sky, no seconds, no game playing itself on the home screen.)
-                    androidx.compose.runtime.CompositionLocalProvider(LocalWidgetStill provides true) {
-                        WidgetBody(app, if (w.kind == "calendar") w.copy(kind = "date") else w.copy(size = "s", opts = w.opts + ("sec" to "0")), s * 0.8f)
+            Box(Modifier.padding(end = (8 * s).dp).size((wd(w) * s).dp, (hd(w) * s).dp)) {
+                // (Sharper corners than the board's widgets, his ask; the content fills the card with a thin margin.)
+                SkinPanel(Modifier.matchParentSize(), radius = (7 * s).dp, style = st.menuStyle, darken = 0.25f, darkInk = light) {}
+                // (Clipped to the card: the weather's clouds were drawn outside it.)
+                Box(Modifier.matchParentSize().clip(RoundedCornerShape((7 * s).dp)).padding(horizontal = (6 * s).dp, vertical = (3 * s).dp)) {
+                    androidx.compose.runtime.CompositionLocalProvider(LocalWidgetInk provides ink) {
+                        // (A month doesn't fit this small: today instead; the clock with hands keeps them, alone.)
+                        // (Still: no moving sky, no seconds, no game playing itself on the home screen.)
+                        androidx.compose.runtime.CompositionLocalProvider(LocalWidgetStill provides true, LocalWidgetHome provides true) {
+                            when (w.kind) {
+                                "weather" -> MiniWeather(app, s, ink)
+                                // (EB's ask, #73: a camera pinned on the home screen, live.)
+                                // (Out to the card's edges past its margin: a layout that grows it, never a negative padding,
+                                // which closed Glassio, his report.)
+                                "camera" -> Box(Modifier.fillMaxSize().layout { m, c ->
+                                    val ex = (6 * s).dp.roundToPx(); val ey = (3 * s).dp.roundToPx()
+                                    val p = m.measure(androidx.compose.ui.unit.Constraints.fixed(c.maxWidth + 2 * ex, c.maxHeight + 2 * ey))
+                                    layout(c.maxWidth, c.maxHeight) { p.place(-ex, -ey) } }) { if (camLive) CameraBody(app, w, s * 0.7f) else Box(Modifier.fillMaxSize().background(Color.Black)) }
+                                "system" -> MiniSystem(app, s, ink)
+                                else -> WidgetBody(app, if (w.kind == "calendar") w.copy(kind = "date") else w.copy(size = if (w.kind == "analog" || w.o("face", "") == "analog") "t" else "s", opts = w.opts + ("sec" to "0")), s * 0.7f)
+                            }
+                        }
                     }
                 }
             }
         }
     }
-    if (!drift) { Row(modifier) { row() }; return }
+    if (list.isNotEmpty() && !drift) Row(modifier) { row() }
     // Drifting: slowly round the screen on two different periods (never the same place twice in a row).
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    if (list.isNotEmpty() && drift) BoxWithConstraints(Modifier.fillMaxSize()) {
         val t by produceState(0f) { val t0 = System.currentTimeMillis(); while (true) { value = (System.currentTimeMillis() - t0) / 1000f; delay(1000) } }
         val fx = (kotlin.math.sin(t * 2 * Math.PI / 410.0).toFloat() + 1f) / 2f
         val fy = (kotlin.math.sin(t * 2 * Math.PI / 290.0 + 1.3).toFloat() + 1f) / 2f
         val x by androidx.compose.animation.core.animateFloatAsState(fx, androidx.compose.animation.core.tween(1000, easing = androidx.compose.animation.core.LinearEasing), label = "mwx")
         val y by androidx.compose.animation.core.animateFloatAsState(fy, androidx.compose.animation.core.tween(1000, easing = androidx.compose.animation.core.LinearEasing), label = "mwy")
-        val groupW = (list.sumOf { if (wide(it)) 180 else 128 } * s).dp
-        val groupH = (66 * s).dp
+        val groupW = (list.sumOf { wd(it) + 8 } * s).dp
+        val groupH = ((list.maxOfOrNull { hd(it) } ?: 50) * s).dp
         Row(Modifier.offset((maxWidth - groupW).coerceAtLeast(0.dp) * (0.04f + 0.92f * x), (maxHeight - groupH).coerceAtLeast(0.dp) * (0.05f + 0.9f * y))) { row() }
     }
 }
 
 
 /** A camera widget's camera: the one chosen, else the first. */
-private fun camOf(st: Settings, w: Widget): Cam? {
+internal fun camOf(st: Settings, w: Widget): Cam? {
     val all = st.cameras.mapNotNull { Cam.parse(it) }
     return all.firstOrNull { it.url == w.o("cam", "") } ?: all.firstOrNull()
 }
 
 /** A camera, live all the time while the board is up, its name over it. */
 @Composable
-private fun CameraBody(app: GlassApp, w: Widget, s: Float) {
+internal fun CameraBody(app: GlassApp, w: Widget, s: Float, liveOnlySelected: Boolean = false) {
     val cam = camOf(app.settings, w)
+    // (In the row above the dock: live only while selected; a live camera there redrew the whole screen 25 times a
+    // second and the row lost its frames.)
+    val live = !liveOnlySelected || LocalWidgetFocused.current
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         if (cam == null) Text("No camera yet: Settings → Smart home → Cameras", color = Color.White.copy(alpha = 0.8f), fontSize = (10 * s).sp, modifier = Modifier.align(Alignment.Center).padding((10 * s).dp))
         else {
             // (One name, its own at the top; filled and cut, never stretched; heard while selected when chosen, his asks.)
             val heard = LocalWidgetFocused.current && w.on("sound", true)
-            androidx.compose.runtime.key(cam.url) { CameraView(cam, s, Modifier.fillMaxSize(), labels = false, crop = true, sound = heard) }
+            if (live) androidx.compose.runtime.key(cam.url) { CameraView(cam, s, Modifier.fillMaxSize(), labels = false, crop = true, sound = heard) }
+            else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Canvas(Modifier.size((30 * s).dp)) { menuGlyph("camera", Color.White.copy(alpha = 0.7f)) } }
             Row(Modifier.align(Alignment.TopStart).padding((8 * s).dp).clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.45f)).padding(horizontal = (8 * s).dp, vertical = (3 * s).dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size((6 * s).dp).clip(RoundedCornerShape(50)).background(Color(0xFFFF453A)))
@@ -2012,10 +2229,15 @@ internal object HueLight {
     /** The arrows while adjusting: the card follows at once, the bridge gets the last level 250 ms after the presses stop. */
     fun step(app: GlassApp, group: String, by: Int) {
         val now = state(group).value
-        val pct = ((if (now?.on == true) (now.bri * 100f / 254).roundToInt() else 0) + by).coerceIn(0, 100)
+        // (Following the screen: from the colours' own brightness, not the light's, which the colours move all the time.)
+        val base = if (syncing(app, group)) app.settings.hueBri else if (now?.on == true) (now.bri * 100f / 254).roundToInt() else 0
+        val pct = (base + by).coerceIn(0, 100)
         state(group).value = Lamp(pct > 0, (pct * 254f / 100).roundToInt().coerceAtLeast(1))
         pending.remove(group)?.let { main.removeCallbacks(it) }
-        val r = Runnable { if (pct == 0) off(app, group) else brightness(app, group, pct) }
+        // (From off, ▲ turns the room on as OK does: back into the screen's colours when it was among them. It stayed
+        // out of them: a level sent while the room was still held off.)
+        val fromOff = now?.on != true
+        val r = Runnable { if (pct == 0) off(app, group) else if (fromOff) on(app, group, pct) else brightness(app, group, pct) }
         pending[group] = r; main.postDelayed(r, 250)
     }
     /** The keys while a room is being adjusted (the board hands them here first). */
@@ -2067,13 +2289,31 @@ internal object HueLight {
         }
     }
 
+    /** Rooms whose lights are among those the screen's colours follow (read from the bridge's rooms, kept a while). */
+    private val inSync = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+    @Volatile private var groups: Pair<Long, List<com.glasslauncher.tv.data.Hue.Group>>? = null
+    /**
+     * The room follows the screen's colours now: the colours are on (Settings → Hue), the room's lights are among theirs
+     * and it isn't taken out (off or a scene from here). Then the brightness is the colours' own (his report: the
+     * widget fought the colours, or dimmed badly while they ran).
+     */
+    fun syncing(app: GlassApp, group: String): Boolean = app.settings.hueOn && group !in com.glasslauncher.tv.data.HueSync.heldOff && inSync[group] == true
     fun refresh(app: GlassApp, group: String) {
         if (!ready(app)) return
         val st = app.settings
         com.glasslauncher.tv.data.Bg.io("glass-widget-hue") {
+            // (Whether the room is among the colours' lights: the rooms read once every 5 minutes at most.)
+            val gs = groups?.takeIf { android.os.SystemClock.uptimeMillis() - it.first < 300_000 }?.second
+                ?: com.glasslauncher.tv.data.Hue.groups(st.hueIp, st.hueUser).also { if (it.isNotEmpty()) groups = android.os.SystemClock.uptimeMillis() to it }
+            if (gs.isNotEmpty()) {
+                val mine = if (group == "0") gs.flatMap { it.lights }.toSet() else gs.firstOrNull { it.id == group }?.lights.orEmpty().toSet()
+                val theirs = (gs.filter { it.id in st.hueGroups }.flatMap { it.lights } + st.hueLights).toSet()
+                inSync[group] = group in st.hueGroups || mine.any { it in theirs }
+            }
             val r = com.glasslauncher.tv.data.Hue.groupState(st.hueIp, st.hueUser, group)
-            // (Not over a newer level still waiting to be sent: the card would jump back and forth.)
-            if (r != null) main.post { if (group !in waiting) state(group).value = Lamp(r.first, r.second) }
+            // (Not over a newer level still waiting to be sent: the card would jump back and forth. Following the screen,
+            // the card shows the colours' own brightness: the lights' moves with every picture.)
+            if (r != null) main.post { if (group !in waiting) state(group).value = Lamp(r.first, if (syncing(app, group)) (st.hueBri * 254f / 100).roundToInt() else r.second) }
         }
     }
     /** Sends [cmd] to the room; the card changes at once and is read back from the bridge after. */
@@ -2122,12 +2362,23 @@ internal object HueLight {
      */
     fun brightness(app: GlassApp, group: String, pct: Int) {
         val st = app.settings
-        if (com.glasslauncher.tv.data.HueSync.follows(st, group)) {
+        if (syncing(app, group)) {
             st.hueBri = pct.coerceIn(5, 100)
             state(group).value = Lamp(true, (st.hueBri * 254f / 100).roundToInt())
+            // (Sent with the next picture, not only when the picture changes.)
+            com.glasslauncher.tv.data.HueSync.nudge()
             return
         }
         send(app, group, org.json.JSONObject().put("on", true).put("bri", (pct * 254f / 100).roundToInt().coerceIn(1, 254)), Lamp(true, (pct * 254f / 100).roundToInt()), hold = null)
+    }
+    /** On at [pct], given back to the screen's colours (their brightness [pct] when the room is among their lights). */
+    fun on(app: GlassApp, group: String, pct: Int) {
+        val st = app.settings
+        if (st.hueOn && inSync[group] == true) {
+            st.hueBri = pct.coerceIn(5, 100)
+            send(app, group, org.json.JSONObject().put("on", true), Lamp(true, (st.hueBri * 254f / 100).roundToInt()), hold = false)
+            com.glasslauncher.tv.data.HueSync.nudge()
+        } else send(app, group, org.json.JSONObject().put("on", true).put("bri", (pct * 254f / 100).roundToInt().coerceIn(1, 254)), Lamp(true, (pct * 254f / 100).roundToInt()), hold = false)
     }
     fun off(app: GlassApp, group: String) = send(app, group, org.json.JSONObject().put("on", false), Lamp(false, state(group).value?.bri ?: 254), hold = true)
     fun scene(app: GlassApp, group: String, id: String) = send(app, group, org.json.JSONObject().put("scene", id), Lamp(true, state(group).value?.bri ?: 254), hold = true)
@@ -2143,7 +2394,7 @@ internal object HueLight {
 private fun HueBody(app: GlassApp, w: Widget, s: Float, ink: Color, soft: Color) {
     val group = w.o("act", "").removePrefix("hue:")
     val lamp = HueLight.state(group).value
-    val still = LocalWidgetStill.current
+    val still = LocalWidgetHome.current
     // (Read from the bridge now; then the bridge's own news says when the lights change (the Hue app, a wall switch).
     // Without that stream, every 10 s as before; with it, once a minute just in case.)
     DisposableEffect(group, still) { if (!still) HueLight.watch(app, group, true); onDispose { if (!still) HueLight.watch(app, group, false) } }
@@ -2173,7 +2424,9 @@ private fun HueBody(app: GlassApp, w: Widget, s: Float, ink: Color, soft: Color)
             if (w.size != "t") {
                 Spacer(Modifier.height((5 * s).dp))
                 Plain(w.o("label", "—"), color = ink, fontSize = (11 * s).sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                Text(when { adjusting -> "▲ ▼  " + (if (on) "${(lamp!!.bri * 100f / 254).roundToInt().coerceAtLeast(1)}%" else I18n.tr("Off")); lamp == null -> "…"; on -> I18n.tr("On") + " · " + (lamp.bri * 100f / 254).roundToInt().coerceAtLeast(1) + "%"; else -> "Off" },
+                // ("Sync" while the room follows the screen's colours: its percentage is theirs.)
+                val tag = if (HueLight.syncing(app, group) && on) I18n.tr("Sync") else I18n.tr("On")
+                Text(when { adjusting -> "▲ ▼  " + (if (on) "${(lamp!!.bri * 100f / 254).roundToInt().coerceAtLeast(1)}%" else I18n.tr("Off")); lamp == null -> "…"; on -> tag + " · " + (lamp.bri * 100f / 254).roundToInt().coerceAtLeast(1) + "%"; else -> "Off" },
                     color = if (adjusting) ink else soft, fontSize = (9 * s).sp)
             }
         }
@@ -2201,4 +2454,45 @@ internal fun WidgetsBoardGlass(on: Boolean, content: @Composable () -> Unit) {
     // page's picture, his report.)
     val ref = androidx.compose.runtime.rememberUpdatedState(boardEnv)
     androidx.compose.runtime.CompositionLocalProvider(LocalGlassEnv provides boardEnv, LocalGlassEnvRef provides ref, content = content)
+}
+
+/** The weather pinned on the home screen: the temperature large on one side, the city and the sky on the other. */
+@Composable
+private fun MiniWeather(app: GlassApp, s: Float, ink: Color) {
+    val wx by app.weather.now.collectAsState()
+    val x = wx
+    Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+        Plain(x?.temp(app.settings.weatherF) ?: "–", color = ink, fontSize = (26 * s).sp, fontWeight = FontWeight.Light, maxLines = 1)
+        Spacer(Modifier.width((7 * s).dp))
+        Column(Modifier.weight(1f)) {
+            Plain(x?.city.orEmpty(), color = ink, fontSize = (10.5f * s).sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Plain(x?.condition.orEmpty(), color = ink.copy(alpha = 0.75f), fontSize = (9 * s).sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+/** TV info pinned on the home screen: its lines (processor, memory, storage) as on the board, the numbers small. */
+@Composable
+private fun MiniSystem(app: GlassApp, s: Float, ink: Color) {
+    val snap by produceState(com.glasslauncher.tv.data.SystemInfo.latest) {
+        while (true) { value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.glasslauncher.tv.data.SystemInfo.read(app, com.glasslauncher.tv.data.LocalShell.worked(app)) }; delay(60_000) }
+    }
+    val y = snap
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceEvenly) {
+        @Composable fun line(name: String, used: Long, total: Long) {
+            val f = if (total > 0) (used.toFloat() / total).coerceIn(0f, 1f) else 0f
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Plain(name, color = ink.copy(alpha = 0.8f), fontSize = (7.5f * s).sp, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.width((40 * s).dp))
+                Box(Modifier.weight(1f).height((3 * s).dp).clip(RoundedCornerShape(50)).background(ink.copy(alpha = 0.2f))) {
+                    Box(Modifier.fillMaxHeight().fillMaxWidth(f).clip(RoundedCornerShape(50)).background(ink))
+                }
+                Plain("${(f * 100).toInt()}%", color = ink, fontSize = (7.5f * s).sp, fontWeight = FontWeight.Medium, maxLines = 1, modifier = Modifier.padding(start = (4 * s).dp).width((22 * s).dp))
+            }
+        }
+        if (y != null) {
+            if (y.cpu >= 0) line(I18n.tr("Processor"), y.cpu.toLong(), 100)
+            line(I18n.tr("Memory"), y.ramUsed, y.ramTotal)
+            line(I18n.tr("Storage"), y.storeUsed, y.storeTotal)
+        }
+    }
 }

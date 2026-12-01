@@ -112,6 +112,12 @@ class HomeKeyService : AccessibilityService() {
         // (Every key on the TV passes here: someone is at the remote, also for windows whose keys never reach the home
         // screen (the cameras' page, the corner camera): the screensaver doesn't start under them.)
         (application as? GlassApp)?.touch()
+        // An alert in the corner (a goal, a prayer time): OK opens it, Back closes it; other keys go on.
+        if (Notice.showing && agreed() && Notice.key(event)) return true
+        // The widgets over an app: Home closes them (and goes on as Home); any key keeps them up a while longer.
+        if (com.glasslauncher.tv.ui.WidgetsOverlay.showing) {
+            if (event.keyCode == KeyEvent.KEYCODE_HOME) com.glasslauncher.tv.ui.WidgetsOverlay.close() else com.glasslauncher.tv.ui.WidgetsOverlay.touched()
+        }
         // The camera in the corner: Back closes it (holding Home again too); every other key goes to the app as usual.
         multi?.takeIf { it.showing }?.let { m ->
             // (Back on the cameras page leaves a camera's controls first.)
@@ -291,6 +297,7 @@ class HomeKeyService : AccessibilityService() {
     }
 
     override fun onDestroy() {
+        com.glasslauncher.tv.ui.WidgetsOverlay.close()
         if (instance === this) instance = null
         runCatching { unregisterReceiver(screenReceiver) }
         super.onDestroy()

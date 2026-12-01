@@ -24,7 +24,8 @@ object VideoCache {
         dir(ctx), SpaceAwareEvictor(gb.toLong() * 1024 * 1024 * 1024, dir(ctx)), StandaloneDatabaseProvider(ctx.applicationContext),
     ).also { cache = it }
 
-    fun factory(ctx: Context, on: Boolean, gb: Int): MediaSource.Factory {
+    /** [sound]: whether a YouTube video's sound stream is wanted (*Video sound* on); off, the picture alone, as before. */
+    fun factory(ctx: Context, on: Boolean, gb: Int, sound: () -> Boolean = { true }): MediaSource.Factory {
         val http = DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true).setConnectTimeoutMs(10_000).setReadTimeoutMs(20_000)
         // (A YouTube video among your own videos: its picture stream answers a browser's user agent only, as the
         // trailers' player sends it. Every other address is asked as before.)
@@ -38,17 +39,39 @@ object VideoCache {
                 host.endsWith("youtube.com") || host == "youtu.be" -> {
                     val id = AerialSource.youtubeId(spec.uri.toString()) ?: return@Factory spec
                     val s = com.glasslauncher.tv.data.TrailerSource.resolve(id, 1080) ?: throw java.io.IOException("YouTube $id: no stream")
-                    spec.buildUpon().setUri(s.video).setHttpRequestHeaders(spec.httpRequestHeaders + ua).build()
+                    // (YouTube gives the picture and the sound as two streams: the page's address with #glassio-sound
+                    // asks for the sound one, played beside the picture (see [factory]); it was left out, his report.)
+                    val sound = spec.uri.fragment == SOUND
+                    val u = if (sound) s.audio ?: throw java.io.IOException("YouTube $id: no sound stream") else s.video
+                    spec.buildUpon().setUri(u).setHttpRequestHeaders(spec.httpRequestHeaders + ua).build()
                 }
                 host.endsWith("googlevideo.com") && com.glasslauncher.tv.data.TrailerSource.UA.isNotBlank() -> spec.withAdditionalHeaders(ua)
                 else -> spec
             }
         }
         val upstream = DefaultDataSource.Factory(ctx, yt)
-        if (!on) return DefaultMediaSourceFactory(upstream)
-        val cached = CacheDataSource.Factory().setCache(get(ctx, gb)).setUpstreamDataSourceFactory(upstream)
+        val base: androidx.media3.datasource.DataSource.Factory = if (!on) upstream else CacheDataSource.Factory().setCache(get(ctx, gb)).setUpstreamDataSourceFactory(upstream)
             .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
-        return DefaultMediaSourceFactory(cached)
+        return WithSound(DefaultMediaSourceFactory(base), base, sound)
+    }
+
+    /** The fragment that asks a YouTube page's address for its sound stream. */
+    const val SOUND = "glassio-sound"
+
+    /**
+     * A YouTube video (My videos, a playlist): its picture and its sound together (a picture stream and a sound
+     * stream, merged). Without the sound one the video was silent, also with the screensaver's *Video sound* on.
+     * Any other video as before.
+     */
+    private class WithSound(private val inner: DefaultMediaSourceFactory, private val ds: androidx.media3.datasource.DataSource.Factory, private val sound: () -> Boolean) : MediaSource.Factory by inner {
+        override fun createMediaSource(mediaItem: androidx.media3.common.MediaItem): MediaSource {
+            val uri = mediaItem.localConfiguration?.uri ?: return inner.createMediaSource(mediaItem)
+            if (com.glasslauncher.tv.data.Store.PLAY || AerialSource.youtubeId(uri.toString()) == null || !sound()) return inner.createMediaSource(mediaItem)
+            val prog = androidx.media3.exoplayer.source.ProgressiveMediaSource.Factory(ds)
+            val picture = prog.createMediaSource(mediaItem)
+            val sound = prog.createMediaSource(androidx.media3.common.MediaItem.Builder().setUri(uri.buildUpon().fragment(SOUND).build()).setMediaId(mediaItem.mediaId + "#s").build())
+            return androidx.media3.exoplayer.source.MergingMediaSource(true, picture, sound)
+        }
     }
 
     /** The whole video is on the TV already (plays at once, no download). */

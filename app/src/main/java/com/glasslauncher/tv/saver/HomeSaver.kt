@@ -111,6 +111,7 @@ object HomeSaver {
         if (state.value == 2) return true
         // Going: the keys are the home screen's again.
         if (state.value == 3) return false
+        if (com.glasslauncher.tv.ui.WidgetsOverlay.showing) { com.glasslauncher.tv.ui.WidgetsOverlay.key(e); return true }
         if (SaverControl.popOpen.value) return false
         if (SaverControl.onKey(e, st)) return true
         if (e.action == android.view.KeyEvent.ACTION_DOWN) { endedBy = e.keyCode; exit() }
@@ -182,8 +183,10 @@ private fun OnBackgroundSaver(app: GlassApp) {
                     // (The background's own loop: it goes on after the screensaver, on the home screen, #55.)
                     com.glasslauncher.tv.ui.PopOption("Loop this video", if (CustomBackground.looping(st)) "✓" else "") { CustomBackground.toggleLoop(st) },
                     // The videos' sound and your music, on and off (#63, his ask: in this menu too).
-                    com.glasslauncher.tv.ui.PopOption("Video sound", SaverSound.soundLabel(st)) { SaverSound.toggleVideo(st) },
-                    com.glasslauncher.tv.ui.PopOption("Your music", if (st.saverMusic) "On" else "Off") { st.saverMusic = !st.saverMusic },
+                    // (◀ ▶ on these two: the volume, in steps of 10 %, his ask; OK on and off.)
+                    com.glasslauncher.tv.ui.PopOption("Video sound", adjust = { d -> st.saverSound = (st.saverSound + d * 10).coerceIn(0, 100) }, value = { SaverSound.soundLabel(st) }) { SaverSound.toggleVideo(st) },
+                    com.glasslauncher.tv.ui.PopOption("Your music", adjust = { d -> if (!st.saverMusic && d > 0) st.saverMusic = true else st.saverMusicVolume = st.saverMusicVolume + d * 10 },
+                        value = { if (st.saverMusic) "On · ${st.saverMusicVolume} %" else "Off" }) { st.saverMusic = !st.saverMusic },
                     com.glasslauncher.tv.ui.PopOption("Don't show it again") {
                         if (SaverControl.hideCurrent(st, t)) com.glasslauncher.tv.ui.toast(ctx, "Won't show again · Settings → Background & screensaver → Videos → Hidden videos")
                     },
@@ -206,8 +209,10 @@ private fun OnBackgroundSaver(app: GlassApp) {
                 // Going: its words fade with the home page coming in; the island stays as it is when the home
                 // screen's own takes its place in the same frame, else it fades too.
                 val going = HomeSaver.state.value == 3
-                val wordsA by androidx.compose.animation.core.animateFloatAsState(if (going) 0f else 1f, tween(180), label = "saverWords")
-                val islandA by androidx.compose.animation.core.animateFloatAsState(if (going && !HomeSaver.homeIsland) 0f else 1f, tween(180), label = "saverIsland")
+                // (Under the widgets over it: its words, island and clock go, his report.)
+                val under = com.glasslauncher.tv.ui.WidgetsOverlay.up.value
+                val wordsA by androidx.compose.animation.core.animateFloatAsState(if (going || under) 0f else 1f, tween(180), label = "saverWords")
+                val islandA by androidx.compose.animation.core.animateFloatAsState(if ((going && !HomeSaver.homeIsland) || under) 0f else 1f, tween(180), label = "saverIsland")
                 androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().graphicsLayer { alpha = wordsA }) {
                     // (The song's words, when Lyrics is on: the place info keeps out of their corner.)
                     SaverInfo(app, title, change, avoid = if (com.glasslauncher.tv.ui.saverLyricsShown(app)) "br" else null)
@@ -217,7 +222,7 @@ private fun OnBackgroundSaver(app: GlassApp) {
                 if (st.musicOn && st.musicIsland) androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().graphicsLayer { alpha = islandA }) {
                     com.glasslauncher.tv.ui.MusicIsland(app, sc)
                 }
-                if (st.saverBigClock) androidx.compose.animation.AnimatedVisibility(SaverControl.clockShown.value,
+                if (st.saverBigClock) androidx.compose.animation.AnimatedVisibility(SaverControl.clockShown.value && !under,
                     enter = androidx.compose.animation.slideInVertically(tween(520)) { -it } + androidx.compose.animation.fadeIn(tween(420)),
                     exit = androidx.compose.animation.slideOutVertically(tween(420)) { -it } + androidx.compose.animation.fadeOut(tween(320))) {
                     BoxWithConstraints(Modifier.fillMaxSize()) { com.glasslauncher.tv.ui.BigClock(st, maxWidth.value / 960f, analog = st.saverClockAnalog, onSaver = true) }

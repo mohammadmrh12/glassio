@@ -340,7 +340,7 @@ fun VideoBackground(list: List<String>, start: Int, playing: Boolean, advance: B
         // network (#34), for a gain in memory too small to measure.)
         val load = androidx.media3.exoplayer.DefaultLoadControl.Builder().setBufferDurationsMs(15_000, 50_000, 2_500, 5_000).build()
         androidx.media3.exoplayer.ExoPlayer.Builder(ctx)
-            .setMediaSourceFactory(com.glasslauncher.tv.saver.VideoCache.factory(ctx, st.saverCache, st.saverCacheGb))
+            .setMediaSourceFactory(com.glasslauncher.tv.saver.VideoCache.factory(ctx, st.saverCache, st.saverCacheGb) { st.saverSound > 0 && st.saverInHome })
             .setLoadControl(load).build().apply {
                 volume = 0f
                 // (No frame rate told to the TV: it held all of Glassio at the video's 30 frames a second at rest.)
