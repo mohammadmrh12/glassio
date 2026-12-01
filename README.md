@@ -7,9 +7,10 @@
 </p>
 
 **An Apple TV–style home screen for Google TV / Android TV**: real liquid glass, a carousel of your Nuvio, Stremio and
-Jellyfin catalogs with trailers, each app's channels, search, music mode, Continue Watching from Nuvio, Stremio, Trakt,
-Simkl and Jellyfin, a 4K / HDR screensaver, Hue lights, cameras, Home Assistant, and sync between your TVs. Built with Kotlin and Jetpack Compose.
-Tested on the Google TV Streamer (4K).
+Jellyfin catalogs with trailers, widgets everywhere (on the home screen, over any app and on the screensaver), each
+app's channels, search, music with lyrics, Continue Watching from Nuvio, Stremio, Trakt, Simkl and Jellyfin, a 4K / HDR
+screensaver, Hue lights, cameras, Home Assistant, profiles and sync between your TVs. Built with Kotlin and Jetpack
+Compose. Tested on the Google TV Streamer (4K) and a 2 GB TCL; also on Google Play (testing).
 
 [العربية — دليل الاستخدام الكامل](docs/README.ar.md) · [Discussions](https://github.com/mohammadmrh12/glassio/discussions) · [Report a bug](https://github.com/mohammadmrh12/glassio/issues/new/choose) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
@@ -42,24 +43,36 @@ in time with the song, the shuffle button's "this song again", three new photo s
 What changed in every version: [CHANGELOG](CHANGELOG.md).
 
 - **Home screen** — an endless carousel from your Nuvio / Stremio / Jellyfin catalogs with trailers (subtitles in your
-  language), logos, backdrop galleries and Continue Watching; opens titles in Nuvio, Stremio, Jellyfin or the streaming app.
+  language), logos, backdrop galleries and Continue Watching; opens titles in Nuvio, Stremio, Jellyfin or the streaming
+  app itself (Netflix, Apple TV, Prime Video, Disney+).
+- **Widgets** — a board over the home screen (or as the home screen), a row above the dock, two pinned on the home
+  screen, over any app with the remote's Widgets button, and on the screensaver with ▼. Clock, weather with a moving sky
+  and five days, calendar, now playing, live cameras, Hue rooms, TV info, prayer times, live matches, stocks, news,
+  words of the day, a photo frame, notes, shortcuts and games (Snake, 2048, Breakout, Blocks, Ping pong…), with live
+  alerts for goals and prayer times.
 - **Search** — films, series, YouTube videos and songs, opened where you can watch them.
-- **Liquid glass** — real refraction, six themes, a glass colour (black or petrol), bold text, round or sharp corners.
+- **Liquid glass & your look** — real refraction, six themes, one colour for the whole look, floating icons (the dock as
+  icons on their own, in your shape), app-opening animations, and short theme codes to share a look.
 - **Dock & icons** — tvOS-style focus, glow and bounce, icon packs and the Apple TV icon library, an Apps folder, app lock.
 - **Channels** — select YouTube, Shahid, Netflix… in the dock and its rows take the carousel's place.
-- **Music** — Now Playing from any music app: a full-screen music mode, a dynamic island and the Music icon; lyrics in
-  time with the song (off by default, GitHub version); shuffle, and the same song again.
-- **Library & accounts** — Continue Watching and lists from Nuvio (any profile), Stremio, Trakt, Simkl and Jellyfin, kept in step.
-- **Screensaver** — 4K / HDR / Dolby Vision aerials, your videos, YouTube playlists, Pexels, trailers or posters, with
-  the clock and info in Apple or Netflix style; it can play on the home screen itself (One player).
-- **Backgrounds** — 4K photos, your own picture or video, a large glass clock with a depth effect.
+- **Music** — Now Playing from any music app: a full-screen player, a dynamic island (also on the screensaver) and the
+  Music icon; lyrics in time with the song (GitHub version); shuffle, and the same song again.
+- **Library, accounts & profiles** — Continue Watching and lists from Nuvio (one Glassio per profile, with its PIN),
+  Stremio, Trakt, Simkl and Jellyfin, kept in step.
+- **Screensaver** — 4K / HDR / Dolby Vision aerials, your videos, YouTube playlists, Pexels and Pixabay, trailers or
+  posters, with sound or your music; the clock in Apple, Netflix, large glass or analog style; it can play on the home
+  screen itself (One player), with your widgets and cameras one press away.
+- **Backgrounds** — 4K photos (Bing, Windows Spotlight, paintings, Unsplash, Pexels, Pixabay, your own, favourites), your
+  own picture or video, a large glass clock with a depth effect.
 - **Sync between TVs** — one main TV, the others follow it live over your home network; each chooses what it takes.
-- **Smart home** — Hue lights that follow the screen, cameras and multi-view, a doorbell pop-up, Home Assistant.
-- **TV & remote** — HDMI inputs, any remote button mapped (press, double press and hold), the Hold Home app switcher
-  and recent apps.
-- **Menu** — a Control Center at the settings button: weather, TV info, a camera, inputs, themes, music.
-- **Easy to live with** — first-run setup with QR sign-ins, backup and restore, managing from your phone, 9 languages,
-  updates from GitHub, *Recommended for this TV* for weaker TVs.
+- **Smart home** — Hue lights that follow the screen, cameras with multi-view and PTZ, a doorbell pop-up, Home Assistant.
+- **TV & remote** — HDMI inputs, any remote button mapped (press, double press and hold, even buttons the TV keeps for
+  itself), the Hold Home app switcher, recent apps, a sleep timer, tidying away the TV's unneeded apps.
+- **Menu** — a Control Center at the settings button: weather, TV info, a camera, widgets, inputs, themes, music, and
+  every look and screensaver choice.
+- **Easy to live with** — first-run setup with QR sign-ins, backup and restore, managing from your phone, 9 languages
+  (the TV's own by default), updates from GitHub, *Recommended for this TV* and Lite for weaker TVs, Glassio checking
+  itself and fixing what it can (Health), touch on tablets.
 
 ---
 
@@ -112,7 +125,7 @@ Google TV always sends Home to its own launcher; Glassio catches it with an acce
 
 > [!TIP]
 > **Moving from another TV?** Settings → System → **Back up now** there, then *Restore backup* in the setup here —
-> or keep both TVs the same with **Settings → Sync**.
+> or keep both TVs the same with **Settings → System → Sync between TVs**.
 
 ---
 
@@ -123,11 +136,11 @@ Tap a guide to open it. Every path starts in Glassio's **Settings** (the button 
 <details>
 <summary><b><img src="docs/icons/stack.svg" width="18" alt=""> Catalogs</b> — fill the carousel from your Nuvio / Stremio add-ons</summary>
 
-- **Catalogs → Add add-ons from my phone (QR)**: scan the code (same Wi-Fi) and paste manifest links
+- **Catalogs & add-ons → Add from my phone (QR)**: scan the code (same Wi-Fi) and paste manifest links
   (`https://…/manifest.json`) and, if you like, your TMDB token.
-- Or **Connections → Nuvio / Stremio**: sign in and the account's add-ons come with it.
+- Or **Accounts & profiles → Nuvio / Stremio**: sign in and the account's add-ons come with it.
 - Pick the catalogs you want; *Refresh catalogs* reloads them. Titles open in Nuvio Legacy, the official Nuvio app,
-  Nuvio Arc, Re-Shaped or Stremio (*Connections → Open titles in*, **Auto** picks the first installed).
+  Nuvio Arc, Re-Shaped, Nuvio One or Stremio (*Accounts & profiles → Open titles in*, **Auto** picks the first installed).
 </details>
 
 <details>
@@ -135,17 +148,17 @@ Tap a guide to open it. Every path starts in Glassio's **Settings** (the button 
 
 1. Make a free account at [themoviedb.org](https://www.themoviedb.org/) → Settings → API → copy the **API Read Access Token**
    (the long one starting `eyJ…`).
-2. Paste it in **Connections → TMDB token** (easier from *Manage from phone*).
+2. Paste it in **Accounts & profiles → TMDB token** (easier from *Manage from phone*; the key window shows a QR to TMDB's page).
 3. **Carousel → Synopsis language**: 24 languages; English when a title has none in yours.
 </details>
 
 <details>
-<summary><b><img src="docs/icons/play.svg" width="18" alt=""> Continue Watching</b> — from Nuvio, Stremio, Trakt and Simkl</summary>
+<summary><b><img src="docs/icons/play.svg" width="18" alt=""> Continue Watching</b> — from Nuvio, Stremio, Trakt, Simkl and Jellyfin</summary>
 
-- **Connections**: sign in to Nuvio, Stremio, Trakt or Simkl with a code or QR on your phone — no password on the TV.
-  Nuvio can use any of the account's profiles.
+- **Accounts & profiles**: sign in to Nuvio, Stremio, Trakt, Simkl or Jellyfin with a code or QR on your phone — no
+  password on the TV. Each Nuvio profile gets its own Glassio (with its PIN, if it has one).
 - **Nuvio Legacy** without an account: Glassio reads what it plays from the TV itself (needs *TV access*, below).
-- **Continue Watching** settings: where it shows in the carousel, how many slides lead, Next Up, progress, clearing the list.
+- **Continue Watching & Library**: where it shows in the carousel, how many slides lead, Next Up, progress, clearing the list.
 - A title leaves the list when you finish it or remove it — removing it here removes it where it came from.
 </details>
 
@@ -165,7 +178,8 @@ Glassio talks to the TV's adb on the TV itself; nothing leaves your home.
 
 - **One app**: on the home screen hold **OK** on it → **Change icon**: suggested, Apple TV icons, any icon pack (with
   search), a photo on the TV, a link, your phone, or the original.
-- **Every app at once**: install a Projectivy / ADW / Nova / Blueprint pack, then **Dock & icons → Icon pack**.
+- **Every app at once**: install a Projectivy / ADW / Nova / Blueprint pack (or from Glassio: *Install an icon pack*),
+  then **Dock & icons → Icon pack**.
 - **Many from files**: put `<package>.png` files (e.g. `com.netflix.ninja.png`) in the icon folder shown in
   **Dock & icons**, then *Import icons from the icon folder*.
 - The look — colour on focus, plate, glow, lift, bounce, the Apps folder — is all in **Dock & icons**.
@@ -174,8 +188,8 @@ Glassio talks to the TV's adb on the TV itself; nothing leaves your home.
 <details>
 <summary><b><img src="docs/icons/sync.svg" width="18" alt=""> Sync between your TVs</b> — one main TV, the others follow it</summary>
 
-1. On the main TV: **Sync → This TV → Main TV**, then **Add a TV** shows a 4-digit code.
-2. On the other TV: **Sync → This TV → Follows another TV**, pick the main TV and type the code.
+1. On the main TV: **System → Sync between TVs → This TV → Main TV**, then **Add a TV** shows a 4-digit code.
+2. On the other TV: **System → Sync between TVs → This TV → Follows another TV**, pick the main TV and type the code.
 3. Choose what it takes (look, dock, home screen, channels, screensaver, add-ons, library) and **Automatic** or **Manual**.
 
 Keys, Hue, cameras, remote buttons and the app lock move only if you turn them on. Sign-ins never move — sign in on each TV.
@@ -184,29 +198,32 @@ Keys, Hue, cameras, remote buttons and the app lock move only if you turn them o
 <details>
 <summary><b><img src="docs/icons/light-bulb.svg" width="18" alt=""> Hue lights</b> — your lights in the colours of the screen</summary>
 
-**Hue lights**: find the bridge and press its button, then give each light a part of the screen (or use a Hue
+**Smart home → Hue lights**: find the bridge and press its button, then give each light a part of the screen (or use a Hue
 entertainment area). *Blink it* shows which light is which. Choose what they follow — the picture, trailers, the
 screensaver, music — and what happens when you open an app or the TV turns off.
 </details>
 
 <details>
-<summary><b><img src="docs/icons/image.svg" width="18" alt=""> Screensaver</b> — 4K / HDR aerials, trailers or posters</summary>
+<summary><b><img src="docs/icons/image.svg" width="18" alt=""> Screensaver</b> — 4K / HDR videos, trailers or posters, with your widgets</summary>
 
-1. **Screensaver → Type**: aerial videos, posters with logos, trailers, or the TV's own screensaver app.
-2. Pick collections (Apple tvOS, Amazon Fire TV, Jetson Creative, Robin Fourcade) and/or **My videos**, and the
-   *Quality*: 1080p H.264 / HEVC, 4K, HDR, Dolby Vision.
+1. **Background & screensaver → Type**: videos, posters with logos, trailers, or the TV's own screensaver app. *One
+   player* plays it on the home screen itself.
+2. **Videos** → *Collections* (Apple tvOS, Amazon Fire TV, Jetson Creative, Robin Fourcade, Pexels and Pixabay with your
+   own key) and/or **My videos** (files, links, YouTube playlists), and the *Quality*: 1080p H.264 / HEVC, 4K, HDR, Dolby Vision.
 3. **Glassio is the TV screensaver (ADB)** starts it in every app when the TV is idle.
-4. While it plays: **◀ ▶** change the video, **OK** shows or hides the info, hold **OK** to keep a video you like.
+4. While it plays: **◀ ▶** change the video, **OK** shows or hides the info, hold **OK** for its menu (keep, loop or
+   hide a video, sound), **▲** opens the music island, **▼** brings up the cameras or your widgets (*▼ on the screensaver*).
 </details>
 
 <details>
 <summary><b><img src="docs/icons/sun.svg" width="18" alt=""> Weather, artwork and performance</b></summary>
 
-- **Weather**: Menu & themes → *Weather* and *Weather city* (English or Arabic), Fahrenheit. Free, no key.
+- **Weather**: Look, menu & widgets → *Weather* and *Weather city* (empty: from the TV's time zone), Fahrenheit. Free, no key.
 - **Artwork**: Carousel → *Artwork* (main, second picture, highest resolution, the add-on's). Hold OK on the carousel
   to switch one title's picture; Glassio remembers it.
-- **Performance → Mode**: **Auto** picks for the TV (a 2 GB TCL gets *Performance*, a Google TV Streamer *Balanced*);
-  every option can be changed on its own (*Custom*).
+- **System → Performance → Mode**: **Auto** picks for the TV (a 2 GB TCL gets *Performance*, a Google TV Streamer
+  *Balanced*), *Lite* keeps the look and uses less memory, *Recommended for this TV* puts everything back; any option
+  you change yourself is kept.
 </details>
 
 ---
@@ -253,7 +270,7 @@ actions:
         target: { area_id: living_room }
 ```
 
-**2. In Glassio**: Connections → **Home Assistant webhook** →
+**2. In Glassio**: Smart home → **Home Assistant webhook** →
 `http://<home-assistant-ip>:8123/api/webhook/glass_launcher_CHANGE_ME`, turn on *Tell Home Assistant when a title opens*,
 then *Send a test event*. Use Home Assistant's IP address (the TV may not find `homeassistant.local`).
 </details>
@@ -262,7 +279,7 @@ then *Send a test event*. Use Home Assistant's IP address (the TV may not find `
 <details>
 <summary><img src="docs/icons/bell.svg" width="18" alt=""> <b>Doorbell pop-up</b></summary>
 
-Settings → **Cameras → Doorbell pop-up**. **Try it** shows it straight away.
+Settings → **Smart home → Doorbell pop-up**. **Try it** shows it straight away.
 
 **Easiest, no automation**: under *Straight from Home Assistant* add the Home Assistant link, a **long-lived access token**
 (your profile → Security) and pick the **doorbell sensor**. Glassio watches it itself.
@@ -302,6 +319,7 @@ with new features first. Switch back any time.
 | **No Continue Watching from Nuvio Legacy** | Finish *TV access (ADB)* in System. |
 | **Catalogs stay empty** | Catalogs → *Refresh catalogs*; check each add-on link opens on your phone. |
 | **Reinstalling** | System → **Back up now** first; *Restore backup* brings everything back. |
+| **Something else** | Settings → About → **Report a problem**: a few words typed on the TV become an issue here, cleaned of anything private (you see all of it before it goes). |
 | **Still stuck** | [Open an issue](https://github.com/mohammadmrh12/glassio/issues/new/choose) with `adb logcat -s Glassio`, or ask in [Discussions](https://github.com/mohammadmrh12/glassio/discussions). |
 
 ---
@@ -335,11 +353,13 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for testing from a computer and the setti
 
 ## Privacy & security
 
-- <img src="docs/icons/shield-check.svg" width="18" alt=""> No accounts of ours, no analytics, no ads. Settings stay on the TV.
-- <img src="docs/icons/device-mobile.svg" width="18" alt=""> The phone page only runs while you use it, and every request needs the one-time token in its QR code.
+- <img src="docs/icons/shield-check.svg" width="18" alt=""> No accounts of ours, no analytics, no ads. Settings stay on the TV. Reports of a problem go
+  only when you send them (or when you choose *Always*), cleaned of addresses, names and keys. [Privacy policy](docs/PRIVACY.md).
+- <img src="docs/icons/device-mobile.svg" width="18" alt=""> The phone page answers only on your home network, and every request needs the TV's own code from its QR
+  code (*New code* in Settings stops every page that had the old one).
 - <img src="docs/icons/key.svg" width="18" alt=""> Backups hold your sign-ins — keep the file private. Sync never sends sign-ins, and talks only to TVs you paired.
 - <img src="docs/icons/home.svg" width="18" alt=""> The webhook, TMDB token and add-on links go only where you point them. The TV's adb is used only for the screensaver,
-  Nuvio Legacy's playback, TV info, recent apps, starting with the TV and installing Glassio's updates.
+  Nuvio Legacy's playback, TV info, recent apps, remote buttons the TV keeps, starting with the TV and installing Glassio's updates.
 
 ## Supporters
 
@@ -348,7 +368,8 @@ They are also listed in Glassio itself, under Settings → About.
 
 ## Credits & license
 
-Inter typeface (SIL Open Font License) · Icons from [Octicons](https://primer.style/octicons) (MIT) · Weather by [Open-Meteo](https://open-meteo.com) · Catalog data from your add-ons ·
+Inter and Oswald typefaces (SIL Open Font License) · Icons from [Octicons](https://primer.style/octicons) (MIT) · Weather by [Open-Meteo](https://open-meteo.com) ·
+Scores from ESPN · Lyrics from LRCLIB and others · Photos and videos from their makers on Pexels, Pixabay and Unsplash · Catalog data from your add-ons ·
 This product uses the TMDB API but is not endorsed or certified by TMDB · Not affiliated with Apple, Google or Nuvio.
 
 Copyright (C) 2026 mohammad (mrh12). Glassio is free software under the [GNU General Public License v3.0](LICENSE), the

@@ -63,7 +63,7 @@
 - Kotlin + Jetpack Compose (TV). One activity (`MainActivity`) with screens Home / Settings / Library, an
   accessibility service for the Home key (`HomeKeyService`), and its own screensaver (`saver/`).
 - Version: see `app/build.gradle.kts` (`versionCode` / `versionName`).
-  - The last published version is **5.3.0 (code 102, stable, 2026-12-01)**, public `e8d2b20`; 5.2.4 (code 101); 5.2.3 (code 100); 5.2.2 (code 99); 5.2.1 (code 98); 5.2.0 (code 97); 5.1.0 (code 96, 2026-11-30), public `7d44233`, sha256 `373a5991…47045421`; 5.0.0 (code 95, 2026-11-29); 4.8.1 (code 91, 2026-11-27), public `e5201db`, sha256 `d9827a34…d2431592`; 4.8.0 (code 89, `a8e063b`); 4.7.2 (code 87, `69142ca`); 4.7.1 (code 86, `b7c9f9e`); 4.7.0 (code 85, `d4db232`); 4.6.1 (code 84, `7c4dd9f`); 4.6.0 (code 83, `8b2c496`); 4.5.1 (code 82, `9fe45a7`); 4.5.0 (code 81, `2f851e8`); 4.4.2 (code 80, `c42674e`); 4.4.1 (code 79, `d81b8f9`); 4.4.0 (code 77, `4064a51`); 4.3.0 (code 76, stable, 2026-11-23): public `9af8b7c` on `origin/main`
+  - The last published version is **5.4.0 (code 103, stable, 2026-12-01)**, public `ef5e166`; 5.3.0 (code 102), public `e8d2b20`; 5.2.4 (code 101); 5.2.3 (code 100); 5.2.2 (code 99); 5.2.1 (code 98); 5.2.0 (code 97); 5.1.0 (code 96, 2026-11-30), public `7d44233`, sha256 `373a5991…47045421`; 5.0.0 (code 95, 2026-11-29); 4.8.1 (code 91, 2026-11-27), public `e5201db`, sha256 `d9827a34…d2431592`; 4.8.0 (code 89, `a8e063b`); 4.7.2 (code 87, `69142ca`); 4.7.1 (code 86, `b7c9f9e`); 4.7.0 (code 85, `d4db232`); 4.6.1 (code 84, `7c4dd9f`); 4.6.0 (code 83, `8b2c496`); 4.5.1 (code 82, `9fe45a7`); 4.5.0 (code 81, `2f851e8`); 4.4.2 (code 80, `c42674e`); 4.4.1 (code 79, `d81b8f9`); 4.4.0 (code 77, `4064a51`); 4.3.0 (code 76, stable, 2026-11-23): public `9af8b7c` on `origin/main`
     (parent ea23eb4, the privacy policy on 4.2.1), tag `v4.3.0`, *latest*, `Glassio.apk` and `Glassio-4.3.0.apk`
     (sha256 `5c97d378…e92f4241`, downloaded and compared, also through `releases/latest/download/Glassio.apk`; the
     same file is on the Streamer). 4.2.1 (code 74, `85cfac8`) before it.
@@ -3904,6 +3904,14 @@ Run `TV=<tv>:5555 tools/qa/glassqa.py <command>`; output goes to `build/qa/`.
   without the scroll); the fallback row drawn in every mode while in use and reset at each screensaver start;
   `solidWeight` leaves a text with no size of its own. Left: a live camera in the fallback row (his "no exceptions").
   The overlay's camera opens multi-view (seen over the screensaver).
+- **5.4.0 released as stable (2026-12-01 night, his "سوي ريليس وباخر التحديثات وعلق"):** everything since 5.3.0 (widgets on
+  the screensaver with ▼, Ping pong / Blocks / News / Photo frame, five-day weather, solid and larger widget writing, board
+  and row sizes, the island's ▲ / Play / glass, touch on tablets, weak-TV work, #81-#85 #89 #90, the 24-hour row always
+  shown, a smaller AM / PM). Public `ef5e166` (parent e8d2b20), tag `v5.4.0`, *latest*, `Glassio.apk` and
+  `Glassio-5.4.0.apk` (sha256 `3b01318e…a7a8daf3`, downloaded and compared, also `releases/latest`; the Streamer's file).
+  `NEW_IN` 5.4.0 (11 rows), tour page *New in 5.4* (`WhatsNew.ID` 78; his `tourSeen` 76, so he sees it). Play: 103 sent to
+  Alpha's review, a copy in the Desktop folder. #73 answered (left open); #89 #90 auto reports not answered. Code 104+ next.
+  His `clock24h` was found on (a row only shown with the top clock on: now always shown); he switched it to 12 himself.
 - The next release with new rows adds its own `NEW_IN` entry; bump `WhatsNew.ID` only if the tour changes. Code 103+.
 - Title links, not done or not seen:
   - He must look at the TV: the apps block screenshots, so that Apple TV and Netflix land on the title's page (and

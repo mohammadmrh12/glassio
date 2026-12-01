@@ -1,5 +1,5 @@
 name: Bug report
-description: Something doesn't work as expected
+description: Something doesn't work as expected (easiest from the TV itself: Settings → About → Report a problem)
 labels: ["bug"]
 body:
   - type: input
@@ -7,7 +7,7 @@ body:
     attributes:
       label: Glassio version
       description: "Settings → About"
-      placeholder: "1.9.5"
+      placeholder: "5.4.0"
     validations:
       required: true
   - type: input
