@@ -375,7 +375,7 @@ private fun LibraryPage(app: GlassApp, onTopUp: (() -> Unit)?, active: Boolean, 
                         if (e.key != androidx.compose.ui.input.key.Key.DirectionUp) return@onPreviewKeyEvent false
                         if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) goHome()
                         true
-                    }.focusable()) {
+                    }.tapFocusable()) {
                     Text("Library", color = Color.White, fontSize = (26 * s).sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height((4 * s).dp))
                     Text(

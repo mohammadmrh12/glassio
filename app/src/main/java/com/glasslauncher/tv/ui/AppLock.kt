@@ -161,7 +161,7 @@ private fun CodePop(app: GlassApp, a: AppLock.Ask, s: Float, style: String) {
                         else -> true
                     }
                 }
-                .focusable(),
+                .tapFocusable(),
         ) {
             GlassPanel(Modifier.fillMaxWidth(), radius = (22 * s).dp, style = style, darken = 0.3f) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = (16 * s).dp, vertical = (14 * s).dp), horizontalAlignment = Alignment.CenterHorizontally) {

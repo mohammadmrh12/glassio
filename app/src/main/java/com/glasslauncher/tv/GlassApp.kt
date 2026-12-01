@@ -354,6 +354,21 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
             val mine = parts.any { it == me || it == "$packageName/.HomeKeyService" }
             if (!mine) android.provider.Settings.Secure.putString(cr, android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, (parts + me).joinToString(":"))
             android.provider.Settings.Secure.putString(cr, android.provider.Settings.Secure.ACCESSIBILITY_ENABLED, "1")
+            // Listed but not running: Android 11 marks the service "crashed" when an update ends the process and never
+            // binds it again (seen on the TCL after an install: Bound services {}, the Home button and the widgets over
+            // apps gone until it was turned off and on by hand). Still not up 8 s after the start: off, then on again.
+            if (mine) android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                if (HomeKeyService.instance != null) return@postDelayed
+                runCatching {
+                    val now = android.provider.Settings.Secure.getString(cr, android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty().split(':').filter { it.isNotBlank() }
+                    val others = now.filter { it != me && it != "$packageName/.HomeKeyService" }
+                    android.provider.Settings.Secure.putString(cr, android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, others.joinToString(":"))
+                    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                        runCatching { android.provider.Settings.Secure.putString(cr, android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, (others + me).joinToString(":")) }
+                        com.glasslauncher.tv.data.Glog.i("Home button service: not running after the start, turned off and on again")
+                    }, 600)
+                }.onFailure { com.glasslauncher.tv.data.Glog.w("Home button service restart", it) }
+            }, 8_000)
         }
     }
 }

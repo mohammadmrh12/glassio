@@ -9,6 +9,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
+import com.glasslauncher.tv.ui.touchSwipes
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -48,6 +49,10 @@ class MainActivity : ComponentActivity() {
         if (android.os.Build.VERSION.SDK_INT >= 37 && checkSelfPermission(LOCAL_NETWORK) != android.content.pm.PackageManager.PERMISSION_GRANTED)
             runCatching { requestPermissions(arrayOf(LOCAL_NETWORK), 37) }
         val app = application as GlassApp
+        // Touch on a tablet: decided once here; held in landscape there (Glassio is laid out for a TV's wide screen).
+        com.glasslauncher.tv.ui.Touch.decide(this, app.settings.touchMode)
+        com.glasslauncher.tv.ui.TouchKeys.send = { e -> dispatchKeyEvent(e) }
+        if (com.glasslauncher.tv.ui.Touch.on) requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         // Each frame's length, by place (Health: the Health page and the self-tuning), on its own quiet thread.
         runCatching {
             // (One thread for the process: a new activity (a restart of the screen) made another each time.)
@@ -101,6 +106,9 @@ class MainActivity : ComponentActivity() {
                 }
             }
             com.glasslauncher.tv.ui.GlassType {
+              // Swipes that no list took, as arrow presses (a tablet only).
+              val swipeStep = with(androidx.compose.ui.platform.LocalDensity.current) { 90f * density }
+              androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().touchSwipes(swipeStep) { code -> sendKey(code) }) {
                 var setup by androidx.compose.runtime.remember { mutableStateOf(!app.settings.setupDone) }
                 LaunchedEffect(app.requestSetup.intValue) { if (app.requestSetup.intValue > 0) setup = true }
                 // Glassio's own accessibility service (the Home key) counts as "accessibility on", so Compose kept
@@ -184,6 +192,7 @@ class MainActivity : ComponentActivity() {
                         com.glasslauncher.tv.saver.HomeSaver.homeShown = homeShown
                     }
                 }
+            }
             }
         }
         // The pages paint their own black: the window's black under them was one more full screen for the TV GPU
@@ -347,8 +356,23 @@ class MainActivity : ComponentActivity() {
         return super.dispatchGenericMotionEvent(ev)
     }
 
+    private var saverDownX = 0f; private var saverDownY = 0f
+    /** A press of the remote made by a finger (Touch: a swipe), down and up, through the activity's own key path. */
+    private fun sendKey(code: Int) {
+        val t = android.os.SystemClock.uptimeMillis()
+        dispatchKeyEvent(android.view.KeyEvent(t, t, android.view.KeyEvent.ACTION_DOWN, code, 0))
+        dispatchKeyEvent(android.view.KeyEvent(t, t, android.view.KeyEvent.ACTION_UP, code, 0))
+    }
+
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
-        if (com.glasslauncher.tv.saver.HomeSaver.state.value == 1) { com.glasslauncher.tv.saver.HomeSaver.exit(); return true }
+        if (com.glasslauncher.tv.saver.HomeSaver.state.value == 1) {
+            // (A tablet: the swipes are the screensaver's (the touch layer turns them into its keys); a tap ends it.)
+            if (!com.glasslauncher.tv.ui.Touch.on) { com.glasslauncher.tv.saver.HomeSaver.exit(); return true }
+            when (ev.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> { saverDownX = ev.x; saverDownY = ev.y }
+                android.view.MotionEvent.ACTION_UP -> if (kotlin.math.hypot(ev.x - saverDownX, ev.y - saverDownY) < 30 * resources.displayMetrics.density) { com.glasslauncher.tv.saver.HomeSaver.exit(); return true }
+            }
+        }
         return super.dispatchTouchEvent(ev)
     }
 

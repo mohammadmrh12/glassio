@@ -605,7 +605,8 @@ internal fun HeroSection(
     val pageLostAt = remember { longArrayOf(0L) }
     // An app's rows right above the dock (*Rows above the dock*) over your own background: the large clock stays,
     // drawn outside this page's fade (it went with the carousel, #21).
-    val clockThrough = customBg && settings.bgClock && settings.channelsLow && ChannelsUi.shown.value
+    // The widgets' row above the dock the same (EB, #73: the clock went while the Widgets icon was selected).
+    val clockThrough = customBg && settings.bgClock && ((settings.channelsLow && ChannelsUi.shown.value) || WidgetsUi.rowOn.value)
     // While the music page fades (to or from the channels' rows): one off-screen pass, so its artwork's shadow fades
     // with it (faded piece by piece, the shadow isn't faded: a dark square stayed over the rows and came early).
     if (clockThrough) BigClock(settings, s)
@@ -706,11 +707,13 @@ internal fun HeroSection(
             else Box(Modifier.align(Alignment.TopStart).padding(start = (48 * s).dp, top = (300 * s).dp).size(1.dp)
                 .focusRequester(heroFocus)
                 .onFocusChanged { if (it.isFocused) onCustomUp() }
-                .focusable())
+                .tapFocusable())
         } else if (shown != null) {
             // Play opens the streaming app: the slide's link is looked up while it is on screen, so Play opens at once.
             if (appPkg != null && com.glasslauncher.tv.data.AppCatalogs.playsIn(settings, appPkg)) LaunchedEffect(shown.id, appPkg) { com.glasslauncher.tv.data.PlatformLinks.warm(ctx, settings, shown, appPkg) }
             else if (settings.playInApp) LaunchedEffect(shown.id, shown.platform) { com.glasslauncher.tv.data.PlatformLinks.warm(ctx, settings, shown) }
+            // Touch: a swipe across the carousel, anywhere (his ask), is its ◀ ▶.
+            androidx.compose.runtime.SideEffect { HeroSwipe.step = { d -> app.navAt = System.currentTimeMillis(); SlideDir.dir = d; if (d > 0) index++ else index-- } }
             HeroInfo(
                 item = shown, app = app, s = s, focused = focused, heroFocus = heroFocus, firstTile = firstTile,
                 onFocus = { focused = it },
@@ -865,7 +868,7 @@ private fun HeroInfo(
                 }
             }
             .onFocusChanged { if (it.isFocused) btn = 0; onFocus(it.isFocused) }
-            .focusable()
+            .tapFocusable()
             .padding((8 * s).dp),
     ) {
       // No left shade (Carousel shade off, or Left shade off over your own background): the writing carries a soft
@@ -1298,6 +1301,9 @@ private val HeroBow = androidx.compose.ui.graphics.Brush.verticalGradient(listOf
 
 
 /** The carousel's slide now, the next one's name, and a way to ask for the next (the widgets' Background). */
+/** The carousel's own step for a swipe (set while it shows). */
+object HeroSwipe { @Volatile var step: (Int) -> Unit = {} }
+
 object HeroNow {
     val item = androidx.compose.runtime.mutableStateOf<com.glasslauncher.tv.data.HeroItem?>(null)
     val upNext = androidx.compose.runtime.mutableStateOf<String?>(null)

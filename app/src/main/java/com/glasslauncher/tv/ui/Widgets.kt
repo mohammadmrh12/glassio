@@ -294,7 +294,7 @@ object Widgets {
         Kind("camera", "Camera", "One of your cameras, live all the time · OK: the cameras on the whole screen", listOf("m", "l", "xl"), "m"),
         Kind("date", "Today", "The day and the date in big letters, with the week's number", listOf("t", "s", "m"), "s"),
         Kind("calendar", "Calendar", "This month, today marked, the week starting on your day", listOf("l", "xl"), "l"),
-        Kind("weather", "Weather", "Now, today's high and low, how it feels, wind and humidity", listOf("s", "m", "l"), "m"),
+        Kind("weather", "Weather", "Now, today's high and low, how it feels, wind and humidity · the next five days from Wide up", listOf("s", "m", "l", "xl"), "m"),
         // (Not pinned on the home screen, his ask: the island already shows the song there.)
         Kind("music", "Now playing", "The song playing and its artwork · OK plays or pauses", listOf("m", "l"), "m", mini = false),
         Kind("system", "TV info", "Processor, memory, storage, Glassio, the network, the TV, how long it has been on", listOf("s", "m", "l", "xl"), "m"),
@@ -307,20 +307,27 @@ object Widgets {
         Kind("matches", "Matches", "Football and other sports: your leagues' and teams' games, live scores, today, the next days · alerts for goals", listOf("s", "m", "l", "xl"), "m"),
         Kind("stocks", "Stocks", "Prices of your symbols, green or red · the big ones with the day's graph", listOf("t", "s", "m", "l", "xl"), "m"),
         Kind("daily", "Words of the day", "A verse of the Quran, a hadith or a quote, a new one each day · OK: the next one", listOf("m", "l", "xl"), "l", mini = false),
+        // (EB's asks, #73.)
+        Kind("news", "News", "Headlines in your language and country, or one topic, or a feed of your own · OK: the next ones", listOf("m", "l", "xl"), "l", mini = false),
+        Kind("photos", "Photo frame", "Your own pictures one after another: My pictures (send them from your phone) or your favourite photos · OK: the next", listOf("s", "m", "l", "xl"), "m"),
         Kind("background", "Background", "What is behind the home screen and what comes next · OK shows the next one", listOf("m", "l"), "m", mini = false),
         Kind("snake", "Snake", "The classic game · OK plays, the arrows steer", listOf("s", "m", "l"), "s", mini = false),
         Kind("2048", "2048", "Slide the tiles together up to 2048 · OK plays", listOf("s", "m", "l"), "s", mini = false),
         Kind("tictactoe", "Tic-tac-toe", "Three in a row against Glassio · OK plays", listOf("s", "m", "l"), "s", mini = false),
         Kind("memory", "Memory", "Find the pairs in as few turns as you can · OK plays", listOf("s", "m", "l"), "s", mini = false),
         Kind("breakout", "Breakout", "Break the bricks with the ball · ◀ ▶ move the bat", listOf("s", "m", "l"), "s", mini = false),
+        // (EB's asks, #73.)
+        Kind("pong", "Ping pong", "A rally against Glassio · ◀ ▶ move your bat", listOf("s", "m", "l"), "s", mini = false),
+        Kind("tetris", "Blocks", "Falling blocks: fill the rows · ◀ ▶ move, ▲ turns, ▼ drops, OK drops at once", listOf("s", "m", "l"), "s", mini = false),
     )
-    val GAMES = setOf("snake", "2048", "tictactoe", "memory", "breakout")
+    val GAMES = setOf("snake", "2048", "tictactoe", "memory", "breakout", "pong", "tetris")
     val LEVELS = linkedMapOf("e" to "Easy", "n" to "Normal", "h" to "Hard", "x" to "Expert")
     /** A game's level (the older Speed setting read as one). */
     fun level(w: Widget): String = w.opts["level"] ?: when (w.o("speed", "m")) { "s" -> "e"; "f" -> "h"; else -> "n" }
     fun levelWhat(kind: String) = when (kind) {
         "snake" -> "How fast it goes"; "2048" -> "How often a 4 comes"; "tictactoe" -> "How well Glassio plays"
-        "memory" -> "How many cards"; else -> "The ball's speed, the bat's size, the rows" }
+        "memory" -> "How many cards"; "pong" -> "How fast the ball and Glassio's bat are"; "tetris" -> "How fast the blocks fall"
+        else -> "The ball's speed, the bat's size, the rows" }
     fun kind(k: String) = KINDS.first { it.key == k }
     val LOOKS = listOf("theme" to "With the theme", "solid" to "In the colour", "frost" to "Frosted", "dark" to "Dark", "light" to "Light", "clear" to "No plate")
     /** Other cities for a clock: a name and its time zone. */
@@ -347,8 +354,7 @@ object Widgets {
     fun save(st: Settings, l: List<Widget>) { st.widgets = l.map { it.line() }; WidgetWatch.again() }
     /** The board's grid at the size chosen (*Widget size*): a cell, the gap, how many across and down (it never scrolls). */
     class Grid(val cell: Float, val gap: Float, val cols: Int, val rows: Int)
-    fun grid(st: Settings): Grid {
-        val k = st.widgetsScale
+    fun grid(st: Settings, k: Float = st.widgetsScale): Grid {
         // (A half cell: two of them and the gap make a Small widget of 128 at the standard size.)
         val gap = (14f * k).coerceAtLeast(9f); val cell = (128f * k - gap) / 2f
         // (Room on a 960-wide screen: 840 across, 430 down under the head.)
@@ -788,7 +794,7 @@ internal fun WidgetBoard(app: GlassApp, s: Float, onClose: () -> Unit) {
                                     androidx.compose.runtime.CompositionLocalProvider(LocalHeadUp provides (if (r == 0) nav else null)) {
                                         MusicBody(app, w, ks, reqs, onOptions = { options(w) }, onFocus = { focused = it }) } }
                                 "camera" -> WidgetCell(st, ks, w, reqs.requester(w.id), place, nav = if (r == 0) nav else null, onFocus = { focused = w.id },
-                                    onClick = { if (!homeMode) onClose(); com.glasslauncher.tv.MultiHost.toggle(bottom = false, full = true) }, onLong = { options(w) }) { CameraBody(app, w, ks) }
+                                    onClick = { if (!homeMode) onClose(); com.glasslauncher.tv.MultiHost.toggle(bottom = false, full = true) }, onLong = { options(w) }) { CameraBody(app, w, ks, liveOnlySelected = st.lean) }
                                 else -> WidgetCell(st, ks, w, reqs.requester(w.id), place, nav = if (r == 0) nav else null,
                                     onFocus = { focused = w.id },
                                     onClick = { widgetOk(app, w, onEdit = { dialog = it }, close = { if (!homeMode) onClose() }) },
@@ -872,7 +878,7 @@ private fun HeadIcon(kind: String, req: FocusRequester, s: Float, look: Pair<Col
             if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) { pressed[0] = true; pressed[1] = false }
             else if (e.type == KeyEventType.KeyDown && pressed[0] && !pressed[1] && e.nativeKeyEvent.repeatCount >= 1) { pressed[1] = true; long() }
             else if (e.type == KeyEventType.KeyUp) { if (pressed[0] && !pressed[1]) click(); pressed[0] = false; pressed[1] = false }
-            true } else false }.focusable(),
+            true } else false }.tapFocusable(),
         contentAlignment = Alignment.Center) {
         Canvas(Modifier.size((14 * s).dp)) { headGlyph(kind, fg) }
     }
@@ -940,8 +946,10 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.headGlyph(kind: Str
  */
 @Composable
 internal fun WidgetCell(st: Settings, s: Float, w: Widget?, req: FocusRequester?, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit, onLong: () -> Unit,
-                       nav: HeadNav? = null, body: @Composable () -> Unit) {
-    var lit by remember { mutableStateOf(false) }
+                       nav: HeadNav? = null, picked: Boolean = false, body: @Composable () -> Unit) {
+    var litF by remember { mutableStateOf(false) }
+    // (Selected by focus, or by the screensaver's own selection ([picked]: its keys aren't Compose's).)
+    val lit = litF || picked
     // (Its middle across the window, for ▲ to the head icon above it.)
     val mid = remember { floatArrayOf(0f) }
     // (Picked up to be moved: lifted higher, its rim in the look's colour.)
@@ -981,14 +989,14 @@ internal fun WidgetCell(st: Settings, s: Float, w: Widget?, req: FocusRequester?
         .focusProperties { nav?.nearest(mid[0])?.let { this.up = it } }
         .then(if (req != null) Modifier.focusRequester(req) else Modifier)
         // (A card holding its own buttons (apps, Now playing) counts as selected while one of them is.)
-        .onFocusChanged { lit = if (req != null) it.isFocused else it.hasFocus; if (it.isFocused) onFocus() }
+        .onFocusChanged { litF = if (req != null) it.isFocused else it.hasFocus; if (it.isFocused) onFocus() }
         // (A card holding its own buttons (apps, Now playing) is never selected itself: its parts are.)
         .focusProperties { canFocus = req != null }
         .tvPress(onLong = onLong, onClick = onClick)
         .padding((pad * s).dp)) {
         // (Still unless moving is wanted here: *Moving widgets* Off, or Only the selected one and this isn't it.)
         val still = LocalWidgetStill.current || st.widgetsMotion == "off" || (st.widgetsMotion == "selected" && !lit)
-        androidx.compose.runtime.CompositionLocalProvider(LocalWidgetInk provides ink, LocalWidgetFocused provides lit, LocalWidgetStill provides still) { body() }
+        androidx.compose.runtime.CompositionLocalProvider(LocalWidgetInk provides ink, LocalWidgetFocused provides lit, LocalWidgetStill provides still) { WidgetType(st) { body() } }
     }
 }
 
@@ -1004,6 +1012,27 @@ internal fun Fit(max: Float = 2.4f, min: Float = 0.75f, content: @Composable () 
         layout(c.maxWidth, c.maxHeight) { p.placeWithLayer((c.maxWidth - p.width) / 2, (c.maxHeight - p.height) / 2) { scaleX = k; scaleY = k } }
     }
 }
+
+/**
+ * The widgets' writing (his ask): Inter's spacing by size ([tracked]) and figures of one width (a clock, a score or a
+ * price never shifts as its digits change). *Widget lettering* → Plain gives the old look.
+ */
+@Composable
+internal fun WidgetType(st: com.glasslauncher.tv.data.Settings, content: @Composable () -> Unit) {
+    val on = st.widgetsType != "plain"
+    androidx.compose.runtime.CompositionLocalProvider(LocalWidgetType provides on, LocalWidgetText provides st.widgetsText, LocalWidgetSolid provides st.widgetsSolid, content = content)
+}
+
+/** The names of the widgets' sizes and of their writing's size (Settings and the menu). */
+internal fun sizeName(k: Float) = when { k > 0.9f -> "Standard"; k > 0.75f -> "Smaller"; else -> "Smallest" }
+/** ▼ on the screensaver: the widgets' row, the cameras or nothing (Settings, the menu). */
+internal fun downName(st: Settings) = if (st.widgetsOn && st.saverDownWidgets) "Widgets" else if (st.saverMultiCam) "Cameras" else "Nothing"
+internal fun nextDown(st: Settings, dir: Int = 1) {
+    val l = listOf("Cameras", "Widgets", "Nothing"); val n = l[(l.indexOf(downName(st)) + dir).mod(l.size)]
+    st.saverDownWidgets = n == "Widgets"; if (n == "Widgets") st.widgetsOn = true
+    st.saverMultiCam = n == "Cameras"
+}
+internal fun textName(k: Float) = when { k < 1.1f -> "Standard"; k < 1.35f -> "Larger"; else -> "Largest" }
 
 /** A widget's small heading in its colour, as on Apple's widgets. */
 @Composable
@@ -1126,7 +1155,10 @@ internal fun widgetOptions(app: GlassApp, w0: Widget, show: (DialogState?) -> Un
                 add(PickRow("Week starts on", "", { when (cur().o("start", "mon")) { "sun" -> "Sunday"; "sat" -> "Saturday"; else -> "Monday" } }) { cycle("start", listOf("mon", "sun", "sat"), "mon") })
                 add(PickRow("Week numbers", "", yes("weeks", false)) { flip("weeks", false) })
             }
-            "weather" -> add(PickRow("Details", "Feels like, wind, humidity", yes("more", true)) { flip("more", true) })
+            "weather" -> {
+                add(PickRow("Details", "Feels like, wind, humidity", yes("more", true)) { flip("more", true) })
+                add(PickRow("Next five days", "Wide, Large and Big sizes", yes("days", true)) { flip("days", true) })
+            }
             "music" -> add(PickRow("Artwork", "", yes("art", true)) { flip("art", true) })
             "system" -> add(PickRow("Processor", "Its use and heat (needs TV access)", yes("cpu", true)) { flip("cpu", true) })
             "apps" -> add(PickRow("Choose apps", "", { "${cur().o("apps", "").split(',').count { it.isNotBlank() }} ›" }) {
@@ -1207,7 +1239,8 @@ private fun Glyph(img: androidx.compose.ui.graphics.ImageBitmap, size: androidx.
 internal fun MusicBody(app: GlassApp, w: Widget, s: Float, reqs: HashMap<String, FocusRequester>, onOptions: () -> Unit, onFocus: (String) -> Unit) {
     val st = app.settings
     val ink = LocalWidgetInk.current
-    val soft = ink.copy(alpha = 0.66f)
+    // (Brighter with the new lettering: at 0.66 the second line read faint on light glass.)
+    val soft = ink.copy(alpha = if (LocalWidgetSolid.current) 0.86f else if (LocalWidgetType.current) 0.76f else 0.66f)
     val accent = Widgets.accent(st, w)
     val tr by com.glasslauncher.tv.data.NowPlaying.track.collectAsState()
     val t = tr
@@ -1330,7 +1363,8 @@ internal fun WidgetBody(app: GlassApp, w0: Widget, s: Float) {
     val w = if (w0.kind == "analog") w0.copy(kind = "clock", opts = mapOf("sec" to "1") + w0.opts + ("face" to "analog")) else w0
     val st = app.settings
     val ink = LocalWidgetInk.current
-    val soft = ink.copy(alpha = 0.66f)
+    // (Brighter with the new lettering: at 0.66 the second line read faint on light glass.)
+    val soft = ink.copy(alpha = if (LocalWidgetSolid.current) 0.86f else if (LocalWidgetType.current) 0.76f else 0.66f)
     val tall = w.size == "l" || w.size == "xl"
     val accent = Widgets.accent(st, w)
     val sh = if (ink == Color.White) InkShadow else null
@@ -1408,6 +1442,39 @@ internal fun WidgetBody(app: GlassApp, w0: Widget, s: Float) {
                     Plain(x.city, color = ink, fontSize = (10 * s).sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                     Plain(x.temp(st.weatherF), color = ink, fontSize = (34 * s).sp, fontWeight = FontWeight.Light, style = TextStyle(shadow = sh))
                     Text(x.condition, color = soft, fontSize = (9 * s).sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                } else if (w.size == "m" && w.on("days", true) && x.days.isNotEmpty()) Column {
+                    // Wide (his ask): today on top, the next five days across the bottom, like Apple's forecast. The top
+                    // right stays free for the sky's sun or moon (beside the days it sat on one of them).
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        Column {
+                            Plain(x.city, color = ink, fontSize = (11 * s).sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            Plain(x.temp(st.weatherF), color = ink, fontSize = (30 * s).sp, fontWeight = FontWeight.Light, style = TextStyle(shadow = sh))
+                        }
+                        Spacer(Modifier.width((12 * s).dp))
+                        Column(Modifier.padding(bottom = (5 * s).dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                WeatherIcon(x.icon, Modifier.size((12 * s).dp), ink); Spacer(Modifier.width((4 * s).dp))
+                                Text(x.condition, color = ink, fontSize = (9.5f * s).sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                            }
+                            if (!x.hiC.isNaN()) Plain("H:${t(x.hiC)}  L:${t(x.loC)}", color = soft, fontSize = (9.5f * s).sp)
+                        }
+                    }
+                    Spacer(Modifier.height((8 * s).dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy((16 * s).dp), verticalAlignment = Alignment.CenterVertically) {
+                        x.days.take(5).forEach { d ->
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Plain(d.date.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, I18n.dateLocale), color = soft, fontSize = (9.5f * s).sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                                Spacer(Modifier.height((3 * s).dp))
+                                WeatherIcon(d.icon, Modifier.size((15 * s).dp), ink)
+                                Spacer(Modifier.height((3 * s).dp))
+                                Row(verticalAlignment = Alignment.Bottom) {
+                                    Plain(t(d.hiC), color = ink, fontSize = (10.5f * s).sp, fontWeight = FontWeight.SemiBold)
+                                    Spacer(Modifier.width((3 * s).dp))
+                                    Plain(t(d.loC), color = soft, fontSize = (9.5f * s).sp)
+                                }
+                            }
+                        }
+                    }
                 } else Column {
                     // Like Apple's: the place first, the big temperature, the sky, today's high and low.
                     Plain(x.city, color = ink, fontSize = (11 * s).sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
@@ -1422,6 +1489,22 @@ internal fun WidgetBody(app: GlassApp, w0: Widget, s: Float) {
                         if (!x.feelsC.isNaN()) Plain(I18n.tr("Feels like") + " " + t(x.feelsC), color = soft, fontSize = (9.5f * s).sp)
                         if (x.humidity >= 0) Plain(I18n.tr("Humidity") + " ${x.humidity}%", color = soft, fontSize = (9.5f * s).sp)
                         if (!x.windKmh.isNaN()) Plain(I18n.tr("Wind") + " ${x.windKmh.roundToInt()} km/h", color = soft, fontSize = (9.5f * s).sp)
+                    }
+                    // The next five days (EB, #73): the day's name, its sky, high and low, in a row.
+                    if (tall && w.on("days", true) && x.days.isNotEmpty()) {
+                        Spacer(Modifier.height((10 * s).dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy((10 * s).dp)) {
+                            x.days.take(5).forEach { d ->
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Plain(d.date.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, I18n.dateLocale), color = soft, fontSize = (9 * s).sp, fontWeight = FontWeight.Medium)
+                                    Spacer(Modifier.height((3 * s).dp))
+                                    WeatherIcon(d.icon, Modifier.size((15 * s).dp), ink)
+                                    Spacer(Modifier.height((3 * s).dp))
+                                    Plain(t(d.hiC), color = ink, fontSize = (10 * s).sp, fontWeight = FontWeight.SemiBold)
+                                    Plain(t(d.loC), color = soft, fontSize = (9 * s).sp)
+                                }
+                            }
+                        }
                     }
                 }
               } }
@@ -1452,6 +1535,8 @@ internal fun WidgetBody(app: GlassApp, w0: Widget, s: Float) {
         "prayer" -> PrayerBody(app, w, s, ink, soft, accent, now)
         "matches" -> MatchesBody(app, w, s, ink, soft, accent)
         "daily" -> DailyBody(app, w, s, ink, soft, accent)
+        "news" -> NewsBody(app, w, s, ink, soft, accent)
+        "photos" -> PhotoFrameBody(app, w, s, ink, soft)
         "stocks" -> StocksBody(app, w, s, ink, soft, accent)
         "countdown" -> Fit {
             Column {
@@ -1705,6 +1790,22 @@ private fun GamePreview(w: Widget, s: Float, ink: Color, soft: Color, accent: Co
                         drawCircle(ink, u * 0.3f, Offset(bx, by))
                         drawRoundRect(ink, Offset((bx - u * 1.5f).coerceIn(0f, size.width - u * 3f), size.height - u * 0.4f), Size(u * 3f, u * 0.4f), CornerRadius(u * 0.2f))
                     }
+                    "pong" -> {
+                        // The ball going up and down between two bats that follow it.
+                        val bx = (kotlin.math.abs(((t * 0.6f) % 2f) - 1f)) * (size.width - u) + u * 0.5f
+                        val by = u * 0.5f + (kotlin.math.abs(((t * 0.9f) % 2f) - 1f)) * (size.height - u)
+                        drawRoundRect(accent, Offset((bx - u * 1.4f).coerceIn(0f, size.width - u * 2.8f), 0f), Size(u * 2.8f, u * 0.35f), CornerRadius(u * 0.2f))
+                        drawRoundRect(ink, Offset((bx - u * 1.4f).coerceIn(0f, size.width - u * 2.8f), size.height - u * 0.35f), Size(u * 2.8f, u * 0.35f), CornerRadius(u * 0.2f))
+                        drawCircle(ink, u * 0.28f, Offset(bx, by))
+                    }
+                    "tetris" -> {
+                        // A block falling onto two rows, the rows clearing.
+                        val c = size.height / 6f
+                        val cols2 = (size.width / c).toInt()
+                        for (x in 0 until cols2) if (x != cols2 / 2) drawRoundRect(accent.copy(alpha = 0.45f), Offset(x * c, size.height - c), Size(c * 0.9f, c * 0.9f), CornerRadius(c * 0.2f))
+                        val fall = ((t * 1.2f) % 6f).coerceAtMost(4f)
+                        for ((dx, dy) in listOf(0 to 0, 0 to 1, 1 to 1, 0 to 2)) if (fall - 3 + dy >= 0) drawRoundRect(ink, Offset((cols2 / 2 - 1 + dx) * c, (fall - 3 + dy) * c), Size(c * 0.9f, c * 0.9f), CornerRadius(c * 0.2f))
+                    }
                 }
             }
             Spacer(Modifier.height((6 * s).dp))
@@ -1716,7 +1817,7 @@ private fun GamePreview(w: Widget, s: Float, ink: Color, soft: Color, accent: Co
 
 /** A game over the board. The arrows are its own, OK is its own (or plays again once over); Back leaves (the best score is kept). */
 @Composable
-private fun WidgetGame(app: GlassApp, w: Widget, s: Float, onExit: () -> Unit) {
+internal fun WidgetGame(app: GlassApp, w: Widget, s: Float, onExit: () -> Unit) {
     val st = app.settings
     val accent = Widgets.accent(st, w)
     val req = remember { FocusRequester() }
@@ -1729,7 +1830,7 @@ private fun WidgetGame(app: GlassApp, w: Widget, s: Float, onExit: () -> Unit) {
     // ◀ ▶ held now (-1, 0, 1): Breakout's bat moves smoothly for as long as the key is down (it went step by step).
     val held = remember { intArrayOf(0) }
     val lvl = Widgets.level(w)
-    val wide = w.kind == "snake" || w.kind == "breakout"
+    val wide = w.kind == "snake" || w.kind == "breakout" || w.kind == "pong"
     // Every key goes to the game from the activity itself (WidgetsUi.gameKey): the arrows, OK, Back to leave.
     val exit by androidx.compose.runtime.rememberUpdatedState(onExit)
     // (A new round has a new channel: the keys go to the one of now.)
@@ -1756,9 +1857,12 @@ private fun WidgetGame(app: GlassApp, w: Widget, s: Float, onExit: () -> Unit) {
                 else -> { movesNow.trySend(k); true }
             }
         }
-        onDispose { WidgetsUi.gameKey = null }
+        // (Only its own: the board's and the window's games can overlap for a moment; the best score kept when it goes,
+        // the window over an app closed by Home or the screen going off.)
+        val mine = WidgetsUi.gameKey
+        onDispose { if (WidgetsUi.gameKey === mine) WidgetsUi.gameKey = null; keepBest() }
     }
-    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f)).focusRequester(req).focusable(), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f)).focusRequester(req).tapFocusable(), contentAlignment = Alignment.Center) {
         val side = 360f
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Row(Modifier.width((side * (if (wide) 1.6f else 1f) * s).dp), verticalAlignment = Alignment.Bottom) {
@@ -1776,6 +1880,8 @@ private fun WidgetGame(app: GlassApp, w: Widget, s: Float, onExit: () -> Unit) {
                         "tictactoe" -> TicTacToe(s, accent, lvl, moves, onScore, onOver)
                         "memory" -> MemoryGame(s, accent, lvl, moves, onScore, onOver)
                         "breakout" -> Breakout(accent, lvl, held, onScore, onOver)
+                        "pong" -> Pong(accent, lvl, held, onScore, onOver)
+                        "tetris" -> Blocks(s, accent, lvl, moves, onScore, onOver)
                     }
                 }
                 if (over) Column(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f)), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -1784,7 +1890,7 @@ private fun WidgetGame(app: GlassApp, w: Widget, s: Float, onExit: () -> Unit) {
                 }
             }
             Spacer(Modifier.height((8 * s).dp))
-            Text(if (w.kind == "breakout") "◀ ▶ move the bat · Back leaves" else "The arrows play, OK chooses · Back leaves", color = Color.White.copy(alpha = 0.6f), fontSize = (9.5f * s).sp)
+            Text(when (w.kind) { "breakout", "pong" -> "◀ ▶ move the bat · Back leaves"; "tetris" -> "◀ ▶ move · ▲ turns · ▼ down · OK drops · Back leaves"; else -> "The arrows play, OK chooses · Back leaves" }, color = Color.White.copy(alpha = 0.6f), fontSize = (9.5f * s).sp)
         }
     }
 }
@@ -2005,6 +2111,130 @@ private fun MemoryGame(s: Float, accent: Color, lvl: String, moves: kotlinx.coro
 }
 
 /**
+ * Ping pong (EB, #73): your bat at the bottom (◀ ▶ held), Glassio's at the top following the ball at the level's speed.
+ * A point each time Glassio misses; over when you miss. The ball speeds up a little with each return.
+ */
+@Composable
+private fun Pong(accent: Color, lvl: String, held: IntArray, onScore: (Int) -> Unit, onOver: () -> Unit) {
+    val speed0 = when (lvl) { "e" -> 0.45f; "h" -> 0.75f; "x" -> 0.95f; else -> 0.6f }
+    val cpu = when (lvl) { "e" -> 0.35f; "h" -> 0.7f; "x" -> 0.95f; else -> 0.5f }
+    val bat = 0.09f
+    // Your bat, Glassio's bat, the ball (x, y) and its direction (vx, vy), as shares of the field.
+    // (Served towards Glassio first, after a moment: served at you at once, the first point was lost before a key.)
+    val f = remember { FloatArray(6).also { it[0] = 0.5f; it[1] = 0.5f; it[2] = 0.5f; it[3] = 0.5f; it[4] = 0.35f; it[5] = -0.9f } }
+    var rev by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        delay(900)
+        var score = 0; var speed = speed0; var last = 0L
+        while (true) {
+            val now = androidx.compose.runtime.withFrameNanos { it }
+            val dt = if (last == 0L) 0f else ((now - last) / 1e9f).coerceAtMost(0.05f)
+            last = now
+            f[0] = (f[0] + held[0] * 1.2f * dt).coerceIn(bat, 1f - bat)
+            // Glassio's bat goes after the ball, no faster than its level lets it.
+            f[1] = (f[1] + (f[2] - f[1]).coerceIn(-cpu * dt, cpu * dt)).coerceIn(bat, 1f - bat)
+            val len = kotlin.math.sqrt(f[4] * f[4] + f[5] * f[5]).coerceAtLeast(0.01f)
+            val py = f[3]
+            f[2] += f[4] / len * speed * dt; f[3] += f[5] / len * speed * dt * 1.6f
+            if (f[2] < 0.01f) { f[2] = 0.01f; f[4] = kotlin.math.abs(f[4]) }
+            if (f[2] > 0.99f) { f[2] = 0.99f; f[4] = -kotlin.math.abs(f[4]) }
+            // Your bat (crossed this frame); its ends send the ball to the sides.
+            if (f[5] > 0 && py <= 0.93f && f[3] >= 0.93f && kotlin.math.abs(f[2] - f[0]) < bat + 0.01f) {
+                f[3] = 0.93f; f[5] = -0.9f; f[4] = ((f[2] - f[0]) / bat).coerceIn(-1f, 1f) * 0.75f; speed = (speed * 1.04f).coerceAtMost(speed0 * 2f)
+            }
+            // Glassio's bat at the top.
+            if (f[5] < 0 && py >= 0.07f && f[3] <= 0.07f) {
+                if (kotlin.math.abs(f[2] - f[1]) < bat + 0.01f) { f[3] = 0.07f; f[5] = 0.9f; f[4] = ((f[2] - f[1]) / bat).coerceIn(-1f, 1f) * 0.6f }
+                else { score += 10; onScore(score); f[2] = 0.5f; f[3] = 0.5f; f[4] = if (score % 20 == 0) 0.4f else -0.4f; f[5] = -0.9f; speed = speed0 }
+            }
+            if (f[3] > 1f) { onOver(); return@LaunchedEffect }
+            rev++
+        }
+    }
+    Canvas(Modifier.fillMaxSize()) {
+        rev
+        val W = size.width; val H = size.height
+        for (k in 0 until 20) drawRect(Color.White.copy(alpha = 0.12f), Offset(k * W / 20f + W / 80f, H / 2f - 1.5f), Size(W / 40f, 3f))
+        drawRoundRect(accent, Offset((f[1] - bat) * W, H * 0.04f), Size(bat * 2 * W, H * 0.025f), CornerRadius(8f))
+        drawRoundRect(Color.White, Offset((f[0] - bat) * W, H * 0.94f), Size(bat * 2 * W, H * 0.025f), CornerRadius(8f))
+        drawCircle(Color.White, H * 0.02f, Offset(f[2] * W, f[3] * H))
+    }
+}
+
+/**
+ * Falling blocks (EB's Tetris, #73): seven shapes on a 10 × 20 field. ◀ ▶ move, ▲ turns, ▼ one row down, OK all the way
+ * down. Full rows go (100 / 300 / 500 / 800 for one to four); faster as the rows add up.
+ */
+@Composable
+private fun Blocks(s: Float, accent: Color, lvl: String, moves: kotlinx.coroutines.channels.Channel<Key>, onScore: (Int) -> Unit, onOver: () -> Unit) {
+    val cols = 10; val rows = 20
+    val shapes = remember { listOf(
+        listOf(0 to 1, 1 to 1, 2 to 1, 3 to 1), listOf(0 to 0, 1 to 0, 0 to 1, 1 to 1), listOf(1 to 0, 0 to 1, 1 to 1, 2 to 1),
+        listOf(1 to 0, 2 to 0, 0 to 1, 1 to 1), listOf(0 to 0, 1 to 0, 1 to 1, 2 to 1), listOf(0 to 0, 0 to 1, 1 to 1, 2 to 1), listOf(2 to 0, 0 to 1, 1 to 1, 2 to 1)) }
+    val colors = remember(accent) { listOf(accent, Color(0xFFFFD60A), Color(0xFFBF5AF2), Color(0xFF30D158), Color(0xFFFF453A), Color(0xFF0A84FF), Color(0xFFFF9F0A)) }
+    val field = remember { IntArray(cols * rows) }
+    // The falling piece: its shape's cells (turned), place and colour.
+    val cur = remember { arrayOf(shapes[0]) }
+    val at = remember { intArrayOf(3, 0, 1) }
+    var rev by remember { mutableIntStateOf(0) }
+    fun fits(cells: List<Pair<Int, Int>>, x: Int, y: Int) = cells.all { (cx, cy) -> val px = x + cx; val py = y + cy; px in 0 until cols && py < rows && (py < 0 || field[py * cols + px] == 0) }
+    fun turn(cells: List<Pair<Int, Int>>): List<Pair<Int, Int>> { val m = cells.maxOf { maxOf(it.first, it.second) }; return cells.map { (x, y) -> (m - y) to x } }
+    LaunchedEffect(Unit) {
+        val rnd = java.util.Random()
+        var score = 0; var lines = 0
+        fun spawn(): Boolean { val k = rnd.nextInt(shapes.size); cur[0] = shapes[k]; at[0] = 3; at[1] = 0; at[2] = k + 1; return fits(cur[0], 3, 0) }
+        spawn()
+        val base = when (lvl) { "e" -> 700L; "h" -> 380L; "x" -> 250L; else -> 520L }
+        var next = System.currentTimeMillis() + base
+        while (true) {
+            delay(16)
+            var drop = false
+            while (true) { val k = moves.tryReceive().getOrNull() ?: break
+                when (k) {
+                    Key.DirectionLeft -> if (fits(cur[0], at[0] - 1, at[1])) at[0]--
+                    Key.DirectionRight -> if (fits(cur[0], at[0] + 1, at[1])) at[0]++
+                    Key.DirectionUp -> { val t = turn(cur[0]); if (fits(t, at[0], at[1])) cur[0] = t else if (fits(t, at[0] - 1, at[1])) { cur[0] = t; at[0]-- } else if (fits(t, at[0] + 1, at[1])) { cur[0] = t; at[0]++ } }
+                    Key.DirectionDown -> if (fits(cur[0], at[0], at[1] + 1)) { at[1]++; score += 1; onScore(score) }
+                    Key.DirectionCenter -> { while (fits(cur[0], at[0], at[1] + 1)) { at[1]++; score += 2 }; onScore(score); drop = true }
+                    else -> {}
+                }
+                rev++
+            }
+            val now = System.currentTimeMillis()
+            if (!drop && now < next) continue
+            next = now + (base - lines * 12L).coerceAtLeast(90L)
+            if (fits(cur[0], at[0], at[1] + 1)) { at[1]++; rev++; continue }
+            // Landed: into the field, full rows out.
+            cur[0].forEach { (cx, cy) -> val py = at[1] + cy; if (py >= 0) field[py * cols + at[0] + cx] = at[2] }
+            var cleared = 0
+            var r = rows - 1
+            while (r >= 0) {
+                if ((0 until cols).all { field[r * cols + it] != 0 }) {
+                    for (y in r downTo 1) for (x in 0 until cols) field[y * cols + x] = field[(y - 1) * cols + x]
+                    for (x in 0 until cols) field[x] = 0
+                    cleared++
+                } else r--
+            }
+            if (cleared > 0) { lines += cleared; score += listOf(0, 100, 300, 500, 800)[cleared.coerceAtMost(4)]; onScore(score) }
+            if (!spawn()) { rev++; onOver(); return@LaunchedEffect }
+            rev++
+        }
+    }
+    Canvas(Modifier.fillMaxSize().padding((10 * s).dp)) {
+        rev
+        val u = minOf(size.width / cols, size.height / rows)
+        val ox = (size.width - u * cols) / 2f; val oy = (size.height - u * rows) / 2f
+        drawRoundRect(Color.White.copy(alpha = 0.05f), Offset(ox, oy), Size(u * cols, u * rows), CornerRadius(u * 0.3f))
+        fun cell(x: Int, y: Int, c: Color) = drawRoundRect(c, Offset(ox + x * u + 1, oy + y * u + 1), Size(u - 2, u - 2), CornerRadius(u * 0.22f))
+        for (i in field.indices) if (field[i] != 0) cell(i % cols, i / cols, colors[(field[i] - 1) % colors.size])
+        // Where it would land, faint; then the piece itself.
+        var gy = at[1]; while (fits(cur[0], at[0], gy + 1)) gy++
+        cur[0].forEach { (cx, cy) -> if (gy + cy >= 0) cell(at[0] + cx, gy + cy, Color.White.copy(alpha = 0.12f)) }
+        cur[0].forEach { (cx, cy) -> if (at[1] + cy >= 0) cell(at[0] + cx, at[1] + cy, colors[(at[2] - 1) % colors.size]) }
+    }
+}
+
+/**
  * Breakout, moving by the time that passed (not by frames): the bat glides while ◀ or ▶ is held ([held]), the ball at
  * the level's speed. Harder: a faster ball, a shorter bat, more rows.
  */
@@ -2094,7 +2324,7 @@ internal fun MiniWidgets(app: GlassApp, s: Float, where: String, modifier: Modif
                     androidx.compose.runtime.CompositionLocalProvider(LocalWidgetInk provides ink) {
                         // (A month doesn't fit this small: today instead; the clock with hands keeps them, alone.)
                         // (Still: no moving sky, no seconds, no game playing itself on the home screen.)
-                        androidx.compose.runtime.CompositionLocalProvider(LocalWidgetStill provides true, LocalWidgetHome provides true) {
+                        androidx.compose.runtime.CompositionLocalProvider(LocalWidgetStill provides true, LocalWidgetHome provides true) { WidgetType(st) {
                             when (w.kind) {
                                 "weather" -> MiniWeather(app, s, ink)
                                 // (EB's ask, #73: a camera pinned on the home screen, live.)
@@ -2107,7 +2337,7 @@ internal fun MiniWidgets(app: GlassApp, s: Float, where: String, modifier: Modif
                                 "system" -> MiniSystem(app, s, ink)
                                 else -> WidgetBody(app, if (w.kind == "calendar") w.copy(kind = "date") else w.copy(size = if (w.kind == "analog" || w.o("face", "") == "analog") "t" else "s", opts = w.opts + ("sec" to "0")), s * 0.7f)
                             }
-                        }
+                        } }
                     }
                 }
             }
@@ -2139,7 +2369,8 @@ internal fun camOf(st: Settings, w: Widget): Cam? {
 internal fun CameraBody(app: GlassApp, w: Widget, s: Float, liveOnlySelected: Boolean = false) {
     val cam = camOf(app.settings, w)
     // (In the row above the dock: live only while selected; a live camera there redrew the whole screen 25 times a
-    // second and the row lost its frames.)
+    // second and the row lost its frames. On the board too on a weak TV: the TCL drew the board 16 times a second for it,
+    // a third of its processor.)
     val live = !liveOnlySelected || LocalWidgetFocused.current
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         if (cam == null) Text("No camera yet: Settings → Smart home → Cameras", color = Color.White.copy(alpha = 0.8f), fontSize = (10 * s).sp, modifier = Modifier.align(Alignment.Center).padding((10 * s).dp))

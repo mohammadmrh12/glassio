@@ -6,6 +6,7 @@ import com.glasslauncher.tv.ui.Cam
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
@@ -502,6 +503,13 @@ class PureLogicTest {
     }
 
     /** An ANR trace: the main thread's block, not another thread's `group="main"` that comes first (#69). */
+    @Test fun systemOnlyStall() {
+        fun f(c: String) = StackTraceElement(c, "m", "F.java", 1)
+        assertTrue(com.glasslauncher.tv.data.Health.systemOnly(arrayOf(f("android.os.BinderProxy"), f("android.view.ViewRootImpl"), f("com.android.internal.os.ZygoteInit"))))
+        assertFalse(com.glasslauncher.tv.data.Health.systemOnly(arrayOf(f("android.content.pm.PackageItemInfo"), f("pe"), f("android.os.Looper"))))
+        assertFalse(com.glasslauncher.tv.data.Health.systemOnly(arrayOf(f("android.os.Looper"), f("androidx.compose.ui.platform.AndroidComposeView"))))
+    }
+
     @Test fun anrMainThread() {
         val trace = "\"pool-3-thread-1\" prio=5 tid=21 Native\n  | group=\"main\" sCount=0\n  at okio.Okio.read(Okio.java:132)\n\n" +
             "\"main\" prio=5 tid=1 Blocked\n  | group=\"main\" sCount=1\n  at com.glasslauncher.tv.ui.HomeScreen.x(HomeScreen.kt:1)\n\n" +
@@ -510,6 +518,15 @@ class PureLogicTest {
         assertTrue(m.startsWith("\"main\" prio=5 tid=1"))
         assertTrue("HomeScreen" in m && "okio" !in m && "RenderThread" !in m)
         assertEquals("", com.glasslauncher.tv.data.Health.mainThreadOf("no threads here"))
+    }
+
+    /** A GPU hang (#81 #82) told apart from Glassio's own stuck code. */
+    @Test fun gpuHang() {
+        val H = com.glasslauncher.tv.data.Health
+        assertTrue(H.isGpuHang("user request after error: App requested: Buffer processing hung up due to stuck fence. Indicates GPU hang"))
+        assertTrue(H.isGpuHang("  at android.graphics.HardwareRenderer.nSyncAndDrawFrame(Native Method)"))
+        assertTrue(!H.isGpuHang("  at android.graphics.Paint.nGetFontMetricsInt(Native Method)"))
+        assertTrue(!H.isGpuHang("Input dispatching timed out"))
     }
 
     /** Nasiriyah, 1 December 2026, against aladhan.com's times for the same place and methods (within a minute). */

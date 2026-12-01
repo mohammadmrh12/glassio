@@ -214,6 +214,43 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
     var homePrep by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
     androidx.compose.runtime.SideEffect { com.glasslauncher.tv.DevHooks.menuOpen = menuOpen }
+    // Touch (a tablet): what each swipe means on the home screen and on its screensaver (his asks).
+    if (Touch.on) {
+        val st0 = settings
+        val homeNow by androidx.compose.runtime.rememberUpdatedState(screen == Screen.Home && !menuOpen && !folderOpen && pickerFor == null && !WidgetsUi.showing(st0))
+        // (The lambdas below are made once: what they call is read through these, never an old copy.)
+        val toScreen by androidx.compose.runtime.rememberUpdatedState(onScreen)
+        androidx.compose.runtime.DisposableEffect(Unit) {
+            val saver = { com.glasslauncher.tv.saver.HomeSaver.state.value == 1 }
+            TouchActions.horizontal = h@{ dir, y ->
+                // The screensaver: its own ◀ ▶ (the next video, photo, trailer).
+                if (saver()) { TouchKeys.press(if (dir > 0) android.view.KeyEvent.KEYCODE_DPAD_RIGHT else android.view.KeyEvent.KEYCODE_DPAD_LEFT); return@h true }
+                // (Started on the dock (its lower part of the screen): the dock's own arrows.)
+                if (!homeNow || HomePage.now != PageKind.Carousel || y > 0.74f) return@h false
+                when (st0.bgMode) {
+                    // Your own photos or videos: the next (the previous video) one.
+                    "photos" -> { CustomBackground.nextNow(st0); true }
+                    "aerial" -> { if (dir > 0) CustomBackground.nextNow(st0) else CustomBackground.back.intValue++; true }
+                    "carousel" -> { HeroSwipe.step(dir); true }
+                    else -> false
+                }
+            }
+            TouchActions.topRight = { if (homeNow) { menuOpen = true; true } else false }
+            TouchActions.topMiddle = t@{
+                if (saver()) { TouchKeys.press(android.view.KeyEvent.KEYCODE_DPAD_UP); return@t true }
+                if (homeNow && com.glasslauncher.tv.data.NowPlaying.track.value != null) { MusicUi.islandOpen.value = true; true } else false
+            }
+            TouchActions.bottomUp = b@{
+                // The screensaver: ▼ (the cameras).
+                if (saver()) { TouchKeys.press(android.view.KeyEvent.KEYCODE_DPAD_DOWN); return@b true }
+                if (!homeNow) return@b false
+                // The dock hidden and not yet up: up it comes; else the Library, as ▼ from the dock.
+                if (st0.dockHide && !DockFocus.dock) { runCatching { firstTile.requestFocus() }; true }
+                else { toScreen(Screen.Library); true }
+            }
+            onDispose { TouchActions.horizontal = { _, _ -> false }; TouchActions.topRight = { false }; TouchActions.topMiddle = { false }; TouchActions.bottomUp = { false } }
+        }
+    }
     androidx.compose.runtime.DisposableEffect(Unit) { com.glasslauncher.tv.saver.HomeSaver.closeMenu = { menuOpen = false }; onDispose { com.glasslauncher.tv.saver.HomeSaver.closeMenu = null } }
     // The home screen stops taking the focus only once the menu holds it (and takes it back before the menu goes):
     // switching it off the moment the menu opened dropped the focus onto the dock for a frame or two.
@@ -766,10 +803,10 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
     }
 
     // Depth effect: the subject of your photo cut out (once per photo, in the background) to cover the large clock.
-    LaunchedEffect(shownBackdrop, settings.bgClock, settings.bgDepth, settings.bgMode, settings.bgClockSize, settings.bgClockOffset) {
+    LaunchedEffect(shownBackdrop, settings.bgClock, settings.depthNow, settings.bgMode, settings.bgClockSize, settings.bgClockOffset) {
         Depth.fg.value = null
         // Off, or a background it isn't for: nothing of it stays in memory.
-        if (!settings.bgClock || !settings.bgDepth || settings.bgMode !in setOf("image", "photos")) { Depth.clear(); return@LaunchedEffect }
+        if (!settings.bgClock || !settings.depthNow || settings.bgMode !in setOf("image", "photos")) { Depth.clear(); return@LaunchedEffect }
         val b = shownBackdrop ?: return@LaunchedEffect
         delay(settings.transitionMs.toLong() + 200)
         val fg = withContext(DepthWorker) { Depth.cutout(ctx, b, settings.bgClockSize, settings.bgClockOffset) }
@@ -1469,7 +1506,7 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                 val ownBg = settings.bgMode != "carousel"
                 val dockLow = !ownBg || settings.dockPos == "bottom"
                 // (Above the widgets' row too while it is up: the menu opened over it, his photo.)
-                val g = Widgets.grid(settings)
+                val g = Widgets.grid(settings, settings.widgetsRowScale)
                 val rowH = if (WidgetsUi.rowPage.value) (2 * g.cell + g.gap + 18) * s else 0f
                 if (!dockLow) 0f else metrics.collapsedH + metrics.bottomMargin + 8 * s + maxOf(if (ownBg && settings.bgContinue) 64 * s else 0f, rowH)
             }

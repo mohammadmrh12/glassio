@@ -307,7 +307,7 @@ private fun KeyCaptureView(d: KeyCaptureDialog, onDismiss: () -> Unit) {
                 else -> { onDismiss(); d.onKey(code) }
             }
             true
-        }.focusable()) {
+        }.tapFocusable()) {
             Text(d.title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(start = 4.dp))
             Text(hint, color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, modifier = Modifier.padding(start = 4.dp, top = 6.dp, bottom = 4.dp))
         }
@@ -371,7 +371,7 @@ private fun ReorderDialogView(d: ReorderDialog, onDismiss: () -> Unit) {
                                 true
                             } else false
                         }
-                        .focusable()
+                        .tapFocusable()
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -600,7 +600,7 @@ private fun ReportDialogView(d: ReportDialog, onDismiss: () -> Unit) {
                             if (!(down && scroll.value < scroll.maxValue) && !(up && scroll.value > 0)) false
                             else { if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) scope.launch { scroll.animateScrollTo((scroll.value + if (down) 170 else -170).coerceIn(0, scroll.maxValue)) }; true }
                         }
-                        .focusable().verticalScroll(scroll).padding(10.dp))
+                        .tapFocusable().verticalScroll(scroll).padding(10.dp))
             }
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {

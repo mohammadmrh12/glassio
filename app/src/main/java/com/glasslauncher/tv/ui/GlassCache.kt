@@ -49,6 +49,8 @@ object GlassCache {
 
     /** Low memory: keep only what is pinned (Continue Watching). */
     fun trim() { cache.evictAll() }
+    /** (For Health's memory parts: the glass copies kept, in bytes.) */
+    fun bytes(): Long = cache.size().toLong() + pinned.values.sumOf { v -> (v.blurred.width * v.blurred.height + v.sharp.width * v.sharp.height + v.heavy.width * v.heavy.height) * 4L }
 
     /**
      * Glassio away for a while (an app or a film in front): the pinned pictures go too (Continue Watching's and the

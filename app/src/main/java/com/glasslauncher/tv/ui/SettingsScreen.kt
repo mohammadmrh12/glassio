@@ -103,6 +103,8 @@ private fun norm(t: String) = t.trim().removePrefix("→").trim().trimStart('·'
  * A new version's list replaces the last one's.
  */
 private val NEW_IN = mapOf(
+    "5.4.0" to listOf("  · ▶ at the dock's end opens the board", "  · Games over other apps", "  · On the screensaver", "  · Widget lettering",
+        "  · Board size", "  · Row size", "  · Writing size", "  · Solid writing", "  · ▼ on the screensaver", "▼ on the screensaver", "Touch"),
     "5.3.0" to listOf("  · On the home screen", "  · Pinned camera", "  · Change them by themselves", "  · The icon shows", "  · Moving widgets",
         "  · Over other apps", "  · ▶ at the edge leaves the board", "  · Live alerts"),
     "5.2.0" to listOf("Widgets", "Opening an app", "Health", "Sound"),
@@ -1332,8 +1334,10 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 if (st.topAutoHide) add(Adjust("  · Shown at start for", "Then hidden until you go up to them", { "${st.topHideSec} s" }, { st.topHideSec += it }))
 
                 add(Note("Clock & weather"))
+                // (Always here: it sets every clock (the island, the screensaver, the large clock, the menu), and with the top
+                // clock off it was hidden and couldn't be changed, his report.)
+                add(Toggle("24-hour clock", "Every clock: the top bar, the menu, the island, the screensaver and the large clock", { st.clock24h }, { st.clock24h = it }))
                 add(Toggle("Show clock", "", { st.showClock }, { st.showClock = it }))
-                if (st.showClock) add(Toggle("  · 24-hour clock", "", { st.clock24h }, { st.clock24h = it }))
                 if (st.showClock) add(Toggle("  · Show date", "Under the clock, like Apple TV", { st.showDate }, { st.showDate = it }))
                 if (st.showClock) add(Adjust("  · Clock position", "", { if (st.clockPos == "right") "Right, by Settings" else "Left, like Apple TV" },
                     { st.clockPos = cycle(listOf("left", "right"), st.clockPos, it) }))
@@ -1419,8 +1423,14 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                         { when (st.widgetsPinShuffle) { 0 -> "Off"; 60 -> "Every hour"; else -> "Every ${st.widgetsPinShuffle} min" } },
                         { st.widgetsPinShuffle = cycle(listOf(0, 5, 15, 30, 60), st.widgetsPinShuffle, it) }))
                     add(Toggle("  · Widget home", "The board is the home screen itself, always: Back stays on it, ⚙ on it opens Settings, apps open from an Apps widget or the board's ⌂", { st.widgetsHomeMode }, { st.widgetsHomeMode = it }))
-                    add(Adjust("  · Widget size", "Smaller: more of them on the board", { when { st.widgetsScale > 0.9f -> "Standard"; st.widgetsScale > 0.75f -> "Smaller"; else -> "Smallest" } },
+                    add(Adjust("  · Board size", "The widgets' size on the board and in Widget home · smaller: more of them on it", { sizeName(st.widgetsScale) },
                         { st.widgetsScale = cycle(listOf(1f, 0.82f, 0.68f), listOf(1f, 0.82f, 0.68f).minBy { kotlin.math.abs(it - st.widgetsScale) }, it) }))
+                    add(Adjust("  · Row size", "The widgets' size in the row above the dock, over other apps and on the screensaver", { sizeName(st.widgetsRowScale) },
+                        { st.widgetsRowScale = cycle(listOf(1f, 0.82f, 0.68f), listOf(1f, 0.82f, 0.68f).minBy { kotlin.math.abs(it - st.widgetsRowScale) }, it) }))
+                    add(Toggle("  · Solid writing", "The widgets' writing never thin, its grey lines brighter, with a light shadow under it", { st.widgetsSolid }, { st.widgetsSolid = it }))
+                    add(Adjust("  · ▼ on the screensaver", "Your widgets' row over the screensaver to use (◀ ▶ OK, a game played right there), or the cameras", { downName(st) }, { nextDown(st, it) }))
+                    add(Adjust("  · Writing size", "The widgets' small writing (names, days, lines under the numbers); the big numbers keep their size", { textName(st.widgetsText) },
+                        { st.widgetsText = cycle(listOf(1f, 1.25f, 1.45f), listOf(1f, 1.25f, 1.45f).minBy { kotlin.math.abs(it - st.widgetsText) }, it) }))
                     add(Adjust("  · Page behind the board", "How dark the picture behind it is", { "${(st.widgetsDim * 100).roundToInt()} %" }, { st.widgetsDim = ((st.widgetsDim * 20).roundToInt() + it) / 20f }))
                     add(Toggle("  · Icon in the dock", "Move, hide and change it like an app · OK opens the board", { st.widgetsDock }, { st.widgetsDock = it; if (it) app.apps.placeNearFront(WidgetsUi.DOCK_PKG); app.apps.reload() }))
                     add(Toggle("  · Row in the menu", "The board, the store, Widget home and the live alerts from the menu", { st.menuWidgets }, { st.menuWidgets = it }))
@@ -1429,6 +1439,10 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     add(Adjust("  · Moving widgets", "Game previews, the weather's sky, a clock's seconds, the music's bars. Only the selected one: the rest stand still, lighter on the TV",
                         { motionName(st.widgetsMotion) }, { st.widgetsMotion = cycle(listOf("all", "selected", "off"), st.widgetsMotion, it) }))
                     add(Toggle("  · Over other apps", "The Widgets remote button in another app shows your widgets over it, for a quick look (needs the Home button service); off: it opens Glassio", { st.widgetsOverApps }, { st.widgetsOverApps = it }))
+                    if (st.widgetsOverApps) add(Toggle("  · Games over other apps", "A game chosen in the widgets over another app is played there, over it (the app goes on behind); off: Glassio opens on it", { st.widgetsGamesOver }, { st.widgetsGamesOver = it }))
+                    add(Adjust("  · Widget lettering", "Spaced by size like Apple's widgets, digits of one width (a clock or a score never shifts); or as before", { if (st.widgetsType == "plain") "As before" else "Like Apple's" }, { st.widgetsType = if (st.widgetsType == "plain") "apple" else "plain" }))
+                    add(Toggle("  · On the screensaver", "The row's widgets at the bottom of the screensaver, to look at", { st.widgetsOnSaver }, { st.widgetsOnSaver = it }))
+                    add(Toggle("  · ▶ at the dock's end opens the board", "▶ past the dock's last app opens your widgets, like a page to the right (not with the strip dock, which goes round)", { st.widgetsEdgeEnter }, { st.widgetsEdgeEnter = it }))
                     add(Toggle("  · ▶ at the edge leaves the board", "▶ on the last widget of a row goes back to the home screen, like a page swiped away", { st.widgetsEdgeExit }, { st.widgetsEdgeExit = it }))
                     // The live alerts of the Matches and Prayer times widgets (off by default; always here, his ask: choosing
                     // one with no such widget on the board adds it).
@@ -1622,7 +1636,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                             add(Adjust("  · Position", "◀ higher · lower ▶", {
                                 val v = (st.bgClockOffset * 100).roundToInt(); if (v == 0) "Middle" else if (v < 0) "Up ${-v}" else "Down $v"
                             }, { st.bgClockOffset = ((st.bgClockOffset * 100).roundToInt() + it * 2) / 100f }))
-                            add(Toggle("  · Depth effect", Depth.status.ifBlank { "On pictures and photos with open sky (yours too): what stands in front (a mountain, a tower, a tree) covers the lower part of the large clock. Worked out on the TV, once per photo (a 33 MB model is downloaded the first time)" },
+                            add(Toggle("  · Depth effect", if (st.lean) "Off in Performance and Lite (its model needs memory a light TV doesn't have)" else Depth.status.ifBlank { "On pictures and photos with open sky (yours too): what stands in front (a mountain, a tower, a tree) covers the lower part of the large clock. Worked out on the TV, once per photo (a 33 MB model is downloaded the first time)" },
                                 { st.bgDepth }, { st.bgDepth = it }))
                         }
                         }
@@ -2257,7 +2271,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     { st.cameraCornerSec = cycle(listOf(10, 20, 30, 60, 120, 300, 0), st.cameraCornerSec, it) }))
 
                 add(Note("Multi-view"))
-                add(Toggle("On the screensaver", "▼ on the screensaver brings them up from the bottom (Back or ▼ again closes them)", { st.saverMultiCam }, { st.saverMultiCam = it }))
+                add(Adjust("▼ on the screensaver", "Brings up the cameras, or your widgets' row over it to use (◀ ▶ OK, a game played right there); Back closes them", { downName(st) }, { nextDown(st, it) }))
                 if (camList.isNotEmpty()) add(Act("  · Cameras", "Which ones, in this order (up to nine). None chosen = all",
                     MultiCamOverlay.cams(app).joinToString(" · ") { it.name }) {
                     fun chooser() {
@@ -2452,6 +2466,10 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
             com.glasslauncher.tv.data.PeerSync.rev.intValue
             buildList {
                 // (First in System: asked for 2026-11-22, they were far down the section.)
+                // Touch on a tablet (his ask): read at start, so a change shows after Glassio starts again.
+                add(Adjust("Touch", "A tablet: a tap is OK, a long press holds OK, a swipe moves like the arrows (applies the next time Glassio starts)",
+                    { when (st.touchMode) { "on" -> "On"; "off" -> "Off"; else -> if (com.glasslauncher.tv.ui.Touch.on) "Automatic · on" else "Automatic · off" } },
+                    { st.touchMode = cycle(listOf("auto", "on", "off"), st.touchMode, it) }))
                 add(Note("Remote & phone"))
                 val mapped = com.glasslauncher.tv.data.RemoteMap.all(st).map { it.code }.distinct().size + listOf(st.shuffleKey, st.multiKey, st.cornerKey).count { it != 0 }
                 add(pageRow("Remote buttons", "A button of your remote (Netflix, YouTube, a colour button…) opens what you choose; Glassio's own: shuffle, multi-view, corner camera", more(mapped), sp = SubPage("Remote buttons") {
@@ -2879,7 +2897,9 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
         }
     }
     // Back: out of a page opened from a row first (to that row), then to the sections, then out of Settings.
-    BackHandler { if (subs.isNotEmpty() && !searching && special == null) closeSub() else if (rightFocusedA[0]) runCatching { leftOf().requestFocus() } else onClose() }
+    // (With a finger (a tablet) there is no list of sections to go back to first: Back closes; the selection could not
+    // move there in touch mode, and Back did nothing at all.)
+    BackHandler { if (subs.isNotEmpty() && !searching && special == null) closeSub() else if (rightFocusedA[0] && !Touch.on) runCatching { leftOf().requestFocus() } else onClose() }
     LaunchedEffect(Unit) { delay150(); runCatching { firstCat.requestFocus() } }
 
     // Each page keeps its scroll and the row you were on, outside the glass panel: changing "Settings background"
@@ -3144,7 +3164,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
             ) {
                 // (Where the selection waits while this pane's page is swapped, see [hold].)
                 Box(Modifier.size(1.dp).onFocusChanged { holdHas[0] = it.isFocused }.focusRequester(holdFocus)
-                    .focusProperties { canFocus = holding[0] }.focusable())
+                    .focusProperties { canFocus = holding[0] }.tapFocusable())
                 if (searching) {
                     // Every row, worked out only while searching: the sections' and the ones in the pages their rows open.
                     val q = query.trim().lowercase()
@@ -3259,7 +3279,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
             Box(
                 Modifier.width((520 * s).dp).height((380 * s).dp).clip(RoundedCornerShape((18 * s).dp))
                     .background(Color(0xF0181820)).padding((18 * s).dp)
-                    .focusable(),
+                    .tapFocusable(),
             ) { PhonePane(app, s) }
         }
     }
@@ -3496,7 +3516,9 @@ private fun SettingsPage(s: Float, c: Category, sc: Int, app: GlassApp, listStat
             LaunchedEffect(c.title, rows.size) { android.util.Log.d("GlassSettings", "${c.title}|${rows.count { it !is Note }}") }
             // Rows between two headings sit together in one rounded group, with thin lines between them.
             val pos = groupPositions(rows)
-            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides SettingsPivot) {
+            // (With a finger the row stays where it was tapped: centred, the next tap at the same place hit another row.)
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides
+                (if (Touch.on) androidx.compose.foundation.gestures.LocalBringIntoViewSpec.current else SettingsPivot)) {
                 // Each row is known by its title (and how many rows of that title came before it), not by its place: a
                 // row that appears or goes above the selected one (One player above the screensaver's Type, shown only
                 // when the type isn't the TV's app) moved every row under it, and the selected one was rebuilt as

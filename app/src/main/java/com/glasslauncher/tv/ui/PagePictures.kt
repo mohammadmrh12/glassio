@@ -141,6 +141,8 @@ internal object BakeCache {
     /** How many prepared backdrops to keep (by memory tier: 2 / 3 / 4). */
     @Volatile var max = 4
     @Synchronized fun clear() { map.clear(); ahead.clear() }
+    /** (For Health's memory parts: the page pictures kept, and their bytes.) */
+    @Synchronized fun bytes(): Pair<Int, Long> = (map.size + ahead.size) to (map.values + ahead.values).sumOf { (_, b) -> b.width.toLong() * b.height * 4 }
     private val map = object : LinkedHashMap<String, Pair<Int, ImageBitmap>>(8, 0.75f, true) {
         override fun removeEldestEntry(e: MutableMap.MutableEntry<String, Pair<Int, ImageBitmap>>?) = size > max
     }

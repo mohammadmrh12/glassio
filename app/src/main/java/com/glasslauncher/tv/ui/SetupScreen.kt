@@ -368,7 +368,7 @@ private fun Pill(label: String, primary: Boolean, modifier: Modifier, face: (@Co
             .onKeyEvent {
                 if (it.type == KeyEventType.KeyUp && (it.nativeKeyEvent.keyCode == AKeyEvent.KEYCODE_DPAD_CENTER || it.nativeKeyEvent.keyCode == AKeyEvent.KEYCODE_ENTER)) { onClick(); true } else false
             }
-            .focusable()
+            .tapFocusable()
             .clip(shape)
             .background(if (f) Color(0xFFF2F2F5) else Color.White.copy(alpha = if (primary) 0.16f else 0.08f))
             .border(1.dp, Color.White.copy(alpha = if (f) 0f else 0.22f), shape)

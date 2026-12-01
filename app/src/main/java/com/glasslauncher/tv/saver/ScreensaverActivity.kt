@@ -130,7 +130,29 @@ class ScreensaverActivity : ComponentActivity() {
         if (event.action == KeyEvent.ACTION_DOWN) exit()
         return true
     }
-    override fun dispatchTouchEvent(ev: MotionEvent): Boolean { exit(); return true }
+    // Touch (a tablet): a swipe is the screensaver's own key (◀ ▶ the next one, up from the bottom ▼ the cameras, down
+    // from the top's middle ▲ the island); a tap ends it, as any key does.
+    private var downX = 0f; private var downY = 0f; private var swiped = false
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (!com.glasslauncher.tv.ui.Touch.on) { exit(); return true }
+        val w = window.decorView.width.toFloat().coerceAtLeast(1f); val h = window.decorView.height.toFloat().coerceAtLeast(1f)
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> { downX = ev.x; downY = ev.y; swiped = false }
+            MotionEvent.ACTION_MOVE -> if (!swiped) {
+                val dx = ev.x - downX; val dy = ev.y - downY; val far = 60 * resources.displayMetrics.density
+                val code = when {
+                    kotlin.math.abs(dx) > far && kotlin.math.abs(dx) > kotlin.math.abs(dy) -> if (dx < 0) KeyEvent.KEYCODE_DPAD_RIGHT else KeyEvent.KEYCODE_DPAD_LEFT
+                    dy < -far && downY > h * 0.8f -> KeyEvent.KEYCODE_DPAD_DOWN
+                    dy > far && downY < h * 0.15f && downX in w * 0.3f..w * 0.7f -> KeyEvent.KEYCODE_DPAD_UP
+                    else -> 0
+                }
+                if (code != 0) { swiped = true; val t = android.os.SystemClock.uptimeMillis()
+                    dispatchKeyEvent(KeyEvent(t, t, KeyEvent.ACTION_DOWN, code, 0)); dispatchKeyEvent(KeyEvent(t, t, KeyEvent.ACTION_UP, code, 0)) }
+            }
+            MotionEvent.ACTION_UP -> if (!swiped) exit()
+        }
+        return true
+    }
     override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean { if (ev.actionMasked != MotionEvent.ACTION_HOVER_EXIT) exit(); return true }
 
     /**

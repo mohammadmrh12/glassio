@@ -12,6 +12,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.em
 import com.glasslauncher.tv.data.I18n
 
 /**
@@ -31,9 +32,58 @@ fun Text(
 ) {
     // (Read here: with the same words given again nothing would draw this text anew when the language changes.)
     I18n.rev.intValue
-    androidx.compose.material3.Text(I18n.tr(text), modifier = modifier, color = color, fontSize = fontSize, fontWeight = fontWeight, fontFamily = fontFamily,
-    letterSpacing = letterSpacing, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, maxLines = maxLines, style = style)
+    val size = grown(fontSize)
+    androidx.compose.material3.Text(I18n.tr(text), modifier = modifier, color = color, fontSize = size, fontWeight = solidWeight(fontWeight, size), fontFamily = fontFamily,
+    letterSpacing = tracked(letterSpacing, size), textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, maxLines = maxLines, style = solidStyle(figures(style, size)))
 }
+
+/**
+ * Inside a widget (his ask: better writing in the widgets): Inter's own spacing by size, its dynamic metrics (tighter
+ * as the letters grow, a little looser when small, as Apple's widgets set theirs), unless a spacing was given.
+ */
+val LocalWidgetType = androidx.compose.runtime.compositionLocalOf { false }
+
+/**
+ * Inside a widget: how much larger its small writing is drawn (*Widget writing*; his ask: the small lines were too small
+ * to read on the TV). Only writing under 18 sp grows: the big numbers (a clock, a temperature) keep their size.
+ */
+val LocalWidgetText = androidx.compose.runtime.compositionLocalOf { 1f }
+
+/**
+ * Inside a widget with *Solid writing* on (his ask): the small writing is never thin (Medium at least) and every line has
+ * a light shadow just under it, so it stands out on glass, on a picture or on a video.
+ */
+val LocalWidgetSolid = androidx.compose.runtime.compositionLocalOf { false }
+private val SolidShadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.42f), androidx.compose.ui.geometry.Offset(0f, 1.6f), 3.2f)
+
+@Composable
+internal fun solidWeight(w: FontWeight?, size: TextUnit): FontWeight? =
+    if (!LocalWidgetSolid.current || !size.isSp || size.value >= 24f) w
+    else if (w == null || w.weight < FontWeight.Medium.weight) FontWeight.Medium else w
+
+@Composable
+internal fun solidStyle(style: TextStyle): TextStyle =
+    if (!LocalWidgetSolid.current || style.shadow != null) style else style.copy(shadow = SolidShadow)
+
+@Composable
+internal fun grown(size: TextUnit): TextUnit {
+    val k = LocalWidgetText.current
+    return if (k == 1f || !size.isSp || size.value >= 18f) size else (size.value * k).coerceAtMost(18f).let { androidx.compose.ui.unit.TextUnit(it, androidx.compose.ui.unit.TextUnitType.Sp) }
+}
+
+@Composable
+internal fun tracked(given: TextUnit, size: TextUnit): TextUnit =
+    if (!LocalWidgetType.current || given != TextUnit.Unspecified || !size.isSp) given
+    // (A little tighter still for the big numbers (a clock, a temperature), as a display face sets them.)
+    else (-0.0223f + 0.185f * kotlin.math.exp(-0.1745f * size.value) - (if (size.value >= 28f) 0.012f else 0f)).em
+
+/** Figures of one width for the small ones in a widget (a score, a price, a percentage never shift); the big ones have
+ *  their own widths (a "1" of full width left a gap in "1:20"). */
+@Composable
+internal fun figures(style: TextStyle, size: TextUnit): TextStyle =
+    if (!LocalWidgetType.current || style.fontFeatureSettings != null) style
+    // (Inter's own digits are of one width: the big ones get their own widths, "1:20" without a gap after the 1.)
+    else style.copy(fontFeatureSettings = if (size.isSp && size.value >= 24f) "pnum" else "tnum")
 
 /** Words in more than one style (a row's name with its title): as they are. */
 @Composable
@@ -42,8 +92,8 @@ fun Text(
     fontWeight: FontWeight? = null, fontFamily: FontFamily? = null, letterSpacing: TextUnit = TextUnit.Unspecified,
     textAlign: TextAlign? = null, lineHeight: TextUnit = TextUnit.Unspecified, overflow: TextOverflow = TextOverflow.Clip,
     maxLines: Int = Int.MAX_VALUE, style: TextStyle = LocalTextStyle.current,
-) = androidx.compose.material3.Text(text, modifier = modifier, color = color, fontSize = fontSize, fontWeight = fontWeight, fontFamily = fontFamily,
-    letterSpacing = letterSpacing, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, maxLines = maxLines, style = style)
+) = androidx.compose.material3.Text(text, modifier = modifier, color = color, fontSize = grown(fontSize), fontWeight = solidWeight(fontWeight, grown(fontSize)), fontFamily = fontFamily,
+    letterSpacing = letterSpacing, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, maxLines = maxLines, style = solidStyle(style))
 
 /** A name that isn't Glassio's own word: never translated. */
 @Composable
@@ -52,8 +102,11 @@ fun Plain(
     fontWeight: FontWeight? = null, fontFamily: FontFamily? = null, letterSpacing: TextUnit = TextUnit.Unspecified,
     textAlign: TextAlign? = null, lineHeight: TextUnit = TextUnit.Unspecified, overflow: TextOverflow = TextOverflow.Clip,
     maxLines: Int = Int.MAX_VALUE, style: TextStyle = LocalTextStyle.current,
-) = androidx.compose.material3.Text(text, modifier = modifier, color = color, fontSize = fontSize, fontWeight = fontWeight, fontFamily = fontFamily,
-    letterSpacing = letterSpacing, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, maxLines = maxLines, style = style)
+) {
+    val size = grown(fontSize)
+    androidx.compose.material3.Text(text, modifier = modifier, color = color, fontSize = size, fontWeight = solidWeight(fontWeight, size), fontFamily = fontFamily,
+    letterSpacing = tracked(letterSpacing, size), textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, maxLines = maxLines, style = solidStyle(figures(style, size)))
+}
 
 /**
  * Writing that stands straight on a picture or a video (the island, the headings over an app's rows): one tight dark

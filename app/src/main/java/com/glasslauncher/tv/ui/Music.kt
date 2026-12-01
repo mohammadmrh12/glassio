@@ -82,6 +82,8 @@ import kotlinx.coroutines.launch
 
 /** The music player's shared bits: what opens the menu on its music page (the dock's Music icon). */
 object MusicUi {
+    /** The island opened with no song: what it shows ("Nothing playing"; its buttons find no session and do nothing). */
+    val NOTHING = NowPlaying.Track("", "Nothing playing", "", "", null, 0L, 0L, 0L, 0f, false)
     /**
      * Music mode takes the page only over the carousel: with your own picture, photos, video or the screensaver's
      * videos as the background, that background stays and the island shows the music instead.
@@ -249,6 +251,30 @@ object MusicUi {
     // with them a scope of theirs, which stopped the Play retries.)
     private val startScope = kotlinx.coroutines.MainScope()
     private var startJob: kotlinx.coroutines.Job? = null
+    /** The music app played last here, else the first music app installed; null with none. */
+    // (One that can take Play where it left off first: a session it still has (Spotify, SoundCloud keep theirs). The
+    // last one played here was a YouTube app with no session: Play opened it on its home page, seen on the Streamer.)
+    fun lastMusicApp(ctx: android.content.Context): String? {
+        val app = ctx.applicationContext as? com.glasslauncher.tv.GlassApp ?: return null
+        val installed = installedMusicApps(app).map { it.first }
+        val last = app.settings.musicLastPkg.takeIf { it in installed }
+        val keyApp = NowPlaying.mediaKeyApp(app)?.takeIf { it in installed }
+        // (Best a session with a song still in it: paused, or stopped with its place kept. An empty session ("none", no
+        // place, no song: Spotify once stopped) is passed over: asked to play it did nothing, seen on the Streamer. An app
+        // with no session listed takes Play through its own receiver: SoundCloud played on it.)
+        val order = (listOfNotNull(last, keyApp) + installed).distinct()
+        // (One reading of the sessions for all of it, off the main thread: the review.)
+        val sessions = runCatching { app.getSystemService(android.media.session.MediaSessionManager::class.java)
+            ?.getActiveSessions(android.content.ComponentName(app, com.glasslauncher.tv.data.MusicListener::class.java)) }.getOrNull().orEmpty()
+            .associateBy { it.packageName }
+        fun state(p: String) = sessions[p]?.let { it.playbackState to it.metadata }
+        order.firstOrNull { state(it)?.first?.state == android.media.session.PlaybackState.STATE_PAUSED }?.let { return it }
+        order.firstOrNull { (state(it)?.first?.position ?: -1L) > 0L }?.let { return it }
+        fun empty(p: String) = state(p)?.let { (ps, md) -> md == null && (ps == null || ps.state == android.media.session.PlaybackState.STATE_NONE) } == true
+        // None: the music app played last, else the first one; a YouTube app only when there is nothing else.
+        val music = installed.filter { it !in NowPlaying.YOUTUBE_CLIENTS }
+        return (last?.takeIf { it in music && !empty(it) } ?: music.firstOrNull { !empty(it) } ?: music.firstOrNull() ?: last ?: installed.firstOrNull())
+    }
     fun startIn(ctx: android.content.Context, pkg: String) {
         val app = ctx.applicationContext
         val name = NowPlaying.appLabel(pkg)
@@ -325,13 +351,16 @@ object MusicUi {
             android.view.KeyEvent.KEYCODE_DPAD_CENTER, android.view.KeyEvent.KEYCODE_ENTER -> when (islandSel.intValue) {
                 0 -> NowPlaying.cycle(ctx, (ctx.applicationContext as? GlassApp)?.settings?.shuffleRepeat != false)
                 1 -> NowPlaying.previous()
-                2 -> NowPlaying.playPause()
+                // (Nothing playing: Play starts the music app played last here, where it left off (his ask: it did nothing).)
+                2 -> if (NowPlaying.track.value == null) com.glasslauncher.tv.data.Bg.io("glass-music-last") { lastMusicApp(ctx)?.let { startIn(ctx, it) } } else NowPlaying.playPause()
                 3 -> NowPlaying.next()
                 4 -> { islandOpen.value = false; NowPlaying.stop() }
                 // Lyrics on / off: the words beside the player, and over the video screensaver.
                 lyrics -> (ctx.applicationContext as? GlassApp)?.settings?.let { it.lyricsOn = !it.lyricsOn }
                 // The list: the playing app itself (its queue and playlists).
                 else -> NowPlaying.track.value?.pkg?.let { islandOpen.value = false; openMusicApp(ctx, it) }
+                    ?: com.glasslauncher.tv.data.Bg.io("glass-music-last") { lastMusicApp(ctx)?.let { p ->
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { islandOpen.value = false; openMusicApp(ctx, p) } } }
             }
             android.view.KeyEvent.KEYCODE_DPAD_DOWN, android.view.KeyEvent.KEYCODE_BACK -> islandOpen.value = false
             android.view.KeyEvent.KEYCODE_DPAD_UP -> {}
@@ -438,11 +467,16 @@ private val IslandEase = androidx.compose.animation.core.CubicBezierEasing(0.2f,
  * bars. Black or glass, floating a little below the top or joined to it (like a MacBook's notch).
  */
 @Composable
-fun MusicIsland(app: GlassApp, s: Float) {
+fun MusicIsland(app: GlassApp, s: Float, standIn: Boolean = false) {
     val st = app.settings
-    val t by NowPlaying.track.collectAsState()
-    if (t == null) { androidx.compose.runtime.SideEffect { if (MusicUi.islandOpen.value) MusicUi.islandOpen.value = false }; return }
-    val tr = t!!
+    val real by NowPlaying.track.collectAsState()
+    // Opened with no song (▲ on the screensaver, his ask): a stand-in, so the open island shows the time, the date and
+    // the weather with "Nothing playing"; closed, it goes.
+    // (Only on the screensaver ([standIn]): elsewhere an island open with no song closes, as before (the review: left
+    // open by the screensaver it stood on the home screen with nothing to close it).)
+    val t = real ?: if (standIn && MusicUi.islandOpen.value) MusicUi.NOTHING else null
+    if (t == null) { androidx.compose.runtime.SideEffect { if (MusicUi.islandOpen.value && !standIn) MusicUi.islandOpen.value = false }; return }
+    val tr = t
     val k = s * st.islandScale
     // Its look, as the dock's panel is drawn: with the theme (Black AMOLED black, Black on white white, Frosted
     // frosted, Clear clear, Still Glass still glass), or chosen.
@@ -500,7 +534,8 @@ fun MusicIsland(app: GlassApp, s: Float) {
             layout(c.maxWidth, c.maxHeight) { p.place(0, -extra) }
         } else Modifier
         if (skin != null) Box(Modifier.matchParentSize().then(up).clip(RoundedCornerShape(r)).background(skin))
-        else if (!bare) GlassPanel(Modifier.matchParentSize().then(up), radius = r, style = look, refract = look.startsWith("water") || look == "liquid", cache = settled) {}
+        // (A narrow bending rim: the corners' size reached across the open island and stretched the video into lines.)
+        else if (!bare) GlassPanel(Modifier.matchParentSize().then(up), radius = r, style = look, refract = look.startsWith("water") || look == "liquid", cache = settled, rim = (10 * k).dp) {}
         androidx.compose.animation.AnimatedContent(
             targetState = open,
             transitionSpec = {
@@ -591,7 +626,7 @@ fun MusicIsland(app: GlassApp, s: Float) {
                             if (tr.artist.isNotBlank()) Plain(tr.artist, color = ink.copy(alpha = 0.88f), fontSize = (11 * k).sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         if (beside) Column(Modifier.padding(start = (12 * k).dp), horizontalAlignment = Alignment.End) {
-                            Plain(time, color = ink, fontSize = (15 * k).sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                            Text(clockAnnotated(time, 0.62f), color = ink, fontSize = (15 * k).sp, fontWeight = FontWeight.Bold, maxLines = 1)
                             Plain(under, color = ink.copy(alpha = 0.9f), fontSize = (11 * k).sp, fontWeight = FontWeight.Medium, maxLines = 1)
                         }
                     }
@@ -935,7 +970,7 @@ fun MusicMenuPage(app: GlassApp, s: Float, light: Boolean, first: FocusRequester
                     Text(name, color = ink, fontSize = (11 * s).sp, fontWeight = FontWeight.Medium)
                 }
             }
-            if (apps.isEmpty()) Box(Modifier.size(1.dp).focusRequester(first).focusable())
+            if (apps.isEmpty()) Box(Modifier.size(1.dp).focusRequester(first).tapFocusable())
             return@Column
         }
         Row(verticalAlignment = Alignment.CenterVertically) {

@@ -348,6 +348,21 @@ internal fun moreOptions(app: GlassApp, w0: Widget, cur: () -> Widget, set: (Str
                     val l = com.glasslauncher.tv.data.Stocks.symbols(t); if (l.isEmpty()) toast(app, "Write symbols such as AAPL, MSFT") else set("symbols", l.joinToString(", ")) })
             },
         )
+        "news" -> listOf(
+            PickRow("Topic", "Google News, in Glassio's language and the TV's country", { com.glasslauncher.tv.data.News.TOPICS.firstOrNull { it.first == cur().o("topic", "top") }?.second ?: "" }) {
+                cycle("topic", com.glasslauncher.tv.data.News.TOPICS.map { it.first }, "top"); set("skip", "0") },
+            PickRow("Your own feed", "Any news site's RSS address instead (empty: Google News)", { if (cur().o("feed", "").isBlank()) "—" else "Set" }) {
+                show(TextEntry("News · your own feed", cur().o("feed", ""), "https://… (RSS)") { t ->
+                    val u = t.trim(); if (u.isNotBlank() && !u.startsWith("http")) toast(app, "Write the feed's address, https://…") else { set("feed", u); set("skip", "0") } })
+            },
+            PickRow("Sources", "Each headline's site under it", yes("src", true)) { flip("src", true) },
+        )
+        "photos" -> listOf(
+            PickRow("Pictures from", "", { if (cur().o("from", "mine") == "favs") "Favourite photos" else "My pictures" }) { cycle("from", listOf("mine", "favs"), "mine"); set("skip", "0") },
+            PickRow("Next one every", "", { when (val e = cur().o("every", "30")) { "0" -> "Only on OK"; "300" -> "5 min"; else -> "$e s" } }) { cycle("every", listOf("10", "30", "60", "300", "0"), "30") },
+            PickRow("Order", "", { if (cur().on("shuffle", true)) "Shuffled" else "By name" }) { flip("shuffle", true) },
+            PickRow("Send pictures from the phone", "Manage from phone → Background & screensaver → Saved on the TV (they go into My pictures)", { "" }) {},
+        )
         "daily" -> listOf(
             PickRow("Shows", "", { Daily.KINDS.firstOrNull { it.first == cur().o("show", "verse") }?.second ?: "" }) { cycle("show", Daily.KINDS.map { it.first }, "verse") },
             PickRow("Translation", "Under the Arabic, in Glassio's language", yes("tr", true)) { flip("tr", true) },
@@ -418,6 +433,7 @@ internal object LiveAlerts {
 
 /** OK on a Matches widget: the chosen app (the live game's, else the next one's); true when it was one of these kinds. */
 internal fun moreOk(app: GlassApp, w: Widget, close: () -> Unit): Boolean {
+    if (w.kind == "news" || w.kind == "photos") { Widgets.update(app.settings, w.with("skip", "${(w.o("skip", "0").toIntOrNull() ?: 0) + 1}")); return true }
     if (w.kind == "daily") {
         val today = java.time.LocalDate.now().toString()
         val skip = if (w.o("skipDay", "") == today) w.o("skip", "0").toIntOrNull() ?: 0 else 0
@@ -603,8 +619,9 @@ internal fun WidgetsRowStage(app: GlassApp, s: Float, bottom: Float, sideMargin:
     val marginPx = with(androidx.compose.ui.platform.LocalDensity.current) { (sideMargin + 8).dp.toPx() }
     // The board's clock for what moves (the game previews, the weather's sky): the row stood still without it.
     val clock = produceState(0f) { val t0 = System.nanoTime(); while (true) { value = (System.nanoTime() - t0) / 1e9f; kotlinx.coroutines.delay(66) } }
-    val g = Widgets.grid(st)
-    val ks = s * st.widgetsScale
+    // (The row's own size, apart from the board's: his ask.)
+    val g = Widgets.grid(st, st.widgetsRowScale)
+    val ks = s * st.widgetsRowScale
     val reqs = androidx.compose.runtime.remember { HashMap<String, androidx.compose.ui.focus.FocusRequester>() }
     fun req(id: String) = reqs.getOrPut(id) { androidx.compose.ui.focus.FocusRequester() }
     var dialog by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<DialogState?>(null) }
@@ -623,7 +640,7 @@ internal fun WidgetsRowStage(app: GlassApp, s: Float, bottom: Float, sideMargin:
     val okFlags = androidx.compose.runtime.remember { booleanArrayOf(false, false) }
     // (Two cells high whatever it is on the board: a big one shows as its wide size, a tiny one as its small size.)
     fun rowSize(w: Widget): String { val k = Widgets.kind(w.kind); return when (w.size) { "t", "s" -> if ("s" in k.sizes) "s" else w.size; else -> if ("m" in k.sizes) "m" else if ("s" in k.sizes) "s" else w.size } }
-    val here = setOf("shortcut", "background", "matches", "daily")
+    val here = setOf("shortcut", "background", "matches", "daily", "news", "photos")
     // (A game starts as it opens: OK on it in the row opened the board only, his report.)
     fun open(w: Widget) { WidgetsUi.after.value = w.id; WidgetsUi.open(ctx, 0); if (w.kind in Widgets.GAMES) WidgetsUi.game.value = w.id }
     // ([eat]: the release of the held OK that picked it up; from the menu there is none, the menu's row took it.)
@@ -640,7 +657,12 @@ internal fun WidgetsRowStage(app: GlassApp, s: Float, bottom: Float, sideMargin:
     // The dock's own glass, as the Continue Watching cards have it (his ask: over photos and your picture it was
     // thinner than the dock's); bending only off over a video, where fifteen bending panels cost the row its frames.
     val look = themeLook(st)
-    val bend = st.bgMode != "aerial" && st.bgMode != "video"
+    // (Not on a weak TV either (Lite / Performance): measured on the TCL, the cards' bending glass held frames of 47 ms.)
+    val bend = st.bgMode != "aerial" && st.bgMode != "video" && !st.lean
+    // On a weak TV the row is built a card a frame (the TCL: one frame of 100 ms, composing and drawing every card at once;
+    // the same way an app's rows are built), the cards not built yet keeping their room. Each card waits for its own
+    // turn (a counter for the row made the whole row again in every frame: 74 heavy frames).
+    val lean = st.lean
     // (Dark writing on a light glass: Black on white, or a light colour; it was white on white, the theme check.)
     val rowLook = TileSkin.forPanels()?.let { if (TileSkin.light(TileSkin.panel(it, false))) "clearDark" else "clear" } ?: if (look == "bow") "clearDark" else "clear"
     val radius = (10 * s).dp
@@ -714,6 +736,13 @@ internal fun WidgetsRowStage(app: GlassApp, s: Float, bottom: Float, sideMargin:
                     val bring = androidx.compose.runtime.remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
                     val at = list.indexOfFirst { it.id == w0.id }
                     androidx.compose.runtime.LaunchedEffect(lifted, at) { if (lifted) runCatching { bring.bringIntoView() } }
+                    // (Not built yet on a weak TV: its room only; the entry card at once, so Up always has it.)
+                    val ready by androidx.compose.runtime.produceState(!lean || at <= 0 || w0.id == entryId) {
+                        if (value) return@produceState
+                        repeat(at) { androidx.compose.runtime.withFrameNanos { } }
+                        value = true
+                    }
+                    if (!ready) Box(size) else
                     Box(size.bringIntoViewRequester(bring).graphicsLayer { val k = if (lifted) 1.08f else 1f; scaleX = k; scaleY = k }) {
                         // (No bending on these: fifteen bending panels over a video cost the row its frames.)
                         SkinPanel(Modifier.matchParentSize(), radius = radius, style = look, darken = 0f, darkInk = look == "bow", refract = bend) {}
@@ -769,3 +798,74 @@ internal fun pinRows(app: GlassApp): List<PickRow> {
 
 /** The row's entry: its first widget that takes the selection itself (Apps and Now playing have theirs inside). */
 private fun entryIdOf(l: List<Widget>): String? = l.firstOrNull { it.kind != "apps" && it.kind != "music" }?.id
+
+
+/** The News widget (EB, #73): headlines, a few at a time by its size; OK shows the next ones. */
+@Composable
+internal fun NewsBody(app: GlassApp, w: Widget, s: Float, ink: Color, soft: Color, accent: Color) {
+    val st = app.settings
+    val topic = w.o("topic", "top"); val feed = w.o("feed", "")
+    @Suppress("UNUSED_VARIABLE") val langRev = I18n.rev.intValue
+    val url = com.glasslauncher.tv.data.News.url(topic, feed, I18n.lang.ifBlank { "en" }, com.glasslauncher.tv.data.Region.of(st))
+    val still = LocalWidgetHome.current
+    val items by produceState<List<com.glasslauncher.tv.data.News.Item>?>(null, url, still) {
+        while (true) {
+            val got = withContext(Dispatchers.IO) { com.glasslauncher.tv.data.News.load(app.http, url) }
+            if (got != null) value = got
+            if (still) break
+            kotlinx.coroutines.delay(if (got == null) 60_000 else 15 * 60_000L)
+        }
+    }
+    val per = when (w.size) { "m" -> 2; "l" -> 5; else -> 6 }
+    val skip = w.o("skip", "0").toIntOrNull() ?: 0
+    Column(Modifier.fillMaxSize()) {
+        Head(if (feed.isNotBlank()) I18n.tr("News") else I18n.tr(com.glasslauncher.tv.data.News.TOPICS.firstOrNull { it.first == topic }?.second ?: "News"), accent, s)
+        Spacer(Modifier.height((5 * s).dp))
+        val l = items
+        if (l == null) Text("Loading…", color = soft, fontSize = (10 * s).sp)
+        else if (l.isEmpty()) Text("No headlines", color = soft, fontSize = (10 * s).sp)
+        else {
+            val pages = ((l.size + per - 1) / per).coerceAtLeast(1)
+            val page = l.drop((skip % pages) * per).take(per)
+            page.forEachIndexed { i, it ->
+                if (i > 0) Spacer(Modifier.height((7 * s).dp))
+                Plain(it.title, color = ink, fontSize = ((if (w.size == "m") 11.5f else 11f) * s).sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                val ago = if (it.at > 0) android.text.format.DateUtils.getRelativeTimeSpanString(it.at, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS).toString() else ""
+                val line = listOfNotNull(it.source.takeIf { s0 -> s0.isNotBlank() && w.on("src", true) }, ago.takeIf { a -> a.isNotBlank() }).joinToString(" · ")
+                if (line.isNotBlank()) Plain(line, color = soft, fontSize = (8.5f * s).sp, maxLines = 1)
+            }
+        }
+    }
+}
+
+/** The Photo frame (EB, #73): My pictures or the favourite photos, one after another, filling the card. */
+@Composable
+internal fun PhotoFrameBody(app: GlassApp, w: Widget, s: Float, ink: Color, soft: Color) {
+    val from = w.o("from", "mine")
+    val every = (w.o("every", "30").toIntOrNull() ?: 30)
+    val shuffle = w.on("shuffle", true)
+    val still = LocalWidgetHome.current || LocalWidgetStill.current
+    val files by produceState<List<String>>(emptyList(), from, shuffle) {
+      while (true) {
+        value = withContext(Dispatchers.IO) {
+            val l = if (from == "favs") com.glasslauncher.tv.data.Photos.favourites(app).map { it.url }
+                else CustomBackground.files(app, false).map { "file://" + it.absolutePath }
+            if (shuffle) l.shuffled(kotlin.random.Random(java.time.LocalDate.now().toEpochDay())) else l
+        }
+        if (still) break
+        kotlinx.coroutines.delay(5 * 60_000L)
+      }
+    }
+    val skip = w.o("skip", "0").toIntOrNull() ?: 0
+    // (The next one every so often while it is seen; never on the home screen's still copy.)
+    val tick by produceState(0, every, still) { if (every <= 0 || still) return@produceState; while (true) { kotlinx.coroutines.delay(every * 1000L); value++ } }
+    val l = files
+    if (l.isEmpty()) Column(Modifier.fillMaxSize().padding((13 * s).dp)) {
+        Head(I18n.tr("Photo frame"), Color.White, s)
+        Spacer(Modifier.height((4 * s).dp))
+        Text(if (from == "favs") "No favourite photos yet: ♡ a photo in the menu's Background page" else "No pictures yet: send some from your phone (Manage from phone → Saved on the TV)", color = soft, fontSize = (9.5f * s).sp)
+    }
+    else androidx.compose.animation.Crossfade(l[(skip + tick).mod(l.size)], androidx.compose.ui.Modifier.fillMaxSize(), androidx.compose.animation.core.tween(600), label = "frame") { u ->
+        coil3.compose.AsyncImage(model = u, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize())
+    }
+}

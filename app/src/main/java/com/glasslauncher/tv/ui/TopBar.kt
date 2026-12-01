@@ -157,7 +157,7 @@ internal fun TopBar(app: GlassApp, s: Float, gearReq: FocusRequester, menuOpen: 
         val ck = if (gearPic != null) 1.15f else 1f
         // Apple TV: time and date, top left.
         if (settings.showClock && !right) Column {
-            Text(time, color = barInk, fontSize = (19 * s * ck).sp, fontWeight = FontWeight.SemiBold, style = shade)
+            Text(clockAnnotated(time, 0.62f), color = barInk, fontSize = (19 * s * ck).sp, fontWeight = FontWeight.SemiBold, style = shade)
             if (settings.showDate) Text(date, color = barInk.copy(alpha = if (barInk == Color.White) 0.75f else 0.9f), fontSize = (8.5f * s * ck).sp,
                 fontWeight = FontWeight.SemiBold, letterSpacing = (0.6f * s).sp, style = shade)
         }
@@ -179,7 +179,7 @@ internal fun TopBar(app: GlassApp, s: Float, gearReq: FocusRequester, menuOpen: 
             // Clock next to Settings, weather under it.
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy((10 * s).dp)) {
                 if (settings.showClock) Column(horizontalAlignment = Alignment.End) {
-                    Text(time, color = barInk, fontSize = (17 * s * ck).sp, fontWeight = FontWeight.SemiBold, style = shade)
+                    Text(clockAnnotated(time, 0.62f), color = barInk, fontSize = (17 * s * ck).sp, fontWeight = FontWeight.SemiBold, style = shade)
                     if (settings.showDate) Text(date, color = barInk.copy(alpha = if (barInk == Color.White) 0.75f else 0.9f), fontSize = (8 * s * ck).sp,
                         fontWeight = FontWeight.SemiBold, letterSpacing = (0.6f * s).sp, style = shade)
                 }

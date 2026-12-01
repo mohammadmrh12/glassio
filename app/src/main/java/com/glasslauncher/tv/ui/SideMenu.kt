@@ -203,7 +203,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                 // Header: time and date, weather on the right.
                 if (st.menuClock || st.menuDate || st.menuWeather) Row(Modifier.fillMaxWidth().padding(start = (6 * s).dp, end = (6 * s).dp, top = (2 * s).dp), verticalAlignment = Alignment.Top) {
                     Column(Modifier.weight(1f)) {
-                        if (st.menuClock) Text(time, color = ink, fontSize = (30 * s).sp, fontWeight = FontWeight.Light, letterSpacing = (-0.5f * s).sp)
+                        if (st.menuClock) Text(clockAnnotated(time, 0.5f), color = ink, fontSize = (30 * s).sp, fontWeight = FontWeight.Light, letterSpacing = (-0.5f * s).sp)
                         if (st.menuDate) Text(date, color = soft, fontSize = (10 * s).sp, fontWeight = FontWeight.Medium)
                     }
                     val w = wx
@@ -378,10 +378,19 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                         // The look.
                         Triple("Look of the widgets", Widgets.LOOKS.firstOrNull { it.first == st.widgetsLook }?.second ?: "") {
                             val keys = Widgets.LOOKS.map { it.first }; st.widgetsLook = keys[(keys.indexOf(st.widgetsLook) + 1).mod(keys.size)] },
-                        Triple("Widget size", when { st.widgetsScale > 0.9f -> "Standard"; st.widgetsScale > 0.75f -> "Smaller"; else -> "Smallest" }) {
+                        // (The board's and the row's sizes apart, his ask: one size for both moved the row with the board.)
+                        Triple("Board size", sizeName(st.widgetsScale)) {
                             st.widgetsScale = when { st.widgetsScale > 0.9f -> 0.82f; st.widgetsScale > 0.75f -> 0.68f; else -> 1f } },
+                        Triple("Row size", sizeName(st.widgetsRowScale)) {
+                            st.widgetsRowScale = when { st.widgetsRowScale > 0.9f -> 0.82f; st.widgetsRowScale > 0.75f -> 0.68f; else -> 1f } },
+                        Triple("Writing size", textName(st.widgetsText)) {
+                            st.widgetsText = when { st.widgetsText < 1.1f -> 1.25f; st.widgetsText < 1.35f -> 1.45f; else -> 1f } },
+                        Triple("Solid writing", if (st.widgetsSolid) "On" else "Off") { st.widgetsSolid = !st.widgetsSolid },
+                        Triple("▼ on the screensaver", downName(st)) { nextDown(st) },
                         Triple("Moving widgets", motionName(st.widgetsMotion)) { st.widgetsMotion = when (st.widgetsMotion) { "all" -> "selected"; "selected" -> "off"; else -> "all" } },
                         Triple("Page behind the board", "${(st.widgetsDim * 100).roundToInt()} %") { st.widgetsDim = (((st.widgetsDim * 20).roundToInt() + 2) % 20) / 20f },
+                        Triple("Widgets on the screensaver", if (st.widgetsOnSaver) "On" else "Off") { st.widgetsOnSaver = !st.widgetsOnSaver },
+                        Triple("▶ at the dock's end opens the board", if (st.widgetsEdgeEnter) "On" else "Off") { st.widgetsEdgeEnter = !st.widgetsEdgeEnter },
                         Triple("▶ at the edge leaves the board", if (st.widgetsEdgeExit) "On" else "Off") { st.widgetsEdgeExit = !st.widgetsEdgeExit },
                         Triple("Over other apps", if (st.widgetsOverApps) "On" else "Off") { st.widgetsOverApps = !st.widgetsOverApps },
                         // The live alerts (#72; always here: choosing one with no such widget adds it).
@@ -622,7 +631,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                             add(Triple("Clock size", "${(st.bgClockSize * 100).roundToInt()}%") { val o = listOf(0.6f, 0.8f, 1f, 1.2f, 1.4f); st.bgClockSize = o[(o.indexOfFirst { kotlin.math.abs(it - st.bgClockSize) < 0.05f }.coerceAtLeast(0) + 1).mod(o.size)] })
                             add(Triple("Clock place", (st.bgClockOffset * 100).roundToInt().let { v -> if (v == 0) "Middle" else if (v < 0) "Up ${-v}" else "Down $v" }) {
                                 val o = listOf(-0.1f, -0.06f, 0f, 0.1f, 0.2f); st.bgClockOffset = o[(o.indexOfFirst { kotlin.math.abs(it - st.bgClockOffset) < 0.015f }.coerceAtLeast(0) + 1).mod(o.size)] })
-                            add(Triple("Depth effect", if (st.bgDepth) "On" else "Off") { st.bgDepth = !st.bgDepth })
+                            add(Triple("Depth effect", if (st.lean) "Off · light mode" else if (st.bgDepth) "On" else "Off") { st.bgDepth = !st.bgDepth })
                             add(Triple("Clock in the colour", if (st.tilesClock) "On" else "Off") { st.tilesClock = !st.tilesClock })
                         }
                         // ── What shows over it: the info's other lines (photos and videos), the shade, the cards.
@@ -703,6 +712,8 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                                 else -> { st.saverBigClock = true; st.saverClockAnalog = false; st.saverClock = false }
                             }
                         })
+                        // (Every clock's hours: it could only be set with the top clock on, his report.)
+                        if (st.saverClock || st.saverBigClock) add(Triple("24-hour clock", if (st.clock24h) "On" else "Off") { st.clock24h = !st.clock24h })
                         if (st.saverBigClock && st.saverClockAnalog) add(Triple("Analog clock's place", when (st.bgClockAnalogPos) { "left" -> "Left"; "right" -> "Right"; "middle" -> "Middle"; else -> "Moves with each video" }) {
                             val o = listOf("move", "middle", "left", "right"); st.bgClockAnalogPos = o[(o.indexOf(st.bgClockAnalogPos).coerceAtLeast(0) + 1).mod(o.size)] })
                         // What shows on it (the small clock's lines too).
@@ -714,7 +725,8 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                             val o = listOf("theme", "glass", "black", "none"); st.islandStyle = o[(o.indexOf(st.islandStyle).coerceAtLeast(0) + 1).mod(o.size)] })
                         // (Only over videos: the words never show over the posters or a trailer.)
                         if (!com.glasslauncher.tv.data.Store.PLAY && st.lyricsOn && st.saverMode == "aerial") add(Triple("Lyrics on it", if (st.lyricsSaver) "On" else "Off") { st.lyricsSaver = !st.lyricsSaver })
-                        if (st.cameras.isNotEmpty()) add(Triple("Cameras on ▼", if (st.saverMultiCam) "On" else "Off") { st.saverMultiCam = !st.saverMultiCam })
+                        // ▼ on it: the cameras, the widgets' row (his ask) or nothing.
+                        if (st.cameras.isNotEmpty() || st.widgetsOn) add(Triple("▼ on the screensaver", downName(st)) { nextDown(st) })
                         // Sound (#63): the videos' own, and your music under it (OK goes up a step, round to Off).
                         if (st.saverMode == "aerial") add(Triple("Video sound", if (st.saverSound == 0) "Off" else "${st.saverSound} %") { st.saverSound = if (st.saverSound >= 100) 0 else st.saverSound + 10 })
                         if (st.saverMode == "aerial" || st.saverMode == "slideshow") {

@@ -9,10 +9,16 @@ import java.net.URLEncoder
 import kotlin.math.roundToInt
 
 /** What the top bar shows: current conditions for the chosen city (Open-Meteo, no key needed). */
+/** One of the next days (EB, #73: the next five days): its date, sky, high and low. */
+data class WeatherDay(val date: java.time.LocalDate, val code: Int, val hiC: Double, val loC: Double) {
+    val icon: String get() = WeatherNow("", 0.0, code, true).icon
+}
+
 data class WeatherNow(
     val city: String, val tempC: Double, val code: Int, val day: Boolean,
     val hiC: Double = Double.NaN, val loC: Double = Double.NaN, val feelsC: Double = Double.NaN,
     val humidity: Int = -1, val windKmh: Double = Double.NaN,
+    val days: List<WeatherDay> = emptyList(),
 ) {
     /** sun | moon | partly | cloud | fog | drizzle | rain | snow | storm */
     val icon: String get() = when (code) {
@@ -120,7 +126,7 @@ class Weather(private val settings: Settings, private val http: Http, private va
             Triple(city, ll.first, ll.second).also { place = it }
         }
         val j = http.json(
-            "https://api.open-meteo.com/v1/forecast?latitude=${p.second}&longitude=${p.third}&current=temperature_2m,weather_code,is_day,apparent_temperature,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=auto",
+            "https://api.open-meteo.com/v1/forecast?latitude=${p.second}&longitude=${p.third}&current=temperature_2m,weather_code,is_day,apparent_temperature,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,weather_code&forecast_days=6&timezone=auto",
             10 * 60_000L,
         )
         val c = j.optJSONObject("current") ?: return
@@ -129,6 +135,11 @@ class Weather(private val settings: Settings, private val http: Http, private va
             found.value.substringBefore(",").ifBlank { city }, c.optDouble("temperature_2m"), c.optInt("weather_code"), c.optInt("is_day", 1) == 1,
             d?.optJSONArray("temperature_2m_max")?.optDouble(0) ?: Double.NaN, d?.optJSONArray("temperature_2m_min")?.optDouble(0) ?: Double.NaN,
             c.optDouble("apparent_temperature"), c.optInt("relative_humidity_2m", -1), c.optDouble("wind_speed_10m"),
+            // (Today is the first; the five after it.)
+            runCatching {
+                val dates = d!!.getJSONArray("time"); val hi = d.getJSONArray("temperature_2m_max"); val lo = d.getJSONArray("temperature_2m_min"); val code = d.optJSONArray("weather_code")
+                (1 until dates.length()).map { i -> WeatherDay(java.time.LocalDate.parse(dates.getString(i)), code?.optInt(i) ?: 3, hi.optDouble(i), lo.optDouble(i)) }
+            }.getOrDefault(emptyList()),
         )
     }
 }

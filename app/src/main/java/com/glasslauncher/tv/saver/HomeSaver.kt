@@ -93,6 +93,9 @@ object HomeSaver {
     /** Ends it: on the background's video the home screen just fades back in; otherwise through black. */
     fun exit() {
         if (state.value != 1) return
+        // (The island opened on it never stays open on the home screen.)
+        com.glasslauncher.tv.ui.MusicUi.islandOpen.value = false
+        com.glasslauncher.tv.ui.SaverWidgets.hide()
         if (onBackground) {
             state.value = 3
             // (The home page's fade in takes 180 ms.)
@@ -215,12 +218,13 @@ private fun OnBackgroundSaver(app: GlassApp) {
                 val islandA by androidx.compose.animation.core.animateFloatAsState(if ((going && !HomeSaver.homeIsland) || under) 0f else 1f, tween(180), label = "saverIsland")
                 androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().graphicsLayer { alpha = wordsA }) {
                     // (The song's words, when Lyrics is on: the place info keeps out of their corner.)
-                    SaverInfo(app, title, change, avoid = if (com.glasslauncher.tv.ui.saverLyricsShown(app)) "br" else null)
+                    SaverInfo(app, title, change, avoid = if (com.glasslauncher.tv.ui.saverLyricsShown(app)) "br" else null, padBottom = com.glasslauncher.tv.ui.saverRowRoom(st, sc))
+                    com.glasslauncher.tv.ui.SaverWidgetsRow(app)
                     com.glasslauncher.tv.ui.SaverLyrics(app)
                     LockBadge()
                 }
                 if (st.musicOn && st.musicIsland) androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().graphicsLayer { alpha = islandA }) {
-                    com.glasslauncher.tv.ui.MusicIsland(app, sc)
+                    com.glasslauncher.tv.ui.MusicIsland(app, sc, standIn = true)
                 }
                 if (st.saverBigClock) androidx.compose.animation.AnimatedVisibility(SaverControl.clockShown.value && !under,
                     enter = androidx.compose.animation.slideInVertically(tween(520)) { -it } + androidx.compose.animation.fadeIn(tween(420)),

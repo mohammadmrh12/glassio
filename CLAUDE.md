@@ -63,7 +63,7 @@
 - Kotlin + Jetpack Compose (TV). One activity (`MainActivity`) with screens Home / Settings / Library, an
   accessibility service for the Home key (`HomeKeyService`), and its own screensaver (`saver/`).
 - Version: see `app/build.gradle.kts` (`versionCode` / `versionName`).
-  - The last published version is **5.2.4 (code 101, stable, 2026-11-30)**; 5.2.3 (code 100); 5.2.2 (code 99); 5.2.1 (code 98); 5.2.0 (code 97); 5.1.0 (code 96, 2026-11-30), public `7d44233`, sha256 `373a5991…47045421`; 5.0.0 (code 95, 2026-11-29); 4.8.1 (code 91, 2026-11-27), public `e5201db`, sha256 `d9827a34…d2431592`; 4.8.0 (code 89, `a8e063b`); 4.7.2 (code 87, `69142ca`); 4.7.1 (code 86, `b7c9f9e`); 4.7.0 (code 85, `d4db232`); 4.6.1 (code 84, `7c4dd9f`); 4.6.0 (code 83, `8b2c496`); 4.5.1 (code 82, `9fe45a7`); 4.5.0 (code 81, `2f851e8`); 4.4.2 (code 80, `c42674e`); 4.4.1 (code 79, `d81b8f9`); 4.4.0 (code 77, `4064a51`); 4.3.0 (code 76, stable, 2026-11-23): public `9af8b7c` on `origin/main`
+  - The last published version is **5.3.0 (code 102, stable, 2026-12-01)**, public `e8d2b20`; 5.2.4 (code 101); 5.2.3 (code 100); 5.2.2 (code 99); 5.2.1 (code 98); 5.2.0 (code 97); 5.1.0 (code 96, 2026-11-30), public `7d44233`, sha256 `373a5991…47045421`; 5.0.0 (code 95, 2026-11-29); 4.8.1 (code 91, 2026-11-27), public `e5201db`, sha256 `d9827a34…d2431592`; 4.8.0 (code 89, `a8e063b`); 4.7.2 (code 87, `69142ca`); 4.7.1 (code 86, `b7c9f9e`); 4.7.0 (code 85, `d4db232`); 4.6.1 (code 84, `7c4dd9f`); 4.6.0 (code 83, `8b2c496`); 4.5.1 (code 82, `9fe45a7`); 4.5.0 (code 81, `2f851e8`); 4.4.2 (code 80, `c42674e`); 4.4.1 (code 79, `d81b8f9`); 4.4.0 (code 77, `4064a51`); 4.3.0 (code 76, stable, 2026-11-23): public `9af8b7c` on `origin/main`
     (parent ea23eb4, the privacy policy on 4.2.1), tag `v4.3.0`, *latest*, `Glassio.apk` and `Glassio-4.3.0.apk`
     (sha256 `5c97d378…e92f4241`, downloaded and compared, also through `releases/latest/download/Glassio.apk`; the
     same file is on the Streamer). 4.2.1 (code 74, `85cfac8`) before it.
@@ -3769,7 +3769,142 @@ Run `TV=<tv>:5555 tools/qa/glassqa.py <command>`; output goes to `build/qa/`.
   OK (seen); the row's options have no *Remove*; a hidden head icon leaves `nav`; the shuffle starts on its slot; the
   row's shortcut picker closes after one; background video fetches YouTube's sound only with One player. Seen too:
   Back over the TV's Settings. Not seen: the empty row, the TV's screensaver path.
-- The next release with new rows adds its own `NEW_IN` entry; bump `WhatsNew.ID` only if the tour changes. Code 102+.
+- **5.3.0 released as stable (2026-12-01, his "سوي ريليس … بلي ستور … ورد ع الissue"):** everything since 5.2.4 (the
+  widgets row, widgets over apps and screensavers, pinned widgets and their shuffle, Prayer / Matches / Stocks / Words of
+  the day, live alerts, YouTube sound, the review and research fixes, the tour's apology). Public `e8d2b20` (tree of
+  local `beta` at `9977ffc`, parent c4d7be9) on `origin/main`, tag `v5.3.0`, *latest*, `Glassio.apk` and
+  `Glassio-5.3.0.apk` (sha256 `1cd9854d…12d734bf`, downloaded and compared, also `releases/latest`; the Streamer's file).
+  `NEW_IN` 5.3.0 (eight widget rows), `WhatsNew.ID` 77 (his `tourSeen` 76: the tour was up for him after the install).
+  Play: bundle 102 sent to Alpha (101 completed there), a copy in the Desktop folder; the play dex scan clean. **His
+  to do: the Console's accessibility declaration should name widgets and alerts over other apps** (the app's text,
+  the service description and the privacy policy already do). Replied: #73 (EB, every ask; left open), Discussion #72
+  (the three widgets), Discussion #63 (Walter: YouTube sound, ◀ ▶ volume). Auto reports (#77, #79, #80) not answered.
+- **After 5.3.0 (2026-12-01, local, not tested on the TV yet: he was in Electric Eel):** #83 (a Fire TV, Android 11):
+  the API cache's folder was made once at start; a TV short of space empties caches while apps run, so every save
+  failed after that (the log full of it, no offline copies) until a restart: `Http` makes it again, one warning a
+  minute. #81 / #82 (onn 4K Pro, GPU hang over an aerial background with bending glass): `Health.gpuHung` turns *Glass
+  over the video* to See-through once (an ANR "GPU hang" / "stuck fence", or a stall stuck in
+  `HardwareRenderer.nSyncAndDrawFrame`), listed in *What Glassio adjusted* (*Put it back* = never again, `gpuKeepBent`),
+  never undone by the tuning's "back up"; QA (dev key, broadcast too): `--ez gpu_test true`. EB's three new asks on #73
+  (▶ at the home's edge into the board, games over live TV + ping pong / Tetris / news, a 5-day weather) not built.
+- **EB's asks on #73 after 5.3.0 (2026-12-01, local, all seen on the Streamer):** ▶ past the dock's last app opens the
+  board (`widgetsEdgeEnter`, on; the dock's `edge`, now given to every row of the regular dock; not the strip (it goes
+  round) or the column; seen with the regular dock, his strip put back); games played inside the widgets window over
+  an app (`widgetsGamesOver`, on; `WidgetsOverlay.playing`, the window's frame hands every key to `WidgetsUi.gameKey`,
+  never closed by itself while playing; seen: Blocks over the TV's Settings, 30 s idle, Back to the row); two games,
+  **Ping pong** (`Pong`, served towards Glassio after 0.9 s) and **Blocks** (`Blocks`, falling blocks: ◀ ▶ ▲ turns ▼ OK
+  drops); **News** (`data/News.kt`: Google News RSS by language and country, a topic, or a feed of one's own; OK the
+  next ones); **Photo frame** (My pictures or the favourite photos, every 10 s to 5 min); the weather's next five days
+  (Open-Meteo's daily in the same request, `WeatherDay`; Large and Big, *Next five days*); the row on the screensaver
+  (`widgetsOnSaver`, off; `SaverWidgetsRow` at the bottom, the info moved up by `saverRowRoom`; seen); the large clock
+  stays while the widgets row is up (`clockThrough`; seen over his video background, put back). Also seen: the cache
+  emptied by `pm trim-caches` and no save warning after (#83), the GPU test turning the glass see-through with its
+  message and `--ez gpu_undo true`. 40 new strings in the eight languages (`<lang>.42.json`).
+- **The TCL, the widgets' lettering, a review (2026-12-01, his ask; local):** the new build tried on the TCL (BeyondTV2,
+  Android 11, Lite; relay on 127.0.0.1:5566): ▶ at the dock's end opens the board, the new widgets (five days, news,
+  photo frame's note with no pictures, both games; Blocks 5 ms a frame, none slow), the window over its Settings (a
+  side panel there) with Ping pong and the selection back on its card. Found there: after an install the Home button
+  service was "Crashed" and not bound (Android 11), so the Widgets button opened Glassio; turning it off and on bound
+  it. `ensureHomeService` now does that by itself when the service isn't up 8 s after the start (log "Home button
+  service: not running after the start, …"); the crashed state didn't come back in three more tries (install, `install
+  -r`, force-stop, `am crash`: each bound again by itself), so the repair itself is **not seen acting**.
+  *Widget lettering* (`widgetsType`, "apple" default / "plain"; `LocalWidgetType`, `WidgetType` around every widget's
+  content, `tracked` / `figures` in `ui/Texts.kt`): Inter spaced by size (its dynamic metrics, a little tighter from 28 sp),
+  digits of one width under 24 sp (`tnum`) and their own widths above (`pnum`: Inter's digits are of one width by
+  default, "1:20" had a gap after the 1), the second line brighter (0.76). Seen side by side with the old look.
+  Review of the day's commits, fixed: the GPU change kept apart from the tuning ladder (it froze a step on trial),
+  Put it back of it is not a performance key, the Play build's message names the setting itself; News and Photo frame
+  do their OK in the row and over apps; the selection back on the game's card after a game over apps; a game over apps
+  closes after 5 min without a key, and when its widget is gone; the screensaver row leaves out cameras, apps and the
+  player (no focusable parts, no new maps each time) and reserves room only for what it shows; `gameKey` cleared only
+  by its own game, the best score kept when a game goes; RSS asked with an XML Accept; Pong's speed capped; the Blocks
+  preview stays in its canvas; News follows a change of language; the photo frame's list read again every 5 minutes.
+- **A check on the TCL (2026-12-01, his ask; cut short):** frame stats per screen (Lite, compiled): dock steps p50 12-14
+  ms except onto the Widgets icon (the row: one frame of ~100 ms, compose 32 + draw 58, then GPU frames of 47) and from
+  Search to Netflix (p50 57: leaving the search page, Netflix's own carousel); board open one frame of 500 ms, close
+  250; menu open p90 93; Library close p50 34; Settings moves (Look, menu & widgets) 81 % slow frames, main thread;
+  screensaver steady 12 ms. Nothing drawn at rest (0 frames in 10 s); log clean (no crash, no ANR, no low-memory exit
+  today); in the background PSS 206 MB, native 147 MB after the pictures were let go (high for 2 GB: not looked into).
+  Fixed: on a weak TV (`Settings.lean`) the widgets row is built a card a frame (the entry card first, the others keep
+  their room) and its cards' glass doesn't bend. **Not measured after the fix**: someone started SmartTube on the TCL
+  mid-test and three of my right / left presses went into their video (no OK); everything stopped there. Next time on
+  the TCL: check media playing before every batch of keys, not only at the start. Still to look at: Settings' moves,
+  board open / close, Search → app, Library close, the native memory.
+- **The TCL check, finished (2026-12-01, his "كمل"):** the row's card-a-frame first made it worse (a counter for the
+  row composed the whole row in every frame: 74 heavy frames); now each card waits for its own turn (`ready` per card),
+  and onto the Widgets icon the worst frame is 59 ms (was 102; what is left is the page's fade on the GPU). Settings'
+  moves: ~45-60 ms a frame on the TCL (compose 13-15, measure/draw 36-45) for ~7 ms of main thread on the Streamer
+  (profiled there; the rest of its main thread is the home screen's own work behind, Hue following the screen): the
+  TCL's speed, Settings left as it is. The board at rest on the TCL: 97 frames in 6 s and 37 % of a core for a live
+  camera card (every camera frame redraws the board's glass) → on a weak TV the board's camera plays only while
+  selected: 8 frames (the colon) and 7 %. Board open is still one heavy first frame (compose ~130 + measure ~130 ms:
+  the whole board built at once; not changed). Screens looked over on the TCL: home, menu, Library, Settings, board:
+  nothing cut or overlapping. A guard in the measuring script (Glassio in front and nothing playing before every batch
+  of keys). His TCL settings put back (screen 2 min, idle 60 s).
+- **Depth off on light modes, memory by part, touch on tablets (2026-12-01, his asks; local):**
+  - The depth effect runs only off the light modes (`Settings.depthNow` = `bgDepth && !lean`: Performance, Lite and
+    Auto's light preset never load the 33 MB model); the rows say so. Lite was **not** suggested for #85: on a TV under
+    2 GB Auto already is the Performance preset (`memTier` 0), and Lite raises `memTier` to 1 (tried, then reverted).
+  - `Health.memParts`: the pictures' cache, the page pictures (`BakeCache.bytes`), the glass copies (`GlassCache.bytes`),
+    when the depth model last ran, Java / native / graphics, threads, widgets and cameras, kept each minute
+    (`memParts` in the health prefs) and carried by the "keeps closing Glassio for memory" report ("The minute
+    before: …"). QA (dev key, broadcast too): `--ez mem_parts true`. Seen on the Streamer.
+  - **Touch** (`ui/Touch.kt`, his ask: tablets only): `Touch.on` = a touchscreen and not a TV (`touchMode` auto / on /
+    off; System → *Touch*; log "Touch: on/off (…)"); a tap on a `tvPress` element selects it and is OK, a long press
+    holds OK; the other focusable elements (`tapFocusable`, which replaced every `.focusable()` but Tv.kt's) get a real
+    OK key down / up through the activity (`TouchKeys`, a repeat for a long press) so their own key handling works; a
+    swipe no list took (read on the final pointer pass) is arrow presses, one per 90 dp (`touchSwipes` around the
+    content in MainActivity); landscape only (`SCREEN_ORIENTATION_SENSOR_LANDSCAPE`); Settings keeps a tapped row
+    where it is (no pivot) and Back closes it straight (moving the selection to the sections failed in touch mode, and
+    Back did nothing). Tried on a tablet emulator (`GlassTab`, Pixel Tablet, Android 16; start with `ANDROID_SDK_ROOT=
+    /opt/homebrew/share/android-commandlinetools …/emulator -avd GlassTab -port 5580`): the setup's Later, the dock by
+    swipes and taps (Chrome opened), the settings button → the menu, Settings by finger scroll and taps (a section,
+    two switches, a text field's Cancel), Back. The Streamer: "Touch: off (… TV true)", Settings' Back as before. Not
+    tried: the Library, the board and the row by finger, the carousel's buttons, a real tablet, the play build (it
+    needs leanback: not offered to tablets at all).
+- **Touch gestures (2026-12-01, his asks; local):** `TouchActions` (set by the home screen while touch is on): a swipe
+  across anywhere above the dock (started above 74 % of the height) is the carousel's next / previous slide
+  (`HeroSwipe.step`, set by the carousel) or your own background's next photo / video (`CustomBackground.nextNow`,
+  `back`); started on the dock, the dock's arrows; down from the top-right corner (12 % band, right 28 %) the menu;
+  down from the top's middle the island (a song playing); up from the bottom band (14 %) the hidden dock (the selection
+  to it), else the Library. On the screensaver (home's One player: MainActivity lets swipes through, a tap ends it;
+  its own screen: `ScreensaverActivity.dispatchTouchEvent` does the same) a swipe across is ◀ ▶, up from the bottom ▼
+  (the cameras), down from the top's middle ▲ (the island). Seen on the tablet emulator: the photo background's next
+  photo by a swipe across (the dock stayed), the menu from the top-right, the Library from the bottom, the screensaver's
+  next video by a swipe and a tap ending it. Not seen: the carousel itself (no catalogs on the emulator), the island,
+  the hidden dock coming up (the selection was on the dock, so it showed), the cameras. The Streamer: touch off, no crash.
+- **#89 (auto report, a Fire TV AFTGAZL on 5.3.0, not answered):** the main thread stuck 5 s in `ResolveInfo.loadLabel`
+  from `AppRepository`'s install receiver (every app's name read on the main thread at each package broadcast). A main-thread
+  `reload()` now asks one worker (`glass-apps`, a conflated channel); a call off the main thread still reads at once; the
+  first read at start stays as it was. Seen on the Streamer: an app installed and removed, the Apps folder followed both.
+- **Widgets on the screensaver, writing, sizes (2026-12-01 evening, his asks; local):** *▼ on the screensaver*
+  (`saverDownWidgets`, off; Cameras / Widgets / Nothing in Settings and the menu, `downName` / `nextDown`): Widgets opens the
+  widgets over apps (`WidgetsOverlay.open(svc, overSaver = true)`) over any of the screensavers: every widget of the row,
+  the remote's arrows and OK, a game played right there (`overSaver`), Back back to the row then closed; without the Home
+  button service the screensaver's own row (`SaverWidgets`, its own selection, `WidgetCell(picked)`; it must be in
+  `StatesWarm` and ignore the release of the ▼ that opened it: both seen as "nothing happens"). The overlay's cards use
+  the theme's look (`"theme"`), the band behind lighter. ▲ on the screensaver always opens the island, with no song
+  `MusicUi.NOTHING` ("Nothing playing", time, date, weather). *Solid writing* (`widgetsSolid`, on: Medium at least, grey
+  lines 0.86, a light shadow; `LocalWidgetSolid`), *Writing size* (`widgetsText` 1 / 1.25 default / 1.45: writing under
+  18 sp grows, `grown()` in `ui/Texts.kt`), *Row size* apart from *Board size* (`widgetsRowScale`, follows the board until
+  set). The Wide weather shows the next five days under today. Seen on the Streamer: all of these; the island's glass
+  with no song looked blocky. Not seen: the lighter band (he was using the TV), the dream and One player hosts with ▼.
+- **The island's glass and its Play with no song (2026-12-01 night, his ask; local):** the open island's water glass
+  stretched the video into lines (the bending rim, the corners' size up to 34 dp, reached across the open island):
+  `GlassPanel(rim = …)`, the island's rim 10 dp × its size. Play with nothing playing (`MusicUi.lastMusicApp` →
+  `startIn`): a paused session first, then one with its place kept, then the music app played last or the first, never
+  an empty session (Spotify stopped: "none", no song; asked to play it did nothing) and a YouTube app only when there is
+  nothing else; ≡ opens the same app. Seen on the Streamer from the screensaver: clean glass over fire and sea; Play
+  started SoundCloud in 1.6 s (paused after), the screensaver stayed. First tries opened Electric Eel and Spotify.
+- **Review of the screensaver widgets, island and apps list (2026-12-01 night, a second reader; local, built, NOT installed:
+  he was using the TV):** fixed: the "Nothing playing" island only on the screensaver (`MusicIsland(standIn)`), closed by
+  `HomeSaver.exit()` (it could stay open on the home screen); the large clock moves under the open empty island;
+  `lastMusicApp` off the main thread with one reading of the sessions; the app list's names read on their own lock
+  (`scanLock`), the dock's order (`dockHeir`, main thread) never waits for them; the screensaver row's scroll (place
+  without the scroll); the fallback row drawn in every mode while in use and reset at each screensaver start;
+  `solidWeight` leaves a text with no size of its own. Left: a live camera in the fallback row (his "no exceptions").
+  The overlay's camera opens multi-view (seen over the screensaver).
+- The next release with new rows adds its own `NEW_IN` entry; bump `WhatsNew.ID` only if the tour changes. Code 103+.
 - Title links, not done or not seen:
   - He must look at the TV: the apps block screenshots, so that Apple TV and Netflix land on the title's page (and
     not their home or a profile picker) is only known from the intent in front.

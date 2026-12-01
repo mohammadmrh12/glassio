@@ -380,7 +380,11 @@ internal fun Dock(
     val side = metrics.sideMargin + (perRow - cols) * (metrics.cellW + metrics.gap) / 2f
     // Down from the last row opens the Library.
     val edge: (androidx.compose.ui.focus.FocusDirection) -> Boolean = { d ->
-        if (d == androidx.compose.ui.focus.FocusDirection.Down && settings.libraryDown) { onLibrary(); true } else false
+        if (d == androidx.compose.ui.focus.FocusDirection.Down && settings.libraryDown) { onLibrary(); true }
+        // ▶ past the dock's last app: the widgets' board, like a page to the right (EB, #73; the board's ▶ at its edge
+        // comes back). Not for the strip (it goes round) or the column (▶ is the menu there).
+        else if (d == androidx.compose.ui.focus.FocusDirection.Right && settings.widgetsOn && settings.widgetsEdgeEnter && movingPkg == null) { WidgetsUi.open(app); true }
+        else false
     }
     val tiles = settings.dockTiles && !vertical
     // The look's colour, for every shape of the dock (in its own scope: it follows the picture behind).
@@ -462,7 +466,8 @@ internal fun Dock(
             verticalArrangement = Arrangement.spacedBy(metrics.gap.dp),
         ) {
             rows.forEachIndexed { r, row ->
-                androidx.compose.runtime.CompositionLocalProvider(LocalEdge provides (if (r == rows.lastIndex) edge else { _ -> false })) {
+                // (Every row: Down is an edge of the last row only (gridEdges); Right the end of any row (the board).)
+                androidx.compose.runtime.CompositionLocalProvider(LocalEdge provides edge) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(metrics.gap.dp)) {
                     row.forEachIndexed { c, e ->
                         val idx = r * perRow + c

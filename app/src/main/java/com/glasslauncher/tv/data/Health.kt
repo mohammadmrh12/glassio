@@ -101,10 +101,18 @@ object Health {
                 // (Kept on disk too: when Android then closes Glassio (an ANR), its own trace of the main thread may be
                 // missing (#66), and this is all that says where it was stuck.)
                 runCatching { stallFile(app).writeText("${System.currentTimeMillis()}\n$place\n${late / 1000}\n$text") }
-                offer(app, "stall", "The screen stopped answering for a few seconds", "Main thread stuck for ${late / 1000} s:\n$text", key)
+                // (Not offered when only the system's own code is in it (#90: a Fire TV short of memory, the window
+                // manager answering a finished frame 5 s late): nothing in Glassio to change. Kept in the log.)
+                if (!systemOnly(stack)) offer(app, "stall", "The screen stopped answering for a few seconds", "Main thread stuck for ${late / 1000} s:\n$text", key)
+                if (isGpuHang(stack.firstOrNull()?.toString().orEmpty())) gpuHung(app, "The screen waited ${late / 1000} s for the GPU")
             }
         }
     }
+
+    /** A stack with nothing but the system's code in it (Android, Java, the TV maker's framework). */
+    internal fun systemOnly(stack: Array<StackTraceElement>): Boolean = stack.isNotEmpty() && stack.all { f ->
+        SYSTEM_CODE.any { f.className.startsWith(it) } }
+    private val SYSTEM_CODE = listOf("android.", "java.", "javax.", "dalvik.", "libcore.", "sun.", "com.android.", "amazon.", "com.amazon.", "jdk.internal.")
 
     /** The main thread's block of an ANR trace (its line starts with `"main" `), or "". */
     internal fun mainThreadOf(trace: String): String =
@@ -173,6 +181,7 @@ object Health {
                 val key = Regex("at (com\\.glasslauncher[^(]+)").find(mainPart)?.groupValues?.get(1) ?: x.description.orEmpty().take(60)
                 event("anr", "Glassio didn't answer (ANR)$where", x.description.orEmpty() + "\n" + mainPart)
                 offer(app, "anr", "Glassio didn't answer and Android closed it (ANR)$where", "${x.description.orEmpty()}\n\n$mainPart", key)
+                if (isGpuHang(x.description.orEmpty()) || isGpuHang(mainPart.lineSequence().firstOrNull { it.trimStart().startsWith("at ") }.orEmpty())) gpuHung(app, "Android closed Glassio: the GPU hung")
             }
             android.app.ApplicationExitInfo.REASON_CRASH_NATIVE -> {
                 event("native", "Glassio closed in native code$where", x.description.orEmpty())
@@ -187,7 +196,8 @@ object Health {
                     x.importance == android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE
                 event("lowmem", "Android closed Glassio for memory" + (if (seen) "" else " (in the background)") + where, "PSS ${x.pss / 1024} MB")
                 val n = if (seen) (p.getInt("lowmem", 0) + 1).also { p.edit().putInt("lowmem", it).apply() } else 0
-                if (n >= 3) offer(app, "lowmem", "Android keeps closing Glassio for memory", "Closed for memory $n times · last PSS ${x.pss / 1024} MB, RSS ${x.rss / 1024} MB\n" + DeviceFacts.line(app), "lowmem")
+                if (n >= 3) offer(app, "lowmem", "Android keeps closing Glassio for memory", "Closed for memory $n times · last PSS ${x.pss / 1024} MB, RSS ${x.rss / 1024} MB\n" +
+                    "The minute before: ${p.getString("memParts", "").orEmpty().ifBlank { "not known" }}\n" + DeviceFacts.line(app), "lowmem")
             }
             android.app.ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> event("cpu", "Android closed Glassio for using too much$where", x.description.orEmpty())
             else -> {}
@@ -210,10 +220,31 @@ object Health {
             val m = Mem(System.currentTimeMillis(), pss, ((rt.totalMemory() - rt.freeMemory()) / 1048576).toInt(),
                 (android.os.Debug.getNativeHeapAllocatedSize() / 1048576).toInt(), (mi.availMem / 1048576).toInt(), mi.lowMemory)
             memory.addFirst(m); while (memory.size > 60) memory.pollLast()
-            if (mi.lowMemory && !lowSeen) { lowSeen = true; event("lowmem", "The TV is low on memory", "${m.freeMb} MB free, Glassio ${m.pssMb} MB") } else if (!mi.lowMemory) lowSeen = false
+            // What Glassio's memory is made of, kept on disk each minute: a report after Android closed Glassio for memory
+            // says what held it the minute before (#85: a TV of 1.5 GB, closed 7 times, nothing to go by).
+            val parts = memParts(app)
+            prefs(app).edit().putString("memParts", "${java.text.SimpleDateFormat("HH:mm", java.util.Locale.ENGLISH).format(java.util.Date())} $parts").apply()
+            if (mi.lowMemory && !lowSeen) { lowSeen = true; event("lowmem", "The TV is low on memory", "${m.freeMb} MB free, Glassio ${m.pssMb} MB · $parts") } else if (!mi.lowMemory) lowSeen = false
             kotlinx.coroutines.delay(60_000)
         }
     }
+
+    /** Glassio's memory by part, in one line: the pictures' caches, the page pictures and glass copies, the depth model,
+     *  Java / native / graphics, threads, the widgets and live cameras. Only sizes and counts. */
+    fun memParts(app: GlassApp): String = runCatching {
+        val mb = { b: Long -> "${b / 1048576}" }
+        val mc = runCatching { coil3.SingletonImageLoader.get(app).memoryCache }.getOrNull()
+        val (pages, pageBytes) = com.glasslauncher.tv.ui.BakeCache.bytes()
+        val dm = android.os.Debug.MemoryInfo().also { android.os.Debug.getMemoryInfo(it) }
+        val gfx = dm.getMemoryStat("summary.graphics")?.toLongOrNull()?.let { it / 1024 } ?: -1
+        val java = dm.getMemoryStat("summary.java-heap")?.toLongOrNull()?.let { it / 1024 } ?: -1
+        val nat = dm.getMemoryStat("summary.native-heap")?.toLongOrNull()?.let { it / 1024 } ?: -1
+        val w = com.glasslauncher.tv.ui.Widgets.list(app.settings)
+        val depthAgo = com.glasslauncher.tv.ui.Depth.lastRunAt.let { if (it == 0L) "never" else "${(System.currentTimeMillis() - it) / 60_000} min ago" }
+        "pictures ${mc?.let { mb(it.size) } ?: "?"}/${mc?.let { mb(it.maxSize) } ?: "?"} MB · pages $pages (${mb(pageBytes)} MB) · glass ${mb(com.glasslauncher.tv.ui.GlassCache.bytes())} MB" +
+            " · depth model ran $depthAgo · java $java native $nat graphics $gfx MB · threads ${Thread.activeCount()}" +
+            " · widgets ${w.size} (cameras ${w.count { it.kind == "camera" }}) · tier ${app.settings.memTier} ${app.settings.perfMode}"
+    }.getOrElse { "(${it.javaClass.simpleName})" }
 
     // ---- Frames, by place ----
 
@@ -414,6 +445,8 @@ object Health {
     class Step(val key: String, val name: String, val down: (Settings) -> String?, val read: (Settings) -> String, val write: (Settings, String) -> Unit)
     val LADDER = listOf(
         Step("prefetchDepth", "Slides prepared ahead", { s -> if (s.prefetchDepth > 3) "3" else if (s.prefetchDepth > 2) "2" else null }, { "${it.prefetchDepth}" }, { s, v -> s.prefetchDepth = v.toInt() }),
+        // (Never taken as a step down by the tuning: only by gpuHung, when the TV's graphics hung over a video.)
+        Step("videoGlass", "Glass over the video", { null }, { it.videoGlass }, { s, v -> s.videoGlass = v }),
         Step("glassRes", "Glass copies", { s -> if (s.glassRes > 480) "480" else null }, { "${it.glassRes}" }, { s, v -> s.glassRes = v.toInt() }),
         Step("imageQuality", "Picture quality", { s -> if (s.imageQuality == "max") "high" else null }, { it.imageQuality }, { s, v -> s.imageQuality = v }),
         // (Not the glass blur: it is a look chosen per profile, not a performance setting the person can mark as theirs.)
@@ -449,7 +482,10 @@ object Health {
         // compiled, every frame is slow then, and a step taken then looked like it helped once the compile landed.
         val updated = runCatching { app.packageManager.getPackageInfo(app.packageName, 0).lastUpdateTime }.getOrDefault(0L)
         if (System.currentTimeMillis() - updated < 15 * 60_000L && slow > 0f) return
-        val l = tuned(app).toMutableList()
+        // (The GPU's change (gpuHung) is not a step of this ladder: left aside, kept in front of the steps.)
+        val all = tuned(app)
+        val gpu = all.filter { it.key == "videoGlass" }
+        val l = all.filter { it.key != "videoGlass" }.toMutableList()
         val trial = l.lastOrNull()?.takeIf { it.trial }
         val now = System.currentTimeMillis()
         when {
@@ -481,7 +517,7 @@ object Health {
             }
             else -> return
         }
-        saveTuned(app, l)
+        saveTuned(app, gpu + l)
     }
 
     /** *Put it back*: the step undone, and that setting becomes the person's own (never adjusted again). */
@@ -489,10 +525,37 @@ object Health {
         val l = tuned(app).toMutableList(); val i = l.indexOfLast { it.key == key }; if (i < 0) return
         val t = l.removeAt(i)
         LADDER.firstOrNull { it.key == key }?.write?.invoke(app.settings, t.old)
-        app.settings.ownPerf(key)
+        // (The glass over the video is no performance key: never counted as one set by the person.)
+        if (key == "videoGlass") prefs(app).edit().putBoolean("gpuKeepBent", true).apply() else app.settings.ownPerf(key)
         saveTuned(app, l)
         event("tune", "Put back by you: ${LADDER.firstOrNull { it.key == key }?.name ?: key}")
     }
 
     fun pct(f: Float) = "${(f * 100).toInt()} %"
+
+    /**
+     * The TV's graphics hung (an ANR "GPU hang" / "stuck fence", or the screen stuck waiting for a frame to be drawn) with
+     * a video behind bending glass: the glass over the video becomes See-through, which copies nothing of the video (the
+     * heaviest drawing there, #81 #82 on an onn 4K Pro). Once; listed in *What Glassio adjusted* with *Put it back*
+     * (then never again). A word on the screen says so.
+     */
+    fun gpuHung(app: GlassApp, why: String) = main.post {
+        val st = app.settings
+        if (st.videoGlass != "bent" || st.bgMode !in setOf("video", "aerial")) return@post
+        if (prefs(app).getBoolean("gpuKeepBent", false) || tuned(app).any { it.key == "videoGlass" }) return@post
+        st.videoGlass = "clear"
+        saveTuned(app, listOf(Tuned("videoGlass", "bent", "clear", System.currentTimeMillis(), 0f, false)) + tuned(app))
+        event("tune", "Adjusted: Glass over the video bent → see-through", why)
+        // (The Play build has no *What Glassio adjusted*: it says where the setting itself is.)
+        android.widget.Toast.makeText(app, com.glasslauncher.tv.data.I18n.tr(if (Store.PLAY) "The TV's graphics stalled over the video: the glass over it is now See-through (Settings → Background & screensaver → Glass over the video)"
+            else "The TV's graphics stalled over the video: the glass over it is now See-through (Settings → System → Health)"), android.widget.Toast.LENGTH_LONG).show()
+    }
+    /** QA: undoes [gpuHung] as if it never happened (not as the person's own choice). */
+    fun gpuUndoQa(app: GlassApp) = main.post {
+        val l = tuned(app); val t = l.lastOrNull { it.key == "videoGlass" } ?: return@post
+        app.settings.videoGlass = t.old; saveTuned(app, l - t); prefs(app).edit().remove("gpuKeepBent").apply()
+    }
+    /** An ANR's words or a stuck main thread's top that mean the GPU, not Glassio's own code. */
+    internal fun isGpuHang(text: String) = text.contains("GPU hang", true) || text.contains("stuck fence", true) ||
+        text.trimStart().removePrefix("at ").startsWith("android.graphics.HardwareRenderer.nSyncAndDrawFrame")
 }

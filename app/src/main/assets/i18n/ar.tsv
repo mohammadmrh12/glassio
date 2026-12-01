@@ -301,6 +301,7 @@ A code that starts with GL2- (or an older GL1- one). Small letters, spaces and d
 A colour each	لون لكلٍّ منها
 A direct .mp4 / .mov link (Manage from phone can also save it to the TV)	رابط مباشر بصيغة .mp4 / .mov (يمكن أيضًا حفظه على التلفاز من التحكم عبر الهاتف)
 A direct .mp4 / .mov link, or a YouTube video's link (Manage from phone can also save it to the TV)	رابط ‎.mp4 / .mov‎ مباشر، أو رابط مقطع YouTube (يمكن أيضًا حفظه على التلفاز من «الإدارة من الهاتف»)
+A game chosen in the widgets over another app is played there, over it (the app goes on behind); off: Glassio opens on it	تُلعب اللعبة المختارة من الأدوات فوق تطبيق آخر في مكانها، فوقه (ويستمر التطبيق خلفها)؛ عند الإيقاف: يُفتح Glassio عليها
 A list of the places it can be watched in, the first of them at once (services first, then Nuvio, then Stremio), or always one app: the list comes up when that app can't open the title	قائمة بالأماكن التي يمكن المشاهدة فيها، ويُفتح أولها فورًا (الخدمات أولًا ثم Nuvio ثم Stremio)، أو تطبيق واحد دائمًا: تظهر القائمة عندما يتعذّر على ذلك التطبيق فتح العنوان
 A list of your earlier searches under the bar while it is empty: OK on one searches it again	قائمة بعمليات بحثك السابقة أسفل الشريط عندما يكون فارغًا: اضغط OK على إحداها للبحث عنها مجددًا
 A live camera in the corner, over any app	كاميرا مباشرة في الزاوية فوق أي تطبيق
@@ -324,6 +325,7 @@ A soft light over the top of each plate, like polished glass: how strong it is	�
 A song name too long for the island scrolls by (off: shortened with …)	اسم الأغنية الطويل جدًا يتحرك في الجزيرة (عند الإيقاف: يُختصر بـ …)
 A song plays under the search	تشغيل الأغنية مع بقاء البحث
 A song's words beside the player, in time with it, lighting as they are sung. Found by the song's name and artist (only those are sent, to the sources below). The player's and the island's lyrics buttons do the same	كلمات الأغنية بجانب المشغّل، متزامنة معها وتضيء أثناء غنائها. يُبحث عنها باسم الأغنية والفنان (يُرسل هذان فقط إلى المصادر أدناه). وزرّا الكلمات في المشغّل والجزيرة يؤديان الوظيفة نفسها
+A tablet: a tap is OK, a long press holds OK, a swipe moves like the arrows (applies the next time Glassio starts)	جهاز لوحي: النقر يعمل كـ OK، والضغط المطوّل كالإمساك بـ OK، والسحب يتحرك كالأسهم (يُطبَّق عند تشغيل Glassio التالي)
 A tall poster or a wide card with the title's backdrop. The name, the year and the rating are inside the picture, like a Continue Watching card of the Library	ملصق طولي أو بطاقة عريضة بخلفية العنوان. الاسم والسنة والتقييم داخل الصورة، مثل بطاقة متابعة المشاهدة في المكتبة
 A title here opens in its own app: Nuvio Legacy, Nuvio or Stremio (Trakt and Simkl titles: Open titles in)	يُفتح العنوان هنا في تطبيقه الخاص: Nuvio Legacy أو Nuvio أو Stremio (عناوين Trakt وSimkl: فتح العناوين في)
 A title that is on Netflix, Apple TV, Prime Video or Disney+ opens on its own page in that app, if it is installed; a title from an app's catalogs, in that app. Any other title opens as before	العنوان المتوفر على Netflix أو Apple TV أو Prime Video أو Disney+ يُفتح في صفحته داخل ذلك التطبيق إن كان مثبّتًا؛ وعنوان كتالوجات تطبيق ما يُفتح في ذلك التطبيق. أما أي عنوان آخر فيُفتح كما كان
@@ -426,6 +428,7 @@ Aqara (through HomeKit), Frigate, Ring, Tapo… any camera Home Assistant shows.
 Around the settings button (it fills in white when selected)	حول زر الإعدادات (يمتلئ باللون الأبيض عند تحديده)
 Arrange apps	ترتيب التطبيقات
 Artwork	الصورة الفنية
+As before	كما كان
 As before Hue Sync	كما كانت قبل Hue Sync
 As Glassio shows this profile. Empty: the name it has in Nuvio	كما يعرض Glassio هذا الملف الشخصي. فارغ: الاسم الموجود في Nuvio
 As in Nuvio	كما في Nuvio
@@ -447,6 +450,8 @@ Auto ·	تلقائي ·
 Auto-hide	إخفاء تلقائي
 Auto-hide the top bar	إخفاء الشريط العلوي تلقائيًا
 Auto-play	تشغيل تلقائي
+Automatic · off	تلقائي · متوقف
+Automatic · on	تلقائي · مفعّل
 Automatic: one row when the cameras fit at this size, else a grid (two by two, three by three past four). They never go past the screen's edges	تلقائي: صف واحد عندما تتسع الكاميرات بهذا الحجم، وإلا شبكة (اثنتان في اثنتين، وثلاث في ثلاث عند تجاوز أربع). ولا تتجاوز حواف الشاشة أبدًا
 Automatic: what you change on the main TV shows here a moment later. Manual: only when you press Sync now	تلقائي: ما تغيّره في التلفاز الرئيسي يظهر هنا بعد لحظات. يدوي: فقط عند الضغط على مزامنة الآن
 Automatic: your background with see-through glass over a video, else the song's artwork. Your background: your video or picture stays behind the player. The song's artwork: its picture fills the page	تلقائي: خلفيتك مع الزجاج الشفاف فوق الفيديو، وإلا غلاف الأغنية. خلفيتك: يبقى الفيديو أو الصورة الخاصة بك خلف المشغّل. غلاف الأغنية: تملأ صورته الصفحة
@@ -486,6 +491,7 @@ Black AMOLED	أسود AMOLED
 Black on white	أسود على أبيض
 Blink it	وميض
 Blurred card	بطاقة مضببة
+Board size	حجم اللوحة
 Bold text	نص عريض
 Bottom	أسفل
 Bottom left	أسفل اليسار
@@ -495,6 +501,7 @@ Bridge	الجسر
 Bridge address	عنوان الجسر
 Brightness	السطوع
 Brightness only ·	السطوع فقط ·
+Brings up the cameras, or your widgets' row over it to use (◀ ▶ OK, a game played right there); Back closes them	يُظهر الكاميرات، أو صف أدواتك فوقها لاستخدامه (◀ ▶ موافق، واللعبة تُلعب في مكانها)؛ الرجوع يغلقها
 Button look	مظهر الأزرار
 Buttons	الأزرار
 Buttons in other apps need the Home button service: System → Home button opens Glassio.	تحتاج الأزرار في التطبيقات الأخرى إلى خدمة زر Home: النظام → زر Home يفتح Glassio.
@@ -654,6 +661,7 @@ Empty: the name in Nuvio	فارغ: الاسم في Nuvio
 Entertainment	الترفيه
 Every	كل
 Every app · press again to close it	كل التطبيقات · اضغط مرة أخرى لإغلاقها
+Every clock: the top bar, the menu, the island, the screensaver and the large clock	كل الساعات: الشريط العلوي والقائمة والجزيرة وشاشة التوقف والساعة الكبيرة
 Every hidden title is back	عادت كل العناوين المخفية
 Every hour	كل ساعة
 Every Hue light	كل إضاءات Hue
@@ -738,6 +746,7 @@ Front Door	الباب الأمامي
 Frosted Glass	زجاج مصنفر
 Full webhook URL from your Home Assistant	رابط webhook الكامل من Home Assistant
 Game previews, the weather's sky, a clock's seconds, the music's bars. Only the selected one: the rest stand still, lighter on the TV	معاينات الألعاب، وسماء الطقس، وثواني الساعة، وأشرطة الموسيقى. المحددة فقط: تبقى البقية ثابتة، وهذا أخف على التلفاز
+Games over other apps	الألعاب فوق التطبيقات الأخرى
 Gear	ترس
 Genres line	سطر الأنواع
 Give Glassio a star on GitHub	امنح Glassio نجمة على GitHub
@@ -963,6 +972,7 @@ Lights that follow the screen	إضاءات تتبع الشاشة
 Like a MacBook's notch, instead of floating below the top	كحدّة شاشة MacBook، بدلًا من أن تطفو أسفل الأعلى
 Like Apple TV	كما في Apple TV
 Like Apple TV: each title shows several of its pictures (needs the TMDB token)	كما في Apple TV: يعرض كل عنوان عدة صور له (يتطلب رمز TMDB المميّز)
+Like Apple's	مثل Apple
 Like Philips lights	مثل إضاءات Philips
 Like tvOS: icons stay white, the selected one shows its colours	كما في tvOS: تبقى الأيقونات بيضاء، وتظهر ألوان الأيقونة المحددة
 Lines	الأسطر
@@ -1139,6 +1149,7 @@ Nuvio's picture by itself	صورة Nuvio تلقائيًا
 Nuvio, Trakt, Simkl or Stremio, with a dot in its colour	Nuvio أو Trakt أو Simkl أو Stremio، مع نقطة بلونه
 Off (OK opens Settings)	إيقاف (OK يفتح الإعدادات)
 Off by itself: one failed to play on this TV (a green or black picture). Only H.264 videos play, without Amazon's	أُوقف تلقائيًا: فشل تشغيل أحدها على هذا التلفاز (صورة خضراء أو سوداء). تُشغَّل فيديوهات H.264 فقط، دون فيديوهات Amazon
+Off in Performance and Lite (its model needs memory a light TV doesn't have)	متوقف في وضعي الأداء والخفيف (نموذجه يحتاج ذاكرة لا يملكها تلفاز خفيف)
 Off while the type is the TV's screensaver app (another process). On: the type becomes Videos, shown on the home screen itself	متوقف عندما يكون النوع تطبيق شاشة توقف التلفاز (عملية أخرى). عند التشغيل: يصبح النوع «الفيديوهات» ويُعرض على الشاشة الرئيسية نفسها
 Off: any device at home can show the pop-up. On: Home Assistant adds the header X-Glassio-Token (or ?token= in the link)	إيقاف: يمكن لأي جهاز في المنزل إظهار النافذة. تشغيل: يضيف Home Assistant الترويسة X-Glassio-Token (أو ?token= في الرابط)
 Off: holding OK locks a video, as always. On: a small menu to keep it or never show it again	عند الإيقاف: الضغط المطوّل على OK يثبّت المقطع كالمعتاد. عند التشغيل: قائمة صغيرة للاحتفاظ به أو عدم عرضه مجددًا
@@ -1355,6 +1366,7 @@ Room	الغرفة
 Room between icons	المسافة بين الأيقونات
 Round	دائري
 Row in the menu	صف في القائمة
+Row size	حجم الصف
 Rows	الصفوف
 Rows above the dock	الصفوف فوق شريط التطبيقات
 Rows from:	صفوف من:
@@ -1489,17 +1501,15 @@ Slides loaded before you get to them	شرائح تُحمَّل قبل الوصو
 Small at the top left, two at most · OK pins or unpins	صغيرة في أعلى اليسار، اثنتان كحد أقصى · OK للتثبيت أو إلغائه
 Small cards above the dock over your own background	بطاقات صغيرة فوق الشريط على خلفيتك الخاصة
 Small widgets pinned at the top left of the home screen (two at most): the clock, stocks, a game's score…	أدوات صغيرة مثبّتة في أعلى يسار الشاشة الرئيسية (اثنتان كحد أقصى): الساعة، الأسهم، نتيجة مباراة…
-Smaller	أصغر
 Smaller icons, with the same room between them	أيقونات أصغر، بالمسافة نفسها بينها
 Smaller makes the dock and its icons narrower	الأصغر يجعل شريط التطبيقات وأيقوناته أضيق
 Smaller posters leave more room at the sides	الملصقات الأصغر تترك مساحة أكبر على الجانبين
-Smaller: more of them on the board	أصغر: عدد أكبر منها على اللوحة
-Smallest	الأصغر
 Smart home	المنزل الذكي
 Smooth	سلس
 Smoothest: lighter pictures, quick fades, flat glass	الأكثر سلاسة: صور أخف، وتلاشٍ سريع، وزجاج مسطح
 Software	برمجي
 Software keeps the TV's own video playing while a camera shows (some TVs stopped it)	الوضع البرمجي يُبقي فيديو التلفاز نفسه قيد التشغيل أثناء عرض الكاميرا (بعض أجهزة التلفاز أوقفته)
+Solid writing	كتابة صلبة
 Someone is at the door	شخص ما عند الباب
 Song and artist	الأغنية والفنان
 Sound	الصوت
@@ -1511,6 +1521,7 @@ Sources without a direct address (marked P2P). Stremio plays them only where its
 Space	المسافة
 Space between posters	المسافة بين الملصقات
 Space for saved videos	مساحة الفيديوهات المحفوظة
+Spaced by size like Apple's widgets, digits of one width (a clock or a score never shifts); or as before	تباعد بحسب الحجم كأدوات Apple، وأرقام بعرض واحد (لا تتحرك الساعة أو النتيجة)؛ أو كما كان
 Speed	السرعة
 Square	مربع
 Square, round, a wider rectangle, or the icon alone with nothing behind it	مربع، أو دائري، أو مستطيل أعرض، أو الأيقونة وحدها دون أي شيء خلفها
@@ -1638,6 +1649,7 @@ The photo on screen now (also in the menu's Background page)	الصورة الم
 The place, credit, time, date and weather over your photos or videos	المكان والمصدر والوقت والتاريخ والطقس فوق صورك أو مقاطعك
 The row at the top of the results. The others follow in their usual order	الصف الذي يظهر أعلى النتائج. تتبعه الصفوف الأخرى بترتيبها المعتاد
 The row spans the screen whatever the icons' size: with smaller icons more of them show. Off: only as many as Apps in a row says	يمتد الصف بعرض الشاشة أيًّا كان حجم الأيقونات: مع الأيقونات الأصغر يظهر عدد أكبر منها. إيقاف: فقط بالعدد المحدد في «تطبيقات في الصف»
+The row's widgets at the bottom of the screensaver, to look at	أدوات الصف أسفل شاشة التوقف، للعرض فقط
 The same look, lighter on memory and processor: fewer pictures kept ready, less work in the background	المظهر نفسه، لكن أخف على الذاكرة والمعالج: صور أقل محفوظة مسبقًا وعمل أقل في الخلفية
 The same PIN again	كرر رمز PIN نفسه
 The screensaver starts with the video playing here, where it was, and the background goes on with the one it ended on. Lighter on a TV with little memory	تبدأ شاشة التوقف بالمقطع المعروض هنا من حيث توقف، وتكمل الخلفية بالمقطع الذي انتهت عنده. أخف على التلفاز ذي الذاكرة القليلة
@@ -1676,6 +1688,10 @@ The welcome screen: restore, catalogs, accounts and theme	شاشة الترحي�
 The Widgets remote button in another app shows your widgets over it, for a quick look (needs the Home button service); off: it opens Glassio	زر الأدوات في جهاز التحكم داخل تطبيق آخر يعرض أدواتك فوقه لنظرة سريعة (يتطلب خدمة زر Home)؛ عند الإيقاف: يفتح Glassio
 The widgets' board as your home screen, on and off	لوحة الأدوات كشاشة رئيسية، تشغيل وإيقاف
 The widgets' board over the home screen · press again to close	لوحة الأدوات فوق الشاشة الرئيسية · اضغط مجددًا للإغلاق
+The widgets' size in the row above the dock, over other apps and on the screensaver	حجم الأدوات في الصف فوق الشريط وفوق التطبيقات الأخرى وعلى شاشة التوقف
+The widgets' size on the board and in Widget home · smaller: more of them on it	حجم الأدوات على اللوحة وفي «الأدوات كواجهة رئيسية» · الأصغر: تتسع لعدد أكبر منها
+The widgets' small writing (names, days, lines under the numbers); the big numbers keep their size	الكتابة الصغيرة في الأدوات (الأسماء والأيام والأسطر تحت الأرقام)؛ الأرقام الكبيرة تبقى بحجمها
+The widgets' writing never thin, its grey lines brighter, with a light shadow under it	كتابة الأدوات غير رفيعة أبدًا، وأسطرها الرمادية أفتح، مع ظل خفيف تحتها
 The words also show over the screensaver's videos while a song plays (never over the posters or trailers). The island's lyrics button (▲ on the screensaver) turns Lyrics on and off	تظهر الكلمات أيضًا فوق فيديوهات شاشة التوقف أثناء تشغيل أغنية (ولا تظهر فوق الملصقات أو المقاطع الدعائية). ويشغّل زر الكلمات في الجزيرة (▲ على شاشة التوقف) الكلمات أو يوقفها
 The words Pexels and Pixabay search for, from a list (or type your own above)	الكلمات التي يبحث عنها Pexels وPixabay، من قائمة (أو اكتب كلماتك أعلاه)
 Their look	مظهرها
@@ -1722,6 +1738,7 @@ Top bar in this colour	الشريط العلوي بهذا اللون
 Top left	أعلى اليسار
 Top right	أعلى اليمين
 Total titles	إجمالي العناوين
+Touch	اللمس
 Trailer button	زر الإعلان التشويقي
 Trailer subtitles and their size are set once, with the carousel's trailers	تُضبط ترجمة الإعلانات التشويقية وحجمها مرة واحدة، مع إعلانات العرض الدوّار
 Trailers	الإعلانات التشويقية
@@ -1845,7 +1862,7 @@ White shades only: the nearest warm or cold white ·	درجات الأبيض ف�
 Whole tile grows	تكبر البلاطة كاملة
 Wide	عريض
 Widget home	الأدوات كشاشة رئيسية
-Widget size	حجم الأدوات
+Widget lettering	خط الأدوات
 Widget store	متجر الأدوات
 Widgets	الأدوات المصغّرة
 Window	نافذة
@@ -1866,6 +1883,7 @@ Words	الكلمات
 Words from a list	كلمات من قائمة
 Write	اكتب
 Write a few more words, so the problem can be found	اكتب بضع كلمات إضافية لكي يمكن العثور على المشكلة
+Writing size	حجم الكتابة
 Your add-ons	إضافاتك
 Your add-ons and the catalogs chosen from them	إضافاتك والكتالوجات المختارة منها
 Your background	خلفيتك
@@ -1891,6 +1909,7 @@ Your video background and trailers, live	خلفية الفيديو الخاصة 
 Your video background, live	خلفية الفيديو الخاصة بك، مباشرة
 Your widgets	أدواتك
 Your widgets and the widget store	أدواتك ومتجر الأدوات
+Your widgets' row over the screensaver to use (◀ ▶ OK, a game played right there), or the cameras	صف أدواتك فوق شاشة التوقف لاستخدامه (◀ ▶ موافق، واللعبة تُلعب في مكانها)، أو الكاميرات
 Your YouTube videos and playlists: each one on or off	فيديوهات وقوائم YouTube الخاصة بك: تشغيل أو إيقاف كل منها
 YouTube lists	قوائم YouTube
 YouTube opens in	يُفتح YouTube في
@@ -1899,10 +1918,12 @@ YouTube video	فيديو YouTube
 Zone	المنطقة
 }}) too. One that's already here isn't added twice	}}) أيضًا. ما هو موجود هنا لا يُضاف مرتين
 }}. What you pause in any app that uses Trakt (official Nuvio, Nuvio Arc, Re-Shaped, Stremio…)	}}. ما توقفه مؤقتًا في أي تطبيق يستخدم Trakt (Nuvio الرسمي وNuvio Arc وRe-Shaped وStremio…)
+▶ at the dock's end opens the board	▶ في نهاية شريط التطبيقات يفتح اللوحة
 ▶ at the edge leaves the board	▶ عند الحافة يغادر اللوحة
 ▶ in the menu turns it into a small player	▶ في القائمة يحوّله إلى مشغّل صغير
 ▶ on the last widget of a row goes back to the home screen, like a page swiped away	▶ على آخر أداة في الصف يعود إلى الشاشة الرئيسية، كصفحة تُسحب جانبًا
-▼ on the screensaver brings them up from the bottom (Back or ▼ again closes them)	▼ على شاشة التوقف يُظهرها من الأسفل (رجوع أو ▼ مرة أخرى يغلقها)
+▶ past the dock's last app opens your widgets, like a page to the right (not with the strip dock, which goes round)	▶ بعد آخر تطبيق في شريط التطبيقات يفتح أدواتك، كصفحة إلى اليمين (ليس مع شريط التطبيقات من الحافة إلى الحافة، الذي يدور)
+▼ on the screensaver	▼ على شاشة التوقف
 ◀ higher · lower ▶	◀ أعلى · أدنى ▶
 ◀ ▶ to change · OK when done	◀ ▶ للتغيير · OK عند الانتهاء
 ⚠ Problem	⚠ مشكلة
@@ -1955,7 +1976,6 @@ Your catalogs, Continue Watching and Library. Sign in with your phone	كتالو
 All widgets	كل الأدوات
 Black icons	أيقونات سوداء
 Black plate	لوحة سوداء
-Cameras on ▼	الكاميرات عند ▼
 Carousel buttons	أزرار العرض الدوّار
 Choose a picture first: Glassio settings → Background & screensaver → My pictures & videos	اختر صورة أولًا: إعدادات Glassio → الخلفية وشاشة التوقف → صوري وفيديوهاتي
 Cinematic	سينمائي
@@ -1995,6 +2015,7 @@ Next video	الفيديو التالي
 No inputs found. On a TV they come from its own list; on a box like the Google TV Streamer from HDMI-CEC (allow TV access: Glassio settings → System).	لم يتم العثور على مداخل. في التلفاز تأتي من قائمته الخاصة؛ وفي جهاز مثل Google TV Streamer تأتي من HDMI-CEC (اسمح بالوصول إلى التلفاز: إعدادات Glassio → النظام).
 No music files yet: send them from Manage from phone → Background & screensaver → Music	لا توجد ملفات موسيقى بعد: أرسلها من التحكم عبر الهاتف → الخلفية وشاشة التوقف → الموسيقى
 No video on screen yet	لا يوجد مقطع على الشاشة بعد
+Off · light mode	متوقف · وضع خفيف
 OK again to disconnect	اضغط OK مرة أخرى لقطع الاتصال
 OK: multi-view	OK: العرض المتعدد
 Outline	إطار
@@ -2018,6 +2039,7 @@ White icons	أيقونات بيضاء
 White plate	لوحة بيضاء
 Whole screen	الشاشة كاملة
 Whole tile	البلاطة كاملة
+Widgets on the screensaver	الأدوات على شاشة التوقف
 With the picture	مع الصورة
 Won't show again · Settings → Background & screensaver → Videos → Hidden videos brings it back	لن يُعرض مجددًا · يمكن إعادته من الإعدادات ← الخلفية وشاشة التوقف ← الفيديوهات ← المقاطع المخفية
 screensaver did not start	لم تبدأ شاشة التوقف
@@ -2053,6 +2075,7 @@ Away in another app for a while, Glassio lets its pictures go and brings them ba
 Buttons that send no key code (some remotes' Netflix button) can be given a job too.	يمكن أيضًا تعيين مهمة للأزرار التي لا ترسل رمز مفتاح (مثل زر Netflix في بعض أجهزة التحكم).
 Catalogs for apps: with Netflix, Apple TV or Prime Video selected in the dock, the carousel shows that app's titles.	كتالوجات التطبيقات: عند تحديد Netflix أو Apple TV أو Prime Video في شريط التطبيقات، يعرض العرض الدوّار عناوين ذلك التطبيق.
 Change the theme, language, screensaver and more from your phone.	غيّر السمة واللغة وشاشة التوقف وغيرها من هاتفك.
+Clearer widgets: bolder, larger writing with a light shadow; the board and the row each have their own size.	أدوات أوضح: كتابة أعرض وأكبر بظل خفيف؛ ولكلٍّ من اللوحة والصف حجمه الخاص.
 Clock style, one row for the screensaver and one for the background: the large clock, an analog one, Apple's or Netflix's small one, or none.	نمط الساعة، صف لشاشة التوقف وصف للخلفية: الساعة الكبيرة، أو ساعة بعقارب، أو ساعة Apple أو Netflix الصغيرة، أو بلا ساعة.
 Clocks	الساعات
 Connect your Jellyfin server with a code (Quick Connect), nothing to type.	اربط خادم Jellyfin برمز (Quick Connect)، دون أي كتابة.
@@ -2090,8 +2113,10 @@ More in the menu	المزيد في القائمة
 Multi-view never goes past the screen: four cameras two by two, as big as the screen allows.	لا يتجاوز العرض المتعدد حدود الشاشة: أربع كاميرات اثنتان في اثنتين، بأكبر حجم تسمح به الشاشة.
 Music icon in the dock · Settings → Music & app rows	أيقونة الموسيقى في الشريط · الإعدادات ← الموسيقى وصفوف التطبيقات
 New in 5.1	الجديد في 5.1
+New in 5.4	الجديد في 5.4
 New job: close the app in front and come back to Glassio.	مهمة جديدة: إغلاق التطبيق المعروض والعودة إلى Glassio.
 New Settings	إعدادات جديدة
+New widgets: Ping pong, Blocks, News and a Photo frame; the weather shows the next five days; ▶ past the dock's last app opens the board.	أدوات جديدة: بينغ بونغ والكتل والأخبار وإطار الصور؛ والطقس يعرض الأيام الخمسة القادمة؛ و▶ بعد آخر تطبيق في الشريط يفتح اللوحة.
 New widgets: prayer times, football and other sports with live scores, stocks, and a verse, hadith or quote of the day.	أدوات جديدة: مواقيت الصلاة، وكرة القدم ورياضات أخرى بنتائج مباشرة، والأسهم، وآية أو حديث أو اقتباس لليوم.
 New: what this version added. Changed: every setting you changed, with Back to default.	جديد: ما أضافه هذا الإصدار. المُغيَّرة: كل إعداد غيّرته، مع خيار العودة إلى الافتراضي.
 Nine languages	تسع لغات
@@ -2136,6 +2161,7 @@ Settings → Background & screensaver → Continue Watching cards	الإعداد
 Settings → Catalogs & add-ons	الإعدادات ← الكتالوجات والإضافات
 Settings → Continue Watching & Library → Search	الإعدادات ← Continue Watching & Library ← Search
 Settings → Dock & icons → Floating icons, no dock	الإعدادات ← شريط التطبيقات والأيقونات ← أيقونات عائمة، دون شريط
+Settings → Look, menu & widgets · Settings → Background & screensaver	الإعدادات ← المظهر والقائمة والأدوات · الإعدادات ← الخلفية وشاشة التوقف
 Settings → Look, menu & widgets → Colour	الإعدادات → المظهر والقائمة والأدوات → اللون
 Settings → Look, menu & widgets → Share this look	الإعدادات → المظهر والقائمة والأدوات → مشاركة هذا المظهر
 Settings → Music & app rows → Lyrics	الإعدادات ← الموسيقى وصفوف التطبيقات ← كلمات الأغاني
@@ -2181,6 +2207,8 @@ Your streaming apps	تطبيقات البث لديك
 Your whole look as one short code: read it off the TV, scan it, or copy it from Manage from phone.	مظهرك كاملًا في رمز قصير واحد: اقرأه من التلفاز، أو امسحه، أو انسخه من التحكم عبر الهاتف.
 Your widgets in a row above the dock when the Widgets icon is selected, with their own order: hold OK to move one, take it out or set it up; ＋ adds more.	أدواتك في صف فوق شريط التطبيقات عند تحديد أيقونة الأدوات، بترتيبها الخاص: اضغط مطولًا على OK لنقل أداة أو إخراجها أو ضبطها؛ ＋ يضيف المزيد.
 YouTube videos and songs under the titles; a song plays while you stay in Glassio.	مقاطع YouTube والأغاني تحت العناوين؛ وتُشغَّل الأغنية وأنت باقٍ في Glassio.
+▲ on the screensaver always opens the island, and Play there starts your music where it left off. Tablets can use Glassio by touch.	يفتح ▲ على شاشة التوقف الجزيرة دائمًا، وزر التشغيل فيها يُكمل موسيقاك من حيث توقفت. ويمكن استخدام Glassio باللمس على الأجهزة اللوحية.
+▼ on the screensaver can bring up your widgets over it: use them with the remote, play a game right there, OK on a camera shows them all.	يمكن لـ ▼ على شاشة التوقف أن يُظهر أدواتك فوقها: استخدمها بجهاز التحكم، والعب لعبة في مكانها، و«موافق» على كاميرا يُظهرها جميعًا.
 🎁  Send a gift card	🎁  إرسال بطاقة هدية
 (not there yet: a plain ground)	(غير متوفرة بعد: خلفية سادة)
 12 hours	12 ساعة
@@ -2188,6 +2216,7 @@ YouTube videos and songs under the titles; a song plays while you stay in Glassi
 A clock with hands, here or in another city	ساعة بعقارب، هنا أو في مدينة أخرى
 A few words	بضع كلمات
 A few words of your own · OK writes them	بضع كلمات من عندك · OK لكتابتها
+A rally against Glassio · ◀ ▶ move your bat	تبادل للكرة أمام Glassio · ◀ ▶ لتحريك مضربك
 A verse of the Quran, a hadith or a quote, a new one each day · OK: the next one	آية من القرآن أو حديث أو اقتباس، جديد كل يوم · OK: التالي
 All the lights off, again on	إطفاء كل الإضاءات، ومرة أخرى لإشعالها
 Apps in the widget	التطبيقات في الأداة
@@ -2203,6 +2232,7 @@ Behind your widgets: the wallpaper, or a picture of your own	خلف أدواتك
 Beijing	بكين
 Best	الأفضل
 Big	كبير
+Blocks	المكعبات
 Blur	ضبابية
 Break the bricks with the ball · ◀ ▶ move the bat	حطّم الطوب بالكرة · ◀ ▶ لتحريك المضرب
 Calendar	التقويم
@@ -2224,6 +2254,7 @@ Ethernet	إيثرنت
 Every widget Glassio has: OK adds it to the board	كل أدوات Glassio: OK يضيفها إلى لوحة الأدوات
 Every widget takes it	تأخذه كل الأدوات
 Expert	خبير
+Falling blocks: fill the rows · ◀ ▶ move, ▲ turns, ▼ drops, OK drops at once	مكعبات متساقطة: املأ الصفوف · ◀ ▶ للتحريك، ▲ للتدوير، ▼ للإنزال، OK للإسقاط فورًا
 Feels like	درجة الإحساس
 Feels like, wind, humidity	درجة الإحساس والرياح والرطوبة
 Find the pairs in as few turns as you can · OK plays	اعثر على الأزواج المتطابقة بأقل عدد من المحاولات · OK للعب
@@ -2234,11 +2265,14 @@ Game	اللعبة
 Game over	انتهت اللعبة
 Graphite	غرافيت
 Hard	صعب
+Headlines in your language and country, or one topic, or a feed of your own · OK: the next ones	عناوين الأخبار بلغتك ودولتك، أو موضوع واحد، أو موجز خاص بك · OK: العناوين التالية
 Here	هنا
 Hidden while you are on the widgets; ▲ from the top row shows it	مخفي ما دمت على الأدوات؛ ▲ من الصف العلوي يُظهره
 Hold OK to choose apps	اضغط مطولًا على OK لاختيار التطبيقات
 Hours	صيغة الوقت
 How fast it goes	مدى سرعتها
+How fast the ball and Glassio's bat are	سرعة الكرة ومضرب Glassio
+How fast the blocks fall	سرعة سقوط المكعبات
 How many cards	عدد البطاقات
 How often a 4 comes	عدد مرات ظهور 4
 How well Glassio plays	مدى مهارة Glassio في اللعب
@@ -2247,6 +2281,8 @@ Humidity	الرطوبة
 Istanbul	إسطنبول
 Its job	وظيفتها
 Its use and heat (needs TV access)	استخدامه وحرارته (يتطلب الوصول إلى التلفاز)
+Larger	أكبر
+Largest	الأكبر
 Letters	الأحرف
 Level	المستوى
 London	لندن
@@ -2258,6 +2294,8 @@ Monday	الاثنين
 Network	الشبكة
 New Year	رأس السنة
 New York	نيويورك
+News	الأخبار
+Next five days	الأيام الخمسة القادمة
 No camera yet: Settings → Smart home → Cameras	لا توجد كاميرا بعد: الإعدادات → المنزل الذكي → الكاميرات
 No plate	بلا لوحة
 No room for it there	لا مساحة لها هناك
@@ -2266,7 +2304,7 @@ No scenes for this room	لا توجد مشاهد لهذه الغرفة
 No weather yet: Settings → Look, menu & widgets → the weather's city	لا يوجد طقس بعد: الإعدادات → المظهر والقائمة والأدوات → مدينة الطقس
 Note	ملاحظة
 Now playing	قيد التشغيل الآن
-Now, today's high and low, how it feels, wind and humidity	الآن، وأعلى وأدنى درجة اليوم، ودرجة الإحساس، والرياح، والرطوبة
+Now, today's high and low, how it feels, wind and humidity · the next five days from Wide up	الآن، أعلى وأدنى درجة اليوم، الإحساس الفعلي، الرياح والرطوبة · الأيام الخمسة القادمة من الحجم العريض فما فوق
 Ocean	المحيط
 Off: the snake comes out on the other side	إيقاف: يخرج الثعبان من الجهة الأخرى
 Offline	غير متصل
@@ -2282,8 +2320,10 @@ One job a tap away: the cameras, Hue lights off and on, the sleep timer, search,
 One of your cameras, live all the time · OK: the cameras on the whole screen	إحدى كاميراتك، مباشرة طوال الوقت · OK: الكاميرات على الشاشة كاملة
 Paris	باريس
 Passed	انقضى
+Photo frame	إطار الصور
 Picture behind the board	الصورة خلف اللوحة
 Pin as the home screen	تثبيت كشاشة رئيسية
+Ping pong	تنس الطاولة
 Pinned as the home screen · OK unpins	مثبّتة كشاشة رئيسية · OK لإلغاء التثبيت
 Plate strength	شدة اللوحة
 Prices of your symbols, green or red · the big ones with the day's graph	أسعار رموزك، بالأخضر أو الأحمر · والكبيرة مع رسم بياني لليوم
@@ -2303,6 +2343,8 @@ Show the bar only with ▲	إظهار الشريط فقط بـ ▲
 Slide the tiles together up to 2048 · OK plays	اجمع البلاطات معًا حتى 2048 · OK للعب
 Small	صغير
 Small, at the top left, never in the way (two at most)	صغيرة، في أعلى اليسار، لا تعترض الطريق أبدًا (اثنتان كحد أقصى)
+Smaller	أصغر
+Smallest	الأصغر
 Soft colours made for the widgets	ألوان هادئة مصممة للأدوات
 Sound when selected	الصوت عند التحديد
 Stocks	الأسهم
@@ -2355,6 +2397,7 @@ Week starts on	بداية الأسبوع
 Well done	أحسنت
 What is behind the home screen and what comes next · OK shows the next one	ما خلف الشاشة الرئيسية وما يأتي بعده · OK لعرض التالي
 Which camera	الكاميرا
+Wide, Large and Big sizes	الأحجام العريض والكبير والأكبر
 Widget home off: Back leaves the board	الأدوات كشاشة رئيسية متوقفة: زر الرجوع يغادر اللوحة
 Widget home on: the board is your home screen	الأدوات كشاشة رئيسية مفعّلة: اللوحة هي شاشتك الرئيسية
 Widgets picture	صورة الأدوات
@@ -2364,9 +2407,11 @@ Wind	الرياح
 With hands	بعقارب
 Words of the day	كلمات اليوم
 Write the date as 2027-01-01	اكتب التاريخ بصيغة 2027-01-01
+Your own pictures one after another: My pictures (send them from your phone) or your favourite photos · OK: the next	صورك الخاصة واحدة تلو الأخرى: صوري (أرسلها من هاتفك) أو صورك المفضلة · OK: التالية
 YYYY-MM-DD, e.g. 2027-01-01	YYYY-MM-DD، مثال: 2027-01-01
 ▶ Playing · OK pauses	▶ قيد التشغيل · OK للإيقاف المؤقت
 ◀ ▶ move the bat · Back leaves	◀ ▶ لتحريك المضرب · رجوع للخروج
+◀ ▶ move · ▲ turns · ▼ down · OK drops · Back leaves	◀ ▶ للتحريك · ▲ للتدوير · ▼ للإنزال · OK للإسقاط · رجوع للخروج
 ◀ ▶ ▲ ▼ move it · OK puts it down	◀ ▶ ▲ ▼ لنقلها · OK يضعها
 ❚❚ Paused · OK plays	❚❚ متوقف مؤقتًا · OK للتشغيل
 10 min before	قبل 10 min
@@ -2379,12 +2424,15 @@ Add a camera first: Settings → Smart home → Cameras	أضف كاميرا أو
 Add to the row	إضافة إلى الصف
 Alert	تنبيه
 Alerts for	التنبيهات لـ
+Any news site's RSS address instead (empty: Google News)	عنوان RSS لأي موقع إخباري بدلًا من ذلك (فارغ: Google News)
 API-Football key	مفتاح API-Football
 Asr	العصر
 At the time	عند حلول الوقت
 Barcelona	برشلونة
+By name	بالاسم
 Choose a city for the weather	اختر مدينة للطقس
 Days ahead	الأيام القادمة
+Each headline's site under it	اسم موقع كل عنوان أسفله
 Every match shown	كل مباراة معروضة
 Favourite teams	الفرق المفضلة
 Finding the city…	جارٍ البحث عن المدينة…
@@ -2393,6 +2441,7 @@ From	من
 From the matches of your leagues · OK adds or takes away	من مباريات دورياتك · OK للإضافة أو الإزالة
 FT	انتهت
 Goal!	هدف!
+Google News, in Glassio's language and the TV's country	Google News، بلغة Glassio ودولة التلفاز
 Hadith of the day	حديث اليوم
 Hanafi	الحنفي
 Hold OK → Open matches in: choose the app for matches	اضغط مطولًا على OK → فتح المباريات في: اختر تطبيق المباريات
@@ -2401,23 +2450,34 @@ How Fajr and Isha are worked out	طريقة حساب الفجر والعشاء
 HT	بين الشوطين
 Leagues	الدوريات
 Maghrib	المغرب
+Manage from phone → Background & screensaver → Saved on the TV (they go into My pictures)	التحكم عبر الهاتف ← الخلفية وشاشة التوقف ← المحفوظ على التلفاز (تُضاف إلى صوري)
 Method	طريقة الحساب
 min before	min قبل
+My pictures	صوري
 Needs an API-Football key	يتطلب مفتاح API-Football
+News · your own feed	الأخبار · موجزك الخاص
+Next one every	التالية كل
 Next prayer	الصلاة التالية
+No favourite photos yet: ♡ a photo in the menu's Background page	لا توجد صور مفضلة بعد: اضغط ♡ على صورة في صفحة الخلفية في القائمة
+No headlines	لا توجد عناوين
 No matches today or in the next days	لا مباريات اليوم أو في الأيام القادمة
+No pictures yet: send some from your phone (Manage from phone → Saved on the TV)	لا توجد صور بعد: أرسل بعضها من هاتفك (التحكم عبر الهاتف ← المحفوظ على التلفاز)
 No teams yet: the leagues' matches are still coming	لا فرق بعد: مباريات الدوريات لم تصل بعد
 OK adds it	OK يضيفها
 OK on the widget or on an alert opens this app (on its own page: few apps take a match from outside)	OK على الأداة أو على التنبيه يفتح هذا التطبيق (على صفحته الرئيسية: قليل من التطبيقات تقبل مباراة من الخارج)
+Only on OK	عند OK فقط
 Only their games, and their alerts	مبارياتها وتنبيهاتها فقط
 Open matches in	فتح المباريات في
 Optional · free: 100 requests a day · also the Iraqi, Egyptian, Emirati, Qatari and Moroccan leagues	اختياري · مجاني: 100 طلب يوميًا · يشمل أيضًا الدوريات العراقي والمصري والإماراتي والقطري والمغربي
 Optional · free: 12 competitions, scores a little late	اختياري · مجاني: 12 بطولة، والنتائج متأخرة قليلًا
 Options	الخيارات
+Pictures from	الصور من
 Postponed	مؤجلة
 Quote of the day	اقتباس اليوم
 Real Madrid	ريال مدريد
+Send pictures from the phone	إرسال الصور من الهاتف
 Shows	يعرض
+Shuffled	ترتيب عشوائي
 Stocks · symbols	الأسهم · الرموز
 Symbols	الرموز
 Take it out of the row	إخراجها من الصف
@@ -2427,14 +2487,18 @@ The market's symbols, with commas: AAPL, MSFT, ^GSPC, 2222.SR (the first is the 
 The weather's city (Look, menu & widgets → Weather)	مدينة الطقس (المظهر والقائمة والأدوات → الطقس)
 Time for	حان وقت
 Tomorrow	غدًا
+Topic	الموضوع
 Translation	الترجمة
 Under the Arabic, in Glassio's language	تحت النص العربي، بلغة Glassio
 Verse of the day	آية اليوم
 Where the matches come from first (the others when it doesn't answer)	مصدر المباريات الأول (والبقية عندما لا يستجيب)
 Write symbols such as AAPL, MSFT	اكتب رموزًا مثل AAPL, MSFT
+Write the feed's address, https://…	اكتب عنوان الموجز، https://…
 Your key	مفتاحك
+Your own feed	موجزك الخاص
 ◀ ▶ move it · ▲ take it out · OK puts it down	◀ ▶ لنقلها · ▲ لإخراجها · OK يضعها
 ◀ ▶ move it, OK puts it down	◀ ▶ لنقلها، وOK يضعها
 Back closes	رجوع للإغلاق
 launched on top of any app for a quick look, like the cameras	تُفتح فوق أي تطبيق لنظرة سريعة، مثل الكاميرات
 No widgets in the row yet: OK adds some	لا توجد أدوات في الشريط بعد: اضغط OK لإضافة بعضها
+▼ or Back closes	▼ أو الرجوع يغلق

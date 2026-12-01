@@ -717,6 +717,9 @@ fun GlassPanel(
     refract: Boolean = true,
     /** Keep the glass in a cached texture (off while the panel is resizing). */
     cache: Boolean = refract,
+    /** How far in from the rim the glass bends (null: from the corners' size). A panel that isn't tall wants it narrower,
+     *  or the bending reaches across it and stretches the picture into lines (the open island, his photo). */
+    rim: Dp? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     // Over the Settings screen: frosted, a little darker, reading the Settings page (see [SettingsGlass]).
@@ -724,7 +727,7 @@ fun GlassPanel(
     if (over != null && style != "amoled" && style != "bow") {
         val ref = androidx.compose.runtime.rememberUpdatedState(over)
         androidx.compose.runtime.CompositionLocalProvider(LocalOverSettings provides null, LocalGlassEnv provides over, LocalGlassEnvRef provides ref) {
-            GlassPanel(modifier, radius, "liquid", darken * SettingsGlass.DARKEN, refract, cache, content)
+            GlassPanel(modifier, radius, "liquid", darken * SettingsGlass.DARKEN, refract, cache, rim, content)
         }
         return
     }
@@ -742,7 +745,7 @@ fun GlassPanel(
             "bow" -> Box(fill.background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xF2EEEBE4), Color(0xF2E2DED5)))))
             // Glass like glass: almost no frost or tint, strong rim bending, ripples after a move.
             "water", "water_still" -> LiquidSurface(
-                fill, radius, if (refract) (env.refractionDp * 1.5f).dp else 0.dp, (radius * 1.2f).coerceIn(12.dp, 34.dp),
+                fill, radius, if (refract) (env.refractionDp * 1.5f).dp else 0.dp, rim ?: (radius * 1.2f).coerceIn(12.dp, 34.dp),
                 tint = Color.Black.copy(alpha = darken.coerceAtMost(0.9f)), sharp = true, wobble = if (refract && style == "water") env.wobble else 0f, cache = cache,
             )
             // Frosted panels slide their picture inside like the clear glass does (crossfading it ran ahead of the page).
@@ -752,7 +755,7 @@ fun GlassPanel(
                 if (darken > 0f) Box(fill.clip(shape).background(Color.Black.copy(alpha = darken)))
             }
             else -> LiquidSurface(
-                fill, radius, if (refract) env.refractionDp.dp else 0.dp, (radius * 1.1f).coerceIn(10.dp, 30.dp),
+                fill, radius, if (refract) env.refractionDp.dp else 0.dp, rim ?: (radius * 1.1f).coerceIn(10.dp, 30.dp),
                 tint = Color.Black.copy(alpha = (0.14f + darken).coerceAtMost(0.9f)), cache = cache,
             )
         }

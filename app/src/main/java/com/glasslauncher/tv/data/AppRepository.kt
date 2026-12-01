@@ -43,8 +43,15 @@ class AppRepository(private val ctx: Context, private val settings: Settings, pr
         override fun onReceive(c: Context?, i: Intent?) { reload() }
     }
 
+    /**
+     * Asks for the list again, read by one worker (asks that come while it reads make one more read). Reading every
+     * app's name opens each app's resources: on a Fire TV (#89) an install's broadcasts held the main thread 5 s.
+     */
+    private val asks = kotlinx.coroutines.channels.Channel<Unit>(kotlinx.coroutines.channels.Channel.CONFLATED)
+
     fun start() {
-        reload()
+        reloadNow()
+        Bg.io("glass-apps") { for (a in asks) reloadNow() }
         val f = IntentFilter().apply {
             addAction(Intent.ACTION_PACKAGE_ADDED); addAction(Intent.ACTION_PACKAGE_REMOVED)
             addAction(Intent.ACTION_PACKAGE_CHANGED); addDataScheme("package")
@@ -52,7 +59,15 @@ class AppRepository(private val ctx: Context, private val settings: Settings, pr
         runCatching { ctx.registerReceiver(receiver, f) }.onFailure { Glog.w("Apps: following installs", it) }
     }
 
+    /** Reads the apps again: off the main thread when asked from it (the list follows a moment later), else at once. */
     fun reload() {
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) asks.trySend(Unit) else reloadNow()
+    }
+
+    // (Reads are one at a time on their own lock; the dock's order (noteOrder, dockHeir: asked on the main thread) only
+    // waits for the short publish, never for the names being read: the review.)
+    private val scanLock = Any()
+    private fun reloadNow() = synchronized(scanLock) {
         noteOrder()
         val found = linkedMapOf<String, AppEntry>()
         fun scan(category: String, leanback: Boolean) {
@@ -79,7 +94,7 @@ class AppRepository(private val ctx: Context, private val settings: Settings, pr
         if (settings.inputsIcon) found[Inputs.DOCK_PKG] = AppEntry(Inputs.DOCK_PKG, "Inputs", ComponentName(ctx.packageName, "inputs"), true)
         if (settings.musicOn && settings.musicDock) found[com.glasslauncher.tv.ui.MusicUi.DOCK_PKG] =
             AppEntry(com.glasslauncher.tv.ui.MusicUi.DOCK_PKG, "Music", ComponentName(ctx.packageName, "music"), true)
-        _apps.value = found.values.toList()
+        synchronized(this) { _apps.value = found.values.toList() }
         // Search is on from the start since 4.1 (his decision): a dock arranged before it has no place for its icon,
         // so it gets one near the front once, as turning it on in Settings does. A new install's dock has no saved
         // order yet and puts it second by itself (ordered()).

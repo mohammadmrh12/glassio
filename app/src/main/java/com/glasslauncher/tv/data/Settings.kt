@@ -352,6 +352,14 @@ class Settings(private val ctx: Context) {
     var menuWidgets: Boolean get() = b("menuWidgets", true); set(v) = putB("menuWidgets", v)
     /** The widgets' size on the board: 1 standard, 0.82 smaller (default), 0.68 smallest; more fit when smaller. */
     var widgetsScale: Float get() = f("widgetsScale", 0.82f); set(v) = putF("widgetsScale", v.coerceIn(0.6f, 1f))
+    /** The row above the dock's own size (also over other apps and on the screensaver); until set, the board's (his ask: one size for both before). */
+    var widgetsRowScale: Float get() = if (sp("widgetsRowScale").contains("widgetsRowScale")) f("widgetsRowScale", 0.82f) else widgetsScale; set(v) = putF("widgetsRowScale", v.coerceIn(0.6f, 1f))
+    /** How much larger the widgets' small writing is: standard 1, larger 1.25 (default), largest 1.45. */
+    /** The widgets' writing solid (Medium at least, its grey lines brighter) with a light shadow under it (his ask). */
+    var widgetsSolid: Boolean get() = b("widgetsSolid", true); set(v) = putB("widgetsSolid", v)
+    /** ▼ on the screensaver brings up the widgets' row (to use, on the theme's glass) instead of the cameras. */
+    var saverDownWidgets: Boolean get() = b("saverDownWidgets", false); set(v) = putB("saverDownWidgets", v)
+    var widgetsText: Float get() = f("widgetsText", 1.25f); set(v) = putF("widgetsText", v.coerceIn(1f, 1.6f))
     /** How dark the page is behind the board (0.4-0.9). */
     /**
      * *Loop this video* (his ask, #55): the looped video (its id, else its link). Kept until it is turned off from its
@@ -962,6 +970,16 @@ class Settings(private val ctx: Context) {
     var widgetsOverApps: Boolean get() = b("widgetsOverApps", true); set(v) = putB("widgetsOverApps", v)
     /** ▶ at the widgets board's right edge goes back to the home screen (#73). */
     var widgetsEdgeExit: Boolean get() = b("widgetsEdgeExit", true); set(v) = putB("widgetsEdgeExit", v)
+    /** Touch on a tablet: "auto" (a touchscreen that isn't a TV), "on", "off" (read at start: Touch.decide). */
+    var touchMode: String get() = s("touchMode", "auto"); set(v) = putS("touchMode", v)
+    /** The widgets' lettering: "apple" (Inter spaced by size, figures of one width) or "plain" (as before). */
+    var widgetsType: String get() = s("widgetsType", "apple"); set(v) = putS("widgetsType", v)
+    /** The widgets' row at the bottom of the screensaver (EB, #73). */
+    var widgetsOnSaver: Boolean get() = b("widgetsOnSaver", false); set(v) = putB("widgetsOnSaver", v)
+    /** A game OK'd in the widgets over another app is played there, over it (EB, #73); off: Glassio opens on it. */
+    var widgetsGamesOver: Boolean get() = b("widgetsGamesOver", true); set(v) = putB("widgetsGamesOver", v)
+    /** ▶ past the dock's last app opens the widgets' board (EB, #73). */
+    var widgetsEdgeEnter: Boolean get() = b("widgetsEdgeEnter", true); set(v) = putB("widgetsEdgeEnter", v)
     var apiFootballKey: String get() = s("apiFootballKey", ""); set(v) = putS("apiFootballKey", v.trim())
     /** The screensaver starts with the video the aerial background is showing, and the background goes on with the one the screensaver ended on. */
     var saverSameVideo: Boolean get() = b("saverSameVideo", true); set(v) = putB("saverSameVideo", v)
@@ -1009,6 +1027,9 @@ class Settings(private val ctx: Context) {
     var bgClockSize: Float get() = f("bgClockSize", 0.8f); set(v) = putF("bgClockSize", v.coerceIn(0.6f, 1.6f))
     /** Depth effect: on a photo, what's in front (a mountain, a person) covers the large clock. */
     var bgDepth: Boolean get() = b("bgDepth", true); set(v) = putB("bgDepth", v)
+    /** The depth effect as it runs: never on a weak TV (Performance, Lite, Auto's light preset): its model takes memory
+     *  a TV of 1-2 GB doesn't have (his ask, after #85). */
+    val depthNow: Boolean get() = bgDepth && !lean
     /** Sharp corners for the menu, the dock and the icons (no rounding). */
     var squareCorners: Boolean get() = b("squareCorners", false); set(v) = putB("squareCorners", v)
     /** Large clock: "theme" (glass numerals in the glass themes, black on Black on white) or "white". */

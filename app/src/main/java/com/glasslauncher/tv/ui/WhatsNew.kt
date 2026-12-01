@@ -42,7 +42,7 @@ import com.glasslauncher.tv.GlassApp
  */
 object WhatsNew {
     /** Bumped when the tour has new pages: everyone who updates sees it once. */
-    const val ID = 77
+    const val ID = 78
 
     /** [support]: the page ends with "Send a gift card" and "Done" instead of "Next". */
     class Page(val title: String, val points: List<String>, val where: String, val qr: String? = null, val support: Boolean = false)
@@ -71,6 +71,13 @@ object WhatsNew {
             "Something wrong? Settings → About → Report a problem.",
             "Press ▶ to see what's new.",
         ), "Settings → About → What's new"),
+        // (New in 5.4.)
+        Page("New in 5.4", listOf(
+            "▼ on the screensaver can bring up your widgets over it: use them with the remote, play a game right there, OK on a camera shows them all.",
+            "New widgets: Ping pong, Blocks, News and a Photo frame; the weather shows the next five days; ▶ past the dock's last app opens the board.",
+            "Clearer widgets: bolder, larger writing with a light shadow; the board and the row each have their own size.",
+            "▲ on the screensaver always opens the island, and Play there starts your music where it left off. Tablets can use Glassio by touch.",
+        ), "Settings → Look, menu & widgets · Settings → Background & screensaver"),
         // (New in 5.3.)
         Page("Widgets everywhere", listOf(
             "Your widgets in a row above the dock when the Widgets icon is selected, with their own order: hold OK to move one, take it out or set it up; ＋ adds more.",

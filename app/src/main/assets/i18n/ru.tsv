@@ -304,6 +304,7 @@ A code that starts with GL2- (or an older GL1- one). Small letters, spaces and d
 A colour each	Свой цвет для каждого
 A direct .mp4 / .mov link (Manage from phone can also save it to the TV)	Прямая ссылка на .mp4 / .mov (через «Управление с телефона» её тоже можно сохранить на ТВ)
 A direct .mp4 / .mov link, or a YouTube video's link (Manage from phone can also save it to the TV)	Прямая ссылка .mp4 / .mov или ссылка на видео YouTube (через «Управление с телефона» его тоже можно сохранить на ТВ)
+A game chosen in the widgets over another app is played there, over it (the app goes on behind); off: Glassio opens on it	Игра, выбранная в виджетах поверх другого приложения, идёт прямо там, поверх него (приложение работает дальше позади); выкл.: Glassio открывается на ней
 A list of the places it can be watched in, the first of them at once (services first, then Nuvio, then Stremio), or always one app: the list comes up when that app can't open the title	Список мест, где можно посмотреть, первое открывается сразу (сначала сервисы, потом Nuvio, потом Stremio), либо всегда одно приложение: список появляется, когда это приложение не может открыть заголовок
 A list of your earlier searches under the bar while it is empty: OK on one searches it again	Список прежних запросов под строкой, пока она пуста: OK на одном ищет его снова
 A live camera in the corner, over any app	Живая камера в углу поверх любого приложения
@@ -327,6 +328,7 @@ A soft light over the top of each plate, like polished glass: how strong it is	�
 A song name too long for the island scrolls by (off: shortened with …)	Слишком длинное название песни прокручивается в островке (выкл.: сокращается до …)
 A song plays under the search	Песня играет под поиском
 A song's words beside the player, in time with it, lighting as they are sung. Found by the song's name and artist (only those are sent, to the sources below). The player's and the island's lyrics buttons do the same	Текст песни рядом с плеером, в такт музыке, подсвечивается по мере пения. Ищется по названию и исполнителю (отправляются только они, источникам ниже). Кнопки текста в плеере и на островке делают то же самое
+A tablet: a tap is OK, a long press holds OK, a swipe moves like the arrows (applies the next time Glassio starts)	Планшет: касание — это OK, долгое нажатие — удержание OK, свайп работает как стрелки (с следующего запуска Glassio)
 A tall poster or a wide card with the title's backdrop. The name, the year and the rating are inside the picture, like a Continue Watching card of the Library	Вертикальный постер или широкая карточка с фоном тайтла. Название, год и рейтинг — внутри картинки, как на карточке «Продолжить просмотр» в Библиотеке
 A title here opens in its own app: Nuvio Legacy, Nuvio or Stremio (Trakt and Simkl titles: Open titles in)	Фильм отсюда открывается в своём приложении: Nuvio Legacy, Nuvio или Stremio (фильмы Trakt и Simkl: «Открывать фильмы в»)
 A title that is on Netflix, Apple TV, Prime Video or Disney+ opens on its own page in that app, if it is installed; a title from an app's catalogs, in that app. Any other title opens as before	Фильм из Netflix, Apple TV, Prime Video или Disney+ открывается на своей странице в этом приложении, если оно установлено; фильм из каталогов приложения — в этом приложении. Остальные открываются как раньше
@@ -429,6 +431,7 @@ Aqara (through HomeKit), Frigate, Ring, Tapo… any camera Home Assistant shows.
 Around the settings button (it fills in white when selected)	Вокруг кнопки настроек (при выборе заливается белым)
 Arrange apps	Расположить приложения
 Artwork	Постеры
+As before	Как раньше
 As before Hue Sync	Как до Hue Sync
 As Glassio shows this profile. Empty: the name it has in Nuvio	Как Glassio показывает этот профиль. Пусто: имя из Nuvio
 As in Nuvio	Как в Nuvio
@@ -450,6 +453,8 @@ Auto ·	Авто ·
 Auto-hide	Автоскрытие
 Auto-hide the top bar	Автоскрытие верхней панели
 Auto-play	Автовоспроизведение
+Automatic · off	Автоматически · выкл.
+Automatic · on	Автоматически · вкл.
 Automatic: one row when the cameras fit at this size, else a grid (two by two, three by three past four). They never go past the screen's edges	Автоматически: один ряд, если камеры помещаются в этом размере, иначе сетка (2 на 2, 3 на 3 при числе камер больше четырёх). Они никогда не выходят за края экрана
 Automatic: what you change on the main TV shows here a moment later. Manual: only when you press Sync now	Автоматически: то, что вы меняете на главном ТВ, появляется здесь через мгновение. Вручную: только по нажатию «Синхронизировать»
 Automatic: your background with see-through glass over a video, else the song's artwork. Your background: your video or picture stays behind the player. The song's artwork: its picture fills the page	Автоматически: ваш фон при прозрачном стекле поверх видео, иначе обложка песни. Ваш фон: ваше видео или картинка остаётся за плеером. Обложка песни: её изображение заполняет страницу
@@ -489,6 +494,7 @@ Black AMOLED	Чёрный AMOLED
 Black on white	Чёрное на белом
 Blink it	Мигнуть
 Blurred card	Размытая карточка
+Board size	Размер панели
 Bold text	Жирный текст
 Bottom	Снизу
 Bottom left	Снизу слева
@@ -498,6 +504,7 @@ Bridge	Мост
 Bridge address	Адрес моста
 Brightness	Яркость
 Brightness only ·	Только яркость ·
+Brings up the cameras, or your widgets' row over it to use (◀ ▶ OK, a game played right there); Back closes them	Показывает камеры или ваш ряд виджетов поверх для использования (◀ ▶ OK, игра запускается прямо там); «Назад» закрывает
 Button look	Вид кнопок
 Buttons	Кнопки
 Buttons in other apps need the Home button service: System → Home button opens Glassio.	Кнопки в других приложениях требуют службу кнопки Home: Система → Home открывает Glassio.
@@ -657,6 +664,7 @@ Empty: the name in Nuvio	Пусто: имя из Nuvio
 Entertainment	Развлечения
 Every	Каждые
 Every app · press again to close it	Любое приложение · нажмите ещё раз, чтобы закрыть
+Every clock: the top bar, the menu, the island, the screensaver and the large clock	Все часы: верхняя панель, меню, остров, заставка и большие часы
 Every hidden title is back	Все скрытые фильмы возвращены
 Every hour	Каждый час
 Every Hue light	Все лампы Hue
@@ -741,6 +749,7 @@ Front Door	Входная дверь
 Frosted Glass	Матовое стекло
 Full webhook URL from your Home Assistant	Полный URL вебхука из вашего Home Assistant
 Game previews, the weather's sky, a clock's seconds, the music's bars. Only the selected one: the rest stand still, lighter on the TV	Превью игр, небо погоды, секунды часов, полоски музыки. Только у выбранного: остальные стоят, телевизору легче
+Games over other apps	Игры поверх других приложений
 GB	ГБ
 Gear	Шестерёнка
 Genres line	Строка жанров
@@ -967,6 +976,7 @@ Lights that follow the screen	Лампы, следующие за экраном
 Like a MacBook's notch, instead of floating below the top	Как вырез MacBook, а не парящий под верхним краем
 Like Apple TV	Как в Apple TV
 Like Apple TV: each title shows several of its pictures (needs the TMDB token)	Как в Apple TV: каждый фильм показывает несколько своих картинок (нужен токен TMDB)
+Like Apple's	Как у Apple
 Like Philips lights	Как лампы Philips
 Like tvOS: icons stay white, the selected one shows its colours	Как в tvOS: значки остаются белыми, выбранный показывает свои цвета
 Lines	Линии
@@ -1142,6 +1152,7 @@ Nuvio's picture by itself	Изображение Nuvio автоматическ�
 Nuvio, Trakt, Simkl or Stremio, with a dot in its colour	Nuvio, Trakt, Simkl или Stremio, с точкой его цвета
 Off (OK opens Settings)	Выкл. (OK открывает Настройки)
 Off by itself: one failed to play on this TV (a green or black picture). Only H.264 videos play, without Amazon's	Выключено автоматически: одно видео не воспроизвелось на этом ТВ (зелёная или чёрная картинка). Воспроизводятся только видео H.264, без видео Amazon
+Off in Performance and Lite (its model needs memory a light TV doesn't have)	Выключено в режимах «Производительность» и «Лёгкий» (модели нужна память, которой у слабого ТВ нет)
 Off while the type is the TV's screensaver app (another process). On: the type becomes Videos, shown on the home screen itself	Выкл., пока тип — приложение заставки ТВ (другой процесс). Вкл.: тип становится «Видео», показ идёт прямо на главном экране
 Off: any device at home can show the pop-up. On: Home Assistant adds the header X-Glassio-Token (or ?token= in the link)	Выкл.: окно может показать любое устройство дома. Вкл.: Home Assistant добавляет заголовок X-Glassio-Token (или ?token= в ссылке)
 Off: holding OK locks a video, as always. On: a small menu to keep it or never show it again	Выкл.: удержание OK, как обычно, закрепляет видео. Вкл.: небольшое меню — оставить его или больше не показывать
@@ -1359,6 +1370,7 @@ Room	Комната
 Room between icons	Промежуток между значками
 Round	Круг
 Row in the menu	Строка в меню
+Row size	Размер ряда
 Rows	Ряды
 Rows above the dock	Ряды над доком
 Rows from:	Ряды из:
@@ -1493,17 +1505,15 @@ Slides loaded before you get to them	Слайды загружаются зар�
 Small at the top left, two at most · OK pins or unpins	Маленькие слева вверху, не больше двух · OK закрепляет или открепляет
 Small cards above the dock over your own background	Маленькие карточки над доком поверх собственного фона
 Small widgets pinned at the top left of the home screen (two at most): the clock, stocks, a game's score…	Маленькие виджеты, закреплённые слева вверху главного экрана (не больше двух): часы, акции, счёт игры…
-Smaller	Мельче
 Smaller icons, with the same room between them	Значки меньше, промежуток между ними тот же
 Smaller makes the dock and its icons narrower	Меньше — уже док и его значки
 Smaller posters leave more room at the sides	Меньшие постеры оставляют больше места по бокам
-Smaller: more of them on the board	Мельче: больше на панели
-Smallest	Самые мелкие
 Smart home	Умный дом
 Smooth	Плавно
 Smoothest: lighter pictures, quick fades, flat glass	Максимальная плавность: лёгкие картинки, быстрое затухание, плоское стекло
 Software	Программное
 Software keeps the TV's own video playing while a camera shows (some TVs stopped it)	Программное сохраняет воспроизведение видео ТВ, пока показывается камера (на некоторых ТВ оно останавливалось)
+Solid writing	Плотный текст
 Someone is at the door	Кто-то у двери
 Song and artist	Песня и исполнитель
 Sound	Звук
@@ -1515,6 +1525,7 @@ Sources without a direct address (marked P2P). Stremio plays them only where its
 Space	Отступ
 Space between posters	Отступ между постерами
 Space for saved videos	Место для сохранённых видео
+Spaced by size like Apple's widgets, digits of one width (a clock or a score never shifts); or as before	Интервал по размеру, как в виджетах Apple, цифры одной ширины (часы и счёт не сдвигаются); или как раньше
 Speed	Скорость
 Square	Квадрат
 Square, round, a wider rectangle, or the icon alone with nothing behind it	Квадрат, круг, более широкий прямоугольник или один значок без фона
@@ -1642,6 +1653,7 @@ The photo on screen now (also in the menu's Background page)	Фото, кото�
 The place, credit, time, date and weather over your photos or videos	Место, автор, время, дата и погода поверх ваших фото или видео
 The row at the top of the results. The others follow in their usual order	Ряд вверху результатов. Остальные идут в обычном порядке
 The row spans the screen whatever the icons' size: with smaller icons more of them show. Off: only as many as Apps in a row says	Ряд занимает весь экран при любом размере значков: чем они меньше, тем больше их видно. Выкл.: только столько, сколько задано в «Приложений в ряду»
+The row's widgets at the bottom of the screensaver, to look at	Виджеты ряда внизу заставки, просто для просмотра
 The same look, lighter on memory and processor: fewer pictures kept ready, less work in the background	Тот же внешний вид, но меньше нагрузка на память и процессор: меньше готовых картинок, меньше фоновой работы
 The same PIN again	Повторите PIN
 The screensaver starts with the video playing here, where it was, and the background goes on with the one it ended on. Lighter on a TV with little memory	Заставка начинается с видео, которое идёт здесь, с того же места, а фон продолжает тем, на котором она закончилась. Легче для ТВ с малой памятью
@@ -1680,6 +1692,10 @@ The welcome screen: restore, catalogs, accounts and theme	Экран приве�
 The Widgets remote button in another app shows your widgets over it, for a quick look (needs the Home button service); off: it opens Glassio	Кнопка пульта «Виджеты» в другом приложении показывает ваши виджеты поверх него, чтобы быстро взглянуть (нужна служба кнопки Home); если выключено, открывает Glassio
 The widgets' board as your home screen, on and off	Панель виджетов как главный экран, вкл. и выкл.
 The widgets' board over the home screen · press again to close	Панель виджетов поверх главного экрана · нажмите ещё раз, чтобы закрыть
+The widgets' size in the row above the dock, over other apps and on the screensaver	Размер виджетов в ряду над доком, поверх других приложений и на заставке
+The widgets' size on the board and in Widget home · smaller: more of them on it	Размер виджетов на панели и в режиме «Виджеты как главный экран» · меньше: помещается больше
+The widgets' small writing (names, days, lines under the numbers); the big numbers keep their size	Мелкий текст виджетов (названия, дни, строки под числами); крупные числа сохраняют размер
+The widgets' writing never thin, its grey lines brighter, with a light shadow under it	Текст виджетов никогда не тонкий, серые строки светлее, с лёгкой тенью снизу
 The words also show over the screensaver's videos while a song plays (never over the posters or trailers). The island's lyrics button (▲ on the screensaver) turns Lyrics on and off	Текст также показывается поверх видео заставки, пока играет песня (но не поверх постеров и трейлеров). Кнопка текста на островке (▲ на заставке) включает и выключает тексты песен
 The words Pexels and Pixabay search for, from a list (or type your own above)	Слова, по которым ищут Pexels и Pixabay, из списка (или введите свои выше)
 Their look	Их вид
@@ -1727,6 +1743,7 @@ Top left	Сверху слева
 Top right	Сверху справа
 Torrents	Торренты
 Total titles	Всего фильмов
+Touch	Касание
 Trailer button	Кнопка трейлера
 Trailer subtitles and their size are set once, with the carousel's trailers	Субтитры трейлеров и их размер задаются один раз, вместе с трейлерами карусели
 Trailers	Трейлеры
@@ -1850,7 +1867,7 @@ White shades only: the nearest warm or cold white ·	Только оттенки
 Whole tile grows	Растёт вся плитка
 Wide	Широкие
 Widget home	Виджеты как главный экран
-Widget size	Размер виджетов
+Widget lettering	Шрифт виджетов
 Widget store	Магазин виджетов
 Widgets	Виджеты
 Window	Окно
@@ -1871,6 +1888,7 @@ Words	Слова
 Words from a list	Слова из списка
 Write	Написать
 Write a few more words, so the problem can be found	Напишите ещё несколько слов, чтобы можно было найти проблему
+Writing size	Размер текста
 Your add-ons	Ваши дополнения
 Your add-ons and the catalogs chosen from them	Ваши дополнения и выбранные из них каталоги
 Your background	Ваш фон
@@ -1896,6 +1914,7 @@ Your video background and trailers, live	Ваш видеофон и трейле
 Your video background, live	Ваш видеофон, вживую
 Your widgets	Ваши виджеты
 Your widgets and the widget store	Ваши виджеты и магазин виджетов
+Your widgets' row over the screensaver to use (◀ ▶ OK, a game played right there), or the cameras	Ваш ряд виджетов поверх заставки для использования (◀ ▶ OK, игра запускается прямо там) или камеры
 Your YouTube videos and playlists: each one on or off	Ваши видео и плейлисты YouTube: каждый вкл. или выкл.
 YouTube lists	Списки YouTube
 YouTube opens in	YouTube открывается в
@@ -1905,10 +1924,12 @@ Zone	Зона
 }} arrives	}} поступает
 }}) too. One that's already here isn't added twice	}}) тоже. Уже имеющийся не добавляется повторно
 }}. What you pause in any app that uses Trakt (official Nuvio, Nuvio Arc, Re-Shaped, Stremio…)	}}. Что вы ставите на паузу в любом приложении с Trakt (официальный Nuvio, Nuvio Arc, Re-Shaped, Stremio…)
+▶ at the dock's end opens the board	▶ в конце дока открывает панель
 ▶ at the edge leaves the board	▶ у края уводит с панели
 ▶ in the menu turns it into a small player	▶ в меню превращает его в маленький плеер
 ▶ on the last widget of a row goes back to the home screen, like a page swiped away	▶ на последнем виджете ряда возвращает на главный экран, как пролистанная страница
-▼ on the screensaver brings them up from the bottom (Back or ▼ again closes them)	▼ на заставке выводит их снизу (Back или ещё раз ▼ закрывает)
+▶ past the dock's last app opens your widgets, like a page to the right (not with the strip dock, which goes round)	▶ после последнего приложения в доке открывает ваши виджеты, как страницу справа (не с доком от края до края, который идёт по кругу)
+▼ on the screensaver	▼ на заставке
 ◀ higher · lower ▶	◀ выше · ниже ▶
 ◀ ▶ to change · OK when done	◀ ▶ изменить · OK когда готово
 ⚠ Problem	⚠ Проблема
@@ -1960,7 +1981,6 @@ Your catalogs, Continue Watching and Library. Sign in with your phone	Ваши �
 All widgets	Все виджеты
 Black icons	Чёрные значки
 Black plate	Чёрная подложка
-Cameras on ▼	Камеры по ▼
 Carousel buttons	Кнопки карусели
 Choose a picture first: Glassio settings → Background & screensaver → My pictures & videos	Сначала выберите картинку: настройки Glassio → Фон и заставка → Мои картинки и видео
 Cinematic	Кино
@@ -2000,6 +2020,7 @@ Next video	Следующее видео
 No inputs found. On a TV they come from its own list; on a box like the Google TV Streamer from HDMI-CEC (allow TV access: Glassio settings → System).	Входы не найдены. На ТВ они берутся из его списка; на приставке вроде Google TV Streamer — из HDMI-CEC (разрешите доступ к ТВ: настройки Glassio → Система).
 No music files yet: send them from Manage from phone → Background & screensaver → Music	Музыкальных файлов пока нет: отправьте их из Управление с телефона → Фон и заставка → Музыка
 No video on screen yet	На экране пока нет видео
+Off · light mode	Выкл. · лёгкий режим
 OK again to disconnect	Ещё раз OK, чтобы отключить
 OK: multi-view	OK: мультипросмотр
 Outline	Контур
@@ -2023,6 +2044,7 @@ White icons	Белые значки
 White plate	Белая подложка
 Whole screen	Весь экран
 Whole tile	Вся плитка
+Widgets on the screensaver	Виджеты на заставке
 With the picture	По картинке
 Won't show again · Settings → Background & screensaver → Videos → Hidden videos brings it back	Больше не будет показано · вернуть можно в Настройки → Фон и заставка → Видео → Скрытые видео
 screensaver did not start	заставка не запустилась
@@ -2059,6 +2081,7 @@ Away in another app for a while, Glassio lets its pictures go and brings them ba
 Buttons that send no key code (some remotes' Netflix button) can be given a job too.	Кнопкам, которые не отправляют код клавиши (кнопка Netflix на некоторых пультах), тоже можно назначить действие.
 Catalogs for apps: with Netflix, Apple TV or Prime Video selected in the dock, the carousel shows that app's titles.	Каталоги для приложений: когда в доке выбрано Netflix, Apple TV или Prime Video, карусель показывает названия этого приложения.
 Change the theme, language, screensaver and more from your phone.	Меняйте тему, язык, заставку и многое другое с телефона.
+Clearer widgets: bolder, larger writing with a light shadow; the board and the row each have their own size.	Виджеты понятнее: более жирный и крупный текст с лёгкой тенью; у панели и ряда свой размер.
 Clock style, one row for the screensaver and one for the background: the large clock, an analog one, Apple's or Netflix's small one, or none.	Стиль часов, одна строка для заставки и одна для фона: большие часы, стрелочные, маленькие в стиле Apple или Netflix либо без часов.
 Clocks	Часы
 Connect your Jellyfin server with a code (Quick Connect), nothing to type.	Подключите сервер Jellyfin по коду (Quick Connect), ничего не вводя.
@@ -2096,8 +2119,10 @@ More in the menu	Больше в меню
 Multi-view never goes past the screen: four cameras two by two, as big as the screen allows.	Мультипросмотр больше не выходит за экран: четыре камеры 2 на 2, насколько велик позволяет экран.
 Music icon in the dock · Settings → Music & app rows	Значок музыки в доке · Настройки → Музыка и ряды приложений
 New in 5.1	Новое в 5.1
+New in 5.4	Новое в 5.4
 New job: close the app in front and come back to Glassio.	Новое действие: закрыть приложение на экране и вернуться в Glassio.
 New Settings	Новые настройки
+New widgets: Ping pong, Blocks, News and a Photo frame; the weather shows the next five days; ▶ past the dock's last app opens the board.	Новые виджеты: пинг-понг, блоки, новости и фоторамка; погода показывает следующие пять дней; ▶ после последнего приложения в доке открывает панель.
 New widgets: prayer times, football and other sports with live scores, stocks, and a verse, hadith or quote of the day.	Новые виджеты: время намаза, футбол и другие виды спорта с живым счётом, акции и аят, хадис или цитата дня.
 New: what this version added. Changed: every setting you changed, with Back to default.	Новое: что добавила эта версия. Изменено: каждая изменённая вами настройка, с кнопкой «Вернуть по умолчанию».
 Nine languages	Девять языков
@@ -2142,6 +2167,7 @@ Settings → Background & screensaver → Continue Watching cards	Настрой
 Settings → Catalogs & add-ons	Настройки → Каталоги и дополнения
 Settings → Continue Watching & Library → Search	Настройки → Continue Watching & Library → Search
 Settings → Dock & icons → Floating icons, no dock	Настройки → Док и значки → Парящие значки, без дока
+Settings → Look, menu & widgets · Settings → Background & screensaver	Настройки → Вид, меню и виджеты · Настройки → Фон и заставка
 Settings → Look, menu & widgets → Colour	Настройки → Вид, меню и виджеты → Цвет
 Settings → Look, menu & widgets → Share this look	Настройки → Вид, меню и виджеты → Поделиться этим видом
 Settings → Music & app rows → Lyrics	Настройки → Музыка и ряды приложений → Тексты песен
@@ -2187,6 +2213,8 @@ Your streaming apps	Ваши стриминговые приложения
 Your whole look as one short code: read it off the TV, scan it, or copy it from Manage from phone.	Весь ваш вид одним коротким кодом: прочитайте его с ТВ, отсканируйте или скопируйте в Управление с телефона.
 Your widgets in a row above the dock when the Widgets icon is selected, with their own order: hold OK to move one, take it out or set it up; ＋ adds more.	Ваши виджеты в ряд над доком, когда выбран значок «Виджеты», в своём порядке: удерживайте OK, чтобы переместить, убрать или настроить; ＋ добавляет ещё.
 YouTube videos and songs under the titles; a song plays while you stay in Glassio.	Видео YouTube и песни под фильмами; песня играет, а вы остаётесь в Glassio.
+▲ on the screensaver always opens the island, and Play there starts your music where it left off. Tablets can use Glassio by touch.	▲ на заставке всегда открывает остров, а воспроизведение там продолжает музыку с того же места. На планшетах Glassio работает касанием.
+▼ on the screensaver can bring up your widgets over it: use them with the remote, play a game right there, OK on a camera shows them all.	▼ на заставке может показать ваши виджеты поверх неё: управляйте пультом, играйте прямо там, OK на камере показывает все.
 🎁  Send a gift card	🎁  Отправить подарочную карту
 (not there yet: a plain ground)	(ещё нет: простой фон)
 12 hours	12 часов
@@ -2194,6 +2222,7 @@ YouTube videos and songs under the titles; a song plays while you stay in Glassi
 A clock with hands, here or in another city	Часы со стрелками, здесь или в другом городе
 A few words	Несколько слов
 A few words of your own · OK writes them	Несколько ваших слов · OK — написать
+A rally against Glassio · ◀ ▶ move your bat	Розыгрыш против Glassio · ◀ ▶ двигают вашу ракетку
 A verse of the Quran, a hadith or a quote, a new one each day · OK: the next one	Аят Корана, хадис или цитата, каждый день новые · OK: следующий
 All the lights off, again on	Выключить все лампы, затем снова включить
 Apps in the widget	Приложения в виджете
@@ -2209,6 +2238,7 @@ Behind your widgets: the wallpaper, or a picture of your own	За вашими �
 Beijing	Пекин
 Best	Рекорд
 Big	Огромный
+Blocks	Блоки
 Blur	Размытие
 Break the bricks with the ball · ◀ ▶ move the bat	Разбейте кирпичи мячом · ◀ ▶ двигают ракетку
 Breakout	Арканоид
@@ -2230,6 +2260,7 @@ Easy	Легко
 Every widget Glassio has: OK adds it to the board	Все виджеты Glassio: OK добавляет на панель
 Every widget takes it	Действует на все виджеты
 Expert	Эксперт
+Falling blocks: fill the rows · ◀ ▶ move, ▲ turns, ▼ drops, OK drops at once	Падающие блоки: заполняйте ряды · ◀ ▶ двигать, ▲ повернуть, ▼ вниз, OK сбросить сразу
 Feels like	Ощущается как
 Feels like, wind, humidity	Ощущается как, ветер, влажность
 Find the pairs in as few turns as you can · OK plays	Найдите пары за как можно меньшее число ходов · OK — играть
@@ -2240,11 +2271,14 @@ Game	Игра
 Game over	Игра окончена
 Graphite	Графит
 Hard	Сложно
+Headlines in your language and country, or one topic, or a feed of your own · OK: the next ones	Заголовки на вашем языке и для вашей страны, или одна тема, или ваша собственная лента · OK: следующие
 Here	Здесь
 Hidden while you are on the widgets; ▲ from the top row shows it	Скрыта, пока вы в виджетах; ▲ с верхнего ряда показывает её
 Hold OK to choose apps	Удерживайте OK, чтобы выбрать приложения
 Hours	Формат часов
 How fast it goes	Как быстро
+How fast the ball and Glassio's bat are	Скорость мяча и ракетки Glassio
+How fast the blocks fall	Скорость падения блоков
 How many cards	Сколько карточек
 How often a 4 comes	Как часто выпадает 4
 How well Glassio plays	Насколько хорошо играет Glassio
@@ -2253,6 +2287,8 @@ Humidity	Влажность
 Istanbul	Стамбул
 Its job	Действие
 Its use and heat (needs TV access)	Нагрузка и температура (нужен доступ к ТВ)
+Larger	Крупнее
+Largest	Самый крупный
 Letters	Буквы
 Level	Уровень
 London	Лондон
@@ -2264,6 +2300,8 @@ Monday	Понедельник
 Network	Сеть
 New Year	Новый год
 New York	Нью-Йорк
+News	Новости
+Next five days	Следующие пять дней
 No camera yet: Settings → Smart home → Cameras	Камер пока нет: Настройки → Умный дом → Камеры
 No plate	Без подложки
 No room for it there	Там для него нет места
@@ -2272,7 +2310,7 @@ No scenes for this room	Для этой комнаты нет сцен
 No weather yet: Settings → Look, menu & widgets → the weather's city	Погоды пока нет: Настройки → Вид, меню и виджеты → город для погоды
 Note	Заметка
 Now playing	Сейчас играет
-Now, today's high and low, how it feels, wind and humidity	Сейчас, максимум и минимум на сегодня, ощущаемая температура, ветер и влажность
+Now, today's high and low, how it feels, wind and humidity · the next five days from Wide up	Сейчас, максимум и минимум сегодня, ощущается как, ветер и влажность · следующие пять дней начиная с размера «Широкий»
 Ocean	Океан
 Off: the snake comes out on the other side	Выкл.: змейка выходит с другой стороны
 Offline	Не в сети
@@ -2288,8 +2326,10 @@ One job a tap away: the cameras, Hue lights off and on, the sleep timer, search,
 One of your cameras, live all the time · OK: the cameras on the whole screen	Одна из ваших камер, всегда в прямом эфире · OK: камеры на весь экран
 Paris	Париж
 Passed	Прошло
+Photo frame	Фоторамка
 Picture behind the board	Картинка за панелью
 Pin as the home screen	Закрепить как главный экран
+Ping pong	Пинг-понг
 Pinned as the home screen · OK unpins	Закреплена как главный экран · OK открепляет
 Plate strength	Сила подложки
 Prices of your symbols, green or red · the big ones with the day's graph	Цены ваших тикеров, зелёные или красные · у больших — график за день
@@ -2309,6 +2349,8 @@ Show the bar only with ▲	Показывать панель только по �
 Slide the tiles together up to 2048 · OK plays	Сдвигайте плитки, чтобы собрать 2048 · OK — играть
 Small	Маленький
 Small, at the top left, never in the way (two at most)	Маленькие, слева вверху, никогда не мешают (не больше двух)
+Smaller	Мельче
+Smallest	Самые мелкие
 Snake	Змейка
 Soft colours made for the widgets	Мягкие цвета, созданные для виджетов
 Sound when selected	Звук при выборе
@@ -2362,6 +2404,7 @@ Week starts on	Неделя начинается с
 Well done	Отлично
 What is behind the home screen and what comes next · OK shows the next one	Что за главным экраном и что будет дальше · OK показывает следующее
 Which camera	Какая камера
+Wide, Large and Big sizes	Размеры «Широкий», «Большой» и «Очень большой»
 Widget home off: Back leaves the board	Виджеты как главный экран выкл.: «Назад» покидает панель
 Widget home on: the board is your home screen	Виджеты как главный экран вкл.: панель — ваш главный экран
 Widgets picture	Картинка виджетов
@@ -2371,9 +2414,11 @@ Wind	Ветер
 With hands	Со стрелками
 Words of the day	Слова дня
 Write the date as 2027-01-01	Напишите дату в виде 2027-01-01
+Your own pictures one after another: My pictures (send them from your phone) or your favourite photos · OK: the next	Ваши картинки одна за другой: Мои картинки (отправьте с телефона) или избранные фото · OK: следующая
 YYYY-MM-DD, e.g. 2027-01-01	YYYY-MM-DD, напр. 2027-01-01
 ▶ Playing · OK pauses	▶ Играет · OK — пауза
 ◀ ▶ move the bat · Back leaves	◀ ▶ двигают ракетку · «Назад» — выйти
+◀ ▶ move · ▲ turns · ▼ down · OK drops · Back leaves	◀ ▶ двигать · ▲ повернуть · ▼ вниз · OK сбросить · Назад — выход
 ◀ ▶ ▲ ▼ move it · OK puts it down	◀ ▶ ▲ ▼ двигают · OK ставит
 ❚❚ Paused · OK plays	❚❚ Пауза · OK — играть
 10 min before	За 10 мин
@@ -2386,11 +2431,14 @@ Add a camera first: Settings → Smart home → Cameras	Сначала доба�
 Add to the row	Добавить в ряд
 Alert	Оповещение
 Alerts for	Оповещения для
+Any news site's RSS address instead (empty: Google News)	Вместо этого RSS-адрес любого новостного сайта (пусто: Google News)
 API-Football key	Ключ API-Football
 Asr	Аср
 At the time	В момент наступления
+By name	По названию
 Choose a city for the weather	Выберите город для погоды
 Days ahead	Дней вперёд
+Each headline's site under it	Сайт каждого заголовка под ним
 Every match shown	Все показанные матчи
 Favourite teams	Любимые команды
 Finding the city…	Ищем город…
@@ -2399,6 +2447,7 @@ From	Источник
 From the matches of your leagues · OK adds or takes away	Из матчей ваших лиг · OK добавляет или убирает
 FT	Конец
 Goal!	Гол!
+Google News, in Glassio's language and the TV's country	Google News на языке Glassio и для страны ТВ
 Hadith of the day	Хадис дня
 Hanafi	Ханафитский
 Hold OK → Open matches in: choose the app for matches	Удерживайте OK → Открывать матчи в: выберите приложение для матчей
@@ -2407,22 +2456,33 @@ How Fajr and Isha are worked out	Как рассчитываются Фаджр 
 HT	Перерыв
 Leagues	Лиги
 Maghrib	Магриб
+Manage from phone → Background & screensaver → Saved on the TV (they go into My pictures)	Управление с телефона → Фон и заставка → Сохранённые на ТВ (попадают в Мои картинки)
 Method	Метод
 min before	мин до
+My pictures	Мои картинки
 Needs an API-Football key	Нужен ключ API-Football
+News · your own feed	Новости · ваша лента
+Next one every	Следующая каждые
 Next prayer	Следующий намаз
+No favourite photos yet: ♡ a photo in the menu's Background page	Избранных фото пока нет: отметьте ♡ фото на странице «Фон» в меню
+No headlines	Нет заголовков
 No matches today or in the next days	Нет матчей сегодня и в ближайшие дни
+No pictures yet: send some from your phone (Manage from phone → Saved on the TV)	Картинок пока нет: отправьте их с телефона (Управление с телефона → Сохранённые на ТВ)
 No teams yet: the leagues' matches are still coming	Команд пока нет: матчи лиг ещё загружаются
 OK adds it	OK добавляет
 OK on the widget or on an alert opens this app (on its own page: few apps take a match from outside)	OK на виджете или на оповещении открывает это приложение (на его собственной странице: немногие приложения принимают матч извне)
+Only on OK	Только по OK
 Only their games, and their alerts	Только их матчи и их оповещения
 Open matches in	Открывать матчи в
 Optional · free: 100 requests a day · also the Iraqi, Egyptian, Emirati, Qatari and Moroccan leagues	Необязательно · бесплатно: 100 запросов в день · также лиги Ирака, Египта, ОАЭ, Катара и Марокко
 Optional · free: 12 competitions, scores a little late	Необязательно · бесплатно: 12 турниров, счёт с небольшой задержкой
 Options	Параметры
+Pictures from	Картинки из
 Postponed	Перенесён
 Quote of the day	Цитата дня
+Send pictures from the phone	Отправить картинки с телефона
 Shows	Показывает
+Shuffled	Вперемешку
 Stocks · symbols	Акции · тикеры
 Symbols	Тикеры
 Take it out of the row	Убрать из ряда
@@ -2432,14 +2492,18 @@ The market's symbols, with commas: AAPL, MSFT, ^GSPC, 2222.SR (the first is the 
 The weather's city (Look, menu & widgets → Weather)	Город из погоды (Вид, меню и виджеты → Погода)
 Time for	Время:
 Tomorrow	Завтра
+Topic	Тема
 Translation	Перевод
 Under the Arabic, in Glassio's language	Под арабским текстом, на языке Glassio
 Verse of the day	Аят дня
 Where the matches come from first (the others when it doesn't answer)	Откуда сначала берутся матчи (остальные, если он не отвечает)
 Write symbols such as AAPL, MSFT	Введите тикеры, например AAPL, MSFT
+Write the feed's address, https://…	Введите адрес ленты, https://…
 Your key	Ваш ключ
+Your own feed	Ваша лента
 ◀ ▶ move it · ▲ take it out · OK puts it down	◀ ▶ двигают · ▲ убирает · OK ставит
 ◀ ▶ move it, OK puts it down	◀ ▶ двигают, OK ставит
 Back closes	«Назад» закрывает
 launched on top of any app for a quick look, like the cameras	открывается поверх любого приложения, чтобы быстро взглянуть, как камеры
 No widgets in the row yet: OK adds some	В ряду пока нет виджетов: OK — добавить
+▼ or Back closes	▼ или «Назад» закрывает

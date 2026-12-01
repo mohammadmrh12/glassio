@@ -2,6 +2,28 @@
 
 What changed in each version of Glassio. Downloads: [Releases](https://github.com/mohammadmrh12/glassio/releases) · [العربية](docs/CHANGELOG.ar.md)
 
+## 5.4.0 — widgets on the screensaver, new widgets, clearer writing
+
+- **Widgets on the screensaver** (#73): *▼ on the screensaver* → Widgets brings your row of widgets up over it. Use them
+  with the remote (◀ ▶ OK), play a game right there, and OK on a camera shows all the cameras (multi-view). Back closes it.
+- **New widgets** (#73): **Ping pong**, **Blocks** (falling blocks), **News** (headlines in your language, a topic or your
+  own feed) and a **Photo frame** (your pictures or favourite photos). The weather shows the **next five days** (Wide and
+  bigger). Games can be played over any app (*Games over other apps*).
+- **▶ past the dock's last app opens the board** (#73), and the widgets row can show on the screensaver (*On the
+  screensaver*).
+- **Clearer widgets:** *Solid writing* (bolder, brighter, a light shadow under it) and a larger *Writing size*, both on
+  by default; Apple-like *Widget lettering*; *Board size* and *Row size* are set apart.
+- **The island:** ▲ on the screensaver always opens it, also with no song (the time, the date and the weather); Play there
+  starts the music app you played last where it left off. Its glass no longer stretches the video into lines.
+- **Tablets:** Glassio can be used by touch (taps, long presses, swipes for the carousel, the menu, the Library, the dock,
+  photos, videos and the screensaver). *Touch* in Settings → System.
+- **Lighter on small TVs:** the depth effect is off in Performance and Lite; the widgets row is built a card at a time with
+  flat glass; a live camera on the board plays only while it is selected.
+- **Fixes:** a screen that stopped for seconds on a Fire TV when an app was installed (#89); a GPU hang over a video turns
+  the glass over it see-through once (#81, #82); the API cache comes back when the TV empties it (#83); memory reports
+  say what used the memory (#85); the large clock stays with the widgets row; *24-hour clock* is always in Settings
+  (and in the menu's Screensaver page), and AM / PM is smaller than the hours on every clock.
+
 ## 5.3.0 — widgets everywhere, new widgets, live alerts
 
 - **The widgets row above the dock** (#73): with the Widgets icon selected, your widgets stand in a row above the dock,

@@ -47,6 +47,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import com.glasslauncher.tv.GlassApp
 import com.glasslauncher.tv.data.SystemInfo
 import com.glasslauncher.tv.ui.clockText
+import com.glasslauncher.tv.ui.clockAnnotated
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -107,7 +108,7 @@ object SaverControl {
         android.view.KeyEvent.KEYCODE_DPAD_CENTER, android.view.KeyEvent.KEYCODE_ENTER -> true
         // ▲ opens the music island (while a song plays), ▼ closes it, or brings up the cameras.
         android.view.KeyEvent.KEYCODE_DPAD_UP -> islandHere(st)
-        android.view.KeyEvent.KEYCODE_DPAD_DOWN -> st.saverMultiCam || com.glasslauncher.tv.ui.MusicUi.islandOpen.value
+        android.view.KeyEvent.KEYCODE_DPAD_DOWN -> st.saverMultiCam || (st.widgetsOn && st.saverDownWidgets) || com.glasslauncher.tv.ui.MusicUi.islandOpen.value
         else -> false
     }
 
@@ -115,8 +116,8 @@ object SaverControl {
      * A key while the screensaver plays (activity or the TV's own screensaver). OK acts when it is let go
      * (a short press shows / hides the info); held, it locks or releases the video. True when used.
      */
-    private fun islandHere(st: com.glasslauncher.tv.data.Settings) =
-        st.musicOn && st.musicIsland && com.glasslauncher.tv.data.NowPlaying.track.value != null
+    // (Always, also with no song (his ask): the island opens with the time, the date and the weather, "Nothing playing".)
+    private fun islandHere(st: com.glasslauncher.tv.data.Settings) = st.musicOn && st.musicIsland
 
     /** The app (for the island's buttons). */
     @Volatile var ctx: android.content.Context? = null
@@ -124,6 +125,11 @@ object SaverControl {
     fun onKey(e: android.view.KeyEvent, st: com.glasslauncher.tv.data.Settings): Boolean {
         // (The widgets over it: every key is theirs, his report: the keys went to the screensaver behind.)
         if (com.glasslauncher.tv.ui.WidgetsOverlay.showing) { com.glasslauncher.tv.ui.WidgetsOverlay.key(e); return true }
+        // (The widgets' row brought up with ▼: its keys.)
+        if (com.glasslauncher.tv.ui.SaverWidgets.open.value) {
+            val app = ctx?.applicationContext as? com.glasslauncher.tv.GlassApp
+            if (app != null) return com.glasslauncher.tv.ui.SaverWidgets.key(app, e)
+        }
         val code = e.keyCode
         // The island open: its keys (◀ ▶ choose, OK presses, ▼ / Back close it).
         if (com.glasslauncher.tv.ui.MusicUi.islandOpen.value) {
@@ -194,8 +200,16 @@ object SaverControl {
             else { infoHidden.value = false; showRev.intValue++ }
             true
         }
-        // ▼: the cameras slide up from the bottom (multi-view).
-        android.view.KeyEvent.KEYCODE_DPAD_DOWN -> { com.glasslauncher.tv.HomeKeyService.instance?.toggleMulti(bottom = true); true }
+        // ▼: the cameras slide up from the bottom (multi-view), or the widgets' row (*▼ on the screensaver* → Widgets).
+        android.view.KeyEvent.KEYCODE_DPAD_DOWN -> {
+            val st = (ctx?.applicationContext as? com.glasslauncher.tv.GlassApp)?.settings
+            // (The widgets over it, as over an app (his ask): every widget of the row, used with the remote, a game played
+            // right there over the screensaver. Without the Home button service, the screensaver's own row.)
+            val svc = com.glasslauncher.tv.HomeKeyService.instance
+            if (st != null && st.widgetsOn && st.saverDownWidgets) { if (svc != null) com.glasslauncher.tv.ui.WidgetsOverlay.open(svc, overSaver = true) else com.glasslauncher.tv.ui.SaverWidgets.show() }
+            else com.glasslauncher.tv.HomeKeyService.instance?.toggleMulti(bottom = true)
+            true
+        }
         else -> false
     }
 }
@@ -235,7 +249,7 @@ internal fun SaverContent(app: GlassApp, forceSlideshow: Boolean = false) {
     var change by remember { mutableIntStateOf(0) }
     var failed by remember { mutableStateOf(false) }
     // The clock as it was left last time (shown or hidden); no padlock left over from last time.
-    remember { SaverControl.clockShown.value = true; SaverControl.lockShown.value = null; SaverControl.out.value = false; SaverControl.ctx = ctx.applicationContext; com.glasslauncher.tv.ui.MusicUi.islandOpen.value = false; 0 }
+    remember { SaverControl.clockShown.value = true; SaverControl.lockShown.value = null; SaverControl.out.value = false; SaverControl.ctx = ctx.applicationContext; com.glasslauncher.tv.ui.MusicUi.islandOpen.value = false; com.glasslauncher.tv.ui.SaverWidgets.hide(); 0 }
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         // Music of your own under it (#63; not under trailers, which have their own sound).
         if (!trailers) SaverMusic(app)
@@ -571,8 +585,10 @@ internal fun SaverContent(app: GlassApp, forceSlideshow: Boolean = false) {
         val under = com.glasslauncher.tv.ui.WidgetsOverlay.up.value
         val underA by androidx.compose.animation.core.animateFloatAsState(if (under) 0f else 1f, tween(180), label = "saverUnder")
         androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().graphicsLayer { alpha = underA }) {
+        val sW = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp / 960f
         if (list != null) SaverInfo(app, if (slideshow || list.isEmpty() || failed) "" else title, change + TrailerSaver.rev.intValue,
-            avoid = if (trailers) "bl" else if (!slideshow && com.glasslauncher.tv.ui.saverLyricsShown(app)) "br" else null)
+            avoid = if (trailers) "bl" else if (!slideshow && com.glasslauncher.tv.ui.saverLyricsShown(app)) "br" else null, padBottom = com.glasslauncher.tv.ui.saverRowRoom(st, sW))
+        if (!trailers || com.glasslauncher.tv.ui.SaverWidgets.open.value) com.glasslauncher.tv.ui.SaverWidgetsRow(app)
         // The song's words, over videos only (never the posters or a trailer).
         if (!slideshow) com.glasslauncher.tv.ui.SaverLyrics(app)
         LockBadge()
@@ -587,7 +603,7 @@ internal fun SaverContent(app: GlassApp, forceSlideshow: Boolean = false) {
             }
             val envRef = androidx.compose.runtime.rememberUpdatedState(env)
             androidx.compose.runtime.CompositionLocalProvider(com.glasslauncher.tv.ui.LocalGlassEnv provides env, com.glasslauncher.tv.ui.LocalGlassEnvRef provides envRef) {
-                com.glasslauncher.tv.ui.MusicIsland(app, maxWidth.value / 960f)
+                com.glasslauncher.tv.ui.MusicIsland(app, maxWidth.value / 960f, standIn = true)
             }
         }
         // The large clock, sliding down from the top (▼ shows / hides it).
@@ -752,7 +768,7 @@ fun SaverInfo(app: GlassApp, place: String, change: Int, look: InfoLook = InfoLo
         .graphicsLayer { alpha = shown.value * vis; SaverControl.infoOnScreen = shown.value * vis > 0.5f }) {
         Column(Modifier.align(align), horizontalAlignment = if (end) Alignment.End else Alignment.Start, verticalArrangement = Arrangement.spacedBy((2 * k).dp)) {
             lines.forEach { (label, value) ->
-                if (label == "Time") Text(value, color = Color.White, fontSize = (46 * k).sp, fontWeight = FontWeight.Light, style = shade)
+                if (label == "Time") Text(clockAnnotated(value, 0.42f), color = Color.White, fontSize = (46 * k).sp, fontWeight = FontWeight.Light, style = shade)
                 else if (label == "Credit") Text(value, color = Color.White.copy(alpha = 0.6f), fontSize = (11 * k).sp, fontWeight = FontWeight.Medium, style = shade)
                 else Text(if (label == "Date" || label == "Weather" || label == "Place") value else "$label  $value",
                     color = Color.White.copy(alpha = 0.88f), fontSize = (14 * k).sp, fontWeight = FontWeight.Medium, style = shade)

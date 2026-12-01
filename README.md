@@ -30,7 +30,8 @@ Tested on the Google TV Streamer (4K).
 
 ## Features
 
-Latest: **5.3.0** — widgets everywhere: a row above the dock, over any app or screensaver, pinned on the home screen;
+Latest: **5.4.0** — widgets on the screensaver (▼, games and cameras right there), Ping pong, Blocks, News, a photo
+frame, five-day weather, clearer widget writing, touch on tablets · on **5.3** — widgets everywhere: a row above the dock, over any app or screensaver, pinned on the home screen;
 new widgets (prayer times, live matches, stocks, words of the day) with live alerts · on **5.2** — widgets (a board over the home screen, or as the home screen: clock, weather, now playing, a live
 camera, Hue rooms, games…), app-opening animations, Glassio checking itself (Health), sound on the screensaver, a loop
 that stays on its video; on 5.1 — favourite photos, *Loop this video* on the screensaver, the menu's Background and Screensaver

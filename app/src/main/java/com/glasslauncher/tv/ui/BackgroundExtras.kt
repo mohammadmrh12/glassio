@@ -80,6 +80,8 @@ object Depth {
     }
     /** What the depth effect is doing (Settings shows it). */
     @Volatile var status = ""; private set
+    /** When the model last ran (Health's memory parts: it takes ~33 MB while it runs). */
+    @Volatile var lastRunAt = 0L
 
     private const val MODEL_URL = "https://huggingface.co/litert-community/MiDaS-small/resolve/main/midas_small_256_fp16.tflite"
     private const val MODEL_SIZE = 33_507_904L
@@ -142,6 +144,7 @@ object Depth {
         input.rewind()
         val raw = Array(1) { Array(n) { FloatArray(n) } }
         // Loaded for this one picture and closed again straight after (it takes ~70 MB while it runs).
+        lastRunAt = System.currentTimeMillis()
         org.tensorflow.lite.Interpreter(model, org.tensorflow.lite.Interpreter.Options().setNumThreads(2)).use { it.run(input, raw) }
         // 2. To the working size (the photo's shape), 0..1 between the 2nd and 98th percentile.
         val w = 384; val h = (w * src.height / src.width.coerceAtLeast(1)).coerceAtLeast(8)
@@ -272,7 +275,7 @@ fun BigClock(st: Settings, s: Float, inSaver: Boolean = false,
     // The music island at the top (the screensaver's, or the home screen's over your own background): the date and
     // time move down below it while a song plays, so the two never overlap (further while it is open).
     val song by com.glasslauncher.tv.data.NowPlaying.track.collectAsState()
-    val island = st.musicOn && st.musicIsland && song != null && (inSaver || com.glasslauncher.tv.saver.HomeSaver.state.value == 1 || (st.islandHome && MusicUi.dockApp.value == null))
+    val island = st.musicOn && st.musicIsland && (song != null || MusicUi.islandOpen.value) && (inSaver || com.glasslauncher.tv.saver.HomeSaver.state.value == 1 || (st.islandHome && MusicUi.dockApp.value == null))
     val tall = if (MusicUi.islandOpen.value) 118f else 40f
     // Where the island ends (dp): its place from the top, and its height at its size (open: as it says it is, with or
     // without the line of time and weather above the song).

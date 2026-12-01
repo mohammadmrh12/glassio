@@ -136,7 +136,7 @@ internal fun MusicAppsStage(app: GlassApp, s: Float, metrics: DockMetrics, radiu
                 Spacer(Modifier.height((14 * s).dp))
                 if (entries.isEmpty()) {
                     Text("No music app on this TV (Spotify, SoundCloud, Apple Music…)", color = Color.White.copy(alpha = 0.6f), fontSize = (10 * s).sp)
-                    Box(Modifier.size(1.dp).focusRequester(MusicUi.appsEntry).focusable())
+                    Box(Modifier.size(1.dp).focusRequester(MusicUi.appsEntry).tapFocusable())
                     return@Column
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(metrics.cardGap.dp),
@@ -224,7 +224,7 @@ internal fun InputsStage(app: GlassApp, s: Float, metrics: DockMetrics, radius: 
                         color = Color.White.copy(alpha = 0.6f), fontSize = (10 * s).sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                         modifier = Modifier.widthIn(max = (520 * s).dp).focusRequester(InputsUi.entry)
                             .onPreviewKeyEvent { ev -> if (ev.type == KeyEventType.KeyDown && (ev.key == Key.DirectionDown || ev.key == Key.Back)) { onDown(); true } else false }
-                            .focusable())
+                            .tapFocusable())
                     return@Column
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(metrics.cardGap.dp),
