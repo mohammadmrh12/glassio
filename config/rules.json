@@ -1,0 +1,11 @@
+{
+  "about": "Settings Glassio sets for a kind of TV, read by every Glassio once a day (data/RemoteRules.kt). Each rule is applied once per TV and shown in Settings → System → Health → What Glassio adjusted, with Put it back.",
+  "rules": [
+    {
+      "id": "firetv-aftha001-video-glass",
+      "name": "Glass over the video: See-through (this Fire TV copies the video wrongly, #40)",
+      "when": { "maker": "Amazon", "model": "AFTHA001", "build": "github" },
+      "set": { "videoGlass": "clear" }
+    }
+  ]
+}

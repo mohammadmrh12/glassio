@@ -22,6 +22,7 @@ as any website does, and what is asked for:
 
 | Service | What is asked |
 |---|---|
+| GitHub (raw.githubusercontent.com) | Once a day, Glassio's own file of settings made for kinds of TV (`config/rules.json`). Nothing about your TV is sent; the TV checks the rules itself |
 | The catalogs and add-ons you added (Stremio add-ons, Cinemeta), TMDB | Lists of titles, their pictures and details |
 | Nuvio, Stremio, Trakt, Simkl (only when you sign in) | Your own lists and progress there, with your token. A profile's PIN set in Nuvio is checked by Nuvio: the digits you type go to it, and only a salted hash of the PIN it accepted stays on the TV. A PIN made in Glassio never leaves the TV |
 | Your Jellyfin server (only when you connect it) | Its libraries, your progress and favourites there, and their pictures, with your token |
@@ -67,6 +68,11 @@ Addresses, links, names, emails, tokens and keys are removed first, and the whol
 you press Send. It becomes a public issue at github.com/mohammadmrh12/glassio. A random number made for your
 install, and your network address, are used by the relay only to limit how many reports one TV can send; they are
 not published.
+
+Problems Glassio finds by itself (the screen stopping, Android closing it, memory) are reported only if you allow
+it (*Send problem reports*: ask, always or never). They go once a day, together, and carry how smooth each screen has
+been (the share of slow frames while something moved) and how much memory and space the TV has. All reports from one
+TV go to one issue, found by the random install number, which is kept by the relay only as a hash.
 
 ## Children
 
