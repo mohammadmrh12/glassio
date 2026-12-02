@@ -87,6 +87,23 @@ class Settings(private val ctx: Context) {
         val o = if (!sp.contains(k)) "" else when (val v = sp.all[k]) { is Boolean -> "b:$v"; is Int -> "i:$v"; is Float -> "f:$v"; is Long -> "i:$v"; null -> ""; else -> "s:$v" }
         Health.noteChange(k, o)
     }
+    /** [k]'s stored form as [noteOld] writes it ("b:true", "i:3", "f:0.5", "s:…"; "" when not set): for a rule's undo. */
+    fun rawOf(k: String): String {
+        val sp = sp(k)
+        if (!sp.contains(k)) return ""
+        return when (val v = sp.all[k]) { is Boolean -> "b:$v"; is Int -> "i:$v"; is Float -> "f:$v"; is Long -> "i:$v"; null -> ""; else -> "s:$v" }
+    }
+    /** Writes [k] from a rule's value (a switch, a whole number, a number, words), as its own kind. */
+    fun writeTyped(k: String, v: Any) {
+        when (v) {
+            is Boolean -> putB(k, v)
+            is Int -> putI(k, v)
+            is Long -> putI(k, v.toInt())
+            is Double -> if (v == Math.floor(v) && sp(k).all[k] is Int) putI(k, v.toInt()) else putF(k, v.toFloat())
+            is Float -> putF(k, v)
+            else -> putS(k, v.toString())
+        }
+    }
     /** Puts [k] back to a stored form noted by [noteOld] ("" removes it: its default again). */
     fun restoreRaw(k: String, old: String) {
         val sp = sp(k)
@@ -274,7 +291,9 @@ class Settings(private val ctx: Context) {
         val tier = if (m == "auto") deviceTier().takeIf { it == "performance" } else m
         // (The ones you set by hand stay yours.)
         val own = perfOwn
-        fun set(k: String, put: () -> Unit) { if (k !in own) put() }
+        // (A setting a rule for this TV holds stays as the rule set it: RemoteRules.held.)
+        val held = RemoteRules.held(ctx)
+        fun set(k: String, put: () -> Unit) { if (k !in own && k !in held) put() }
         when (tier) {
             // Performance: pictures at 1280 px and drawn at 2/3 resolution, no rim refraction (no GPU effects at
             // all), a plain crossfade, small caches and slides that change on their own only on the carousel: for
@@ -356,6 +375,8 @@ class Settings(private val ctx: Context) {
     var widgetsRowScale: Float get() = if (sp("widgetsRowScale").contains("widgetsRowScale")) f("widgetsRowScale", 0.82f) else widgetsScale; set(v) = putF("widgetsRowScale", v.coerceIn(0.6f, 1f))
     /** How much larger the widgets' small writing is: standard 1, larger 1.25 (default), largest 1.45. */
     /** The widgets' writing solid (Medium at least, its grey lines brighter) with a light shadow under it (his ask). */
+    /** The GitHub build counts itself once a day (UsagePing): on by default, the TV's. */
+    var usageCount: Boolean get() = b("usageCount", true); set(v) = putB("usageCount", v)
     var widgetsSolid: Boolean get() = b("widgetsSolid", true); set(v) = putB("widgetsSolid", v)
     /** ▼ on the screensaver brings up the widgets' row (to use, on the theme's glass) instead of the cameras. */
     var saverDownWidgets: Boolean get() = b("saverDownWidgets", false); set(v) = putB("saverDownWidgets", v)

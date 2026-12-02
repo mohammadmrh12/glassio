@@ -44,25 +44,114 @@ object Health {
 
     // ---- Reports without a crash ----
 
-    /** A problem to report: its kind (the relay's list), a title (the issue's), what was found, a signature. */
-    class Offer(val kind: String, val title: String, val detail: String, val signature: String)
+    /** A problem to report: its kind (the relay's list), a title (the issue's), what was found, a signature; [items]: the
+     *  problems in it (a day's digest), as the relay counts them per TV. */
+    class Offer(val kind: String, val title: String, val detail: String, val signature: String, val items: String = "")
     val offers = mutableStateListOf<Offer>()
 
     fun signature(kind: String, key: String): String =
         java.security.MessageDigest.getInstance("SHA-1").digest("$kind|$key".toByteArray()).joinToString("") { "%02x".format(it) }.take(12)
 
-    /** Offers a report of this problem: once per version and signature, never with *Never*. */
+    // (The most serious first: the digest's kind and order.)
+    private val SEVERITY = listOf("safemode", "anr", "native", "oom", "lowmem", "stall", "video", "repair", "focus")
+
+    /**
+     * A problem found: kept with the day's others and reported together (his ask: one report a day, not one per
+     * problem). The same problem again only counts up. Never with *Never*; a problem already in a report of this version
+     * is not reported again. Nothing here while the screen draws: a few lines in a file.
+     */
     fun offer(ctx: Context, kind: String, title: String, detail: String, key: String) {
         val st = (ctx.applicationContext as? GlassApp)?.settings ?: return
         if (st.autoReports == "never") return
         val sig = signature(kind, key)
-        val k = "sent:${version()}:$sig"
         val p = prefs(ctx)
-        if (p.getBoolean(k, false)) return
-        p.edit().putBoolean(k, true).apply()
-        val o = Offer(kind, title, detail.take(3000), sig)
-        android.os.Handler(android.os.Looper.getMainLooper()).post { if (offers.none { it.signature == sig }) offers.add(o) }
+        synchronized(this) {
+            val list = pending(ctx)
+            val now = System.currentTimeMillis()
+            val have = list.firstOrNull { it.optString("s") == sig }
+            if (have != null) { have.put("n", have.optInt("n", 1) + 1).put("l", now); savePending(ctx, list); return }
+            // (Already in a report that reached the relay, for this version: not again.)
+            if (p.getBoolean("sent:${version()}:$sig", false)) return
+            // (More than eight different ones in a day: the least serious makes room for a more serious one, and what
+            // has no room is counted and said in the report; never silently lost.)
+            if (list.size >= 8) {
+                fun rank(k: String) = SEVERITY.indexOf(k).let { if (it < 0) 99 else it }
+                val least = list.maxWith(compareBy<JSONObject> { rank(it.optString("k")) }.thenBy { -it.optInt("n", 1) })
+                if (rank(kind) >= rank(least.optString("k"))) { p.edit().putInt("digestMore", p.getInt("digestMore", 0) + 1).apply(); return }
+                list.remove(least); p.edit().putInt("digestMore", p.getInt("digestMore", 0) + least.optInt("n", 1)).apply()
+            }
+            list += JSONObject().put("v", version()).put("s", sig).put("k", kind).put("t", title.take(120)).put("d", detail.take(2500)).put("f", now).put("l", now).put("n", 1)
+            savePending(ctx, list)
+        }
+        release(ctx)
     }
+
+    // (Only this version's: a problem kept from before an update is the old build's (its signature too), and would be
+    // counted as the new version's.)
+    private fun pending(ctx: Context): MutableList<JSONObject> = runCatching {
+        val a = JSONArray(prefs(ctx).getString("digest", "[]")); (0 until a.length()).map { a.getJSONObject(it) }.filter { it.optString("v") == version() }.toMutableList()
+    }.getOrDefault(mutableListOf())
+    private fun savePending(ctx: Context, l: List<JSONObject>) = prefs(ctx).edit().putString("digest", JSONArray(l).toString()).apply()
+
+    /**
+     * The day's problems as one report, when it is time: ten minutes after the first (what comes with it, a stall
+     * before an ANR, goes in the same report), and a day after the last report.
+     */
+    /** QA (`digest_now`): the day's report goes now, whatever the waits say. */
+    fun releaseNow(ctx: Context) { prefs(ctx).edit().putLong("digestAt", 0L).putLong("digestTried", 0L).apply(); release(ctx, force = true) }
+
+    fun release(ctx: Context, force: Boolean = false) {
+        val o: Offer = synchronized(this) {
+            val list = pending(ctx)
+            if (list.isEmpty()) return
+            val now = System.currentTimeMillis()
+            val p = prefs(ctx)
+            if (!force && (now - list.minOf { it.optLong("f") } < 10 * 60_000L || now - p.getLong("digestAt", 0L) < 20 * 3_600_000L)) return
+            // (Not again while one is up or on its way; an hour after one that didn't go (no network, the relay down).)
+            if (offers.isNotEmpty() || now - p.getLong("digestTried", 0L) < 3_600_000L) return
+            p.edit().putLong("digestTried", now).apply()
+            val more = p.getInt("digestMore", 0)
+            val sorted = list.sortedBy { SEVERITY.indexOf(it.optString("k")).let { i -> if (i < 0) 99 else i } }
+            val hm = java.text.SimpleDateFormat("d MMM HH:mm", java.util.Locale.ENGLISH)
+            val detail = buildString {
+                // (The frames first: the relay keeps the first 4,000 characters.)
+                append("Frames while moving, by screen: ").append(framesSummary()).append("\n\n")
+                val room = (3200 / sorted.size).coerceAtLeast(450)
+                sorted.forEach { j ->
+                    append("■ ").append(j.optString("t")).append(" (").append(j.optString("k")).append(", ×").append(j.optInt("n", 1))
+                        .append(", ").append(hm.format(java.util.Date(j.optLong("f")))).append(if (j.optInt("n", 1) > 1) " – " + hm.format(java.util.Date(j.optLong("l"))) else "").append(")\n")
+                    append(j.optString("d").take(room)).append("\n\n")
+                }
+                if (more > 0) append("And ").append(more).append(" more reports of other problems, not listed.")
+            }
+            val items = JSONArray(sorted.map { JSONObject().put("sig", it.optString("s")).put("kind", it.optString("k")).put("title", it.optString("t")).put("count", it.optInt("n", 1)) }).toString()
+            val first = sorted.first()
+            val title = if (sorted.size == 1) first.optString("t") else "${sorted.size} problems: " + sorted.joinToString("; ") { it.optString("t") }.take(150)
+            // (Kept until it reaches the relay: digestSent clears what went. Cancelled, it waits for tomorrow.)
+            Offer(first.optString("k"), title, detail, first.optString("s"), items)
+        }
+        android.os.Handler(android.os.Looper.getMainLooper()).post { if (offers.none { it.signature == o.signature }) offers.add(o) }
+    }
+
+    /** The digest reached the relay: what was in it goes, each marked sent for this version, and the next waits a day. */
+    fun digestSent(ctx: Context, o: Offer) {
+        val sigs = runCatching { JSONArray(o.items).let { a -> (0 until a.length()).map { a.getJSONObject(it).optString("sig") } } }.getOrDefault(listOf(o.signature)).toSet()
+        synchronized(this) {
+            val p = prefs(ctx); val e = p.edit()
+            sigs.forEach { e.putBoolean("sent:${version()}:$it", true) }
+            e.putLong("digestAt", System.currentTimeMillis()).putInt("digestMore", 0).apply()
+            savePending(ctx, pending(ctx).filter { it.optString("s") !in sigs })
+        }
+    }
+    /** Shown and not sent (Cancel, Not now): kept, asked again tomorrow. */
+    fun digestLater(ctx: Context) { prefs(ctx).edit().putLong("digestAt", System.currentTimeMillis()).apply() }
+    /** *Never*: nothing kept. */
+    fun digestDrop(ctx: Context) { synchronized(this) { savePending(ctx, emptyList()); prefs(ctx).edit().putInt("digestMore", 0).apply() } }
+
+    /** How the screens moved since Glassio started: the share of slow frames while something moved, and the worst. */
+    fun framesSummary(): String = frames.entries.filter { it.value.moving >= 60 }.sortedByDescending { it.value.moving }
+        .joinToString(" · ") { (place, f) -> "$place ${f.movingSlow * 100 / f.moving.coerceAtLeast(1)}% slow of ${f.moving}, worst ${f.worstMs} ms" }
+        .ifBlank { "too few moves to tell" }
 
     /** [offer] from code without a context (the app's own). */
     fun offerApp(kind: String, title: String, detail: String, key: String) { appCtx?.let { offer(it, kind, title, detail, key) } }
@@ -224,6 +313,8 @@ object Health {
             // says what held it the minute before (#85: a TV of 1.5 GB, closed 7 times, nothing to go by).
             val parts = memParts(app)
             prefs(app).edit().putString("memParts", "${java.text.SimpleDateFormat("HH:mm", java.util.Locale.ENGLISH).format(java.util.Date())} $parts").apply()
+            // (The day's problems go out when it is time: checked once a minute.)
+            release(app)
             if (mi.lowMemory && !lowSeen) { lowSeen = true; event("lowmem", "The TV is low on memory", "${m.freeMb} MB free, Glassio ${m.pssMb} MB · $parts") } else if (!mi.lowMemory) lowSeen = false
             kotlinx.coroutines.delay(60_000)
         }
@@ -359,6 +450,9 @@ object Health {
     // ---- Start ----
 
     fun start(app: GlassApp) {
+        // (Sent marks of older versions are of no use: dropped once at the start.)
+        Bg.io("glass-health-old") { prefs(app).let { p -> val old = p.all.keys.filter { it.startsWith("sent:") && !it.startsWith("sent:${version()}:") }
+            if (old.isNotEmpty()) p.edit().apply { old.forEach { remove(it) } }.apply() } }
         appCtx = app
         watchMain(app)
         readExits(app)
@@ -453,13 +547,14 @@ object Health {
         Step("transitionMs", "Slide length", { s -> if (s.transitionMs > 600) "600" else null }, { "${it.transitionMs}" }, { s, v -> s.transitionMs = v.toInt() }),
     )
     /** A step taken: what it changed, from what, when, how slow moves were before, and whether it is still on trial. */
-    class Tuned(val key: String, val old: String, val new: String, val at: Long, val slowBefore: Float, val trial: Boolean)
+    /** [rule]: made by a rule for this TV (RemoteRules: its id), [name] what it says; [old] is then the stored form. */
+    class Tuned(val key: String, val old: String, val new: String, val at: Long, val slowBefore: Float, val trial: Boolean, val rule: String = "", val name: String = "", val profile: Int = 0)
     fun tuned(ctx: Context): List<Tuned> = runCatching {
         val arr = JSONArray(tunedPrefs(ctx).getString("steps", "[]"))
-        (0 until arr.length()).map { arr.getJSONObject(it).let { j -> Tuned(j.getString("k"), j.getString("o"), j.getString("n"), j.getLong("t"), j.getDouble("b").toFloat(), j.optBoolean("trial")) } }
+        (0 until arr.length()).map { arr.getJSONObject(it).let { j -> Tuned(j.getString("k"), j.getString("o"), j.getString("n"), j.getLong("t"), j.getDouble("b").toFloat(), j.optBoolean("trial"), j.optString("r"), j.optString("m"), j.optInt("p")) } }
     }.getOrDefault(emptyList())
-    private fun saveTuned(ctx: Context, l: List<Tuned>) = tunedPrefs(ctx).edit().putString("steps", JSONArray().apply {
-        l.forEach { put(JSONObject().put("k", it.key).put("o", it.old).put("n", it.new).put("t", it.at).put("b", it.slowBefore.toDouble()).put("trial", it.trial)) } }.toString()).apply()
+    internal fun saveTuned(ctx: Context, l: List<Tuned>) = tunedPrefs(ctx).edit().putString("steps", JSONArray().apply {
+        l.forEach { put(JSONObject().put("k", it.key).put("o", it.old).put("n", it.new).put("t", it.at).put("b", it.slowBefore.toDouble()).put("trial", it.trial).put("r", it.rule).put("m", it.name).put("p", it.profile)) } }.toString()).apply()
 
     /** Can it adjust now: GitHub build, the switch on, Auto or Lite. */
     fun tunes(st: Settings) = !Store.PLAY && st.selfTune && (st.perfMode == "auto" || st.perfMode == "lite")
@@ -476,7 +571,8 @@ object Health {
     }
 
     /** One evaluation with the share of slow frames while moving on the home screen ([slow], 0..1). */
-    internal fun tuneOnce(app: GlassApp, slow: Float) {
+    internal fun tuneOnce(app: GlassApp, slow: Float) = synchronized(tuneLock) { tuneOnceLocked(app, slow) }
+    private fun tuneOnceLocked(app: GlassApp, slow: Float) {
         val st = app.settings
         // Not in the first 15 minutes after an install or update: the new build runs in the interpreter until it is
         // compiled, every frame is slow then, and a step taken then looked like it helped once the compile landed.
@@ -484,8 +580,9 @@ object Health {
         if (System.currentTimeMillis() - updated < 15 * 60_000L && slow > 0f) return
         // (The GPU's change (gpuHung) is not a step of this ladder: left aside, kept in front of the steps.)
         val all = tuned(app)
-        val gpu = all.filter { it.key == "videoGlass" }
-        val l = all.filter { it.key != "videoGlass" }.toMutableList()
+        // (Rules' changes are no steps either: kept as they are.)
+        val gpu = all.filter { it.key == "videoGlass" || it.rule.isNotEmpty() }
+        val l = all.filter { it.key != "videoGlass" && it.rule.isEmpty() }.toMutableList()
         val trial = l.lastOrNull()?.takeIf { it.trial }
         val now = System.currentTimeMillis()
         when {
@@ -521,9 +618,23 @@ object Health {
     }
 
     /** *Put it back*: the step undone, and that setting becomes the person's own (never adjusted again). */
-    fun putBack(app: GlassApp, key: String) {
-        val l = tuned(app).toMutableList(); val i = l.indexOfLast { it.key == key }; if (i < 0) return
+    /** The list's one lock: the self-tuning, a rule and *Put it back* each read, change and save it. */
+    internal val tuneLock = Any()
+
+    /** [at]: that very entry (a rule's and a step's change of the same setting are two rows). */
+    fun putBack(app: GlassApp, key: String, at: Long = -1L) = synchronized(tuneLock) { putBackLocked(app, key, at) }
+    private fun putBackLocked(app: GlassApp, key: String, at: Long) {
+        val l = tuned(app).toMutableList(); val i = l.indexOfLast { it.key == key && (at < 0 || it.at == at) }; if (i < 0) return
         val t = l.removeAt(i)
+        // A rule's change: the setting as it was, and that rule never again on this TV.
+        if (t.rule.isNotEmpty()) {
+            // (Only in the profile it was made in, and only while it is still the rule's value: set since by the person,
+            // it stays as they set it.)
+            if (t.profile == Profiles.active(app) && shown(app.settings.rawOf(key)) == t.new) app.settings.restoreRaw(key, t.old)
+            RemoteRules.release(app, key)
+            RemoteRules.declined(app, t.rule)
+            saveTuned(app, l); event("tune", "Put back by you: ${t.name.ifBlank { key }}"); return
+        }
         LADDER.firstOrNull { it.key == key }?.write?.invoke(app.settings, t.old)
         // (The glass over the video is no performance key: never counted as one set by the person.)
         if (key == "videoGlass") prefs(app).edit().putBoolean("gpuKeepBent", true).apply() else app.settings.ownPerf(key)
@@ -532,6 +643,10 @@ object Health {
     }
 
     fun pct(f: Float) = "${(f * 100).toInt()} %"
+    /** *Put it back* was pressed on the GPU's change: the glass over the video stays bent, also for a rule. */
+    fun keepsBent(ctx: Context) = prefs(ctx).getBoolean("gpuKeepBent", false)
+    /** A value as shown in the list: a rule's stored form without its kind ("b:true" → "true", "" → "default"). */
+    fun shown(v: String) = if (v.isEmpty()) "default" else if (v.length > 2 && v[1] == ':' && v[0] in "bifs") v.drop(2) else v
 
     /**
      * The TV's graphics hung (an ANR "GPU hang" / "stuck fence", or the screen stuck waiting for a frame to be drawn) with

@@ -24,8 +24,15 @@ export function check(raw, userAgent) {
   const install = typeof raw.install === "string" && UUID.test(raw.install) ? raw.install.toLowerCase() : "";
   if (!install) return { error: "No install id" };
   const signature = typeof raw.signature === "string" && /^[0-9a-f]{12}$/.test(raw.signature) ? raw.signature : "";
+  // A day's problems in one report (Glassio 5.5+): each with its own signature, counted per TV here.
+  const items = Array.isArray(raw.items) ? raw.items.slice(0, 12).map((i) => ({
+    sig: typeof i?.sig === "string" && /^[0-9a-f]{12}$/.test(i.sig) ? i.sig : "",
+    kind: AUTO.includes(i?.kind) ? i.kind : "",
+    title: text(i?.title, 120).replace(/[`*_<>\[\]#@|]/g, ""),
+    count: Math.max(1, Math.min(9999, parseInt(i?.count, 10) || 1)),
+  })).filter((i) => i.sig && i.kind) : [];
   return {
-    description, version, install, signature, test: raw.test === true,
+    description, version, install, signature, items, test: raw.test === true,
     // Found by Glassio itself, without a crash (a stall, an ANR, memory, a video that fails again and again…).
     auto: typeof raw.auto === "string" && AUTO.includes(raw.auto) ? raw.auto : "",
     device: text(raw.device, LIMITS.line), android: text(raw.android, LIMITS.line), profile: text(raw.profile, LIMITS.line),
@@ -63,3 +70,48 @@ export function body(r, again = false) {
 }
 
 export const day = (now = Date.now()) => new Date(now).toISOString().slice(0, 10);
+
+/** One TV's issue (Glassio's own reports from it): its title, from the TV's make and model and its Android. */
+export function deviceTitle(r) {
+  const model = r.device.split("·")[0].replace(/[`*_<>\[\]#@]/g, "").trim().slice(0, 60) || "A TV";
+  const android = (r.android.match(/Android [0-9.]+/) || [""])[0];
+  return `[TV auto] ${model}${android ? " · " + android : ""}`;
+}
+
+/** The problems a report carries: its items (a day's digest), else the one it is. */
+export function problemsOf(r, fallbackSig) {
+  if (r.items && r.items.length) return r.items;
+  return [{ sig: r.signature || fallbackSig, kind: r.auto, title: r.description.split("\n")[0].replace(/^Found by Glassio itself: /, "").replace(/[`*_<>\[\]#@|]/g, "").slice(0, 120), count: 1 }];
+}
+
+/** The table at the top of a TV's issue: every problem seen from it, how often, when, on which version. */
+export function table(tab) {
+  const rows = Object.entries(tab).sort((a, b) => (b[1].last || "").localeCompare(a[1].last || ""));
+  const lines = ["| Problem | Kind | Times | First | Last | Version |", "|---|---|---:|---|---|---|"];
+  for (const [sig, p] of rows) lines.push(`| ${quiet(p.title || sig)} | ${p.kind} | ${p.count} | ${p.first} | ${p.last} | ${quiet(p.version || "")}${p.fixed ? " · fixed in " + quiet(p.fixed) : ""} |`);
+  return lines.join("\n");
+}
+
+/** A TV's issue: what it is, its table, the TV, and the first report's details below. */
+export function deviceBody(r, tab, firstDetails) {
+  return [
+    "**Problems Glassio found by itself on one TV.** Each new problem from this TV is added below as a comment; the same problem again only counts up in the table. Closed by itself after 14 days without a new one.",
+    "<!-- table -->\n" + table(tab) + "\n<!-- /table -->",
+    block([r.device, r.android, r.profile].filter(Boolean).join("\n")),
+    firstDetails,
+  ].join("\n\n");
+}
+
+/** The issue's text with its table replaced (the rest kept as it was). */
+export function withTable(text, tab) {
+  const t = "<!-- table -->\n" + table(tab) + "\n<!-- /table -->";
+  return /<!-- table -->[\s\S]*<!-- \/table -->/.test(text) ? text.replace(/<!-- table -->[\s\S]*<!-- \/table -->/, t) : t + "\n\n" + text;
+}
+
+/** "5.4.1" > "5.4.0 (103)": the first is newer. */
+export function newer(a, b) {
+  const p = (v) => (String(v).match(/\d+/g) || []).slice(0, 3).map(Number);
+  const x = p(a), y = p(b);
+  for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+  return false;
+}

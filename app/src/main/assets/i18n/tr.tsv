@@ -17,6 +17,8 @@ Can't reach the camera	Kameraya ulaşılamıyor
 Connecting…	Bağlanıyor…
 Name|url	Ad|url
 Continue watching	İzlemeye devam
+AM	ÖÖ
+PM	ÖS
 A copy of the background video never came back	Arka plan videosunun bir kopyası hiç geri gelmedi
 glass copies of the video	videonun cam kopyaları
 YouTube doesn't give this video to other apps (videos made for children are like that)	YouTube bu videoyu başka uygulamalara vermiyor (çocuklar için yapılmış videolar böyledir)
@@ -128,9 +130,11 @@ Video sound	Video sesi
 Who is watching?	Kim izliyor?
 Won't show again · Settings → Background & screensaver → Videos → Hidden videos	Bir daha gösterilmeyecek · Ayarlar → Arka plan ve ekran koruyucu → Videolar → Gizli videolar
 Your music	Müziğin
+(Settings → About → Updates)	(Ayarlar → Hakkında → Güncellemeler)
 , and your last changes undone (	, ve son değişikliklerin geri alındı (
 . Back to normal brings your background and One player back.	. Normale dön, arka planını ve Tek oynatıcı'yı geri getirir.
 . Send this report?	. Bu rapor gönderilsin mi?
+A newer Glassio fixes a problem found on this TV:	Daha yeni bir Glassio bu TV'de bulunan bir sorunu düzeltiyor:
 App info	Uygulama bilgisi
 App info is not available on this device	Uygulama bilgisi bu cihazda yok
 Apps folder hidden. Show it again: Settings → Dock & icons	Uygulamalar klasörü gizlendi. Tekrar göstermek için: Ayarlar → Dock ve simgeler
@@ -600,6 +604,7 @@ Corner camera button	Köşe kamerası düğmesi
 Corner radius	Köşe yarıçapı
 Couldn't put it back from here: change it on its page	Buradan geri alınamadı: kendi sayfasından değiştir
 Couldn't show it	Gösterilemedi
+Count this TV	Bu TV'yi say
 Country	Ülke
 Custom	Özel
 Custom icon	Özel simge
@@ -714,6 +719,7 @@ Following this TV	Bu TV izleniyor
 Follows	İzler
 Follows another TV	Başka bir TV'yi izler
 Fonts: Inter (SIL OFL) · Weather: Open-Meteo · This product uses the TMDB API but is not endorsed or certified by TMDB.	Yazı tipleri: Inter (SIL OFL) · Hava durumu: Open-Meteo · Bu ürün TMDB API'sini kullanır ancak TMDB tarafından onaylanmamış veya sertifikalandırılmamıştır.
+for this TV	bu TV için
 For your favourite teams' games or every game the widget shows	Favori takımlarının maçları ya da widget'ın gösterdiği her maç için
 Forget	Unut
 Forget the bridge	Köprüyü unut
@@ -1158,6 +1164,7 @@ OK on a title	Bir yapımda OK
 OK on one: show it now, or take it out	Birinde OK: şimdi göster ya da çıkar
 OK picks an app up, ◀ ▶ moves it, OK puts it down. Hold OK (or Menu) for its options.	OK uygulamayı alır, ◀ ▶ taşır, OK bırakır. Seçenekler için OK'a (ya da Menu'ye) basılı tut.
 OK: choose	OK: seç
+OK: Put it back	OK: Geri al
 On	Açık
 On pictures and photos with open sky (yours too): what stands in front (a mountain, a tower, a tree) covers the lower part of the large clock. Worked out on the TV, once per photo (a 33 MB model is downloaded the first time)	Açık gökyüzü olan resim ve fotoğraflarda (seninkiler de): öndeki şey (dağ, kule, ağaç) büyük saatin alt kısmını kapatır. TV'de, fotoğraf başına bir kez hesaplanır (ilk seferde 33 MB'lık bir model indirilir)
 On screen	Ekranda
@@ -1178,6 +1185,7 @@ On: it starts in every app when the TV is idle, not only on the home screen	Aç�
 On: its rows. Off: its player (also with nothing playing)	Açık: satırları. Kapalı: oynatıcısı (hiçbir şey çalmazken de)
 On: the exact open apps, while USB debugging is on. Off, or with USB debugging off: the apps used lately, no ADB needed	Açık: USB hata ayıklama açıkken tam olarak açık olan uygulamalar. Kapalıyken ya da USB hata ayıklama kapalıyken: son kullanılan uygulamalar, ADB gerekmez
 On: the next video when each ends, fading through black like the screensaver (the order: Screensaver · Videos → Shuffle). Off: the same video on a loop	Açık: her video bitince sonraki, ekran koruyucu gibi siyahtan geçerek (sıra: Ekran koruyucu · Videolar → Karıştır). Kapalı: aynı video döngüde
+Once a day Glassio says this TV is here (its version and the TV's model, a random number for this install; no address, nothing you watch), so the number of people using it is known	Glassio günde bir kez bu TV'nin var olduğunu bildirir (sürümü ve TV modeli, bu kurulum için rastgele bir sayı; adres yok, izlediğiniz hiçbir şey yok), böylece kaç kişinin kullandığı bilinir
 One by one, top left (like Netflix)	Tek tek, sol üstte (Netflix gibi)
 One colour	Tek renk
 One colour for the look: through all the glass (dock, icons, menus, island, panels), and the floating icons' plain plates. From the list, or the colour of the picture, video or title behind	Görünüm için tek renk: tüm camda (dock, simgeler, menüler, ada, paneller) ve yüzen simgelerin sade plakalarında. Listeden ya da arkadaki resmin, videonun veya yapımın rengi

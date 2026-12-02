@@ -74,6 +74,14 @@ it (*Send problem reports*: ask, always or never). They go once a day, together,
 been (the share of slow frames while something moved) and how much memory and space the TV has. All reports from one
 TV go to one issue, found by the random install number, which is kept by the relay only as a hash.
 
+## Counting users (GitHub version only)
+
+To know how many people use Glassio, the GitHub version tells Glassio's relay once a day that this TV is here: its
+Glassio version and the TV's maker and model, with the random number made for this install. The relay keeps only a
+hash of that number, keeps no network address, and keeps the country Cloudflare reports with the connection; nothing
+about what you watch, open or set. Rows older than 120 days are removed. Turn it off in Settings → System → *Count this
+TV*. The Google Play version does not count users.
+
 ## Children
 
 Glassio is a home screen for a TV and is not directed to children.

@@ -55,4 +55,12 @@ export const github = {
   open: (env, title, body, labels) => call(env, "POST", "/issues", { title, body, labels }),
   get: (env, number) => call(env, "GET", `/issues/${number}`),
   comment: (env, number, body) => call(env, "POST", `/issues/${number}/comments`, { body }),
+  update: (env, number, fields) => call(env, "PATCH", `/issues/${number}`, fields),
+  /** Open issues with [label] not updated since [before] (YYYY-MM-DD). */
+  stale: async (env, label, before) => {
+    const q = encodeURIComponent(`repo:${env.REPO} is:issue is:open label:${label} updated:<${before}`);
+    const r = await fetch(`${API}/search/issues?q=${q}&per_page=50`, { headers: { Authorization: `Bearer ${await token(env)}`, Accept: "application/vnd.github+json", "User-Agent": "glassio-report-relay", "X-GitHub-Api-Version": "2022-11-28" } });
+    if (!r.ok) throw new Error(`GitHub search: HTTP ${r.status}`);
+    return (await r.json()).items || [];
+  },
 };

@@ -130,9 +130,11 @@ Video sound	Звук видео
 Who is watching?	Кто смотрит?
 Won't show again · Settings → Background & screensaver → Videos → Hidden videos	Больше не будет показано · Настройки → Фон и заставка → Видео → Скрытые видео
 Your music	Ваша музыка
+(Settings → About → Updates)	(Настройки → О программе → Обновления)
 , and your last changes undone (	, а ваши последние изменения отменены (
 . Back to normal brings your background and One player back.	. «Вернуть как было» вернёт ваш фон и Один плеер.
 . Send this report?	. Отправить этот отчёт?
+A newer Glassio fixes a problem found on this TV:	Более новая версия Glassio исправляет проблему, найденную на этом телевизоре:
 App info	О приложении
 App info is not available on this device	Сведения о приложении недоступны на этом устройстве
 Apps folder hidden. Show it again: Settings → Dock & icons	Папка приложений скрыта. Показать снова: Настройки → Док и значки
@@ -603,6 +605,7 @@ Corner camera button	Кнопка камеры в углу
 Corner radius	Скругление углов
 Couldn't put it back from here: change it on its page	Не удалось вернуть отсюда: измените на его странице
 Couldn't show it	Не удалось показать
+Count this TV	Учитывать этот телевизор
 Country	Страна
 Custom	Свой
 Custom icon	Свой значок
@@ -718,6 +721,7 @@ Following this TV	Следует за этим ТВ
 Follows	Следует за
 Follows another TV	Следует за другим ТВ
 Fonts: Inter (SIL OFL) · Weather: Open-Meteo · This product uses the TMDB API but is not endorsed or certified by TMDB.	Шрифты: Inter (SIL OFL) · Погода: Open-Meteo · Этот продукт использует API TMDB, но не одобрен и не сертифицирован TMDB.
+for this TV	для этого телевизора
 For your favourite teams' games or every game the widget shows	Для матчей любимых команд или для всех матчей, которые показывает виджет
 Forget	Забыть
 Forget the bridge	Забыть мост
@@ -1166,6 +1170,7 @@ OK on a title	OK на фильме
 OK on one: show it now, or take it out	OK на любом: показать сейчас или убрать
 OK picks an app up, ◀ ▶ moves it, OK puts it down. Hold OK (or Menu) for its options.	OK берёт приложение, ◀ ▶ перемещает, OK ставит. Удерживайте OK (или Menu) для параметров.
 OK: choose	OK: выбрать
+OK: Put it back	OK: вернуть
 On	Вкл.
 On pictures and photos with open sky (yours too): what stands in front (a mountain, a tower, a tree) covers the lower part of the large clock. Worked out on the TV, once per photo (a 33 MB model is downloaded the first time)	На картинках и фото с открытым небом (и ваших): то, что стоит впереди (гора, башня, дерево), закрывает нижнюю часть больших часов. Вычисляется на ТВ, один раз для каждого фото (в первый раз загружается модель 33 МБ)
 On screen	На экране
@@ -1186,6 +1191,7 @@ On: it starts in every app when the TV is idle, not only on the home screen	Вк
 On: its rows. Off: its player (also with nothing playing)	Вкл.: его ряды. Выкл.: его плеер (и когда ничего не играет)
 On: the exact open apps, while USB debugging is on. Off, or with USB debugging off: the apps used lately, no ADB needed	Вкл.: точный список открытых приложений, пока включена отладка по USB. Выкл. или при выключенной отладке: недавно использованные приложения, ADB не нужен
 On: the next video when each ends, fading through black like the screensaver (the order: Screensaver · Videos → Shuffle). Off: the same video on a loop	Вкл.: следующее видео по окончании каждого, через затемнение, как в заставке (порядок: Заставка · Видео → Вперемешку). Выкл.: одно и то же видео по кругу
+Once a day Glassio says this TV is here (its version and the TV's model, a random number for this install; no address, nothing you watch), so the number of people using it is known	Раз в день Glassio сообщает, что этот телевизор есть (версия и модель телевизора, случайный номер этой установки; без адреса и без того, что вы смотрите), чтобы знать число пользователей
 One by one, top left (like Netflix)	По одному, вверху слева (как в Netflix)
 One colour	Один цвет
 One colour for the look: through all the glass (dock, icons, menus, island, panels), and the floating icons' plain plates. From the list, or the colour of the picture, video or title behind	Один цвет для всего вида: во всём стекле (док, значки, меню, островок, панели) и на простых подложках парящих значков. Из списка или цвет картинки, видео или фильма позади

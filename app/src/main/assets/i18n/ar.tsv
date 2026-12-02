@@ -16,6 +16,8 @@ Camera	الكاميرا
 Can't reach the camera	تعذّر الوصول إلى الكاميرا
 Connecting…	جارٍ الاتصال…
 Continue watching	متابعة المشاهدة
+AM	ص
+PM	م
 A copy of the background video never came back	لم تصل نسخة من فيديو الخلفية أبدًا
 glass copies of the video	نسخ الزجاج من الفيديو
 YouTube doesn't give this video to other apps (videos made for children are like that)	لا يتيح YouTube هذا الفيديو للتطبيقات الأخرى (كما في الفيديوهات المخصصة للأطفال)
@@ -128,9 +130,11 @@ Video sound	صوت الفيديو
 Who is watching?	من يشاهد؟
 Won't show again · Settings → Background & screensaver → Videos → Hidden videos	لن يُعرض مجددًا · الإعدادات ← الخلفية وشاشة التوقف ← الفيديوهات ← المقاطع المخفية
 Your music	موسيقاك
+(Settings → About → Updates)	(الإعدادات ← حول ← التحديثات)
 , and your last changes undone (	، وأُلغيت آخر تغييراتك (
 . Back to normal brings your background and One player back.	. يعيد «العودة إلى الوضع الطبيعي» خلفيتك والمشغّل الواحد.
 . Send this report?	. هل تريد إرسال هذا التقرير؟
+A newer Glassio fixes a problem found on this TV:	نسخة أحدث من Glassio تصلح مشكلة وُجدت على هذا التلفاز:
 App info	معلومات التطبيق
 App info is not available on this device	معلومات التطبيق غير متاحة على هذا الجهاز
 Apps folder hidden. Show it again: Settings → Dock & icons	تم إخفاء مجلد التطبيقات. لإظهاره من جديد: الإعدادات → شريط التطبيقات والأيقونات
@@ -600,6 +604,7 @@ Corner camera button	زر كاميرا الزاوية
 Corner radius	نصف قطر الزاوية
 Couldn't put it back from here: change it on its page	تعذّرت إعادته من هنا: غيّره من صفحته
 Couldn't show it	تعذّر عرضه
+Count this TV	احتساب هذا التلفاز
 Country	الدولة
 Custom	مخصص
 Custom icon	أيقونة مخصصة
@@ -715,6 +720,7 @@ Following this TV	يتبع هذا التلفاز
 Follows	يتبع
 Follows another TV	يتبع تلفازًا آخر
 Fonts: Inter (SIL OFL) · Weather: Open-Meteo · This product uses the TMDB API but is not endorsed or certified by TMDB.	الخطوط: Inter (SIL OFL) · الطقس: Open-Meteo · يستخدم هذا المنتج واجهة TMDB API لكنه غير معتمد أو موثّق من TMDB.
+for this TV	لهذا التلفاز
 For your favourite teams' games or every game the widget shows	لمباريات فرقك المفضلة أو لكل مباراة تعرضها الأداة
 Forget	نسيان
 Forget the bridge	نسيان الجسر
@@ -1163,6 +1169,7 @@ OK on a title	OK على عنوان
 OK on one: show it now, or take it out	OK على أي منها: اعرضها الآن أو أزلها
 OK picks an app up, ◀ ▶ moves it, OK puts it down. Hold OK (or Menu) for its options.	OK لالتقاط تطبيق، ◀ ▶ لنقله، OK لإفلاته. اضغط مطولًا على OK (أو Menu) لخياراته.
 OK: choose	OK: اختيار
+OK: Put it back	موافق: إرجاعه
 On	تشغيل
 On pictures and photos with open sky (yours too): what stands in front (a mountain, a tower, a tree) covers the lower part of the large clock. Worked out on the TV, once per photo (a 33 MB model is downloaded the first time)	على الصور ذات السماء المفتوحة (صورك أيضًا): ما يقف في المقدمة (جبل أو برج أو شجرة) يغطي الجزء السفلي من الساعة الكبيرة. يُحسب على التلفاز مرة لكل صورة (ويُنزَّل نموذج حجمه 33 MB في المرة الأولى)
 On screen	على الشاشة
@@ -1183,6 +1190,7 @@ On: it starts in every app when the TV is idle, not only on the home screen	تش
 On: its rows. Off: its player (also with nothing playing)	تشغيل: صفوفه. إيقاف: مشغّله (حتى عند عدم تشغيل شيء)
 On: the exact open apps, while USB debugging is on. Off, or with USB debugging off: the apps used lately, no ADB needed	تشغيل: التطبيقات المفتوحة بدقة، ما دام تصحيح USB مفعّلًا. إيقاف، أو مع إيقاف تصحيح USB: التطبيقات المستخدمة مؤخرًا، دون الحاجة إلى ADB
 On: the next video when each ends, fading through black like the screensaver (the order: Screensaver · Videos → Shuffle). Off: the same video on a loop	عند التشغيل: المقطع التالي عند انتهاء كل مقطع، مع تلاشٍ عبر الأسود كشاشة التوقف (الترتيب: شاشة التوقف · الفيديوهات ← عشوائي). عند الإيقاف: المقطع نفسه بشكل متكرر
+Once a day Glassio says this TV is here (its version and the TV's model, a random number for this install; no address, nothing you watch), so the number of people using it is known	مرة يوميًا يُبلغ Glassio بوجود هذا التلفاز (إصداره وطراز التلفاز ورقم عشوائي لهذا التثبيت؛ دون عنوان أو أي شيء تشاهده)، ليُعرف عدد مستخدميه
 One by one, top left (like Netflix)	واحدًا تلو الآخر، أعلى اليسار (كما في Netflix)
 One colour	لون واحد
 One colour for the look: through all the glass (dock, icons, menus, island, panels), and the floating icons' plain plates. From the list, or the colour of the picture, video or title behind	لون واحد للمظهر: على كل الزجاج (شريط التطبيقات، الأيقونات، القوائم، الجزيرة، اللوحات)، وعلى اللوحات العادية للأيقونات العائمة. من القائمة، أو لون الصورة أو الفيديو أو العنوان في الخلف

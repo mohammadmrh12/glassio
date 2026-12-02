@@ -98,3 +98,22 @@ test("a problem Glassio found by itself gets its own label and title", () => {
   assert.equal(check({ ...base, auto: "<b>" }, ua).auto, "");
   assert.deepEqual(labels(check(base, ua)), ["bug", "report-from-tv"]);
 });
+
+test("a day's problems: items checked, one TV's issue and its table", async () => {
+  const { deviceTitle, table, withTable, problemsOf, newer } = await import("../src/report.js");
+  const r = check(ok({ auto: "stall", device: "Xiaomi MiTV-AESP0 · 1920×1080", android: "Android 9 (API 28)", description: "Found by Glassio itself: 2 problems: a; b",
+    items: [{ sig: "0123456789ab", kind: "stall", title: "The screen stopped", count: 3 }, { sig: "bad", kind: "stall", title: "x" }, { sig: "ba9876543210", kind: "nope", title: "y" }] }), UA);
+  assert.equal(r.items.length, 1);
+  assert.equal(r.items[0].count, 3);
+  assert.equal(deviceTitle(r), "[TV auto] Xiaomi MiTV-AESP0 · Android 9");
+  assert.equal(problemsOf(r, "ffffffffffff").length, 1);
+  const one = check(ok({ auto: "anr", description: "Found by Glassio itself: Glassio didn't answer" }), UA);
+  assert.equal(problemsOf(one, "ffffffffffff")[0].sig, "ffffffffffff");
+  assert.equal(problemsOf(one, "ffffffffffff")[0].title, "Glassio didn't answer");
+  const tab = { "0123456789ab": { title: "The screen | stopped", kind: "stall", count: 4, first: "2026-12-01", last: "2026-12-02", version: "5.5.0" } };
+  assert.match(table(tab), /\| 4 \|/);
+  const text = "intro\n\n<!-- table -->\nold\n<!-- /table -->\n\nrest";
+  const out = withTable(text, tab);
+  assert.ok(out.startsWith("intro") && out.endsWith("rest") && !out.includes("old"));
+  assert.ok(newer("5.4.1", "5.4.0 (103)") && !newer("5.4.0", "5.4.0 (103)") && newer("5.10.0", "5.9.9"));
+});

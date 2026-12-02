@@ -50,7 +50,16 @@ class AppRepository(private val ctx: Context, private val settings: Settings, pr
     private val asks = kotlinx.coroutines.channels.Channel<Unit>(kotlinx.coroutines.channels.Channel.CONFLATED)
 
     fun start() {
-        reloadNow()
+        // The list kept from the last run first (#91: reading every app's name at the start held a TV's main thread 5 s),
+        // then read again in the background. Only with none kept (the very first start) is it read here.
+        val kept = readKept()
+        if (kept.isEmpty()) reloadNow()
+        else {
+            val found = linkedMapOf<String, AppEntry>(); kept.forEach { found[it.pkg] = it }
+            publish(found)
+            Glog.i("Apps: ${kept.size} from the last run, read again in the background")
+            asks.trySend(Unit)
+        }
         Bg.io("glass-apps") { for (a in asks) reloadNow() }
         val f = IntentFilter().apply {
             addAction(Intent.ACTION_PACKAGE_ADDED); addAction(Intent.ACTION_PACKAGE_REMOVED)
@@ -70,18 +79,48 @@ class AppRepository(private val ctx: Context, private val settings: Settings, pr
     private fun reloadNow() = synchronized(scanLock) {
         noteOrder()
         val found = linkedMapOf<String, AppEntry>()
+        // An app's name is kept by its install (its file's path changes with every update) and the language: read from the
+        // app's own resources only when new (it opens each app's resources: slow on some TVs, #89 #91).
+        val names = labels()
+        val lang = java.util.Locale.getDefault().toLanguageTag()
+        val seen = HashMap<String, String>()
         fun scan(category: String, leanback: Boolean) {
             val intent = Intent(Intent.ACTION_MAIN).addCategory(category)
             for (ri in pm.queryIntentActivities(intent, 0)) {
                 val ai = ri.activityInfo ?: continue
                 if (ai.packageName == ctx.packageName) continue
                 if (found.containsKey(ai.packageName)) continue
-                val label = runCatching { ri.loadLabel(pm).toString() }.getOrDefault("").ifBlank { ai.packageName.substringAfterLast('.') }
+                val key = ai.packageName + "|" + ai.name + "|" + ai.applicationInfo?.sourceDir + "|" + lang
+                val label = names[key] ?: runCatching { ri.loadLabel(pm).toString() }.getOrDefault("").ifBlank { ai.packageName.substringAfterLast('.') }
+                seen[key] = label
                 found[ai.packageName] = AppEntry(ai.packageName, label, ComponentName(ai.packageName, ai.name), leanback)
             }
         }
         scan(Intent.CATEGORY_LEANBACK_LAUNCHER, true)
         scan(Intent.CATEGORY_LAUNCHER, false)
+        if (seen != names) writeWhole(labelFile, seen.entries.joinToString("\n") { "${it.key}\t${it.value.replace('\t', ' ').replace('\n', ' ')}" })
+        keep(found.values.toList())
+        publish(found)
+    }
+
+    // The names read before, and the list of the last run (both only here, never in a backup or sync).
+    private val labelFile get() = java.io.File(ctx.filesDir, "app_labels.tsv")
+    private val listFile get() = java.io.File(ctx.filesDir, "apps_list.tsv")
+    private fun labels(): Map<String, String> = runCatching {
+        labelFile.readLines().mapNotNull { l -> l.split('\t').takeIf { it.size == 2 }?.let { it[0] to it[1] } }.toMap()
+    }.getOrDefault(emptyMap())
+    private fun keep(l: List<AppEntry>) =
+        writeWhole(listFile, l.joinToString("\n") { "${it.pkg}\t${it.label.replace('\t', ' ').replace('\n', ' ')}\t${it.component.className}\t${it.leanback}" })
+    /** Written beside, then put in place: a Glassio closed while writing never leaves half a list for the next start. */
+    private fun writeWhole(f: java.io.File, text: String) = runCatching {
+        val t = java.io.File(f.parentFile, f.name + ".new"); t.writeText(text); if (!t.renameTo(f)) { f.delete(); t.renameTo(f) }
+    }
+    private fun readKept(): List<AppEntry> = runCatching {
+        listFile.readLines().mapNotNull { l -> l.split('\t').takeIf { it.size == 4 }?.let { AppEntry(it[0], it[1], ComponentName(it[0], it[2]), it[3] == "true") } }
+    }.getOrDefault(emptyList())
+
+    /** The apps found and Glassio's own icons, given to the dock. */
+    private fun publish(found: LinkedHashMap<String, AppEntry>) {
         // The TV's inputs as dock icons (Settings → Menu & themes → Inputs in the dock).
         if (settings.inputsDock) Inputs.list.value.forEach { i ->
             val pkg = Inputs.PREFIX + i.id

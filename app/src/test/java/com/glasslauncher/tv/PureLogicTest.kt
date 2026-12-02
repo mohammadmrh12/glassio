@@ -553,3 +553,33 @@ class PureLogicTest {
         assertEquals("19:46", P.clock(r[5], true)); assertEquals(120.0, r[5]!! - r[4]!!, 0.01)
     }
 }
+
+class RemoteRulesTest {
+    private val tv = com.glasslauncher.tv.data.RemoteRules.Tv("Amazon", "AFTHA001", 28, 1900, 103, "github")
+    private fun w(s: String) = org.json.JSONObject(s)
+
+    @org.junit.Test fun rulesMatchTheirTvsOnly() {
+        val m = com.glasslauncher.tv.data.RemoteRules::matches
+        org.junit.Assert.assertTrue(m(w("""{"maker": "amazon", "model": ["AFTHA", "AFTMM"]}"""), tv))
+        org.junit.Assert.assertFalse(m(w("""{"maker": "Xiaomi"}"""), tv))
+        org.junit.Assert.assertTrue(m(w("""{"ramMaxMb": 2048, "sdkMax": 28}"""), tv))
+        org.junit.Assert.assertFalse(m(w("""{"ramMaxMb": 1200}"""), tv))
+        org.junit.Assert.assertFalse(m(w("""{"build": "play"}"""), tv))
+        // (A condition this Glassio doesn't know: the rule waits for a newer one.)
+        org.junit.Assert.assertFalse(m(w("""{"somethingNew": 1}"""), tv))
+        org.junit.Assert.assertTrue(m(w("{}"), tv))
+    }
+
+    @org.junit.Test fun rulesFileIsRead() {
+        val l = com.glasslauncher.tv.data.RemoteRules.parse("""{"rules": [{"id": "a-b", "name": "x", "when": {"maker": "Amazon"}, "set": {"refraction": 0}}, {"id": "every-tv", "when": {}, "set": {"refraction": 0}}, {"id": "typo", "whne": {"maker": "x"}, "set": {"refraction": 0}}, {"id": "BAD ID", "set": {}}, {"id": "no-set"}]}""")
+        org.junit.Assert.assertEquals(listOf("a-b"), l.map { it.id })
+        org.junit.Assert.assertEquals(emptyList<Any>(), com.glasslauncher.tv.data.RemoteRules.parse("not json"))
+        // (Only the allowed settings, with allowed values.)
+        val ok = com.glasslauncher.tv.data.RemoteRules.ALLOWED
+        org.junit.Assert.assertTrue(ok["refraction"]!!(0) && ok["videoGlass"]!!("clear") && ok["heroAutoplay"]!!(false))
+        org.junit.Assert.assertFalse(ok["refraction"]!!(99) || ok["videoGlass"]!!("x") || ok.containsKey("autoReports") || ok.containsKey("crashAutoSend") || ok.containsKey("tmdbToken"))
+        // (The repository's own file is read whole.)
+        val f = java.io.File("../config/rules.json").takeIf { it.isFile } ?: java.io.File("config/rules.json")
+        org.junit.Assert.assertTrue(com.glasslauncher.tv.data.RemoteRules.parse(f.readText()).isNotEmpty())
+    }
+}

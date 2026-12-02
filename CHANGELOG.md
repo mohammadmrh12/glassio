@@ -2,6 +2,10 @@
 
 What changed in each version of Glassio. Downloads: [Releases](https://github.com/mohammadmrh12/glassio/releases) · [العربية](docs/CHANGELOG.ar.md)
 
+## 5.5.0
+
+- Fixes bugs and optimizations.
+
 ## 5.4.0 — widgets on the screensaver, new widgets, clearer writing
 
 - **Widgets on the screensaver** (#73): *▼ on the screensaver* → Widgets brings your row of widgets up over it. Use them

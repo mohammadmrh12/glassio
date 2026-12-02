@@ -31,7 +31,7 @@ Compose. Tested on the Google TV Streamer (4K) and a 2 GB TCL; also on Google Pl
 
 ## Features
 
-Latest: **5.4.0** — widgets on the screensaver (▼, games and cameras right there), Ping pong, Blocks, News, a photo
+Latest: **5.5.0** — fixes bugs and optimizations · on **5.4** — widgets on the screensaver (▼, games and cameras right there), Ping pong, Blocks, News, a photo
 frame, five-day weather, clearer widget writing, touch on tablets · on **5.3** — widgets everywhere: a row above the dock, over any app or screensaver, pinned on the home screen;
 new widgets (prayer times, live matches, stocks, words of the day) with live alerts · on **5.2** — widgets (a board over the home screen, or as the home screen: clock, weather, now playing, a live
 camera, Hue rooms, games…), app-opening animations, Glassio checking itself (Health), sound on the screensaver, a loop
@@ -353,7 +353,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for testing from a computer and the setti
 
 ## Privacy & security
 
-- <img src="docs/icons/shield-check.svg" width="18" alt=""> No accounts of ours, no analytics, no ads. Settings stay on the TV. Reports of a problem go
+- <img src="docs/icons/shield-check.svg" width="18" alt=""> No accounts of ours, no ads. Settings stay on the TV. The GitHub version counts itself once a
+  day (version and TV model, a random install number; no address, nothing you watch): Settings → System → *Count this TV* turns it off. Reports of a problem go
   only when you send them (or when you choose *Always*), cleaned of addresses, names and keys. [Privacy policy](docs/PRIVACY.md).
 - <img src="docs/icons/device-mobile.svg" width="18" alt=""> The phone page answers only on your home network, and every request needs the TV's own code from its QR
   code (*New code* in Settings stops every page that had the old one).

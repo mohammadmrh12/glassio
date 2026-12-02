@@ -12,8 +12,8 @@ android {
         applicationId = "com.glasslauncher.tv"
         minSdk = 26
         targetSdk = 37
-        versionCode = 103
-        versionName = "5.4.0"
+        versionCode = 104
+        versionName = "5.5.0"
         // TV boxes are ARM: the depth model's native library only for those (keeps the download small).
         ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
         // Trakt app (PKCE, no secret). Kept in local.properties, which is not committed.
@@ -117,4 +117,6 @@ dependencies {
     implementation("com.google.ai.edge.litert:litert:1.4.2")
     implementation("androidx.profileinstaller:profileinstaller:1.4.1")
     testImplementation("junit:junit:4.13.2")
+    // (The JSON parser the TV has, for the tests on the JVM: RemoteRules reads its rules with it.)
+    testImplementation("org.json:json:20240303")
 }

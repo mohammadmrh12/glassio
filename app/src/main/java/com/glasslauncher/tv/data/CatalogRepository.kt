@@ -152,8 +152,10 @@ class CatalogRepository(private val ctx: Context, private val settings: Settings
     }
 
     fun start(scope: CoroutineScope) {
-        importSeed()
         scope.launch(Dispatchers.IO) {
+            // (Off the main thread: the external storage answered so slowly on a Xiaomi that Android closed Glassio
+            // while it started, #92.)
+            importSeed()
             while (true) {
                 runCatching { refresh() }.onFailure { Glog.w("Catalogs refresh", it) }
                 delay((if (settings.surprise) settings.surpriseMin else 30) * 60 * 1000L)

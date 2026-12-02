@@ -17,6 +17,8 @@ Can't reach the camera	No se puede conectar con la cámara
 Connecting…	Conectando…
 Name|url	Nombre|url
 Continue watching	Seguir viendo
+AM	a. m.
+PM	p. m.
 A copy of the background video never came back	Una copia del vídeo de fondo nunca volvió
 glass copies of the video	copias del vídeo para el cristal
 YouTube doesn't give this video to other apps (videos made for children are like that)	YouTube no ofrece este vídeo a otras apps (pasa con los vídeos hechos para niños)
@@ -128,9 +130,11 @@ Video sound	Sonido de los vídeos
 Who is watching?	¿Quién está viendo?
 Won't show again · Settings → Background & screensaver → Videos → Hidden videos	No se volverá a mostrar · Ajustes → Fondo y salvapantallas → Vídeos → Vídeos ocultos
 Your music	Tu música
+(Settings → About → Updates)	(Ajustes → Acerca de → Actualizaciones)
 , and your last changes undone (	, y tus últimos cambios deshechos (
 . Back to normal brings your background and One player back.	. Volver a la normalidad recupera tu fondo y Un solo reproductor.
 . Send this report?	. ¿Enviar este informe?
+A newer Glassio fixes a problem found on this TV:	Un Glassio más nuevo corrige un problema encontrado en esta TV:
 App info	Información de la app
 App info is not available on this device	La información de la app no está disponible en este dispositivo
 Apps folder hidden. Show it again: Settings → Dock & icons	Carpeta Apps oculta. Para mostrarla: Ajustes → Dock e iconos
@@ -594,6 +598,7 @@ Corner camera button	Botón de cámara en la esquina
 Corner radius	Radio de las esquinas
 Couldn't put it back from here: change it on its page	No se pudo restaurar desde aquí: cámbialo en su página
 Couldn't show it	No se pudo mostrar
+Count this TV	Contar esta TV
 Country	País
 Custom	Personalizado
 Custom icon	Icono personalizado
@@ -708,6 +713,7 @@ Following this TV	Siguiendo a este televisor
 Follows	Sigue a
 Follows another TV	Sigue a otro televisor
 Fonts: Inter (SIL OFL) · Weather: Open-Meteo · This product uses the TMDB API but is not endorsed or certified by TMDB.	Fuentes: Inter (SIL OFL) · Tiempo: Open-Meteo · Este producto usa la API de TMDB, pero no está respaldado ni certificado por TMDB.
+for this TV	para esta TV
 For your favourite teams' games or every game the widget shows	Para los partidos de tus equipos favoritos o todos los que muestra el widget
 Forget	Olvidar
 Forget the bridge	Olvidar el puente
@@ -1152,6 +1158,7 @@ OK on a title	OK en un título
 OK on one: show it now, or take it out	OK en una: mostrarla ahora o quitarla
 OK picks an app up, ◀ ▶ moves it, OK puts it down. Hold OK (or Menu) for its options.	OK recoge una app, ◀ ▶ la mueve, OK la suelta. Mantén OK (o Menu) para sus opciones.
 OK: choose	OK: elegir
+OK: Put it back	OK: devolverlo
 On	Activado
 On pictures and photos with open sky (yours too): what stands in front (a mountain, a tower, a tree) covers the lower part of the large clock. Worked out on the TV, once per photo (a 33 MB model is downloaded the first time)	En imágenes y fotos con cielo abierto (las tuyas también): lo que está delante (una montaña, una torre, un árbol) cubre la parte inferior del reloj grande. Se calcula en el televisor, una vez por foto (la primera vez se descarga un modelo de 33 MB)
 On screen	En pantalla
@@ -1172,6 +1179,7 @@ On: it starts in every app when the TV is idle, not only on the home screen	Acti
 On: its rows. Off: its player (also with nothing playing)	Activado: sus filas. Desactivado: su reproductor (también sin nada en reproducción)
 On: the exact open apps, while USB debugging is on. Off, or with USB debugging off: the apps used lately, no ADB needed	Activado: las apps abiertas exactas, mientras la depuración USB esté activada. Desactivado, o con la depuración USB desactivada: las apps usadas recientemente, sin necesidad de ADB
 On: the next video when each ends, fading through black like the screensaver (the order: Screensaver · Videos → Shuffle). Off: the same video on a loop	Activado: el siguiente vídeo al terminar cada uno, fundiendo a negro como el salvapantallas (el orden: Salvapantallas · Vídeos → Aleatorio). Desactivado: el mismo vídeo en bucle
+Once a day Glassio says this TV is here (its version and the TV's model, a random number for this install; no address, nothing you watch), so the number of people using it is known	Una vez al día Glassio avisa de que esta TV está aquí (su versión y el modelo de la TV, un número aleatorio de esta instalación; sin dirección ni nada de lo que ves), para saber cuántas personas lo usan
 One by one, top left (like Netflix)	Una a una, arriba a la izquierda (como Netflix)
 One colour	Un solo color
 One colour for the look: through all the glass (dock, icons, menus, island, panels), and the floating icons' plain plates. From the list, or the colour of the picture, video or title behind	Un color para el aspecto: en todo el cristal (dock, iconos, menús, isla, paneles) y en las placas lisas de los iconos flotantes. De la lista, o el color de la imagen, el vídeo o el título de fondo

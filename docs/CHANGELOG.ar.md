@@ -4,6 +4,10 @@
 
 شنو تغيّر بكل نسخة من Glassio. التحميل: [Releases](https://github.com/mohammadmrh12/glassio/releases) · [English](../CHANGELOG.md)
 
+## 5.5.0
+
+- إصلاح مشاكل وتحسينات.
+
 ## 5.4.0 — الويدجت على السكرين سيفر، ويدجت جديدة، كتابة أوضح
 
 - **الويدجت على السكرين سيفر** (#73): *▼ on the screensaver* → Widgets يطلّع صف ويدجتك فوگ السكرين سيفر. تستعملها

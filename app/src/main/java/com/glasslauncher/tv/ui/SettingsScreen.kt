@@ -2799,6 +2799,8 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                 { when (st.autoReports) { "always" -> "Sent by themselves"; "never" -> "Never sent"; else -> "Ask each time" } },
                                 { st.autoReports = cycle(listOf("ask", "always", "never"), st.autoReports, it) }))
                             if (!com.glasslauncher.tv.data.Store.PLAY) {
+                                add(Toggle("Count this TV", "Once a day Glassio says this TV is here (its version and the TV's model, a random number for this install; no address, nothing you watch), so the number of people using it is known",
+                                    { st.usageCount }, { st.usageCount = it }))
                                 add(Toggle("Adjusts itself", "In Auto or Lite: when moving around is slow for a while, Glassio lowers one performance setting, keeps it only if it helped, and raises it again after days of smoothness. Never a setting you set",
                                     { st.selfTune }, { st.selfTune = it }))
                                 val tuned = H.tuned(ctx)
@@ -2806,12 +2808,14 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                     val r2 = remember { androidx.compose.runtime.mutableIntStateOf(0) }
                                     r2.intValue
                                     buildList {
-                                        val t = H.tuned(ctx)
+                                        // (A rule's change belongs to the profile it was made in: listed there.)
+                                        val prof = com.glasslauncher.tv.data.Profiles.active(ctx)
+                                        val t = H.tuned(ctx).filter { it.rule.isEmpty() || it.profile == prof }
                                         if (t.isEmpty()) add(Note("Nothing yet. Glassio only adjusts in Auto or Lite, after moves were slow for a while."))
                                         t.forEach { s0 ->
-                                            val name = H.LADDER.firstOrNull { it.key == s0.key }?.name ?: s0.key
-                                            add(Act(name, "${s0.old} → ${s0.new} · " + java.text.SimpleDateFormat("d MMM HH:mm", com.glasslauncher.tv.data.I18n.dateLocale).format(java.util.Date(s0.at)) +
-                                                (if (s0.trial) " · on trial" else "") + " · slow before: ${H.pct(s0.slowBefore)} · OK: Put it back", "Put it back") { H.putBack(app, s0.key); r2.intValue++ })
+                                            val name = s0.name.ifBlank { H.LADDER.firstOrNull { it.key == s0.key }?.name ?: s0.key }
+                                            add(Act(name, "${H.shown(s0.old)} → ${H.shown(s0.new)} · " + java.text.SimpleDateFormat("d MMM HH:mm", com.glasslauncher.tv.data.I18n.dateLocale).format(java.util.Date(s0.at)) +
+                                                (if (s0.trial) " · on trial" else "") + (if (s0.rule.isNotEmpty()) " · for this TV" else " · slow before: ${H.pct(s0.slowBefore)}") + " · OK: Put it back", "Put it back") { H.putBack(app, s0.key, s0.at); r2.intValue++ })
                                         }
                                     }
                                 }))

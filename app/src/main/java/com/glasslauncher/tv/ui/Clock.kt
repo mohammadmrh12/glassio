@@ -9,7 +9,7 @@ fun clockText(is24h: Boolean): String =
     SimpleDateFormat(if (is24h) "HH:mm" else "h:mm a", Locale.US).format(Date())
 
 /**
- * The time with its AM / PM smaller than the hours (his ask: "9:46 PM" had them as big as the digits), [k] of the
+ * The time with its AM / PM smaller than the hours (his ask: on the screensaver they were as big as the digits), [k] of the
  * time's size, on the same line. A 24-hour time is as it is.
  */
 fun clockAnnotated(t: String, k: Float = 0.45f): androidx.compose.ui.text.AnnotatedString {

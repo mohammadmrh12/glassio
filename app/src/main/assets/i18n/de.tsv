@@ -122,9 +122,11 @@ Video sound	Videoton
 Who is watching?	Wer schaut zu?
 Won't show again · Settings → Background & screensaver → Videos → Hidden videos	Wird nicht mehr gezeigt · Einstellungen → Hintergrund & Bildschirmschoner → Videos → Ausgeblendete Videos
 Your music	Deine Musik
+(Settings → About → Updates)	(Einstellungen → Über → Updates)
 , and your last changes undone (	, und deine letzten Änderungen rückgängig gemacht (
 . Back to normal brings your background and One player back.	. Zurück zum Normalbetrieb bringt deinen Hintergrund und Ein Player zurück.
 . Send this report?	. Diesen Bericht senden?
+A newer Glassio fixes a problem found on this TV:	Ein neueres Glassio behebt ein Problem, das auf diesem Fernseher gefunden wurde:
 App info	App-Info
 App info is not available on this device	App-Info ist auf diesem Gerät nicht verfügbar
 Apps folder hidden. Show it again: Settings → Dock & icons	Apps-Ordner ausgeblendet. Wieder einblenden: Einstellungen → Dock & Symbole
@@ -581,6 +583,7 @@ Corner camera button	Eckkamera-Taste
 Corner radius	Eckenradius
 Couldn't put it back from here: change it on its page	Von hier nicht zurücksetzbar: Ändere es auf seiner Seite
 Couldn't show it	Konnte nicht angezeigt werden
+Count this TV	Diesen Fernseher zählen
 Country	Land
 Custom	Benutzerdefiniert
 Custom icon	Eigenes Symbol
@@ -694,6 +697,7 @@ Following this TV	Folgt diesem TV
 Follows	Folgt
 Follows another TV	Folgt einem anderen TV
 Fonts: Inter (SIL OFL) · Weather: Open-Meteo · This product uses the TMDB API but is not endorsed or certified by TMDB.	Schriften: Inter (SIL OFL) · Wetter: Open-Meteo · Dieses Produkt verwendet die TMDB-API, wird von TMDB aber weder unterstützt noch zertifiziert.
+for this TV	für diesen Fernseher
 For your favourite teams' games or every game the widget shows	Für die Partien deiner Lieblingsteams oder jede Partie, die das Widget zeigt
 Forget	Vergessen
 Forget the bridge	Bridge vergessen
@@ -1133,6 +1137,7 @@ OK on a title	OK auf einem Titel
 OK on one: show it now, or take it out	OK auf einem: jetzt zeigen oder entfernen
 OK picks an app up, ◀ ▶ moves it, OK puts it down. Hold OK (or Menu) for its options.	OK hebt eine App auf, ◀ ▶ verschiebt sie, OK legt sie ab. OK (oder Menu) halten für ihre Optionen.
 OK: choose	OK: wählen
+OK: Put it back	OK: zurücksetzen
 On	An
 On pictures and photos with open sky (yours too): what stands in front (a mountain, a tower, a tree) covers the lower part of the large clock. Worked out on the TV, once per photo (a 33 MB model is downloaded the first time)	Bei Bildern und Fotos mit offenem Himmel (auch deinen): Was davorsteht (ein Berg, ein Turm, ein Baum), verdeckt den unteren Teil der großen Uhr. Wird auf dem TV berechnet, einmal pro Foto (beim ersten Mal wird ein 33-MB-Modell geladen)
 On screen	Auf dem Bildschirm
@@ -1153,6 +1158,7 @@ On: it starts in every app when the TV is idle, not only on the home screen	An: 
 On: its rows. Off: its player (also with nothing playing)	An: ihre Reihen. Aus: ihr Player (auch ohne Wiedergabe)
 On: the exact open apps, while USB debugging is on. Off, or with USB debugging off: the apps used lately, no ADB needed	An: die genau geöffneten Apps, solange USB-Debugging an ist. Aus oder bei ausgeschaltetem USB-Debugging: die zuletzt genutzten Apps, ohne ADB
 On: the next video when each ends, fading through black like the screensaver (the order: Screensaver · Videos → Shuffle). Off: the same video on a loop	An: das nächste Video am Ende jedes Videos, mit Überblendung über Schwarz wie der Bildschirmschoner (die Reihenfolge: Bildschirmschoner · Videos → Zufall). Aus: dasselbe Video in Schleife
+Once a day Glassio says this TV is here (its version and the TV's model, a random number for this install; no address, nothing you watch), so the number of people using it is known	Einmal am Tag meldet Glassio, dass dieser Fernseher da ist (seine Version und das Modell, eine Zufallszahl für diese Installation; keine Adresse, nichts, was du ansiehst), damit bekannt ist, wie viele es nutzen
 One by one, top left (like Netflix)	Nacheinander, oben links (wie Netflix)
 One colour	Eine Farbe
 One colour for the look: through all the glass (dock, icons, menus, island, panels), and the floating icons' plain plates. From the list, or the colour of the picture, video or title behind	Eine Farbe für den Look: durch alles Glas (Dock, Symbole, Menüs, Insel, Flächen) und die einfachen Platten der schwebenden Symbole. Aus der Liste oder die Farbe des Bildes, Videos oder Titels dahinter

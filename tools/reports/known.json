@@ -1,0 +1,154 @@
+{
+ "about": "What the dashboard says of each problem, in Arabic: by kind, by where in the code (first match wins), and what is known of it. Mine to keep up to date (triage.py reads it).",
+ "kinds": {
+  "stall": "الشاشة وگفت ثواني",
+  "anr": "أندرويد سدّ Glassio لأنه ما جاوب",
+  "native": "Glassio انغلق فجأة",
+  "lowmem": "أندرويد سدّ Glassio لأن الذاكرة خلصت",
+  "oom": "الذاكرة خلصت",
+  "video": "فيديو أو كاميرا ما اشتغلت",
+  "repair": "Glassio صلّح نفس الشي مرتين",
+  "safemode": "Glassio اشتغل بالوضع الآمن",
+  "focus": "التحديد ضاع من الشاشة"
+ },
+ "places": [
+  [
+   "video · no stack",
+   "الكاميرا أو الفيديو"
+  ],
+  [
+   "repair · no stack",
+   "مساحة التخزين"
+  ],
+  [
+   "AppRepository",
+   "قراءة التطبيقات"
+  ],
+  [
+   "GlassApp.onCreate",
+   "تشغيل Glassio"
+  ],
+  [
+   "BigClock",
+   "الساعة الكبيرة"
+  ],
+  [
+   "LibraryScreen",
+   "اللايبرري"
+  ],
+  [
+   "Hero",
+   "الكاروسيل"
+  ],
+  [
+   "SettingsScreen",
+   "الإعدادات"
+  ],
+  [
+   "Widget",
+   "الويدجت"
+  ],
+  [
+   "Saver",
+   "السكرين سيفر"
+  ],
+  [
+   "saver.",
+   "السكرين سيفر"
+  ],
+  [
+   "Dock",
+   "الدوك"
+  ],
+  [
+   "Search",
+   "البحث"
+  ],
+  [
+   "HomeScreen",
+   "الشاشة الرئيسية"
+  ],
+  [
+   "HardwareRenderer",
+   "الرسم (كارت الشاشة)"
+  ],
+  [
+   "Camera",
+   "الكاميرات"
+  ],
+  [
+   "(no mapping)",
+   "نسخة قديمة"
+  ],
+  [
+   "system:",
+   "النظام نفسه"
+  ],
+  [
+   "androidx.compose",
+   "الواجهة"
+  ]
+ ],
+ "status": [
+  {
+   "match": "AppRepository",
+   "status": "fixed",
+   "in": "next",
+   "note": "الدوك يطلع فوراً من قائمة محفوظة"
+  },
+  {
+   "match": "anr · GlassApp.onCreate",
+   "status": "fixed",
+   "in": "next",
+   "note": "الفحص صار بالخلفية"
+  },
+  {
+   "match": "BigClock",
+   "status": "fixed",
+   "in": "next",
+   "note": "بيانات الوقت تتحمّل بالخلفية"
+  },
+  {
+   "match": "LibraryScreen",
+   "status": "watching",
+   "note": "جهاز ضعيف وذاكرته مليانة"
+  },
+  {
+   "match": "HardwareRenderer",
+   "status": "device",
+   "note": "كارت الشاشة بطيء بهالجهاز"
+  },
+  {
+   "match": "ViewLayer",
+   "status": "device",
+   "note": "الذاكرة مليانة بالجهاز"
+  },
+  {
+   "match": "AndroidLegacyPlatformTextInputServiceAdapter",
+   "status": "device",
+   "note": "جهاز رامه 1 GB"
+  },
+  {
+   "match": "video · no stack",
+   "status": "device",
+   "note": "الكاميرا ترفض الاتصال"
+  },
+  {
+   "match": "repair · no stack",
+   "status": "device",
+   "note": "مساحة التخزين خالصة"
+  },
+  {
+   "match": "(no mapping)",
+   "status": "old",
+   "note": "نسخة قديمة"
+  }
+ ],
+ "statusWords": {
+  "fixed": "انحلّت",
+  "watching": "نتابعها",
+  "device": "من الجهاز نفسه",
+  "old": "نسخة قديمة",
+  "open": "مفتوحة"
+ }
+}

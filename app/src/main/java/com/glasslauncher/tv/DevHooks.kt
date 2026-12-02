@@ -388,6 +388,8 @@ object DevHooks {
         // next start (as after two early crashes), and a problem report sent as a test (label "test").
         if (i.getBooleanExtra("stall_test", false)) app.getSharedPreferences("health", android.content.Context.MODE_PRIVATE).let { p -> p.edit().apply { p.all.keys.filter { it.startsWith("sent:") }.forEach { remove(it) } }.commit() }
         if (i.getBooleanExtra("stall_test", false)) android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ Thread.sleep(6_000) }, 300)
+        // The day's problem report goes now (its waits skipped): --ez digest_now true
+        if (i.getBooleanExtra("digest_now", false)) com.glasslauncher.tv.data.Health.releaseNow(app)
         if (i.hasExtra("tune_test")) com.glasslauncher.tv.data.Health.tuneOnce(app, i.getFloatExtra("tune_test", 0f))
         if (i.getBooleanExtra("safe_test", false)) app.getSharedPreferences("health", android.content.Context.MODE_PRIVATE).edit()
             .putString("early", "${System.currentTimeMillis() - 60_000},${System.currentTimeMillis()}").putString("changes", "[]").commit()

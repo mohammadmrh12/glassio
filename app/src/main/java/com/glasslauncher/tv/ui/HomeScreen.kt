@@ -165,16 +165,31 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
         val R = com.glasslauncher.tv.data.Report
         // (Taken off the list last: taken off first, this effect started again for the next one and was cancelled
         // before it had shown anything.)
-        if (app.settings.autoReports == "never" || !R.relay) { com.glasslauncher.tv.data.Health.offers.remove(o); return@LaunchedEffect }
+        val H = com.glasslauncher.tv.data.Health
+        if (app.settings.autoReports == "never" || !R.relay) { H.digestDrop(ctx0); H.offers.remove(o); return@LaunchedEffect }
         val data = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            R.build(ctx0, app.settings, app.updater.current, "Found by Glassio itself: " + o.title, emptyMap()).copy(crash = R.scrub(o.detail), signature = o.signature, auto = o.kind)
+            R.build(ctx0, app.settings, app.updater.current, "Found by Glassio itself: " + o.title, emptyMap()).copy(crash = R.scrub(o.detail), signature = o.signature, auto = o.kind, items = o.items)
         }
         if (app.settings.autoReports == "always") {
-            val sent = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { R.send(ctx0, data) }
+            // (Sent and marked sent in one piece: a screen change during the send cancelled this effect after the relay
+            // had it, and it was sent again later.)
+            val sent = kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable + kotlinx.coroutines.Dispatchers.IO) {
+                R.send(ctx0, data).also { r ->
+                    if (r.ok) H.digestSent(ctx0, o)
+                    // (Taken off the list here too: cancelled after this, the effect would have sent it again.)
+                    android.os.Handler(android.os.Looper.getMainLooper()).post { H.offers.remove(o) }
+                }
+            }
             com.glasslauncher.tv.data.Glog.i("Problem report sent by itself (${o.kind}): " + if (sent.ok) "issue #${sent.number}" else sent.note)
+            // (Only what reached the relay leaves the list: not sent, it goes again an hour later.)
+            // (A newer Glassio already fixes it: said once, where the person is.)
+            if (sent.fixed.isNotEmpty()) toast(ctx0, com.glasslauncher.tv.data.I18n.tr("A newer Glassio fixes a problem found on this TV: ") + sent.fixed + com.glasslauncher.tv.data.I18n.tr(" (Settings → About → Updates)"))
             com.glasslauncher.tv.data.Health.offers.remove(o)
         } else {
-            dialog = ReportDialog(data, "Glassio found a problem: " + o.title + ". Send this report?", always = { app.settings.autoReports = "always" }, never = { app.settings.autoReports = "never" }) { d -> R.send(ctx0, d) }
+            // (Asked once a day: shown, it waits for tomorrow unless it is sent.)
+            H.digestLater(ctx0)
+            dialog = ReportDialog(data, "Glassio found a problem: " + o.title + ". Send this report?", always = { app.settings.autoReports = "always" },
+                never = { app.settings.autoReports = "never"; H.digestDrop(ctx0) }) { d -> R.send(ctx0, d).also { if (it.ok) H.digestSent(ctx0, o) } }
             com.glasslauncher.tv.data.Health.offers.remove(o)
         }
     }

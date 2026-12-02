@@ -13,3 +13,25 @@ REPO = "mohammadmrh12/glassio"
 [[kv_namespaces]]
 binding = "LIMITS"
 id = "KV_NAMESPACE_ID"
+
+# Daily: a TV's issue with no new problem for 14 days is closed.
+[triggers]
+crons = ["0 4 * * *"]
+
+# One Durable Object per TV: its issue's number and table, one report at a time (KV is neither ordered nor locked).
+[[durable_objects.bindings]]
+name = "TVS"
+class_name = "TvState"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["TvState"]
+
+# How many TVs use Glassio (the GitHub build counts itself once a day): one object with SQLite.
+[[durable_objects.bindings]]
+name = "USAGE"
+class_name = "Usage"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Usage"]

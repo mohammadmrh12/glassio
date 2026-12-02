@@ -708,7 +708,9 @@ private fun SkinHost(settings: com.glasslauncher.tv.data.Settings, tiles: Boolea
         if (still && !saver) {
             val cur = remember(env.bmp) { TileColors.ofPicture(env.bmp) }
             val prev = remember(env.prevBmp) { TileColors.ofPicture(env.prevBmp) }
-            val m = env.mix?.value ?: 1f
+            // (On a weak TV (Lite / Performance) the colour changes once per slide, not with every frame of it: reading
+            // the slide's progress here drew every icon again in each frame, #96 #97: a 1.4 GB TV whose drawing waited 5 s.)
+            val m = if (settings.lean) 1f else env.mix?.value ?: 1f
             paged = if (cur == null) null else if (prev != null && m < 0.999f) androidx.compose.ui.graphics.lerp(prev, cur, m) else cur
             if (cur != null) androidx.compose.runtime.SideEffect { behind.value = cur }
         }
@@ -725,7 +727,8 @@ private fun SkinHost(settings: com.glasslauncher.tv.data.Settings, tiles: Boolea
     }
     val chosen = TileColors.solid(name)
     val has = auto || chosen != null
-    val eased by androidx.compose.animation.animateColorAsState(if (auto) behind.value else chosen ?: Color.Black, tween(700), label = "skinColour")
+    // (No 0.7 s fade on a weak TV: every icon drawn again in each frame of it.)
+    val eased by androidx.compose.animation.animateColorAsState(if (auto) behind.value else chosen ?: Color.Black, if (settings.lean) androidx.compose.animation.core.snap() else tween(700), label = "skinColour")
     val base = paged ?: eased
     val a = settings.skinAlpha
     // (Plain plates: the panels and cards take the colour flat with *Same colours everywhere*; else they keep their glass,

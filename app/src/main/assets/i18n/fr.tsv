@@ -128,9 +128,11 @@ Video sound	Son des vidéos
 Who is watching?	Qui regarde ?
 Won't show again · Settings → Background & screensaver → Videos → Hidden videos	Ne sera plus montrée · Réglages → Arrière-plan et économiseur d'écran → Vidéos → Vidéos masquées
 Your music	Votre musique
+(Settings → About → Updates)	(Réglages → À propos → Mises à jour)
 , and your last changes undone (	, et vos dernières modifications annulées (
 . Back to normal brings your background and One player back.	. Revenir à la normale rétablit votre arrière-plan et Un seul lecteur.
 . Send this report?	. Envoyer ce rapport ?
+A newer Glassio fixes a problem found on this TV:	Une version plus récente de Glassio corrige un problème trouvé sur cette TV :
 App info	Infos sur l'appli
 App info is not available on this device	Infos sur l'appli indisponibles sur cet appareil
 Apps folder hidden. Show it again: Settings → Dock & icons	Dossier Applis masqué. Pour le réafficher : Réglages → Dock et icônes
@@ -592,6 +594,7 @@ Corner camera button	Touche caméra en coin
 Corner radius	Rayon des coins
 Couldn't put it back from here: change it on its page	Impossible de le remettre d'ici : changez-le sur sa page
 Couldn't show it	Impossible de l'afficher
+Count this TV	Compter cette TV
 Country	Pays
 Custom	Personnalisé
 Custom icon	Icône personnalisée
@@ -705,6 +708,7 @@ Following this TV	Suit cette TV
 Follows	Suit
 Follows another TV	Suit une autre TV
 Fonts: Inter (SIL OFL) · Weather: Open-Meteo · This product uses the TMDB API but is not endorsed or certified by TMDB.	Polices : Inter (SIL OFL) · Météo : Open-Meteo · Ce produit utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB.
+for this TV	pour cette TV
 For your favourite teams' games or every game the widget shows	Pour les matchs de vos équipes favorites ou tous ceux que le widget affiche
 Forget	Oublier
 Forget the bridge	Oublier le pont
@@ -1147,6 +1151,7 @@ OK on one: show it now, or take it out	OK sur l'une : l'afficher maintenant, ou 
 OK picks an app up, ◀ ▶ moves it, OK puts it down. Hold OK (or Menu) for its options.	OK saisit une appli, ◀ ▶ la déplace, OK la pose. OK long (ou Menu) pour ses options.
 OK:	OK :
 OK: choose	OK : choisir
+OK: Put it back	OK : rétablir
 On	Activé
 On pictures and photos with open sky (yours too): what stands in front (a mountain, a tower, a tree) covers the lower part of the large clock. Worked out on the TV, once per photo (a 33 MB model is downloaded the first time)	Sur les images et photos avec ciel dégagé (les vôtres aussi) : ce qui se trouve devant (une montagne, une tour, un arbre) recouvre le bas de la grande horloge. Calculé sur la TV, une fois par photo (un modèle de 33 MB est téléchargé la première fois)
 On screen	À l'écran
@@ -1167,6 +1172,7 @@ On: it starts in every app when the TV is idle, not only on the home screen	Acti
 On: its rows. Off: its player (also with nothing playing)	Activé : ses rangées. Désactivé : son lecteur (aussi sans lecture)
 On: the exact open apps, while USB debugging is on. Off, or with USB debugging off: the apps used lately, no ADB needed	Activé : les applis exactement ouvertes, tant que le débogage USB est activé. Désactivé, ou débogage USB désactivé : les applis utilisées récemment, sans ADB
 On: the next video when each ends, fading through black like the screensaver (the order: Screensaver · Videos → Shuffle). Off: the same video on a loop	Activé : la vidéo suivante à la fin de chacune, en fondu au noir comme l'économiseur (l'ordre : Économiseur · Vidéos → Aléatoire). Désactivé : la même vidéo en boucle
+Once a day Glassio says this TV is here (its version and the TV's model, a random number for this install; no address, nothing you watch), so the number of people using it is known	Une fois par jour, Glassio signale que cette TV est là (sa version et le modèle de la TV, un nombre aléatoire pour cette installation ; aucune adresse, rien de ce que vous regardez), pour connaître le nombre d'utilisateurs
 One by one, top left (like Netflix)	Une par une, en haut à gauche (comme Netflix)
 One colour	Une couleur
 One colour for the look: through all the glass (dock, icons, menus, island, panels), and the floating icons' plain plates. From the list, or the colour of the picture, video or title behind	Une seule couleur pour le style : dans tout le verre (dock, icônes, menus, îlot, panneaux) et sur les plaques unies des icônes flottantes. Dans la liste, ou la couleur de l'image, de la vidéo ou du titre derrière

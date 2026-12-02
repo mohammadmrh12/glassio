@@ -54,7 +54,7 @@ object PeerSync {
     private val DEFAULT_GROUPS = GROUPS.keys
 
     // ---- What belongs to each TV (never synced)
-    private val NEVER = setOf(
+    private val NEVER = setOf("usageCount", 
         "interceptHome", "a11yConsent", "inputs", "inputPlayer", "setupDone", "tourSeen", "musicLastPkg", "bootStart", "recentsAdb",
         "nuvioToken", "nuvioTarget", "cameraDecoder", "phoneMinutes", "phoneAlways", "photoLast", "syncAll", "nuvioPush", "aerialUrls", "bgImage", "bgVideo",
         // (Which of this TV's own links are off: the links stay on each TV, so does this.)

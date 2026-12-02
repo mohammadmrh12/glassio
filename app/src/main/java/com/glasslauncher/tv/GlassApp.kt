@@ -205,6 +205,18 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
         }
         com.glasslauncher.tv.ui.PictureMemory.ctx = this
         com.glasslauncher.tv.data.I18n.lang = settings.langNow
+        // The date and number formats read ahead too: the first time a clock wrote the time, Android loaded the language's
+        // number data (ICU) on the screen's own thread: 22 s on a Fire TV short of memory (#94).
+        com.glasslauncher.tv.data.Bg.io("glass-formats") {
+            runCatching {
+                val now = java.util.Date()
+                for (l in listOf(java.util.Locale.US, java.util.Locale.getDefault(), com.glasslauncher.tv.data.I18n.dateLocale)) {
+                    java.text.SimpleDateFormat("EEEE d MMMM yyyy h:mm a", l).format(now)
+                    java.text.NumberFormat.getInstance(l).format(1234.5)
+                    java.time.format.DateTimeFormatter.ofPattern("EEE d MMM HH:mm", l).format(java.time.LocalDateTime.now())
+                }
+            }.onFailure { com.glasslauncher.tv.data.Glog.w("Formats read ahead", it) }
+        }
         settings.firstRun()
         com.glasslauncher.tv.data.NuvioWatch.episodeOf = { id ->
             if (this::cw.isInitialized) cw.entries.value.firstOrNull { it.imdb == id }?.let { it.season to it.episode } ?: (0 to 0) else (0 to 0)
@@ -257,6 +269,10 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
         if (settings.perfMode == "auto") settings.applyMode("auto")
         com.glasslauncher.tv.ui.GlassCache.res = settings.glassRes
         http = Http(this)
+        // Settings made for this kind of TV (built in, and a small file read once a day): late, never at the start.
+        com.glasslauncher.tv.data.RemoteRules.start(this)
+        // (GitHub build: once a day, this TV counted among Glassio's users.)
+        com.glasslauncher.tv.data.UsagePing.start(this)
         icons = IconStore(this)
         packs = IconPacks(this)
         // The TV's inputs known from last time, before the dock is built (so an input's icon is there at once).

@@ -16,6 +16,8 @@ Camera	دوربین
 Can't reach the camera	دسترسی به دوربین ممکن نیست
 Connecting…	در حال اتصال…
 Continue watching	ادامه تماشا
+AM	ق.ظ
+PM	ب.ظ
 A copy of the background video never came back	نسخه‌ای از ویدیوی پس‌زمینه هرگز برنگشت
 glass copies of the video	نسخه‌های شیشه‌ای ویدیو
 YouTube doesn't give this video to other apps (videos made for children are like that)	YouTube این ویدیو را به برنامه‌های دیگر نمی‌دهد (ویدیوهای ساخته‌شده برای کودکان این‌طورند)
@@ -129,9 +131,11 @@ Video sound	صدای ویدیو
 Who is watching?	چه کسی تماشا می‌کند؟
 Won't show again · Settings → Background & screensaver → Videos → Hidden videos	دیگر نشان داده نمی‌شود · تنظیمات ← پس‌زمینه و محافظ صفحه ← ویدیوها ← ویدیوهای پنهان
 Your music	موسیقی شما
+(Settings → About → Updates)	(تنظیمات ← درباره ← به‌روزرسانی‌ها)
 , and your last changes undone (	، و آخرین تغییرات شما برگردانده شد (
 . Back to normal brings your background and One player back.	. «بازگشت به حالت عادی» پس‌زمینه و یک پخش‌کننده را برمی‌گرداند.
 . Send this report?	. این گزارش ارسال شود؟
+A newer Glassio fixes a problem found on this TV:	نسخه تازه‌تر Glassio مشکلی را که روی این تلویزیون پیدا شد رفع می‌کند:
 App info	اطلاعات برنامه
 App info is not available on this device	اطلاعات برنامه در این دستگاه در دسترس نیست
 Apps folder hidden. Show it again: Settings → Dock & icons	پوشه‌ی برنامه‌ها پنهان شد. نمایش دوباره: تنظیمات → داک و آیکون‌ها
@@ -601,6 +605,7 @@ Corner camera button	دکمه‌ی دوربین گوشه
 Corner radius	گردی گوشه‌ها
 Couldn't put it back from here: change it on its page	از اینجا برگردانده نشد: در صفحه‌ی خودش تغییر دهید
 Couldn't show it	نمایش داده نشد
+Count this TV	شمردن این تلویزیون
 Country	کشور
 Custom	سفارشی
 Custom icon	آیکون سفارشی
@@ -716,6 +721,7 @@ Following this TV	پیروی از این تلویزیون
 Follows	پیروی می‌کند
 Follows another TV	از تلویزیون دیگر پیروی می‌کند
 Fonts: Inter (SIL OFL) · Weather: Open-Meteo · This product uses the TMDB API but is not endorsed or certified by TMDB.	قلم‌ها: Inter (SIL OFL) · آب‌وهوا: Open-Meteo · این محصول از API سرویس TMDB استفاده می‌کند اما توسط TMDB تأیید یا گواهی نشده است.
+for this TV	برای این تلویزیون
 For your favourite teams' games or every game the widget shows	برای بازی‌های تیم‌های محبوبتان یا هر بازی‌ای که ابزارک نشان می‌دهد
 Forget	فراموش کردن
 Forget the bridge	فراموش کردن پل
@@ -1162,6 +1168,7 @@ OK on a title	OK روی عنوان
 OK on one: show it now, or take it out	OK روی هر کدام: همین حالا نشانش بده یا حذفش کن
 OK picks an app up, ◀ ▶ moves it, OK puts it down. Hold OK (or Menu) for its options.	OK برنامه را برمی‌دارد، ◀ ▶ جابه‌جایش می‌کند، OK می‌گذارد. برای گزینه‌ها OK (یا Menu) را نگه دارید.
 OK: choose	OK: انتخاب
+OK: Put it back	تأیید: برگرداندن
 On	روشن
 On pictures and photos with open sky (yours too): what stands in front (a mountain, a tower, a tree) covers the lower part of the large clock. Worked out on the TV, once per photo (a 33 MB model is downloaded the first time)	روی تصاویر و عکس‌های دارای آسمان باز (مال شما هم): آنچه جلوست (کوه، برج، درخت) بخش پایین ساعت بزرگ را می‌پوشاند. روی خود تلویزیون و یک بار برای هر عکس محاسبه می‌شود (بار اول مدلی 33 MB دانلود می‌شود)
 On screen	روی صفحه
@@ -1182,6 +1189,7 @@ On: it starts in every app when the TV is idle, not only on the home screen	رو
 On: its rows. Off: its player (also with nothing playing)	روشن: ردیف‌هایش. خاموش: پخش‌کننده‌اش (وقتی چیزی پخش نمی‌شود هم)
 On: the exact open apps, while USB debugging is on. Off, or with USB debugging off: the apps used lately, no ADB needed	روشن: برنامه‌های باز دقیق، تا وقتی اشکال‌زدایی USB روشن است. خاموش، یا با اشکال‌زدایی USB خاموش: برنامه‌های اخیراً استفاده‌شده، بدون نیاز به ADB
 On: the next video when each ends, fading through black like the screensaver (the order: Screensaver · Videos → Shuffle). Off: the same video on a loop	روشن: وقتی هر ویدیو تمام شد ویدیوی بعدی، با محو شدن در سیاهی مثل محافظ صفحه (ترتیب: محافظ صفحه · ویدیوها ← پخش تصادفی). خاموش: همان ویدیو به‌صورت تکرار
+Once a day Glassio says this TV is here (its version and the TV's model, a random number for this install; no address, nothing you watch), so the number of people using it is known	روزی یک بار Glassio می‌گوید این تلویزیون هست (نسخه آن و مدل تلویزیون، عددی تصادفی برای این نصب؛ بدون نشانی و بدون آنچه می‌بینید) تا شمار کاربران معلوم شود
 One by one, top left (like Netflix)	یکی‌یکی، بالا چپ (مثل Netflix)
 One colour	یک رنگ
 One colour for the look: through all the glass (dock, icons, menus, island, panels), and the floating icons' plain plates. From the list, or the colour of the picture, video or title behind	یک رنگ برای ظاهر: در همه‌ی شیشه‌ها (داک، آیکون‌ها، منوها، جزیره، پنل‌ها) و صفحه‌های ساده‌ی آیکون‌های شناور. از فهرست، یا رنگ تصویر، ویدیو یا عنوان پشت

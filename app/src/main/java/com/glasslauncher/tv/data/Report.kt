@@ -28,7 +28,9 @@ object Report {
     data class Data(val description: String, val version: String, val device: String, val android: String, val profile: String,
         val settings: String, val log: String, val crash: String, val signature: String,
         /** Found by Glassio itself, no crash (Health): its kind; the relay labels it auto-error. */
-        val auto: String = "")
+        val auto: String = "",
+        /** A day's problems in it (Health's digest): JSON [{sig, kind, title, count}], counted per TV by the relay. */
+        val items: String = "")
 
     // ---- Nothing private leaves the TV ----
 
@@ -125,12 +127,13 @@ object Report {
     // ---- Sending ----
 
     /** A random number made once for this install (not the TV's serial or any hardware id): the relay limits reports per TV by it. */
-    private fun installId(ctx: Context): String {
+    internal fun installId(ctx: Context): String {
         val sp = ctx.getSharedPreferences("report", Context.MODE_PRIVATE)
         return sp.getString("id", null) ?: java.util.UUID.randomUUID().toString().also { sp.edit().putString("id", it).apply() }
     }
 
-    class Sent(val ok: Boolean, val url: String, val number: Int, val note: String)
+    /** [fixed]: a newer Glassio fixes this problem (the relay knows), its version; empty when not. */
+    class Sent(val ok: Boolean, val url: String, val number: Int, val note: String, val fixed: String = "")
 
     /** Sends it to the relay. Blocking. [test]: marked as a test there (label "test"). */
     fun send(ctx: Context, d: Data, test: Boolean = false): Sent {
@@ -138,7 +141,8 @@ object Report {
         return runCatching {
             val body = JSONObject().put("description", d.description).put("version", d.version).put("device", d.device).put("android", d.android)
                 .put("profile", d.profile).put("settings", d.settings).put("log", d.log).put("crash", d.crash).put("signature", d.signature)
-                .put("install", installId(ctx)).put("test", test).put("auto", d.auto).toString().toByteArray()
+                .put("install", installId(ctx)).put("test", test).put("auto", d.auto)
+                .apply { if (d.items.isNotBlank()) runCatching { put("items", org.json.JSONArray(d.items)) } }.toString().toByteArray()
             val c = URL(BuildConfig.REPORT_URL.trimEnd('/') + "/report").openConnection() as HttpURLConnection
             c.connectTimeout = 8000; c.readTimeout = 20000
             c.requestMethod = "POST"; c.doOutput = true
@@ -149,7 +153,9 @@ object Report {
                 val code = c.responseCode
                 val text = runCatching { (if (code in 200..299) c.inputStream else c.errorStream)?.bufferedReader()?.use { it.readText() } }.getOrNull().orEmpty()
                 val o = runCatching { JSONObject(text) }.getOrDefault(JSONObject())
-                if (code in 200..299 && o.optBoolean("ok")) Sent(true, o.optString("url"), o.optInt("number"), if (o.optBoolean("added")) "Added to the report of the same crash" else "")
+                val fixed = o.optString("fixed").takeIf { it.matches(Regex("\\d+\\.\\d+\\.\\d+.*")) }.orEmpty()
+                if (code in 200..299 && o.optBoolean("ok")) Sent(true, o.optString("url"), o.optInt("number"),
+                    if (fixed.isNotEmpty()) "Glassio $fixed fixes this: update in Settings → About" else if (o.optBoolean("added")) "Added to the report of the same crash" else "", fixed)
                 else Sent(false, "", 0, o.optString("error").ifBlank { "The relay answered HTTP $code" }.take(140))
             } finally { c.disconnect() }
         }.getOrElse { Glog.w("Sending a problem report", it); Sent(false, "", 0, "Couldn't reach the relay") }

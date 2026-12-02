@@ -886,7 +886,8 @@ Run `TV=<tv>:5555 tools/qa/glassqa.py <command>`; output goes to `build/qa/`.
   2. Write `CHANGELOG.md` and `docs/CHANGELOG.ar.md`, plus the README "New in" sections (English and Arabic) and
      `WhatsNew`.
   3. Run tests and lint, and test on the Streamer.
-  4. Check for private data: `git grep` for addresses, paths and tokens.
+  4. Check for private data: `git grep` for addresses, paths and tokens. Keep the build's mapping as
+     `build/mappings/<version>.txt` (the reports are read back with it).
   5. Build the clean commit with `commit-tree` under the public identity.
   6. Push it, tag it, create the release, then verify the assets.
 
@@ -3912,6 +3913,79 @@ Run `TV=<tv>:5555 tools/qa/glassqa.py <command>`; output goes to `build/qa/`.
   `NEW_IN` 5.4.0 (11 rows), tour page *New in 5.4* (`WhatsNew.ID` 78; his `tourSeen` 76, so he sees it). Play: 103 sent to
   Alpha's review, a copy in the Desktop folder. #73 answered (left open); #89 #90 auto reports not answered. Code 104+ next.
   His `clock24h` was found on (a row only shown with the top clock on: now always shown); he switched it to 12 himself.
+- **GitHub brought up to 5.4 (2026-12-01 night, his ask):** both READMEs (features with widgets, looks, profiles, the
+  screensaver, every Settings path by the 11 sections, privacy, *Report a problem*), the bug template, the repo's
+  description and the `widgets` topic (20 of 20). Public `6b8dfcb` (docs only, on ef5e166 = 5.4.0). The README's
+  screenshots are still the old ones (new ones of his TV would show his cameras and names).
+- **Auto reports #91-#99 (2026-12-02 night, his "نفذهن بدون نشر"; local, not released):** #91 (merihvideo EVO) the apps'
+  names read at the start: the list and the names are kept (`apps_list.tsv`, `app_labels.tsv` in files, by install path and
+  language), the start shows the kept list and reads again in the background (log "Apps: N from the last run"; the very
+  first start still reads at once). #92 (Xiaomi ANR) `importSeed` read external storage on the main thread at start: now in
+  the catalogs' IO loop. #94 (Fire TV, 22 s in SimpleDateFormat → ICU) the date and number formats read ahead at start
+  (`glass-formats`). #96 #97 (onn 1.4 GB, 0.4 GB free) the colour that follows the picture changes once per slide and with
+  no fade on a `lean` TV. #95 (system View creation), #93 (5.2.4) and #99 (a camera refusing on port 554) left. Seen on the
+  Streamer only through the log, the TV asleep at 2:30 am (installed without waking it): two cold starts, no error.
+- **Smarter problem reports (2026-12-02, his ask: one issue per TV, reported and solved smartly; not 3/6/7 of the list):**
+  - *Relay* (`tools/report-worker`, **deployed** to his Cloudflare account (its id in CLAUDE.local.md); wrangler needs
+    `CLOUDFLARE_ACCOUNT_ID` set, his login sees three accounts): Glassio's own reports go one issue per TV (`dev:<install
+    hash>` → issue, title "[TV auto] <model> · Android N"), a table at its top (`tab:<issue>`: each problem, times, first,
+    last, version, fixed), a comment only for a new problem; a closed one opens again. `POST /admin/fixed {sig, version,
+    note}` (Bearer `ADMIN_KEY`, a wrangler secret; the same key is `REPORT_ADMIN_KEY` in local.properties) marks a problem
+    fixed, comments on every TV's issue that has it (`sigdev:`), and the relay answers that TV `fixed` next time. Daily
+    cron (04:00 UTC) closes a TV's issue with nothing new for 14 days. Tested live with a made-up TV (#101, closed).
+  - *Glassio*: problems are kept a day and sent as one report (`Health.offer` → `digest` in the health prefs, released 10
+    min after the first and at most every 20 h), with `items` (each problem's signature, kind, title, count) and the
+    frames while moving by screen (`framesSummary`). The relay's `fixed` answer → a toast. `RemoteRules`: built-in rules
+    (`ram1gb-lighter`: heroAutoplay off, refraction 0 on ≤ 1.2 GB) and `config/rules.json` read daily from the repo's
+    main (one rule: AFTHA001 → videoGlass clear, #40); each applied once, listed in *What Glassio adjusted* (rule entries
+    keep the stored form, `Settings.rawOf` / `restoreRaw`), put back = never again. `config/rules.json` and the privacy
+    policy's lines are public since 2026-12-02 (`51dfbd7`, only those two files on 6b8dfcb); the Streamer reads it (no
+    "none read" line; no rule is for it).
+  - *Mine*: `tools/reports/triage.py` (gh + `build/mappings/<version>.txt`): problems across TVs, ranked by TVs, to
+    `build/reports/triage.md` / `.json` / `problems.json`; `triage.py fixed <sig> <version> [note]`. **Each release: copy
+    `app/build/outputs/mapping/githubRelease/mapping.txt` to `build/mappings/<version>.txt`.** Dashboard (private):
+    https://claude.ai/artifact/CZ13rj1akAA1zERCBMWLWZ (Data type; its dataset is an uploaded `problems.json`: upload
+    the new file and point `datasets/problems` at it to refresh).
+- **The reports' review and research, applied (2026-12-02 morning; relay deployed, app local):** a second reader and a
+  web search found: the digest lost when not sent (now kept until the relay answers ok: `digestSent`, `digestLater`
+  (shown, asked again tomorrow), `digestDrop` (Never); a failed send tries again an hour later), the 9th problem lost
+  (counted, "And N more"), rules able to set anything (now `RemoteRules.ALLOWED` with values, a rule with no `when`
+  refused, files over 32 KB refused, a setting with any saved value never touched, `gpuKeepBent` kept, each key written
+  on its own), the adjusted list's races (`Health.tuneLock`, *Put it back* by entry), the kept app list half-written
+  (written beside, then renamed). Relay: **one Durable Object per TV** (`TvState`, binding `TVS`, sqlite class; its
+  issue number, table and the first report's text; reports one after another through a promise queue in the object:
+  `blockConcurrencyWhile` alone let two through, seen live); the issue is never read back from GitHub (a new issue can
+  read as missing: seen live, three issues for one TV) but rewritten from what the object keeps; a 404 within ten
+  minutes of making it is a delay; a fix note never reopens a closed issue; the table keeps the last 40 problems; the
+  daily close only touches issues with a table, 20 a day; `markFixed` tells 20 TVs a call (`left`), once each
+  (`told:`). Tested live: three reports at once from a made-up TV → one issue (#107), three rows, two comments; fixed
+  → its row and one comment, a second call told none. Test issues #101-#107 closed as not planned.
+  Research notes kept for later: KV's free plan allows 1,000 writes a day (the counters stay there: about 4 a report);
+  sign `config/rules.json` (Ed25519, key in the APK) before it carries more than look settings; group reports on the
+  first in-app frame, never line numbers; a hashed install id is still personal data (keep asking first).
+  Dashboard: plain Arabic (`tools/reports/known.json` says each problem's words, place and status; `dashboard.json`).
+- **Third and fourth looks at the reports (2026-12-02 morning, his "جيك اكثر"):** relay tests with a made-up GitHub and
+  storage (`test/relay.test.js`: reports at once, a deleted / refused issue, GitHub failing, fixed marks, the table cap,
+  the link); fixed: the issue link (`this.gh.com`), a refused issue (403 / 422) opens a new one, the comment's refusal
+  never fails a report, `sigtv:<sig>:<install>` keys (no read-modify-write) listed page by page, a TV counted told only
+  when its object answered, the duplicate check includes the problem; app: the rules' values as the settings take them,
+  *Put it back* only over the rule's own value and in its own profile, the automatic send and its removal from the list
+  uncancellable, a full day's list keeps the most serious problems, items of another version dropped (and their `sent:`
+  marks at the start), the frames first in the report, rules per profile (`done:<id>:<profile>`, `Tuned.profile`), the
+  performance modes leave a rule's setting alone (`RemoteRules.held`, `PRESET`). QA (dev key): `--ez digest_now true`
+  sends the day's report now. **End to end on the tablet emulator** (`GlassTab`, automatic reports on there only, put
+  back): a stall → the digest → sent by itself → one issue for that device with its table (#109); a second stall → the
+  same issue, count 2, no comment; deleted after. Lint and tests of both builds, the Play bundle's scan: clean.
+- **Counting users (2026-12-02, his ask: "GitHub build only, no question"; relay deployed, app local):** `UsagePing`
+  (GitHub build, `usageCount` on by default, the TV's, never synced; Settings → System → *Count this TV*): 5 min after the
+  start, then checked every 4 h, once a UTC day: `POST /ping` {install (the reports' random id), version, build, maker,
+  model, sdk}. Relay: `Usage` Durable Object (SQLite, binding `USAGE`, migration v2), a row per TV and day (hashed id,
+  version, build, model, Cloudflare's country; no address; rows over 120 days dropped); `GET /admin/stats` (admin key):
+  today / 7 / 30 days, days, versions, models, countries (`?drop_test=1` removes rows whose version ends in -test).
+  `tools/reports/usage.py` writes `build/reports/usage-*.json` for the dashboard's "المستخدمين" section (files uploaded
+  by hand). Privacy policy and both READMEs say so (local, go out with the release). The Play AAB has no count code
+  (`glass-usage` absent). Seen: the Streamer counted 5 min after the install (5.4.0, Google TV Streamer, IQ). TVs on
+  5.4.0 and older don't count: the numbers start with the next release.
 - The next release with new rows adds its own `NEW_IN` entry; bump `WhatsNew.ID` only if the tour changes. Code 103+.
 - Title links, not done or not seen:
   - He must look at the TV: the apps block screenshots, so that Apple TV and Netflix land on the title's page (and
