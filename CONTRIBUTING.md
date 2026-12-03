@@ -1,6 +1,6 @@
 # Contributing to Glassio
 
-Thank you for your interest in improving Glassio, an Apple TV-style home screen for Google TV and Android TV.
+Thank you for your interest in improving Glassio, a customizable home screen for Google TV and Android TV.
 
 ## Core product principle: customization first
 
