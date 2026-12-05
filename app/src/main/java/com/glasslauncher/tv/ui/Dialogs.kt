@@ -79,6 +79,8 @@ class ReorderDialog(val title: String, val items: List<Pair<String, String>>, va
 class QrCodeDialog(val title: String, val url: String, val code: kotlinx.coroutines.flow.StateFlow<String?>, val note: String,
     /** Only the code as a picture, large (a long text such as a theme code: nothing to open, nothing to type). */
     val alone: Boolean = false) : DialogState
+/** The Wi-Fi widget's code for guests, large (OK on the widget): [text] is what a phone's camera reads; only the name is written out. */
+class WifiQrDialog(val name: String, val text: String) : DialogState
 /**
  * "Support me": a gift card code and an optional note in one window, sent from there. [clean] gives the code in its
  * proper form or null; [send] (blocking, called off the main thread) says whether it arrived.
@@ -159,6 +161,7 @@ fun DialogHost(state: DialogState?, onDismiss: () -> Unit) {
             is MenuDialog -> MenuDialogView(state, onDismiss)
             is ConsentDialog -> ConsentDialogView(state, onDismiss)
             is QrCodeDialog -> QrCodeDialogView(state, onDismiss)
+            is WifiQrDialog -> WifiQrDialogView(state, onDismiss)
             is ThumbDialog -> ThumbDialogView(state, onDismiss)
             is ReorderDialog -> ReorderDialogView(state, onDismiss)
             is KeyCaptureDialog -> KeyCaptureView(state, onDismiss)
@@ -444,6 +447,27 @@ private fun QrCodeDialogView(d: QrCodeDialog, onDismiss: () -> Unit) {
     LaunchedEffect(Unit) { runCatching { fr.requestFocus() } }
 }
 
+@Composable
+private fun WifiQrDialogView(d: WifiQrDialog, onDismiss: () -> Unit) {
+    val qr = remember(d.text) { com.glasslauncher.tv.net.Net.qr(d.text, 900).asImageBitmap() }
+    val fr = remember { FocusRequester() }
+    GlassDialog(onDismissRequest = onDismiss) {
+        DialogSurface(width = 320) {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                Text("Wi-Fi for guests", color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
+                Plain(d.name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                Spacer(Modifier.height(10.dp))
+                // (Sharp squares: a smoothed code is harder for a camera across the room.)
+                androidx.compose.foundation.Image(qr, null, Modifier.width(270.dp).height(270.dp).clip(RoundedCornerShape(12.dp)), filterQuality = androidx.compose.ui.graphics.FilterQuality.None)
+                Spacer(Modifier.height(8.dp))
+                Text("Scan with a phone's camera to join", color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
+            }
+            Spacer(Modifier.height(12.dp))
+            DialogButton("Close", Modifier.focusRequester(fr), onClick = onDismiss)
+        }
+    }
+    LaunchedEffect(Unit) { runCatching { fr.requestFocus() } }
+}
 
 @Composable
 private fun ThumbDialogView(d: ThumbDialog, onDismiss: () -> Unit) {

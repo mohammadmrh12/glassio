@@ -45,15 +45,8 @@ Search by description	Поиск по описанию
 Three words or more ("a heist film in space"): Gemini's titles first, marked ✦	Три слова и больше («фильм об ограблении в космосе»): сначала названия от Gemini, с пометкой ✦
 Search, posters and pictures, platform rows, Picked for you. Free: an account, then Settings → API	Поиск, постеры и картинки, ряды сервисов, Подобрано для вас. Бесплатно: аккаунт, затем Settings → API
 Your own widget, Ask Glassio, lyrics' translation and more. Free: sign in, Get API key	Свой виджет, Спросить Glassio, перевод песен и другое. Бесплатно: войдите, Get API key
-A song's lyrics translated under each line, in your language.	Текст песни с переводом под каждой строкой, на вашем языке.
-It changes settings, opens apps and screens, plays music, dims the lights and finds a film from a description. Then it says what it did, with Undo.	Он меняет настройки, открывает приложения и экраны, включает музыку, приглушает свет и находит фильм по описанию. Затем говорит, что сделал, с кнопкой «Отменить».
-It works with your own free Gemini key from Google. Without a key nothing is sent anywhere.	Работает с вашим собственным бесплатным ключом Gemini от Google. Без ключа ничего никуда не отправляется.
-Menu → Ask Glassio · Settings → Look, menu & widgets → Gemini key	Меню → Спросить Glassio · Настройки → Вид, меню и виджеты → Ключ Gemini
-More with your Gemini key	Больше с вашим ключом Gemini
-Say what you want in your own words, typed or spoken: "a smaller dock in red", "open Netflix", "sleep in 45 minutes", "where are the screensaver's videos?"	Скажите, что хотите, своими словами, текстом или голосом: «док поменьше и красный», «открой Netflix», «засыпай через 45 минут», «где видео заставки?»
-Search by a description, a row of titles picked for you in the Library, and a series' story so far.	Поиск по описанию, ряд подобранных для вас названий в Библиотеке и краткий пересказ сериала до этого места.
-Widgets → ✨ · Settings → Music & app rows → Lyrics · Continue Watching & Library	Виджеты → ✨ · Настройки → Музыка и ряды приложений → Тексты песен · Продолжить просмотр и Библиотека
-Your own widget: describe it in a few words ("the dollar in dinars", "films in cinemas") and it is made for you.	Собственный виджет: опишите его парой слов («доллар в динарах», «фильмы в кино»), и он будет создан для вас.
+Widgets → ✨ · hold OK on a widget: Turns by itself, Every	Виджеты → ✨ · удерживайте OK на виджете: Листается сам, Каждые
+Your own widget, one at a time	Собственный виджет, по одному
 Describe it in a few words and Gemini designs it, with your own Gemini key · OK reads it again	Опишите в нескольких словах, и Gemini создаст его с вашим ключом Gemini · OK — прочитать заново
 Your own widget	Собственный виджет
 Your own widget · AI	Ваш собственный виджет · ИИ

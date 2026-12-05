@@ -103,6 +103,7 @@ private fun norm(t: String) = t.trim().removePrefix("→").trim().trimStart('·'
  * A new version's list replaces the last one's.
  */
 private val NEW_IN = mapOf(
+    "5.7.0" to listOf("  · ◀ at the dock's start opens the board"),
     "5.6.0" to listOf("Blur on clear glass", "Every icon bends at its edges", "VPN app", "Clean and speed up", "  · Row above every app", "  · On screen for") +
         // (Gemini's rows are the GitHub build's own: their names stay out of the Play build.)
         (if (com.glasslauncher.tv.data.Store.PLAY) emptyList() else listOf("Search by description", "Picked for you", "  · Gemini key", "  · Describe a look",
@@ -1470,8 +1471,9 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     add(Adjust("  · Widget lettering", "Spaced by size like Apple's widgets, digits of one width (a clock or a score never shifts); or as before", { if (st.widgetsType == "plain") "As before" else "Like Apple's" }, { st.widgetsType = if (st.widgetsType == "plain") "apple" else "plain" }))
                     add(Toggle("  · Row above every app", "With your own background: the widgets' row stays above the dock whichever app is selected, in place of its rows or cards (the Music, Inputs and Search icons keep their own pages)", { st.widgetsRowAlways }, { st.widgetsRowAlways = it }))
                     add(Toggle("  · On the screensaver", "The row's widgets at the bottom of the screensaver, to look at", { st.widgetsOnSaver }, { st.widgetsOnSaver = it }))
-                    add(Toggle("  · ▶ at the dock's end opens the board", "▶ past the dock's last app opens your widgets, like a page to the right (the strip dock too, when the Widgets icon is its last app)", { st.widgetsEdgeEnter }, { st.widgetsEdgeEnter = it }))
-                    add(Toggle("  · ▶ at the edge leaves the board", "▶ on the last widget of a row goes back to the home screen, like a page swiped away", { st.widgetsEdgeExit }, { st.widgetsEdgeExit = it }))
+                    add(Toggle("  · ▶ at the dock's end opens the board", "▶ past the dock's last app opens your widgets, like a page to the right. The strip dock then stops going round at that end", { st.widgetsEdgeEnter }, { st.widgetsEdgeEnter = it }))
+                    add(Toggle("  · ◀ at the dock's start opens the board", "◀ past the dock's first app opens your widgets, like a page to the left. The strip dock then stops going round at that end", { st.widgetsEdgeEnterLeft }, { st.widgetsEdgeEnterLeft = it }))
+                    add(Toggle("  · ▶ at the edge leaves the board", "▶ on the last widget of a row goes back to the home screen, like a page swiped away; ◀ on the first one too, when ▶ from the dock opened the board", { st.widgetsEdgeExit }, { st.widgetsEdgeExit = it }))
                     // Your own widget's Gemini key (GitHub build).
                     if (!com.glasslauncher.tv.data.Store.PLAY) add(Act("  · Gemini key", "For Your own widget: describe one in a few words and Gemini designs it. Free at aistudio.google.com, kept on this TV only",
                         if (st.geminiKey.isBlank()) "Not set" else "Saved") {

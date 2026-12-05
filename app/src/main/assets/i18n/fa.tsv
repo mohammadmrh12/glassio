@@ -10,6 +10,7 @@ Done in part:	بخشی انجام شد:
 Glassio couldn't do that	Glassio نتوانست این کار را انجام دهد
 The board is full: take a widget off first	صفحه پر است: ابتدا یک ابزارک را بردارید
 Add your TMDB key first	ابتدا کلید TMDB خود را اضافه کنید
+Add your Unsplash key first	اول کلید Unsplash را وارد کنید
 Films and series need your TMDB key: add it first	فیلم‌ها و سریال‌ها به کلید TMDB شما نیاز دارند: ابتدا آن را اضافه کنید
 No answer	پاسخی نیامد
 Only addresses on the internet	فقط نشانی‌های اینترنت
@@ -196,6 +197,7 @@ Report sent	گزارش ارسال شد
 Rows from	ردیف‌ها از
 Save	ذخیره
 Scan the code with your phone: it opens a new issue on GitHub with a short summary (this build can't send from the TV)	کد را با گوشی اسکن کنید: یک مورد جدید در GitHub با خلاصه‌ای کوتاه باز می‌شود (این نسخه نمی‌تواند از تلویزیون ارسال کند)
+Scan with a phone's camera to join	برای اتصال با دوربین گوشی اسکن کنید
 Scan with your phone, or open	با گوشی اسکن کنید، یا باز کنید
 Scan with your phone: it opens the page where the key is made	با گوشی اسکن کنید: صفحه‌ای که کلید در آن ساخته می‌شود باز می‌شود
 Send	ارسال
@@ -213,6 +215,7 @@ Type or speak… (OK)	بنویسید یا بگویید… (OK)
 Type the code first	اول کد را بنویسید
 Undo	واگرد
 Up: read it all	بالا: خواندن همه
+Wi-Fi for guests	Wi-Fi برای مهمان‌ها
 With a PlayStation gift card (PSN, US store). Type its 12-character code: it goes straight to me, nobody else sees it. Thank you!	با کارت هدیه‌ی PlayStation (PSN، فروشگاه آمریکا). کد 12 نویسه‌ای آن را بنویسید: مستقیم به من می‌رسد و کسی دیگر نمی‌بیند. ممنون!
 Your name or a message (optional)	نام یا پیام شما (اختیاری)
 ▲ ▼ move it · OK puts it down	▲ ▼ جابه‌جا کنید · OK می‌گذارد
@@ -642,8 +645,10 @@ The background plays	پس‌زمینه پخش می‌کند
 The background shows	پس‌زمینه نشان می‌دهد
 The files sent from here	فایل‌هایی که از اینجا فرستاده شده‌اند
 The Hue app shows it: Settings → Bridges. Then Connect on the TV	برنامه‌ی Hue آن را نشان می‌دهد: Settings → Bridges. سپس روی تلویزیون «اتصال» را بزنید
+The name as phones list it (empty: the network the TV is on) and its password. Leave the password empty to keep the one saved.	نام، همان‌طور که گوشی‌ها نشان می‌دهند (خالی: شبکه‌ای که تلویزیون به آن وصل است) و رمز آن. برای نگه داشتن رمز ذخیره‌شده، رمز را خالی بگذارید.
 The round button at the top of Glassio	دکمه‌ی گرد بالای Glassio
 The title and the line shown with the camera	عنوان و خطی که همراه دوربین نشان داده می‌شود
+The Wi-Fi widget shows a code guests scan with a phone's camera to join: the network's name and password, kept on the TV only	ابزارک Wi-Fi کدی نشان می‌دهد که مهمان‌ها با دوربین گوشی اسکن می‌کنند تا وصل شوند: نام و رمز شبکه، که فقط روی تلویزیون نگه داشته می‌شود
 This is what goes to GitHub	این چیزی است که به GitHub می‌رود
 This page is already open by its name	این صفحه از قبل با نامش باز است
 This page on your phone	این صفحه روی گوشی شما
@@ -669,6 +674,7 @@ What is behind the home screen	آنچه پشت صفحه‌ی اصلی است
 What the videos of Pexels and Pixabay show: aerial, ocean, forest, city, gaming…	آنچه ویدیوهای Pexels و Pixabay نشان می‌دهند: هوایی، اقیانوس، جنگل، شهر، بازی…
 Where the carousel's titles come from	عنوان‌های کاروسل از کجا می‌آیند
 Where the Photos background gets its pictures	پس‌زمینه‌ی عکس‌ها تصاویرش را از کجا می‌گیرد
+Wi-Fi QR code	کد QR Wi-Fi
 With email and password here, or with a code on the TV	با ایمیل و رمز عبور در اینجا، یا با یک کد روی تلویزیون
 You can open the report on GitHub from this phone instead.	به‌جای آن می‌توانید گزارش را از این گوشی در GitHub باز کنید.
 Your music files under the screensaver, shuffled (never over a song another app plays). Volume: on the TV, Settings → Background & screensaver → Sound	فایل‌های موسیقی شما زیر محافظ صفحه، به‌صورت تصادفی (هرگز روی آهنگی که برنامه‌ی دیگری پخش می‌کند). میزان صدا: روی تلویزیون، تنظیمات → پس‌زمینه و محافظ صفحه → صدا
@@ -2526,10 +2532,12 @@ Zone	منطقه
 ▶ at the dock's end opens the board	▶ در انتهای داک تابلو را باز می‌کند
 ▶ at the edge leaves the board	▶ در لبه از تابلو خارج می‌شود
 ▶ in the menu turns it into a small player	▶ در منو آن را به پخش‌کننده‌ی کوچک تبدیل می‌کند
-▶ on the last widget of a row goes back to the home screen, like a page swiped away	▶ روی آخرین ابزارک ردیف به صفحه‌ی اصلی برمی‌گردد، مثل صفحه‌ای که کنار کشیده شود
-▶ past the dock's last app opens your widgets, like a page to the right (the strip dock too, when the Widgets icon is its last app)	▶ پس از آخرین برنامه داک، ابزارک‌ها را باز می‌کند، مثل صفحه‌ای در سمت راست (در داک نواری هم، وقتی نماد ابزارک‌ها آخرین برنامه آن است)
+▶ on the last widget of a row goes back to the home screen, like a page swiped away; ◀ on the first one too, when ▶ from the dock opened the board	▶ روی آخرین ابزارک یک ردیف به صفحه‌ی اصلی برمی‌گردد، مثل صفحه‌ای که کنار زده می‌شود؛ ◀ روی اولین ابزارک هم همین‌طور، وقتی ▶ از داک تابلو را باز کرده باشد
+▶ past the dock's last app opens your widgets, like a page to the right. The strip dock then stops going round at that end	▶ بعد از آخرین برنامه‌ی داک ابزارک‌هایتان را باز می‌کند، مثل صفحه‌ای در سمت راست. در این حالت داک نواری در آن سر دیگر دور نمی‌زند
 ▼ on the screensaver	▼ در محافظ صفحه
+◀ at the dock's start opens the board	◀ در ابتدای داک تابلو را باز می‌کند
 ◀ higher · lower ▶	◀ بالاتر · پایین‌تر ▶
+◀ past the dock's first app opens your widgets, like a page to the left. The strip dock then stops going round at that end	◀ قبل از اولین برنامه‌ی داک ابزارک‌هایتان را باز می‌کند، مثل صفحه‌ای در سمت چپ. در این حالت داک نواری در آن سر دیگر دور نمی‌زند
 ◀ ▶ to change · OK when done	◀ ▶ برای تغییر · OK وقتی تمام شد
 ⚠ Problem	⚠ مشکل
 ✓ OK	✓ سالم
@@ -2748,35 +2756,32 @@ Snow	برف
 Snow Showers	رگبار برف
 Thunderstorm	رعد و برق
 A board of widgets over the home screen, or as the home screen itself: clock, weather with a moving sky, calendar, now playing, a live camera, Hue rooms, TV info, notes, games and more.	تابلویی از ابزارک‌ها روی صفحه اصلی، یا به جای خود صفحه اصلی: ساعت، آب‌وهوا با آسمان متحرک، تقویم، در حال پخش، دوربین زنده، اتاق‌های Hue، اطلاعات تلویزیون، یادداشت، بازی و بیشتر.
+A film or a series shows its wide picture with its name, year and rating; OK opens it in your app.	فیلم یا سریال تصویر عریض خود را با نام، سال و امتیازش نشان می‌دهد؛ OK آن را در برنامه‌ی شما باز می‌کند.
+A remote's OK, arrows, Back and Home can no longer be given another job by mistake.	دیگر نمی‌توان OK، پیکان‌ها، Back و Home کنترل را به اشتباه به کار دیگری داد.
 A ⭐ on GitHub and sharing Glassio with friends keeps it going.	یک ⭐ در GitHub و معرفی Glassio به دوستان، آن را زنده نگه می‌دارد.
-Add more, the menu's last row: every row of the menu and every line of its top, each on or off.	افزودن بیشتر، آخرین ردیف منو: هر ردیف منو و هر خط بالای آن، هر کدام روشن یا خاموش.
 Also in Glassio 5	همچنین در Glassio 5
-Blur on clear glass: Still and Dynamic Glass frosted as much as you like.	محوی روی شیشه‌ی شفاف: شیشه‌ی ثابت و پویا، به هر اندازه که بخواهید مات.
-Clean and speed up: clears every app's cache and closes what runs in the background, never what is playing.	پاک‌سازی و افزایش سرعت: حافظه‌ی موقت همه‌ی برنامه‌ها را پاک می‌کند و آنچه در پس‌زمینه اجرا می‌شود را می‌بندد، هرگز آنچه در حال پخش است.
-Clean, VPN and the menu	پاک‌سازی، VPN و منو
+Clean and speed up is in Recent apps too: ▼ under the apps.	پاک‌سازی و افزایش سرعت در برنامه‌های اخیر هم هست: ▼ زیر برنامه‌ها.
 Dock → Widgets · Settings → Dock & icons · Settings → Look, menu & widgets · Settings → System	داک ← ابزارک‌ها · تنظیمات ← داک و آیکون‌ها · تنظیمات ← ظاهر، منو و ابزارک‌ها · تنظیمات ← سیستم
-Every icon can bend the picture at its own edges.	هر آیکون می‌تواند تصویر را در لبه‌های خودش بشکند.
+Fourteen languages	چهارده زبان
 Glassio is free and open source. Scan the code to see every version, report a problem or ask for a feature.	Glassio رایگان و متن‌باز است. کد را اسکن کنید تا همه‌ی نسخه‌ها را ببینید، مشکلی گزارش دهید یا قابلیتی بخواهید.
 Glassio on GitHub	Glassio در GitHub
-Italian, Japanese, Hindi and Malay are new, and the other languages were read through and corrected.	ایتالیایی، ژاپنی، هندی و مالایی تازه‌اند و زبان‌های دیگر بازخوانی و اصلاح شدند.
-Manage from phone is in your language too, right to left in Arabic and Persian.	مدیریت از گوشی هم به زبان شماست، راست به چپ در عربی و فارسی.
-Menu → Add more · Settings → System · Settings → Look, menu & widgets	منو ← افزودن بیشتر · تنظیمات ← سیستم · تنظیمات ← ظاهر، منو و ابزارک‌ها
-New widgets: Wi-Fi, Bluetooth, VPN and Clean. Over your own background the widgets' row can stand above every app.	ابزارک‌های تازه: Wi-Fi، Bluetooth، VPN و پاک‌سازی. با پس‌زمینه‌ی خودتان ردیف ابزارک‌ها می‌تواند بالای هر برنامه بایستد.
 OK  Done	OK  انجام شد
 OK  Next  ▶	OK  بعدی  ▶
+Photos and films now show one at a time on the whole widget, turning by themselves.	عکس‌ها و فیلم‌ها اکنون یکی‌یکی روی کل ابزارک نمایش داده می‌شوند و خودکار عوض می‌شوند.
+Photos from Bing, Pexels, Pixabay and Unsplash, with your own keys.	عکس از Bing، Pexels، Pixabay و Unsplash، با کلیدهای خودتان.
 Press ▶ to see what's new.	برای دیدن تازه‌ها ▶ را بزنید.
 Settings → About → What's new	تنظیمات ← درباره ← تازه‌ها
-Settings → Look, menu & widgets · Menu → Themes	تنظیمات ← ظاهر، منو و ابزارک‌ها · منو ← تم‌ها
+Settings → Look, menu & widgets · hold OK on the Wi-Fi widget	تنظیمات → ظاهر، منو و ابزارک‌ها · روی ابزارک Wi-Fi OK را نگه دارید
 Settings → System → Language	تنظیمات ← سیستم ← زبان
-Sheen: a soft light along the top of the dock and its icons, with any dock.	جلا: نوری نرم در امتداد بالای داک و آیکون‌هایش، با هر داکی.
 Something wrong? Settings → About → Report a problem.	مشکلی هست؟ تنظیمات ← درباره ← گزارش مشکل.
+Swedish is new.	سوئدی اضافه شد.
 The dock as one row of icons standing on their own, with no dock behind them: square, round, wide, or the logo alone.	داک به‌شکل یک ردیف آیکون مستقل، بدون داک پشتشان: مربع، گرد، پهن، یا فقط لوگو.
 The TV goes to sleep after 15 minutes to 2 hours, whatever is on screen, with a note a minute before.	تلویزیون پس از 15 دقیقه تا 2 ساعت به خواب می‌رود، هر چه روی صفحه باشد، با اعلانی یک دقیقه پیش از آن.
-Thirteen languages	سیزده زبان
-VPN on and off from the menu, with the country it puts you in.	روشن و خاموش کردن VPN از منو، با کشوری که شما را در آن قرار می‌دهد.
+The Wi-Fi widget shows a QR code your guests scan to join, once its password is saved.	ابزارک Wi-Fi یک کد QR نشان می‌دهد که مهمان‌هایتان برای اتصال اسکن می‌کنند، پس از ذخیره‌ی رمز آن.
 Welcome to Glassio 5	به Glassio 5 خوش آمدید
 What's new in this version, page by page. Your setup stays as it is: each new thing is a choice.	تازه‌های این نسخه، صفحه به صفحه. تنظیمات شما همان‌طور می‌ماند: هر چیز تازه یک انتخاب است.
 Your whole look as one short code: read it off the TV, scan it, or copy it from Manage from phone.	کل ظاهر شما در یک کد کوتاه: آن را از روی تلویزیون بخوانید، اسکن کنید، یا از مدیریت از گوشی کپی کنید.
+◀ past the dock's first app or ▶ past its last can open the widgets, each its own switch.	◀ پیش از اولین برنامه‌ی داک یا ▶ پس از آخرینش می‌تواند ابزارک‌ها را باز کند، هر کدام با کلید جداگانه.
 (not there yet: a plain ground)	(هنوز نیست: زمینه‌ی ساده)
 12 hours	12 ساعته
 24 hours	24 ساعته
@@ -2792,6 +2797,7 @@ Arrange	چیدن
 Arrange: OK picks a widget up, the arrows move it, OK puts it down · Back ends	چیدن: OK ابزارک را برمی‌دارد، کلیدهای جهت جابه‌جایش می‌کنند، OK آن را می‌گذارد · Back پایان
 Arranging ended	چیدن تمام شد
 As Glassio	مانند Glassio
+As phones list it. Empty: the network this TV is on	همان‌طور که گوشی‌ها نشان می‌دهند. خالی: شبکه‌ای که این تلویزیون به آن وصل است
 Aurora	شفق
 Back to the home screen (unpins the board)	بازگشت به صفحه‌ی اصلی (سنجاق تابلو برداشته می‌شود)
 Baghdad	بغداد
@@ -2817,6 +2823,8 @@ Digital or with hands, here or in another city, with the date	دیجیتال ی�
 Dubai	دبی
 Dusk	شامگاه
 Easy	آسان
+Empty removes it	خالی گذاشتن آن را حذف می‌کند
+Empty: the network this TV is on	خالی: شبکه‌ای که این تلویزیون به آن وصل است
 Ethernet	اترنت
 Every widget Glassio has: OK adds it to the board	همه‌ی ابزارک‌های Glassio: OK آن را به تابلو اضافه می‌کند
 Every widget takes it	همه‌ی ابزارک‌ها آن را می‌گیرند
@@ -2832,6 +2840,7 @@ Frosted	مات
 Game	بازی
 Game over	بازی تمام شد
 Graphite	گرافیتی
+Guests scan it with a phone's camera and join the Wi-Fi. Needs the password below	مهمان‌ها با دوربین گوشی اسکنش می‌کنند و به Wi-Fi وصل می‌شوند. به رمز زیر نیاز دارد
 H:{n}  L:{n}	بیشینه:{n}  کمینه:{n}
 Hard	سخت
 Headlines in your language and country, or one topic, or a feed of your own · OK: the next ones	سرتیترها به زبان و کشور شما، یا یک موضوع، یا خوراکی از خودتان · OK: بعدی‌ها
@@ -2850,6 +2859,7 @@ Humidity	رطوبت
 Istanbul	استانبول
 Its job	کارش
 Its use and heat (needs TV access)	میزان استفاده و دمای آن (نیاز به دسترسی به تلویزیون)
+Kept on this TV only. Anyone who sees the code can join	فقط روی این تلویزیون نگه داشته می‌شود. هر کس کد را ببیند می‌تواند وصل شود
 Larger	بزرگ‌تر
 Largest	بزرگ‌ترین
 Letters	حروف
@@ -2860,11 +2870,13 @@ Medium	متوسط
 Memory	حافظه
 Midnight	نیمه‌شب
 Monday	دوشنبه
+Network settings	تنظیمات شبکه
 New Year	سال نو
 New York	نیویورک
 News	اخبار
 Next five days	پنج روز آینده
 No camera yet: Settings → Smart home → Cameras	هنوز دوربینی نیست: تنظیمات → خانه‌ی هوشمند → دوربین‌ها
+No password	بدون رمز
 No plate	بدون زمینه
 No room for it there	آنجا جایی برایش نیست
 No room on the board for a bigger one: make another smaller or remove one	جایی روی تابلو برای بزرگ‌ترش نیست: یکی دیگر را کوچک‌تر یا حذف کنید
@@ -2898,6 +2910,7 @@ Plate strength	شدت زمینه
 Prices of your symbols, green or red · the big ones with the day's graph	قیمت نمادهایتان، سبز یا قرمز · بزرگ‌ها با نمودار روز
 Processor	پردازنده
 Processor, memory, storage, Glassio, the network, the TV, how long it has been on	پردازنده، حافظه، فضای ذخیره‌سازی، Glassio، شبکه، تلویزیون، مدت روشن بودن آن
+QR code for guests	کد QR برای مهمان‌ها
 Reading…	در حال خواندن…
 Ready pictures	تصاویر آماده
 Remove your picture	حذف تصویر شما
@@ -2907,6 +2920,7 @@ Scan with your phone and choose a picture. This closes by itself when it arrives
 Scenes	صحنه‌ها
 Score	امتیاز
 Seconds	ثانیه‌ها
+Security	امنیت
 Shortcut	میان‌بر
 Show the bar only with ▲	نوار فقط با ▲ نشان داده شود
 Slide the tiles together up to 2048 · OK plays	کاشی‌ها را تا 2048 به هم بلغزانید · OK برای بازی
@@ -2939,16 +2953,18 @@ The headings, bars and coloured plates	سرتیترها، نوارها و زمی
 The Hue Bridge didn't answer	پل Hue پاسخ نداد
 The look's	مانند ظاهر
 The look's colour	رنگ ظاهر
-The network: its name, the address, the signal · OK: the TV's network settings	شبکه: نام، نشانی، سیگنال · OK: تنظیمات شبکه تلویزیون
+The network: its name, the address, the signal, a QR code for guests · OK: the code large, or the TV's network settings	شبکه: نام، نشانی، سیگنال و کد QR برای مهمان‌ها · OK: کد در اندازه‌ی بزرگ، یا تنظیمات شبکه‌ی تلویزیون
 The next picture, photo or video, when it is known	تصویر، عکس یا ویدیوی بعدی، وقتی معلوم باشد
 The picture softened behind the widgets	تصویر نرم‌شده پشت ابزارک‌ها
 The picture stays behind the widgets	تصویر پشت ابزارک‌ها می‌ماند
 The room's lights at this level	چراغ‌های اتاق در این سطح
 The room's scenes from the Hue app	صحنه‌های اتاق از برنامه‌ی Hue
 The song playing and its artwork · OK plays or pauses	آهنگ در حال پخش و تصویرش · OK پخش یا مکث
+The TV's own page	صفحه‌ی خود تلویزیون
 The wallpaper again	دوباره پس‌زمینه
 their own	مال خودشان
 This month, today marked, the week starting on your day	این ماه، با علامت امروز، هفته از روز دلخواه شما شروع می‌شود
+This TV's	شبکه‌ی این تلویزیون
 Three in a row against Glassio · OK plays	سه در یک ردیف در برابر Glassio · OK برای بازی
 Tic-tac-toe	دوز
 Tiny	خیلی کوچک
@@ -2968,6 +2984,8 @@ Week starts on	شروع هفته از
 Well done	آفرین
 What is behind the home screen and what comes next · OK shows the next one	آنچه پشت صفحه‌ی اصلی است و آنچه بعد می‌آید · OK بعدی را نشان می‌دهد
 Which camera	کدام دوربین
+Wi-Fi name	نام Wi-Fi
+Wi-Fi password	رمز Wi-Fi
 Wide, Large and Big sizes	اندازه‌های پهن، بزرگ و خیلی بزرگ
 Widget home off: Back leaves the board	صفحه‌ی اصلی ابزارک‌ها خاموش: Back از تابلو خارج می‌شود
 Widget home on: the board is your home screen	صفحه‌ی اصلی ابزارک‌ها روشن: تابلو صفحه‌ی اصلی شماست
@@ -3114,3 +3132,5 @@ Screensaver · Trailers	محافظ صفحه · تریلرها
 Screensaver · Videos	محافظ صفحه · ویدیوها
 Screensaver · Locked videos	محافظ صفحه · ویدیوهای قفل‌شده
 Screensaver · On screen	محافظ صفحه · روی صفحه
+Open apps	برنامه‌های باز
+No apps are open	هیچ برنامه‌ای باز نیست

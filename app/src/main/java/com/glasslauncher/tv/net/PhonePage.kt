@@ -188,6 +188,7 @@ function model(){var d=D,A=d.accounts,N=d.nuvioServer,g=d.bg,P=d.photos,H=d.home
  {id:'look',t:t("Look, menu & widgets"),v:d.city,rows:function(){return [
   {h:t("Theme code")},txt(t("Theme code"),t("Copy it to send this look to someone; paste one to use theirs (the look here is replaced)"),'',{k:'theme code share look',e:{t:t("Theme code"),note:t("Copy the code below to share. To use another, replace it and save."),f:[{k:'code',ph:'GL1-…',val:d.themeCode}],save:function(v){if(v.code&&v.code!==d.themeCode)act('/api/theme',{code:v.code})}}}),
   __AI__
+  {h:t("Wi-Fi for guests")},txt(t("Wi-Fi QR code"),t("The Wi-Fi widget shows a code guests scan with a phone's camera to join: the network's name and password, kept on the TV only"),setOr(d.wifiqr.pass),{okv:d.wifiqr.pass,k:'wifi qr guest password network',e:{t:t("Wi-Fi for guests"),note:t("The name as phones list it (empty: the network the TV is on) and its password. Leave the password empty to keep the one saved."),f:[{k:'name',ph:t("Wi-Fi name"),val:d.wifiqr.name},{k:'pass',ph:t("Wi-Fi password")}],save:function(v){act('/api/wifiqr',v)}}}),
   {h:t("Weather")},txt(t("City"),t("For the weather in the menu and on the clock"),d.city,{k:'weather temperature',e:{t:t("Weather city"),f:[{k:'city',ph:'Baghdad',val:d.city}],save:function(v){if(v.city)act('/api/weather',v)}}})]}},
  {id:'bg',t:t("Background & screensaver"),v:BG[g.mode]||g.mode,rows:function(){return [
   {h:t("Background")},

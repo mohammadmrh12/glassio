@@ -13,6 +13,9 @@ object AiMaking {
     fun studio(app: GlassApp, show: (DialogState?) -> Unit, onWords: (String) -> Unit): DialogState? = null
 }
 
+internal fun aiOne(w: Widget): Boolean = false
+internal fun aiOpen(app: GlassApp, w: Widget, close: () -> Unit): Boolean = false
+
 internal fun aiOptions(app: GlassApp, w0: Widget, cur: () -> Widget, show: (DialogState?) -> Unit): List<PickRow> = emptyList()
 
 @Composable

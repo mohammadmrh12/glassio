@@ -29,11 +29,13 @@ object I18n {
         "en" to "English", "ar" to "العربية", "fa" to "فارسی", "tr" to "Türkçe", "fr" to "Français",
         "es" to "Español", "de" to "Deutsch", "ru" to "Русский", "pt" to "Português",
         "it" to "Italiano", "ja" to "日本語", "hi" to "हिन्दी", "ms" to "Bahasa Melayu",
+        // (Swedish: asked for in #136.)
+        "sv" to "Svenska",
     )
     /** The TV's own language, when Glassio has it; else English. */
     fun deviceLang(): String = runCatching { android.content.res.Resources.getSystem().configuration.locales[0].language }.getOrNull()
         ?.let { if (it == "iw") "he" else it }?.takeIf { it in LANGS } ?: "en"
-    private val COLS = listOf("ar", "fa", "tr", "fr", "es", "de", "ru", "pt", "it", "ja", "hi", "ms")
+    private val COLS = listOf("ar", "fa", "tr", "fr", "es", "de", "ru", "pt", "it", "ja", "hi", "ms", "sv")
 
     /** The chosen language's words from its file, and the language they are for. */
     @Volatile private var words: Map<String, String> = emptyMap()

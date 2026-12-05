@@ -10,6 +10,7 @@ Done in part:	आंशिक रूप से किया गया:
 Glassio couldn't do that	Glassio यह नहीं कर सका
 The board is full: take a widget off first	बोर्ड भरा है: पहले एक विजेट हटाएँ
 Add your TMDB key first	पहले अपनी TMDB कुंजी जोड़ें
+Add your Unsplash key first	पहले अपनी Unsplash कुंजी जोड़ें
 Films and series need your TMDB key: add it first	फ़िल्मों और सीरीज़ के लिए आपकी TMDB कुंजी चाहिए: पहले उसे जोड़ें
 No answer	कोई जवाब नहीं
 Only addresses on the internet	केवल इंटरनेट के पते
@@ -192,6 +193,7 @@ Report sent	रिपोर्ट भेज दी गई
 Rows from	पंक्तियां यहां से
 Save	सेव करें
 Scan the code with your phone: it opens a new issue on GitHub with a short summary (this build can't send from the TV)	अपने फ़ोन से कोड स्कैन करें: इससे GitHub पर एक छोटे सारांश के साथ नया issue खुलता है (यह बिल्ड टीवी से नहीं भेज सकता)
+Scan with a phone's camera to join	जुड़ने के लिए फ़ोन के कैमरे से स्कैन करें
 Scan with your phone, or open	अपने फ़ोन से स्कैन करें, या खोलें
 Scan with your phone: it opens the page where the key is made	अपने फ़ोन से स्कैन करें: इससे वह पेज खुलता है जहां कुंजी बनती है
 Send	भेजें
@@ -209,6 +211,7 @@ Type or speak… (OK)	लिखें या बोलें… (OK)
 Type the code first	पहले कोड टाइप करें
 Undo	पूर्ववत करें
 Up: read it all	ऊपर: पूरा पढ़ें
+Wi-Fi for guests	मेहमानों के लिए Wi-Fi
 With a PlayStation gift card (PSN, US store). Type its 12-character code: it goes straight to me, nobody else sees it. Thank you!	PlayStation गिफ़्ट कार्ड (PSN, US स्टोर) से। इसका 12 अक्षरों का कोड टाइप करें: यह सीधे मेरे पास आता है, कोई और इसे नहीं देखता। धन्यवाद!
 Your name or a message (optional)	आपका नाम या कोई संदेश (ज़रूरी नहीं)
 ▲ ▼ move it · OK puts it down	▲ ▼ से खिसकाएं · OK से रख दें
@@ -641,8 +644,10 @@ The background plays	बैकग्राउंड में चलता ह�
 The background shows	बैकग्राउंड में दिखता है
 The files sent from here	यहाँ से भेजी गई फ़ाइलें
 The Hue app shows it: Settings → Bridges. Then Connect on the TV	Hue ऐप इसे दिखाता है: Settings → Bridges। फिर टीवी पर Connect करें
+The name as phones list it (empty: the network the TV is on) and its password. Leave the password empty to keep the one saved.	नाम, जैसा फ़ोन में दिखता है (खाली: वह नेटवर्क जिससे टीवी जुड़ा है) और उसका पासवर्ड। सेव किया हुआ पासवर्ड बनाए रखने के लिए पासवर्ड खाली छोड़ें।
 The round button at the top of Glassio	Glassio के ऊपर का गोल बटन
 The title and the line shown with the camera	कैमरे के साथ दिखने वाला टाइटल और लाइन
+The Wi-Fi widget shows a code guests scan with a phone's camera to join: the network's name and password, kept on the TV only	Wi-Fi विजेट एक कोड दिखाता है जिसे मेहमान जुड़ने के लिए फ़ोन के कैमरे से स्कैन करते हैं: नेटवर्क का नाम और पासवर्ड, जो सिर्फ़ टीवी पर रखे जाते हैं
 This is what goes to GitHub	यही GitHub पर जाता है
 This page is already open by its name	यह पेज पहले से अपने नाम से खुला है
 This page on your phone	आपके फ़ोन पर यह पेज
@@ -667,6 +672,7 @@ What is behind the home screen	होम स्क्रीन के पीछ�
 What the videos of Pexels and Pixabay show: aerial, ocean, forest, city, gaming…	Pexels और Pixabay के वीडियो क्या दिखाते हैं: aerial, ocean, forest, city, gaming…
 Where the carousel's titles come from	कैरोसेल के टाइटल कहाँ से आते हैं
 Where the Photos background gets its pictures	Photos बैकग्राउंड तस्वीरें कहाँ से लेता है
+Wi-Fi QR code	Wi-Fi का QR कोड
 With email and password here, or with a code on the TV	यहाँ ईमेल और पासवर्ड से, या टीवी पर कोड से
 You can open the report on GitHub from this phone instead.	इसके बजाय आप इस फ़ोन से GitHub पर रिपोर्ट खोल सकते हैं।
 Your music files under the screensaver, shuffled (never over a song another app plays). Volume: on the TV, Settings → Background & screensaver → Sound	स्क्रीनसेवर के नीचे आपकी संगीत फ़ाइलें, शफ़ल में (किसी दूसरे ऐप के गाने के ऊपर कभी नहीं)। वॉल्यूम: टीवी पर, सेटिंग → बैकग्राउंड और स्क्रीनसेवर → आवाज़
@@ -2522,10 +2528,12 @@ Zone	ज़ोन
 ▶ at the dock's end opens the board	डॉक के आखिर में ▶ बोर्ड खोलता है
 ▶ at the edge leaves the board	किनारे पर ▶ बोर्ड से बाहर ले जाता है
 ▶ in the menu turns it into a small player	मेन्यू में ▶ इसे छोटा प्लेयर बना देता है
-▶ on the last widget of a row goes back to the home screen, like a page swiped away	किसी पंक्ति के आखिरी विजेट पर ▶ होम स्क्रीन पर वापस ले जाता है, जैसे पेज स्वाइप करके हटाया गया हो
-▶ past the dock's last app opens your widgets, like a page to the right (the strip dock too, when the Widgets icon is its last app)	डॉक के आख़िरी ऐप के बाद ▶ आपके विजेट खोलता है, दाईं ओर के पेज की तरह (स्ट्रिप डॉक में भी, जब विजेट आइकन उसका आख़िरी ऐप हो)
+▶ on the last widget of a row goes back to the home screen, like a page swiped away; ◀ on the first one too, when ▶ from the dock opened the board	किसी पंक्ति के आखिरी विजेट पर ▶ होम स्क्रीन पर वापस ले जाता है, जैसे कोई पेज स्वाइप करके हटाया गया हो; पहले विजेट पर ◀ भी, जब डॉक से ▶ ने बोर्ड खोला हो
+▶ past the dock's last app opens your widgets, like a page to the right. The strip dock then stops going round at that end	डॉक के आखिरी ऐप के आगे ▶ आपके विजेट खोलता है, जैसे दाईं ओर का कोई पेज। तब पट्टी वाला डॉक उस सिरे पर घूमकर नहीं लौटता
 ▼ on the screensaver	स्क्रीनसेवर पर ▼
+◀ at the dock's start opens the board	डॉक की शुरुआत में ◀ बोर्ड खोलता है
 ◀ higher · lower ▶	◀ ऊंचा · नीचा ▶
+◀ past the dock's first app opens your widgets, like a page to the left. The strip dock then stops going round at that end	डॉक के पहले ऐप के आगे ◀ आपके विजेट खोलता है, जैसे बाईं ओर का कोई पेज। तब पट्टी वाला डॉक उस सिरे पर घूमकर नहीं लौटता
 ◀ ▶ to change · OK when done	बदलने के लिए ◀ ▶ · हो जाने पर OK
 ⚠ Problem	⚠ समस्या
 ✓ OK	✓ ठीक
@@ -2745,35 +2753,32 @@ Snow	बर्फ़बारी
 Snow Showers	बर्फ़ की बौछारें
 Thunderstorm	गरज के साथ तूफ़ान
 A board of widgets over the home screen, or as the home screen itself: clock, weather with a moving sky, calendar, now playing, a live camera, Hue rooms, TV info, notes, games and more.	होम स्क्रीन के ऊपर विजेट का बोर्ड, या खुद होम स्क्रीन के रूप में: घड़ी, चलते आसमान वाला मौसम, कैलेंडर, अभी चल रहा है, लाइव कैमरा, Hue के कमरे, टीवी की जानकारी, नोट, गेम और बहुत कुछ।
+A film or a series shows its wide picture with its name, year and rating; OK opens it in your app.	कोई फ़िल्म या सीरीज़ अपनी चौड़ी तस्वीर नाम, साल और रेटिंग के साथ दिखाती है; OK उसे आपके ऐप में खोलता है।
+A remote's OK, arrows, Back and Home can no longer be given another job by mistake.	रिमोट के OK, तीर, वापस और होम बटन को अब गलती से कोई दूसरा काम नहीं दिया जा सकता।
 A ⭐ on GitHub and sharing Glassio with friends keeps it going.	GitHub पर एक ⭐ और दोस्तों के साथ Glassio शेयर करना इसे चलाए रखता है।
-Add more, the menu's last row: every row of the menu and every line of its top, each on or off.	और जोड़ें, मेन्यू की आख़िरी पंक्ति: मेन्यू की हर पंक्ति और उसके ऊपरी हिस्से की हर पंक्ति, हर एक चालू या बंद।
 Also in Glassio 5	Glassio 5 में और भी
-Blur on clear glass: Still and Dynamic Glass frosted as much as you like.	साफ़ ग्लास पर ब्लर: स्टिल और डायनैमिक ग्लास जितना चाहें उतना धुंधला।
-Clean and speed up: clears every app's cache and closes what runs in the background, never what is playing.	साफ़ करें और तेज़ करें: हर ऐप का कैश मिटाता है और बैकग्राउंड में चल रही चीज़ें बंद करता है, जो चल रहा है उसे कभी नहीं।
-Clean, VPN and the menu	सफ़ाई, VPN और मेन्यू
+Clean and speed up is in Recent apps too: ▼ under the apps.	साफ़ करें और तेज़ करें अब हाल के ऐप में भी है: ऐप के नीचे ▼।
 Dock → Widgets · Settings → Dock & icons · Settings → Look, menu & widgets · Settings → System	डॉक → विजेट · सेटिंग → डॉक और आइकॉन · सेटिंग → लुक, मेन्यू और विजेट · सेटिंग → सिस्टम
-Every icon can bend the picture at its own edges.	हर आइकॉन अपने किनारों पर तस्वीर को मोड़ सकता है।
+Fourteen languages	चौदह भाषाएँ
 Glassio is free and open source. Scan the code to see every version, report a problem or ask for a feature.	Glassio मुफ़्त और ओपन सोर्स है। हर वर्शन देखने, समस्या की रिपोर्ट करने या कोई फ़ीचर मांगने के लिए कोड स्कैन करें।
 Glassio on GitHub	GitHub पर Glassio
-Italian, Japanese, Hindi and Malay are new, and the other languages were read through and corrected.	इतालवी, जापानी, हिंदी और मलय नई हैं, और बाक़ी भाषाओं को पढ़कर सुधारा गया है।
-Manage from phone is in your language too, right to left in Arabic and Persian.	फ़ोन से मैनेज करें भी आपकी भाषा में है, अरबी और फ़ारसी में दाएँ से बाएँ।
-Menu → Add more · Settings → System · Settings → Look, menu & widgets	मेन्यू → और जोड़ें · सेटिंग → सिस्टम · सेटिंग → लुक, मेन्यू और विजेट
-New widgets: Wi-Fi, Bluetooth, VPN and Clean. Over your own background the widgets' row can stand above every app.	नए विजेट: Wi-Fi, Bluetooth, VPN और सफ़ाई। आपके अपने बैकग्राउंड पर विजेट की पंक्ति हर ऐप के ऊपर रह सकती है।
 OK  Done	OK  हो गया
 OK  Next  ▶	OK  अगला  ▶
+Photos and films now show one at a time on the whole widget, turning by themselves.	फ़ोटो और फ़िल्में अब पूरे विजेट पर एक-एक करके दिखती हैं और अपने-आप बदलती हैं।
+Photos from Bing, Pexels, Pixabay and Unsplash, with your own keys.	Bing, Pexels, Pixabay और Unsplash से फ़ोटो, आपकी अपनी कुंजियों के साथ।
 Press ▶ to see what's new.	नया क्या है, यह देखने के लिए ▶ दबाएं।
 Settings → About → What's new	सेटिंग → जानकारी → नया क्या है
-Settings → Look, menu & widgets · Menu → Themes	सेटिंग → लुक, मेन्यू और विजेट · मेन्यू → थीम
+Settings → Look, menu & widgets · hold OK on the Wi-Fi widget	सेटिंग → लुक, मेन्यू और विजेट · Wi-Fi विजेट पर OK दबाए रखें
 Settings → System → Language	सेटिंग → सिस्टम → भाषा
-Sheen: a soft light along the top of the dock and its icons, with any dock.	चमक की परत: डॉक और उसके आइकॉन के ऊपरी किनारे पर एक हल्की रोशनी, किसी भी डॉक के साथ।
 Something wrong? Settings → About → Report a problem.	कुछ गड़बड़ है? सेटिंग → जानकारी → समस्या की रिपोर्ट करें।
+Swedish is new.	स्वीडिश नई है।
 The dock as one row of icons standing on their own, with no dock behind them: square, round, wide, or the logo alone.	डॉक अपने-आप खड़े आइकॉन की एक पंक्ति के रूप में, जिनके पीछे कोई डॉक नहीं: चौकोर, गोल, चौड़े, या सिर्फ़ लोगो।
 The TV goes to sleep after 15 minutes to 2 hours, whatever is on screen, with a note a minute before.	स्क्रीन पर जो भी हो, टीवी 15 मिनट से 2 घंटे बाद स्लीप में चला जाता है, एक मिनट पहले नोट के साथ।
-Thirteen languages	तेरह भाषाएँ
-VPN on and off from the menu, with the country it puts you in.	मेन्यू से VPN चालू और बंद करें, उस देश के साथ जिसमें वह आपको दिखाता है।
+The Wi-Fi widget shows a QR code your guests scan to join, once its password is saved.	Wi-Fi विजेट एक QR कोड दिखाता है जिसे आपके मेहमान जुड़ने के लिए स्कैन करते हैं, जब उसका पासवर्ड सेव हो जाए।
 Welcome to Glassio 5	Glassio 5 में आपका स्वागत है
 What's new in this version, page by page. Your setup stays as it is: each new thing is a choice.	इस वर्शन में क्या नया है, पेज दर पेज। आपकी सेटिंग जैसी है वैसी रहती है: हर नई चीज़ एक विकल्प है।
 Your whole look as one short code: read it off the TV, scan it, or copy it from Manage from phone.	आपका पूरा लुक एक छोटे कोड में: इसे टीवी से पढ़ें, स्कैन करें, या ‘फ़ोन से मैनेज करें’ से कॉपी करें।
+◀ past the dock's first app or ▶ past its last can open the widgets, each its own switch.	डॉक के पहले ऐप से आगे ◀ या आखिरी से आगे ▶ विजेट खोल सकता है, दोनों का अपना-अपना स्विच है।
 (not there yet: a plain ground)	(अभी नहीं है: सादा बैकग्राउंड)
 12 hours	12 घंटे
 24 hours	24 घंटे
@@ -2789,6 +2794,7 @@ Arrange	व्यवस्थित करें
 Arrange: OK picks a widget up, the arrows move it, OK puts it down · Back ends	व्यवस्थित करें: OK विजेट उठाता है, तीर उसे हिलाते हैं, OK उसे रख देता है · Back से खत्म
 Arranging ended	व्यवस्थित करना खत्म हुआ
 As Glassio	Glassio जैसा
+As phones list it. Empty: the network this TV is on	जैसा फ़ोन में दिखता है। खाली: वह नेटवर्क जिससे यह टीवी जुड़ा है
 Aurora	ऑरोरा
 Back to the home screen (unpins the board)	होम स्क्रीन पर वापस (बोर्ड अनपिन होता है)
 Baghdad	बगदाद
@@ -2815,6 +2821,8 @@ Digital or with hands, here or in another city, with the date	डिजिटल
 Dubai	दुबई
 Dusk	सांझ
 Easy	आसान
+Empty removes it	खाली छोड़ने पर यह हट जाता है
+Empty: the network this TV is on	खाली: वह नेटवर्क जिससे यह टीवी जुड़ा है
 Ethernet	ईथरनेट
 Every widget Glassio has: OK adds it to the board	Glassio का हर विजेट: OK से वह बोर्ड में जुड़ता है
 Every widget takes it	हर विजेट इसे लेता है
@@ -2830,6 +2838,7 @@ Frosted	फ़्रॉस्टेड
 Game	गेम
 Game over	गेम खत्म
 Graphite	ग्रेफ़ाइट
+Guests scan it with a phone's camera and join the Wi-Fi. Needs the password below	मेहमान इसे फ़ोन के कैमरे से स्कैन करके Wi-Fi से जुड़ते हैं। नीचे दिया पासवर्ड ज़रूरी है
 H:{n}  L:{n}	अधि.:{n}  न्यून.:{n}
 Hard	मुश्किल
 Headlines in your language and country, or one topic, or a feed of your own · OK: the next ones	आपकी भाषा और देश की सुर्खियां, या एक विषय, या आपकी अपनी फ़ीड · OK: अगली
@@ -2848,6 +2857,7 @@ Humidity	नमी
 Istanbul	इस्तांबुल
 Its job	इसका काम
 Its use and heat (needs TV access)	इसका इस्तेमाल और तापमान (टीवी एक्सेस चाहिए)
+Kept on this TV only. Anyone who sees the code can join	सिर्फ़ इस टीवी पर रखा जाता है। कोड देखने वाला कोई भी जुड़ सकता है
 Larger	और बड़ा
 Largest	सबसे बड़ा
 Letters	अक्षर
@@ -2858,11 +2868,13 @@ Medium	मध्यम
 Memory	मेमोरी
 Midnight	आधी रात
 Monday	सोमवार
+Network settings	नेटवर्क सेटिंग
 New Year	नया साल
 New York	न्यूयॉर्क
 News	समाचार
 Next five days	अगले पांच दिन
 No camera yet: Settings → Smart home → Cameras	अभी कोई कैमरा नहीं है: सेटिंग → स्मार्ट होम → कैमरे
+No password	कोई पासवर्ड नहीं
 No plate	कोई प्लेट नहीं
 No room for it there	वहां इसके लिए जगह नहीं है
 No room on the board for a bigger one: make another smaller or remove one	बोर्ड पर इससे बड़े के लिए जगह नहीं है: किसी दूसरे को छोटा करें या एक हटाएं
@@ -2896,6 +2908,7 @@ Plate strength	प्लेट की तीव्रता
 Prices of your symbols, green or red · the big ones with the day's graph	आपके सिंबल के भाव, हरे या लाल · बड़े वाले दिन के ग्राफ़ के साथ
 Processor	प्रोसेसर
 Processor, memory, storage, Glassio, the network, the TV, how long it has been on	प्रोसेसर, मेमोरी, स्टोरेज, Glassio, नेटवर्क, टीवी, यह कितनी देर से चालू है
+QR code for guests	मेहमानों के लिए QR कोड
 Reading…	पढ़ा जा रहा है…
 Ready pictures	तैयार तस्वीरें
 Remove your picture	अपनी तस्वीर हटाएं
@@ -2905,6 +2918,7 @@ Scan with your phone and choose a picture. This closes by itself when it arrives
 Scenes	सीन
 Score	स्कोर
 Seconds	सेकंड
+Security	सुरक्षा
 Shortcut	शॉर्टकट
 Show the bar only with ▲	बार सिर्फ़ ▲ से दिखाएं
 Slide the tiles together up to 2048 · OK plays	टाइलों को खिसकाकर 2048 तक जोड़ें · OK से खेलें
@@ -2938,16 +2952,18 @@ The headings, bars and coloured plates	हेडिंग, बार और र�
 The Hue Bridge didn't answer	Hue Bridge ने जवाब नहीं दिया
 The look's	लुक का
 The look's colour	लुक का रंग
-The network: its name, the address, the signal · OK: the TV's network settings	नेटवर्क: नाम, पता, सिग्नल · OK: TV की नेटवर्क सेटिंग
+The network: its name, the address, the signal, a QR code for guests · OK: the code large, or the TV's network settings	नेटवर्क: उसका नाम, पता, सिग्नल, मेहमानों के लिए QR कोड · OK: कोड बड़ा, या टीवी की नेटवर्क सेटिंग
 The next picture, photo or video, when it is known	अगली तस्वीर, फ़ोटो या वीडियो, जब वह पता हो
 The picture softened behind the widgets	विजेट के पीछे तस्वीर धुंधली
 The picture stays behind the widgets	तस्वीर विजेट के पीछे रहती है
 The room's lights at this level	कमरे की लाइटें इस लेवल पर
 The room's scenes from the Hue app	Hue ऐप से कमरे के सीन
 The song playing and its artwork · OK plays or pauses	चल रहा गाना और उसका आर्टवर्क · OK से चलाएं या रोकें
+The TV's own page	टीवी का अपना पेज
 The wallpaper again	फिर से वॉलपेपर
 their own	उनका अपना
 This month, today marked, the week starting on your day	यह महीना, आज मार्क किया हुआ, हफ़्ता आपके चुने दिन से शुरू
+This TV's	इस टीवी का
 Three in a row against Glassio · OK plays	Glassio के खिलाफ़ एक लाइन में तीन · OK से खेलें
 Tic-tac-toe	टिक-टैक-टो
 Tiny	बहुत छोटा
@@ -2967,6 +2983,8 @@ Week starts on	हफ़्ता इस दिन से शुरू
 Well done	शाबाश
 What is behind the home screen and what comes next · OK shows the next one	होम स्क्रीन के पीछे क्या है और आगे क्या आएगा · OK अगला दिखाता है
 Which camera	कौन-सा कैमरा
+Wi-Fi name	Wi-Fi का नाम
+Wi-Fi password	Wi-Fi का पासवर्ड
 Wide, Large and Big sizes	चौड़ा, बड़ा और बहुत बड़ा साइज़
 Widget home off: Back leaves the board	विजेट होम बंद: Back बोर्ड से बाहर ले जाता है
 Widget home on: the board is your home screen	विजेट होम चालू: बोर्ड ही आपकी होम स्क्रीन है

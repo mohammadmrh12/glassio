@@ -422,6 +422,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                         Triple("Widgets on the screensaver", if (st.widgetsOnSaver) "On" else "Off") { st.widgetsOnSaver = !st.widgetsOnSaver },
                         Triple("Row above every app", if (st.widgetsRowAlways) "On" else "Off") { st.widgetsRowAlways = !st.widgetsRowAlways },
                         Triple("▶ at the dock's end opens the board", if (st.widgetsEdgeEnter) "On" else "Off") { st.widgetsEdgeEnter = !st.widgetsEdgeEnter },
+                        Triple("◀ at the dock's start opens the board", if (st.widgetsEdgeEnterLeft) "On" else "Off") { st.widgetsEdgeEnterLeft = !st.widgetsEdgeEnterLeft },
                         Triple("▶ at the edge leaves the board", if (st.widgetsEdgeExit) "On" else "Off") { st.widgetsEdgeExit = !st.widgetsEdgeExit },
                         Triple("Over other apps", if (st.widgetsOverApps) "On" else "Off") { st.widgetsOverApps = !st.widgetsOverApps },
                         // The live alerts (#72; always here: choosing one with no such widget adds it).

@@ -401,6 +401,27 @@ class PureLogicTest {
         assertEquals(mapOf("a\nb" to "c\nd"), I18n.parse(sequenceOf("a\\nb\tc\\nd")))
     }
 
+    /** The Wi-Fi widget's code for guests: the text a phone's camera reads, its marks escaped. */
+    @Test fun wifiGuestCode() {
+        val W = com.glasslauncher.tv.data.WifiQr
+        assertEquals("WIFI:T:WPA;S:Home;P:secret123;;", W.text("Home", "secret123", "WPA"))
+        assertEquals("WIFI:T:WEP;S:Home;P:abcde;;", W.text("Home", "abcde", "WEP"))
+        assertEquals("WIFI:T:nopass;S:Cafe;;", W.text("Cafe", "", "nopass"))
+        assertEquals("WIFI:T:WPA;S:My\\;Net\\:5G;P:a\\\\b\\\"c\\,d;;", W.text("My;Net:5G", "a\\b\"c,d", "WPA"))
+        assertEquals(null, W.text("", "secret123", "WPA"))
+        assertEquals(null, W.text("Home", "", "WPA"))
+    }
+
+    /** OK, the arrows, Back and Home are never raw buttons (#137: OK was learnt as one). */
+    @Test fun navigationKeysAreNeverRawButtons() {
+        val R = com.glasslauncher.tv.data.RawKeys
+        assertTrue(R.isNav(0x0C0041)); assertTrue(R.isNav(0x0C0224)); assertTrue(R.isNav(0x0C0223)); assertTrue(R.isNav(0x070028))
+        assertTrue(R.isNav(0x123456, "KEY_SELECT")); assertTrue(R.isNav(0x123456, "KEY_UP"))
+        assertFalse(R.isNav(0x0C0078)); assertFalse(R.isNav(0x0C0078, "KEY_UNKNOWN")); assertFalse(R.isNav(0x070045, "KEY_F12"))
+        assertEquals("KEY_SELECT", R.keyNameOf("[    5647.483788] /dev/input/event5: EV_KEY       KEY_SELECT           DOWN"))
+        assertEquals("KEY_UNKNOWN", R.keyNameOf("/dev/input/event5: EV_KEY       KEY_UNKNOWN          UP  "))
+    }
+
     /** A profile's PIN as it is kept (salted, hashed), and the wait after wrong tries. */
     @Test fun profilePin() {
         val P = com.glasslauncher.tv.data.ProfilePin

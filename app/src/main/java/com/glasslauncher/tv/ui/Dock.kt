@@ -381,9 +381,11 @@ internal fun Dock(
     // Down from the last row opens the Library.
     val edge: (androidx.compose.ui.focus.FocusDirection) -> Boolean = { d ->
         if (d == androidx.compose.ui.focus.FocusDirection.Down && settings.libraryDown) { onLibrary(); true }
-        // ▶ past the dock's last app: the widgets' board, like a page to the right (EB, #73; the board's ▶ at its edge
-        // comes back). The strip too, from its last app (it went round); not the column (▶ is the menu there).
-        else if (d == androidx.compose.ui.focus.FocusDirection.Right && settings.widgetsOn && settings.widgetsEdgeEnter && movingPkg == null) { WidgetsUi.open(app); true }
+        // ▶ past the dock's last app, ◀ past its first: the widgets' board, like a page to that side (EB, #73; each its
+        // own switch, both off unless turned on, his word). The strip too (it goes round otherwise); not the column
+        // (◀ ▶ are the page's and the menu's there).
+        else if (d == androidx.compose.ui.focus.FocusDirection.Right && !vertical && settings.widgetsOn && settings.widgetsEdgeEnter && movingPkg == null) { WidgetsUi.backTo = ChannelsUi.lastPkg; WidgetsUi.open(app, side = "right"); true }
+        else if (d == androidx.compose.ui.focus.FocusDirection.Left && !vertical && settings.widgetsOn && settings.widgetsEdgeEnterLeft && movingPkg == null) { WidgetsUi.backTo = ChannelsUi.lastPkg; WidgetsUi.open(app, side = "left"); true }
         else false
     }
     val tiles = settings.dockTiles && !vertical
@@ -648,11 +650,13 @@ private fun StripDock(
                     if (d >= n / 2f) d -= n
                     return d
                 }
-                // (▶ on the last app opens the widgets' board, with *▶ at the dock's end opens the board* on (EB, #73: his
-                // Widgets icon is the strip's last); it went round to the first app. Off: round as before.)
-                // (Only when that last app is the Widgets icon itself: for everyone else ▶ still goes round, as it always did.)
-                val edges = if (i == items.lastIndex && e?.pkg == WidgetsUi.DOCK_PKG && settings.widgetsOn && settings.widgetsEdgeEnter) setOf(androidx.compose.ui.focus.FocusDirection.Down, androidx.compose.ui.focus.FocusDirection.Right)
-                    else setOf(androidx.compose.ui.focus.FocusDirection.Down)
+                // (▶ on the last app and ◀ on the first open the widgets' board with their switches on (EB, #73: "from the
+                // end of the dock on both sides"); the strip doesn't go round at that end then. Off, as from the start: round.)
+                val edges = buildSet {
+                    add(androidx.compose.ui.focus.FocusDirection.Down)
+                    if (i == items.lastIndex && settings.widgetsOn && settings.widgetsEdgeEnter) add(androidx.compose.ui.focus.FocusDirection.Right)
+                    if (i == 0 && settings.widgetsOn && settings.widgetsEdgeEnterLeft) add(androidx.compose.ui.focus.FocusDirection.Left)
+                }
                 val base = Modifier.width(metrics.cellW.dp).fillMaxHeight()
                     .offset { androidx.compose.ui.unit.IntOffset(((metrics.screenW / 2f - metrics.cellW / 2f + place() * step) * density).toInt(), 0) }
                     .graphicsLayer { alpha = (halfOn + 1f - kotlin.math.abs(place())).coerceIn(0f, 1f) }

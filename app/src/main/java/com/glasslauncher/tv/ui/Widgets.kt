@@ -96,6 +96,10 @@ import kotlin.math.roundToInt
 object WidgetsUi {
     const val DOCK_PKG = "widgets:all"
     val board = mutableStateOf(false)
+    /** The dock's end the board was opened from ("right": ▶ past the last app, "left": ◀ past the first; else ""): the way back is the other arrow. */
+    @Volatile var side = ""
+    /** The dock app the board was opened from with an arrow: the selection goes back to it, not to the Widgets icon. */
+    @Volatile var backTo: String? = null
     /** The widget whose game is being played (its id), over the board. */
     val game = mutableStateOf<String?>(null)
     /** A still of the screen as the board opened: lightly blurred behind the board, heavily behind each card (frost). */
@@ -105,7 +109,9 @@ object WidgetsUi {
      * frame, blurred): nothing of the home screen shows under it, the dock neither (his ask), and the home screen isn't
      * drawn while it is up (it was blurred live in every frame: heavy).
      */
-    fun open(ctx: android.content.Context? = null, delayMs: Long = 0) {
+    fun open(ctx: android.content.Context? = null, delayMs: Long = 0, side: String = "") {
+        this.side = side
+        if (side.isEmpty()) backTo = null
         val app = ctx?.applicationContext as? GlassApp
         if (app == null) { board.value = true; return }
         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ loadBackdrop(app) { board.value = true } }, delayMs)
@@ -229,7 +235,7 @@ object WidgetsUi {
         return light to heavy
     }
     private var loads = 0
-    fun closed() { loads++; board.value = false; game.value = null; backdrop.value = null; arranging.value = false; moving.value = null }
+    fun closed() { loads++; side = ""; board.value = false; game.value = null; backdrop.value = null; arranging.value = false; moving.value = null }
     /** The Widgets icon's row above the dock (#73; *Widgets icon shows* → In a row on the home screen). */
     val rowOn = mutableStateOf(false)
     val rowPage = mutableStateOf(false)
@@ -309,7 +315,7 @@ object Widgets {
         Kind("music", "Now playing", "The song playing and its artwork · OK plays or pauses", listOf("m", "l"), "m", mini = false),
         Kind("system", "TV info", "Processor, memory, storage, Glassio, the network, the TV, how long it has been on", listOf("s", "m", "l", "xl"), "m"),
         // (Connections and upkeep, his ask: each shows its state; OK does what the menu's row does.)
-        Kind("wifi", "Wi-Fi", "The network: its name, the address, the signal · OK: the TV's network settings", listOf("t", "s", "m"), "s", mini = false),
+        Kind("wifi", "Wi-Fi", "The network: its name, the address, the signal, a QR code for guests · OK: the code large, or the TV's network settings", listOf("t", "s", "m", "l"), "s", mini = false),
         Kind("bluetooth", "Bluetooth", "The devices connected, the remote left out (needs TV access) · OK: connect or disconnect them", listOf("t", "s", "m"), "s", mini = false),
         Kind("vpn", "VPN", "On or off and the country you are seen from · OK switches it", listOf("t", "s", "m"), "s", mini = false),
         Kind("clean", "Clean and speed up", "Free memory and storage · OK empties the apps' caches and closes what waits in the background", listOf("t", "s", "m"), "s", mini = false),
@@ -799,10 +805,12 @@ internal fun WidgetBoard(app: GlassApp, s: Float, onClose: () -> Unit) {
                         || d == androidx.compose.ui.focus.FocusDirection.Down) FocusRequester.Cancel else FocusRequester.Default } }.focusGroup()
                     // ▶ at the board's right edge goes back to the home screen, as a page swiped away (#73; *▶ at the edge
                     // leaves the board*, on by default; not while pinned as the home screen, not while arranging).
-                    .onKeyEvent { e -> if (e.key == Key.DirectionRight && e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0 && st.widgetsEdgeExit && !homeMode
+                    // (Opened with ▶ from the dock's end it is a page to the right: ◀ at its left edge goes back too.)
+                    .onKeyEvent { e -> val back = e.key == Key.DirectionLeft && WidgetsUi.side == "right"
+                        if ((e.key == Key.DirectionRight || back) && e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0 && st.widgetsEdgeExit && !homeMode
                         && WidgetsUi.moving.value == null && !WidgetsUi.arranging.value && HueLight.editing.value == null) {
-                            // (Only where ▶ can't go on: tried first; at the edge the move is refused (Cancel above).)
-                            if (!focusMgr.moveFocus(androidx.compose.ui.focus.FocusDirection.Right)) onClose(); true } else false }) {
+                            // (Only where the arrow can't go on: tried first; at the edge the move is refused (Cancel above).)
+                            if (!focusMgr.moveFocus(if (back) androidx.compose.ui.focus.FocusDirection.Left else androidx.compose.ui.focus.FocusDirection.Right)) onClose(); true } else false }) {
                   // (The clock stops while a game is open; nothing reads it then.)
                   val clock = produceState(0f, game == null) { if (game != null) return@produceState; val t0 = System.nanoTime(); while (true) { value = (System.nanoTime() - t0) / 1e9f; delay(66) } }
                   androidx.compose.runtime.CompositionLocalProvider(LocalWidgetStill provides (game != null), LocalBoardClock provides clock) {
@@ -1006,7 +1014,7 @@ internal fun WidgetCell(st: Settings, s: Float, w: Widget?, req: FocusRequester?
     val rimTop = if (look == "clear") Color.Transparent else ink.copy(alpha = if (ink == Color.White) 0.38f else 0.25f)
     val rimLow = if (look == "clear") Color.Transparent else ink.copy(alpha = 0.08f)
     // (The background widget's picture fills its card; the others have Apple's even margin.)
-    val pad = if (w?.kind == "background" || w?.kind == "camera" || w?.kind == "weather") 0f else if (w?.size == "t") 7f else 13f
+    val pad = if (w?.kind == "background" || w?.kind == "camera" || w?.kind == "weather" || (w != null && aiOne(w))) 0f else if (w?.size == "t") 7f else 13f
     // (Lighter on the GPU, drawn in every frame while a camera plays: the corners cut by the card's own layer, the frost
     // and the plate's colour in one draw, no sheen layer of its own.)
     Box(modifier.onGloballyPositionedCompat { at = it }.graphicsLayer { scaleX = k; scaleY = k; this.shape = shape; clip = true }
@@ -1098,10 +1106,10 @@ internal fun widgetOk(app: GlassApp, w: Widget, onEdit: (DialogState) -> Unit, c
             val ok = runCatching { java.time.LocalDate.parse(t.trim()) }.isSuccess
             if (ok) Widgets.update(st, w.with("date", t.trim())) else toast(app, "Write the date as 2027-01-01")
         })
-        in NET_KINDS -> netOk(app, w, close)
+        in NET_KINDS -> netOk(app, w, onEdit, close)
         // (Its source read again now.)
         // (One that was never made (Gemini busy, no source found): OK asks for it again with the same words.)
-        "ai" -> if (w.o("spec", "").isBlank() && w.o("ask", "").isNotBlank()) AiMaking.make(app, w.id, w.o("ask", ""))
+        "ai" -> if (aiOpen(app, w, close)) Unit else if (w.o("spec", "").isBlank() && w.o("ask", "").isNotBlank()) AiMaking.make(app, w.id, w.o("ask", ""))
             else AiMaking.reread[w.id] = (AiMaking.reread[w.id] ?: 0) + 1
         else -> moreOk(app, w, close)
     }
@@ -1202,6 +1210,16 @@ internal fun widgetOptions(app: GlassApp, w0: Widget, show: (DialogState?) -> Un
                 add(PickRow("Next five days", "Wide, Large and Big sizes", yes("days", true)) { flip("days", true) })
             }
             "music" -> add(PickRow("Artwork", "", yes("art", true)) { flip("art", true) })
+            // The code guests scan to join the Wi-Fi (EB, #73). The name and password are the TV's own, not the widget's.
+            "wifi" -> {
+                add(PickRow("QR code for guests", "Guests scan it with a phone's camera and join the Wi-Fi. Needs the password below", yes("qr", true)) { flip("qr", true) })
+                add(PickRow("Wi-Fi name", "Empty: the network this TV is on", { st.wifiQrName.ifBlank { "This TV's" } }) {
+                    show(TextEntry("Wi-Fi name", st.wifiQrName, "As phones list it. Empty: the network this TV is on") { t -> st.wifiQrName = t }) })
+                add(PickRow("Wi-Fi password", "Kept on this TV only. Anyone who sees the code can join", { if (st.wifiQrPass.isBlank()) "Not set" else "Saved" }) {
+                    show(TextEntry("Wi-Fi password", st.wifiQrPass, "Empty removes it") { t -> st.wifiQrPass = t }) })
+                add(PickRow("Security", "", { when (st.wifiQrSec) { "WEP" -> "WEP"; "nopass" -> "No password"; else -> "WPA / WPA2 / WPA3" } }) { st.wifiQrSec = next(listOf("WPA", "WEP", "nopass"), st.wifiQrSec) })
+                add(PickRow("Network settings", "The TV's own page", { "›" }) { show(null); com.glasslauncher.tv.data.SystemSetup.openTvSettings(app, android.provider.Settings.ACTION_WIFI_SETTINGS) })
+            }
             "system" -> add(PickRow("Processor", "Its use and heat (needs TV access)", yes("cpu", true)) { flip("cpu", true) })
             "apps" -> add(PickRow("Choose apps", "", { "${cur().o("apps", "").split(',').count { it.isNotBlank() }} ›" }) {
                 val all = app.apps.ordered().filter { it.pkg.contains('.') && !com.glasslauncher.tv.data.Inputs.isInput(it.pkg) }

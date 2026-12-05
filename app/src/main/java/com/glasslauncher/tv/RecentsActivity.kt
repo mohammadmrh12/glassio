@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.glasslauncher.tv.ui.Text
+import com.glasslauncher.tv.ui.requester
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -140,6 +141,12 @@ private fun Recents(app: GlassApp, close: () -> Unit) {
         list = withContext(Dispatchers.IO) { RecentsActivity.open(app) }
     }
     val first = remember { FocusRequester() }
+    // Clean and speed up under the cards (asked for in #120): ▼ reaches it, ▲ goes back to the card it came from.
+    // (▼ did nothing here before, so every other key is as it was: ◀ ▶ along the cards, ▲ closes one, OK opens, Back leaves.)
+    val clean = remember { FocusRequester() }
+    val cards = remember { HashMap<String, FocusRequester>() }
+    var cur by remember { mutableStateOf<String?>(null) }
+    var cleanOn by remember { mutableStateOf(false) }
     val shown = list.orEmpty().filter { it.pkg !in gone }
     val enter = remember { Animatable(0f) }
     LaunchedEffect(Unit) { enter.animateTo(1f, tween(260)) }
@@ -159,7 +166,8 @@ private fun Recents(app: GlassApp, close: () -> Unit) {
             androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides CenterSpec) {
                 LazyRow(state = state, contentPadding = PaddingValues(horizontal = side), horizontalArrangement = Arrangement.spacedBy(36.dp)) {
                     itemsIndexed(shown, key = { _, e -> e.pkg }) { idx, e ->
-                        RecentCard(app, e, cardW, cardH, if (idx == 0) Modifier.focusRequester(first) else Modifier,
+                        RecentCard(app, e, cardW, cardH, (if (idx == 0) Modifier.focusRequester(first) else Modifier).focusRequester(cards.requester(e.pkg)),
+                            onFocus = { cur = e.pkg }, onDown = { runCatching { clean.requestFocus() } },
                             onOpen = { com.glasslauncher.tv.ui.AppLock.open(app, ctx, e); close() },
                             onClose = {
                                 gone.add(e.pkg)
@@ -173,6 +181,25 @@ private fun Recents(app: GlassApp, close: () -> Unit) {
             Spacer(Modifier.height(30.dp))
             if (shown.isNotEmpty()) Text("Swipe up (▲) to close an app", color = Color.White.copy(alpha = 0.45f), fontSize = 13.sp,
                 modifier = Modifier.align(Alignment.CenterHorizontally))
+            if (shown.isNotEmpty()) {
+                Spacer(Modifier.height(14.dp))
+                Row(Modifier.align(Alignment.CenterHorizontally).clip(RoundedCornerShape(50))
+                    .background(if (cleanOn) Color.White else Color.White.copy(alpha = 0.10f)).padding(horizontal = 16.dp, vertical = 7.dp)
+                    .focusRequester(clean).onFocusChanged { cleanOn = it.isFocused }
+                    .onKeyEvent {
+                        if (it.type != KeyEventType.KeyDown) return@onKeyEvent false
+                        when (it.nativeKeyEvent.keyCode) {
+                            AKeyEvent.KEYCODE_DPAD_UP -> { runCatching { (cards[cur] ?: first).requestFocus() }; true }
+                            // (The apps are closed by it: the list would be stale, so this screen goes; the note says what was freed.)
+                            AKeyEvent.KEYCODE_DPAD_CENTER, AKeyEvent.KEYCODE_ENTER -> { com.glasslauncher.tv.data.Cleaner.runAndSay(ctx); close(); true }
+                            AKeyEvent.KEYCODE_DPAD_LEFT, AKeyEvent.KEYCODE_DPAD_RIGHT, AKeyEvent.KEYCODE_DPAD_DOWN -> true
+                            else -> false
+                        }
+                    }.focusable(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("▼  ", color = if (cleanOn) Color.Black.copy(alpha = 0.5f) else Color.White.copy(alpha = 0.4f), fontSize = 11.sp)
+                    Text("Clean and speed up", color = if (cleanOn) Color.Black else Color.White.copy(alpha = 0.7f), fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                }
+            }
         }
         LaunchedEffect(shown.size) { if (shown.isNotEmpty()) { delay(40); runCatching { first.requestFocus() } } }
         if (list != null && shown.isEmpty()) Box(Modifier.fillMaxSize().focusable().onKeyEvent { if (it.type == KeyEventType.KeyUp) { close(); true } else false })
@@ -186,7 +213,7 @@ private object CenterSpec : androidx.compose.foundation.gestures.BringIntoViewSp
 }
 
 @Composable
-private fun RecentCard(app: GlassApp, e: AppEntry, w: androidx.compose.ui.unit.Dp, h: androidx.compose.ui.unit.Dp, modifier: Modifier, onOpen: () -> Unit, onClose: () -> Unit) {
+private fun RecentCard(app: GlassApp, e: AppEntry, w: androidx.compose.ui.unit.Dp, h: androidx.compose.ui.unit.Dp, modifier: Modifier, onFocus: () -> Unit, onDown: () -> Unit, onOpen: () -> Unit, onClose: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     var leaving by remember { mutableStateOf(false) }
     var art by remember { mutableStateOf(app.apps.cachedArtwork(e)) }
@@ -198,11 +225,12 @@ private fun RecentCard(app: GlassApp, e: AppEntry, w: androidx.compose.ui.unit.D
     Column(
         modifier.width(w)
             .graphicsLayer { scaleX = scale; scaleY = scale; translationY = lift * size.height * 1.4f; alpha = (1f + lift) * dim }
-            .onFocusChanged { focused = it.isFocused }
+            .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
             .onKeyEvent {
                 if (it.type != KeyEventType.KeyDown) return@onKeyEvent false
                 when (it.nativeKeyEvent.keyCode) {
                     AKeyEvent.KEYCODE_DPAD_UP -> { leaving = true; true }
+                    AKeyEvent.KEYCODE_DPAD_DOWN -> { onDown(); true }
                     AKeyEvent.KEYCODE_DPAD_CENTER, AKeyEvent.KEYCODE_ENTER -> { onOpen(); true }
                     else -> false
                 }

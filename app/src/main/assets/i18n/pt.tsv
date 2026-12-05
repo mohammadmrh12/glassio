@@ -10,6 +10,7 @@ Done in part:	Feito em parte:
 Glassio couldn't do that	O Glassio não conseguiu fazer isso
 The board is full: take a widget off first	O painel está cheio: remova um widget primeiro
 Add your TMDB key first	Adicione primeiro sua chave do TMDB
+Add your Unsplash key first	Adicione primeiro a sua chave do Unsplash
 Films and series need your TMDB key: add it first	Filmes e séries precisam da sua chave do TMDB: adicione-a primeiro
 No answer	Sem resposta
 Only addresses on the internet	Somente endereços na internet
@@ -192,6 +193,7 @@ Report sent	Relatório enviado
 Rows from	Linhas de
 Save	Salvar
 Scan the code with your phone: it opens a new issue on GitHub with a short summary (this build can't send from the TV)	Leia o código com o celular: ele abre um novo problema no GitHub com um resumo curto (esta versão não envia pela TV)
+Scan with a phone's camera to join	Leia com a câmera de um celular para entrar
 Scan with your phone, or open	Leia com o celular ou abra
 Scan with your phone: it opens the page where the key is made	Leia com o celular: abre a página onde a chave é criada
 Send	Enviar
@@ -209,6 +211,7 @@ Type or speak… (OK)	Digite ou fale… (OK)
 Type the code first	Digite o código primeiro
 Undo	Desfazer
 Up: read it all	Para cima: ler tudo
+Wi-Fi for guests	Wi-Fi para convidados
 With a PlayStation gift card (PSN, US store). Type its 12-character code: it goes straight to me, nobody else sees it. Thank you!	Com um vale-presente PlayStation (PSN, loja dos EUA). Digite o código de 12 caracteres: ele vem direto para mim, ninguém mais vê. Obrigado!
 Your name or a message (optional)	Seu nome ou uma mensagem (opcional)
 ▲ ▼ move it · OK puts it down	▲ ▼ move · OK solta
@@ -637,8 +640,10 @@ The background plays	O plano de fundo reproduz
 The background shows	O plano de fundo mostra
 The files sent from here	Os arquivos enviados daqui
 The Hue app shows it: Settings → Bridges. Then Connect on the TV	O app Hue mostra: Configurações → Bridges. Depois, Conectar na TV
+The name as phones list it (empty: the network the TV is on) and its password. Leave the password empty to keep the one saved.	O nome como os celulares o mostram (vazio: a rede em que a TV está) e a senha. Deixe a senha vazia para manter a que está salva.
 The round button at the top of Glassio	O botão redondo no topo do Glassio
 The title and the line shown with the camera	O título e a linha mostrados com a câmera
+The Wi-Fi widget shows a code guests scan with a phone's camera to join: the network's name and password, kept on the TV only	O widget de Wi-Fi mostra um código que os convidados leem com a câmera do celular para entrar: o nome da rede e a senha, guardados apenas na TV
 This is what goes to GitHub	Isto é o que vai para o GitHub
 This page is already open by its name	Esta página já está aberta pelo nome
 This page on your phone	Esta página no seu celular
@@ -663,6 +668,7 @@ What is behind the home screen	O que fica atrás da tela inicial
 What the videos of Pexels and Pixabay show: aerial, ocean, forest, city, gaming…	O que os vídeos do Pexels e do Pixabay mostram: aéreo, oceano, floresta, cidade, games…
 Where the carousel's titles come from	De onde vêm os títulos do carrossel
 Where the Photos background gets its pictures	De onde o plano de fundo Fotos tira as imagens
+Wi-Fi QR code	Código QR do Wi-Fi
 With email and password here, or with a code on the TV	Com e-mail e senha aqui, ou com um código na TV
 You can open the report on GitHub from this phone instead.	Você pode abrir o relatório no GitHub por este celular.
 Your music files under the screensaver, shuffled (never over a song another app plays). Volume: on the TV, Settings → Background & screensaver → Sound	Seus arquivos de música sob o protetor de tela, em ordem aleatória (nunca por cima de uma música de outro app). Volume: na TV, Ajustes → Plano de fundo e protetor de tela → Som
@@ -2485,10 +2491,12 @@ Zone	Zona
 ▶ at the dock's end opens the board	▶ no fim da dock abre o painel
 ▶ at the edge leaves the board	▶ na borda sai do painel
 ▶ in the menu turns it into a small player	▶ no menu o transforma em um pequeno player
-▶ on the last widget of a row goes back to the home screen, like a page swiped away	▶ no último widget de uma fileira volta à tela inicial, como uma página deslizada para o lado
-▶ past the dock's last app opens your widgets, like a page to the right (the strip dock too, when the Widgets icon is its last app)	▶ depois da última app do dock abre os seus widgets, como uma página à direita (também no dock em faixa, quando o ícone Widgets é a sua última app)
+▶ on the last widget of a row goes back to the home screen, like a page swiped away; ◀ on the first one too, when ▶ from the dock opened the board	▶ no último widget de uma linha volta à tela inicial, como uma página deslizada para o lado; ◀ no primeiro também, quando ▶ a partir da dock abriu o painel
+▶ past the dock's last app opens your widgets, like a page to the right. The strip dock then stops going round at that end	▶ depois do último app da dock abre seus widgets, como uma página à direita. A dock em faixa então deixa de dar a volta nessa ponta
 ▼ on the screensaver	▼ no protetor de tela
+◀ at the dock's start opens the board	◀ no início da dock abre o painel
 ◀ higher · lower ▶	◀ mais alto · mais baixo ▶
+◀ past the dock's first app opens your widgets, like a page to the left. The strip dock then stops going round at that end	◀ antes do primeiro app da dock abre seus widgets, como uma página à esquerda. A dock em faixa então deixa de dar a volta nessa ponta
 ◀ ▶ to change · OK when done	◀ ▶ para mudar · OK ao terminar
 ⚠ Problem	⚠ Problema
 Add your catalogs	Adicione seus catálogos
@@ -2706,35 +2714,32 @@ Snow	Neve
 Snow Showers	Pancadas de neve
 Thunderstorm	Trovoada
 A board of widgets over the home screen, or as the home screen itself: clock, weather with a moving sky, calendar, now playing, a live camera, Hue rooms, TV info, notes, games and more.	Um painel de widgets sobre a tela inicial, ou como a própria tela inicial: relógio, clima com céu animado, calendário, tocando agora, câmera ao vivo, cômodos Hue, informações da TV, notas, jogos e mais.
+A film or a series shows its wide picture with its name, year and rating; OK opens it in your app.	Um filme ou uma série mostra sua imagem larga com nome, ano e avaliação; OK abre no seu app.
+A remote's OK, arrows, Back and Home can no longer be given another job by mistake.	OK, setas, Voltar e Início do controle remoto não podem mais receber outra função por engano.
 A ⭐ on GitHub and sharing Glassio with friends keeps it going.	Uma ⭐ no GitHub e compartilhar o Glassio com amigos o mantêm vivo.
-Add more, the menu's last row: every row of the menu and every line of its top, each on or off.	Adicionar mais, a última linha do menu: cada linha do menu e cada linha do topo dele, cada uma ligada ou desligada.
 Also in Glassio 5	Também no Glassio 5
-Blur on clear glass: Still and Dynamic Glass frosted as much as you like.	Desfoque no vidro transparente: o Vidro estático e o dinâmico tão foscos quanto você quiser.
-Clean and speed up: clears every app's cache and closes what runs in the background, never what is playing.	Limpar e acelerar: limpa o cache de todos os apps e fecha o que roda em segundo plano, nunca o que está tocando.
-Clean, VPN and the menu	Limpeza, VPN e o menu
+Clean and speed up is in Recent apps too: ▼ under the apps.	Limpar e acelerar também está em Apps recentes: ▼ abaixo dos apps.
 Dock → Widgets · Settings → Dock & icons · Settings → Look, menu & widgets · Settings → System	Dock → Widgets · Ajustes → Dock e ícones · Ajustes → Aparência, menu e widgets · Ajustes → Sistema
-Every icon can bend the picture at its own edges.	Cada ícone pode curvar a imagem nas próprias bordas.
+Fourteen languages	Catorze idiomas
 Glassio is free and open source. Scan the code to see every version, report a problem or ask for a feature.	O Glassio é gratuito e de código aberto. Leia o código para ver todas as versões, relatar um problema ou pedir um recurso.
 Glassio on GitHub	Glassio no GitHub
-Italian, Japanese, Hindi and Malay are new, and the other languages were read through and corrected.	Italiano, japonês, hindi e malaio são novos, e os outros idiomas foram revisados e corrigidos.
-Manage from phone is in your language too, right to left in Arabic and Persian.	Gerenciar pelo celular também está no seu idioma, da direita para a esquerda em árabe e persa.
-Menu → Add more · Settings → System · Settings → Look, menu & widgets	Menu → Adicionar mais · Ajustes → Sistema · Ajustes → Aparência, menu e widgets
-New widgets: Wi-Fi, Bluetooth, VPN and Clean. Over your own background the widgets' row can stand above every app.	Novos widgets: Wi-Fi, Bluetooth, VPN e Limpeza. Com o seu próprio fundo, a linha de widgets pode ficar acima de cada app.
 OK  Done	OK  Concluir
 OK  Next  ▶	OK  Próximo  ▶
+Photos and films now show one at a time on the whole widget, turning by themselves.	Fotos e filmes agora aparecem um de cada vez no widget inteiro e mudam sozinhos.
+Photos from Bing, Pexels, Pixabay and Unsplash, with your own keys.	Fotos do Bing, Pexels, Pixabay e Unsplash, com suas próprias chaves.
 Press ▶ to see what's new.	Pressione ▶ para ver as novidades.
 Settings → About → What's new	Ajustes → Sobre → Novidades
-Settings → Look, menu & widgets · Menu → Themes	Ajustes → Aparência, menu e widgets · Menu → Temas
+Settings → Look, menu & widgets · hold OK on the Wi-Fi widget	Ajustes → Aparência, menu e widgets · segure OK no widget de Wi-Fi
 Settings → System → Language	Ajustes → Sistema → Idioma
-Sheen: a soft light along the top of the dock and its icons, with any dock.	Lustro: uma luz suave ao longo do topo do dock e dos ícones, com qualquer dock.
 Something wrong? Settings → About → Report a problem.	Algo errado? Ajustes → Sobre → Relatar um problema.
+Swedish is new.	Agora tem sueco.
 The dock as one row of icons standing on their own, with no dock behind them: square, round, wide, or the logo alone.	A dock como uma linha de ícones soltos, sem dock atrás deles: quadrados, redondos, largos ou só o logo.
 The TV goes to sleep after 15 minutes to 2 hours, whatever is on screen, with a note a minute before.	A TV entra em suspensão após 15 minutos a 2 horas, não importa o que esteja na tela, com um aviso um minuto antes.
-Thirteen languages	Treze idiomas
-VPN on and off from the menu, with the country it puts you in.	VPN liga e desliga pelo menu, com o país em que ela coloca você.
+The Wi-Fi widget shows a QR code your guests scan to join, once its password is saved.	O widget de Wi-Fi mostra um código QR que seus convidados escaneiam para se conectar, depois que a senha é salva.
 Welcome to Glassio 5	Bem-vindo ao Glassio 5
 What's new in this version, page by page. Your setup stays as it is: each new thing is a choice.	As novidades desta versão, página por página. Sua configuração continua igual: cada novidade é uma escolha.
 Your whole look as one short code: read it off the TV, scan it, or copy it from Manage from phone.	Toda a sua aparência em um código curto: leia-o na TV, escaneie-o ou copie-o em Gerenciar pelo celular.
+◀ past the dock's first app or ▶ past its last can open the widgets, each its own switch.	◀ antes do primeiro app da dock ou ▶ depois do último pode abrir os widgets, cada um com sua própria chave.
 (not there yet: a plain ground)	(ainda não chegou: um fundo liso)
 12 hours	12 horas
 24 hours	24 horas
@@ -2750,6 +2755,7 @@ Arrange	Organizar
 Arrange: OK picks a widget up, the arrows move it, OK puts it down · Back ends	Organizar: OK pega um widget, as setas o movem, OK o solta · Voltar encerra
 Arranging ended	Organização encerrada
 As Glassio	Como o Glassio
+As phones list it. Empty: the network this TV is on	Como os celulares o mostram. Vazio: a rede em que esta TV está
 Back to the home screen (unpins the board)	Voltar à tela inicial (desafixa o painel)
 Baghdad	Bagdá
 Behind your widgets: the wallpaper, or a picture of your own	Atrás dos seus widgets: o papel de parede ou uma imagem sua
@@ -2771,6 +2777,8 @@ Delhi	Déli
 Digital or with hands, here or in another city, with the date	Digital ou com ponteiros, aqui ou em outra cidade, com a data
 Dusk	Crepúsculo
 Easy	Fácil
+Empty removes it	Vazio: é removida
+Empty: the network this TV is on	Vazio: a rede em que esta TV está
 Every widget Glassio has: OK adds it to the board	Todos os widgets do Glassio: OK o adiciona ao painel
 Every widget takes it	Todos os widgets usam
 Expert	Especialista
@@ -2785,6 +2793,7 @@ Frosted	Fosco
 Game	Jogo
 Game over	Fim de jogo
 Graphite	Grafite
+Guests scan it with a phone's camera and join the Wi-Fi. Needs the password below	Os convidados o leem com a câmera do celular e entram no Wi-Fi. Precisa da senha abaixo
 H:{n}  L:{n}	Máx.:{n}  Mín.:{n}
 Hard	Difícil
 Headlines in your language and country, or one topic, or a feed of your own · OK: the next ones	Manchetes no seu idioma e país, ou um tema, ou um feed seu · OK: as próximas
@@ -2803,6 +2812,7 @@ Humidity	Umidade
 Istanbul	Istambul
 Its job	Sua função
 Its use and heat (needs TV access)	Uso e temperatura (precisa de acesso à TV)
+Kept on this TV only. Anyone who sees the code can join	Guardada apenas nesta TV. Qualquer pessoa que veja o código pode entrar
 Larger	Maior
 Largest	O maior
 Letters	Letras
@@ -2812,11 +2822,13 @@ Medium	Médio
 Memory	Memória
 Midnight	Meia-noite
 Monday	Segunda-feira
+Network settings	Configurações de rede
 New Year	Ano Novo
 New York	Nova York
 News	Notícias
 Next five days	Próximos cinco dias
 No camera yet: Settings → Smart home → Cameras	Nenhuma câmera ainda: Ajustes → Casa inteligente → Câmeras
+No password	Sem senha
 No plate	Sem placa
 No room for it there	Não há espaço para ele ali
 No room on the board for a bigger one: make another smaller or remove one	Não há espaço no painel para um maior: diminua outro ou remova um
@@ -2848,6 +2860,7 @@ Plate strength	Intensidade da placa
 Prices of your symbols, green or red · the big ones with the day's graph	Preços dos seus símbolos, verde ou vermelho · os grandes com o gráfico do dia
 Processor	Processador
 Processor, memory, storage, Glassio, the network, the TV, how long it has been on	Processador, memória, armazenamento, Glassio, a rede, a TV, há quanto tempo está ligada
+QR code for guests	Código QR para convidados
 Reading…	Lendo…
 Ready pictures	Imagens prontas
 Remove your picture	Remover sua imagem
@@ -2857,6 +2870,7 @@ Scan with your phone and choose a picture. This closes by itself when it arrives
 Scenes	Cenas
 Score	Pontos
 Seconds	Segundos
+Security	Segurança
 Shortcut	Atalho
 Show the bar only with ▲	Mostrar a barra só com ▲
 Slide the tiles together up to 2048 · OK plays	Deslize as peças até 2048 · OK joga
@@ -2887,16 +2901,18 @@ The headings, bars and coloured plates	Os títulos, barras e placas coloridas
 The Hue Bridge didn't answer	O Hue Bridge não respondeu
 The look's	Da aparência
 The look's colour	A cor da aparência
-The network: its name, the address, the signal · OK: the TV's network settings	A rede: o nome, o endereço, o sinal · OK: definições de rede da TV
+The network: its name, the address, the signal, a QR code for guests · OK: the code large, or the TV's network settings	A rede: o nome, o endereço, o sinal, um código QR para convidados · OK: o código em tamanho grande, ou as configurações de rede da TV
 The next picture, photo or video, when it is known	A próxima imagem, foto ou vídeo, quando for conhecida
 The picture softened behind the widgets	A imagem suavizada atrás dos widgets
 The picture stays behind the widgets	A imagem fica atrás dos widgets
 The room's lights at this level	As luzes do cômodo neste nível
 The room's scenes from the Hue app	As cenas do cômodo do app Hue
 The song playing and its artwork · OK plays or pauses	A música tocando e sua capa · OK toca ou pausa
+The TV's own page	A página da própria TV
 The wallpaper again	O papel de parede de novo
 their own	a própria
 This month, today marked, the week starting on your day	Este mês, hoje marcado, a semana começando no seu dia
+This TV's	A desta TV
 Three in a row against Glassio · OK plays	Três em linha contra o Glassio · OK joga
 Tic-tac-toe	Jogo da velha
 Tiny	Minúsculo
@@ -2915,6 +2931,8 @@ Week starts on	A semana começa em
 Well done	Muito bem
 What is behind the home screen and what comes next · OK shows the next one	O que está atrás da tela inicial e o que vem a seguir · OK mostra o próximo
 Which camera	Qual câmera
+Wi-Fi name	Nome do Wi-Fi
+Wi-Fi password	Senha do Wi-Fi
 Wide, Large and Big sizes	Tamanhos Largo, Grande e Muito grande
 Widget home off: Back leaves the board	Tela de widgets desligada: Voltar sai do painel
 Widget home on: the board is your home screen	Tela de widgets ligada: o painel é sua tela inicial
@@ -3056,3 +3074,5 @@ Screensaver · Trailers	Protetor de tela · Trailers
 Screensaver · Videos	Protetor de tela · Vídeos
 Screensaver · Locked videos	Protetor de tela · Vídeos travados
 Screensaver · On screen	Protetor de tela · Na tela
+Open apps	Apps abertos
+No apps are open	Nenhum app aberto

@@ -391,6 +391,13 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
             if (got.isSuccess && got.getOrNull() == null) throw IllegalStateException("The board is full: remove a widget first")
             "Gemini is designing it: it comes on the board in a few seconds"
         }
+        // The Wi-Fi widget's code for guests: the name and password typed on the phone (an empty password keeps the one saved).
+        "/api/wifiqr" -> {
+            val st = app.settings
+            if (j.has("name")) st.wifiQrName = j.optString("name")
+            j.optString("pass").takeIf { it.isNotBlank() }?.let { st.wifiQrPass = it }
+            "Saved: the Wi-Fi widget shows the code for guests"
+        }
         "/api/pixabay" -> {
             val st = app.settings
             val key = j.optString("key").trim(); val px = com.glasslauncher.tv.saver.AerialSource.PIXABAY
@@ -577,7 +584,8 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
         val pr = JSONArray()
         prefs.forEach { p -> pr.put(JSONObject().put("k", p.key).put("sec", p.sec).put("t", tr(p.title)).put("d", tr(p.desc)).put("v", prefValue(p.key))
             .put("opts", p.opts?.let { o -> JSONArray().apply { o.forEach { (v, l) -> put(JSONArray().put(v).put(tr(l))) } } } ?: JSONObject.NULL)) }
-        return JSONObject().put("prefs", pr).put("byName", PhoneHost.byName(app) ?: "").put("name", LocalName.host(app) + ".local").put("pexels", pexels).put("ai", if (com.glasslauncher.tv.data.Store.PLAY) JSONObject.NULL else JSONObject().put("key", app.settings.geminiKey.isNotBlank())).put("youtube", !com.glasslauncher.tv.data.Store.PLAY).put("addons", addons).put("bg", back).put("apps", apps).put("aerial", aerial).put("cams", cams).put("accounts", acc).put("nuvioServer", nuvioServer)
+        return JSONObject().put("prefs", pr).put("byName", PhoneHost.byName(app) ?: "").put("name", LocalName.host(app) + ".local").put("pexels", pexels)
+            .put("wifiqr", JSONObject().put("name", app.settings.wifiQrName).put("pass", app.settings.wifiQrPass.isNotBlank())).put("ai", if (com.glasslauncher.tv.data.Store.PLAY) JSONObject.NULL else JSONObject().put("key", app.settings.geminiKey.isNotBlank())).put("youtube", !com.glasslauncher.tv.data.Store.PLAY).put("addons", addons).put("bg", back).put("apps", apps).put("aerial", aerial).put("cams", cams).put("accounts", acc).put("nuvioServer", nuvioServer)
             .put("tmdb", app.settings.tmdbToken.isNotBlank()).put("ha", app.settings.haWebhook.isNotBlank())
             .put("simklClient", app.cw.simkl.clientId.isNotBlank()).put("city", st.weatherPlace).put("themeCode", com.glasslauncher.tv.data.ThemeCode.make(st))
             .put("profile", JSONObject().put("name", com.glasslauncher.tv.data.Profiles.nameOverride(app, com.glasslauncher.tv.data.Profiles.active(app))))

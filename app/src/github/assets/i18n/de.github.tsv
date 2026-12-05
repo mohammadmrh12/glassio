@@ -45,15 +45,8 @@ Search by description	Suche per Beschreibung
 Three words or more ("a heist film in space"): Gemini's titles first, marked ✦	Drei Wörter oder mehr („ein Raubfilm im Weltall“): Geminis Titel zuerst, mit ✦ markiert
 Search, posters and pictures, platform rows, Picked for you. Free: an account, then Settings → API	Suche, Poster und Bilder, Plattform-Reihen, Für dich ausgewählt. Kostenlos: ein Konto, dann Einstellungen → API
 Your own widget, Ask Glassio, lyrics' translation and more. Free: sign in, Get API key	Dein eigenes Widget, Glassio fragen, Songtext-Übersetzung und mehr. Kostenlos: anmelden, Get API key
-A song's lyrics translated under each line, in your language.	Songtexte unter jeder Zeile übersetzt, in deiner Sprache.
-It changes settings, opens apps and screens, plays music, dims the lights and finds a film from a description. Then it says what it did, with Undo.	Es ändert Einstellungen, öffnet Apps und Bildschirme, spielt Musik, dimmt das Licht und findet einen Film anhand einer Beschreibung. Dann sagt es, was es getan hat, mit Rückgängig.
-It works with your own free Gemini key from Google. Without a key nothing is sent anywhere.	Es funktioniert mit deinem eigenen kostenlosen Gemini-Schlüssel von Google. Ohne Schlüssel wird nichts irgendwohin gesendet.
-Menu → Ask Glassio · Settings → Look, menu & widgets → Gemini key	Menü → Glassio fragen · Einstellungen → Look, Menü & Widgets → Gemini-Schlüssel
-More with your Gemini key	Mehr mit deinem Gemini-Schlüssel
-Say what you want in your own words, typed or spoken: "a smaller dock in red", "open Netflix", "sleep in 45 minutes", "where are the screensaver's videos?"	Sag mit deinen Worten, was du willst, getippt oder gesprochen: „ein kleineres Dock in Rot“, „öffne Netflix“, „schlafe in 45 Minuten“, „wo sind die Videos des Bildschirmschoners?“
-Search by a description, a row of titles picked for you in the Library, and a series' story so far.	Suche nach Beschreibung, eine Reihe für dich ausgewählter Titel in der Mediathek und die bisherige Handlung einer Serie.
-Widgets → ✨ · Settings → Music & app rows → Lyrics · Continue Watching & Library	Widgets → ✨ · Einstellungen → Musik & App-Reihen → Songtexte · Weiterschauen & Mediathek
-Your own widget: describe it in a few words ("the dollar in dinars", "films in cinemas") and it is made for you.	Dein eigenes Widget: beschreibe es in ein paar Worten („der Dollar in Dinar“, „Filme im Kino“), und es wird für dich gemacht.
+Widgets → ✨ · hold OK on a widget: Turns by itself, Every	Widgets → ✨ · OK auf einem Widget halten: Wechselt von selbst, Alle
+Your own widget, one at a time	Dein eigenes Widget, eins nach dem anderen
 Describe it in a few words and Gemini designs it, with your own Gemini key · OK reads it again	Beschreibe es in wenigen Worten und Gemini entwirft es, mit deinem eigenen Gemini-Schlüssel · OK liest es neu
 Your own widget	Dein eigenes Widget
 Your own widget · AI	Dein eigenes Widget · KI

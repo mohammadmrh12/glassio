@@ -11,6 +11,9 @@ object KeyHub {
     @Volatile var glassioInFront = false
     /** Settings is waiting for "press the button you want". */
     @Volatile var capture: ((Int) -> Unit)? = null
+        set(v) { field = v; if (v != null) captureSince = android.os.SystemClock.uptimeMillis() }
+    /** When the learning window came up: a raw press from before it (the OK that opened it) is not for it (#137). */
+    @Volatile var captureSince = 0L
     /** When a key last arrived while learning (any key: a raw press with a key behind it is not a raw button). */
     @Volatile var captureKeyAt = 0L
     private val nav = setOf(

@@ -2,6 +2,25 @@
 
 What changed in each version of Glassio. Downloads: [Releases](https://github.com/mohammadmrh12/glassio/releases) · [العربية](docs/CHANGELOG.ar.md)
 
+## 5.7.0 — Widgets one at a time, Wi-Fi for guests, Swedish
+
+- **Your own widget, one at a time** (GitHub version): a widget of photos, films or series shows one at a time on the
+  whole widget, turning by itself (on by default; *Turns by itself* and *Every* in its options). A film or a series shows
+  its wide picture with its name, year and rating, and OK opens it in the app you chose for titles. Photos from Bing's
+  daily pictures, and from Pexels, Pixabay and Unsplash with your own keys. A code from a source can show as an emoji or a
+  word (the weather as ☀️ ⛅ 🌧️). Pictures given as a path on the source's own site now show (Bing's came up empty).
+- **Widgets from both ends of the dock** (#73): ◀ past the dock's first app or ▶ past its last opens the widgets, each its
+  own switch, **both off unless you turn them on** (Settings → Look, menu & widgets). With the strip dock it no longer
+  goes round at that end. Opened with ▶, ◀ at the board's left edge goes back too, to the app you came from.
+- **Wi-Fi for guests** (#73): the Wi-Fi widget shows a QR code your guests scan with a phone's camera to join; OK shows it
+  large. Its name and password are typed once (in the widget's options or from your phone) and stay on this TV. New size:
+  Large.
+- **Clean and speed up in Recent apps** (#120): ▼ under the apps; everything else there works as before.
+- **Swedish** (#136): Glassio in fourteen languages.
+- **Fixes:** a remote's OK could be learnt as another button by mistake, so every OK did that button's job instead
+  (#137): OK, the arrows, Back and Home can't be given another job any more, and a TV stuck that way is put right by the
+  update. Problem reports now say which buttons have which jobs.
+
 ## 5.6.0 — Ask Glassio, your own widget, thirteen languages, clean and VPN
 
 - **Ask Glassio** (GitHub version, with your own free Gemini key): say what you want in your own words, typed or with the

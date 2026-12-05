@@ -10,6 +10,7 @@ Done in part:	Kısmen yapıldı:
 Glassio couldn't do that	Glassio bunu yapamadı
 The board is full: take a widget off first	Pano dolu: önce bir widget kaldırın
 Add your TMDB key first	Önce TMDB anahtarınızı ekleyin
+Add your Unsplash key first	Önce Unsplash anahtarınızı ekleyin
 Films and series need your TMDB key: add it first	Filmler ve diziler TMDB anahtarınızı gerektirir: önce onu ekleyin
 No answer	Yanıt yok
 Only addresses on the internet	Yalnızca internetteki adresler
@@ -197,6 +198,7 @@ Report sent	Rapor gönderildi
 Rows from	Satırların kaynağı
 Save	Kaydet
 Scan the code with your phone: it opens a new issue on GitHub with a short summary (this build can't send from the TV)	Kodu telefonunla tara: GitHub'da kısa bir özetle yeni bir konu açar (bu sürüm TV'den gönderemez)
+Scan with a phone's camera to join	Katılmak için telefonun kamerasıyla tara
 Scan with your phone, or open	Telefonunla tara ya da şunu aç
 Scan with your phone: it opens the page where the key is made	Telefonunla tara: anahtarın oluşturulduğu sayfayı açar
 Send	Gönder
@@ -214,6 +216,7 @@ Type or speak… (OK)	Yazın ya da konuşun… (OK)
 Type the code first	Önce kodu yaz
 Undo	Geri al
 Up: read it all	Yukarı: hepsini oku
+Wi-Fi for guests	Misafirler için Wi-Fi
 With a PlayStation gift card (PSN, US store). Type its 12-character code: it goes straight to me, nobody else sees it. Thank you!	PlayStation hediye kartıyla (PSN, ABD mağazası). 12 karakterlik kodu yaz: doğrudan bana ulaşır, kimse görmez. Teşekkürler!
 Your name or a message (optional)	Adın ya da bir mesaj (isteğe bağlı)
 ▲ ▼ move it · OK puts it down	▲ ▼ taşı · OK bırakır
@@ -640,8 +643,10 @@ The background plays	Arka planda oynatılan
 The background shows	Arka planda gösterilen
 The files sent from here	Buradan gönderilen dosyalar
 The Hue app shows it: Settings → Bridges. Then Connect on the TV	Hue uygulaması gösterir: Settings → Bridges. Sonra TV'de Bağlan
+The name as phones list it (empty: the network the TV is on) and its password. Leave the password empty to keep the one saved.	Telefonların listelediği ad (boş: TV'nin bağlı olduğu ağ) ve şifresi. Kayıtlı şifreyi korumak için şifreyi boş bırak.
 The round button at the top of Glassio	Glassio'nun üstündeki yuvarlak düğme
 The title and the line shown with the camera	Kamerayla birlikte gösterilen başlık ve satır
+The Wi-Fi widget shows a code guests scan with a phone's camera to join: the network's name and password, kept on the TV only	Wi-Fi widget'ı, misafirlerin katılmak için telefon kamerasıyla taradığı bir kod gösterir: ağın adı ve şifresi, yalnızca TV'de saklanır
 This is what goes to GitHub	GitHub'a giden budur
 This page is already open by its name	Bu sayfa zaten adıyla açık
 This page on your phone	Telefonunuzda bu sayfa
@@ -666,6 +671,7 @@ What is behind the home screen	Ana ekranın arkasında ne olduğu
 What the videos of Pexels and Pixabay show: aerial, ocean, forest, city, gaming…	Pexels ve Pixabay videolarının gösterdiği: havadan, okyanus, orman, şehir, oyun…
 Where the carousel's titles come from	Karuseldeki başlıkların nereden geldiği
 Where the Photos background gets its pictures	Fotoğraflar arka planının resimlerini nereden aldığı
+Wi-Fi QR code	Wi-Fi QR kodu
 With email and password here, or with a code on the TV	Burada e-posta ve parolayla ya da TV'de bir kodla
 You can open the report on GitHub from this phone instead.	Bunun yerine kaydı bu telefondan GitHub'da açabilirsiniz.
 Your music files under the screensaver, shuffled (never over a song another app plays). Volume: on the TV, Settings → Background & screensaver → Sound	Müzik dosyalarınız ekran koruyucunun altında, karışık sırayla (başka bir uygulamanın çaldığı bir şarkının üstünde asla). Ses düzeyi: TV'de, Ayarlar → Arka plan ve ekran koruyucu → Ses
@@ -2516,10 +2522,12 @@ Zone	Bölge
 ▶ at the dock's end opens the board	Dock'un sonunda ▶ panoyu açar
 ▶ at the edge leaves the board	Kenarda ▶ panodan çıkar
 ▶ in the menu turns it into a small player	Menüde ▶ onu küçük bir oynatıcıya çevirir
-▶ on the last widget of a row goes back to the home screen, like a page swiped away	Bir sıranın son widget'ında ▶ ana ekrana döner, kaydırılan bir sayfa gibi
-▶ past the dock's last app opens your widgets, like a page to the right (the strip dock too, when the Widgets icon is its last app)	Dock’taki son uygulamadan sonra ▶ widget’larınızı sağdaki bir sayfa gibi açar (şerit dock’ta da, Widget simgesi son uygulamaysa)
+▶ on the last widget of a row goes back to the home screen, like a page swiped away; ◀ on the first one too, when ▶ from the dock opened the board	Bir satırın son widget'ında ▶, kaydırılıp kapatılan bir sayfa gibi ana ekrana döner; panoyu dock'tan ▶ açtıysa ilk widget'ta ◀ da öyle
+▶ past the dock's last app opens your widgets, like a page to the right. The strip dock then stops going round at that end	Dock'un son uygulamasından sonra ▶, sağdaki bir sayfa gibi widget'larını açar. Şerit dock o uçta artık başa dönmez
 ▼ on the screensaver	Ekran koruyucuda ▼
+◀ at the dock's start opens the board	Dock'un başında ◀ panoyu açar
 ◀ higher · lower ▶	◀ yüksek · düşük ▶
+◀ past the dock's first app opens your widgets, like a page to the left. The strip dock then stops going round at that end	Dock'un ilk uygulamasından önce ◀, soldaki bir sayfa gibi widget'larını açar. Şerit dock o uçta artık başa dönmez
 ◀ ▶ to change · OK when done	◀ ▶ değiştir · bitince OK
 ⚠ Problem	⚠ Sorun
 Add your catalogs	Kataloglarını ekle
@@ -2737,35 +2745,32 @@ Snow	Kar
 Snow Showers	Kar sağanağı
 Thunderstorm	Gök gürültülü fırtına
 A board of widgets over the home screen, or as the home screen itself: clock, weather with a moving sky, calendar, now playing, a live camera, Hue rooms, TV info, notes, games and more.	Ana ekranın üstünde ya da ana ekranın kendisi olarak bir widget panosu: saat, hareketli gökyüzüyle hava durumu, takvim, şimdi çalan, canlı kamera, Hue odaları, TV bilgisi, notlar, oyunlar ve daha fazlası.
+A film or a series shows its wide picture with its name, year and rating; OK opens it in your app.	Bir film ya da dizi geniş resmini adı, yılı ve puanıyla gösterir; OK onu uygulamanızda açar.
+A remote's OK, arrows, Back and Home can no longer be given another job by mistake.	Kumandanın OK, ok tuşları, Back ve Home tuşlarına artık yanlışlıkla başka bir görev verilemez.
 A ⭐ on GitHub and sharing Glassio with friends keeps it going.	GitHub'da bir ⭐ ve Glassio'yu arkadaşlarla paylaşmak onu yaşatır.
-Add more, the menu's last row: every row of the menu and every line of its top, each on or off.	Daha fazla ekle, menünün son satırı: menünün her satırı ve üst kısmının her satırı, her biri açık ya da kapalı.
 Also in Glassio 5	Glassio 5'te ayrıca
-Blur on clear glass: Still and Dynamic Glass frosted as much as you like.	Şeffaf camda bulanıklık: Sabit ve Dinamik cam, istediğiniz kadar buzlu.
-Clean and speed up: clears every app's cache and closes what runs in the background, never what is playing.	Temizle ve hızlandır: tüm uygulamaların önbelleğini siler ve arka planda çalışanları kapatır, çalan şeyi asla.
-Clean, VPN and the menu	Temizlik, VPN ve menü
+Clean and speed up is in Recent apps too: ▼ under the apps.	Temizle ve hızlandır artık Son uygulamalar'da da var: uygulamaların altında ▼.
 Dock → Widgets · Settings → Dock & icons · Settings → Look, menu & widgets · Settings → System	Dock → Widget'lar · Ayarlar → Dock ve simgeler · Ayarlar → Görünüm, menü ve widget'lar · Ayarlar → Sistem
-Every icon can bend the picture at its own edges.	Her simge görüntüyü kendi kenarlarında bükebilir.
+Fourteen languages	On dört dil
 Glassio is free and open source. Scan the code to see every version, report a problem or ask for a feature.	Glassio ücretsiz ve açık kaynaktır. Tüm sürümleri görmek, sorun bildirmek ya da özellik istemek için kodu tara.
 Glassio on GitHub	GitHub'da Glassio
-Italian, Japanese, Hindi and Malay are new, and the other languages were read through and corrected.	İtalyanca, Japonca, Hintçe ve Malayca yeni; diğer diller baştan okunup düzeltildi.
-Manage from phone is in your language too, right to left in Arabic and Persian.	Telefondan yönet de sizin dilinizde, Arapça ve Farsçada sağdan sola.
-Menu → Add more · Settings → System · Settings → Look, menu & widgets	Menü → Daha fazla ekle · Ayarlar → Sistem · Ayarlar → Görünüm, menü ve widget'lar
-New widgets: Wi-Fi, Bluetooth, VPN and Clean. Over your own background the widgets' row can stand above every app.	Yeni widget'lar: Wi-Fi, Bluetooth, VPN ve Temizlik. Kendi arka planınızda widget satırı her uygulamanın üstünde durabilir.
 OK  Done	OK  Bitti
 OK  Next  ▶	OK  Sonraki  ▶
+Photos and films now show one at a time on the whole widget, turning by themselves.	Fotoğraflar ve filmler artık tüm widget'ta birer birer gösterilir ve kendiliğinden döner.
+Photos from Bing, Pexels, Pixabay and Unsplash, with your own keys.	Bing, Pexels, Pixabay ve Unsplash'ten fotoğraflar, kendi anahtarlarınızla.
 Press ▶ to see what's new.	Yenilikleri görmek için ▶'ya bas.
 Settings → About → What's new	Ayarlar → Hakkında → Yenilikler
-Settings → Look, menu & widgets · Menu → Themes	Ayarlar → Görünüm, menü ve widget'lar · Menü → Temalar
+Settings → Look, menu & widgets · hold OK on the Wi-Fi widget	Ayarlar → Görünüm, menü ve widget'lar · Wi-Fi widget'ında OK'a basılı tut
 Settings → System → Language	Ayarlar → Sistem → Dil
-Sheen: a soft light along the top of the dock and its icons, with any dock.	Parıltı: dock'un ve simgelerinin üst kenarı boyunca yumuşak bir ışık, her dock ile.
 Something wrong? Settings → About → Report a problem.	Bir sorun mu var? Ayarlar → Hakkında → Sorun bildir.
+Swedish is new.	İsveççe eklendi.
 The dock as one row of icons standing on their own, with no dock behind them: square, round, wide, or the logo alone.	Dock, kendi başına duran tek sıra simge olarak, arkalarında dock olmadan: kare, yuvarlak, geniş ya da yalnızca logo.
 The TV goes to sleep after 15 minutes to 2 hours, whatever is on screen, with a note a minute before.	TV, ekranda ne olursa olsun 15 dakika ile 2 saat arasında bir süre sonra uykuya geçer; bir dakika önce bir not görünür.
-Thirteen languages	On üç dil
-VPN on and off from the menu, with the country it puts you in.	Menüden VPN'i açıp kapatın, sizi yerleştirdiği ülkeyle birlikte.
+The Wi-Fi widget shows a QR code your guests scan to join, once its password is saved.	Wi-Fi widget'ı, şifresi kaydedildiğinde misafirlerinizin bağlanmak için tarayacağı bir QR kod gösterir.
 Welcome to Glassio 5	Glassio 5'e hoş geldiniz
 What's new in this version, page by page. Your setup stays as it is: each new thing is a choice.	Bu sürümdeki yenilikler, sayfa sayfa. Ayarlarınız olduğu gibi kalır: her yenilik bir seçenektir.
 Your whole look as one short code: read it off the TV, scan it, or copy it from Manage from phone.	Tüm görünümünüz tek bir kısa kodda: TV'den okuyun, tarayın ya da Telefondan yönet'ten kopyalayın.
+◀ past the dock's first app or ▶ past its last can open the widgets, each its own switch.	Dock'un ilk uygulamasından önce ◀ ya da sonuncusundan sonra ▶ widget'ları açabilir, her biri kendi anahtarıyla.
 (not there yet: a plain ground)	(henüz yok: düz bir zemin)
 12 hours	12 saat
 24 hours	24 saat
@@ -2781,6 +2786,7 @@ Arrange	Düzenle
 Arrange: OK picks a widget up, the arrows move it, OK puts it down · Back ends	Düzenle: OK bir widget'ı alır, oklar taşır, OK bırakır · Geri bitirir
 Arranging ended	Düzenleme bitti
 As Glassio	Glassio gibi
+As phones list it. Empty: the network this TV is on	Telefonların listelediği gibi. Boş: bu TV'nin bağlı olduğu ağ
 Back to the home screen (unpins the board)	Ana ekrana dön (panonun sabitlemesini kaldırır)
 Baghdad	Bağdat
 Behind your widgets: the wallpaper, or a picture of your own	Widget'larının arkasında: duvar kâğıdı ya da kendi resmin
@@ -2802,6 +2808,8 @@ Digital	Dijital
 Digital or with hands, here or in another city, with the date	Dijital ya da akrep ve yelkovanlı, burada ya da başka bir şehirde, tarihle
 Dusk	Alacakaranlık
 Easy	Kolay
+Empty removes it	Boş bırakmak onu kaldırır
+Empty: the network this TV is on	Boş: bu TV'nin bağlı olduğu ağ
 Every widget Glassio has: OK adds it to the board	Glassio'daki her widget: OK panoya ekler
 Every widget takes it	Her widget bunu alır
 Expert	Uzman
@@ -2816,6 +2824,7 @@ Frosted	Buzlu
 Game	Oyun
 Game over	Oyun bitti
 Graphite	Grafit
+Guests scan it with a phone's camera and join the Wi-Fi. Needs the password below	Misafirler telefon kamerasıyla tarar ve Wi-Fi'a katılır. Aşağıdaki şifre gerekir
 H:{n}  L:{n}	Y:{n}  D:{n}
 Hard	Zor
 Headlines in your language and country, or one topic, or a feed of your own · OK: the next ones	Dilinde ve ülkende manşetler, ya da tek bir konu, ya da kendi akışın · OK: sonrakiler
@@ -2834,6 +2843,7 @@ Humidity	Nem
 Istanbul	İstanbul
 Its job	Görevi
 Its use and heat (needs TV access)	Kullanımı ve ısısı (TV erişimi gerekir)
+Kept on this TV only. Anyone who sees the code can join	Yalnızca bu TV'de saklanır. Kodu gören herkes katılabilir
 Larger	Daha büyük
 Largest	En büyük
 Letters	Harfler
@@ -2843,10 +2853,12 @@ Medium	Orta
 Memory	Bellek
 Midnight	Gece yarısı
 Monday	Pazartesi
+Network settings	Ağ ayarları
 New Year	Yılbaşı
 News	Haberler
 Next five days	Sonraki beş gün
 No camera yet: Settings → Smart home → Cameras	Henüz kamera yok: Ayarlar → Akıllı ev → Kameralar
+No password	Şifre yok
 No plate	Plaka yok
 No room for it there	Orada ona yer yok
 No room on the board for a bigger one: make another smaller or remove one	Panoda daha büyüğü için yer yok: başka birini küçült ya da birini kaldır
@@ -2879,6 +2891,7 @@ Plate strength	Plaka gücü
 Prices of your symbols, green or red · the big ones with the day's graph	Sembollerinin fiyatları, yeşil ya da kırmızı · büyüklerde günün grafiği
 Processor	İşlemci
 Processor, memory, storage, Glassio, the network, the TV, how long it has been on	İşlemci, bellek, depolama, Glassio, ağ, TV, ne zamandır açık olduğu
+QR code for guests	Misafirler için QR kodu
 Reading…	Okunuyor…
 Ready pictures	Hazır resimler
 Remove your picture	Resmini kaldır
@@ -2888,6 +2901,7 @@ Scan with your phone and choose a picture. This closes by itself when it arrives
 Scenes	Sahneler
 Score	Skor
 Seconds	Saniye
+Security	Güvenlik
 Shortcut	Kısayol
 Show the bar only with ▲	Çubuğu yalnızca ▲ ile göster
 Slide the tiles together up to 2048 · OK plays	Karoları 2048'e kadar kaydırıp birleştir · OK oynar
@@ -2920,16 +2934,18 @@ The headings, bars and coloured plates	Başlıklar, çubuklar ve renkli plakalar
 The Hue Bridge didn't answer	Hue Bridge yanıt vermedi
 The look's	Görünümünki
 The look's colour	Görünümün rengi
-The network: its name, the address, the signal · OK: the TV's network settings	Ağ: adı, adresi, sinyali · OK: TV'nin ağ ayarları
+The network: its name, the address, the signal, a QR code for guests · OK: the code large, or the TV's network settings	Ağ: adı, adresi, sinyali, misafirler için QR kodu · OK: kod büyük olarak ya da TV'nin ağ ayarları
 The next picture, photo or video, when it is known	Sonraki resim, fotoğraf ya da video, belli olduğunda
 The picture softened behind the widgets	Widget'ların arkasında yumuşatılmış resim
 The picture stays behind the widgets	Resim widget'ların arkasında kalır
 The room's lights at this level	Odanın ışıkları bu seviyede
 The room's scenes from the Hue app	Hue uygulamasındaki oda sahneleri
 The song playing and its artwork · OK plays or pauses	Çalan şarkı ve kapak resmi · OK oynatır veya duraklatır
+The TV's own page	TV'nin kendi sayfası
 The wallpaper again	Yine duvar kâğıdı
 their own	kendilerininki
 This month, today marked, the week starting on your day	Bu ay, bugün işaretli, hafta senin seçtiğin günle başlar
+This TV's	Bu TV'nin ağı
 Three in a row against Glassio · OK plays	Glassio'ya karşı üçünü yan yana getir · OK oynar
 Tic-tac-toe	XOX
 Tiny	Minik
@@ -2947,6 +2963,8 @@ Week starts on	Hafta başlangıcı
 Well done	Tebrikler
 What is behind the home screen and what comes next · OK shows the next one	Ana ekranın arkasında ne var ve sırada ne geliyor · OK sonrakini gösterir
 Which camera	Hangi kamera
+Wi-Fi name	Wi-Fi adı
+Wi-Fi password	Wi-Fi şifresi
 Wide, Large and Big sizes	Geniş, Büyük ve Çok büyük boyutlar
 Widget home off: Back leaves the board	Widget ana ekranı kapalı: Geri panodan çıkar
 Widget home on: the board is your home screen	Widget ana ekranı açık: pano senin ana ekranın
@@ -3091,3 +3109,5 @@ Screensaver · Trailers	Ekran koruyucu · Fragmanlar
 Screensaver · Videos	Ekran koruyucu · Videolar
 Screensaver · Locked videos	Ekran koruyucu · Kilitli videolar
 Screensaver · On screen	Ekran koruyucu · Ekranda
+Open apps	Açık uygulamalar
+No apps are open	Açık uygulama yok

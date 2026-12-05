@@ -12,6 +12,8 @@ TV unless you choose to send a problem report, and you see all of it before it g
 - The sign-in tokens of the services you connect (Nuvio, Stremio, Trakt, Simkl, your Jellyfin server) and the keys
   you type in (TMDB, Unsplash, Pexels, Pixabay, Gemini, football-data.org, API-Football, Philips Hue, Home Assistant, camera links). A password typed to sign in is sent to that service
   only and is not kept.
+- The Wi-Fi name and password you type for the Wi-Fi widget's QR code for guests: shown only as that code on your
+  screen, never sent anywhere and never synced to another TV.
 - The list of apps installed on the TV: it is what a home screen shows. It is never sent anywhere.
 - A backup is a file on your TV (Downloads), made when you ask for one.
 

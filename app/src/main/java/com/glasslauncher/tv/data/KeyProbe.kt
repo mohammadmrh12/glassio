@@ -55,9 +55,16 @@ object KeyProbe {
         if ("MSC_SCAN" in l) { l.trim().split(Regex("\\s+")).lastOrNull()?.toIntOrNull(16)?.let { scan[dev] = it }; return }
         if (!("EV_KEY" in l && l.trimEnd().endsWith("DOWN"))) return
         val usage = scan[dev] ?: return
+        // (OK, the arrows, Back, Home, the volume: never a raw button, whatever reached Glassio of them.)
+        if (RawKeys.isNav(usage, RawKeys.keyNameOf(l))) return
         val t = android.os.SystemClock.uptimeMillis()
+        // (Only a press made while the learning window was up. The OK that opens the window, seen by a probe still
+        // running from the window before (20 s), came with the window up 700 ms later and no key in it: OK itself was
+        // learnt as a raw button and then did that row's job at every press, #137.)
+        if (com.glasslauncher.tv.KeyHub.capture == null || t < com.glasslauncher.tv.KeyHub.captureSince + 400) return
         main.postDelayed({
             val c = com.glasslauncher.tv.KeyHub.capture ?: return@postDelayed
+            if (com.glasslauncher.tv.KeyHub.captureSince > t) return@postDelayed
             if (com.glasslauncher.tv.KeyHub.captureKeyAt > t - 1500) return@postDelayed
             val id = RawKeys.idOf(usage)
             Glog.i("Button probe: no key behind the raw press ${"%06X".format(usage)}: learnt as a raw button")

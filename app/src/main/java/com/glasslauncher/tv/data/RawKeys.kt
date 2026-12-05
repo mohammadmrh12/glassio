@@ -24,6 +24,35 @@ object RawKeys {
     fun idOf(usage: Int) = -(BASE + usage)
     fun usageOf(id: Int) = -id - BASE
 
+    /**
+     * The keys that move around the TV (OK, the arrows, Back, Home, power, the volume), as Linux names them and as a
+     * remote's HID usage: never a raw button. One learnt as such (#137: OK, 0C0041, on 5.6.0) did its job at every
+     * press, on top of being OK.
+     */
+    private val NAV_NAMES = setOf("KEY_SELECT", "KEY_OK", "KEY_ENTER", "KEY_KPENTER", "KEY_UP", "KEY_DOWN", "KEY_LEFT", "KEY_RIGHT", "KEY_BACK", "KEY_ESC",
+        "KEY_HOMEPAGE", "KEY_HOME", "KEY_POWER", "KEY_SLEEP", "KEY_WAKEUP", "KEY_VOLUMEUP", "KEY_VOLUMEDOWN", "KEY_MUTE",
+        "BTN_LEFT", "BTN_MOUSE", "BTN_A", "BTN_SOUTH", "BTN_DPAD_UP", "BTN_DPAD_DOWN", "BTN_DPAD_LEFT", "BTN_DPAD_RIGHT")
+    private val NAV_USAGES = setOf(
+        // Consumer page: Menu Pick, Up, Down, Left, Right, Escape, AC Home, AC Back, Power, Sleep, Volume up, down, Mute.
+        0x0C0041, 0x0C0042, 0x0C0043, 0x0C0044, 0x0C0045, 0x0C0046, 0x0C0223, 0x0C0224, 0x0C0030, 0x0C0032, 0x0C00E9, 0x0C00EA, 0x0C00E2,
+        // Keyboard page: Enter, keypad Enter, Escape, Right, Left, Down, Up, Power. Generic desktop: power, sleep. Button 1.
+        0x070028, 0x070058, 0x070029, 0x07004F, 0x070050, 0x070051, 0x070052, 0x070066, 0x010081, 0x010082, 0x090001)
+    fun isNav(usage: Int, name: String = "") = usage in NAV_USAGES || name in NAV_NAMES
+    /** The key's name in a `getevent -l` line ("… EV_KEY  KEY_SELECT  DOWN"). */
+    fun keyNameOf(line: String): String = line.trim().split(Regex("\\s+")).let { it.getOrNull(it.size - 2) }.orEmpty()
+
+    /** Takes a button's jobs away (every kind of press, and Glassio's own three buttons). */
+    private fun forget(st: Settings, id: Int) {
+        RemoteMap.remove(st, id)
+        if (st.shuffleKey == id) st.shuffleKey = 0
+        if (st.multiKey == id) st.multiKey = 0
+        if (st.cornerKey == id) st.cornerKey = 0
+        st.rawLaunches = st.rawLaunches.filterNot { it.substringBefore('=') == id.toString() }
+        Glog.i("Raw buttons: ${"%06X".format(usageOf(id))} moves around the TV (OK, an arrow, Back, Home): its job is removed")
+    }
+    /** At the start: a navigation key learnt as a raw button by an earlier version loses that job (#137). */
+    fun dropNav(st: Settings) { mapped(st).filter { isNav(usageOf(it)) }.forEach { forget(st, it) } }
+
     /** The last press of a mapped raw button: its app (from rawLaunches) is stopped if it comes up soon after. */
     @Volatile var pressedAt = 0L
     @Volatile private var pressedId = 0
@@ -46,6 +75,7 @@ object RawKeys {
     fun start(app: GlassApp) {
         if (running) return
         running = true
+        runCatching { dropNav(app.settings) }.onFailure { Glog.w("Raw buttons: old jobs", it) }
         Bg.io("glass-raw-keys") {
             var wait = 5_000L
             while (true) {
@@ -93,6 +123,8 @@ object RawKeys {
                     if (ids.isEmpty()) throw StopWatching()
                     // (While a button is being learnt the learning window reads the remote itself.)
                     if (com.glasslauncher.tv.KeyHub.capture != null || id !in ids) return@stream
+                    // (A remote whose OK or arrow has another number than the known ones: told by the key's name here.)
+                    if (isNav(usage, keyNameOf(line))) { main.post { forget(app.settings, id) }; return@stream }
                     val down = line.trimEnd().endsWith("DOWN")
                     if (down) { pressedAt = android.os.SystemClock.uptimeMillis(); pressedId = id }
                     // (On the main thread, as every other button: KeyHub's press timers are main-thread state.)

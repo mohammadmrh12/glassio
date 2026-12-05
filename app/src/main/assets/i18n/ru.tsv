@@ -10,6 +10,7 @@ Done in part:	Сделано частично:
 Glassio couldn't do that	Glassio не смог это сделать
 The board is full: take a widget off first	Доска заполнена: сначала уберите виджет
 Add your TMDB key first	Сначала добавьте ключ TMDB
+Add your Unsplash key first	Сначала добавьте ключ Unsplash
 Films and series need your TMDB key: add it first	Для фильмов и сериалов нужен ваш ключ TMDB: сначала добавьте его
 No answer	Нет ответа
 Only addresses on the internet	Только адреса в интернете
@@ -193,6 +194,7 @@ Report sent	Отчёт отправлен
 Rows from	Ряды из
 Save	Сохранить
 Scan the code with your phone: it opens a new issue on GitHub with a short summary (this build can't send from the TV)	Отсканируйте код телефоном: откроется новая заявка на GitHub с кратким описанием (эта сборка не может отправлять с ТВ)
+Scan with a phone's camera to join	Отсканируйте камерой телефона, чтобы подключиться
 Scan with your phone, or open	Отсканируйте телефоном или откройте
 Scan with your phone: it opens the page where the key is made	Отсканируйте телефоном: откроется страница, где создаётся ключ
 Send	Отправить
@@ -210,6 +212,7 @@ Type or speak… (OK)	Напишите или скажите… (OK)
 Type the code first	Сначала введите код
 Undo	Отменить
 Up: read it all	Вверх: читать всё
+Wi-Fi for guests	Wi-Fi для гостей
 With a PlayStation gift card (PSN, US store). Type its 12-character code: it goes straight to me, nobody else sees it. Thank you!	Подарочной картой PlayStation (PSN, магазин США). Введите её 12-значный код: он придёт прямо мне, больше его никто не увидит. Спасибо!
 Your name or a message (optional)	Ваше имя или сообщение (необязательно)
 ▲ ▼ move it · OK puts it down	▲ ▼ переместить · OK поставить
@@ -644,8 +647,10 @@ The background plays	Фон воспроизводит
 The background shows	Фон показывает
 The files sent from here	Файлы, отправленные отсюда
 The Hue app shows it: Settings → Bridges. Then Connect on the TV	Его показывает приложение Hue: Настройки → Мосты. Затем Подключить на ТВ
+The name as phones list it (empty: the network the TV is on) and its password. Leave the password empty to keep the one saved.	Имя, как его показывают телефоны (пусто: сеть, к которой подключён телевизор), и пароль. Оставьте пароль пустым, чтобы сохранить прежний.
 The round button at the top of Glassio	Круглая кнопка вверху Glassio
 The title and the line shown with the camera	Название и строка, показываемые с камерой
+The Wi-Fi widget shows a code guests scan with a phone's camera to join: the network's name and password, kept on the TV only	Виджет Wi-Fi показывает код, который гости сканируют камерой телефона, чтобы подключиться: имя сети и пароль хранятся только на телевизоре
 This is what goes to GitHub	Вот что отправится на GitHub
 This page is already open by its name	Эта страница уже открыта по имени
 This page on your phone	Эта страница на вашем телефоне
@@ -670,6 +675,7 @@ What is behind the home screen	Что находится за главным э�
 What the videos of Pexels and Pixabay show: aerial, ocean, forest, city, gaming…	Что показывают видео Pexels и Pixabay: съёмка с воздуха, океан, лес, город, игры…
 Where the carousel's titles come from	Откуда берутся названия в карусели
 Where the Photos background gets its pictures	Откуда фон «Фото» берёт изображения
+Wi-Fi QR code	QR-код Wi-Fi
 With email and password here, or with a code on the TV	Здесь по почте и паролю или с кодом на ТВ
 You can open the report on GitHub from this phone instead.	Вместо этого можно открыть отчёт на GitHub с этого телефона.
 Your music files under the screensaver, shuffled (never over a song another app plays). Volume: on the TV, Settings → Background & screensaver → Sound	Ваши музыкальные файлы под заставкой, вперемешку (никогда поверх песни другого приложения). Громкость: на ТВ, Настройки → Фон и заставка → Звук
@@ -2530,10 +2536,12 @@ Zone	Зона
 ▶ at the dock's end opens the board	▶ в конце дока открывает панель
 ▶ at the edge leaves the board	▶ у края уводит с панели
 ▶ in the menu turns it into a small player	▶ в меню превращает его в маленький плеер
-▶ on the last widget of a row goes back to the home screen, like a page swiped away	▶ на последнем виджете ряда возвращает на главный экран, как пролистанная страница
-▶ past the dock's last app opens your widgets, like a page to the right (the strip dock too, when the Widgets icon is its last app)	▶ после последнего приложения в доке открывает виджеты, как страницу справа (и в ленточном доке, если значок виджетов в нём последний)
+▶ on the last widget of a row goes back to the home screen, like a page swiped away; ◀ on the first one too, when ▶ from the dock opened the board	▶ на последнем виджете ряда возвращает на главный экран, как смахнутая страница; ◀ на первом — тоже, если панель открыта кнопкой ▶ из дока
+▶ past the dock's last app opens your widgets, like a page to the right. The strip dock then stops going round at that end	▶ за последним приложением дока открывает ваши виджеты, как страницу справа. Док-лента тогда перестаёт идти по кругу с этого конца
 ▼ on the screensaver	▼ на заставке
+◀ at the dock's start opens the board	◀ в начале дока открывает панель
 ◀ higher · lower ▶	◀ выше · ниже ▶
+◀ past the dock's first app opens your widgets, like a page to the left. The strip dock then stops going round at that end	◀ перед первым приложением дока открывает ваши виджеты, как страницу слева. Док-лента тогда перестаёт идти по кругу с этого конца
 ◀ ▶ to change · OK when done	◀ ▶ изменить · OK когда готово
 ⚠ Problem	⚠ Проблема
 Add your catalogs	Добавьте свои каталоги
@@ -2753,35 +2761,32 @@ Snow	Снег
 Snow Showers	Снегопад
 Thunderstorm	Гроза
 A board of widgets over the home screen, or as the home screen itself: clock, weather with a moving sky, calendar, now playing, a live camera, Hue rooms, TV info, notes, games and more.	Панель виджетов поверх главного экрана или вместо него: часы, погода с движущимся небом, календарь, сейчас играет, камера в реальном времени, комнаты Hue, сведения о ТВ, заметки, игры и многое другое.
+A film or a series shows its wide picture with its name, year and rating; OK opens it in your app.	Фильм или сериал показывает широкую картинку с названием, годом и рейтингом; OK открывает его в вашем приложении.
+A remote's OK, arrows, Back and Home can no longer be given another job by mistake.	Кнопкам OK, стрелкам, «Назад» и «Домой» на пульте больше нельзя по ошибке назначить другое действие.
 A ⭐ on GitHub and sharing Glassio with friends keeps it going.	⭐ на GitHub и рассказ о Glassio друзьям помогают проекту жить.
-Add more, the menu's last row: every row of the menu and every line of its top, each on or off.	Добавить ещё, последний пункт меню: каждый пункт меню и каждая строка его верхней части, каждый включается или выключается.
 Also in Glassio 5	Также в Glassio 5
-Blur on clear glass: Still and Dynamic Glass frosted as much as you like.	Размытие прозрачного стекла: Неподвижное и Динамическое стекло матовые настолько, насколько вы хотите.
-Clean and speed up: clears every app's cache and closes what runs in the background, never what is playing.	Очистка и ускорение: очищает кэш всех приложений и закрывает то, что работает в фоне, но никогда то, что играет.
-Clean, VPN and the menu	Очистка, VPN и меню
+Clean and speed up is in Recent apps too: ▼ under the apps.	Очистка и ускорение есть и в «Недавних приложениях»: ▼ под приложениями.
 Dock → Widgets · Settings → Dock & icons · Settings → Look, menu & widgets · Settings → System	Док → Виджеты · Настройки → Док и значки · Настройки → Вид, меню и виджеты · Настройки → Система
-Every icon can bend the picture at its own edges.	Каждый значок может преломлять изображение по своим краям.
+Fourteen languages	Четырнадцать языков
 Glassio is free and open source. Scan the code to see every version, report a problem or ask for a feature.	Glassio бесплатный и с открытым кодом. Отсканируйте код, чтобы увидеть все версии, сообщить о проблеме или предложить функцию.
 Glassio on GitHub	Glassio на GitHub
-Italian, Japanese, Hindi and Malay are new, and the other languages were read through and corrected.	Итальянский, японский, хинди и малайский — новые, а остальные языки вычитаны и исправлены.
-Manage from phone is in your language too, right to left in Arabic and Persian.	Управление с телефона тоже на вашем языке, справа налево на арабском и персидском.
-Menu → Add more · Settings → System · Settings → Look, menu & widgets	Меню → Добавить ещё · Настройки → Система · Настройки → Вид, меню и виджеты
-New widgets: Wi-Fi, Bluetooth, VPN and Clean. Over your own background the widgets' row can stand above every app.	Новые виджеты: Wi-Fi, Bluetooth, VPN и Очистка. С вашим собственным фоном ряд виджетов может стоять над каждым приложением.
 OK  Done	OK  Готово
 OK  Next  ▶	OK  Далее  ▶
+Photos and films now show one at a time on the whole widget, turning by themselves.	Фото и фильмы теперь показываются по одному на весь виджет и листаются сами.
+Photos from Bing, Pexels, Pixabay and Unsplash, with your own keys.	Фото из Bing, Pexels, Pixabay и Unsplash с вашими собственными ключами.
 Press ▶ to see what's new.	Нажмите ▶, чтобы увидеть, что нового.
 Settings → About → What's new	Настройки → О программе → Что нового
-Settings → Look, menu & widgets · Menu → Themes	Настройки → Вид, меню и виджеты · Меню → Темы
+Settings → Look, menu & widgets · hold OK on the Wi-Fi widget	Настройки → Вид, меню и виджеты · удерживайте OK на виджете Wi-Fi
 Settings → System → Language	Настройки → Система → Язык
-Sheen: a soft light along the top of the dock and its icons, with any dock.	Блик: мягкий свет вдоль верхнего края дока и его значков, с любым доком.
 Something wrong? Settings → About → Report a problem.	Что-то не так? Настройки → О программе → Сообщить о проблеме.
+Swedish is new.	Добавлен шведский.
 The dock as one row of icons standing on their own, with no dock behind them: square, round, wide, or the logo alone.	Док как один ряд значков, стоящих сами по себе, без дока позади: квадрат, круг, широкие или только логотип.
 The TV goes to sleep after 15 minutes to 2 hours, whatever is on screen, with a note a minute before.	ТВ засыпает через время от 15 минут до 2 часов, что бы ни было на экране, с уведомлением за минуту.
-Thirteen languages	Тринадцать языков
-VPN on and off from the menu, with the country it puts you in.	VPN включается и выключается из меню, со страной, в которой он вас показывает.
+The Wi-Fi widget shows a QR code your guests scan to join, once its password is saved.	Виджет Wi-Fi показывает QR-код, который гости сканируют для подключения, когда пароль сохранён.
 Welcome to Glassio 5	Добро пожаловать в Glassio 5
 What's new in this version, page by page. Your setup stays as it is: each new thing is a choice.	Что нового в этой версии, страница за страницей. Ваши настройки остаются как есть: всё новое — это выбор.
 Your whole look as one short code: read it off the TV, scan it, or copy it from Manage from phone.	Весь ваш вид одним коротким кодом: прочитайте его с ТВ, отсканируйте или скопируйте из «Управления с телефона».
+◀ past the dock's first app or ▶ past its last can open the widgets, each its own switch.	◀ перед первым приложением в доке или ▶ после последнего может открывать виджеты, у каждого свой переключатель.
 (not there yet: a plain ground)	(ещё нет: простой фон)
 12 hours	12 часов
 24 hours	24 часа
@@ -2797,6 +2802,7 @@ Arrange	Расставить
 Arrange: OK picks a widget up, the arrows move it, OK puts it down · Back ends	Расстановка: OK берёт виджет, стрелки его двигают, OK ставит · «Назад» завершает
 Arranging ended	Расстановка завершена
 As Glassio	Как в Glassio
+As phones list it. Empty: the network this TV is on	Как его показывают телефоны. Пусто: сеть, к которой подключён этот телевизор
 Aurora	Сияние
 Back to the home screen (unpins the board)	Назад на главный экран (открепляет панель)
 Baghdad	Багдад
@@ -2823,6 +2829,8 @@ Digital or with hands, here or in another city, with the date	Цифровые �
 Dubai	Дубай
 Dusk	Сумерки
 Easy	Легко
+Empty removes it	Пустое поле удаляет его
+Empty: the network this TV is on	Пусто: сеть, к которой подключён этот телевизор
 Every widget Glassio has: OK adds it to the board	Все виджеты Glassio: OK добавляет на панель
 Every widget takes it	Действует на все виджеты
 Expert	Эксперт
@@ -2837,6 +2845,7 @@ Frosted	Матовый
 Game	Игра
 Game over	Игра окончена
 Graphite	Графит
+Guests scan it with a phone's camera and join the Wi-Fi. Needs the password below	Гости сканируют его камерой телефона и подключаются к Wi-Fi. Нужен пароль ниже
 H:{n}  L:{n}	Макс.:{n}  Мин.:{n}
 Hard	Сложно
 Headlines in your language and country, or one topic, or a feed of your own · OK: the next ones	Заголовки на вашем языке и для вашей страны, или одна тема, или ваша собственная лента · OK: следующие
@@ -2855,6 +2864,7 @@ Humidity	Влажность
 Istanbul	Стамбул
 Its job	Действие
 Its use and heat (needs TV access)	Нагрузка и температура (нужен доступ к ТВ)
+Kept on this TV only. Anyone who sees the code can join	Хранится только на этом телевизоре. Подключиться может любой, кто видит код
 Larger	Крупнее
 Largest	Самый крупный
 Letters	Буквы
@@ -2865,11 +2875,13 @@ Medium	Средние
 Memory	Память
 Midnight	Полночь
 Monday	Понедельник
+Network settings	Настройки сети
 New Year	Новый год
 New York	Нью-Йорк
 News	Новости
 Next five days	Следующие пять дней
 No camera yet: Settings → Smart home → Cameras	Камер пока нет: Настройки → Умный дом → Камеры
+No password	Без пароля
 No plate	Без подложки
 No room for it there	Там для него нет места
 No room on the board for a bigger one: make another smaller or remove one	На панели нет места для большего: уменьшите другой или уберите один
@@ -2903,6 +2915,7 @@ Plate strength	Сила подложки
 Prices of your symbols, green or red · the big ones with the day's graph	Цены ваших тикеров, зелёные или красные · у больших — график за день
 Processor	Процессор
 Processor, memory, storage, Glassio, the network, the TV, how long it has been on	Процессор, память, хранилище, Glassio, сеть, ТВ, сколько он уже включён
+QR code for guests	QR-код для гостей
 Reading…	Чтение…
 Ready pictures	Готовые картинки
 Remove your picture	Удалить вашу картинку
@@ -2912,6 +2925,7 @@ Scan with your phone and choose a picture. This closes by itself when it arrives
 Scenes	Сцены
 Score	Счёт
 Seconds	Секунды
+Security	Защита
 Shortcut	Ярлык
 Show the bar only with ▲	Показывать панель только по ▲
 Slide the tiles together up to 2048 · OK plays	Сдвигайте плитки, чтобы собрать 2048 · OK — играть
@@ -2945,16 +2959,18 @@ The headings, bars and coloured plates	Заголовки, полосы и цв�
 The Hue Bridge didn't answer	Мост Hue не ответил
 The look's	Как у вида
 The look's colour	Цвет вида
-The network: its name, the address, the signal · OK: the TV's network settings	Сеть: имя, адрес, сигнал · OK: настройки сети телевизора
+The network: its name, the address, the signal, a QR code for guests · OK: the code large, or the TV's network settings	Сеть: имя, адрес, сигнал, QR-код для гостей · OK: код крупно или настройки сети телевизора
 The next picture, photo or video, when it is known	Следующая картинка, фото или видео, когда она известна
 The picture softened behind the widgets	Картинка размыта за виджетами
 The picture stays behind the widgets	Картинка остаётся за виджетами
 The room's lights at this level	Лампы комнаты на этом уровне
 The room's scenes from the Hue app	Сцены комнаты из приложения Hue
 The song playing and its artwork · OK plays or pauses	Играющая песня и её обложка · OK — играть или пауза
+The TV's own page	Собственная страница телевизора
 The wallpaper again	Снова обои
 their own	собственная
 This month, today marked, the week starting on your day	Этот месяц, с отметкой сегодня, неделя начинается с вашего дня
+This TV's	Сеть этого телевизора
 Three in a row against Glassio · OK plays	Три в ряд против Glassio · OK — играть
 Tic-tac-toe	Крестики-нолики
 Tiny	Крошечный
@@ -2974,6 +2990,8 @@ Week starts on	Неделя начинается с
 Well done	Отлично
 What is behind the home screen and what comes next · OK shows the next one	Что за главным экраном и что будет дальше · OK показывает следующее
 Which camera	Какая камера
+Wi-Fi name	Имя Wi-Fi
+Wi-Fi password	Пароль Wi-Fi
 Wide, Large and Big sizes	Размеры «Широкий», «Большой» и «Очень большой»
 Widget home off: Back leaves the board	Виджеты как главный экран выкл.: «Назад» покидает панель
 Widget home on: the board is your home screen	Виджеты как главный экран вкл.: панель — ваш главный экран
@@ -3119,3 +3137,5 @@ Screensaver · Trailers	Заставка · Трейлеры
 Screensaver · Videos	Заставка · Видео
 Screensaver · Locked videos	Заставка · Закреплённые видео
 Screensaver · On screen	Заставка · На экране
+Open apps	Открытые приложения
+No apps are open	Нет открытых приложений

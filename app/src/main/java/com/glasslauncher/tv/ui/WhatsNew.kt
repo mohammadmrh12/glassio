@@ -42,7 +42,7 @@ import com.glasslauncher.tv.GlassApp
  */
 object WhatsNew {
     /** Bumped when the tour has new pages: everyone who updates sees it once. */
-    const val ID = 79
+    const val ID = 80
 
     class Page(val title: String, val points: List<String>, val where: String, val qr: String? = null)
 
@@ -62,31 +62,20 @@ object WhatsNew {
             "Something wrong? Settings → About → Report a problem.",
             "Press ▶ to see what's new.",
         ), "Settings → About → What's new"),
-        // (The GitHub build's own: Gemini's helpers, with the person's key.)
-        if (com.glasslauncher.tv.data.Store.PLAY) null else Page("Ask Glassio", listOf(
-            "Say what you want in your own words, typed or spoken: \"a smaller dock in red\", \"open Netflix\", \"sleep in 45 minutes\", \"where are the screensaver's videos?\"",
-            "It changes settings, opens apps and screens, plays music, dims the lights and finds a film from a description. Then it says what it did, with Undo.",
-            "It works with your own free Gemini key from Google. Without a key nothing is sent anywhere.",
-        ), "Menu → Ask Glassio · Settings → Look, menu & widgets → Gemini key"),
-        if (com.glasslauncher.tv.data.Store.PLAY) null else Page("More with your Gemini key", listOf(
-            "Your own widget: describe it in a few words (\"the dollar in dinars\", \"films in cinemas\") and it is made for you.",
-            "A song's lyrics translated under each line, in your language.",
-            "Search by a description, a row of titles picked for you in the Library, and a series' story so far.",
-        ), "Widgets → ✨ · Settings → Music & app rows → Lyrics · Continue Watching & Library"),
-        Page("Clean, VPN and the menu", listOf(
-            "Clean and speed up: clears every app's cache and closes what runs in the background, never what is playing.",
-            "VPN on and off from the menu, with the country it puts you in.",
-            "Add more, the menu's last row: every row of the menu and every line of its top, each on or off.",
-            "New widgets: Wi-Fi, Bluetooth, VPN and Clean. Over your own background the widgets' row can stand above every app.",
-        ), "Menu → Add more · Settings → System · Settings → Look, menu & widgets"),
-        Page("Glass", listOf(
-            "Blur on clear glass: Still and Dynamic Glass frosted as much as you like.",
-            "Sheen: a soft light along the top of the dock and its icons, with any dock.",
-            "Every icon can bend the picture at its own edges.",
-        ), "Settings → Look, menu & widgets · Menu → Themes"),
-        Page("Thirteen languages", listOf(
-            "Italian, Japanese, Hindi and Malay are new, and the other languages were read through and corrected.",
-            "Manage from phone is in your language too, right to left in Arabic and Persian.",
+        // (The GitHub build's own: Your own widget is made by Gemini, with the person's key.)
+        if (com.glasslauncher.tv.data.Store.PLAY) null else Page("Your own widget, one at a time", listOf(
+            "Photos and films now show one at a time on the whole widget, turning by themselves.",
+            "A film or a series shows its wide picture with its name, year and rating; OK opens it in your app.",
+            "Photos from Bing, Pexels, Pixabay and Unsplash, with your own keys.",
+        ), "Widgets → ✨ · hold OK on a widget: Turns by itself, Every"),
+        Page("Widgets", listOf(
+            "◀ past the dock's first app or ▶ past its last can open the widgets, each its own switch.",
+            "The Wi-Fi widget shows a QR code your guests scan to join, once its password is saved.",
+            "Clean and speed up is in Recent apps too: ▼ under the apps.",
+        ), "Settings → Look, menu & widgets · hold OK on the Wi-Fi widget"),
+        Page("Fourteen languages", listOf(
+            "Swedish is new.",
+            "A remote's OK, arrows, Back and Home can no longer be given another job by mistake.",
         ), "Settings → System → Language"),
         Page("Also in Glassio 5", listOf(
             "A board of widgets over the home screen, or as the home screen itself: clock, weather with a moving sky, calendar, now playing, a live camera, Hue rooms, TV info, notes, games and more.",

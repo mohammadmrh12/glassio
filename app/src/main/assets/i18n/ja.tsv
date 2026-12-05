@@ -10,6 +10,7 @@ Done in part:	一部のみ実行しました:
 Glassio couldn't do that	Glassio では実行できませんでした
 The board is full: take a widget off first	ボードがいっぱいです: 先にウィジェットを外してください
 Add your TMDB key first	先に TMDB キーを追加してください
+Add your Unsplash key first	先に Unsplash のキーを追加してください
 Films and series need your TMDB key: add it first	映画とドラマには TMDB キーが必要です: 先に追加してください
 No answer	応答なし
 Only addresses on the internet	インターネット上のアドレスのみ
@@ -193,6 +194,7 @@ Report sent	レポートを送信しました
 Rows from	行の取得元
 Save	保存
 Scan the code with your phone: it opens a new issue on GitHub with a short summary (this build can't send from the TV)	スマートフォンでコードをスキャンすると、短い概要付きの新しい Issue が GitHub で開きます(このビルドではテレビから送信できません)
+Scan with a phone's camera to join	スマートフォンのカメラでスキャンして接続
 Scan with your phone, or open	スマートフォンでスキャンするか、次を開いてください:
 Scan with your phone: it opens the page where the key is made	スマートフォンでスキャンすると、キーを作成するページが開きます
 Send	送信
@@ -210,6 +212,7 @@ Type or speak… (OK)	入力または音声で…（OK）
 Type the code first	先にコードを入力してください
 Undo	元に戻す
 Up: read it all	上: すべて読む
+Wi-Fi for guests	ゲスト用 Wi-Fi
 With a PlayStation gift card (PSN, US store). Type its 12-character code: it goes straight to me, nobody else sees it. Thank you!	PlayStation ギフトカード(PSN、米国ストア)で支援できます。12 桁のコードを入力すると、開発者に直接届き、他の誰にも見えません。ありがとうございます!
 Your name or a message (optional)	お名前またはメッセージ(任意)
 ▲ ▼ move it · OK puts it down	▲ ▼ で移動 · OK で置く
@@ -641,8 +644,10 @@ The background plays	背景で再生するもの
 The background shows	背景に表示するもの
 The files sent from here	ここから送ったファイル
 The Hue app shows it: Settings → Bridges. Then Connect on the TV	Hue アプリに表示されます：設定 → ブリッジ。その後テレビで接続
+The name as phones list it (empty: the network the TV is on) and its password. Leave the password empty to keep the one saved.	スマートフォンに表示される名前(空欄: テレビが接続中のネットワーク)とそのパスワード。保存済みのパスワードを使い続けるには、パスワードを空欄のままにします。
 The round button at the top of Glassio	Glassio 上部の丸いボタン
 The title and the line shown with the camera	カメラと一緒に表示するタイトルと行
+The Wi-Fi widget shows a code guests scan with a phone's camera to join: the network's name and password, kept on the TV only	Wi-Fi ウィジェットに、ゲストがスマートフォンのカメラでスキャンして接続できるコードを表示します: ネットワーク名とパスワードはテレビにのみ保存されます
 This is what goes to GitHub	GitHub に送られる内容です
 This page is already open by its name	このページはすでに名前で開かれています
 This page on your phone	スマートフォンでこのページ
@@ -667,6 +672,7 @@ What is behind the home screen	ホーム画面の背後に表示するもの
 What the videos of Pexels and Pixabay show: aerial, ocean, forest, city, gaming…	Pexels と Pixabay の動画の内容：aerial、ocean、forest、city、gaming…
 Where the carousel's titles come from	カルーセルのタイトルの取得元
 Where the Photos background gets its pictures	写真の背景が画像を取得する場所
+Wi-Fi QR code	Wi-Fi の QR コード
 With email and password here, or with a code on the TV	ここでメールとパスワードで、またはテレビでコードを使って
 You can open the report on GitHub from this phone instead.	代わりにこのスマートフォンから GitHub でレポートを開けます。
 Your music files under the screensaver, shuffled (never over a song another app plays). Volume: on the TV, Settings → Background & screensaver → Sound	スクリーンセーバーの下で流す音楽ファイル（シャッフル。他のアプリが再生中の曲の上では流しません）。音量：テレビの 設定 → 背景とスクリーンセーバー → サウンド
@@ -2519,10 +2525,12 @@ Zone	ゾーン
 ▶ at the dock's end opens the board	ドックの端で ▶ を押すとボードを開く
 ▶ at the edge leaves the board	端で ▶ を押すとボードを閉じる
 ▶ in the menu turns it into a small player	メニューで ▶ を押すと小さなプレーヤーになります
-▶ on the last widget of a row goes back to the home screen, like a page swiped away	行の最後のウィジェットで ▶ を押すと、ページをスワイプで閉じるようにホーム画面に戻ります
-▶ past the dock's last app opens your widgets, like a page to the right (the strip dock too, when the Widgets icon is its last app)	ドックの最後のアプリで▶を押すと、右のページのようにウィジェットが開きます（ストリップドックでも、ウィジェットアイコンが最後のアプリなら）
+▶ on the last widget of a row goes back to the home screen, like a page swiped away; ◀ on the first one too, when ▶ from the dock opened the board	行の最後のウィジェットで ▶ を押すと、ページをスワイプで閉じるようにホーム画面に戻ります。ドックから ▶ でボードを開いた場合は、最初のウィジェットで ◀ を押しても戻ります
+▶ past the dock's last app opens your widgets, like a page to the right. The strip dock then stops going round at that end	ドックの最後のアプリの先で ▶ を押すと、右隣のページのようにウィジェットを開きます。このときストリップドックはその端で一周しなくなります
 ▼ on the screensaver	スクリーンセーバーでの ▼
+◀ at the dock's start opens the board	ドックの先頭で ◀ を押すとボードを開く
 ◀ higher · lower ▶	◀ 高く · 低く ▶
+◀ past the dock's first app opens your widgets, like a page to the left. The strip dock then stops going round at that end	ドックの最初のアプリの先で ◀ を押すと、左隣のページのようにウィジェットを開きます。このときストリップドックはその端で一周しなくなります
 ◀ ▶ to change · OK when done	◀ ▶ で変更 · 完了したら OK
 ⚠ Problem	⚠ 問題あり
 Add your catalogs	カタログを追加
@@ -2740,35 +2748,32 @@ Snow	雪
 Snow Showers	にわか雪
 Thunderstorm	雷雨
 A board of widgets over the home screen, or as the home screen itself: clock, weather with a moving sky, calendar, now playing, a live camera, Hue rooms, TV info, notes, games and more.	ホーム画面の上に、またはホーム画面そのものとして使えるウィジェットボード: 時計、空が動く天気、カレンダー、再生中、ライブカメラ、Hue の部屋、テレビ情報、メモ、ゲームなど。
+A film or a series shows its wide picture with its name, year and rating; OK opens it in your app.	映画やシリーズは、タイトル・公開年・評価付きのワイド画像で表示され、OK でアプリで開きます。
+A remote's OK, arrows, Back and Home can no longer be given another job by mistake.	リモコンの OK、矢印、戻る、ホームに誤って別の機能が割り当てられることはなくなりました。
 A ⭐ on GitHub and sharing Glassio with friends keeps it going.	GitHub で ⭐ を付けたり、友だちに Glassio を紹介したりしていただけると、開発の励みになります。
-Add more, the menu's last row: every row of the menu and every line of its top, each on or off.	さらに追加（メニューの最後の行）：メニューの各行と上部の各行を、それぞれオン・オフできます。
 Also in Glassio 5	Glassio 5 のその他の機能
-Blur on clear glass: Still and Dynamic Glass frosted as much as you like.	透明ガラスのぼかし：スティルガラスとダイナミックガラスを好きなだけすりガラスに。
-Clean and speed up: clears every app's cache and closes what runs in the background, never what is playing.	クリーンアップと高速化：すべてのアプリのキャッシュを消去し、バックグラウンドで動いているものを閉じます。再生中のものは閉じません。
-Clean, VPN and the menu	クリーンアップ、VPN、メニュー
+Clean and speed up is in Recent apps too: ▼ under the apps.	クリーンアップと高速化は最近使ったアプリにもあります: アプリの下で ▼。
 Dock → Widgets · Settings → Dock & icons · Settings → Look, menu & widgets · Settings → System	ドック → ウィジェット · 設定 → ドックとアイコン · 設定 → 外観、メニュー、ウィジェット · 設定 → システム
-Every icon can bend the picture at its own edges.	各アイコンが自分の縁で背景を屈折させられます。
+Fourteen languages	14 の言語
 Glassio is free and open source. Scan the code to see every version, report a problem or ask for a feature.	Glassio は無料のオープンソースです。コードをスキャンすると、すべてのバージョンの確認、問題の報告、機能のリクエストができます。
 Glassio on GitHub	GitHub の Glassio
-Italian, Japanese, Hindi and Malay are new, and the other languages were read through and corrected.	イタリア語、日本語、ヒンディー語、マレー語を追加し、他の言語も見直して修正しました。
-Manage from phone is in your language too, right to left in Arabic and Persian.	スマートフォンから管理もあなたの言語で表示され、アラビア語とペルシア語では右から左に表示されます。
-Menu → Add more · Settings → System · Settings → Look, menu & widgets	メニュー → さらに追加 · 設定 → システム · 設定 → 外観、メニュー、ウィジェット
-New widgets: Wi-Fi, Bluetooth, VPN and Clean. Over your own background the widgets' row can stand above every app.	新しいウィジェット：Wi-Fi、Bluetooth、VPN、クリーンアップ。自分の背景では、ウィジェットの行をすべてのアプリの上に表示できます。
 OK  Done	OK  完了
 OK  Next  ▶	OK  次へ  ▶
+Photos and films now show one at a time on the whole widget, turning by themselves.	写真や映画はウィジェット全体に 1 つずつ表示され、自動で切り替わるようになりました。
+Photos from Bing, Pexels, Pixabay and Unsplash, with your own keys.	Bing、Pexels、Pixabay、Unsplash の写真を、自分のキーで。
 Press ▶ to see what's new.	▶ を押して新機能を見る。
 Settings → About → What's new	設定 → 情報 → 新機能
-Settings → Look, menu & widgets · Menu → Themes	設定 → 外観、メニュー、ウィジェット · メニュー → テーマ
+Settings → Look, menu & widgets · hold OK on the Wi-Fi widget	設定 → 外観、メニュー、ウィジェット · Wi-Fi ウィジェットで OK 長押し
 Settings → System → Language	設定 → システム → 言語
-Sheen: a soft light along the top of the dock and its icons, with any dock.	光沢：ドックとそのアイコンの上辺に沿ったやわらかな光。どのドックでも使えます。
 Something wrong? Settings → About → Report a problem.	問題がありますか?設定 → 情報 → 問題を報告。
+Swedish is new.	スウェーデン語が加わりました。
 The dock as one row of icons standing on their own, with no dock behind them: square, round, wide, or the logo alone.	ドックを、背後にドックのない独立したアイコンの 1 列に: 四角形、丸形、ワイド、またはロゴのみ。
 The TV goes to sleep after 15 minutes to 2 hours, whatever is on screen, with a note a minute before.	画面の内容にかかわらず、15 分から 2 時間後にテレビがスリープします。1 分前に通知が表示されます。
-Thirteen languages	13 の言語
-VPN on and off from the menu, with the country it puts you in.	メニューから VPN のオン・オフができ、接続先の国も表示されます。
+The Wi-Fi widget shows a QR code your guests scan to join, once its password is saved.	Wi-Fi ウィジェットに、パスワードを保存するとゲストがスキャンして接続できる QR コードが表示されます。
 Welcome to Glassio 5	Glassio 5 へようこそ
 What's new in this version, page by page. Your setup stays as it is: each new thing is a choice.	このバージョンの新機能を 1 ページずつ紹介します。今の設定はそのままです：新しい機能はどれも選べるものです。
 Your whole look as one short code: read it off the TV, scan it, or copy it from Manage from phone.	外観全体を 1 つの短いコードに: テレビから読み取る、スキャンする、または「スマートフォンから管理」からコピーできます。
+◀ past the dock's first app or ▶ past its last can open the widgets, each its own switch.	ドックの最初のアプリの先で ◀、最後のアプリの先で ▶ を押すとウィジェットを開けます (それぞれ個別にオン/オフ)。
 (not there yet: a plain ground)	(まだありません: 無地の背景)
 12 hours	12 時間
 24 hours	24 時間
@@ -2784,6 +2789,7 @@ Arrange	配置
 Arrange: OK picks a widget up, the arrows move it, OK puts it down · Back ends	配置: OK でウィジェットを持ち上げ、矢印で移動、OK で置く · 戻るで終了
 Arranging ended	配置を終了しました
 As Glassio	Glassio と同じ
+As phones list it. Empty: the network this TV is on	スマートフォンに表示されるとおり。空欄: このテレビが接続中のネットワーク
 Aurora	オーロラ
 Back to the home screen (unpins the board)	ホーム画面に戻る(ボードの固定を解除)
 Baghdad	バグダッド
@@ -2810,6 +2816,8 @@ Digital or with hands, here or in another city, with the date	デジタルまた
 Dubai	ドバイ
 Dusk	夕暮れ
 Easy	かんたん
+Empty removes it	空欄にすると削除されます
+Empty: the network this TV is on	空欄: このテレビが接続中のネットワーク
 Every widget Glassio has: OK adds it to the board	Glassio のすべてのウィジェット: OK でボードに追加
 Every widget takes it	すべてのウィジェットに適用
 Expert	エキスパート
@@ -2824,6 +2832,7 @@ Frosted	フロスト
 Game	ゲーム
 Game over	ゲームオーバー
 Graphite	グラファイト
+Guests scan it with a phone's camera and join the Wi-Fi. Needs the password below	ゲストがスマートフォンのカメラでスキャンして Wi-Fi に接続します。下のパスワードが必要です
 H:{n}  L:{n}	最高:{n}  最低:{n}
 Hard	むずかしい
 Headlines in your language and country, or one topic, or a feed of your own · OK: the next ones	お使いの言語と国のニュース、特定のトピック、または自分のフィード · OK: 次のニュース
@@ -2842,6 +2851,7 @@ Humidity	湿度
 Istanbul	イスタンブール
 Its job	操作
 Its use and heat (needs TV access)	使用率と温度(テレビアクセスが必要)
+Kept on this TV only. Anyone who sees the code can join	このテレビにのみ保存されます。コードを見た人は誰でも接続できます
 Larger	大きく
 Largest	最大
 Letters	文字
@@ -2852,11 +2862,13 @@ Medium	ふつう
 Memory	神経衰弱
 Midnight	ミッドナイト
 Monday	月曜日
+Network settings	ネットワーク設定
 New Year	新年
 New York	ニューヨーク
 News	ニュース
 Next five days	今後 5 日間
 No camera yet: Settings → Smart home → Cameras	カメラがまだありません: 設定 → スマートホーム → カメラ
+No password	パスワードなし
 No plate	プレートなし
 No room for it there	そこには置けません
 No room on the board for a bigger one: make another smaller or remove one	ボードに大きくする余地がありません: 別のウィジェットを小さくするか、削除してください
@@ -2890,6 +2902,7 @@ Plate strength	プレートの濃さ
 Prices of your symbols, green or red · the big ones with the day's graph	登録した銘柄の株価を緑または赤で表示 · 大きいサイズでは当日のグラフ付き
 Processor	プロセッサ
 Processor, memory, storage, Glassio, the network, the TV, how long it has been on	プロセッサ、メモリ、ストレージ、Glassio、ネットワーク、テレビ、稼働時間
+QR code for guests	ゲスト用 QR コード
 Reading…	読み込み中…
 Ready pictures	用意された画像
 Remove your picture	自分の画像を削除
@@ -2899,6 +2912,7 @@ Scan with your phone and choose a picture. This closes by itself when it arrives
 Scenes	シーン
 Score	スコア
 Seconds	秒
+Security	セキュリティ
 Shortcut	ショートカット
 Show the bar only with ▲	▲ を押したときだけバーを表示
 Slide the tiles together up to 2048 · OK plays	タイルをスライドして合わせ、2048 を目指す · OK でプレイ
@@ -2932,16 +2946,18 @@ The headings, bars and coloured plates	見出し、バー、カラーのプレ�
 The Hue Bridge didn't answer	Hue ブリッジが応答しませんでした
 The look's	外観と同じ
 The look's colour	外観のカラー
-The network: its name, the address, the signal · OK: the TV's network settings	ネットワーク：名前、アドレス、電波・OK：テレビのネットワーク設定
+The network: its name, the address, the signal, a QR code for guests · OK: the code large, or the TV's network settings	ネットワーク: 名前、アドレス、電波強度、ゲスト用 QR コード · OK: コードを大きく表示、またはテレビのネットワーク設定
 The next picture, photo or video, when it is known	次の画像、写真、またはビデオ(わかっている場合)
 The picture softened behind the widgets	ウィジェットの背後で画像をぼかします
 The picture stays behind the widgets	画像はウィジェットの背後にそのまま残ります
 The room's lights at this level	部屋の照明をこの明るさに
 The room's scenes from the Hue app	Hue アプリで作成した部屋のシーン
 The song playing and its artwork · OK plays or pauses	再生中の曲とアートワーク · OK で再生または一時停止
+The TV's own page	テレビ自体のページ
 The wallpaper again	壁紙に戻す
 their own	それぞれ独自
 This month, today marked, the week starting on your day	今月を表示、今日をマーク、週の開始は指定した曜日
+This TV's	このテレビのネットワーク
 Three in a row against Glassio · OK plays	Glassio と対戦する三目並べ · OK でプレイ
 Tic-tac-toe	三目並べ
 Tiny	極小
@@ -2960,6 +2976,8 @@ Week starts on	週の開始日
 Well done	お見事
 What is behind the home screen and what comes next · OK shows the next one	ホーム画面の背後にあるものと次に来るもの · OK で次を表示
 Which camera	カメラの選択
+Wi-Fi name	Wi-Fi の名前
+Wi-Fi password	Wi-Fi のパスワード
 Wide, Large and Big sizes	ワイド、大、特大サイズ
 Widget home off: Back leaves the board	ウィジェットホームをオフ: 戻るでボードを閉じます
 Widget home on: the board is your home screen	ウィジェットホームをオン: ボードがホーム画面になります

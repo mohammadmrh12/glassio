@@ -18,16 +18,19 @@ import java.util.concurrent.TimeUnit
 object AiWidget {
     /** One line of the widget: a value read from the answer ([path]) or written by Gemini ([text]). */
     class Row(val label: String, val path: String, val text: String, val prefix: String, val suffix: String,
-              val decimals: Int, val big: Boolean, val sign: Boolean, val field: String)
+              val decimals: Int, val big: Boolean, val sign: Boolean, val field: String,
+              /** What to show for each value the source can give ("0=☀️ Clear|3=☁️ Cloudy|*=🌡️"): a code as an emoji or a word (EB: the weather in emojis showed nothing). */
+              val map: String = "")
     /** [graph] / [graphPath]: an optional second address whose list of numbers is drawn as a line (the day's price). */
     /** [list]: a list in the answer shown as pictures with names (films, series, people): where, and each item's fields. */
-    class Items(val path: String, val name: String, val image: String, val sub: String)
+    /** [wide]: the pictures are landscape photos, shown fewer and wider (EB: Bing's daily photos). */
+    class Items(val path: String, val name: String, val image: String, val sub: String, val wide: Boolean = false)
     class Spec(val title: String, val icon: String, val url: String, val every: Int, val rows: List<Row>, val graph: String = "", val graphPath: String = "",
                val list: Items? = null) {
         fun json(): String = JSONObject().put("title", title).put("icon", icon).put("url", url).put("every", every).put("graph_url", graph).put("graph_path", graphPath)
-            .put("list", list?.let { JSONObject().put("path", it.path).put("name", it.name).put("image", it.image).put("sub", it.sub) } ?: JSONObject.NULL).put("rows", JSONArray().apply {
+            .put("list", list?.let { JSONObject().put("path", it.path).put("name", it.name).put("image", it.image).put("sub", it.sub).put("wide", it.wide) } ?: JSONObject.NULL).put("rows", JSONArray().apply {
             rows.forEach { r -> put(JSONObject().put("label", r.label).put("path", r.path).put("text", r.text).put("prefix", r.prefix).put("suffix", r.suffix)
-                .put("decimals", r.decimals).put("big", r.big).put("sign", r.sign).put("field", r.field)) }
+                .put("decimals", r.decimals).put("big", r.big).put("sign", r.sign).put("field", r.field).put("map", r.map)) }
         }).toString()
     }
 
@@ -111,10 +114,10 @@ object AiWidget {
             j.optInt("every", 600).coerceIn(60, 86_400),
             (0 until rows.length()).mapNotNull { rows.optJSONObject(it) }.take(6).map { r ->
                 Row(r.optString("label").take(30), r.optString("path").take(120), r.optString("text").take(200), r.optString("prefix").take(6),
-                    r.optString("suffix").take(10), r.optInt("decimals", -1).coerceIn(-1, 6), r.optBoolean("big"), r.optBoolean("sign"), r.optString("field").take(40))
+                    r.optString("suffix").take(10), r.optInt("decimals", -1).coerceIn(-1, 6), r.optBoolean("big"), r.optBoolean("sign"), r.optString("field").take(40), r.optString("map").take(900))
             // (A line with neither a place to read nor words of its own shows nothing: left out.)
             }.filter { it.path.isNotBlank() || it.text.isNotBlank() }, https(j.optString("graph_url")), j.optString("graph_path").take(120),
-            j.optJSONObject("list")?.let { l -> Items(l.optString("path").take(120), l.optString("name").take(40), l.optString("image").take(40), l.optString("sub").take(40)) }
+            j.optJSONObject("list")?.let { l -> Items(l.optString("path").take(120), l.optString("name").take(40), l.optString("image").take(40), l.optString("sub").take(40), l.optBoolean("wide")) }
                 ?.takeIf { it.path.isNotBlank() })
     }.getOrNull()
 
@@ -152,11 +155,20 @@ object AiWidget {
         else -> true
     }
 
-    /** An item's picture: TMDB's paths ("/abc.jpg") become its picture address; a full https address as it is. */
-    fun picture(v: String, wide: Boolean = false): String? = when {
-        v.startsWith("https://") -> v
-        v.startsWith("/") && v.length > 4 -> "https://image.tmdb.org/t/p/" + (if (wide) "w500" else "w342") + v
-        else -> null
+    /**
+     * An item's picture: a full https address as it is; TMDB's paths ("/abc.jpg") become its picture address; any other
+     * source's path ("/th?id=…" at Bing: its daily photos showed as empty cards, EB) is read from that source's own
+     * site ([from]: the design's address).
+     */
+    fun picture(v: String, wide: Boolean = false, from: String = ""): String? {
+        val host = runCatching { java.net.URI(from).host }.getOrNull().orEmpty()
+        return when {
+            v.startsWith("https://") -> v
+            v.startsWith("//") && v.length > 6 -> "https:$v"
+            v.startsWith("/") && v.length > 4 && (host.isBlank() || host.endsWith("themoviedb.org")) -> "https://image.tmdb.org/t/p/" + (if (wide) "w500" else "w342") + v
+            v.startsWith("/") && v.length > 4 -> "https://$host$v"
+            else -> null
+        }
     }
 
     /**
@@ -208,15 +220,41 @@ object AiWidget {
         return t.take(30)
     }
 
+    /**
+     * One item of the list, one at a time on the whole card: its landscape picture ([wide]: a film's or a series' backdrop
+     * on TMDB, else the picture itself) and, on TMDB, the title to open in the app chosen for titles ([title]).
+     */
+    class Entry(val name: String, val wide: String?, val title: com.glasslauncher.tv.data.HeroItem?)
+    fun entries(root: Any?, l: Items, from: String = ""): List<Entry> {
+        val a = (if (l.path.isBlank()) root else at(root, l.path)) as? JSONArray ?: return emptyList()
+        val tmdb = isTmdb(from)
+        // (What kind the address is about when its items don't say: /movie/…, /discover/tv…)
+        val kindOf = when { Regex("/(movie)(/|\\?|$)").containsMatchIn(from) -> "movie"; Regex("/(tv)(/|\\?|$)").containsMatchIn(from) -> "series"; else -> "" }
+        return (0 until minOf(a.length(), 20)).mapNotNull { a.optJSONObject(it) }.mapNotNull { o ->
+            val name = (at(o, l.name) as? String ?: at(o, l.name)?.takeIf { it !is JSONObject && it !is JSONArray }?.toString()).orEmpty()
+                .ifBlank { str(o, "title").ifBlank { str(o, "name") } }
+            if (name.isBlank()) return@mapNotNull null
+            val pic = picture(if (l.image.isBlank()) "" else at(o, l.image)?.toString().orEmpty(), l.wide, from)
+            if (!tmdb) return@mapNotNull Entry(name, pic, null)
+            val back = o.optString("backdrop_path").takeIf { it.startsWith("/") }?.let { "https://image.tmdb.org/t/p/w1280$it" }
+            val type = when (o.optString("media_type")) { "movie" -> "movie"; "tv" -> "series"; "person" -> ""; else -> kindOf }
+            val id = o.optInt("id", 0)
+            val title = if (type.isNotBlank() && id > 0) com.glasslauncher.tv.data.HeroItem("search:$type:tmdb:$id", "tmdb:$id", type, name,
+                pic.orEmpty(), back.orEmpty(), "", o.optString("overview"),
+                o.optDouble("vote_average", 0.0).takeIf { it > 0 && o.optInt("vote_count", 0) >= 5 }?.let { String.format(java.util.Locale.US, "%.1f", it) }.orEmpty(), (o.optString("release_date").ifBlank { o.optString("first_air_date") }).take(4), emptyList(), "") else null
+            Entry(name, back ?: pic, title)
+        }
+    }
+
     /** The list's items: name, picture, the line under it. */
-    fun items(root: Any?, l: Items): List<Triple<String, String?, String>> {
+    fun items(root: Any?, l: Items, from: String = ""): List<Triple<String, String?, String>> {
         val a = (if (l.path.isBlank()) root else at(root, l.path)) as? JSONArray ?: return emptyList()
         return (0 until minOf(a.length(), 20)).mapNotNull { a.optJSONObject(it) }.map { o ->
             // (The name may sit deeper in the item: "properties.title" in a GeoJSON feed.)
             val name = (at(o, l.name) as? String ?: at(o, l.name)?.takeIf { it !is JSONObject && it !is JSONArray }?.toString()).orEmpty()
                 .ifBlank { str(o, "title").ifBlank { str(o, "name") } }
             val sub = if (l.sub.isBlank()) "" else at(o, l.sub)?.let { v -> subOf(l.sub, v) }.orEmpty()
-            Triple(name, picture(if (l.image.isBlank()) "" else at(o, l.image)?.toString().orEmpty()), sub)
+            Triple(name, picture(if (l.image.isBlank()) "" else at(o, l.image)?.toString().orEmpty(), l.wide, from), sub)
         }.filter { it.first.isNotBlank() }
     }
 
@@ -236,9 +274,24 @@ object AiWidget {
         return (0 until 200).map { all[(it * step).toInt()] } + all.last()
     }
 
+    /** [map] ("0=☀️|1,2=⛅|*=…") looked up for [v]: a whole number without its ".0", words without their case; "*" is any other value. */
+    fun mapped(map: String, v: Any?): String? {
+        if (map.isBlank() || v == null || v is JSONObject || v is JSONArray) return null
+        val key = ((v as? Number)?.toDouble() ?: (v as? String)?.trim()?.toDoubleOrNull())?.let { d -> if (d == Math.floor(d) && Math.abs(d) < 1e12) d.toLong().toString() else d.toString() } ?: v.toString().trim()
+        var other: String? = null
+        for (part in map.split('|')) {
+            val i = part.indexOf('='); if (i <= 0) continue
+            val out = part.substring(i + 1).trim()
+            for (k in part.substring(0, i).split(',')) { val kk = k.trim(); if (kk == "*") other = out else if (kk.equals(key, ignoreCase = true)) return out }
+        }
+        return other
+    }
+
     /** A value as it shows: numbers with their decimals and thousands, a list as its first items. */
     fun shown(r: Row, v: Any?): String {
         if (r.path.isBlank()) return r.text
+        // (A code the source gives, shown as what the design says for it: an emoji, a word.)
+        mapped(r.map, v)?.let { return r.prefix + it + r.suffix }
         // (A moment reads as one, in the TV's own time; nothing is added to it.)
         whenOf(v, r.path.substringAfterLast('.') + " " + r.label)?.let { return it }
         val body = when (v) {
@@ -297,6 +350,14 @@ object AiWidget {
 
     /** TMDB's own host: Glassio adds the person's TMDB token there itself; it never is in a design. */
     fun isTmdb(url: String) = url.startsWith("https://api.themoviedb.org/")
+    /** Pexels' and Pixabay's photo searches (his ask): the person's own keys for them, added here too, never in a design. */
+    fun isPexels(url: String) = url.startsWith("https://api.pexels.com/")
+    fun isPixabay(url: String) = url.startsWith("https://pixabay.com/api/")
+    fun isUnsplash(url: String) = url.startsWith("https://api.unsplash.com/")
+    @Volatile var pexelsKey = ""
+    @Volatile var pixabayKey = ""
+    @Volatile var unsplashKey = ""
+    fun photoKeys(pexels: String, pixabay: String, unsplash: String = unsplashKey) { pexelsKey = pexels.trim(); pixabayKey = pixabay.trim(); unsplashKey = unsplash.trim() }
 
     private fun read(url: String, tmdb: String = ""): Result<Any> = runCatching {
         require(url.startsWith("https://")) { "Only https addresses" }
@@ -306,6 +367,18 @@ object AiWidget {
             // (Any key Gemini wrote into the address (a stand-in such as YOUR_API_KEY) is taken out: the token goes in the header.)
             b.url(url.replace(Regex("""([?&])api_key=[^&]*&?"""), "$1").trimEnd('&', '?'))
             b.header("Authorization", "Bearer $tmdb")
+        }
+        if (isPexels(url)) { if (pexelsKey.isBlank()) fail("Add your Pexels key first"); b.header("Authorization", pexelsKey) }
+        if (isUnsplash(url)) {
+            if (unsplashKey.isBlank()) fail("Add your Unsplash key first")
+            b.url(url.replace(Regex("""([?&])client_id=[^&]*&?"""), "$1").trimEnd('&', '?'))
+            b.header("Authorization", "Client-ID $unsplashKey").header("Accept-Version", "v1")
+        }
+        if (isPixabay(url)) {
+            if (pixabayKey.isBlank()) fail("Add your Pixabay key first")
+            // (The key goes in the address there; whatever Gemini wrote for it is taken out first. Never logged: errors name the host only.)
+            val bare = url.replace(Regex("""([?&])key=[^&]*&?"""), "$1").trimEnd('&', '?')
+            b.url(bare + (if ('?' in bare) "&" else "?") + "key=" + java.net.URLEncoder.encode(pixabayKey, "UTF-8"))
         }
         val req = b.build()
         if (local(req.url)) fail("Only addresses on the internet")
@@ -334,10 +407,10 @@ object AiWidget {
     private val DESIGN by lazy { JSONObject("""{"type":"OBJECT","properties":{
         "title":{"type":"STRING"},"icon":{"type":"STRING","enum":${JSONArray(ICONS)}},
         "url":{"type":"STRING"},"every":{"type":"INTEGER"},"graph_url":{"type":"STRING"},"graph_path":{"type":"STRING"},
-        "list":{"type":"OBJECT","properties":{"path":{"type":"STRING"},"name":{"type":"STRING"},"image":{"type":"STRING"},"sub":{"type":"STRING"}},"required":["path","name","image","sub"]},
+        "list":{"type":"OBJECT","properties":{"path":{"type":"STRING"},"name":{"type":"STRING"},"image":{"type":"STRING"},"sub":{"type":"STRING"},"wide":{"type":"BOOLEAN"}},"required":["path","name","image","sub","wide"]},
         "rows":{"type":"ARRAY","items":{"type":"OBJECT","properties":{"label":{"type":"STRING"},"path":{"type":"STRING"},"text":{"type":"STRING"},
           "prefix":{"type":"STRING"},"suffix":{"type":"STRING"},"decimals":{"type":"INTEGER"},"big":{"type":"BOOLEAN"},"sign":{"type":"BOOLEAN"},
-          "field":{"type":"STRING"}},"required":["label","path","text","prefix","suffix","decimals","big","sign","field"]}}},
+          "field":{"type":"STRING"},"map":{"type":"STRING"}},"required":["label","path","text","prefix","suffix","decimals","big","sign","field","map"]}}},
         "required":["title","icon","url","every","rows","list","graph_url","graph_path"]}""") }
 
     /** A schema written with the older type names ("OBJECT") as JSON Schema's own ("object"), all the way down. */
@@ -489,10 +562,19 @@ object AiWidget {
           (a dotted path is fine: "properties.title"), "image" where its picture address is ("poster_path" /
           "profile_path" on TMDB; empty when the items have no picture: they then show as lines of writing), "sub" a
           second short value (a date, a rating, a score) or empty. "rows" may then be empty. With no list, every
-          field of "list" is an empty string.
+          field of "list" is an empty string and "wide" is false. "wide": true when the pictures are landscape photos
+          (wallpapers, photos of the day, news pictures), false for posters and faces. A picture's address may be a
+          path on the source's own site ("/th?id=…"): Glassio completes it. Bing's daily photos:
+          www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=8&mkt=en-US (list "images", name "title", image "url", sub "startdate").
+          Photos of a subject the person names (mountains, cars, space): PHOTO_STATE
         - "rows": 0 to 5 lines (an empty list when "list" shows everything). Fields not used are empty strings. "path" is where the value is in that JSON answer, with dots ("bitcoin.usd",
           "rates.EUR", "data.0.name"; "-1" or "last" is a list's last item); leave it empty and fill "text" for words that don't change. "field" names the
           part to show of each item when the path is a list of objects.
+        - "map" (else empty): when the value is a code or a fixed word and the person wants it as an emoji, an
+          icon or other words, write what to show for every value the source can give, as "value=shown|value=shown",
+          several values with commas, "*" for any other: Open-Meteo's weather_code as emojis is
+          "0=☀️|1=🌤️|2=⛅|3=☁️|45,48=🌫️|51,53,55,56,57=🌦️|61,63,65,66,67,80,81,82=🌧️|71,73,75,77,85,86=❄️|95,96,99=⛈️|*=🌡️"
+          (add a word after the emoji when there is room). Emojis may also be written in "text", "prefix" and "suffix".
         - One row is "big": the main value, a number or a few words (a long sentence goes in an ordinary row).
           "sign": true only for a change or difference that can go up or down (a percent, a gain or loss), shown green
           or red; never for a temperature, a coordinate, a position or a score.
@@ -523,9 +605,17 @@ object AiWidget {
         val tmdbLang = lang0.ifBlank { "en" }
         val ask0 = prompt(words, lang, tmdb.isNotBlank(), tmdbLang).replace("TMDB_STATE",
             if (tmdb.isNotBlank()) "Glassio adds the person's TMDB key itself: never put a key in the address." else "This person has no TMDB key: only if nothing else can do it.") + if (graphWanted) "\n- A line graph is wanted: fill graph_url and graph_path whenever the value has a history (a price, a rate)." else ""
-        var spec = parse(ask(key, ask0)) ?: fail("Gemini's answer couldn't be read")
+        var spec = parse(ask(key, ask0.replace("PHOTO_STATE", listOfNotNull(
+            "Pexels api.pexels.com/v1/search?query=WORDS&orientation=landscape&per_page=20 (list \"photos\", name \"alt\", image \"src.large\", sub \"photographer\"; api.pexels.com/v1/curated?per_page=20 for the day's picks)".takeIf { pexelsKey.isNotBlank() },
+            "Pixabay pixabay.com/api/?q=WORDS&image_type=photo&orientation=horizontal&safesearch=true&per_page=20 (list \"hits\", name \"tags\", image \"webformatURL\", sub \"user\")".takeIf { pixabayKey.isNotBlank() },
+            "Unsplash api.unsplash.com/search/photos?query=WORDS&orientation=landscape&per_page=20 (list \"results\", name \"alt_description\", image \"urls.regular\", sub \"user.name\"; api.unsplash.com/photos/random?count=20&orientation=landscape&query=WORDS with list \"$\")".takeIf { unsplashKey.isNotBlank() })
+            .joinToString("; ").ifBlank { "this person has no Pexels, Pixabay or Unsplash key: use another free source with no key" }
+            .let { if (pexelsKey.isNotBlank() || pixabayKey.isNotBlank() || unsplashKey.isNotBlank()) "$it. Glassio adds the person's key itself: never put a key in the address; \"wide\" is true, \"every\" 3600 or more." else it }))) ?: fail("Gemini's answer couldn't be read")
         // (TMDB with no key here: said at once, never a second question to Gemini that can't help.)
         if (isTmdb(spec.url) && tmdb.isBlank()) fail("Films and series need your TMDB key: add it first")
+        if (isPexels(spec.url) && pexelsKey.isBlank()) fail("Add your Pexels key first")
+        if (isPixabay(spec.url) && pixabayKey.isBlank()) fail("Add your Pixabay key first")
+        if (isUnsplash(spec.url) && unsplashKey.isBlank()) fail("Add your Unsplash key first")
         // (What the design says isn't in the answer: its paths, and its list when that has no item.)
         fun lacking(sp: Spec, got: Result<Any>): List<String> =
             sp.rows.filter { it.path.isNotBlank() && (got.isFailure || !shows(at(got.getOrNull(), it.path), it)) }.map { it.path } +

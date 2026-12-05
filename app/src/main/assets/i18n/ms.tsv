@@ -10,6 +10,7 @@ Done in part:	Sebahagian sahaja dilakukan:
 Glassio couldn't do that	Glassio tidak dapat melakukannya
 The board is full: take a widget off first	Papan penuh: buang satu widget dahulu
 Add your TMDB key first	Tambah kunci TMDB anda dahulu
+Add your Unsplash key first	Tambahkan kunci Unsplash anda dahulu
 Films and series need your TMDB key: add it first	Filem dan siri memerlukan kunci TMDB anda: tambahkannya dahulu
 No answer	Tiada jawapan
 Only addresses on the internet	Hanya alamat di internet
@@ -194,6 +195,7 @@ Report sent	Laporan dihantar
 Rows from	Baris daripada
 Save	Simpan
 Scan the code with your phone: it opens a new issue on GitHub with a short summary (this build can't send from the TV)	Imbas kod dengan telefon anda: ia membuka isu baharu di GitHub dengan ringkasan pendek (binaan ini tidak boleh menghantar dari TV)
+Scan with a phone's camera to join	Imbas dengan kamera telefon untuk menyertai
 Scan with your phone, or open	Imbas dengan telefon anda, atau buka
 Scan with your phone: it opens the page where the key is made	Imbas dengan telefon anda: ia membuka halaman tempat kunci dibuat
 Send	Hantar
@@ -211,6 +213,7 @@ Type or speak… (OK)	Taip atau cakap… (OK)
 Type the code first	Taip kod dahulu
 Undo	Buat asal
 Up: read it all	Atas: baca kesemuanya
+Wi-Fi for guests	Wi-Fi untuk tetamu
 With a PlayStation gift card (PSN, US store). Type its 12-character code: it goes straight to me, nobody else sees it. Thank you!	Dengan kad hadiah PlayStation (PSN, kedai AS). Taip kod 12 aksaranya: ia terus sampai kepada saya, tiada orang lain melihatnya. Terima kasih!
 Your name or a message (optional)	Nama anda atau mesej (pilihan)
 ▲ ▼ move it · OK puts it down	▲ ▼ menggerakkannya · OK meletakkannya
@@ -641,8 +644,10 @@ The background plays	Latar belakang memainkan
 The background shows	Latar belakang memaparkan
 The files sent from here	Fail yang dihantar dari sini
 The Hue app shows it: Settings → Bridges. Then Connect on the TV	Apl Hue memaparkannya: Tetapan → Bridges. Kemudian Sambung pada TV
+The name as phones list it (empty: the network the TV is on) and its password. Leave the password empty to keep the one saved.	Nama seperti yang disenaraikan oleh telefon (kosong: rangkaian yang digunakan TV) dan kata laluannya. Biarkan kata laluan kosong untuk mengekalkan yang disimpan.
 The round button at the top of Glassio	Butang bulat di bahagian atas Glassio
 The title and the line shown with the camera	Tajuk dan baris yang dipaparkan bersama kamera
+The Wi-Fi widget shows a code guests scan with a phone's camera to join: the network's name and password, kept on the TV only	Widget Wi-Fi memaparkan kod yang diimbas tetamu dengan kamera telefon untuk menyertai: nama rangkaian dan kata laluannya, disimpan pada TV sahaja
 This is what goes to GitHub	Inilah yang dihantar ke GitHub
 This page is already open by its name	Halaman ini sudah dibuka melalui namanya
 This page on your phone	Halaman ini pada telefon anda
@@ -667,6 +672,7 @@ What is behind the home screen	Apa yang ada di belakang skrin utama
 What the videos of Pexels and Pixabay show: aerial, ocean, forest, city, gaming…	Apa yang dipaparkan oleh video Pexels dan Pixabay: aerial, ocean, forest, city, gaming…
 Where the carousel's titles come from	Dari mana tajuk karusel datang
 Where the Photos background gets its pictures	Dari mana latar belakang Foto mendapat gambarnya
+Wi-Fi QR code	Kod QR Wi-Fi
 With email and password here, or with a code on the TV	Dengan e-mel dan kata laluan di sini, atau dengan kod pada TV
 You can open the report on GitHub from this phone instead.	Anda boleh membuka laporan di GitHub dari telefon ini sebagai ganti.
 Your music files under the screensaver, shuffled (never over a song another app plays). Volume: on the TV, Settings → Background & screensaver → Sound	Fail muzik anda di bawah penyelamat skrin, dikocok (tidak sekali-kali di atas lagu yang dimainkan apl lain). Kelantangan: pada TV, Tetapan → Latar belakang & penyelamat skrin → Bunyi
@@ -2490,10 +2496,12 @@ Zone	Zon
 ▶ at the dock's end opens the board	▶ di hujung dok membuka papan
 ▶ at the edge leaves the board	▶ di tepi meninggalkan papan
 ▶ in the menu turns it into a small player	▶ dalam menu menjadikannya pemain kecil
-▶ on the last widget of a row goes back to the home screen, like a page swiped away	▶ pada widget terakhir sesuatu baris kembali ke skrin utama, seperti halaman yang dileret pergi
-▶ past the dock's last app opens your widgets, like a page to the right (the strip dock too, when the Widgets icon is its last app)	▶ selepas apl terakhir dok membuka widget anda, seperti halaman di kanan (dok jalur juga, apabila ikon Widget ialah apl terakhirnya)
+▶ on the last widget of a row goes back to the home screen, like a page swiped away; ◀ on the first one too, when ▶ from the dock opened the board	▶ pada widget terakhir dalam baris kembali ke skrin utama, seperti halaman yang dileret pergi; ◀ pada widget pertama juga, apabila ▶ dari dok yang membuka papan
+▶ past the dock's last app opens your widgets, like a page to the right. The strip dock then stops going round at that end	▶ melepasi apl terakhir dok membuka widget anda, seperti halaman di sebelah kanan. Dok jalur kemudian berhenti berpusing di hujung itu
 ▼ on the screensaver	▼ pada penyelamat skrin
+◀ at the dock's start opens the board	◀ di permulaan dok membuka papan
 ◀ higher · lower ▶	◀ lebih tinggi · lebih rendah ▶
+◀ past the dock's first app opens your widgets, like a page to the left. The strip dock then stops going round at that end	◀ melepasi apl pertama dok membuka widget anda, seperti halaman di sebelah kiri. Dok jalur kemudian berhenti berpusing di hujung itu
 ◀ ▶ to change · OK when done	◀ ▶ untuk menukar · OK apabila selesai
 ⚠ Problem	⚠ Masalah
 Add your catalogs	Tambah katalog anda
@@ -2710,35 +2718,32 @@ Snow	Salji
 Snow Showers	Hujan Salji Sekejap
 Thunderstorm	Ribut Petir
 A board of widgets over the home screen, or as the home screen itself: clock, weather with a moving sky, calendar, now playing, a live camera, Hue rooms, TV info, notes, games and more.	Papan widget di atas skrin utama, atau sebagai skrin utama itu sendiri: jam, cuaca dengan langit bergerak, kalendar, sedang dimainkan, kamera langsung, bilik Hue, maklumat TV, nota, permainan dan lagi.
+A film or a series shows its wide picture with its name, year and rating; OK opens it in your app.	Filem atau siri menunjukkan gambar lebarnya bersama nama, tahun dan penarafan; OK membukanya dalam apl anda.
+A remote's OK, arrows, Back and Home can no longer be given another job by mistake.	Butang OK, anak panah, Kembali dan Utama pada alat kawalan jauh tidak lagi boleh diberi tugas lain secara tidak sengaja.
 A ⭐ on GitHub and sharing Glassio with friends keeps it going.	Satu ⭐ di GitHub dan berkongsi Glassio dengan rakan memastikan ia terus hidup.
-Add more, the menu's last row: every row of the menu and every line of its top, each on or off.	Tambah lagi, baris terakhir menu: setiap baris menu dan setiap baris di bahagian atasnya, masing-masing hidup atau mati.
 Also in Glassio 5	Juga dalam Glassio 5
-Blur on clear glass: Still and Dynamic Glass frosted as much as you like.	Kabur pada kaca jernih: Kaca Pegun dan Kaca Dinamik sekabur yang anda mahu.
-Clean and speed up: clears every app's cache and closes what runs in the background, never what is playing.	Bersihkan dan percepat: mengosongkan cache setiap apl dan menutup apa yang berjalan di latar belakang, tidak sekali-kali apa yang sedang dimainkan.
-Clean, VPN and the menu	Pembersihan, VPN dan menu
+Clean and speed up is in Recent apps too: ▼ under the apps.	Bersihkan dan percepat kini ada dalam Apl terbaharu juga: ▼ di bawah apl.
 Dock → Widgets · Settings → Dock & icons · Settings → Look, menu & widgets · Settings → System	Dok → Widget · Tetapan → Dok & ikon · Tetapan → Rupa, menu & widget · Tetapan → Sistem
-Every icon can bend the picture at its own edges.	Setiap ikon boleh membengkokkan gambar pada tepinya sendiri.
+Fourteen languages	Empat belas bahasa
 Glassio is free and open source. Scan the code to see every version, report a problem or ask for a feature.	Glassio adalah percuma dan sumber terbuka. Imbas kod untuk melihat setiap versi, melaporkan masalah atau meminta ciri.
 Glassio on GitHub	Glassio di GitHub
-Italian, Japanese, Hindi and Malay are new, and the other languages were read through and corrected.	Bahasa Itali, Jepun, Hindi dan Melayu baharu, dan bahasa lain telah disemak dan dibetulkan.
-Manage from phone is in your language too, right to left in Arabic and Persian.	Urus dari telefon juga dalam bahasa anda, dari kanan ke kiri dalam bahasa Arab dan Parsi.
-Menu → Add more · Settings → System · Settings → Look, menu & widgets	Menu → Tambah lagi · Tetapan → Sistem · Tetapan → Rupa, menu & widget
-New widgets: Wi-Fi, Bluetooth, VPN and Clean. Over your own background the widgets' row can stand above every app.	Widget baharu: Wi-Fi, Bluetooth, VPN dan Pembersihan. Dengan latar belakang anda sendiri, baris widget boleh berada di atas setiap apl.
 OK  Done	OK  Selesai
 OK  Next  ▶	OK  Seterusnya  ▶
+Photos and films now show one at a time on the whole widget, turning by themselves.	Foto dan filem kini dipaparkan satu demi satu pada seluruh widget dan bertukar dengan sendiri.
+Photos from Bing, Pexels, Pixabay and Unsplash, with your own keys.	Foto daripada Bing, Pexels, Pixabay dan Unsplash, dengan kunci anda sendiri.
 Press ▶ to see what's new.	Tekan ▶ untuk melihat apa yang baharu.
 Settings → About → What's new	Tetapan → Perihal → Apa yang baharu
-Settings → Look, menu & widgets · Menu → Themes	Tetapan → Rupa, menu & widget · Menu → Tema
+Settings → Look, menu & widgets · hold OK on the Wi-Fi widget	Tetapan → Rupa, menu & widget · tekan lama OK pada widget Wi-Fi
 Settings → System → Language	Tetapan → Sistem → Bahasa
-Sheen: a soft light along the top of the dock and its icons, with any dock.	Kilauan: cahaya lembut di sepanjang bahagian atas dok dan ikonnya, dengan mana-mana dok.
 Something wrong? Settings → About → Report a problem.	Ada yang tidak kena? Tetapan → Perihal → Laporkan masalah.
+Swedish is new.	Bahasa Sweden kini ada.
 The dock as one row of icons standing on their own, with no dock behind them: square, round, wide, or the logo alone.	Dok sebagai satu baris ikon yang berdiri sendiri, tanpa dok di belakangnya: segi empat sama, bulat, lebar, atau logo sahaja.
 The TV goes to sleep after 15 minutes to 2 hours, whatever is on screen, with a note a minute before.	TV tidur selepas 15 minit hingga 2 jam, apa-apa pun yang ada pada skrin, dengan nota seminit sebelumnya.
-Thirteen languages	Tiga belas bahasa
-VPN on and off from the menu, with the country it puts you in.	VPN dihidupkan dan dimatikan dari menu, bersama negara yang ditetapkannya untuk anda.
+The Wi-Fi widget shows a QR code your guests scan to join, once its password is saved.	Widget Wi-Fi menunjukkan kod QR yang diimbas oleh tetamu anda untuk menyertai, sebaik sahaja kata laluannya disimpan.
 Welcome to Glassio 5	Selamat datang ke Glassio 5
 What's new in this version, page by page. Your setup stays as it is: each new thing is a choice.	Apa yang baharu dalam versi ini, halaman demi halaman. Tetapan anda kekal: setiap perkara baharu ialah pilihan.
 Your whole look as one short code: read it off the TV, scan it, or copy it from Manage from phone.	Seluruh rupa anda sebagai satu kod pendek: baca dari TV, imbas, atau salin dari Urus dari telefon.
+◀ past the dock's first app or ▶ past its last can open the widgets, each its own switch.	◀ melepasi apl pertama dok atau ▶ melepasi yang terakhir boleh membuka widget, masing-masing dengan suisnya sendiri.
 (not there yet: a plain ground)	(belum ada: latar kosong)
 12 hours	12 jam
 24 hours	24 jam
@@ -2754,6 +2759,7 @@ Arrange	Susun
 Arrange: OK picks a widget up, the arrows move it, OK puts it down · Back ends	Susun: OK mengangkat widget, anak panah mengalihkannya, OK meletakkannya · Back menamatkan
 Arranging ended	Penyusunan tamat
 As Glassio	Seperti Glassio
+As phones list it. Empty: the network this TV is on	Seperti yang disenaraikan oleh telefon. Kosong: rangkaian yang digunakan TV ini
 Back to the home screen (unpins the board)	Kembali ke skrin utama (menyahpin papan)
 Behind your widgets: the wallpaper, or a picture of your own	Di belakang widget anda: kertas dinding, atau gambar anda sendiri
 Best	Terbaik
@@ -2772,6 +2778,8 @@ days left	hari lagi
 Digital or with hands, here or in another city, with the date	Digital atau berjarum, di sini atau di bandar lain, dengan tarikh
 Dusk	Senja
 Easy	Mudah
+Empty removes it	Kosong: ia dialih keluar
+Empty: the network this TV is on	Kosong: rangkaian yang digunakan TV ini
 Every widget Glassio has: OK adds it to the board	Setiap widget yang ada pada Glassio: OK menambahkannya ke papan
 Every widget takes it	Setiap widget mengambilnya
 Expert	Pakar
@@ -2786,6 +2794,7 @@ Frosted	Beku
 Game	Permainan
 Game over	Permainan tamat
 Graphite	Grafit
+Guests scan it with a phone's camera and join the Wi-Fi. Needs the password below	Tetamu mengimbasnya dengan kamera telefon dan menyertai Wi-Fi. Memerlukan kata laluan di bawah
 H:{n}  L:{n}	T:{n}  R:{n}
 Hard	Sukar
 Headlines in your language and country, or one topic, or a feed of your own · OK: the next ones	Tajuk berita dalam bahasa dan negara anda, atau satu topik, atau suapan anda sendiri · OK: yang seterusnya
@@ -2803,6 +2812,7 @@ Hue: off, again on	Hue: mati, hidup semula
 Humidity	Kelembapan
 Its job	Tugasnya
 Its use and heat (needs TV access)	Penggunaan dan suhunya (memerlukan Akses TV)
+Kept on this TV only. Anyone who sees the code can join	Disimpan pada TV ini sahaja. Sesiapa yang melihat kod itu boleh menyertai
 Larger	Lebih besar
 Largest	Terbesar
 Letters	Huruf
@@ -2811,10 +2821,12 @@ Medium	Sederhana
 Memory	Memori
 Midnight	Tengah malam
 Monday	Isnin
+Network settings	Tetapan rangkaian
 New Year	Tahun Baharu
 News	Berita
 Next five days	Lima hari akan datang
 No camera yet: Settings → Smart home → Cameras	Belum ada kamera: Tetapan → Rumah pintar → Kamera
+No password	Tiada kata laluan
 No plate	Tanpa plat
 No room for it there	Tiada ruang untuknya di situ
 No room on the board for a bigger one: make another smaller or remove one	Tiada ruang pada papan untuk yang lebih besar: kecilkan yang lain atau alih keluar satu
@@ -2846,6 +2858,7 @@ Plate strength	Kekuatan plat
 Prices of your symbols, green or red · the big ones with the day's graph	Harga simbol anda, hijau atau merah · yang besar dengan graf hari itu
 Processor	Pemproses
 Processor, memory, storage, Glassio, the network, the TV, how long it has been on	Pemproses, memori, storan, Glassio, rangkaian, TV, berapa lama ia telah hidup
+QR code for guests	Kod QR untuk tetamu
 Reading…	Membaca…
 Ready pictures	Gambar sedia ada
 Remove your picture	Alih keluar gambar anda
@@ -2854,6 +2867,7 @@ Scan with your phone and choose a picture. This closes by itself when it arrives
 Scenes	Babak
 Score	Skor
 Seconds	Saat
+Security	Keselamatan
 Shortcut	Pintasan
 Show the bar only with ▲	Paparkan bar hanya dengan ▲
 Slide the tiles together up to 2048 · OK plays	Luncurkan jubin bersama hingga 2048 · OK bermain
@@ -2884,16 +2898,18 @@ The headings, bars and coloured plates	Tajuk bahagian, bar dan plat berwarna
 The Hue Bridge didn't answer	Hue Bridge tidak menjawab
 The look's	Rupa
 The look's colour	Warna rupa
-The network: its name, the address, the signal · OK: the TV's network settings	Rangkaian: nama, alamat, isyarat · OK: tetapan rangkaian TV
+The network: its name, the address, the signal, a QR code for guests · OK: the code large, or the TV's network settings	Rangkaian: namanya, alamat, isyarat, kod QR untuk tetamu · OK: kod dalam saiz besar, atau tetapan rangkaian TV
 The next picture, photo or video, when it is known	Gambar, foto atau video seterusnya, apabila diketahui
 The picture softened behind the widgets	Gambar dilembutkan di belakang widget
 The picture stays behind the widgets	Gambar kekal di belakang widget
 The room's lights at this level	Lampu bilik pada tahap ini
 The room's scenes from the Hue app	Babak bilik daripada apl Hue
 The song playing and its artwork · OK plays or pauses	Lagu yang dimainkan dan karya seninya · OK memainkan atau menjeda
+The TV's own page	Halaman TV itu sendiri
 The wallpaper again	Kertas dinding semula
 their own	tersendiri
 This month, today marked, the week starting on your day	Bulan ini, hari ini ditanda, minggu bermula pada hari pilihan anda
+This TV's	TV ini
 Three in a row against Glassio · OK plays	Tiga sebaris melawan Glassio · OK bermain
 Tiny	Sangat kecil
 Today	Hari ini
@@ -2910,6 +2926,8 @@ Week starts on	Minggu bermula pada
 Well done	Syabas
 What is behind the home screen and what comes next · OK shows the next one	Apa yang ada di belakang skrin utama dan apa yang seterusnya · OK memaparkan yang seterusnya
 Which camera	Kamera yang mana
+Wi-Fi name	Nama Wi-Fi
+Wi-Fi password	Kata laluan Wi-Fi
 Wide, Large and Big sizes	Saiz Lebar, Besar dan Sangat besar
 Widget home off: Back leaves the board	Skrin utama widget mati: Back meninggalkan papan
 Widget home on: the board is your home screen	Skrin utama widget hidup: papan ialah skrin utama anda

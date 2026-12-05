@@ -997,6 +997,13 @@ class Settings(private val ctx: Context) {
     var pexelsQuery: String get() = s("pexelsQuery", "aerial"); set(v) = putS("pexelsQuery", v.trim())
     /** Pixabay's free videos (pixabay.com/api): the person's own key; the words are [pexelsQuery], one setting for both. */
     var pixabayKey: String get() = s("pixabayKey", ""); set(v) = putS("pixabayKey", v.trim())
+    /**
+     * The Wi-Fi widget's QR code for guests (EB, #73): the network's name ("" = the one this TV is on), its password and
+     * its kind ("WPA", "WEP", "nopass"). The TV's own, never synced; the password a secret in backups.
+     */
+    var wifiQrName: String get() = s("wifiQrName", ""); set(v) = putS("wifiQrName", v.trim().take(32))
+    var wifiQrPass: String get() = s("wifiQrPass", ""); set(v) = putS("wifiQrPass", v.trim().take(64))
+    var wifiQrSec: String get() = s("wifiQrSec", "WPA"); set(v) = putS("wifiQrSec", v)
     /** The person's own Gemini key, for *Your own widget* (GitHub build; the TV's, a secret in backups, never synced). */
     // (Only what a request's header can carry: a pasted key can hold an unseen character or a line break, and the
     // library's complaint about it would quote the key.)
@@ -1022,10 +1029,12 @@ class Settings(private val ctx: Context) {
     var widgetsOnSaver: Boolean get() = b("widgetsOnSaver", false); set(v) = putB("widgetsOnSaver", v)
     /** A game OK'd in the widgets over another app is played there, over it (EB, #73); off: Glassio opens on it. */
     var widgetsGamesOver: Boolean get() = b("widgetsGamesOver", true); set(v) = putB("widgetsGamesOver", v)
-    /** ▶ past the dock's last app opens the widgets' board (EB, #73). */
     /** The widgets' row over every app of the dock, not only its own icon (a Reddit ask; off: as before). */
     var widgetsRowAlways: Boolean get() = b("widgetsRowAlways", false); set(v) = putB("widgetsRowAlways", v)
-    var widgetsEdgeEnter: Boolean get() = b("widgetsEdgeEnter", true); set(v) = putB("widgetsEdgeEnter", v)
+    /** ▶ past the dock's last app opens the widgets' board (EB, #73). Off unless turned on (his word, 2026-12-05; it was on). */
+    var widgetsEdgeEnter: Boolean get() = b("widgetsEdgeEnter", false); set(v) = putB("widgetsEdgeEnter", v)
+    /** ◀ past the dock's first app opens the widgets' board (EB, #73: both ends). Off unless turned on. */
+    var widgetsEdgeEnterLeft: Boolean get() = b("widgetsEdgeEnterLeft", false); set(v) = putB("widgetsEdgeEnterLeft", v)
     var apiFootballKey: String get() = s("apiFootballKey", ""); set(v) = putS("apiFootballKey", v.trim())
     /** The screensaver starts with the video the aerial background is showing, and the background goes on with the one the screensaver ended on. */
     var saverSameVideo: Boolean get() = b("saverSameVideo", true); set(v) = putB("saverSameVideo", v)

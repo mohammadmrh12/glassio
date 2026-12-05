@@ -426,7 +426,7 @@ internal fun Orbs() {
 
 /** "Hello" in each of Glassio's languages, for the first page. */
 private val HELLO = linkedMapOf("en" to "Hello", "ar" to "مرحباً", "fr" to "Bonjour", "es" to "Hola", "de" to "Hallo", "it" to "Ciao", "pt" to "Olá",
-    "ru" to "Привет", "tr" to "Merhaba", "fa" to "سلام", "ja" to "こんにちは", "hi" to "नमस्ते", "ms" to "Helo")
+    "ru" to "Привет", "tr" to "Merhaba", "fa" to "سلام", "ja" to "こんにちは", "hi" to "नमस्ते", "ms" to "Helo", "sv" to "Hej")
 
 /**
  * The first page, like the Apple TV's own setup: a large "Hello" that goes round Glassio's languages until a language

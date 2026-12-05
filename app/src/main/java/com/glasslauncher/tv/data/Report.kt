@@ -92,6 +92,9 @@ object Report {
         val set = SETTINGS.mapNotNull { k -> all[k]?.let { v -> "$k=" + v.toString().take(40) } }.joinToString("  ") +
             // (Buttons the TV keeps for itself, read through TV access: whether one is set and the watcher runs, #52.)
             "  profilePins=" + ProfilePin.status(ctx) + "  rawButtons=" + RawKeys.status(s) +
+            // (Which button does what, without the names people gave: #137 could not be read without it.)
+            "  buttons=" + (RemoteMap.all(s).joinToString(",") { m -> (if (RawKeys.isRaw(m.code)) "%06X".format(RawKeys.usageOf(m.code)) else m.code.toString()) +
+                (if (m.kind.isBlank()) "" else "~" + m.kind) + ">" + m.action.substringBefore(':') }.ifBlank { "none" }).take(300) +
             // (The TV itself: memory, video decoders, its home and screensaver apps, Glassio's own services.)
             "  tv: " + DeviceFacts.line(ctx)
         // (Only a crash of the version installed now: an older one stayed in every report until cleared by hand, and

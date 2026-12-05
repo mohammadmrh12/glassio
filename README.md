@@ -31,7 +31,7 @@ Compose. Tested on the Google TV Streamer (4K) and a 2 GB TCL; also on Google Pl
 
 ## Features
 
-Latest: **5.6.0** — Ask Glassio (say what you want, with your own Gemini key), your own widget from a few words, lyrics translated, clean and speed up, the VPN in the menu, thirteen languages · on **5.4** — widgets on the screensaver (▼, games and cameras right there), Ping pong, Blocks, News, a photo
+Latest: **5.7.0** — your own widget one picture at a time (photos, and films that open in your app), the widgets from both ends of the dock, a Wi-Fi QR code for guests, clean in Recent apps, Swedish · on **5.6** — Ask Glassio (say what you want, with your own Gemini key), your own widget from a few words, lyrics translated, clean and speed up, the VPN in the menu · on **5.4** — widgets on the screensaver (▼, games and cameras right there), Ping pong, Blocks, News, a photo
 frame, five-day weather, clearer widget writing, touch on tablets · on **5.3** — widgets everywhere: a row above the dock, over any app or screensaver, pinned on the home screen;
 new widgets (prayer times, live matches, stocks, words of the day) with live alerts · on **5.2** — widgets (a board over the home screen, or as the home screen: clock, weather, now playing, a live
 camera, Hue rooms, games…), app-opening animations, Glassio checking itself (Health), sound on the screensaver, a loop
@@ -73,7 +73,7 @@ What changed in every version: [CHANGELOG](CHANGELOG.md).
   itself), the Hold Home app switcher, recent apps, a sleep timer, clean and speed up, the VPN on and off, tidying away the TV's unneeded apps.
 - **Menu** — a Control Center at the settings button: weather, TV info, a camera, widgets, inputs, themes, music, and
   every look and screensaver choice.
-- **Easy to live with** — first-run setup with QR sign-ins, backup and restore, managing from your phone, 13 languages
+- **Easy to live with** — first-run setup with QR sign-ins, backup and restore, managing from your phone, 14 languages
   (the TV's own by default), updates from GitHub, *Recommended for this TV* and Lite for weaker TVs, Glassio checking
   itself and fixing what it can (Health), touch on tablets.
 

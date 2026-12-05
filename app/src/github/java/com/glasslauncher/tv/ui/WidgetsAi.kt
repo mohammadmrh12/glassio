@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -47,6 +48,7 @@ object AiMaking {
         busy[id] = true; error.remove(id)
         Bg.io("glass-ai-widget") {
             val size = Widgets.list(app.settings).firstOrNull { it.id == id }?.size
+            AiWidget.photoKeys(app.settings.pexelsKey, app.settings.pixabayKey, app.settings.unsplashKey)
             val r = AiWidget.make(app.settings.geminiKey, words, I18n.lang, size == "l", app.settings.tmdbToken)
             withContext(Dispatchers.Main) {
                 busy.remove(id)
@@ -114,7 +116,15 @@ internal fun aiOptions(app: GlassApp, w0: Widget, cur: () -> Widget, show: (Dial
     PickRow("Gemini key", "Your own key, kept on this TV only", { if (app.settings.geminiKey.isBlank()) "Not set" else "Saved" }) {
         show(TextEntry("Gemini key", app.settings.geminiKey, "API key", getUrl = AiWidget.KEY_PAGE) { k -> app.settings.geminiKey = k })
     },
-)
+) + (if (AiWidget.parse(w0.o("spec", ""))?.list?.image.isNullOrBlank()) emptyList() else listOf(
+    // One picture or poster at a time, changing by itself (his ask); photos do from the start, posters when turned on.
+    PickRow("Turns by itself", "", { if (aiOne(cur())) "On" else "Off" }) { Widgets.update(app.settings, cur().with("one", if (aiOne(cur())) "0" else "1")) },
+    PickRow("Every", "", { cur().o("turn", "8") + " s" }) { val l = listOf("5", "8", "12", "20", "60"); Widgets.update(app.settings, cur().with("turn", l[(l.indexOf(cur().o("turn", "8")) + 1).mod(l.size)])) },
+))
+
+/** One item at a time, turning by itself: any list with pictures (photos, films, series) unless turned off (his ask). */
+internal fun aiOne(w: Widget): Boolean = w.kind == "ai" && w.o("one", "1") == "1" &&
+    Regex(""""image"\s*:\s*"[^"]""").containsMatchIn(w.o("spec", ""))
 
 /** The small "AI" mark beside the title, in Gemini's colours (from his mockup). */
 @Composable
@@ -146,8 +156,18 @@ private fun AiGraph(pts: List<Double>, modifier: Modifier) {
 /** A list as posters: Small the first with its name beside it, Wide one row, Large two rows (his ask: from TMDB). */
 @Composable
 private fun AiList(spec: AiWidget.Spec, l: AiWidget.Items, root: Any?, failed: Boolean, whyNot: String, w: Widget, s: Float, ink: Color, soft: Color, accent: Color) {
-    val all = remember(root, l) { AiWidget.items(root, l) }
-    Column(Modifier.fillMaxSize()) {
+    val all = remember(root, l, spec.url) { AiWidget.items(root, l, spec.url) }
+    // (Which one shows, when one at a time: the next every few seconds, standing still where widgets don't move.)
+    val one = aiOne(w) && all.any { it.second != null }
+    val still = LocalWidgetStill.current
+    var at by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val turn = w.o("turn", "8").toIntOrNull()?.coerceIn(3, 600) ?: 8
+    androidx.compose.runtime.LaunchedEffect(one, still, all.size, turn) {
+        if (!one || still || all.size < 2) return@LaunchedEffect
+        while (true) { kotlinx.coroutines.delay(turn * 1000L); at = (at + 1) % all.size }
+    }
+    // (One at a time: the picture alone on the whole card, no title, no icon, no words (his ask). Two branches, never an early return.)
+    if (one) AiOne(spec, l, root, at, w.id, s) else Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                 androidx.compose.foundation.layout.Box(Modifier.weight(1f, fill = false)) { Head(spec.title.ifBlank { I18n.tr("Your own widget") }, accent, s) }
@@ -167,21 +187,37 @@ private fun AiList(spec: AiWidget.Spec, l: AiWidget.Items, root: Any?, failed: B
                     if (sub.isNotBlank() && w.size != "s") { Spacer(Modifier.width((6 * s).dp)); Plain(sub, color = soft, fontSize = (8.5f * s).sp, maxLines = 1) }
                 }
             }
-            // Small: the first one's picture fills the card, its name on a shade at the bottom (a name beside a poster
-            // broke inside its words there).
-            w.size == "s" -> androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().clip(androidx.compose.foundation.shape.RoundedCornerShape((8 * s).dp))) {
-                val (name, pic, sub) = all.first()
+            // One at a time, turning by itself (his ask: photos always, posters as an option). A poster in a Wide card
+            // stands whole at the left with its name beside it; anywhere else the picture fills the card.
+            one && w.size == "m" && !l.wide -> androidx.compose.animation.Crossfade(at, animationSpec = androidx.compose.animation.core.tween(600), label = "ai-one") { i ->
+                val (name, pic, sub) = all[i.mod(all.size)]
+                Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                    Poster(pic, Modifier.fillMaxHeight().aspectRatio(0.667f, matchHeightConstraintsFirst = true), s)
+                    Spacer(Modifier.width((9 * s).dp))
+                    Column(Modifier.weight(1f)) {
+                        Plain(name, color = ink, fontSize = (13 * s).sp, fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis, lineHeight = (15.5f * s).sp)
+                        if (sub.isNotBlank()) Plain(sub, color = soft, fontSize = (9.5f * s).sp, maxLines = 1, modifier = Modifier.padding(top = (3 * s).dp))
+                    }
+                }
+            }
+            // Small (and one at a time in any size): the picture fills the card, its name on a shade at the bottom (a name
+            // beside a poster broke inside its words there).
+            w.size == "s" || one -> androidx.compose.animation.Crossfade(if (one) at else 0, animationSpec = androidx.compose.animation.core.tween(600), label = "ai-pic") { i ->
+              androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().clip(androidx.compose.foundation.shape.RoundedCornerShape((8 * s).dp))) {
+                val (name, pic, sub) = all[i.mod(all.size)]
                 Poster(pic, Modifier.fillMaxSize(), s)
                 Column(Modifier.align(Alignment.BottomStart).fillMaxWidth()
                     .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.75f))))
                     .padding(start = (6 * s).dp, end = (6 * s).dp, top = (14 * s).dp, bottom = (5 * s).dp)) {
-                    Plain(name, color = Color.White, fontSize = (10 * s).sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(shadow = InkShadow))
+                    Plain(name, color = Color.White, fontSize = (10 * s).sp, fontWeight = FontWeight.SemiBold, maxLines = if (l.wide) 1 else 2, overflow = TextOverflow.Ellipsis, style = TextStyle(shadow = InkShadow))
                     if (sub.isNotBlank()) Plain(sub, color = Color.White.copy(alpha = 0.8f), fontSize = (8 * s).sp, maxLines = 1)
                 }
+              }
             }
             else -> {
                 val rows = if (w.size == "l") 2 else 1
-                val per = if (w.size == "l") 4 else 5
+                // (Landscape photos: fewer and wider, so they aren't cut down to posters.)
+                val per = if (l.wide) (if (w.size == "l") 2 else 3) else if (w.size == "l") 4 else 5
                 Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy((6 * s).dp)) {
                     for (r in 0 until rows) Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy((6 * s).dp)) {
                         for (i in 0 until per) {
@@ -200,6 +236,50 @@ private fun AiList(spec: AiWidget.Spec, l: AiWidget.Items, root: Any?, failed: B
             }
         }
     }
+}
+
+/** What each one-at-a-time widget shows now: OK opens that title (films and series). */
+private val aiShown = java.util.concurrent.ConcurrentHashMap<String, com.glasslauncher.tv.data.HeroItem>()
+
+/** One item at a time on the whole card: a photo, or a film's or series' landscape picture; nothing written on it. */
+@Composable
+private fun AiOne(spec: AiWidget.Spec, l: AiWidget.Items, root: Any?, at: Int, id: String, s: Float) {
+    val all = remember(root, l, spec.url) { AiWidget.entries(root, l, spec.url).filter { it.wide != null } }
+    if (all.isNotEmpty()) {
+        val e = all[at.mod(all.size)]
+        androidx.compose.runtime.SideEffect { e.title?.let { aiShown[id] = it } ?: aiShown.remove(id) }
+    }
+    androidx.compose.animation.Crossfade(if (all.isEmpty()) -1 else at.mod(all.size), animationSpec = androidx.compose.animation.core.tween(700), label = "ai-one") { i ->
+        androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.2f))) {
+            all.getOrNull(i)?.wide?.let { u -> coil3.compose.AsyncImage(model = u, contentDescription = all[i].name, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+            // A film or a series: its name, year and rating, small at the bottom on a soft shade (photos stay bare, his ask).
+            all.getOrNull(i)?.title?.let { t ->
+                Row(Modifier.align(Alignment.BottomStart).fillMaxWidth()
+                    .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.72f))))
+                    .padding(start = (9 * s).dp, end = (9 * s).dp, top = (16 * s).dp, bottom = (6 * s).dp), verticalAlignment = Alignment.CenterVertically) {
+                    Plain(t.name, color = Color.White, fontSize = (10.5f * s).sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        style = TextStyle(shadow = InkShadow), modifier = Modifier.weight(1f, fill = false))
+                    val more = listOf(t.year, t.rating.takeIf { it.isNotBlank() }?.let { "★ $it" }.orEmpty()).filter { it.isNotBlank() }.joinToString("  ·  ")
+                    if (more.isNotBlank()) Plain("  " + more, color = Color.White.copy(alpha = 0.78f), fontSize = (8.5f * s).sp, fontWeight = FontWeight.Medium, maxLines = 1, style = TextStyle(shadow = InkShadow))
+                }
+            }
+        }
+    }
+}
+
+/** OK on a one-at-a-time widget of films or series: the title shown, in the app chosen for titles (as the carousel's Play). */
+internal fun aiOpen(app: GlassApp, w: Widget, close: () -> Unit): Boolean {
+    if (!aiOne(w)) return false
+    val t = aiShown[w.id] ?: return false
+    close()
+    Bg.io("glass-ai-open") {
+        val item = runCatching { com.glasslauncher.tv.data.Search.resolve(app.http, app.settings, t) }.getOrNull()
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            if (item == null) toast(app, "${t.name} can't be opened: it has no IMDb number")
+            else com.glasslauncher.tv.data.NuvioLaunch.open(app, app.settings, app.http, item)
+        }
+    }
+    return true
 }
 
 /** One picture of the list, cut to its place, a soft grey while it loads. */
@@ -229,6 +309,7 @@ internal fun AiBody(app: GlassApp, w: Widget, s: Float, ink: Color, soft: Color,
         var fails = 0
         while (true) {
             shown()
+            AiWidget.photoKeys(app.settings.pexelsKey, app.settings.pixabayKey, app.settings.unsplashKey)
             val r = withContext(Dispatchers.IO) { AiWidget.fetch(u, app.settings.tmdbToken) }
             // (The time the answer was really read: an older one stands in while the source refuses, and said "just now".)
             value = r to (AiWidget.readAt(u).takeIf { it > 0 } ?: System.currentTimeMillis())

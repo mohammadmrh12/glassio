@@ -6,7 +6,7 @@ Only strings that extract.py finds on the screens are kept; a translation equal 
 shows the same anyway). Run from the repository's root: tools/i18n/extract.py, translate, tools/i18n/merge.py.
 """
 import glob, json, os, re, sys
-LANGS = ["ar", "fa", "tr", "fr", "es", "de", "ru", "pt", "it", "ja", "hi", "ms"]
+LANGS = ["ar", "fa", "tr", "fr", "es", "de", "ru", "pt", "it", "ja", "hi", "ms", "sv"]
 # (Files are read in the order of their numbers: a later one corrects an earlier one. By name, 60 came before 7.)
 rx = re.compile(r"\.(\d+)\.json$")
 num = lambda f: int(rx.search(f).group(1))

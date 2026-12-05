@@ -45,15 +45,8 @@ Search by description	説明で検索
 Three words or more ("a heist film in space"): Gemini's titles first, marked ✦	3 語以上（「宇宙での強盗映画」）：Gemini の作品を先頭に ✦ 付きで
 Search, posters and pictures, platform rows, Picked for you. Free: an account, then Settings → API	検索、ポスターと画像、サービス別の列、あなたへのおすすめ。無料：アカウント、次に設定 → API
 Your own widget, Ask Glassio, lyrics' translation and more. Free: sign in, Get API key	自分のウィジェット、Glassio に聞く、歌詞の翻訳など。無料：サインインして Get API key
-A song's lyrics translated under each line, in your language.	曲の歌詞を各行の下に、あなたの言語で翻訳して表示します。
-It changes settings, opens apps and screens, plays music, dims the lights and finds a film from a description. Then it says what it did, with Undo.	設定の変更、アプリや画面を開く、音楽の再生、照明を暗くする、説明から映画を探す、などを行います。その後、何をしたかを伝え、元に戻すこともできます。
-It works with your own free Gemini key from Google. Without a key nothing is sent anywhere.	Google の無料の Gemini キーを自分で用意して使います。キーがなければ、どこにも何も送信されません。
-Menu → Ask Glassio · Settings → Look, menu & widgets → Gemini key	メニュー → Glassio に聞く · 設定 → 外観、メニュー、ウィジェット → Gemini キー
-More with your Gemini key	Gemini キーでできること
-Say what you want in your own words, typed or spoken: "a smaller dock in red", "open Netflix", "sleep in 45 minutes", "where are the screensaver's videos?"	したいことを自分の言葉で、入力でも音声でも：「ドックを小さくして赤に」「Netflix を開いて」「45 分後にスリープ」「スクリーンセーバーの動画はどこ？」
-Search by a description, a row of titles picked for you in the Library, and a series' story so far.	説明での検索、ライブラリにあなた向けに選んだタイトルの行、そしてシリーズのこれまでのあらすじ。
-Widgets → ✨ · Settings → Music & app rows → Lyrics · Continue Watching & Library	ウィジェット → ✨ · 設定 → ミュージックとアプリの行 → 歌詞 · 続きを見るとライブラリ
-Your own widget: describe it in a few words ("the dollar in dinars", "films in cinemas") and it is made for you.	自分だけのウィジェット：いくつかの言葉で説明するだけ（「ドルをディナールで」「上映中の映画」）で作られます。
+Widgets → ✨ · hold OK on a widget: Turns by itself, Every	ウィジェット → ✨ · ウィジェットで OK 長押し: 自動で切り替え、間隔
+Your own widget, one at a time	自分だけのウィジェットを 1 つずつ
 Describe it in a few words and Gemini designs it, with your own Gemini key · OK reads it again	数語で説明すると、あなた自身の Gemini キーで Gemini が設計します · OK で再読み込み
 Your own widget	自分だけのウィジェット
 Your own widget · AI	自分だけのウィジェット · AI

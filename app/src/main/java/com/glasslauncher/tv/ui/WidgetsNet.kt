@@ -5,6 +5,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.Column
@@ -41,6 +46,17 @@ internal val NET_KINDS = setOf("wifi", "bluetooth", "vpn", "clean")
 /** The network: its kind and name, the address, and for Wi-Fi the signal and the link's speed. */
 private data class NetNow(val kind: String, val name: String, val ip: String, val bars: Int, val mbps: Int)
 
+/** The Wi-Fi name last read (OK on the widget is no composable: it reads this). */
+@Volatile private var lastSsid = ""
+
+/** What a phone's camera reads to join the Wi-Fi, when the widget shows the code and it has what it needs; else null. */
+private fun guestCode(app: GlassApp, w: Widget, ssid: String): Pair<String, String>? {
+    val st = app.settings
+    if (!w.on("qr", true)) return null
+    val name = st.wifiQrName.ifBlank { ssid }
+    return com.glasslauncher.tv.data.WifiQr.text(name, st.wifiQrPass, st.wifiQrSec)?.let { name to it }
+}
+
 private fun readNet(app: GlassApp): NetNow {
     val snap = runCatching { com.glasslauncher.tv.data.SystemInfo.read(app, false) }.getOrNull()
     val cm = app.getSystemService(android.net.ConnectivityManager::class.java)
@@ -60,6 +76,7 @@ private fun readNet(app: GlassApp): NetNow {
     }
     // (The menu's own reading of the name: "Wi-Fi · <name>" or "Ethernet"; only the name is kept here.)
     val name = snap?.net.orEmpty().substringAfter(" · ", "").ifBlank { "" }
+    lastSsid = if (kind == "Wi-Fi") name else ""
     return NetNow(kind, name, snap?.ip.orEmpty(), bars, mbps)
 }
 
@@ -82,6 +99,7 @@ internal fun NetBody(app: GlassApp, w: Widget, s: Float, ink: Color, soft: Color
 private fun NetCard(w: Widget, s: Float, ink: Color, soft: Color, accent: Color, head: String, glyph: String, glyphInk: Color,
                     main: String, mainInk: Color, lines: List<String>) {
     val sh = if (ink == Color.White) InkShadow else null
+    val big = w.size == "m" || w.size == "l"
     if (w.size == "t") Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Canvas(Modifier.size((26 * s).dp)) { menuGlyph(glyph, glyphInk) }
         Spacer(Modifier.height((5 * s).dp))
@@ -89,12 +107,12 @@ private fun NetCard(w: Widget, s: Float, ink: Color, soft: Color, accent: Color,
     } else Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Box(Modifier.weight(1f)) { Head(head, accent, s) }
-            Canvas(Modifier.size((if (w.size == "m") 22 else 20).let { it * s }.dp)) { menuGlyph(glyph, glyphInk) }
+            Canvas(Modifier.size((if (big) 22 else 20).let { it * s }.dp)) { menuGlyph(glyph, glyphInk) }
         }
         Column {
             // (Shrunk to its card, never cut: "Connect…", "Nothing …" in a Small card, his photo. A long main value takes two
             // lines in a Small card before it gets smaller.)
-            FitText(main, mainInk, (if (w.size == "m") 22f else 18f) * s, 11f * s, FontWeight.SemiBold, if (w.size != "m" && ' ' in main.trim()) 2 else 1, sh)
+            FitText(main, mainInk, (if (big) 22f else 18f) * s, 11f * s, FontWeight.SemiBold, if (!big && ' ' in main.trim()) 2 else 1, sh)
             lines.filter { it.isNotBlank() }.take(2).forEach { FitText(it, soft, 10f * s, 7f * s, FontWeight.Medium, 1, null) }
         }
     }
@@ -120,9 +138,43 @@ private fun WifiBody(app: GlassApp, w: Widget, s: Float, ink: Color, soft: Color
     val x = n
     val main = x?.name?.ifBlank { null } ?: I18n.tr(if (x == null) "Reading…" else if (x.kind == "Offline") "Offline" else "Connected")
     val signal = if (x != null && x.bars >= 0) I18n.tr("Signal") + " ${x.bars + 1}/5" + (if (x.mbps > 0) " · ${x.mbps} Mbps" else "") else ""
-    NetCard(w, s, ink, soft, accent, I18n.tr(if (x?.kind == "Ethernet") "Ethernet" else "Wi-Fi"), "wifi", ink, main, ink,
+    // (The code for guests, EB's ask: in the card from Small up; Tiny shows it large on OK.)
+    val code = if (w.size == "t") null else guestCode(app, w, x?.name.orEmpty())
+    if (code != null) WifiQrCard(w, s, ink, soft, accent, code.first, code.second)
+    else NetCard(w, s, ink, soft, accent, I18n.tr(if (x?.kind == "Ethernet") "Ethernet" else "Wi-Fi"), "wifi", ink, main, ink,
         listOf(x?.ip.orEmpty(), signal))
 }
+
+/** The Wi-Fi card with its code for guests: the code as large as the card allows, the network's name beside or under it. */
+@Composable
+private fun WifiQrCard(w: Widget, s: Float, ink: Color, soft: Color, accent: Color, name: String, code: String) {
+    val qr = androidx.compose.runtime.remember(code) { com.glasslauncher.tv.net.Net.qr(code, 480).asImageBitmap() }
+    val sh = if (ink == Color.White) InkShadow else null
+    val hint = I18n.tr("Scan with a phone's camera to join")
+    if (w.size == "m") Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
+            Head(I18n.tr("Wi-Fi for guests"), accent, s)
+            Column {
+                FitText(name, ink, 20f * s, 10f * s, FontWeight.SemiBold, 2, sh)
+                FitText(hint, soft, 10f * s, 7f * s, FontWeight.Medium, 2, null)
+            }
+        }
+        Spacer(Modifier.width((8 * s).dp))
+        QrPic(qr, Modifier.fillMaxHeight(), s)
+    } else Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+        if (w.size == "l") Box(Modifier.fillMaxWidth().padding(bottom = (5 * s).dp)) { Head(I18n.tr("Wi-Fi for guests"), accent, s) }
+        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { QrPic(qr, Modifier.fillMaxHeight(), s) }
+        Spacer(Modifier.height((3 * s).dp))
+        FitText(name, ink, (if (w.size == "l") 16f else 10f) * s, 7f * s, FontWeight.SemiBold, 1, sh, center = true)
+        if (w.size == "l") FitText(hint, soft, 10f * s, 7f * s, FontWeight.Medium, 1, null, center = true)
+    }
+}
+
+/** A QR code as a square as tall as its room, its squares sharp. */
+@Composable
+private fun QrPic(qr: androidx.compose.ui.graphics.ImageBitmap, modifier: Modifier, s: Float) =
+    androidx.compose.foundation.Image(qr, null, modifier.aspectRatio(1f, matchHeightConstraintsFirst = true).clip(androidx.compose.foundation.shape.RoundedCornerShape((6 * s).dp)),
+        filterQuality = androidx.compose.ui.graphics.FilterQuality.None)
 
 @Composable
 private fun BtBody(app: GlassApp, w: Widget, s: Float, ink: Color, soft: Color, accent: Color) {
@@ -173,8 +225,11 @@ private fun CleanBody(app: GlassApp, w: Widget, s: Float, ink: Color, soft: Colo
 }
 
 /** OK on one of these: the TV's Wi-Fi or Bluetooth page, the VPN switched, the clean run. True when it was one of them. */
-internal fun netOk(app: GlassApp, w: Widget, close: () -> Unit): Boolean = when (w.kind) {
-    "wifi" -> { close(); com.glasslauncher.tv.data.SystemSetup.openTvSettings(app, android.provider.Settings.ACTION_WIFI_SETTINGS); true }
+internal fun netOk(app: GlassApp, w: Widget, onEdit: (DialogState) -> Unit, close: () -> Unit): Boolean = when (w.kind) {
+    // (With the code for guests set up: the code large, for a phone across the room; the network page is in its options.)
+    "wifi" -> { val code = guestCode(app, w, lastSsid)
+        if (code != null) onEdit(WifiQrDialog(code.first, code.second)) else { close(); com.glasslauncher.tv.data.SystemSetup.openTvSettings(app, android.provider.Settings.ACTION_WIFI_SETTINGS) }
+        true }
     // (Glassio's own Bluetooth page in the menu: the devices, connect and disconnect. Google TV has no Bluetooth page an
     // app may open: the TV refused it and the board had closed, back on the home screen, his report.)
     "bluetooth" -> { close(); MenuAsk.page.value = "bluetooth"; app.requestSettings.intValue = 100; app.requestSettingsRev.intValue++; true }

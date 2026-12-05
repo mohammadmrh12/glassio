@@ -45,15 +45,8 @@ Search by description	विवरण से खोजें
 Three words or more ("a heist film in space"): Gemini's titles first, marked ✦	तीन या अधिक शब्द ("अंतरिक्ष में डकैती वाली फ़िल्म"): पहले Gemini के शीर्षक, ✦ के साथ
 Search, posters and pictures, platform rows, Picked for you. Free: an account, then Settings → API	खोज, पोस्टर और चित्र, प्लेटफ़ॉर्म पंक्तियाँ, आपके लिए चुने गए। मुफ़्त: एक खाता, फिर Settings → API
 Your own widget, Ask Glassio, lyrics' translation and more. Free: sign in, Get API key	आपका अपना विजेट, Glassio से पूछें, गीत अनुवाद और बहुत कुछ। मुफ़्त: साइन इन करें, Get API key
-A song's lyrics translated under each line, in your language.	गीत के बोल हर पंक्ति के नीचे, आपकी भाषा में अनुवादित।
-It changes settings, opens apps and screens, plays music, dims the lights and finds a film from a description. Then it says what it did, with Undo.	यह सेटिंग बदलता है, ऐप और स्क्रीन खोलता है, म्यूज़िक चलाता है, लाइट धीमी करता है और विवरण से फ़िल्म ढूंढता है। फिर बताता है कि क्या किया, पूर्ववत करने के विकल्प के साथ।
-It works with your own free Gemini key from Google. Without a key nothing is sent anywhere.	यह Google की आपकी अपनी मुफ़्त Gemini कुंजी से काम करता है। कुंजी के बिना कहीं कुछ नहीं भेजा जाता।
-Menu → Ask Glassio · Settings → Look, menu & widgets → Gemini key	मेन्यू → Glassio से पूछें · सेटिंग → लुक, मेन्यू और विजेट → Gemini कुंजी
-More with your Gemini key	आपकी Gemini कुंजी से और भी
-Say what you want in your own words, typed or spoken: "a smaller dock in red", "open Netflix", "sleep in 45 minutes", "where are the screensaver's videos?"	जो चाहिए अपने शब्दों में कहें, लिखकर या बोलकर: "डॉक छोटा और लाल करो", "Netflix खोलो", "45 मिनट में स्लीप", "स्क्रीनसेवर के वीडियो कहाँ हैं?"
-Search by a description, a row of titles picked for you in the Library, and a series' story so far.	विवरण से खोज, लाइब्रेरी में आपके लिए चुने गए टाइटल की पंक्ति, और किसी सीरीज़ की अब तक की कहानी।
-Widgets → ✨ · Settings → Music & app rows → Lyrics · Continue Watching & Library	विजेट → ✨ · सेटिंग → म्यूज़िक और ऐप की पंक्तियां → लिरिक्स · देखना जारी रखें और लाइब्रेरी
-Your own widget: describe it in a few words ("the dollar in dinars", "films in cinemas") and it is made for you.	आपका अपना विजेट: कुछ शब्दों में बताएं ("दीनार में डॉलर", "सिनेमा में फ़िल्में") और यह आपके लिए बन जाता है।
+Widgets → ✨ · hold OK on a widget: Turns by itself, Every	विजेट → ✨ · किसी विजेट पर OK दबाए रखें: अपने-आप बदलता है, हर
+Your own widget, one at a time	आपका अपना विजेट, एक-एक करके
 Describe it in a few words and Gemini designs it, with your own Gemini key · OK reads it again	कुछ शब्दों में बताएँ और Gemini आपकी अपनी Gemini कुंजी से उसे डिज़ाइन करता है · OK दोबारा पढ़ता है
 Your own widget	आपका अपना विजेट
 Your own widget · AI	आपका अपना विजेट · AI

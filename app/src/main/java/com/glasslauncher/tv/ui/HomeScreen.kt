@@ -1517,7 +1517,9 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
             val boardWas = remember { booleanArrayOf(false) }
             LaunchedEffect(boardUp) {
                 // (Not when it only stepped aside for the menu: the menu has the selection then.)
-                if (boardWas[0] && !boardUp && !menuOpen) repeat(6) { if (runCatching { tileOf(WidgetsUi.DOCK_PKG)?.requestFocus() ?: firstTile.requestFocus() }.getOrDefault(false)) return@LaunchedEffect; delay(40) }
+                // (Opened with an arrow from the dock's end: back on that app, as from a page beside the dock.)
+                val back = if (boardWas[0] && !boardUp) WidgetsUi.backTo.also { WidgetsUi.backTo = null } else null
+                if (boardWas[0] && !boardUp && !menuOpen) repeat(6) { if (runCatching { tileOf(back ?: WidgetsUi.DOCK_PKG)?.requestFocus() ?: firstTile.requestFocus() }.getOrDefault(false)) return@LaunchedEffect; delay(40) }
                 boardWas[0] = boardUp
             }
             if (WidgetsUi.board.value && (screen != Screen.Home || !settings.widgetsOn)) androidx.compose.runtime.SideEffect { WidgetsUi.board.value = false }

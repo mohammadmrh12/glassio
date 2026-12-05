@@ -45,15 +45,8 @@ Search by description	البحث بالوصف
 Three words or more ("a heist film in space"): Gemini's titles first, marked ✦	ثلاث كلمات أو أكثر ("فيلم سرقة في الفضاء"): عناوين Gemini أولاً، مميزة بـ ✦
 Search, posters and pictures, platform rows, Picked for you. Free: an account, then Settings → API	البحث والملصقات والصور وصفوف المنصات ومختارات لك. مجاناً: حساب، ثم الإعدادات ← API
 Your own widget, Ask Glassio, lyrics' translation and more. Free: sign in, Get API key	أداتك الخاصة واسأل Glassio وترجمة كلمات الأغاني والمزيد. مجاناً: سجّل الدخول ثم Get API key
-A song's lyrics translated under each line, in your language.	كلمات الأغنية مترجمة تحت كل سطر، بلغتك.
-It changes settings, opens apps and screens, plays music, dims the lights and finds a film from a description. Then it says what it did, with Undo.	يغيّر الإعدادات، ويفتح التطبيقات والشاشات، ويشغّل الموسيقى، ويخفّف الإضاءة، ويجد فيلمًا من وصفه. ثم يخبرك بما فعل، مع إمكانية التراجع.
-It works with your own free Gemini key from Google. Without a key nothing is sent anywhere.	يعمل بمفتاح Gemini المجاني الخاص بك من Google. دون مفتاح لا يُرسَل شيء إلى أي مكان.
-Menu → Ask Glassio · Settings → Look, menu & widgets → Gemini key	القائمة ← اسأل Glassio · الإعدادات ← المظهر والقائمة والأدوات ← مفتاح Gemini
-More with your Gemini key	المزيد بمفتاح Gemini
-Say what you want in your own words, typed or spoken: "a smaller dock in red", "open Netflix", "sleep in 45 minutes", "where are the screensaver's videos?"	قل ما تريد بكلماتك، كتابةً أو صوتًا: "شريط تطبيقات أصغر باللون الأحمر"، "افتح Netflix"، "نوم بعد 45 دقيقة"، "أين فيديوهات شاشة التوقف؟"
-Search by a description, a row of titles picked for you in the Library, and a series' story so far.	البحث بالوصف، وصف من العناوين المختارة لك في المكتبة، وملخّص ما فات من المسلسل.
-Widgets → ✨ · Settings → Music & app rows → Lyrics · Continue Watching & Library	الأدوات ← ✨ · الإعدادات ← الموسيقى وصفوف التطبيقات ← كلمات الأغاني · متابعة المشاهدة والمكتبة
-Your own widget: describe it in a few words ("the dollar in dinars", "films in cinemas") and it is made for you.	ودجتك الخاص: صِفه بكلمات قليلة ("الدولار بالدينار"، "الأفلام في السينما") فيُصنع لك.
+Widgets → ✨ · hold OK on a widget: Turns by itself, Every	الأدوات → ✨ · اضغط مطولًا على OK على أداة: يتبدّل تلقائيًا، كل
+Your own widget, one at a time	ودجتك الخاص، واحدًا تلو الآخر
 Describe it in a few words and Gemini designs it, with your own Gemini key · OK reads it again	صِفه بكلمات قليلة ويصممه Gemini بمفتاح Gemini الخاص بك · OK لقراءته من جديد
 Your own widget	ودجتك الخاص
 Your own widget · AI	أداتك الخاصة · AI

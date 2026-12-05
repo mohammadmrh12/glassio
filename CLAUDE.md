@@ -63,7 +63,7 @@
 - Kotlin + Jetpack Compose (TV). One activity (`MainActivity`) with screens Home / Settings / Library, an
   accessibility service for the Home key (`HomeKeyService`), and its own screensaver (`saver/`).
 - Version: see `app/build.gradle.kts` (`versionCode` / `versionName`).
-  - The last published version is **5.5.0 (code 104, stable, 2026-12-02, GitHub only)**, public `d999a62`; 5.4.0 (code 103), public `ef5e166`; 5.3.0 (code 102), public `e8d2b20`; 5.2.4 (code 101); 5.2.3 (code 100); 5.2.2 (code 99); 5.2.1 (code 98); 5.2.0 (code 97); 5.1.0 (code 96, 2026-11-30), public `7d44233`, sha256 `373a5991…47045421`; 5.0.0 (code 95, 2026-11-29); 4.8.1 (code 91, 2026-11-27), public `e5201db`, sha256 `d9827a34…d2431592`; 4.8.0 (code 89, `a8e063b`); 4.7.2 (code 87, `69142ca`); 4.7.1 (code 86, `b7c9f9e`); 4.7.0 (code 85, `d4db232`); 4.6.1 (code 84, `7c4dd9f`); 4.6.0 (code 83, `8b2c496`); 4.5.1 (code 82, `9fe45a7`); 4.5.0 (code 81, `2f851e8`); 4.4.2 (code 80, `c42674e`); 4.4.1 (code 79, `d81b8f9`); 4.4.0 (code 77, `4064a51`); 4.3.0 (code 76, stable, 2026-11-23): public `9af8b7c` on `origin/main`
+  - The last published version is **5.6.0 (code 105, stable, 2026-12-05, GitHub and Play's Alpha)**, public `afca4e3` (docs `e5f7690` on it); 5.5.0 (code 104, GitHub only), public `d999a62`; 5.4.0 (code 103), public `ef5e166`; 5.3.0 (code 102), public `e8d2b20`; 5.2.4 (code 101); 5.2.3 (code 100); 5.2.2 (code 99); 5.2.1 (code 98); 5.2.0 (code 97); 5.1.0 (code 96, 2026-11-30), public `7d44233`, sha256 `373a5991…47045421`; 5.0.0 (code 95, 2026-11-29); 4.8.1 (code 91, 2026-11-27), public `e5201db`, sha256 `d9827a34…d2431592`; 4.8.0 (code 89, `a8e063b`); 4.7.2 (code 87, `69142ca`); 4.7.1 (code 86, `b7c9f9e`); 4.7.0 (code 85, `d4db232`); 4.6.1 (code 84, `7c4dd9f`); 4.6.0 (code 83, `8b2c496`); 4.5.1 (code 82, `9fe45a7`); 4.5.0 (code 81, `2f851e8`); 4.4.2 (code 80, `c42674e`); 4.4.1 (code 79, `d81b8f9`); 4.4.0 (code 77, `4064a51`); 4.3.0 (code 76, stable, 2026-11-23): public `9af8b7c` on `origin/main`
     (parent ea23eb4, the privacy policy on 4.2.1), tag `v4.3.0`, *latest*, `Glassio.apk` and `Glassio-4.3.0.apk`
     (sha256 `5c97d378…e92f4241`, downloaded and compared, also through `releases/latest/download/Glassio.apk`; the
     same file is on the Streamer). 4.2.1 (code 74, `85cfac8`) before it.
@@ -4319,6 +4319,83 @@ Run `TV=<tv>:5555 tools/qa/glassqa.py <command>`; output goes to `build/qa/`.
   folder apps too)**: a step can pass an app that isn't in the dock; put an app back by `-100` then `+N`.
   **`dump_prefs` prints his secrets (camera passwords, tokens, the Gemini key) whole and cuts lists at the first line**:
   read one key with a grep for that key only, never the lines around it.
+- **5.6.0 released as stable (2026-12-05 morning, his "كمل وسوي ريليس بعدها ونشر في كوكل بلي ورتب الكيت هب … ورد ع الissue"):**
+  everything since 5.5.0 (Ask Glassio and the Gemini helpers, your own widget, lyrics translated, thirteen languages, the
+  setup's language and keys pages, clean and speed up, the VPN, Add more, glass options, the widgets' fixes, no counting
+  or automatic reports, #112 #120 #127 #130). Public `afca4e3` (tree of local `beta` at the "Notes: no home-network
+  address" commit; parent a53b924, his CONTRIBUTING wording taken into local first), tag `v5.6.0`, *latest*, `Glassio.apk`
+  and `Glassio-5.6.0.apk` (sha256 `a2ef8dff…8eb0562`, downloaded and compared, also `releases/latest`; the Streamer's
+  file). Then `e5f7690` (docs: a *Gemini key and Ask Glassio* guide in both READMEs, privacy lines; and the Play build
+  leaving Gemini's row names and the TMDB key's "Picked for you" out). `NEW_IN` 5.6.0 (Gemini's rows only in the GitHub
+  build), `WhatsNew.ID` 79 (his `tourSeen` set back to 78 through the QA broadcast while the TV was off: not checked).
+  Mapping kept as `build/mappings/5.6.0.txt`. Play: bundle 105 sent to Alpha (103 was there; **Play's release notes
+  allow 500 characters**), a copy `glassio-play-5.6.0-105.aab` in the Desktop folder; dex and language files scanned clean.
+  Repo description names Ask Glassio and 13 languages; topic `music-player` swapped for `gemini`. Replied: #120 and #110
+  (closed, completed), #73 (▶ from the strip's last app), #111 (not fixed: 1080p, Recommended, a report asked for).
+  Not seen: the updater offering 5.6.0 to a TV on 5.5.0. Code 106+ next.
+- **After 5.6.0 (2026-12-05 afternoon, his "صلح الissue ونفذ طلبات eb … وابني اللغة السويدية"; local, not released, nothing posted):**
+  - *#137 (a Skyworth LEAP-S1, 5.6.0: "I remapped OK by mistake, now I can't click anything"):* **reproduced on the
+    Streamer with 5.6.0**: open *Add a button*, Back, and OK again on the row within 20 s (a real OK from a `hid`
+    consumer remote, usage 0C0041): the probe of the window before is still reading the remote, sees the OK that opens
+    the new window, finds the window up 700 ms later with no key in it, and learns OK itself as a raw button; the list
+    of jobs then opens with *Glassio* selected, so a second OK makes every OK go home. Fixed: a raw press only counts
+    while the learning window was already up (`KeyHub.captureSince`), OK / arrows / Back / Home / power / volume are
+    never raw buttons (`RawKeys.isNav`: by Linux key name and by HID usage), such a mapping from an earlier version is
+    dropped at the start and whenever its key is seen (`dropNav`, `forget`), reports carry `buttons=` (which button
+    does which kind of job, no labels). Seen after: the same steps learn nothing, OK inside the window gives the hint,
+    Home closes the window, a pretend old mapping (shuffleKey) was removed at the start with its log line. Not done:
+    remote buttons on the phone page.
+  - *EB (#73):* **both entries to the board are off unless turned on** (his word): `widgetsEdgeEnter` default false
+    (it was true: EB has to turn it on again after the update), new `widgetsEdgeEnterLeft` (◀ past the dock's first
+    app; Settings and the menu's Widgets page). The strip dock no longer needs the Widgets icon at its end: with a
+    switch on it stops going round at that end. `WidgetsUi.side` / `backTo`: opened with ▶ the board also leaves with
+    ◀ at its left edge (with *▶ at the edge leaves the board*), and the selection returns to the app it was opened
+    from. Not the column dock. Seen on his strip dock: ◀ on the first app and ▶ on the last open it, both ways back,
+    back on that app. Not seen: the regular and floating docks.
+  - *Wi-Fi widget's QR code for guests (EB):* `data/WifiQr.kt`, `wifiQrName` ("" = the TV's own Wi-Fi), `wifiQrPass`,
+    `wifiQrSec` (the TV's: DEVICE, never synced, the password a backup secret; no app can read the TV's own Wi-Fi
+    password, so it is typed once). The code in the card from Small up (new size Large), OK shows it large
+    (`WifiQrDialog`; without a code OK opens the TV's network page as before, which is also in the options), options:
+    QR code for guests, Wi-Fi name, Wi-Fi password, Security, Network settings; the phone page's Look section
+    (`/api/wifiqr`: an empty password keeps the one saved). Seen: Small, Wide, Large and the large window, each read
+    back from a screenshot with ZXing (`Dec.java` in the scratchpad); the phone API. In the window over other apps OK
+    on it does nothing (no window can open there). Not scanned with a real phone.
+  - *Swedish (#136):* `sv` in `I18n.LANGS` / `COLS`, `merge.py`, the setup's Hello; 3,479 strings by four agents
+    (`build/i18n/sv.301-304.json`), read by nobody who speaks it. **Source lists must not sit in build/i18n as
+    `<lang>.<x>.<n>.json`** (merge reads them: they are in `build/i18n/src/`). Seen: a Settings page in Swedish.
+    The tour and READMEs still say thirteen languages (fourteen at the next release).
+  - His settings put back (edge switches off, no guest network, language English, his three buttons untouched).
+  - *Clean and speed up in Recent apps* (EB on #120; his "it mustn't change how Recent apps works"): a pill under the
+    cards reached with ▼, which did nothing there before (◀ ▶, ▲ closes an app, OK opens, Back: all as they were); ▲
+    from it goes back to the card it came from, OK runs `Cleaner.runAndSay` and closes the screen. No new words. Seen
+    on the Streamer: ▼ selects it, ◀ ▶ stay, ▲ back on the same card, OK: "freed 740 MB of storage, 238 MB of memory".
+  - *Your own widget, EB's two reports:* (1) "the daily photos from bing.com" came up empty: Bing's picture address is
+    a path on its own site ("/th?id=…") and every path was taken for TMDB's; `AiWidget.picture(v, wide, from)` now
+    completes a path from the source's own host (TMDB's stay TMDB's), `Items.wide` shows landscape photos fewer and
+    wider, Bing's address is among the prompt's sources. (2) "the weather in emojis" showed nothing: a value is read as
+    the source gives it (a weather code is a number); a row's new `map` ("0=☀️|1,2=⛅|*=…", `AiWidget.mapped`) says what
+    to show for each value. Seen on the Streamer with his key: Bing's photos with their titles (Wide), Baghdad's weather
+    with its emoji and words (Small). Both test widgets (ids `qa…`) were left on his board: he had their options open.
+  - *Your own widget, one at a time (his asks after EB's):* a list with pictures can show one item at a time on the
+    whole card, turning by itself (*Turns by itself*, *Every* 5-60 s in its options; on by default for photos
+    (`wide`), an option for films and series). Then the card has no margin, no title, no icon and no words
+    (`aiOne`, `AiOne`); a film's or a series' TMDB backdrop instead of its poster (`AiWidget.entries`); OK opens the
+    title shown in the app chosen for titles (`aiOpen`: TMDB id → IMDb by `Search.resolve` → `NuvioLaunch.open`).
+    Photos from Pexels and Pixabay with the person's own keys (added by Glassio, never in the design; `photoKeys`).
+    Seen on the Streamer: Pixabay mountains (Large) and ocean (Small) turning, trending films as backdrops (Wide),
+    OK → Nuvio Legacy with `nuvio-legacy://meta/…` (its own "Who's watching?" came first, as it does cold; closed
+    after). Not tried: Pexels (no key here), the window over other apps.
+    Then (his photo): *Turns by itself* on by default for every list with pictures (`one` "1" unless turned off), a
+    film's or series' name, year and ★ rating small at the bottom of its backdrop (photos stay bare), and Unsplash
+    photos with his own `unsplashKey` (header `Client-ID`). Seen: a series as "Trinity 2026 · ★ 5.8", city photos
+    from api.unsplash.com. Test widgets (`qa…` ids) left on his board.
+  - Next `NEW_IN`: *◀ at the dock's start opens the board*. Tell #137, #136 and EB (#73) when it is released.
+- **5.7.0 released as stable (2026-12-05, his "سوي ريليس هسه بالنسختين"):** everything since 5.6.0 (#137's fix, the
+  board from both dock ends (off by default), the Wi-Fi QR for guests, Clean in Recent apps, Swedish, Your own widget one
+  at a time with film backdrops that open in the chosen app, Bing / Pexels / Pixabay / Unsplash photos, value maps).
+  Code 106. `NEW_IN` 5.7.0 (*◀ at the dock's start opens the board*), the tour's middle pages replaced with 5.7's
+  (`WhatsNew.ID` 80; his `tourSeen` put back to 79). Lint caught a `FocusRequester()` made in composition in Recent apps
+  (`cards.requester` now). Mapping `build/mappings/5.7.0.txt`. Play notes in `build/notes-5.7.0-play.txt` (420 chars).
 - The next release with new rows adds its own `NEW_IN` entry; bump `WhatsNew.ID` only if the tour changes. Code 103+.
 - Title links, not done or not seen:
   - He must look at the TV: the apps block screenshots, so that Apple TV and Netflix land on the title's page (and

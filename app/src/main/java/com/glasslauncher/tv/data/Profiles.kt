@@ -87,6 +87,8 @@ object Profiles {
         "lockCode", "lockedApps", "lockHintOn", "lockHint",
         // Keys of outside services
         "tmdbToken", "unsplashKey", "redditAppId", "pexelsKey", "pixabayKey", "geminiKey", "footballDataKey", "apiFootballKey",
+        // The Wi-Fi widget's code for guests: this home's network
+        "wifiQrName", "wifiQrPass", "wifiQrSec",
         // Where the TV is: the country its streaming offers are read for
         "watchCountry",
     )
