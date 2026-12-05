@@ -76,6 +76,7 @@ object ThemeCode {
         // (Old ones, so a long code can be read out as a short one too.)
         "tilesColor", "tilesGlassTint", "tilesAlpha", "tilesFocus", "tilesRimIcon", "focusPlate", "glassColor", "glassColorAmount",
         "focusInk", "bgClockAnalog", "bgClockAnalogPos",
+        "waterBlur", "iconRefract", "glassSheen",
     )
     /** **Only ever added to at the end**, like [TABLE]: the text values a look usually has. */
     internal val WORDS = listOf(

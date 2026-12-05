@@ -77,7 +77,7 @@ class MultiCamOverlay(private val ctx: Context, private val cams: List<Cam>, pri
         cams.take(n).forEachIndexed { i, c ->
             // (Opaque: the video covers the card, nothing behind it needs blending.)
             val tex = TextureView(ctx).apply { isOpaque = true }
-            val status = TextView(ctx).apply { setTextColor(0xB3FFFFFF.toInt()); textSize = 10f; text = "Connecting…" }
+            val status = TextView(ctx).apply { setTextColor(0xB3FFFFFF.toInt()); textSize = 10f; text = com.glasslauncher.tv.data.I18n.tr("Connecting…") }
             val card = FrameLayout(ctx).apply {
                 setBackgroundColor(Color.BLACK)
                 outlineProvider = object : ViewOutlineProvider() { override fun getOutline(v: View, o: Outline) { o.setRoundRect(0, 0, v.width, v.height, r) } }
@@ -133,9 +133,9 @@ class MultiCamOverlay(private val ctx: Context, private val cams: List<Cam>, pri
                 // stream late) stayed on "Can't reach" / "Connecting…" while two of three played (his report).
                 fun again(why: String) {
                     if (root == null || live) return
-                    if (tries++ >= 3) { status.text = "Can't reach the camera"; status.visibility = View.VISIBLE; return }
+                    if (tries++ >= 3) { status.text = com.glasslauncher.tv.data.I18n.tr("Can't reach the camera"); status.visibility = View.VISIBLE; return }
                     com.glasslauncher.tv.data.Glog.w("Multi-view ${c.name}: $why, trying again ($tries)")
-                    status.text = "Connecting…"; status.visibility = View.VISIBLE
+                    status.text = com.glasslauncher.tv.data.I18n.tr("Connecting…"); status.visibility = View.VISIBLE
                     handler.postDelayed({ if (root != null && !live) CamPlayer.play(ctx, p, CamPlayer.subStream(c.url), tex, onFail = { again("no picture") }) { live = true; status.visibility = View.GONE } }, 1200L * tries)
                 }
                 addListener(object : Player.Listener {
@@ -428,7 +428,7 @@ object MultiHost {
         val act = MainActivity.current() ?: return false
         val app = act.application as GlassApp
         val cams = MultiCamOverlay.cams(app)
-        if (cams.isEmpty()) { android.widget.Toast.makeText(act, "Add a camera first: Glassio settings → Cameras", android.widget.Toast.LENGTH_LONG).show(); return true }
+        if (cams.isEmpty()) { android.widget.Toast.makeText(act, com.glasslauncher.tv.data.I18n.tr("Add a camera first: Glassio settings → Cameras"), android.widget.Toast.LENGTH_LONG).show(); return true }
         inApp = MultiCamOverlay(act, cams, bottom && !full, app.settings.multiSec, app.settings.multiScale, app.settings.multiLayout, full, inApp = true).also { it.show() }
         return true
     }

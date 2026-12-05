@@ -138,6 +138,14 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
     LaunchedEffect(SearchUi.want.intValue) { if (SearchUi.want.intValue != searchAsked[0]) { searchAsked[0] = SearchUi.want.intValue; expanded = false } }
     var movingPkg by remember { mutableStateOf<String?>(null) }
     var dialog by remember { mutableStateOf<DialogState?>(null) }
+    // Ask Glassio's windows, asked for from the menu or a remote button: shown here (and handed back when closed).
+    LaunchedEffect(AskUi.dialog.value) { AskUi.dialog.value?.let { d -> AskUi.dialog.value = null; dialog = d } }
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        AskUi.host = { dialog = it }
+        // (An answer that comes while another window is up (a menu, something being typed) doesn't take its place.)
+        AskUi.windowUp = { dialog != null }
+        onDispose { AskUi.host = null; AskUi.windowUp = { false } }
+    }
     // Glassio closed by itself last time: its report, offered once (or sent by itself), a moment after the start.
     LaunchedEffect(Unit) {
         kotlinx.coroutines.delay(4000)
@@ -1205,7 +1213,7 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                     LaunchedEffect(dockPkg, settings.musicOn, settings.channelsOn, settings.channelsMusicRowApps, settings.channelsOffApps, settings.musicIdleOn, settings.musicIdleOffApps, dockMid, trackPkgNow.takeIf { dockPkg != null }, com.glasslauncher.tv.data.Channels.all.value, expanded, pop != null, pickerFor != null,
                         settings.appCatalogsOn, settings.appStage, appTitles, app.catalogs.appItemsLoaded.collectAsState().value,
                         // (Cards and borrowed rows: a change shows at once, not at the next move.)
-                        settings.bgMode, settings.dockPos, settings.bgContinue, settings.bgContinueApps, settings.bgContinueAppsOff, settings.channelsFrom) {
+                        settings.bgMode, settings.dockPos, settings.bgContinue, settings.bgContinueApps, settings.bgContinueAppsOff, settings.channelsFrom, settings.widgetsRowAlways) {
                         if (dockPkg == null) {
                             // (Down into the open dock's second row: what shows above stays, its background too.)
                             delay(150)
@@ -1228,11 +1236,15 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                         }
                         val inputsIcon = !dockMid && settings.inputsIcon && dockPkg == com.glasslauncher.tv.data.Inputs.DOCK_PKG
                         // The Widgets icon with *The icon shows* a row (#73): its widgets above the dock, like Inputs.
-                        val widgetsIcon = !dockMid && settings.widgetsOn && settings.widgetsDockPage == "row" && dockPkg == WidgetsUi.DOCK_PKG
                         val searchIcon = SearchUi.inPlace(settings) && settings.searchOn && dockPkg == SearchUi.DOCK_PKG
                         val musicIcon = !dockMid && settings.musicOn && dockPkg == MusicUi.DOCK_PKG
-                        val musicApp = !dockMid && !musicIcon && MusicUi.playerFor(ctx, settings, dockPkg)
-                        val hasRows = !dockMid && settings.channelsOn && !musicIcon && !musicApp && com.glasslauncher.tv.data.Channels.rowsFor(settings, dockPkg).isNotEmpty()
+                        // *Widgets row stays above the dock* (a Reddit ask): the row stands over every app of the dock, in place of
+                        // its rows, cards or player; the Music, Inputs and Search icons keep their own pages.
+                        // (Not over the carousel, his word: it would cover the titles; only with your own background.)
+                        val rowAlways = !dockMid && settings.bgMode != "carousel" && settings.widgetsOn && settings.widgetsRowAlways && !musicIcon && !searchIcon && !inputsIcon
+                        val widgetsIcon = !dockMid && settings.widgetsOn && (settings.widgetsDockPage == "row" && dockPkg == WidgetsUi.DOCK_PKG || rowAlways)
+                        val musicApp = !dockMid && !musicIcon && !rowAlways && MusicUi.playerFor(ctx, settings, dockPkg)
+                        val hasRows = !dockMid && !rowAlways && settings.channelsOn && !musicIcon && !musicApp && com.glasslauncher.tv.data.Channels.rowsFor(settings, dockPkg).isNotEmpty()
                         // Catalogs of this app (see AppCatalogs): its rows, its catalogs in the carousel, or nothing.
                         val AC = com.glasslauncher.tv.data.AppCatalogs
                         val hasCats = settings.appCatalogsOn && !musicIcon && !musicApp && !inputsIcon && !searchIcon && !app.catalogs.appItems.value[dockPkg].isNullOrEmpty()
@@ -1243,7 +1255,7 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                         val stand = if (waitCats) AC.NONE else if (settings.appCatalogsOn) AC.effective(AC.stage(settings, dockPkg), hasRows, hasCats) else if (hasRows) AC.ROWS else AC.NONE
                         // Its own "Continue watching" row as cards above the dock instead of its rows (your own background,
                         // *Continue Watching cards* → *Apps' Continue watching*, per app in Apps with channels).
-                        val cwCards = settings.bgMode != "carousel" && settings.bgContinue && settings.bgContinueApps && settings.dockPos == "bottom" &&
+                        val cwCards = !rowAlways && settings.bgMode != "carousel" && settings.bgContinue && settings.bgContinueApps && settings.dockPos == "bottom" &&
                             dockPkg !in settings.bgContinueAppsOff && com.glasslauncher.tv.data.Channels.continueOf(dockPkg) != null
                         ChannelsUi.cardsPkg.value = dockPkg.takeIf { cwCards }
                         val rows = hasRows && stand == AC.ROWS && !cwCards
@@ -1317,7 +1329,12 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                     LaunchedEffect(settings.appCatalogsOn, settings.appCatalogs, catalogRefs, settings.perCatalog, settings.maxItems) {
                         if (!settings.appCatalogsOn) { com.glasslauncher.tv.data.AppCatalogs.pkg.value = null; app.catalogs.appItems.value = emptyMap(); return@LaunchedEffect }
                         while (true) {
-                            runCatching { app.catalogs.loadApps(com.glasslauncher.tv.data.AppCatalogs.links(settings, catalogRefs, app.apps.ordered().map { it.pkg })) }
+                            runCatching {
+                                val pkgs = app.apps.ordered().map { it.pkg }
+                                // (Which catalogs go with which app is worked out off the main thread, #130.)
+                                val links = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { com.glasslauncher.tv.data.AppCatalogs.links(settings, catalogRefs, pkgs) }
+                                app.catalogs.loadApps(links)
+                            }
                                 .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; com.glasslauncher.tv.data.Glog.w("Catalogs of apps", it) }
                             delay(30 * 60 * 1000L)
                         }
@@ -1436,7 +1453,7 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                             PopOption("Hide from the dock") {
                                 settings.showFolder = false
                                 scope.launch { delay(80); runCatching { firstTile.requestFocus() } }
-                                android.widget.Toast.makeText(ctx, "Apps folder hidden. Show it again: Settings → Dock & icons", android.widget.Toast.LENGTH_LONG).show()
+                                android.widget.Toast.makeText(ctx, com.glasslauncher.tv.data.I18n.tr("Apps folder hidden. Show it again: Settings → Dock & icons"), android.widget.Toast.LENGTH_LONG).show()
                             },
                         ), PopAnchors.tiles[FOLDER])
                     },
@@ -1610,14 +1627,6 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
             }
             // (It ends above a dock at the bottom, like the menu.)
             WhatsNewHost(app, s, bottom = if (settings.bgMode != "carousel" && settings.dockPos != "bottom") 0f else metrics.collapsedH + metrics.bottomMargin + 8 * s)
-            // The tour's last page: "Send a gift card" opens the support window straight away.
-            LaunchedEffect(WhatsNew.support.value) {
-                if (WhatsNew.support.value) {
-                    delay(150)
-                    dialog = SupportDialog({ com.glasslauncher.tv.data.Support.clean(it) }) { c, n -> com.glasslauncher.tv.data.Support.send(c, n, app.updater.current) }
-                    WhatsNew.support.value = false // last: it restarts this effect
-                }
-            }
             PopMenuHost(pop, s, settings.menuStyle) {
                 pop = null
                 // Back to what it was opened on (unless a choice moved the focus on, e.g. Move or another dialog).

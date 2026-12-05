@@ -7,11 +7,12 @@ import androidx.compose.runtime.mutableIntStateOf
  * Every launcher option lives here. Reads touch a Compose state counter, so any composable that
  * reads a property recomposes automatically when a setter bumps it.
  */
-val MENU_KEYS = listOf("library", "search", "sliders", "phone", "gear", "wifi", "bluetooth", "theme", "camera", "saver", "background", "recents", "inputs", "trailer", "profile", "sleep", "widgets")
+val MENU_KEYS = listOf("library", "search", "sliders", "phone", "gear", "wifi", "bluetooth", "theme", "camera", "saver", "background", "recents", "inputs", "trailer", "profile", "sleep", "widgets", "vpn", "clean", "ask")
 /** The menu's order on a new TV. */
-val MENU_DEFAULT = listOf("profile", "inputs", "library", "search", "widgets", "camera", "sliders", "phone", "sleep", "recents", "gear", "wifi", "bluetooth", "saver", "trailer", "theme", "background")
+val MENU_DEFAULT = listOf("profile", "inputs", "library", "search", "widgets", "camera", "sliders", "phone", "sleep", "recents", "gear", "wifi", "bluetooth", "saver", "trailer", "theme", "background", "vpn", "clean", "ask")
 val MENU_NAMES = mapOf("library" to "Library", "sliders" to "Glassio settings", "gear" to "Android settings", "wifi" to "Wi-Fi", "bluetooth" to "Bluetooth",
-    "theme" to "Themes", "camera" to "Camera", "saver" to "Screensaver", "background" to "Background", "recents" to "Recent apps", "inputs" to "Inputs", "trailer" to "Trailer", "search" to "Search", "profile" to "Profile", "phone" to "Manage from phone", "sleep" to "Sleep timer", "widgets" to "Widgets")
+    "theme" to "Themes", "camera" to "Camera", "saver" to "Screensaver", "background" to "Background", "recents" to "Recent apps", "inputs" to "Inputs", "trailer" to "Trailer", "search" to "Search", "profile" to "Profile", "phone" to "Manage from phone", "sleep" to "Sleep timer", "widgets" to "Widgets", "vpn" to "VPN", "clean" to "Clean and speed up") +
+    (if (Store.PLAY) emptyMap() else mapOf("ask" to "Ask Glassio"))
 
 class Settings(private val ctx: Context) {
     // The TV's own settings are kept once, a profile's in that profile's file (see Profiles). For the profile that
@@ -375,8 +376,9 @@ class Settings(private val ctx: Context) {
     var widgetsRowScale: Float get() = if (sp("widgetsRowScale").contains("widgetsRowScale")) f("widgetsRowScale", 0.82f) else widgetsScale; set(v) = putF("widgetsRowScale", v.coerceIn(0.6f, 1f))
     /** How much larger the widgets' small writing is: standard 1, larger 1.25 (default), largest 1.45. */
     /** The widgets' writing solid (Medium at least, its grey lines brighter) with a light shadow under it (his ask). */
-    /** The GitHub build counts itself once a day (UsagePing): on by default, the TV's. */
-    var usageCount: Boolean get() = b("usageCount", true); set(v) = putB("usageCount", v)
+    // (Was: the GitHub build counted itself once a day.)
+    // (Taken out, his ask 2026-12-05: nothing counts the TVs any more; the key stays, never read as on.)
+    var usageCount: Boolean get() = false; set(v) = putB("usageCount", v)
     var widgetsSolid: Boolean get() = b("widgetsSolid", true); set(v) = putB("widgetsSolid", v)
     /** ▼ on the screensaver brings up the widgets' row (to use, on the theme's glass) instead of the cameras. */
     var saverDownWidgets: Boolean get() = b("saverDownWidgets", false); set(v) = putB("saverDownWidgets", v)
@@ -398,7 +400,8 @@ class Settings(private val ctx: Context) {
     /** The board's head shown only once ▲ reaches it, hidden again on the cards (his ask: the default). */
     var widgetsHeadAuto: Boolean get() = b("widgetsHeadAuto", true); set(v) = putB("widgetsHeadAuto", v)
     /** Reports of problems Glassio finds by itself (no crash): "ask" (each time, with Always and Never), "always", "never". The TV's. */
-    var autoReports: String get() = s("autoReports", "ask"); set(v) = putS("autoReports", v)
+    // (Problems found without a crash are never sent any more: his ask 2026-12-05. They stay in Health's page and the log.)
+    var autoReports: String get() = "never"; set(v) = putS("autoReports", v)
     /** GitHub build: Glassio adjusts its own performance settings in Auto or Lite when moves are slow (Health). */
     var selfTune: Boolean get() = b("selfTune", true); set(v) = putB("selfTune", v)
     /** How an app opens from Glassio (LaunchFx): like the carousel's slide by default (his choice). */
@@ -506,6 +509,14 @@ class Settings(private val ctx: Context) {
     var sysGpu: Boolean get() = b("sysGpu", false); set(v) = putB("sysGpu", v)
     var sysRam: Boolean get() = b("sysRam", false); set(v) = putB("sysRam", v)
     var sysStorage: Boolean get() = b("sysStorage", false); set(v) = putB("sysStorage", v)
+    /** The network the TV is on (the Wi-Fi's name, or Ethernet). */
+    var sysNet: Boolean get() = b("sysNet", false); set(v) = putB("sysNet", v)
+    /** The Bluetooth devices connected, the remote left out (needs TV access). */
+    var sysBt: Boolean get() = b("sysBt", false); set(v) = putB("sysBt", v)
+    /** The VPN on or off, and the country the TV is seen from. */
+    var sysVpn: Boolean get() = b("sysVpn", false); set(v) = putB("sysVpn", v)
+    /** The VPN app the menu's VPN row switches ("": the only one installed). The TV's. */
+    var vpnApp: String get() = s("vpnApp", ""); set(v) = putS("vpnApp", v)
     /** Cameras, one per line: "Name|rtsp://…" (RTSP, HLS or a plain video link). */
     var cameras: List<String> get() = list("cameras"); set(v) = putList("cameras", v)
     var menuCamera: Boolean get() = b("menuCamera", false); set(v) = putB("menuCamera", v)
@@ -680,6 +691,14 @@ class Settings(private val ctx: Context) {
     var settingsFrame: String get() = s("settingsFrame", "circle"); set(v) = putS("settingsFrame", v)
     var clock24h: Boolean get() = b("clock24h", false); set(v) = putB("clock24h", v)
     var blurRadius: Int get() = i("blurRadius", 8); set(v) = putI("blurRadius", v.coerceIn(0, 80))
+    /** Still Glass and Dynamic Glass frosted too, by *Glass blur* (his ask): off, they show the picture sharp as before. */
+    var waterBlur: Boolean get() = b("waterBlur", false); set(v) = putB("waterBlur", v)
+    /** Every icon's glass bends at its edges, not only the selected one's (about 4-5 ms more a frame in a slide on the Streamer: off by default, his choice). */
+    var iconRefract: Boolean get() = b("iconRefract", false); set(v) = putB("iconRefract", v)
+    /** Still Glass or Dynamic Glass in use somewhere (the theme, the dock or the icons): *Blur on clear glass* counts. */
+    val waterLook: Boolean get() = theme.startsWith("water") || dockStyle.startsWith("water") || tileStyle.startsWith("water")
+    /** The sheen on the icons' plates of the dock (any shape but the floating icons, which have their own): 0 = none. */
+    var glassSheen: Float get() = f("glassSheen", 0f); set(v) = putF("glassSheen", v.coerceIn(0f, 2f))
     var glassTint: Int get() = i("glassTint", 0); set(v) = putI("glassTint", v.coerceIn(0, 40))
     /**
      * Glass over a video background (Videos): "bent" shows copies of the video in the glass (bent and blurred, about
@@ -978,6 +997,10 @@ class Settings(private val ctx: Context) {
     var pexelsQuery: String get() = s("pexelsQuery", "aerial"); set(v) = putS("pexelsQuery", v.trim())
     /** Pixabay's free videos (pixabay.com/api): the person's own key; the words are [pexelsQuery], one setting for both. */
     var pixabayKey: String get() = s("pixabayKey", ""); set(v) = putS("pixabayKey", v.trim())
+    /** The person's own Gemini key, for *Your own widget* (GitHub build; the TV's, a secret in backups, never synced). */
+    // (Only what a request's header can carry: a pasted key can hold an unseen character or a line break, and the
+    // library's complaint about it would quote the key.)
+    var geminiKey: String get() = s("geminiKey", ""); set(v) { putS("geminiKey", v.filter { it in '!'..'~' }); AiWidget.keySaved() }
     /** The Matches widget's own keys (optional): football-data.org and API-Football, for leagues ESPN doesn't carry. The TV's. */
     var footballDataKey: String get() = s("footballDataKey", ""); set(v) = putS("footballDataKey", v.trim())
     /** What the Widgets icon in the dock shows when selected: "board" (OK opens the board, as before) or "row" (#73: the
@@ -1000,6 +1023,8 @@ class Settings(private val ctx: Context) {
     /** A game OK'd in the widgets over another app is played there, over it (EB, #73); off: Glassio opens on it. */
     var widgetsGamesOver: Boolean get() = b("widgetsGamesOver", true); set(v) = putB("widgetsGamesOver", v)
     /** ▶ past the dock's last app opens the widgets' board (EB, #73). */
+    /** The widgets' row over every app of the dock, not only its own icon (a Reddit ask; off: as before). */
+    var widgetsRowAlways: Boolean get() = b("widgetsRowAlways", false); set(v) = putB("widgetsRowAlways", v)
     var widgetsEdgeEnter: Boolean get() = b("widgetsEdgeEnter", true); set(v) = putB("widgetsEdgeEnter", v)
     var apiFootballKey: String get() = s("apiFootballKey", ""); set(v) = putS("apiFootballKey", v.trim())
     /** The screensaver starts with the video the aerial background is showing, and the background goes on with the one the screensaver ended on. */
@@ -1180,6 +1205,16 @@ class Settings(private val ctx: Context) {
     var menuPhone: Boolean get() = b("menuPhone", true); set(v) = putB("menuPhone", v)
     /** *Sleep timer* in the side menu: OK goes to the next time (15 min … 2 h, then off). */
     var menuSleep: Boolean get() = b("menuSleep", false); set(v) = putB("menuSleep", v)
+    /** The menu's *VPN* row (on / off and its country) and *Clean and speed up* row. */
+    var menuVpn: Boolean get() = b("menuVpn", false); set(v) = putB("menuVpn", v)
+    var menuClean: Boolean get() = b("menuClean", false); set(v) = putB("menuClean", v)
+    /** Ask Glassio in the menu (GitHub build, only with a Gemini key). */
+    var menuAsk: Boolean get() = b("menuAsk", true); set(v) = putB("menuAsk", v)
+    /** Gemini's helpers (GitHub build, only with a Gemini key): the search by description, Picked for you in the
+     *  Library, a line on a finished match's alert. */
+    var searchAi: Boolean get() = b("searchAi", true); set(v) = putB("searchAi", v)
+    var libraryAi: Boolean get() = b("libraryAi", true); set(v) = putB("libraryAi", v)
+    var matchesAi: Boolean get() = b("matchesAi", true); set(v) = putB("matchesAi", v)
     /** The words searched before (newest first, one a line), and whether they are kept at all. */
     var searchRecent: Boolean get() = b("searchRecent", true); set(v) = putB("searchRecent", v)
     var searchHistory: List<String> get() = list("searchHistory"); set(v) = putList("searchHistory", v)
@@ -1220,7 +1255,8 @@ class Settings(private val ctx: Context) {
     var islandOpenMarquee: Boolean get() = b("islandOpenMarquee", true); set(v) = putB("islandOpenMarquee", v)
     /** Seconds a paused song stays in the island before it goes (0 at once, -1 never; #49). */
     /** After a crash, its report goes without asking (off: the next start asks, with the report to read first). */
-    var crashAutoSend: Boolean get() = b("crashAutoSend", false); set(v) = putB("crashAutoSend", v)
+    // (Never by itself any more, his ask 2026-12-05: after a crash the next start asks, as it did by default.)
+    var crashAutoSend: Boolean get() = false; set(v) = putB("crashAutoSend", v)
     /**
      * An HEVC video failed to decode on this TV (#40, #53: a Fire TV's green screensaver): from then on the background
      * and the screensaver play only H.264 files here (Amazon's collection, HEVC only, is left out). The TV's own; set
@@ -1242,6 +1278,10 @@ class Settings(private val ctx: Context) {
     var lyricsSaver: Boolean get() = b("lyricsSaver", true); set(v) = putB("lyricsSaver", v)
     /** The lyrics sources switched off (keys of Lyrics.SOURCES, with commas; empty = all are asked). */
     var lyricsSourcesOff: String get() = s("lyricsSourcesOff", ""); set(v) = putS("lyricsSourcesOff", v)
+    /** The lyrics' translation under each line, by Gemini (GitHub build; only with a Gemini key, so on by default). */
+    var lyricsTranslate: Boolean get() = b("lyricsTranslate", true); set(v) = putB("lyricsTranslate", v)
+    /** The language the lyrics are put into ("" = Glassio's own). */
+    var lyricsTranslateTo: String get() = s("lyricsTranslateTo", ""); set(v) = putS("lyricsTranslateTo", v)
     /** (Subreddit wallpapers, removed in 4.7.3: the two keys stay so a backup still restores; nothing reads them. A saved source "reddit" reads as Bing.) */
     var photoSubreddit: String get() = s("photoSubreddit", "EarthPorn"); set(v) = putS("photoSubreddit", v.trim())
     var redditAppId: String get() = s("redditAppId", ""); set(v) = putS("redditAppId", v.trim())

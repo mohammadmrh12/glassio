@@ -376,7 +376,7 @@ internal fun HeroSection(
         }
     }
     val shownBg = gallery.getOrNull(shot) ?: item?.background
-    LaunchedEffect(shownBg, hidden) { onBackdrop(shownBg?.takeIf { it.isNotBlank() }) }
+    LaunchedEffect(shownBg, hidden) { onBackdrop(shownBg?.takeIf { it.isNotBlank() }); if (!hidden) HeroNow.picture.value = shownBg?.takeIf { it.isNotBlank() } }
     // The text of a slide appears together with its picture (browsing with the remote: at once).
     var textItem by remember { mutableStateOf<HeroItem?>(null) }
     LaunchedEffect(item?.key, item?.logo) {
@@ -675,7 +675,7 @@ internal fun HeroSection(
             MusicStage(app, s, if (musicStage) heroFocus else fadingFocus, firstTile, onApps = {
                 val apps = installedMusicApps(ctx)
                 if (apps.isEmpty()) toast(ctx, "No music app on this TV")
-                else onPop(PopState("Music apps", apps.map { (pkg, name) -> PopOption(name) { openMusicApp(ctx, pkg) } }, null))
+                else onPop(PopState("Music apps", aboutSong(app) + apps.map { (pkg, name) -> PopOption(name) { openMusicApp(ctx, pkg) } }, null))
             })
         }
         // Over your own background (a picture, a video) the player's page fades in and out in the 220 ms the glass
@@ -1274,7 +1274,7 @@ private fun HeroPlate(on: Boolean, zoom: Float, modifier: Modifier, radius: Dp, 
                 fun sliding() = !clear && ref.value.let { it.slide != 0 && it.prevBmp != null }
                 LiquidSurface(
                     fill.graphicsLayer { alpha = if (sliding()) 0f else 1f }, radius = radius, refraction = if (bend) (env.refractionDp * 1.2f).dp else 0.dp, bezel = (12 * s).dp,
-                    tint = Color.Black.copy(alpha = if (clear) 0.26f else 0.22f), sharp = clear,
+                    tint = Color.Black.copy(alpha = if (clear) 0.26f else 0.22f), sharp = clear && !GlassLook.waterBlur.value,
                 )
                 if (!clear) Box(fill.graphicsLayer { alpha = if (sliding()) 1f else 0f }.background(Color(0xFF2A2A2E).copy(alpha = 0.62f), shape))
             }
@@ -1312,4 +1312,6 @@ object HeroNow {
     val items = androidx.compose.runtime.mutableStateOf<List<com.glasslauncher.tv.data.HeroItem>>(emptyList())
     /** The title the widget shows now (OK plays it). */
     val shown = androidx.compose.runtime.mutableStateOf<com.glasslauncher.tv.data.HeroItem?>(null)
+    /** The picture the carousel shows now (a slide's second picture, the one picked by hand…), for the widgets' board. */
+    val picture = androidx.compose.runtime.mutableStateOf<String?>(null)
 }

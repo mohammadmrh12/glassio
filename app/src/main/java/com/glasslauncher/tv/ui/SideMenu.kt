@@ -76,6 +76,9 @@ private val THEMES = listOf(
     "clear" to "Clear", "water_still" to "Still Glass", "water" to "Dynamic Glass",
 )
 
+/** A page the menu opens on, asked from outside it ("bluetooth"). */
+object MenuAsk { val page = androidx.compose.runtime.mutableStateOf<String?>(null) }
+
 /**
  * The menu at the settings button, like the Apple TV Control Center: time, date and weather on top,
  * then Library, Glassio settings, Android settings, Wi-Fi and Themes. ◀ or Back closes it.
@@ -99,9 +102,17 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
     var camPage by remember { mutableStateOf(false) }
     var saverPage by remember { mutableStateOf(false) }
     var trailerPage by remember { mutableStateOf(false) }
+    // *Add more* (his ask): every row the menu can have and every line of its top, each on or off, from here.
+    var morePage by remember { mutableStateOf(false) }
+    var moreRow by remember { mutableIntStateOf(0) }
+    // (Back from the page: the main list sets the selection on Add more once it is built again, its place counted then:
+    // rows turned on or off there moved it.)
+    var backFromMore by remember { mutableStateOf(false) }
     var trailerRow by remember { mutableIntStateOf(0) }
     var inputsPage by remember { mutableStateOf(false) }
     var btPage by remember { mutableStateOf(false) }
+    // (Opened on a page from outside: the Bluetooth widget's OK.)
+    LaunchedEffect(MenuAsk.page.value) { if (MenuAsk.page.value == "bluetooth") { btPage = true; MenuAsk.page.value = null } }
     var widgetsPage by remember { mutableStateOf(false) }
     var widgetsRow by remember { mutableIntStateOf(0) }
     // Manage from phone: its QR code right in the menu, with how long the page stays on.
@@ -149,15 +160,30 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
     // Take focus from the settings button (or wherever it is): retry until a row has it.
     // (The row asked for, else the page's first row: a page that uses fewer rows than the one before left the row
     // number pointing at nothing (Music after Themes or Background: nothing selected, his report).)
-    LaunchedEffect(themes, bgPage, camPage, saverPage, saverSub, libPage, trailerPage, inputsPage, btPage, musicPage, phonePage, widgetsPage, style, st.dockTiles) { inside = false; moving = null; repeat(16) { delay(25); if (inside) return@LaunchedEffect
+    LaunchedEffect(themes, bgPage, camPage, saverPage, saverSub, libPage, trailerPage, inputsPage, btPage, musicPage, phonePage, widgetsPage, morePage, style, st.dockTiles) { inside = false; moving = null; repeat(16) { delay(25); if (inside) return@LaunchedEffect
         if (!runCatching { reqs[target.coerceIn(0, reqs.lastIndex)].requestFocus() }.getOrDefault(false)) runCatching { reqs[0].requestFocus() } } }
     var themesRow by remember { mutableIntStateOf(0) }
     var bgRow by remember { mutableIntStateOf(0) }
-    BackHandler { if (moving != null) moving = null else if (libPage) { target = libRow; libPage = false } else if (themes) { target = themesRow; themes = false } else if (bgPage) { target = bgRow; bgPage = false } else if (camPage) { target = camRow; camPage = false } else if (saverPage && saverSub != "") { target = saverSubRow; saverSub = "" } else if (saverPage) { target = saverRow; saverPage = false } else if (trailerPage) { target = trailerRow; trailerPage = false } else if (inputsPage) { target = inputsRow; inputsPage = false } else if (btPage) { target = btRow; btPage = false } else if (phonePage) { target = phoneRow; phonePage = false } else if (widgetsPage) { target = widgetsRow; widgetsPage = false } else if (musicPage) { musicPage = false } else onClose() }
+    BackHandler { if (moving != null) moving = null else if (libPage) { target = libRow; libPage = false } else if (themes) { target = themesRow; themes = false } else if (bgPage) { target = bgRow; bgPage = false } else if (camPage) { target = camRow; camPage = false } else if (saverPage && saverSub != "") { target = saverSubRow; saverSub = "" } else if (saverPage) { target = saverRow; saverPage = false } else if (trailerPage) { target = trailerRow; trailerPage = false } else if (morePage) { backFromMore = true; morePage = false } else if (inputsPage) { target = inputsRow; inputsPage = false } else if (btPage) { target = btRow; btPage = false } else if (phonePage) { target = phoneRow; phonePage = false } else if (widgetsPage) { target = widgetsRow; widgetsPage = false } else if (musicPage) { musicPage = false } else onClose() }
 
     val time by produceState(clockText(st.clock24h), st.clock24h) { while (true) { value = clockText(st.clock24h); delay(5_000) } }
     val date by produceState(longDate(), Unit) { while (true) { value = longDate(); delay(60_000) } }
     val wx by app.weather.now.collectAsState()
+    // The VPN (the menu's row and the TV info): on / off at once, its country through the network, again every 5 s.
+    val vpnOn by com.glasslauncher.tv.data.Vpn.on.collectAsState()
+    val vpnCountry by com.glasslauncher.tv.data.Vpn.country.collectAsState()
+    val vpnBusy by com.glasslauncher.tv.data.Vpn.busy.collectAsState()
+    androidx.compose.runtime.LaunchedEffect(st.menuVpn, st.menuSys && st.sysVpn) {
+        if (!st.menuVpn && !(st.menuSys && st.sysVpn)) return@LaunchedEffect
+        while (true) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.glasslauncher.tv.data.Vpn.refresh(app, true) }; delay(5_000) }
+    }
+    // The Bluetooth devices connected (TV info), the remote left out: read through TV access while the menu is open.
+    val btList by com.glasslauncher.tv.data.Bluetooth.list.collectAsState()
+    androidx.compose.runtime.LaunchedEffect(st.menuSys && st.sysBt) {
+        if (!(st.menuSys && st.sysBt)) return@LaunchedEffect
+        // (Only where TV access has worked: it would otherwise ask the TV for it; every 30 s, each reading starts a program.)
+        while (true) { if (com.glasslauncher.tv.data.LocalShell.worked(app)) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.glasslauncher.tv.data.Bluetooth.refresh(app) }; delay(30_000) }
+    }
     // The TV's numbers, every few seconds while the menu is open.
     // The last numbers show with the menu at once; the quick ones (RAM, storage, IP) are read straight away,
     // CPU and GPU (through ADB, about a second) follow.
@@ -236,6 +262,10 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                         if (st.sysGpu && y.gpu.isNotBlank()) add("GPU" to y.gpu)
                         if (st.sysRam && y.ramTotal > 0) add("RAM" to "${com.glasslauncher.tv.data.SystemInfo.gb(y.ramUsed)} / ${com.glasslauncher.tv.data.SystemInfo.gb(y.ramTotal)}")
                         if (st.sysStorage && y.storeTotal > 0) add("Storage" to "${com.glasslauncher.tv.data.SystemInfo.gb(y.storeUsed)} / ${com.glasslauncher.tv.data.SystemInfo.gb(y.storeTotal)}")
+                        if (st.sysNet && y.net.isNotBlank()) add("Network" to y.net)
+                        if (st.sysVpn) add("VPN" to vpnText(vpnOn, vpnCountry))
+                        if (st.sysBt) btList.filter { it.connected && !it.remote && (it.kind and 0x1F00) != 0x0500 }.map { it.name }.takeIf { it.isNotEmpty() }
+                            ?.let { add("BT" to it.joinToString(", ")) }
                     }
                     if (bits.isNotEmpty()) Column(Modifier.padding(start = (6 * s).dp, end = (6 * s).dp, top = (8 * s).dp)) {
                         bits.chunked(2).forEach { pair ->
@@ -261,7 +291,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                 // (Only the page's rows scroll: the clock, the weather and the TV's numbers stay at the top. With the whole
                 // menu scrolling, going down and back up left the clock cut off at the top, his photo. Each page starts
                 // at its top.)
-                val pageScroll = remember(themes, bgPage, camPage, saverPage, saverSub, libPage, trailerPage, inputsPage, btPage, musicPage, phonePage, widgetsPage) { androidx.compose.foundation.ScrollState(0) }
+                val pageScroll = remember(themes, bgPage, camPage, saverPage, saverSub, libPage, trailerPage, inputsPage, btPage, musicPage, phonePage, widgetsPage, morePage) { androidx.compose.foundation.ScrollState(0) }
                 // (Never a row cut in half at the bottom, his photo: the rows' part is as tall as the whole rows that fit,
                 // the bottom of each row known from where it was placed (MenuEdges); the rest scrolls.)
                 val edges = remember(pageScroll) { androidx.compose.runtime.mutableStateMapOf<String, Float>() }
@@ -390,12 +420,15 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                         Triple("Moving widgets", motionName(st.widgetsMotion)) { st.widgetsMotion = when (st.widgetsMotion) { "all" -> "selected"; "selected" -> "off"; else -> "all" } },
                         Triple("Page behind the board", "${(st.widgetsDim * 100).roundToInt()} %") { st.widgetsDim = (((st.widgetsDim * 20).roundToInt() + 2) % 20) / 20f },
                         Triple("Widgets on the screensaver", if (st.widgetsOnSaver) "On" else "Off") { st.widgetsOnSaver = !st.widgetsOnSaver },
+                        Triple("Row above every app", if (st.widgetsRowAlways) "On" else "Off") { st.widgetsRowAlways = !st.widgetsRowAlways },
                         Triple("▶ at the dock's end opens the board", if (st.widgetsEdgeEnter) "On" else "Off") { st.widgetsEdgeEnter = !st.widgetsEdgeEnter },
                         Triple("▶ at the edge leaves the board", if (st.widgetsEdgeExit) "On" else "Off") { st.widgetsEdgeExit = !st.widgetsEdgeExit },
                         Triple("Over other apps", if (st.widgetsOverApps) "On" else "Off") { st.widgetsOverApps = !st.widgetsOverApps },
                         // The live alerts (#72; always here: choosing one with no such widget adds it).
                         Triple("Match alerts", LiveAlerts.matchModeName(st)) { LiveAlerts.nextMatchMode(app) },
                         Triple("Prayer alerts", LiveAlerts.prayerModeName(st)) { LiveAlerts.nextPrayerMode(app) },
+                        Triple("Match alert on screen", LiveAlerts.secsName(st, "matches")) { LiveAlerts.nextSecs(app, "matches") },
+                        Triple("Prayer alert on screen", LiveAlerts.secsName(st, "prayer")) { LiveAlerts.nextSecs(app, "prayer") },
                         Triple("Test an alert", "Goal · Prayer") { LiveAlerts.testMatch(app); LiveAlerts.testPrayer(app) },
                     )
                     opts.forEachIndexed { i, (label, value, act) ->
@@ -654,6 +687,55 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                                 onClick = { target = at; act() }, order = rowOrder("bg", bgNames, label, at))
                         }
                     }
+                } else if (morePage) {
+                    Text("Add more", color = soft, fontSize = (9 * s).sp, fontWeight = FontWeight.SemiBold, letterSpacing = (0.8f * s).sp,
+                        modifier = Modifier.padding(start = (10 * s).dp, bottom = (4 * s).dp))
+                    val back = { backFromMore = true; morePage = false }
+                    // (The rows in the menu's own order names, then what shows at its top: the same switches as Settings →
+                    // Look, menu & widgets → Menu items and TV info.)
+                    fun sw(label: String, on: Boolean, set: (Boolean) -> Unit) = Triple(label, if (on) "On" else "Off") { set(!on) }
+                    val opts = buildList<Triple<String, String, () -> Unit>> {
+                        add(sw("Profile", st.menuProfile) { st.menuProfile = it })
+                        add(sw("Library", st.menuLibrary) { st.menuLibrary = it })
+                        if (st.searchOn) add(sw("Search", st.menuSearch) { st.menuSearch = it })
+                        if (st.widgetsOn) add(sw("Widgets", st.menuWidgets) { st.menuWidgets = it })
+                        add(sw("Manage from phone", st.menuPhone) { st.menuPhone = it })
+                        add(sw("Sleep timer", st.menuSleep) { st.menuSleep = it })
+                        add(sw("VPN", st.menuVpn) { st.menuVpn = it })
+                        add(sw("Clean and speed up", st.menuClean) { st.menuClean = it })
+                        if (AskUi.available(app)) add(sw("Ask Glassio", st.menuAsk) { st.menuAsk = it })
+                        add(sw("Android settings", st.menuAndroid) { st.menuAndroid = it })
+                        add(sw("Wi-Fi", st.menuWifi) { st.menuWifi = it })
+                        add(sw("Bluetooth", st.menuBluetooth) { st.menuBluetooth = it })
+                        add(sw("Inputs", st.menuInputs) { st.menuInputs = it })
+                        add(sw("Recent apps", st.menuRecents) { st.menuRecents = it })
+                        add(sw("Themes", st.menuThemes) { st.menuThemes = it })
+                        add(sw("Camera", st.menuCamera) { st.menuCamera = it })
+                        add(sw("Screensaver", st.menuSaver) { st.menuSaver = it })
+                        if (!com.glasslauncher.tv.data.Store.PLAY) add(sw("Trailer", st.menuTrailer) { st.menuTrailer = it })
+                        add(sw("Background", st.menuBackground) { st.menuBackground = it })
+                        // What shows at the top. (A TV info line turned on turns the TV info on with it.)
+                        add(sw("Greeting", st.menuHello) { st.menuHello = it })
+                        add(sw("Clock", st.menuClock) { st.menuClock = it })
+                        add(sw("Date", st.menuDate) { st.menuDate = it })
+                        add(sw("Weather", st.menuWeather) { st.menuWeather = it })
+                        if (st.menuWeather) add(sw("City", st.menuCity) { st.menuCity = it })
+                        fun info(label: String, on: Boolean, set: (Boolean) -> Unit) = sw(label, st.menuSys && on) { v -> set(v); if (v) st.menuSys = true }
+                        add(info("IP address", st.sysIp) { st.sysIp = it })
+                        add(info("CPU", st.sysCpu) { st.sysCpu = it })
+                        add(info("GPU", st.sysGpu) { st.sysGpu = it })
+                        add(info("RAM", st.sysRam) { st.sysRam = it })
+                        add(info("Storage", st.sysStorage) { st.sysStorage = it })
+                        add(info("Network", st.sysNet) { st.sysNet = it })
+                        add(info("VPN on top", st.sysVpn) { st.sysVpn = it })
+                        add(info("Bluetooth devices", st.sysBt) { st.sysBt = it })
+                    }.take(reqs.size)
+                    opts.forEachIndexed { i, (label, value, act) -> androidx.compose.runtime.key(label) {
+                        MenuRow(s, light, label, value, modifier = Modifier.focusRequester(reqs[i]), onFocused = { current = i },
+                            first = i == 0, last = i == opts.lastIndex, onLeft = back,
+                            glyph = { c -> glyph(if (value == "On") "dotOn" else "dotOff", c) },
+                            onClick = { target = i; act() })
+                    } }
                 } else if (trailerPage) {
                     // (A row's height: scrolled to the bottom, a shorter heading left the top row cut in half.)
                     Box(Modifier.height((34 * s).dp), contentAlignment = Alignment.BottomStart) {
@@ -677,7 +759,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                         })
                         add(Triple("Hide the dock", if (st.trailerHideDock) "On" else "Off") { st.trailerHideDock = !st.trailerHideDock })
                         add(Triple("Subtitles", if (st.trailerSubs) "On" else "Off") { st.trailerSubs = !st.trailerSubs })
-                        if (st.trailerSubs) add(Triple("Language", java.util.Locale(st.trailerSubLang).getDisplayLanguage(java.util.Locale.ENGLISH)) {
+                        if (st.trailerSubs) add(Triple("Language", java.util.Locale(st.trailerSubLang).getDisplayLanguage(com.glasslauncher.tv.data.I18n.dateLocale)) {
                             val o = listOf("en", "ar", "fr", "de", "es", "it", "tr", "fa", "ru", "pt", "hi", "ja", "ko", "zh")
                             st.trailerSubLang = o[(o.indexOf(st.trailerSubLang).coerceAtLeast(0) + 1).mod(o.size)]
                         })
@@ -742,6 +824,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                             // (The same times as Settings: one set there (15 or 30 min) couldn't be reached again from here.)
                             val o = listOf(0, 10, 30, 60, 120, 180, 300, 600, 900, 1800)
                             st.idleSeconds = o[(o.indexOf(st.idleSeconds).coerceAtLeast(0) + 1).mod(o.size)]
+                            com.glasslauncher.tv.data.SystemSetup.matchTvSaver(app)
                         })
                         // See it now: the menu closes and the screensaver starts.
                         add(Triple("Preview now", "▶") { onClose(); (ctx as? android.app.Activity)?.let { a -> com.glasslauncher.tv.saver.HomeSaver.begin(a) } })
@@ -772,6 +855,11 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                         if (st.menuPhone) add(Triple("phone", "Manage from phone") { target = 0; phonePage = true })
                         // Sleep timer: OK goes to the next time, then off (the row shows what is left).
                         if (st.menuSleep) add(Triple("sleep", "Sleep timer") { com.glasslauncher.tv.data.SleepTimer.next(app) })
+                        // VPN: OK switches it on or off (the row shows which, and the country); Clean: caches and closed apps.
+                        if (st.menuVpn) add(Triple("vpn", "VPN") { com.glasslauncher.tv.data.Vpn.toggle(app, st) })
+                        if (st.menuClean) add(Triple("clean", "Clean and speed up") { com.glasslauncher.tv.data.Cleaner.runAndSay(app) })
+                        // Ask Glassio: settings, the lights or a search in a few words (Gemini, with the person's key).
+                        if (st.menuAsk && AskUi.available(app)) add(Triple("ask", "Ask Glassio") { onClose(); AskUi.start(app) })
                         if (st.menuAndroid) add(Triple("gear", "Android settings") { open(ctx, android.provider.Settings.ACTION_SETTINGS) })
                         if (st.menuWifi) add(Triple("wifi", "Wi-Fi") { open(ctx, android.provider.Settings.ACTION_WIFI_SETTINGS) })
                         if (st.menuBluetooth) add(Triple("bluetooth", "Bluetooth") { target = 0; btPage = true })
@@ -786,7 +874,9 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                         if (st.menuTrailer) add(Triple("trailer", "Trailer") { target = 0; trailerPage = true })
                         if (st.menuBackground) add(Triple("background", "Background") { target = BG_MODES.indexOfFirst { it.first == bgKey(st.bgMode) }.coerceAtLeast(0); bgPage = true })
                     }.sortedBy { r -> st.menuOrder.indexOf(r.first).let { if (it < 0) 99 else it } }
-                    val mainNames = rows.map { it.first }
+                        // (Always last, never moved: the page that turns the others on and off.)
+                        .plus(Triple("plus", "Add more") { target = 0; morePage = true })
+                    val mainNames = rows.map { it.first }.filter { it != "plus" }
                     bgRow = rows.indexOfFirst { it.first == "background" }.coerceAtLeast(0)
                     phoneRow = rows.indexOfFirst { it.first == "phone" }.coerceAtLeast(0)
                     widgetsRow = rows.indexOfFirst { it.first == "widgets" }.coerceAtLeast(0)
@@ -795,18 +885,21 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                     btRow = rows.indexOfFirst { it.first == "bluetooth" }.coerceAtLeast(0)
                     trailerRow = rows.indexOfFirst { it.first == "trailer" }.coerceAtLeast(0)
                     themesRow = rows.indexOfFirst { it.first == "theme" }.coerceAtLeast(0)
+                    moreRow = rows.lastIndex
+                    if (backFromMore) androidx.compose.runtime.SideEffect { target = rows.lastIndex; backFromMore = false }
                     rows.forEachIndexed { i, (icon, label, act) -> androidx.compose.runtime.key(icon) {
                         MenuRow(s, light, label, when (icon) { "theme" -> themeLabel(st.theme); "background" -> BG_MODES.firstOrNull { it.first == bgKey(st.bgMode) }?.second.orEmpty()
                             // What the screensaver plays, like the theme and the background beside theirs.
                             "saver" -> when (st.saverMode) { "aerial" -> "Videos"; "slideshow" -> "Posters"; "trailer" -> "Trailers"; "system" -> "TV screensaver"; else -> "" }
                             "sleep" -> com.glasslauncher.tv.data.SleepTimer.label()
+                            "vpn" -> if (vpnBusy) "…" else vpnText(vpnOn, vpnCountry)
                             else -> "" },
                             chevron = icon == "theme" || icon == "background" || icon == "saver",
                             modifier = Modifier.focusRequester(reqs[i]), onFocused = { current = i },
                             first = i == 0, last = i == rows.lastIndex, onLeft = onClose, glyph = { c -> glyph(icon, c) }, onClick = act,
                             // ▶: the menu turns into the music player.
                             onRight = if (st.musicOn && st.musicMenu) ({ target = 0; musicPage = true }) else null,
-                            order = rowOrder("main", mainNames, icon, i) { st.menuOrder = MenuOrder.mainOrder(st.menuOrder, it) })
+                            order = if (icon == "plus") null else rowOrder("main", mainNames, icon, i) { st.menuOrder = MenuOrder.mainOrder(st.menuOrder, it) })
                     } }
                 } else {
                     Text("Themes", color = soft, fontSize = (9 * s).sp, fontWeight = FontWeight.SemiBold, letterSpacing = (0.8f * s).sp,
@@ -873,8 +966,19 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                             if (n < 0) st.squareCorners = true else { st.squareCorners = false; st.cornerRadius = n }
                         })
                         add(Line("Glass blur", if (st.blurRadius == 0) "Off" else "${st.blurRadius}", { c -> glyph("more", c) }) { st.blurRadius = nextOf(listOf(0, 4, 8, 16, 24, 40), listOf(0, 4, 8, 16, 24, 40).minBy { kotlin.math.abs(it - st.blurRadius) }) })
+                        if (st.waterLook) add(Line("Blur on clear glass", if (st.waterBlur) "On" else "Off", dot(st.waterBlur)) { st.waterBlur = !st.waterBlur })
                         add(Line("Glass refraction", if (st.refraction == 0) "Flat" else "${st.refraction}", { c -> glyph("more", c) }) {
                             val o = listOf(0, 4, 10, 16, 24, 32); st.refraction = nextOf(o, o.minBy { kotlin.math.abs(it - st.refraction) }); st.ownPerf("refraction") })
+                        if (android.os.Build.VERSION.SDK_INT >= 33 && !st.lean) add(Line("Every icon bends at its edges", if (st.iconRefract) "On" else "Off", dot(st.iconRefract)) { st.iconRefract = !st.iconRefract })
+                        run {
+                            // (One row for both: the floating icons' own sheen, else the dock's.)
+                            val o = SHEEN_STEPS
+                            val now = if (st.tilesOn) (if (st.tilesSheen) st.tilesSheenAmount else 0f) else st.glassSheen
+                            add(Line("Sheen", if (now <= 0f) "Off" else "${(now * 100).toInt()}%", { c -> glyph("more", c) }) {
+                                val v = nextOf(o, o.minBy { kotlin.math.abs(it - now) })
+                                if (st.tilesOn) { st.tilesSheenAmount = v; st.tilesSheen = v > 0f } else st.glassSheen = v
+                            })
+                        }
                         add(Line("Selected icon's glow", when (st.glow) { "off" -> "Off"; "white" -> "White"; else -> "Icon's colour" }, dot(st.glow != "off")) { st.glow = nextOf(listOf("off", "color", "white"), st.glow) })
                         if (!logo) add(Line("Icon zoom", when (st.tileZoom) { "icon" -> "Inside the glass"; "off" -> "None"; else -> "Whole tile" }, { c -> glyph("more", c) }) { st.tileZoom = nextOf(listOf("tile", "icon", "off"), st.tileZoom) })
                         add(Line("Carousel buttons", if (st.heroButtonLook == "theme") "With the theme" else "Dark", { c -> glyph("more", c) }) { st.heroButtonLook = if (st.heroButtonLook == "theme") "dark" else "theme" })
@@ -1157,6 +1261,10 @@ private fun longDate(): String =
 /** Thin line glyphs, drawn in the row's colour. */
 /** The menu's line icons (also the widgets' shortcuts). */
 internal fun DrawScope.menuGlyph(kind: String, c: Color) = glyph(kind, c)
+/** On or Off, then the country the TV is seen from, either way (with the VPN off it is the TV's own). */
+private fun vpnText(on: Boolean, country: String): String =
+    listOf(com.glasslauncher.tv.data.I18n.tr(if (on) "On" else "Off"), com.glasslauncher.tv.data.Vpn.countryName(country)).filter { it.isNotBlank() }.joinToString(" · ")
+
 private fun DrawScope.glyph(kind: String, c: Color) {
     val w = size.width
     val st = Stroke(w * 0.09f, cap = StrokeCap.Round)
@@ -1234,6 +1342,30 @@ private fun DrawScope.glyph(kind: String, c: Color) {
             drawLine(c, Offset(w * 0.22f, w * 0.43f), Offset(w * 0.62f, w * 0.43f), w * 0.09f, StrokeCap.Round)
             val p = Path().apply { moveTo(w * 0.50f, w * 0.31f); lineTo(w * 0.64f, w * 0.43f); lineTo(w * 0.50f, w * 0.55f) }
             drawPath(p, c, style = st)
+        }
+        "plus" -> {
+            drawLine(c, Offset(w * 0.5f, w * 0.16f), Offset(w * 0.5f, w * 0.84f), w * 0.09f, StrokeCap.Round)
+            drawLine(c, Offset(w * 0.16f, w * 0.5f), Offset(w * 0.84f, w * 0.5f), w * 0.09f, StrokeCap.Round)
+        }
+        "vpn" -> {
+            // A shield.
+            val p = Path().apply { moveTo(w * 0.5f, w * 0.06f); lineTo(w * 0.86f, w * 0.20f); quadraticTo(w * 0.86f, w * 0.72f, w * 0.5f, w * 0.94f)
+                quadraticTo(w * 0.14f, w * 0.72f, w * 0.14f, w * 0.20f); close() }
+            drawPath(p, c, style = st)
+            drawLine(c, Offset(w * 0.36f, w * 0.50f), Offset(w * 0.47f, w * 0.62f), w * 0.08f, StrokeCap.Round)
+            drawLine(c, Offset(w * 0.47f, w * 0.62f), Offset(w * 0.66f, w * 0.38f), w * 0.08f, StrokeCap.Round)
+        }
+        "clean" -> {
+            // Two sparkles.
+            fun star(cx: Float, cy: Float, r: Float) = drawPath(Path().apply {
+                moveTo(cx, cy - r); quadraticTo(cx, cy, cx + r, cy); quadraticTo(cx, cy, cx, cy + r); quadraticTo(cx, cy, cx - r, cy); quadraticTo(cx, cy, cx, cy - r); close() }, c)
+            star(w * 0.42f, w * 0.56f, w * 0.36f); star(w * 0.80f, w * 0.20f, w * 0.17f)
+        }
+        "ask" -> {
+            // A large sparkle and a small one: Gemini's mark.
+            fun star(cx: Float, cy: Float, r: Float) = drawPath(Path().apply {
+                moveTo(cx, cy - r); quadraticTo(cx, cy, cx + r, cy); quadraticTo(cx, cy, cx, cy + r); quadraticTo(cx, cy, cx - r, cy); quadraticTo(cx, cy, cx, cy - r); close() }, c, style = st)
+            star(w * 0.44f, w * 0.54f, w * 0.38f); star(w * 0.82f, w * 0.18f, w * 0.15f)
         }
         "sleep" -> {
             // A crescent moon.

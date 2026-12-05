@@ -29,7 +29,12 @@ object MediaLog {
         val key = "$where|${e.errorCodeName}|${f?.sampleMimeType}"
         val n = (seen[key] ?: 0) + 1; seen[key] = n
         Health.event("video", "$where: ${e.errorCodeName}", "$fmt $why")
-        if (n == 3) Health.offerApp("video", "$where: the same video error again and again (${e.errorCodeName})", "$fmt\n$why\n" + DeviceFacts.line(Health.ctxOrNull() ?: return), key)
+        // (A camera or a link that doesn't answer is the network's or the camera's own: logged, never reported.)
+        // (Only failing to connect or a timeout: a 403, a missing file, no permission… are worth a report.)
+        val network = e.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ||
+            e.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ||
+            e.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_TIMEOUT
+        if (n == 3 && !network) Health.offerApp("video", "$where: the same video error again and again (${e.errorCodeName})", "$fmt\n$why\n" + DeviceFacts.line(Health.ctxOrNull() ?: return), key)
         // The background's and the screensaver's videos (never a camera: a decoder that can't start there is often
         // one too many at once): an HEVC file that fails to decode means this TV's HEVC decoder can't be trusted
         // (#53: OMX.MS.HEVC.Decoder on a Fire TV, a green picture), so only H.264 plays here from now on.

@@ -112,6 +112,12 @@ fun LibraryScreen(app: GlassApp, onTopUp: (() -> Unit)? = null, active: Boolean 
                 else Trailers.play("lib:" + item.key, got.first, got.second, overlay = true)
             }
         }
+        // Gemini (GitHub build, a key): what happened before the episode in progress, and why a pick was picked.
+        if (com.glasslauncher.tv.ui.AskUi.available(app) && item.type == "series" && item.sub.contains("E"))
+            opts += "Previously on  ✦" to { com.glasslauncher.tv.ui.AskUi.answer(app, item.name + " · " + item.sub, { ask = it }) {
+                com.glasslauncher.tv.data.AiMore.recap(app.settings, item.name, item.year, item.sub) } }
+        if (item.overview.isNotBlank() && com.glasslauncher.tv.ui.AskUi.available(app) && item.key in com.glasslauncher.tv.ui.AskUi.picked)
+            opts += "Why this one  ✦" to { ask = com.glasslauncher.tv.ui.AskUi.say(item.name, item.overview, app.settings.menuStyle) { ask = it } }
         // A title of a platform row isn't in the Library yet: it can be saved from here.
         if (remove != null) opts += "Remove" to remove
         else if (!app.library.has(item.key)) opts += "Save to the Library" to { app.library.toggle(item); toast(ctx, "Saved · ${item.name}") }
@@ -156,7 +162,16 @@ private fun LibraryPage(app: GlassApp, onTopUp: (() -> Unit)?, active: Boolean, 
     LaunchedEffect(active, st.libraryPlatforms, st.libraryPlatformRows, st.libraryColumns, st.watchCountry, st.tmdbToken) {
         if (active) withContext(Dispatchers.IO) { runCatching { app.platformRows.refresh() }.onFailure { com.glasslauncher.tv.data.Glog.w("Platform rows", it) } }
     }
-    val plat = if (st.libraryPlatforms == com.glasslauncher.tv.data.PlatformRows.OFF) emptyList() else platAll
+    // *Picked for you* (Gemini, GitHub build, with a key): from what you saved and are watching; asked once a day.
+    val aiSeeds = remember(saved, cwItems, nuvioAll) { (cwItems + saved + nuvioAll).distinctBy { it.id }.take(25).map { it.name + (if (it.type == "movie") " (film)" else " (series)") } }
+    val picks by androidx.compose.runtime.produceState<List<HeroItem>>(emptyList(), active, st.libraryAi, aiSeeds) {
+        if (active && st.libraryAi && com.glasslauncher.tv.data.AiMore.on(st)) value = withContext(Dispatchers.IO) {
+            runCatching { com.glasslauncher.tv.data.AiMore.picks(app.http, st, aiSeeds) }.getOrNull().orEmpty()
+                .also { l -> com.glasslauncher.tv.ui.AskUi.picked.addAll(l.map { it.key }) } }
+    }
+    val pickRow = if (picks.isEmpty()) emptyList() else listOf(com.glasslauncher.tv.data.PlatformRows.Row(
+        com.glasslauncher.tv.data.PlatformRows.Service("ai", "Picked for you", emptyList(), ""), picks))
+    val plat = pickRow + (if (st.libraryPlatforms == com.glasslauncher.tv.data.PlatformRows.OFF) emptyList() else platAll)
     val savedKeys = remember(saved) { saved.map { it.key }.toSet() }
     // The same title in several lists shows once: saved here, then Nuvio, then Trakt.
     val nuvio = if (st.libraryNuvio) nuvioAll.filterNot { it.key in savedKeys } else emptyList()
@@ -465,7 +480,7 @@ private fun LibraryPage(app: GlassApp, onTopUp: (() -> Unit)?, active: Boolean, 
                 }
             }
             plat.forEachIndexed { r, row ->
-                item(span = { GridItemSpan(maxLineSpan) }, key = "ph:" + row.service.key) { Section("On ${row.service.name}", s) }
+                item(span = { GridItemSpan(maxLineSpan) }, key = "ph:" + row.service.key) { Section(if (row.service.key == "ai") "Picked for you  ✦" else "On ${row.service.name}", s) }
                 itemsIndexed(row.items, key = { _, it -> "p:" + row.service.key + ":" + it.key }) { i, it ->
                     Poster(it, s, st.libraryTitles, up("p$r", i).then(topReq("p$r", i)).then(keep("p$r", i)).then(if (r == 0 && i == 0 && ownEmpty && cw.isEmpty()) Modifier.focusRequester(first) else Modifier),
                         onOpen = { NuvioLaunch.open(ctx, st, app.http, it) }, onRemove = null)

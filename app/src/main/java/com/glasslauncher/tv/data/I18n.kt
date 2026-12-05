@@ -12,7 +12,9 @@ object I18n {
     /** Set once by the app: the language's file is read from its assets. Without it (unit tests) only the table counts. */
     @Volatile var assets: android.content.res.AssetManager? = null
     @Volatile var lang: String = "en"
-        set(v) { val was = field; field = v; load(v); if (was != v) rev.intValue++ }
+        // (The words are read first and the language set after: another thread (the phone page's) asking between the two
+        // got the new language's table with the old one's words, and kept it.)
+        set(v) { val was = field; load(v); field = v; synchronized(built) { built.clear() }; if (was != v) rev.intValue++ }
     /**
      * The locale for a date written in words (the large clock's, the menu's, the screensaver's, the island's, the top
      * bar's): the days' and months' names in Glassio's language, with Western digits. They were English in every
@@ -26,11 +28,12 @@ object I18n {
     val LANGS = linkedMapOf(
         "en" to "English", "ar" to "العربية", "fa" to "فارسی", "tr" to "Türkçe", "fr" to "Français",
         "es" to "Español", "de" to "Deutsch", "ru" to "Русский", "pt" to "Português",
+        "it" to "Italiano", "ja" to "日本語", "hi" to "हिन्दी", "ms" to "Bahasa Melayu",
     )
     /** The TV's own language, when Glassio has it; else English. */
     fun deviceLang(): String = runCatching { android.content.res.Resources.getSystem().configuration.locales[0].language }.getOrNull()
         ?.let { if (it == "iw") "he" else it }?.takeIf { it in LANGS } ?: "en"
-    private val COLS = listOf("ar", "fa", "tr", "fr", "es", "de", "ru", "pt")
+    private val COLS = listOf("ar", "fa", "tr", "fr", "es", "de", "ru", "pt", "it", "ja", "hi", "ms")
 
     /** The chosen language's words from its file, and the language they are for. */
     @Volatile private var words: Map<String, String> = emptyMap()
@@ -41,10 +44,17 @@ object I18n {
         val a = assets ?: return
         if (code == wordsOf) return
         words = if (code == "en") emptyMap() else runCatching {
-            a.open("i18n/$code.tsv").bufferedReader().useLines { lines -> parse(lines) }
+            a.open("i18n/$code.tsv").bufferedReader().useLines { lines -> parse(lines) } +
+                // (The GitHub build's own words: Gemini's helpers. The file isn't in the Play build.)
+                (if (Store.PLAY) emptyMap() else runCatching { a.open("i18n/$code.github.tsv").bufferedReader().useLines { lines -> parse(lines) } }.getOrDefault(emptyMap()))
         }.onFailure { Glog.w("Language $code", it) }.getOrDefault(emptyMap())
+        templates = templatesOf(words)
+        synchronized(built) { built.clear() }
         wordsOf = code
     }
+
+    /** Unit tests: the words as if read from a language's file. */
+    fun useForTest(w: Map<String, String>) { words = w; templates = templatesOf(w); synchronized(built) { built.clear() } }
 
     fun parse(lines: Sequence<String>): Map<String, String> {
         val m = HashMap<String, String>(2048)
@@ -61,16 +71,76 @@ object I18n {
     fun tr(s: String): String {
         if (lang == "en" || s.isBlank()) return s
         val col = COLS.indexOf(lang).takeIf { it >= 0 } ?: return s
+        whole(s, col)?.let { return it }
+        // A text put together on the way to the screen ("On · 30 s", "12 videos", "Sign out of Trakt?"): worked out
+        // once and kept, since it is asked for again at every drawing.
+        if (s.length > 400) return s
+        synchronized(built) { if (builtFor != lang) { built.clear(); builtFor = lang }; built[s] }?.let { return it }
+        val made = compose(s, col) ?: s
+        synchronized(built) { if (built.size >= 800) built.clear(); built[s] = made }
+        return made
+    }
+
+    /** The text as one key: itself, a row under another ("  · Name"), a link ("→ Name"), or with spaces around it. */
+    private fun whole(s: String, col: Int): String? {
         find(s, col)?.let { return it }
-        // A row under another ("  · Name"), a link ("→ Name"), or the same words with spaces around them.
         if (s.startsWith("  · ")) find(s.removePrefix("  · "), col)?.let { return "  · $it" }
         if (s.startsWith("→ ")) find(s.removePrefix("→ "), col)?.let { return "→ $it" }
         val t = s.trim()
-        if (t.length != s.length) find(t, col)?.let { return s.replace(t, it) }
-        return s
+        if (t.length != s.length && t.isNotEmpty()) find(t, col)?.let { return s.replace(t, it) }
+        return null
     }
 
-    // English | Arabic | Persian | Turkish | French | Spanish | German | Russian | Portuguese
+    private val built = HashMap<String, String>()
+    private var builtFor = ""
+    private val NUMBER = Regex("\\d+(?:[.,]\\d+)?")
+
+    /** Parts joined with " · " each in turn; then the text with its numbers taken out ("{n} min"); then a sentence around a name. */
+    private fun compose(s: String, col: Int): String? {
+        if (" · " in s) {
+            var any = false
+            val parts = s.split(" · ").map { p -> (whole(p, col) ?: one(p, col))?.also { any = true } ?: p }
+            return if (any) parts.joinToString(" · ") else null
+        }
+        return one(s.trim(), col)?.let { if (s.trim().length == s.length) it else s.replace(s.trim(), it) }
+    }
+
+    private fun one(s: String, col: Int): String? {
+        if (s.isEmpty()) return null
+        // Numbers: the key has {n} where each stands, the translation gets them back in the same order.
+        val nums = NUMBER.findAll(s).map { it.value }.toList()
+        if (nums.isNotEmpty() && nums.size <= 4) find(NUMBER.replace(s, "{n}"), col)?.let { return fill(it, nums) }
+        // A name or any other value inside a sentence.
+        if (s.length < 6 || ' ' !in s) return null
+        for (t in templates) {
+            if (!s.startsWith(t.head) || !s.endsWith(t.tail)) continue
+            val m = t.rx.matchEntire(s) ?: continue
+            val values = m.groupValues.drop(1)
+            // (Words on one side only, "Update {n}", "{n} videos": the value must be one word, or a title like "Update
+            // on the war" took it. The values themselves are names: never translated, "Remove “Home”?" kept its Home.)
+            if ((t.head.isBlank() || t.tail.isBlank()) && values.any { v -> v.any { it.isWhitespace() } }) continue
+            return fill(t.out, values)
+        }
+        return null
+    }
+
+    private fun fill(translated: String, values: List<String>): String? {
+        val parts = translated.split("{n}")
+        if (parts.size != values.size + 1) return null
+        return buildString { parts.forEachIndexed { i, p -> append(p); if (i < values.size) append(values[i]) } }
+    }
+
+    /** The sentences with a value inside ("Sign out of {n}?"), from the language's file: enough fixed words to be told apart. */
+    private class Template(val head: String, val tail: String, val rx: Regex, val out: String)
+    @Volatile private var templates: List<Template> = emptyList()
+    private fun templatesOf(words: Map<String, String>): List<Template> = words.entries.mapNotNull { (k, v) ->
+        if ("{n}" !in k) return@mapNotNull null
+        val parts = k.split("{n}")
+        if (parts.sumOf { p -> p.count { it.isLetter() } } < 5) return@mapNotNull null
+        runCatching { Template(parts.first(), parts.last(), Regex(parts.joinToString("(.+?)") { Regex.escape(it) }, RegexOption.DOT_MATCHES_ALL), v) }.getOrNull()
+    }.sortedByDescending { it.head.length + it.tail.length }
+
+    // English | Arabic | Persian | Turkish | French | Spanish | German | Russian | Portuguese | Italian | Japanese | Hindi | Malay
     private val TABLE: Map<String, List<String>> = """
 Settings|الإعدادات|تنظیمات|Ayarlar|Réglages|Ajustes|Einstellungen|Настройки|Ajustes
 Connections|الاتصالات|اتصال‌ها|Bağlantılar|Connexions|Conexiones|Verbindungen|Подключения|Conexões

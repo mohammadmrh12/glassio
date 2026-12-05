@@ -287,7 +287,7 @@ object SaverWidgets {
         when {
             // (A room's lights: on and off straight, the adjusting needs the board's keys.)
             w.kind == "shortcut" && a.startsWith("hue:") -> com.glasslauncher.tv.data.RemoteMap.run(app, com.glasslauncher.tv.data.RemoteMap.Map(0, a, w.o("label", "")))
-            w.kind in setOf("shortcut", "music", "background", "matches", "daily", "news", "photos") -> widgetOk(app, w, {}, { hide() })
+            w.kind in setOf("shortcut", "music", "background", "matches", "daily", "news", "photos", "ai") || w.kind in NET_KINDS -> widgetOk(app, w, {}, { hide() })
             // The rest (a game, a note …) on the board in Glassio: the screensaver ends.
             else -> {
                 hide()

@@ -160,6 +160,7 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
         super.onCreate()
         // (Every state kept outside a screen, made before anything is drawn: see warmStates, #39.)
         com.glasslauncher.tv.ui.warmStates()
+        com.glasslauncher.tv.data.AiMore.init(this)
         com.glasslauncher.tv.data.NetState.watch(this)
         // A launcher must never vanish silently: keep the last crash for Settings → About.
         val previous = Thread.getDefaultUncaughtExceptionHandler()
@@ -271,8 +272,6 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
         http = Http(this)
         // Settings made for this kind of TV (built in, and a small file read once a day): late, never at the start.
         com.glasslauncher.tv.data.RemoteRules.start(this)
-        // (GitHub build: once a day, this TV counted among Glassio's users.)
-        com.glasslauncher.tv.data.UsagePing.start(this)
         icons = IconStore(this)
         packs = IconPacks(this)
         // The TV's inputs known from last time, before the dock is built (so an input's icon is there at once).

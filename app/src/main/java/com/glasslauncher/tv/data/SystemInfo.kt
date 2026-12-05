@@ -18,7 +18,38 @@ object SystemInfo {
     data class Snap(
         val ip: String = "", val cpu: Int = -1, val gpu: String = "",
         val ramUsed: Long = 0, val ramTotal: Long = 0, val storeUsed: Long = 0, val storeTotal: Long = 0, val tempC: Int = -1,
+        /** The network: the Wi-Fi's name, or "Ethernet". */
+        val net: String = "",
     )
+
+    @Volatile private var ssid = ""
+    @Volatile private var ssidAt = 0L
+
+    /** The network's name: Ethernet, or the Wi-Fi's (Android hides it from apps without the location permission: then
+     *  asked of the TV's shell, once a minute, where TV access works). */
+    private fun network(ctx: Context): String = runCatching {
+        val cm = ctx.getSystemService(ConnectivityManager::class.java)
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return@runCatching ""
+        when {
+            caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
+            caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) -> {
+                val own = if (android.os.Build.VERSION.SDK_INT >= 29) (caps.transportInfo as? android.net.wifi.WifiInfo)?.ssid else null
+                    ?: @Suppress("DEPRECATION") ctx.applicationContext.getSystemService(android.net.wifi.WifiManager::class.java)?.connectionInfo?.ssid
+                val clean = own?.trim('"')?.takeIf { it.isNotBlank() && it != "<unknown ssid>" }
+                clean ?: run {
+                    // (Not in the Play build: Android keeps the name behind the location permission.)
+                    if (!Store.PLAY && System.currentTimeMillis() - ssidAt > 60_000 && LocalShell.worked(ctx)) {
+                        ssidAt = System.currentTimeMillis()
+                        LocalShell.run(ctx, "cmd wifi status 2>/dev/null | head -20").getOrNull()?.let { out ->
+                            Regex("SSID: \"([^\"]+)\"|connected to \"([^\"]+)\"").find(out)?.groupValues?.drop(1)?.firstOrNull { it.isNotBlank() }?.let { ssid = it }
+                        }
+                    }
+                    ssid.ifBlank { "Wi-Fi" }
+                }
+            }
+            else -> ""
+        }
+    }.getOrDefault("")
 
     private var last: LongArray? = null
     /** The last numbers read: the menu shows them at once while new ones are read. */
@@ -57,7 +88,7 @@ object SystemInfo {
         }
         val prev = latest
         if (!cpuAndGpu && prev != null) { cpu = prev.cpu; gpu = prev.gpu; temp = prev.tempC }
-        return Snap(ip, cpu, gpu, mi.totalMem - mi.availMem, mi.totalMem, storeUsed, storeTotal, temp).also { latest = it }
+        return Snap(ip, cpu, gpu, mi.totalMem - mi.availMem, mi.totalMem, storeUsed, storeTotal, temp, network(ctx)).also { latest = it }
     }
 
     fun gb(b: Long): String = if (b >= 1L shl 30) String.format(java.util.Locale.US, "%.1f GB", b / 1073741824.0) else "${b / 1048576} MB"

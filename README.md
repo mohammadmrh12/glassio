@@ -31,7 +31,7 @@ Compose. Tested on the Google TV Streamer (4K) and a 2 GB TCL; also on Google Pl
 
 ## Features
 
-Latest: **5.5.0** — fixes bugs and optimizations · on **5.4** — widgets on the screensaver (▼, games and cameras right there), Ping pong, Blocks, News, a photo
+Latest: **5.6.0** — Ask Glassio (say what you want, with your own Gemini key), your own widget from a few words, lyrics translated, clean and speed up, the VPN in the menu, thirteen languages · on **5.4** — widgets on the screensaver (▼, games and cameras right there), Ping pong, Blocks, News, a photo
 frame, five-day weather, clearer widget writing, touch on tablets · on **5.3** — widgets everywhere: a row above the dock, over any app or screensaver, pinned on the home screen;
 new widgets (prayer times, live matches, stocks, words of the day) with live alerts · on **5.2** — widgets (a board over the home screen, or as the home screen: clock, weather, now playing, a live
 camera, Hue rooms, games…), app-opening animations, Glassio checking itself (Health), sound on the screensaver, a loop
@@ -50,6 +50,9 @@ What changed in every version: [CHANGELOG](CHANGELOG.md).
   and five days, calendar, now playing, live cameras, Hue rooms, TV info, prayer times, live matches, stocks, news,
   words of the day, a photo frame, notes, shortcuts and games (Snake, 2048, Breakout, Blocks, Ping pong…), with live
   alerts for goals and prayer times.
+- **Ask Glassio** (GitHub version, with your own free Gemini key) — say what you want in your own words: it changes
+  settings, opens apps and screens, plays music, dims the lights and finds a film from a description, with Undo. Your
+  own widgets from a few words, lyrics translated under each line, and search by a description.
 - **Search** — films, series, YouTube videos and songs, opened where you can watch them.
 - **Liquid glass & your look** — real refraction, six themes, one colour for the whole look, floating icons (the dock as
   icons on their own, in your shape), app-opening animations, and short theme codes to share a look.
@@ -67,10 +70,10 @@ What changed in every version: [CHANGELOG](CHANGELOG.md).
 - **Sync between TVs** — one main TV, the others follow it live over your home network; each chooses what it takes.
 - **Smart home** — Hue lights that follow the screen, cameras with multi-view and PTZ, a doorbell pop-up, Home Assistant.
 - **TV & remote** — HDMI inputs, any remote button mapped (press, double press and hold, even buttons the TV keeps for
-  itself), the Hold Home app switcher, recent apps, a sleep timer, tidying away the TV's unneeded apps.
+  itself), the Hold Home app switcher, recent apps, a sleep timer, clean and speed up, the VPN on and off, tidying away the TV's unneeded apps.
 - **Menu** — a Control Center at the settings button: weather, TV info, a camera, widgets, inputs, themes, music, and
   every look and screensaver choice.
-- **Easy to live with** — first-run setup with QR sign-ins, backup and restore, managing from your phone, 9 languages
+- **Easy to live with** — first-run setup with QR sign-ins, backup and restore, managing from your phone, 13 languages
   (the TV's own by default), updates from GitHub, *Recommended for this TV* and Lite for weaker TVs, Glassio checking
   itself and fixing what it can (Health), touch on tablets.
 
@@ -353,9 +356,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for testing from a computer and the setti
 
 ## Privacy & security
 
-- <img src="docs/icons/shield-check.svg" width="18" alt=""> No accounts of ours, no ads. Settings stay on the TV. The GitHub version counts itself once a
-  day (version and TV model, a random install number; no address, nothing you watch): Settings → System → *Count this TV* turns it off. Reports of a problem go
-  only when you send them (or when you choose *Always*), cleaned of addresses, names and keys. [Privacy policy](docs/PRIVACY.md).
+- <img src="docs/icons/shield-check.svg" width="18" alt=""> No accounts of ours, no ads, nothing counted. Settings stay on the TV. Reports of a problem go
+  only when you send them, cleaned of addresses, names and keys. [Privacy policy](docs/PRIVACY.md).
 - <img src="docs/icons/device-mobile.svg" width="18" alt=""> The phone page answers only on your home network, and every request needs the TV's own code from its QR
   code (*New code* in Settings stops every page that had the old one).
 - <img src="docs/icons/key.svg" width="18" alt=""> Backups hold your sign-ins — keep the file private. Sync never sends sign-ins, and talks only to TVs you paired.

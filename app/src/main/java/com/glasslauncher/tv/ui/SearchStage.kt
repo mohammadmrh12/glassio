@@ -390,6 +390,24 @@ internal fun SearchStage(app: GlassApp, s: Float, bottom: Float, leave: () -> Un
         if (has) topShown = true else topScope.launch { delay(260); if (!topHas[0] && !topHas[1]) topShown = false }
     }
     val showRecent = query.isBlank() && st.searchRecent && recent.isNotEmpty() && (topShown || editing)
+    // Words that describe rather than name (three or more): Gemini's titles too, marked ✦ (GitHub build, a key).
+    // Asked once the typing has ended (the keyboard closed) or rested 2.5 s: with a remote a letter takes longer than
+    // the search's own wait, and every pause was a request (a sentence was some 25 of them). Never part of the
+    // search's own "Searching…". Put first while the selection is still on the bar; behind the titles once it is on
+    // a card (in front, the cards moved under the selection).
+    LaunchedEffect(query, editing, st.searchAi) {
+        val q = query.trim()
+        if (!st.searchAi || !com.glasslauncher.tv.data.AiMore.on(st) || !com.glasslauncher.tv.data.AiMore.describes(q)) return@LaunchedEffect
+        delay(if (editing) 2500 else 900)
+        val found = withContext(Dispatchers.IO) { runCatching { com.glasslauncher.tv.data.AiMore.searchTitles(app.http, st, q) }.getOrNull() }
+        if (found.isNullOrEmpty()) return@LaunchedEffect
+        // (After the search's own titles for these words are in: it replaces the row when they come.)
+        var n = 0
+        while (asked != q && n++ < 150) delay(100)
+        if (asked != q || query.trim() != q) return@LaunchedEffect
+        val ids = found.map { it.id }.toSet()
+        results = if (topShown || editing) found + results.filterNot { it.id in ids } else results + found.filterNot { f -> results.any { it.id == f.id } }
+    }
     // (*Same colours everywhere*, the floating icons: the bar and the earlier searches in their colour.)
     val skin = TileSkin.plate.value
     // The rows in order, each with the place the selection enters it by; ▲ ▼ go to the one before and after.
@@ -568,7 +586,8 @@ internal fun SearchStage(app: GlassApp, s: Float, bottom: Float, leave: () -> Un
                                 itemsIndexed(titles, key = { _, it -> it.key }) { i, item ->
                                     val cw = progress[Search.nameKey(item.type, item.name)]
                                     // One faint line inside the picture: the year (or the episode in progress), Film / Series, the rating.
-                                    val sub = listOf(cw?.sub?.takeIf { it.isNotBlank() } ?: item.year, I18n.tr(if (item.type == "movie") "Film" else "Series"),
+                                    // (✦: one of Gemini's titles for words that describe.)
+                                    val sub = listOf(if (item.sub == "✦") "✦" else "", cw?.sub?.takeIf { it.isNotBlank() } ?: item.year, I18n.tr(if (item.type == "movie") "Film" else "Series"),
                                         item.rating.takeIf { st.searchRating }.orEmpty()).filter { it.isNotBlank() }.joinToString("  ·  ")
                                     val wide = st.searchShape == "card"
                                     SearchCard(if (wide) item.background.ifBlank { item.poster } else item.poster.ifBlank { item.background }, item.name, sub, s,

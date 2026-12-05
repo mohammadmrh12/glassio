@@ -76,6 +76,9 @@ class MainActivity : ComponentActivity() {
                     // A trailer playing counts as watching: the screensaver waits until it ends (and the full idle
                     // time after that).
                     if (com.glasslauncher.tv.ui.Trailers.playing.value != null) lastInput = System.currentTimeMillis()
+                    // (A game in play counts too: thinking in Tic-tac-toe or a long rally isn't idle.)
+                    // (Only with a key in the last three minutes: a game left open kept the screensaver away for ever.)
+                    if (com.glasslauncher.tv.ui.WidgetsUi.gameKey != null && System.currentTimeMillis() - com.glasslauncher.tv.ui.WidgetsUi.gameKeyAt < 180_000) lastInput = System.currentTimeMillis()
                     // (Keys in Glassio's pop-up windows reach their own window, not this one: they count through
                     // GlassApp.touch. Without them the screensaver started under a pop-up in use, his video.)
                     val tapped = app.interaction.longValue
@@ -218,7 +221,7 @@ class MainActivity : ComponentActivity() {
         val cr = contentResolver
         val on = runCatching { android.provider.Settings.Secure.getInt(cr, "screensaver_enabled", 1) == 1 }.getOrDefault(false)
         val comp = runCatching { android.provider.Settings.Secure.getString(cr, "screensaver_components") }.getOrNull().orEmpty()
-        if (!on || !comp.startsWith(packageName)) return secs
+        if (!on || !com.glasslauncher.tv.data.SystemSetup.isOurs(this, comp)) return secs
         val tv = runCatching { android.provider.Settings.System.getInt(cr, "screen_off_timeout") }.getOrDefault(0)
         if (tv <= 0) return secs
         val before = ((tv - 8_000) / 1000).coerceAtLeast(10)
@@ -243,7 +246,7 @@ class MainActivity : ComponentActivity() {
         if (!on || comp.isBlank()) return false
         // Glassio's own dream: on the home screen Glassio starts it itself (a playing background video kept the
         // TV from starting it, so it never came on here).
-        if (comp.startsWith(packageName)) return false
+        if (com.glasslauncher.tv.data.SystemSetup.isOurs(this, comp)) return false
         val tv = runCatching { android.provider.Settings.System.getInt(cr, "screen_off_timeout") }.getOrDefault(Int.MAX_VALUE)
         return tv <= secs * 1000L + 5_000
     }
@@ -340,7 +343,7 @@ class MainActivity : ComponentActivity() {
         // Home pressed while we are already in front: go back to the plain home view.
         // (Not when a remote button or Hold Home asked for something: the Library, the menu, the Apps folder, an app.)
         // "keep_place": Glassio bringing itself back as it was (a song started from the search plays in its app).
-        val asked = listOf("open_library", "open_menu", "open_folder", "open_app", "open_search", "open_widgets", "keep_place").any { intent.hasExtra(it) }
+        val asked = listOf("open_library", "open_menu", "open_folder", "open_app", "open_search", "open_ask", "open_widgets", "keep_place").any { intent.hasExtra(it) }
         if (intent.hasCategory(Intent.CATEGORY_HOME) && !asked) {
             screen = Screen.Home
             // (The widgets' board opened over the home screen goes too: Home is the home screen. As the home screen

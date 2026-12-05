@@ -68,7 +68,7 @@ object Profiles {
      * Hue, cameras and the doorbell, Home Assistant, the remote's buttons, the inputs, Nuvio's link, updates, start-up,
      * app locks, the keys of outside services), not how Glassio looks or what it shows.
      */
-    private val DEVICE = setOf("crashAutoSend", "autoReports", "selfTune", "usageCount", "hevcFailed", "photoFavs", 
+    private val DEVICE = setOf("vpnApp", "crashAutoSend", "autoReports", "selfTune", "usageCount", "hevcFailed", "photoFavs", 
         // Performance and storage (what this TV can carry)
         "perfMode", "perfOwn", "heroAutoplayWhere", "pageScale", "memTier", "glassRes", "imageQuality", "prefetchDepth", "cacheMb", "saverCache", "saverCacheGb",
         "photoCacheMb", "bgAerialQuality", "saverQuality", "multiQuality", "cameraDecoder",
@@ -86,7 +86,7 @@ object Profiles {
         // App locks (a profile must not be a way around them)
         "lockCode", "lockedApps", "lockHintOn", "lockHint",
         // Keys of outside services
-        "tmdbToken", "unsplashKey", "redditAppId", "pexelsKey", "pixabayKey", "footballDataKey", "apiFootballKey",
+        "tmdbToken", "unsplashKey", "redditAppId", "pexelsKey", "pixabayKey", "geminiKey", "footballDataKey", "apiFootballKey",
         // Where the TV is: the country its streaming offers are read for
         "watchCountry",
     )

@@ -1,5 +1,6 @@
 package com.glasslauncher.tv.ui
 
+import kotlinx.coroutines.async
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -68,7 +69,14 @@ internal fun prayerDay(lat: Double, lng: Double, w: Widget): PrayerDay {
 
 private fun nowMinutes(): Double { val c = java.util.Calendar.getInstance(); return c.get(java.util.Calendar.HOUR_OF_DAY) * 60.0 + c.get(java.util.Calendar.MINUTE) + c.get(java.util.Calendar.SECOND) / 60.0 }
 
-private fun left(min: Double): String { val m = kotlin.math.ceil(min).toInt(); return if (m >= 60) "${m / 60} h ${m % 60} min" else "$m min" }
+// (The whole "in 1 h 20 min" goes through the translation as one sentence, numbers taken out: "in" alone was a word no
+// language had, and the hours and minutes stayed English, a Reddit report.)
+private fun left(min: Double): String {
+    val m = kotlin.math.ceil(min).toInt()
+    val t = if (m >= 60) I18n.tr("in {n} h {n} min") else I18n.tr("in {n} min")
+    val v = if (m >= 60) listOf(m / 60, m % 60) else listOf(m)
+    return v.fold(t) { acc, n -> acc.replaceFirst("{n}", n.toString()) }
+}
 
 @Composable
 internal fun PrayerBody(app: GlassApp, w: Widget, s: Float, ink: Color, soft: Color, accent: Color, now: Long) {
@@ -99,7 +107,7 @@ internal fun PrayerBody(app: GlassApp, w: Widget, s: Float, ink: Color, soft: Co
             Head(I18n.tr("Next prayer"), accent, s)
             Plain(nx?.let { name(it.first) } ?: "", color = ink, fontSize = (17 * s).sp, fontWeight = FontWeight.SemiBold)
             Plain(nx?.let { time(it.first) } ?: "—", color = ink, fontSize = (30 * s).sp, fontWeight = FontWeight.Light, style = TextStyle(shadow = sh))
-            Plain(nx?.let { I18n.tr("in") + " " + left(it.second) } ?: "", color = soft, fontSize = (10 * s).sp, fontWeight = FontWeight.SemiBold)
+            Plain(nx?.let { left(it.second) } ?: "", color = soft, fontSize = (10 * s).sp, fontWeight = FontWeight.SemiBold)
         } }
         else -> {
             val list = @Composable { big: Float ->
@@ -119,7 +127,7 @@ internal fun PrayerBody(app: GlassApp, w: Widget, s: Float, ink: Color, soft: Co
                     Spacer(Modifier.height((4 * s).dp))
                     Plain(nx?.let { name(it.first) } ?: "", color = ink, fontSize = (15 * s).sp, fontWeight = FontWeight.SemiBold)
                     Plain(nx?.let { time(it.first) } ?: "—", color = ink, fontSize = (28 * s).sp, fontWeight = FontWeight.Light, style = TextStyle(shadow = sh))
-                    Plain(nx?.let { I18n.tr("in") + " " + left(it.second) } ?: "", color = soft, fontSize = (10 * s).sp, fontWeight = FontWeight.SemiBold)
+                    Plain(nx?.let { left(it.second) } ?: "", color = soft, fontSize = (10 * s).sp, fontWeight = FontWeight.SemiBold)
                 }
                 Spacer(Modifier.width((12 * s).dp))
                 Box(Modifier.weight(1f)) { list(1f) }
@@ -131,7 +139,7 @@ internal fun PrayerBody(app: GlassApp, w: Widget, s: Float, ink: Color, soft: Co
                     Spacer(Modifier.width((8 * s).dp))
                     Plain(nx?.let { time(it.first) } ?: "—", color = ink, fontSize = (18 * s).sp, fontWeight = FontWeight.Light)
                 }
-                Plain(nx?.let { I18n.tr("in") + " " + left(it.second) } ?: "", color = soft, fontSize = (11 * s).sp, fontWeight = FontWeight.SemiBold)
+                Plain(nx?.let { left(it.second) } ?: "", color = soft, fontSize = (11 * s).sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height((12 * s).dp))
                 list(1.35f)
             }
@@ -169,7 +177,10 @@ internal fun MatchesBody(app: GlassApp, w: Widget, s: Float, ink: Color, soft: C
             val cols = when (w.size) { "s", "t" -> 1; "xl" -> 3; else -> 2 }
             Column(Modifier.weight(1f).padding(top = (4 * s).dp), verticalArrangement = Arrangement.spacedBy((6 * s).dp)) {
                 for (row in list.chunked(cols)) Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy((8 * s).dp)) {
-                    for (m in row) MatchTile(m, s, ink, soft, h24, Modifier.weight(1f).fillMaxHeight())
+                    row.forEachIndexed { i, m ->
+                        if (i > 0) Box(Modifier.width(1.dp).fillMaxHeight(0.7f).align(Alignment.CenterVertically).background(soft.copy(alpha = 0.25f)))
+                        MatchTile(m, s, ink, soft, h24, Modifier.weight(1f).fillMaxHeight())
+                    }
                     repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
@@ -216,6 +227,28 @@ private fun Badge(url: String, size: Float) {
 @Composable
 internal fun MatchTile(m: Matches.Match, s: Float, ink: Color, soft: Color, h24: Boolean, modifier: Modifier, big: Float = 1f) {
     androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
+        // (Two games side by side leave each tile narrow: the time between the badges then crowded them and cut the
+        // names to "Al…" (his photo). There the badges and names stand on top and the time under them.)
+        if (maxWidth.value < maxHeight.value * 2.3f) {
+            val badge = minOf(maxHeight.value * 0.36f, maxWidth.value * 0.3f, 60f * s).coerceAtLeast(14f)
+            val name = (badge * 0.24f).coerceIn(7f * s, 10.5f * s)
+            val pre = m.state == "pre" || m.state == "off"
+            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                    for (t in listOf(m.home, m.away)) Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Badge(t.logo, badge)
+                        Spacer(Modifier.height((3 * s).dp))
+                        Plain(t.short.ifBlank { t.name }, color = ink, fontSize = name.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                            overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                    }
+                }
+                Spacer(Modifier.height((4 * s).dp))
+                Plain(if (pre) startTime(m, h24) else m.score(), color = ink, fontSize = ((if (pre || m.hsText != null) 0.36f else 0.46f) * badge * big).coerceAtLeast(9f * s).sp,
+                    fontWeight = FontWeight.Bold, maxLines = 1, textAlign = TextAlign.Center)
+                Plain(if (m.state == "pre") startDay(m) else stateText(m, h24), color = if (m.live) Color(0xFFFF453A) else soft, fontSize = (name * 0.9f).sp,
+                    fontWeight = FontWeight.Medium, maxLines = 1, textAlign = TextAlign.Center)
+            }
+        } else {
         // (As big as the tile lets them be, his ask: the names go under them.)
         val badge = minOf(maxHeight.value * 0.6f, maxWidth.value * 0.34f, 72f * s).coerceAtLeast(14f)
         // (Small enough for "Coventry" or "Nottingham" under its badge in the widget's wide size.)
@@ -233,6 +266,7 @@ internal fun MatchTile(m: Matches.Match, s: Float, ink: Color, soft: Color, h24:
                 Plain(if (m.state == "pre") startDay(m) else stateText(m, h24), color = if (m.live) Color(0xFFFF453A) else soft, fontSize = (name * 0.9f * big.coerceAtMost(1.3f)).sp, fontWeight = FontWeight.Bold, maxLines = 1)
             }
             side(m.away, Modifier.weight(1f))
+        }
         }
     }
 }
@@ -401,6 +435,10 @@ internal object LiveAlerts {
     fun nextPrayerMode(app: GlassApp) { val l = PRAYER_MODES.map { it.first }; set(app, "prayer", "alert", l[(l.indexOf(prayerMode(app.settings)) + 1).mod(l.size)]) }
     fun matchModeName(st: Settings) = MATCH_MODES.firstOrNull { it.first == matchMode(st) }?.second ?: "Off"
     fun prayerModeName(st: Settings) = PRAYER_MODES.firstOrNull { it.first == prayerMode(st) }?.second ?: "Off"
+    /** How long an alert stays on screen (his ask), per kind: seconds. */
+    val SECS = listOf(5, 10, 15, 20, 30, 60)
+    fun secsName(st: Settings, kind: String) = "${secs(st, kind)} s"
+    fun nextSecs(app: GlassApp, kind: String) { val now = secs(app.settings, kind); set(app, kind, "secs", (SECS.firstOrNull { it > now } ?: SECS.first()).toString()) }
 
     // ---- The camera pinned on the home screen: which one (his ask; it was always the first) ----
     fun pinnedCam(st: Settings) = Widgets.list(st).firstOrNull { it.kind == "camera" && Widgets.pinned(it) }
@@ -421,12 +459,12 @@ internal object LiveAlerts {
             ?: Matches.Match("test", "esp.1", Matches.Team("Real Madrid", "RMA", "https://a.espncdn.com/i/teamlogos/soccer/500/86.png"),
                 Matches.Team("Barcelona", "BAR", "https://a.espncdn.com/i/teamlogos/soccer/500/83.png"), 1, 0, "in", "67'", System.currentTimeMillis(), emptyList(), "test")
         val g = Matches.Match(m.id, m.league, m.home, m.away, (m.hs ?: 0) + 1, m.aws ?: 0, "in", "67'", m.start, m.events, m.source)
-        Notice.show(app, Notice.Card(Matches.league(g.league)?.name ?: I18n.tr("Matches"), "Goal! " + g.home.name, "A test alert · 67'", listOf(g.home.logo, g.away.logo), 10, null, g),
+        Notice.show(app, Notice.Card(Matches.league(g.league)?.name ?: I18n.tr("Matches"), "Goal! " + g.home.name, "A test alert · 67'", listOf(g.home.logo, g.away.logo), secs(app.settings, "matches"), null, g),
             get(app.settings, "matches", "sound", "0") == "1")
     }
     fun testPrayer(app: GlassApp) {
         val st = app.settings
-        Notice.show(app, Notice.Card(I18n.tr("Prayer times"), I18n.tr("Time for") + " " + I18n.tr("Maghrib"), "A test alert · " + st.weatherPlace, emptyList(), 10, null),
+        Notice.show(app, Notice.Card(I18n.tr("Prayer times"), I18n.tr("Time for") + " " + I18n.tr("Maghrib"), "A test alert · " + st.weatherPlace, emptyList(), secs(st, "prayer"), null),
             get(st, "prayer", "sound", "0") == "1")
     }
 }
@@ -467,8 +505,21 @@ internal object WidgetWatch {
         Matches.onAlert = { title, line, pics, m ->
             val w = Widgets.list(st).firstOrNull { it.kind == "matches" }
             val p = w?.o("player", "").orEmpty()
-            Notice.show(app, Notice.Card(Matches.league(m.league)?.name ?: I18n.tr("Matches"), title, line, pics, 10,
+            val head = Matches.league(m.league)?.name ?: I18n.tr("Matches")
+            fun post(l: String) = Notice.show(app, Notice.Card(head, title, l, pics, secs(st, "matches"),
                 if (p.isNotBlank()) ({ com.glasslauncher.tv.data.NuvioLaunch.openApp(app, p); Unit }) else null, m), w?.on("sound", false) == true)
+            // At full time, Gemini's one line on the game (GitHub build, a key; 6 s at most, else the alert as it was).
+            // (Only the final whistle's own alert: a goal told in the same reading as the whistle keeps its own line.)
+            if (m.state == "post" && title == "Full-time" && st.matchesAi && com.glasslauncher.tv.data.AiMore.on(st) && !com.glasslauncher.tv.data.Store.PLAY)
+                com.glasslauncher.tv.data.Bg.io("glass-match-line") {
+                    // (Asked on its own thread and waited for six seconds, not more: a wait inside the asking itself
+                    // only ended with the request, up to a minute and a half later.)
+                    val asking = com.glasslauncher.tv.data.Bg.scope.async(kotlinx.coroutines.Dispatchers.IO) {
+                        runCatching { com.glasslauncher.tv.data.AiMore.matchLine(st, m, head) }.getOrNull() }
+                    val got = kotlinx.coroutines.withTimeoutOrNull(6_000) { asking.await() }
+                    main.post { post(got ?: line) }
+                }
+            else post(line)
         }
         // (The row's own widgets, once, here at the start: never while the home screen is drawn.)
         Widgets.initRow(st)
@@ -505,7 +556,7 @@ internal object WidgetWatch {
                             if (since < 1.0 && told.add("$date|$i")) {
                                 val h24 = when (pw.o("h24", "")) { "1" -> true; "0" -> false; else -> st.clock24h }
                                 val title = if (before == 0) I18n.tr("Time for") + " " + I18n.tr(Prayer.NAMES[i]) else I18n.tr(Prayer.NAMES[i]) + " " + I18n.tr("in") + " $before min"
-                                main.post { Notice.show(app, Notice.Card(I18n.tr("Prayer times"), title, Prayer.clock(t, h24) + " · " + st.weatherPlace, emptyList(), 12, null), pw.on("sound", false)) }
+                                main.post { Notice.show(app, Notice.Card(I18n.tr("Prayer times"), title, Prayer.clock(t, h24) + " · " + st.weatherPlace, emptyList(), secs(st, "prayer"), null), pw.on("sound", false)) }
                             }
                         }
                     }
@@ -640,7 +691,7 @@ internal fun WidgetsRowStage(app: GlassApp, s: Float, bottom: Float, sideMargin:
     val okFlags = androidx.compose.runtime.remember { booleanArrayOf(false, false) }
     // (Two cells high whatever it is on the board: a big one shows as its wide size, a tiny one as its small size.)
     fun rowSize(w: Widget): String { val k = Widgets.kind(w.kind); return when (w.size) { "t", "s" -> if ("s" in k.sizes) "s" else w.size; else -> if ("m" in k.sizes) "m" else if ("s" in k.sizes) "s" else w.size } }
-    val here = setOf("shortcut", "background", "matches", "daily", "news", "photos")
+    val here = setOf("shortcut", "background", "matches", "daily", "news", "photos", "ai")
     // (A game starts as it opens: OK on it in the row opened the board only, his report.)
     fun open(w: Widget) { WidgetsUi.after.value = w.id; WidgetsUi.open(ctx, 0); if (w.kind in Widgets.GAMES) WidgetsUi.game.value = w.id }
     // ([eat]: the release of the held OK that picked it up; from the menu there is none, the menu's row took it.)
@@ -648,6 +699,8 @@ internal fun WidgetsRowStage(app: GlassApp, s: Float, bottom: Float, sideMargin:
     // (Added to the row only, not the board; the new one is selected when the store closes.)
     fun store() { dialog = PickDialog("Add to the row", "OK adds it", Widgets.KINDS.map { k -> PickRow(k.name, k.what, { "＋" }) {
         // (A shortcut asks for its job first: added bare it was a dead tile, the review.)
+        if (k.key == "ai") { dialog = AiMaking.studio(app, { dialog = it }) { t -> dialog = null
+            Widgets.add(st, "ai", mapOf("board" to "0", "row" to "1", "ask" to t))?.let { focusNext.value = it.id; AiMaking.make(app, it.id, t) } }; return@PickRow }
         if (k.key == "shortcut") { dialog = shortcutPicker(app) { a, name -> dialog = null; Widgets.add(st, "shortcut", mapOf("board" to "0", "row" to "1", "act" to a, "label" to name))?.let { focusNext.value = it.id } }; return@PickRow }
         Widgets.add(st, k.key, mapOf("board" to "0", "row" to "1"))?.let { focusNext.value = it.id }; dialog = null
         toast(ctx, I18n.tr(k.name) + " · " + I18n.tr("added")) } }, st.menuStyle) }
@@ -869,3 +922,6 @@ internal fun PhotoFrameBody(app: GlassApp, w: Widget, s: Float, ink: Color, soft
         coil3.compose.AsyncImage(model = u, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize())
     }
 }
+
+/** Seconds an alert of [kind] ("matches", "prayer") stays on screen: 10 for a game, 12 for a prayer unless set. */
+internal fun secs(st: Settings, kind: String): Int = LiveAlerts.get(st, kind, "secs", if (kind == "prayer") "12" else "10").toIntOrNull()?.coerceIn(3, 120) ?: 10

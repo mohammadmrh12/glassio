@@ -138,7 +138,7 @@ object Inputs {
             val la = raw.removePrefix("cec:").substringBefore(':')
             // At once on screen, while the TV switches (the device itself takes a moment to answer).
             list.value.firstOrNull { it.id == raw }?.let { i ->
-                android.os.Handler(android.os.Looper.getMainLooper()).post { android.widget.Toast.makeText(ctx, "Switching to ${i.label}…", android.widget.Toast.LENGTH_SHORT).show() }
+                android.os.Handler(android.os.Looper.getMainLooper()).post { android.widget.Toast.makeText(ctx, com.glasslauncher.tv.data.I18n.tr("Switching to ${i.label}…"), android.widget.Toast.LENGTH_SHORT).show() }
             }
             LocalShell.quick(ctx, "cmd hdmi_control deviceselect $la")
             true

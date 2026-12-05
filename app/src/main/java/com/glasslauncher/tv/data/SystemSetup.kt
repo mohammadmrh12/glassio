@@ -9,6 +9,40 @@ import android.content.Intent
  * Used by the setup's System step (Settings → System has the same switches one by one).
  */
 object SystemSetup {
+    /**
+     * Glassio's *Starts after* made the TV's own time too, while Glassio is the TV's screensaver (his report: 10 min chosen
+     * in the menu, the screensaver came after 30 s: the TV's own time was 30 s, and the home screen starts a little before
+     * the TV's so that the TV never starts its own over it, so the shorter one always won). The TV's is set 8 s later than
+     * Glassio's, the home screen's head start. Through TV access (a TV setting an app can't write); Off leaves the TV's.
+     */
+    @Volatile private var saverJob: kotlinx.coroutines.Job? = null
+    fun matchTvSaver(app: com.glasslauncher.tv.GlassApp) {
+        if (app.settings.idleSeconds <= 0 || !ourSaver(app) || !LocalShell.worked(app)) return
+        // (One write, of the time chosen last: quick presses of the row each started their own and could land out of order.)
+        saverJob?.cancel()
+        saverJob = Bg.io("glass-saver-time") {
+            kotlinx.coroutines.delay(600)
+            val secs = app.settings.idleSeconds
+            if (secs <= 0 || !ourSaver(app)) return@io
+            val want = secs * 1000L + 8_000L
+            val now = runCatching { android.provider.Settings.System.getInt(app.contentResolver, "screen_off_timeout").toLong() }.getOrDefault(0L)
+            if (now == want) return@io
+            LocalShell.run(app, "settings put system screen_off_timeout $want").onSuccess { Glog.i("Screensaver: the TV's own time set to ${want / 1000} s (was ${now / 1000} s)") }
+                .onFailure { Glog.w("Screensaver: the TV's own time", it) }
+        }
+    }
+
+    /**
+     * This very build is the TV's screensaver, and it is on. By package name, whole: "com.glasslauncher.tv" is the start of
+     * the Play build's "com.glasslauncher.tv.play" too.
+     */
+    fun ourSaver(ctx: Context): Boolean = runCatching {
+        val cr = ctx.contentResolver
+        android.provider.Settings.Secure.getInt(cr, "screensaver_enabled", 1) == 1 && isOurs(ctx, android.provider.Settings.Secure.getString(cr, "screensaver_components").orEmpty())
+    }.getOrDefault(false)
+
+    /** [comp] (the TV's screensaver_components) names this build's own dream. */
+    fun isOurs(ctx: Context, comp: String) = comp.split(',').any { it.trim().substringBefore('/') == ctx.packageName }
     private fun pkg(ctx: Context) = ctx.packageName
 
     /** Glassio may use the TV's debugging connection (asks "Allow USB debugging?" on the TV the first time). Blocking. */
@@ -114,7 +148,7 @@ object SystemSetup {
     fun isScreensaver(ctx: Context): Boolean = runCatching {
         val cr = ctx.contentResolver
         android.provider.Settings.Secure.getInt(cr, "screensaver_enabled", 1) == 1 &&
-            android.provider.Settings.Secure.getString(cr, "screensaver_components").orEmpty().startsWith(pkg(ctx))
+            isOurs(ctx, android.provider.Settings.Secure.getString(cr, "screensaver_components").orEmpty())
     }.getOrDefault(false)
 
     /** Glassio as the TV screensaver (in every app), as Settings → Screensaver does it. Blocking. */

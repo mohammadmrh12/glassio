@@ -32,7 +32,8 @@ data class WeatherNow(
         95, 96, 99 -> "storm"
         else -> "cloud"
     }
-    val condition: String get() = when (code) {
+    /** The sky in English: the key of its word. */
+    private val conditionEn: String get() = when (code) {
         0 -> "Clear"
         1 -> "Mostly Clear"
         2 -> "Partly Cloudy"
@@ -51,6 +52,8 @@ data class WeatherNow(
         96, 99 -> "Hail Storm"
         else -> ""
     }
+    /** The sky in words, in the language in use. */
+    val condition: String get() = com.glasslauncher.tv.ui.weatherWord(conditionEn)
     fun temp(fahrenheit: Boolean) = (if (fahrenheit) tempC * 9 / 5 + 32 else tempC).roundToInt().toString() + "°"
 }
 

@@ -54,7 +54,8 @@ object PeerSync {
     private val DEFAULT_GROUPS = GROUPS.keys
 
     // ---- What belongs to each TV (never synced)
-    private val NEVER = setOf("usageCount", 
+    // (geminiKey: one person's key for Your own widget, kept on the TV it was typed on.)
+    private val NEVER = setOf("usageCount", "geminiKey", 
         "interceptHome", "a11yConsent", "inputs", "inputPlayer", "setupDone", "tourSeen", "musicLastPkg", "bootStart", "recentsAdb",
         "nuvioToken", "nuvioTarget", "cameraDecoder", "phoneMinutes", "phoneAlways", "photoLast", "syncAll", "nuvioPush", "aerialUrls", "bgImage", "bgVideo",
         // (Which of this TV's own links are off: the links stay on each TV, so does this.)
@@ -80,7 +81,7 @@ object PeerSync {
         "refraction", "transitionMs", "slideAnim", "heroGallery", "galleryShots", "saverQuality", "perfOwn", "heroAutoplayWhere",
     )
     private val LOOK = setOf(
-        "theme", "glass", "glassColor", "glassColorAmount", "glassTint", "blurRadius", "refraction", "tileStyle", "tileBacking", "tileLift",
+        "theme", "glass", "glassColor", "glassColorAmount", "glassTint", "blurRadius", "refraction", "waterBlur", "iconRefract", "glassSheen", "tileStyle", "tileBacking", "tileLift",
         "tileZoom", "dockStyle", "menuStyle", "panelStyle", "focusColor", "focusPlate", "focusLook", "focusInk", "skinColor", "skinAlpha", "skinPlain", "heroButtonLook", "carouselShade", "stagePageBg", "glow", "glowSize", "cornerRadius", "squareCorners",
         "boldText", "settingsAccent", "settingsIcon", "settingsFrame", "logoWhite", "edgeBounce", "transitionMs", "slideAnim", "iconPack", "lang",
     )
@@ -525,7 +526,7 @@ object PeerSync {
         sp.edit().putString(pk("applied"), s.optString("h")).putLong("lastAt", System.currentTimeMillis()).apply()
         setStatus("Up to date", false)
         if (announce && n > 0 && notify) main.post {
-            if (app.foreground()) android.widget.Toast.makeText(app, "Synced from ${peerName.ifBlank { "the main TV" }}", android.widget.Toast.LENGTH_SHORT).show()
+            if (app.foreground()) android.widget.Toast.makeText(app, com.glasslauncher.tv.data.I18n.tr("Synced from ${peerName.ifBlank { "the main TV" }}"), android.widget.Toast.LENGTH_SHORT).show()
         }
     }
 

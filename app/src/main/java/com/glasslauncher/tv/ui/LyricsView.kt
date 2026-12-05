@@ -72,6 +72,11 @@ private const val LEAD_WORD_MS = 120L
 @Composable
 fun LyricsPane(tr: NowPlaying.Track, song: Lyrics.Song, k: Float, modifier: Modifier = Modifier, soft: Boolean = true) {
     val lines = song.lines
+    // Each line's translation under it, when it is wanted and has come (GitHub build: Gemini, with the person's key).
+    val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as com.glasslauncher.tv.GlassApp
+    val st = app.settings
+    LaunchedEffect(song, st.lyricsTranslate, st.lyricsTranslateTo, st.geminiKey.isBlank()) { com.glasslauncher.tv.data.LyricsTr.want(app, song) }
+    val trans = com.glasslauncher.tv.data.LyricsTr.of(st, song)
     // The lines not being sung are out of focus, more so the further away (Android 12+; [soft] off on a weak TV).
     val blurMode = LyricsQa.blur.intValue
     val blurs = soft && android.os.Build.VERSION.SDK_INT >= 31 && blurMode > 0
@@ -129,7 +134,9 @@ fun LyricsPane(tr: NowPlaying.Track, song: Lyrics.Song, k: Float, modifier: Modi
                 // How far out of focus: 0 (the line being sung) to 3.
                 val level = if (!blurs || !song.synced) 0 else kotlin.math.abs(d).coerceAtMost(3)
                 val base = androidx.compose.material3.LocalTextStyle.current.copy(textDirection = TextDirection.Content)
-                Box(Modifier.fillMaxWidth().padding(horizontal = (8 * k).dp, vertical = (9 * k).dp)) {
+                val under = trans?.getOrNull(i).orEmpty()
+                androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().padding(vertical = (9 * k).dp)) {
+                Box(Modifier.fillMaxWidth().padding(horizontal = (8 * k).dp)) {
                     val sharp by animateFloatAsState(if (level == 0) 1f else 0f, tween(380), label = "lyricSharp")
                     val text = if (d == 0 && song.synced) buildAnnotatedString {
                         parts[i].forEachIndexed { n, w -> withStyle(SpanStyle(color = Color.White.copy(alpha = if (n < sung) 1f else 0.42f))) { append(w) } }
@@ -154,6 +161,13 @@ fun LyricsPane(tr: NowPlaying.Track, song: Lyrics.Song, k: Float, modifier: Modi
                                 modifier = Modifier.matchParentSize().graphicsLayer { alpha = a * w; compositingStrategy = CompositingStrategy.ModulateAlpha })
                         }
                     }
+                }
+                // Its translation, smaller and softer, never lit word by word: it follows the line it belongs to.
+                if (under.isNotBlank()) Plain(under, color = Color.White, fontSize = (15 * k).sp, lineHeight = (19 * k).sp, fontWeight = FontWeight.Medium,
+                    // (On the same side as the line it translates: Arabic under an English line starts on the left.)
+                    textAlign = TextAlign.Start, style = base.copy(shadow = InkShadow, textDirection = if (rtl) TextDirection.Rtl else TextDirection.Ltr),
+                    modifier = Modifier.fillMaxWidth().padding(start = (8 * k).dp, end = (8 * k).dp, top = (3 * k).dp)
+                        .graphicsLayer { alpha = a * (if (d == 0) 0.72f else 0.6f); compositingStrategy = CompositingStrategy.ModulateAlpha })
                 }
             }
         }

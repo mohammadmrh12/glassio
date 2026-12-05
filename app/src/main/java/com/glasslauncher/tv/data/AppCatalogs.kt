@@ -49,9 +49,17 @@ object AppCatalogs {
 
     /** The app's catalogs: the ones chosen for it, or the suggested ones while nothing was chosen. Only ones that still exist. */
     fun keysFor(st: Settings, catalogs: List<CatalogRef>, pkg: String): List<String> {
-        val have = catalogs.map { it.key }.toSet()
-        return (chosen(st.appCatalogs, pkg) ?: suggested(catalogs, pkg)).filter { it in have }
+        // (Kept per app until the catalogs or the choices change: lists and Settings ask this for every row and app, and
+        // working it out each time held a Fire TV's screen for seconds, #130.)
+        val raw = st.appCatalogs
+        val m = memo.takeIf { it.catalogs === catalogs && it.raw == raw } ?: Memo(catalogs, raw).also { memo = it }
+        return m.keys.getOrPut(pkg) { (chosen(raw, pkg) ?: suggested(catalogs, pkg)).filter { it in m.have } }
     }
+    private class Memo(val catalogs: List<CatalogRef>, val raw: List<String>) {
+        val have: Set<String> by lazy { catalogs.mapTo(HashSet()) { it.key } }
+        val keys = java.util.concurrent.ConcurrentHashMap<String, List<String>>()
+    }
+    @Volatile private var memo = Memo(emptyList(), emptyList())
 
     fun toggle(st: Settings, catalogs: List<CatalogRef>, pkg: String, key: String) {
         val now = keysFor(st, catalogs, pkg)

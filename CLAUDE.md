@@ -63,7 +63,7 @@
 - Kotlin + Jetpack Compose (TV). One activity (`MainActivity`) with screens Home / Settings / Library, an
   accessibility service for the Home key (`HomeKeyService`), and its own screensaver (`saver/`).
 - Version: see `app/build.gradle.kts` (`versionCode` / `versionName`).
-  - The last published version is **5.4.0 (code 103, stable, 2026-12-01)**, public `ef5e166`; 5.3.0 (code 102), public `e8d2b20`; 5.2.4 (code 101); 5.2.3 (code 100); 5.2.2 (code 99); 5.2.1 (code 98); 5.2.0 (code 97); 5.1.0 (code 96, 2026-11-30), public `7d44233`, sha256 `373a5991…47045421`; 5.0.0 (code 95, 2026-11-29); 4.8.1 (code 91, 2026-11-27), public `e5201db`, sha256 `d9827a34…d2431592`; 4.8.0 (code 89, `a8e063b`); 4.7.2 (code 87, `69142ca`); 4.7.1 (code 86, `b7c9f9e`); 4.7.0 (code 85, `d4db232`); 4.6.1 (code 84, `7c4dd9f`); 4.6.0 (code 83, `8b2c496`); 4.5.1 (code 82, `9fe45a7`); 4.5.0 (code 81, `2f851e8`); 4.4.2 (code 80, `c42674e`); 4.4.1 (code 79, `d81b8f9`); 4.4.0 (code 77, `4064a51`); 4.3.0 (code 76, stable, 2026-11-23): public `9af8b7c` on `origin/main`
+  - The last published version is **5.5.0 (code 104, stable, 2026-12-02, GitHub only)**, public `d999a62`; 5.4.0 (code 103), public `ef5e166`; 5.3.0 (code 102), public `e8d2b20`; 5.2.4 (code 101); 5.2.3 (code 100); 5.2.2 (code 99); 5.2.1 (code 98); 5.2.0 (code 97); 5.1.0 (code 96, 2026-11-30), public `7d44233`, sha256 `373a5991…47045421`; 5.0.0 (code 95, 2026-11-29); 4.8.1 (code 91, 2026-11-27), public `e5201db`, sha256 `d9827a34…d2431592`; 4.8.0 (code 89, `a8e063b`); 4.7.2 (code 87, `69142ca`); 4.7.1 (code 86, `b7c9f9e`); 4.7.0 (code 85, `d4db232`); 4.6.1 (code 84, `7c4dd9f`); 4.6.0 (code 83, `8b2c496`); 4.5.1 (code 82, `9fe45a7`); 4.5.0 (code 81, `2f851e8`); 4.4.2 (code 80, `c42674e`); 4.4.1 (code 79, `d81b8f9`); 4.4.0 (code 77, `4064a51`); 4.3.0 (code 76, stable, 2026-11-23): public `9af8b7c` on `origin/main`
     (parent ea23eb4, the privacy policy on 4.2.1), tag `v4.3.0`, *latest*, `Glassio.apk` and `Glassio-4.3.0.apk`
     (sha256 `5c97d378…e92f4241`, downloaded and compared, also through `releases/latest/download/Glassio.apk`; the
     same file is on the Streamer). 4.2.1 (code 74, `85cfac8`) before it.
@@ -3986,6 +3986,339 @@ Run `TV=<tv>:5555 tools/qa/glassqa.py <command>`; output goes to `build/qa/`.
   by hand). Privacy policy and both READMEs say so (local, go out with the release). The Play AAB has no count code
   (`glass-usage` absent). Seen: the Streamer counted 5 min after the install (5.4.0, Google TV Streamer, IQ). TVs on
   5.4.0 and older don't count: the numbers start with the next release.
+- **5.5.0 released, GitHub only (2026-12-02, his "سوي ريليس للكيت هب فقط"):** the slow-TV fixes (#89-#97), the daily
+  problem digest, rules for kinds of TV, the user count (on by default, no question, no tour page and no New mark: his
+  ask), and the notes say only "Fixes bugs and optimizations." (changelogs and READMEs too). Public `d999a62` (parent
+  51dfbd7), tag `v5.5.0`, *latest*, `Glassio.apk` and `Glassio-5.5.0.apk` (sha256 `325e4a11…20dc4e82`, downloaded and
+  compared, also `releases/latest`; the Streamer's file). Tour unchanged (ID 78). Mapping kept as
+  `build/mappings/5.5.0.txt`. **Not sent to Google Play.** Code 105+ next.
+- **His live page (2026-12-02, his ask: a page that stays up to date without me):** the relay serves `/dash`
+  (`tools/report-worker/src/dash.js`): Arabic, simple, phone and computer, light and dark; users (today / 7 / 30 days,
+  each day, versions, models, countries) and problems of the last 30 days (how many TVs and times, open / fixed), read
+  live each time it opens and every 5 minutes. Behind his password: only its SHA-256 is kept, as the secret `DASH_HASH`
+  (never in a file; he typed it in the chat, so he was told to change it some day: `printf '%s' NEW | shasum -a 256 |
+  cut -c1-64 | npx wrangler secret put DASH_HASH -c wrangler.local.toml`). A right password gives a cookie signed with
+  `ADMIN_KEY` for 30 days (HttpOnly, Secure, SameSite=Strict, path /dash); ten wrong ones from one address stop it for
+  the day. The problems come from an index in the `Usage` object (`problems` table), written by each TV's `TvState` after
+  every report and by `/admin/fixed`. Its address is `<REPORT_URL>/dash`. Tests: `test/usage.test.js`. Seen on a phone-size
+  browser against a local copy with a test password (his real one is never typed into a browser by me).
+- **After 5.5.0, from the reports (2026-12-04, his "ابدي"; local, built, tests pass, NOT installed or seen on a TV: he was
+  watching Electric Eel on the Streamer):** #127 (Droidlogic, Android 9) the Home key closed Glassio when the TV refused
+  to open it ("Unable to find explicit activity class"): `HomeKeyService.showGlass` catches it and the next press tries
+  at once. #130 (Fire TV AFTGAZL, 11 stalls) `AppCatalogs.keysFor` was worked out for every row and app each time: kept
+  per app until the catalogs or the choices change (`Memo`), and the home screen's `links` run off the main thread.
+  #128 the very first start (no kept app list) reads the apps on a worker and waits 1.2 s at most, the dock filling
+  after. Video errors that are the network's (Media3 2000-2999, timeout: a camera that doesn't answer; 4 of the 6 "video"
+  reports) are logged, never reported. #112 the weather's words in the eight languages (`ui/WeatherWords.kt`,
+  `Weather.condition` gives the word in the language in use; `<lang>.51.json`). Not done: #129 (a stall in
+  CustomBackground's first use), #120 (clearing apps' caches), Hindi / Malay / Italian / Japanese (asked about).
+- **Thirteen languages and the translations gone through (2026-12-04, his ask; local, not released):** Italian, Japanese,
+  Hindi and Malay added (`I18n.LANGS` / `COLS`; machine-made by four agents, `build/i18n/<lang>.1NN.json`, `.170`); four
+  agents read every line of the eight older languages and corrected 78-154 each (`<lang>.60.json`: the accessibility
+  text still said "one thing", Back / Home / OK, "Clear" as light, untranslated paths, mixed terms, European lines in
+  the Brazilian file). `merge.py` now reads files by their number (60 came before 7 by name) and refuses a translation
+  that lost a `{n}`. **Texts put together at run time are translated** (`I18n.compose`): parts joined with " · " each
+  in turn, numbers taken out ("{n} min", "{n} videos"), and sentences around a name ("Sign out of {n}?"); kept per
+  text (800). `extract.py` turns `"$n videos"` templates into `{n}` keys, joins `"…" +` lines into one key (the
+  accessibility text was never translated), and also reads `data/`, `net/` and the root package with stricter rules
+  (586 new keys: Health's checks, Unneeded apps, Matches, prayer names, account errors). Toasts, the camera windows'
+  notes and the subtitle language names go through `I18n.tr` / `dateLocale`. `PureLogicTest.composedTextsAreTranslated`.
+  Seen on the Streamer: Settings → System in Japanese, Hindi, Italian, Malay (fonts there), Background in Arabic; his
+  language put back to Automatic. Seen once: switching language while Settings was opening left the row titles in the
+  language before (descriptions right); not seen again with a longer wait. Not done: right-to-left layout, the phone page,
+  plurals (one form per language).
+- **His list after the languages (2026-12-04 night; local, not released):** *Blur on clear glass* (`waterBlur`, off): Still
+  and Dynamic Glass frosted by *Glass blur* too (panels, icon plates, the carousel's buttons; `GlassLook.waterBlur`, set by
+  `SkinHost`); *Every icon bends at its edges* (`iconRefract`, off; `GlassLook.iconRefract`: every plate draws its own glass,
+  more GPU); *Sheen* for any dock (`glassSheen`, 0; the floating icons keep `tilesSheenAmount`; one row in Look & menu and
+  the menu's Themes page that sets whichever is in use). The Matches card with two games side by side: badges and names on
+  top, the time under them, a faint line between (`MatchTile` stacks when narrower than 2.3 : 1). **The phone page in the
+  TV's language** (`t("…")` in `PhonePage.kt`, the dictionary `__L__` filled by `PhoneServer.words(lang)`, `dir="rtl"` for
+  Arabic and Persian, logical CSS; `extract.py` collects its `t()` texts and the `Pref` rows of `PhoneServer.kt`; 177 new
+  words in the 12 languages, `<lang>.80/91/92/93.json`, `it/hi/ms.180`, `ja.181`). Games (a read-only review): Pong's bat
+  follows the ball only while it comes (it practically never missed), Blocks turns at a wall by up to two, keys after a drop
+  wait, its clock is `uptimeMillis`, OK just after "Game over" waits 0.6 s, a game in play counts as use for the
+  screensaver, Breakout's step at most 30 ms. Seen on the Streamer: the board with the new match card, the three options
+  (blur and bending in a zoomed picture, the sheen on the regular dock), the phone page in Arabic right to left (home, Look
+  & menu). He switched `waterBlur`, `iconRefract` on and the floating icons off himself while I tested: left as he set them.
+  Not seen: the games after the fixes on the TV, the phone page's other sections and dialogs in RTL, Persian.
+- **The rims vanishing during a slide with *Blur on clear glass* (2026-12-04 night, his video and his own reading):** frosted
+  glass skips its bending for the length of a slide (a GPU saving, `fPx < 0.5f || !clearPic` in `LiquidSurface`'s slide
+  canvas); Still / Dynamic Glass made frosted by `waterBlur` fell under it, so their rims went flat and came back with each
+  slide. Now they keep the rim shader during the slide (`!GlassLook.waterBlur.value`). QA hook `--ez hero_step true` (no
+  key): the carousel's next slide. A mid-slide screenshot could not be caught (screencap is slower than the slide), so
+  he confirmed it on the TV ("اي هسه تمام"). His `idleSeconds` (30) was raised for the recordings and put back.
+- **His three after that (2026-12-04 night; local):** *Sheen* goes 10 / 20 / 50 / 100 / 150 / 200 % (`SHEEN_STEPS`,
+  `sheenStep` in `SettingsScreen.kt`, the menu's row too); *Every icon bends at its edges* on by default (`iconRefract`
+  true); *Blur on clear glass* only listed, and only in effect, with Still or Dynamic Glass somewhere (`Settings.waterLook`:
+  the theme, the dock or the icons; Settings and the menu's Themes page). Seen: Settings' search showing the row with his
+  water theme. Not seen: the row hidden under another theme (his look left as it is). Issues looked at: #134 (onn 4K Pro)
+  is the catalogs' stall already fixed locally (#130's `Memo`), #132 (Shield) an ANR and two stalls in the clock / text
+  layout, #133 (TCL) a Compose stall: nothing new to fix yet.
+- **A review of everything since 5.5.0 (2026-12-04 night, his ask; three read-only readers), fixed:** the phone page's
+  restore threw in every language (a callback's `t` hid `t()`); other apps' titles went through the new " · " / template
+  translation (`ChannelStage`'s selected card and the player's app line are `Plain` now); one-sided templates ("Update
+  {n}", "{n} videos") only take a one-word value, and a template's values are never translated; the language switch reads
+  the words before setting the language; `waterBlur` / `iconRefract` / `glassSheen` travel with sync and theme codes
+  (`ThemeCode.TABLE` grew at its end); bending icons only on Android 13+ and not on light TVs (below 13 every plate drew
+  glass for nothing); the slide's bending only for the water surfaces (`bendInSlide`), never every frosted one; no live
+  blur over a video for water panels (`frosted` dropped); `GlassLook.iconRefract` starts true; only connection failures
+  and timeouts are left out of video reports (403, missing file… reported again); a game counts as use only with a key
+  in the last 3 minutes; the match tile without an early return. Relay (**deployed**): the dashboard's tries counted in
+  one step before the password, per address (IPv6 by /64) and 200 a day in all, old days dropped; a POST from another site
+  refused; `nosniff`, `base-uri 'none'`; a fixed problem stays fixed when a TV's table comes back (UPSERT); old problems
+  dropped after 120 days. Checked live: `/dash` 200, `/dash/data` 403 without the cookie, a cross-site login 403.
+  **Measured on the Streamer: every icon bending costs a slide ~4-5 ms a frame** (three slides with a song playing, p50 /
+  p90: off 16.3 / 19.8 ms, on 20.0-21.7 / 25.3-31.5, frames over 33 ms 0 → 4-9). He then chose it off by default (`iconRefract` false); his own put off too.
+- **Clean and speed up, VPN, network and Bluetooth in the menu (2026-12-04 night, his ask; #120; local):**
+  `data/Cleaner.kt`: through TV access `pm trim-caches 4096G` (every app's cache, never data) and `am kill-all` (only
+  what the system may close: what plays or is in front stays); Glassio's own cache folders made again after and Coil's
+  disk cache cleared (they went with the rest); says what was freed. `pm clear --cache-only` was not used: an older pm
+  that ignores the option would wipe the app's data. `data/Vpn.kt`: on / off from `ConnectivityManager` (TRANSPORT_VPN),
+  the country from Cloudflare's `/cdn-cgi/trace` (`loc=`, no key, while shown; in the privacy policy); switching through
+  TV access: on = `always_on_vpn_app <app>` (Android starts it, as the app was allowed once), off = that cleared and the
+  app stopped; not started in 8 s or no TV access: the app opened. `vpnApp` (the TV's; System → *VPN app*, shown with a
+  VPN app installed; `<queries>` for `android.net.VpnService`). Menu rows `vpn` ("On / Off · country") and `clean`
+  (`menuVpn`, `menuClean`, off; Menu items), TV info `sysNet` (the Wi-Fi's name through the shell's `cmd wifi status`
+  when Android hides it, else "Wi-Fi"; Ethernet), `sysVpn`, `sysBt` (connected, the remote and peripherals left out).
+  QA (dev key): `--ez clean_now true`, `--ez vpn_toggle true`. Seen on the Streamer: the clean freed 2.6 GB (31 MB the
+  second time) with Spotify still playing; the menu with Network Ethernet, VPN Off · Iraq, the two rows at its end.
+  **Not seen: a VPN switched** (no VPN app on the Streamer; a VPN app's first use needs the TV's own consent window,
+  his to press), a Wi-Fi name, a Bluetooth device besides the remote. His settings put back (all off).
+- **The VPN switched on directly, Add more, the clean on every TV (2026-12-05, 00:10, his asks; local):** Android lets no
+  app start another app's VPN: tried on the Streamer with his ProtonVPN, `settings put secure always_on_vpn_app` does
+  nothing until a restart (the shell lacks CONTROL_ALWAYS_ON_VPN for the real call) and `cmd statusbar click-tile` on its
+  quick tile does nothing on a TV (no panel). So **on** = the app opened and its own connect button pressed with the
+  remote's keys through TV access (`Vpn.pressConnect`: `uiautomator dump` read by the shell, the selection moved towards
+  a node named Connect / Quick connect (two-line names joined; a row's name that can't be selected: the card beside it
+  in that row), then OK; Glassio back in front once the VPN is up); **off** = the app force-stopped. Glassio's own
+  accessibility service still never reads other apps' screens (`canRetrieveWindowContent` false: the Play declaration).
+  Seen: ProtonVPN on in ~6 s from the hook, Glassio back; he switched it off from the menu himself. An app whose button is
+  named otherwise stays open with a note. *Add more* (`plus`, always the menu's last row, never moved): a page with every
+  menu row and every line of the menu's top (greeting, clock, date, weather, city, the eight TV info lines) on / off.
+  Clean without TV access: Android 8-13 closes the background apps (`killBackgroundProcesses`), caches need TV access;
+  Android 14+ without TV access: the note. Not seen: Add more pressed by me (he was using the menu), another VPN app.
+- **Add more lost the selection; the clean left apps running (2026-12-05, his report; local):** the menu's focus effect
+  and its scroll state were keyed by every page but `morePage` (added; seen: Add more opens on Profile, Down to Library).
+  `am kill-all` leaves an app that keeps a service (Spotify, Nuvio): `Cleaner.stopRunning` force-stops every installed app
+  still running, keeping Glassio, a session that is PLAYING, the keyboard, accessibility services, the app in front and
+  the VPN in use. Seen: Nuvio and Netflix gone, Spotify kept (it was playing his song).
+- **The count, the automatic reports and the live page taken out (2026-12-05, his ask; app local, relay deployed):**
+  `UsagePing` deleted; `usageCount`, `autoReports` ("never") and `crashAutoSend` read as off always (keys kept); their
+  Settings rows gone. Health still finds problems and shows them (Settings → System → Health), never sends them; after a
+  crash the next start still asks (*Report a problem* and that window stay). Relay: `/dash`, `/ping`, `/admin/stats`
+  and the writes to the `Usage` object removed (`dash.js`, `usage.test.js` deleted), `DASH_HASH` deleted; checked live:
+  `/dash` and `/ping` 404, `/` 200. **The `Usage` object's stored rows (TV counts, problems index) are still there**:
+  deleting them needs a migration (`deleted_classes`) and is permanent: asked him first. Privacy policy and both READMEs
+  say nothing is counted or sent by itself. The dashboard artifact (claude.ai) is no longer fed.
+- **All the automatic issues deleted (2026-12-05, his "احذف كل الissue auto"):** the 19 issues with the `auto-error`
+  label (#113, #114, #117-#119, #121-#126, #128-#135, all open, opened by the relay) deleted with `gh issue delete`;
+  none left with that label. Kept: #127 and #112 (`[TV]`, sent by a person), the written ones.
+- **EB's asks looked at (2026-12-05):** #73's last comment: ▶ into the board didn't work with his Widgets icon at the dock's
+  right end: the strip dock had no edge (it goes round). Now with *▶ at the dock's end opens the board* on, the strip's last
+  app opens the board too (it no longer goes round from there). Built, **not seen on the TV** (he was using the menu; my
+  test keys stopped; his `widgetsEdgeEnter` false put back). #110 (an AI widget from a Gemini key): not built, his to decide.
+- **Review of the day's work (2026-12-05, his ask; two read-only readers), fixed:** the clean kept a playing app only on
+  Android 13+ (8-12 write `state=3`; now both, plus Glassio's own `NowPlaying`), stopped the VPN when no VPN app was
+  chosen (every VPN app kept while one is up), and now keeps the notification listeners, the TV's screensaver and home
+  app, TV input apps and makers' helpers (`Cleaner.NEVER` prefixes), runs one at a time, stops in groups of 40, works on
+  Android 8/9 (`|| true`); the VPN's keys go only while its own window has the focus (checked in the same shell line:
+  never into Android's VPN permission window), six screen readings at most (each lets the TV's accessibility services go
+  for a moment, uiautomator's way), a VPN set as Always-on is never stopped or its setting touched, the TV launch entry
+  first, Glassio brought back through the shell; Bluetooth in TV info only where TV access worked, every 30 s; no Wi-Fi
+  name through the shell in the Play build; Back from Add more lands on Add more (`backFromMore`); "Every icon bends"
+  only on Android 13+ and not light TVs; the strip's ▶ to the board only when its last app is the Widgets icon (else it
+  goes round as always); the relay answers automatic reports "ok" and keeps nothing (deployed); the dev hooks
+  `digest_now` / `auto_report_test` removed. Seen on the Streamer: the clean with Spotify playing (kept, still playing;
+  Netflix, SoundCloud, Electric Eel stopped), VPN on (ProtonVPN, ~7 s, Glassio back) and off, Add more → Profile off →
+  Back on Add more, and on again. Not seen: Android 8-12, Fire TV, an Always-on VPN, the strip with the Widgets icon last.
+- **The board's picture, a Reddit comment's three asks, alerts' time, four widgets (2026-12-05, his list; local):**
+  the board's picture is the one the carousel shows (`HeroNow.picture`: it took the slide's first picture, so it looked
+  cut and different), read at 1280 px and blurred by halves down and doubles up (it was 480 px with uneven steps:
+  "pixelated"), and *Blur* off counts for the wallpaper too (only a picture of one's own before). Measured: the board's
+  picture and the carousel's line up exactly. *Row above every app* (`widgetsRowAlways`, off; Settings and the menu's
+  Widgets page): with your own background only (never over the carousel, his word), the widgets' row stands above
+  every dock app in place of its rows / cards / player; Music, Inputs and Search keep their pages; ▲ goes into the row
+  (`WidgetsUi.always`). Prayer names in Arabic: 5.5.0 had only Asr and Maghrib; the others are already local. The
+  countdown is one sentence (`in {n} h {n} min`, "بعد 4 س 19 د"). The five days read from the right in Arabic and
+  Persian (`DaysRow`). Alerts' time on screen per kind (`secs` option of the Matches / Prayer widget, 5-60 s, default
+  10 / 12; *On screen for* in Live alerts, two rows in the menu's Widgets page). Widgets *Wi-Fi* (name or cable,
+  address, signal; OK: the TV's network page), *Bluetooth* (connected devices, the remote left out; needs TV access),
+  *VPN* (on / off, country, app; OK switches), *Clean and speed up* (free memory and storage; OK cleans),
+  `ui/WidgetsNet.kt`. Words in the 12 languages (`<lang>.200/201.json`). After his photo: the Small cards were cut at both sides (a fixed width wider than the card; now measured at their own
+  size, `Fit(min = 0.5)`), and the Bluetooth card's OK went back to the home screen: Google TV has no Bluetooth page an
+  app may open (`android.settings.BLUETOOTH_SETTINGS`: result -91), so it opens the menu on its own Bluetooth page
+  (`MenuAsk.page`). Seen: the Small cards whole, OK → the menu's Bluetooth page. Then (his photos: "not tidy", words cut): one layout for the four
+  (`NetCard`: heading top left, icon top right, the value big at the bottom with its details under it) and writing that
+  shrinks to its card (`FitText`, Compose's `TextAutoSize`), two lines in a Small card only when the value has a space
+  (one word broke in the middle). Seen in Small and Wide: nothing cut. Seen on the Streamer: all of it except OK on
+  the four widgets (same calls as the menu's rows) and an alert's new time. His settings put back (Title backdrops,
+  `idleSeconds` 180, Blur on, language Automatic, test widgets removed).
+- **Starts after also sets the TV's own time (2026-12-05, his report: 10 min chosen in the menu, the screensaver came
+  after 30 s):** the TV's own screensaver time was 30 s (`screen_off_timeout`, set by him on 2026-11-25 for a test), and
+  with Glassio as the TV's screensaver the home screen starts One player 8 s before the TV's time (`homeIdleSeconds`),
+  so the shorter one won. Now *Starts after* (Settings, the menu, the phone page) also writes the TV's own time through
+  TV access, 8 s later (`SystemSetup.matchTvSaver`), only while Glassio is the TV's screensaver and not for Off. Seen:
+  the menu's row 10 → 15 min: the TV 30 → 908 s; round to 10 min: 608 s (his TV left there, as he chose).
+- **Your own widget, with Gemini (2026-12-05, #110 and his "GitHub build only"; local, not released):** kind `ai`
+  ("Your own widget"; GitHub build only: `src/github/.../data/AiWidget.kt`, `ui/WidgetsAi.kt`, `net/AiPhone.kt`; `src/play`
+  has empty stand-ins and the Play APK has no Gemini word in it, scanned). A few words (the store's ＋ asks them, and the
+  key first when there is none; or the phone page's *New widget*) go to Gemini once (`gemini-3.5-flash-lite`, the
+  newest `…-flash-lite` looked up on a 404; generateContent v1beta with a JSON schema; retried on 5xx): it answers a
+  design, never code: title, icon (an emoji of 16), one public https JSON address with no key, up to 5 rows (path in
+  the answer or fixed words, big, sign green / red, decimals, prefix / suffix), how often to read. Glassio tries the
+  address first; values not found → Gemini told what the answer holds and asked once more; still nothing → refused
+  with "Gemini found no working source for this: try other words". Kept in the widget (`ask`, `spec`); the TV reads
+  the address itself every `every` s (60 s at least), OK reads it now; hold OK: *Describe it*, *Make it again*,
+  *Gemini key*. `geminiKey` is the TV's (DEVICE, a backup secret, sync's keys group). Rows: Look, menu & widgets →
+  *Gemini key*; the phone page's Look section (`/api/ai/key`, `/api/ai/new`). QA (dev key): `--es ai_widget "words"`.
+  His key (from the PlayStation translation app) is set on the Streamer; a private copy is in `/tmp/claude-501/gem`.
+  Seen on the Streamer: Bitcoin and Ethereum (CoinGecko), Hacker News' top titles (Algolia, after a rule: never a
+  source of ids only), the dollar in dinars and euros written in Arabic (open.er-api.com), Tokyo's weather
+  (Open-Meteo), "people in space" refused (no https source), a 503 from Gemini retried. He tried "latest movies"
+  himself: refused (no keyless source for films). Not seen: the store's typing on the TV by me, the phone page's rows
+  in a browser, the options pressed. Not done: a share code for a design.
+  **Second round (his mockup and asks, same night):** sizes Small, Wide, Large only (Tiny and Big removed, his ask);
+  the board's head has ✨ (`HeadIcon("ai")`, hidden in Play) and the store's entry opens `AiMaking.studio`: *Describe it…*
+  (the TV keyboard; its microphone), six ready examples (one press), *From your phone* (QR of the phone page `#look`),
+  *Gemini key*. The card: the "✦ AI" mark, the main value with its change beside it (green / red), a day's graph
+  (`graph_url` / `graph_path`, asked for when the words say graph or the card is Large; CoinGecko's market_chart),
+  "Updated … ago"; a **list** (`list`: path, name, image, sub) as posters (Small: the first fills the card with its
+  name on a shade; Wide one row of 5; Large two rows of 4; dates "21 Nov" / "Mar 2024", ratings "★ 7.4").
+  **TMDB**: films, series and people come from api.themoviedb.org/3 with the person's own `tmdbToken` added by Glassio
+  as a Bearer header (never in the design; a key Gemini writes into the address is taken out). Readings are shared
+  50 s per address and a refusal (CoinGecko 429, seen) keeps the last answer and tries again after 90 s; a value must
+  be a value (Gemini pointed at a whole group once); labels in the words' language when they aren't in Latin letters,
+  else the TV's (English words got Spanish labels once). Gemini needed every field required in the schema (optional
+  ones were left out). Seen on the Streamer: films in cinemas (Large), trending series (Wide), the most popular film
+  (Small), horror films asked in Arabic (Arabic titles), Bitcoin Large with its graph, the ✨ icon and its window
+  (closed with Back). The test widgets were gone from his board by then; his own "latest movies" shows its posters.
+  The Play APK has no "Gemini", "aistudio" or "Your own widget" in it (scanned; the head icon's name is "" there).
+- **Review of today's code (2026-12-05, a second reader; local):** fixed, all real when checked in the code:
+  - An address Gemini wrote without "https://" was dropped and the design kept as a card that never filled: the scheme
+    is added (`https()`), and values with no address are asked again, then refused.
+  - `geminiKey` is in `PeerSync.NEVER` (it was in the keys group: synced to following TVs).
+  - No https → http redirect (`followSslRedirects(false)`), and no home-network host (private, loopback, link-local,
+    `.local`), also after a redirect: nothing from the home network reaches Gemini in the retry.
+  - A list counts only with its path (the required schema made every design carry an empty one).
+  - Whose screensaver it is goes by the whole package name (`SystemSetup.isOurs` / `ourSaver`): "com.glasslauncher.tv"
+    is the start of the Play build's name; in `matchTvSaver`, `homeIdleSeconds`, `systemSaverFirst`, `isScreensaver`.
+  - `matchTvSaver` writes once, the last time chosen (one job, 0.6 s): seen, ten quick presses → one write each way.
+  - Gemini's refusals and the network's own words become "Gemini refused the request" / "Gemini didn't answer".
+  - Answers kept: 12 addresses at most, a stale one used for six hours at most.
+  - The phone's *New widget* no longer reports a failure when the TV was only slow.
+  - The card is three composables (`AiEmpty`, `AiList`, `AiRows`) with no early return.
+  Seen on the Streamer after: Bitcoin with its graph, films as posters, "my router" at a home-network address made with nothing
+  read from the home network. Play scan clean; tests and lint pass.
+- **The lyrics' translation (2026-12-05, his ask; GitHub build only; local, not released):** `data/LyricsTr.kt` (`src/github`,
+  a stand-in in `src/play`): with a Gemini key, each line of a song's words gets its translation under it (smaller, softer,
+  on the same side as the line), in the player and over the screensaver (`LyricsPane`). Gemini translates the whole song
+  once (`AiWidget.generate`, now shared with Your own widget; a JSON schema `{same, lines}`); a song already in that
+  language gets none; kept in `files/lyrics-tr` (300 songs), so a song is never asked twice. `lyricsTranslate` (on: it
+  needs a key anyway) and `lyricsTranslateTo` ("" = Glassio's language), per profile; rows under *Lyrics* in Music & app
+  rows. Seen on the Streamer: *Blinding Lights* in Arabic under each line (from the kept file after a restart, no new
+  request), *Tamally Maak* "already in it"; the two rows by Settings' search. His `lyricsTranslateTo` put back (unset).
+  The privacy policy's Gemini row says so. Add both rows to the next `NEW_IN`. Not seen: over the screensaver.
+- **Gemini's other helpers, all nine (2026-12-05, his "سوي مال ذكاء الاصطناعي كلهن"; GitHub build only; local, not released):**
+  `data/AiMore.kt` (`src/github`, a stand-in in `src/play`) on `AiWidget.generate`; answers that can be kept go in
+  `files/ai-cache` (500 at most); `ui/AskGlassio.kt` (`AskUi`) for the windows. A `PickDialog(reading = true)` shows
+  Gemini's words whole and wider (a plain note is one faint line). Each needs `geminiKey`; none is in the Play APK (scanned).
+  1. *Search by description* (`searchAi`, on): three words or more → Gemini's titles (found on TMDB / Cinemeta), first
+     in the titles' row, `sub = "✦"`, shown in the card's faint line.
+  2. *Picked for you* (`libraryAi`, on): a Library row (a `PlatformRows.Row` with service key "ai") from the names of
+     Continue Watching, Saved and Nuvio (25), once a day; each with why (*Why this one ✦* in its menu, `AskUi.picked`).
+  3/4/7. *Ask Glassio* (`menuAsk`, menu row "ask" with a sparkle glyph; remote job "ask" → `open_ask`; Look, menu &
+     widgets → *Ask Glassio* and *Describe a look*): words → `AiMore.plan` (only `AiMore.KNOBS`, 40 settings with their
+     values or ranges; Hue rooms: power, brightness, scene; a search) → applied, a window with what was done, *Undo*
+     (stored forms, `rawOf` / `restoreRaw`), *Ask again*. Answers in the words' language when not in Latin letters.
+  5. *Previously on ✦* in a series' Library menu (with "S · E"); 6. *About this song ✦* first in the player's ≡ list;
+  8. *A line by Gemini at full time* (`matchesAi`, on): the full-time alert waits 6 s at most for it;
+  9. Health → *Explain with Gemini* (the checks, memory, frames, cleaned with `Report.scrub`, only when pressed).
+  QA (dev key): `--es ask_test "words"` ("look:words"), `--ez ask_undo true`, `--es ai_test "search|…"` / `"recap|Name|Year|S1 · E5"`
+  / `"song|Title|Artist"` / `"picks|A (series)|B (film)…"` (answers in the log). Seen on the Streamer: a heist film in
+  space (4 titles), Severance's recap, Blinding Lights, 12 picks with reasons and the Library's row; Ask Glassio: a
+  smaller red dock then Undo (his values back: dockScale 1.0, skinColor none), an Arabic search request (search opened,
+  2 ✦ titles), an Arabic look (cream, white clock, sheen; answered in Arabic) then Undo; Health's answer; the menu row.
+  **Not seen: the lights** (4 am, his room), the remote button, the match line (no real full time), *About this song*
+  and *Previously on* from their menus (their answers only, through the hook). The window's lines that say which
+  setting changed are English (`Knob.what`). Add the new rows to the next `NEW_IN`.
+- **Ask Glassio is one window on Glassio's lights (2026-12-05, his asks):** `AskDialog` → `AskDialogView` (`ui/Dialogs.kt`):
+  frosted glass on the setup's / tour's lights (`lightsEnv`), at the top of the screen, the keyboard only with OK on the
+  field and under the window (`SOFT_INPUT_ADJUST_NOTHING`); after Send the same window says "Gemini is on it…" and then
+  the answer under the field with *Undo* / *New question* / *Close* (`AskUi.work`); a search Gemini opens closes it.
+  Gemini's one-off answers (recap, song, Health) are one `PickDialog(reading = true, lights = true)` after a toast.
+  Seen on the Streamer: the window at the top, the keyboard under it, asking → answer → Undo (the selection to New question).
+- **Two setup pages (2026-12-05, his ask; local):** first a language page like the Apple TV's setup (`LanguagePage` in
+  `ui/SetupScreen.kt`, page -1): a large "Hello" that goes round the 13 languages (`HELLO`) and, once the remote moves,
+  says it in the language selected; OK sets `lang` (the TV's own first, as Automatic). Before the last page a *Keys*
+  page (`KeysPage`, page 5): TMDB, Gemini (GitHub build only), Unsplash, Pexels, Pixabay, each a pill (✓ when set) with
+  what it gives and how to get it; OK opens its key window with the QR to the page where the key is made; the phone
+  page's QR beside them. Seen on the Streamer: Hello changing with the selection, the whole setup walked, the keys
+  page (made compact to fit), Pexels' window. Nothing saved (his `lang` Automatic).
+- **Gemini helpers reviewed and Ask Glassio made smarter (2026-12-05 morning, his asks; a read-only reviewer and a web
+  researcher first, both applied; GitHub build only; local, not released).**
+  - *The call* (`AiWidget.generate(key, prompt, schema, own, system, think)`): the newer `responseFormat` shape (the
+    older one on a 400), a guide as `system_instruction`, `thinkingLevel` low for Ask Glassio's plan, no temperature.
+    5xx: once more, then `gemini-3.1-flash-lite`; 429: the second model, then held for `retryDelay` or until Google's
+    day turns (Pacific midnight) with plain words; a refused or blocked key and "not offered in this country" held
+    until another key is saved (`keySaved()` from the `geminiKey` setter, which keeps only printable ASCII). Refusals
+    (`finishReason`, `promptFeedback`) in plain words (`AiError`, `why = "recitation"`). The helpers that work by
+    themselves (search, picks, match line, lyrics) ask only while `AiWidget.ready(key) && roomToday()` (300 counted
+    requests a day), so the person's own asks keep room. Checked with curl: Google Search grounding answers 429 on
+    a free key (not used); `thinkingLevel` low is taken by flash-lite.
+  - *Ask Glassio* (`AiMore.work`, `plan`, `act`): ~110 settings (`KNOBS`, built from `Settings::x` references: a
+    property's name is its saved key, checked by a script; `needs`, `heavy` not offered on a `lean` TV, `also` = what
+    its setter writes besides, put back by Undo), what is on the TV now (`context`: app names, music apps, the song,
+    the carousel's title, Continue Watching names, inputs, widget kinds, which services are signed in, VPN, sleep
+    timer, the TV's model; never an address, key or account name), the guide (the 11 sections and where the most
+    asked things are), actions (`open_app`, `open` a screen or a Settings section, `find_setting`, `music`,
+    `music_app`, `sleep_timer`, `clean`, `vpn`, `next_background`, `next_slide`, `shuffle_carousel`, `continue`,
+    `input`, `widget` (makes an AI widget), `undo`), the window's earlier questions and answers (`turns`, four),
+    values taken leniently (`fit`), Undo as a stack of eight asks. Everything is done on the main thread after the
+    answer, so a window closed meanwhile does nothing. Lights go through `HueLight` (one command a second, the
+    colours' own brightness while a room follows the screen). The window stays for what can be read or undone;
+    when something was opened it goes and its sentence stays as a toast. A changed setting that can't show yet says
+    so ("shows only with …"); what Gemini asked for that isn't offered turns the sentence into "Done in part:".
+    Settings' search takes several words (each somewhere in the row's name, pages or description).
+    QA (dev key): `--es ask_plan "words"` logs the plan and does nothing; the log has `Ask Glassio: N settings … (Gemini
+    X s)`. Gemini takes 1-10 s (its own time, seen in the log).
+  - *The rest:* search by description asked once the typing ended (keyboard closed 0.9 s, else 2.5 s), outside the
+    search's own wait, its titles behind the row once a card is selected; the full-time line really waits 6 s at
+    most and only replaces the Full-time alert; lyrics translated by numbered lines (`{n, text}`), not asked when
+    the song is plainly in the language already (by its writing), a failure tried again after 10 min or with
+    another key, RECITATION: once more, then in halves; *Your own widget*: the time its answer was really read, a
+    source that stays down asked less often (90 s doubling to an hour), read only while Glassio is on screen, a
+    failed card says what it was asked and OK makes it again, lists without pictures as lines of writing, a long
+    main value shrinks (two lines when it is words), dates in the TV's own time, "$" for an answer that is a list,
+    working keyless sources named in the prompt, which source failed and why in the log; one answer window at a
+    time, never over another window (`AskUi.windowUp`).
+  - *Play build:* the AI helpers' words are in `app/src/github/assets/i18n/<lang>.github.tsv` (`merge.py`'s
+    `GITHUB_ONLY` marks; `I18n.load` reads both); the Play APK's dex and language files have no "Gemini",
+    "aistudio", "Your own widget", "Ask Glassio" (scanned; "geminiKey", the setting's name, is there).
+  - `docs/PRIVACY.md`: what Ask Glassio sends, which helpers work by themselves once a key is saved (their switches
+    are on from the start: his to decide if they should be off), Google's free-tier terms.
+  - Seen on the Streamer: plans for ~25 questions (English and Arabic); in the window: three settings changed with
+    Undo, a follow-up typed in the same window ("smaller still": 90 → 80 %), the sleep timer on and off, "undo that",
+    a Settings section opened for a "where is" question, the Library opened with the sentence as a toast; widgets:
+    earthquakes and Hacker News as lines, launches with local dates, OK on a failed card made it; the search by
+    description (five ✦ titles first); a song translated line by line (68 of 68); the Arabic words from the GitHub
+    file. His settings put back (dock size, top clock, sleep timer, language), the test widgets removed.
+    **Not seen:** the lights through Ask Glassio (his room), open_app / input / continue / vpn / clean done for real
+    (their plans only), a held or refused key and the daily limit (from the code and Google's documents), the
+    full-time line, *Describe a look* after the change, a lean TV. The answer window's lines that name a setting or
+    an action are English (`Knob.what`, the action lines); 16 new sentences translated (`<lang>.219.json`).
+    `dump_prefs` prints `geminiKey` whole into logcat: never grep that line into an answer.
+- **The tour made short (2026-12-05, his ask): no support page, no apology, no old pages.** `WhatsNew.ID` 79, 8 pages
+  (6 in the Play build): Welcome, Ask Glassio, More with your Gemini key (both GitHub only), Clean / VPN / the menu, Glass,
+  Thirteen languages, Also in Glassio 5, GitHub. The gift-card page and the home screen's support hook from it are gone
+  (the gift card stays in About). **A new release replaces the middle pages with its own** (never piles them up again).
+  The tour's lines and its "where" box read in their own direction (`TextDirection.Content`): Arabic with English names
+  came out of order. Seen on the Streamer: all 8 pages in English, page 2 in Arabic before and after.
+  ▶ from the strip dock's last app opens the board when it is the Widgets icon (#73): seen (the icon moved last for the
+  test with `move_app`, his order and `widgetsEdgeEnter` put back). **`move_app` moves in the full order (hidden and
+  folder apps too)**: a step can pass an app that isn't in the dock; put an app back by `-100` then `+N`.
+  **`dump_prefs` prints his secrets (camera passwords, tokens, the Gemini key) whole and cuts lists at the first line**:
+  read one key with a grep for that key only, never the lines around it.
 - The next release with new rows adds its own `NEW_IN` entry; bump `WhatsNew.ID` only if the tour changes. Code 103+.
 - Title links, not done or not seen:
   - He must look at the TV: the apps block screenshots, so that Apple TV and Netflix land on the title's page (and

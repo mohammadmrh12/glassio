@@ -106,6 +106,8 @@ object DevHooks {
         if (i.getBooleanExtra("show_tour", false)) com.glasslauncher.tv.ui.WhatsNew.show()
         // Next picture / video / photo of your own background (QA: --ez next_bg true).
         if (i.getBooleanExtra("next_bg", false)) com.glasslauncher.tv.ui.CustomBackground.nextNow(app.settings)
+        // The carousel's next slide, as a swipe or ▶ on it gives (QA: --ez hero_step true).
+        if (i.getBooleanExtra("hero_step", false)) android.os.Handler(android.os.Looper.getMainLooper()).post { com.glasslauncher.tv.ui.HeroSwipe.step(1) }
         // Multi-view cameras on / off (QA: --ez multi_cams true).
         if (i.getBooleanExtra("multi_cams", false)) com.glasslauncher.tv.HomeKeyService.instance?.toggleMulti(true)
         // The cameras page on the whole screen (#30), and multi-view in the middle (as the menu opens it).
@@ -114,6 +116,8 @@ object DevHooks {
         if (i.getBooleanExtra("open_menu", false)) { app.requestSettings.intValue = 100; app.requestSettingsRev.intValue++ }
         if (i.getBooleanExtra("open_library", false)) { app.requestSettings.intValue = 101; app.requestSettingsRev.intValue++ }
         // The search (a remote button set to it): its page on the home screen, the bar selected. Nothing when it is off.
+        // Ask Glassio (a remote button set to it; GitHub build, with a Gemini key).
+        if (i.getBooleanExtra("open_ask", false)) com.glasslauncher.tv.ui.AskUi.start(app)
         if (i.getBooleanExtra("open_search", false) && app.settings.searchOn) { app.requestSettings.intValue = 102; app.requestSettingsRev.intValue++ }
         // Starts (or stops) the trailer of the title on screen, like the Play menu: --ez trailer_now true.
         if (i.getBooleanExtra("trailer_now", false)) com.glasslauncher.tv.ui.Trailers.request.intValue++
@@ -245,6 +249,23 @@ object DevHooks {
             val r = com.glasslauncher.tv.ui.Trailers.prepare(app, p.getOrElse(2) { "series" }, p.getOrElse(3) { "" }, p.getOrElse(0) { "" }, p.getOrElse(1) { "" })
             com.glasslauncher.tv.data.Glog.i("Trailer find '${p[0]}': " + (r?.let { "${it.first} ${it.second?.height}p" } ?: "none (the picture stays)"))
         } }
+        // Gemini's helpers (GitHub build, a key): --es ask_test "words" (Ask Glassio; "look:words" for Describe a look),
+        // --es ai_test "recap|Name|Year|S1 · E5" / "song|Title|Artist" / "health" (the answer in the log, tag Glassio).
+        i.getStringExtra("ask_test")?.let { w -> if (w.startsWith("look:")) com.glasslauncher.tv.ui.AskUi.run(app, w.removePrefix("look:"), true) else com.glasslauncher.tv.ui.AskUi.run(app, w, false) }
+        if (i.getBooleanExtra("ask_undo", false)) com.glasslauncher.tv.data.AiMore.undoLast(app)
+        // --es ask_plan "words": what Ask Glassio would do, in the log, with nothing done.
+        i.getStringExtra("ask_plan")?.let { w -> Bg.io("glass-dev") { com.glasslauncher.tv.data.Glog.i("Ask plan: " + com.glasslauncher.tv.data.AiMore.qaPlan(app, w)) } }
+        i.getStringExtra("ai_test")?.let { t -> Bg.io("glass-dev") {
+            val p = t.split('|'); val st0 = app.settings
+            val out = when (p[0]) {
+                "recap" -> com.glasslauncher.tv.data.AiMore.recap(st0, p.getOrElse(1) { "" }, p.getOrElse(2) { "" }, p.getOrElse(3) { "" })
+                "song" -> com.glasslauncher.tv.data.AiMore.songAbout(st0, p.getOrElse(1) { "" }, p.getOrElse(2) { "" }, "")
+                "search" -> com.glasslauncher.tv.data.AiMore.searchTitles(app.http, st0, p.getOrElse(1) { "" })?.joinToString(", ") { it.name + " " + it.year }
+                "picks" -> com.glasslauncher.tv.data.AiMore.picks(app.http, st0, p.drop(1))?.joinToString(", ") { it.name + " (" + it.overview + ")" }
+                else -> null
+            }
+            com.glasslauncher.tv.data.Glog.i("AI test ${p[0]}: ${out ?: "nothing"}")
+        } }
         if (i.hasExtra("lyrics_blur")) com.glasslauncher.tv.ui.LyricsQa.blur.intValue = i.getIntExtra("lyrics_blur", 2)
         if (i.hasExtra("fake_song")) {
             if (i.getBooleanExtra("fake_song", false)) {
@@ -260,6 +281,9 @@ object DevHooks {
         if (i.hasExtra("song_end")) com.glasslauncher.tv.data.NowPlaying.qaNearEnd(i.getIntExtra("song_end", 10))
         // The sleep timer set to end in this many seconds (0: off).
         if (i.hasExtra("sleep_in")) com.glasslauncher.tv.data.SleepTimer.set(app, 0, i.getIntExtra("sleep_in", 0))
+        // Clean and speed up now, and the VPN switched (QA: --ez clean_now true, --ez vpn_toggle true; dev key).
+        if (i.getBooleanExtra("clean_now", false)) android.os.Handler(android.os.Looper.getMainLooper()).post { com.glasslauncher.tv.data.Cleaner.runAndSay(app) }
+        if (i.getBooleanExtra("vpn_toggle", false)) com.glasslauncher.tv.data.Vpn.toggle(app, app.settings)
         if (i.getBooleanExtra("dump_media", false)) com.glasslauncher.tv.data.NowPlaying.dump()
         if (i.getBooleanExtra("dump_media", false)) com.glasslauncher.tv.data.NowPlaying.dumpSessions(app)
         if (i.getBooleanExtra("dump_channels", false)) Bg.io("glass-dev") { com.glasslauncher.tv.data.Channels.dump(app) }
@@ -388,18 +412,9 @@ object DevHooks {
         // next start (as after two early crashes), and a problem report sent as a test (label "test").
         if (i.getBooleanExtra("stall_test", false)) app.getSharedPreferences("health", android.content.Context.MODE_PRIVATE).let { p -> p.edit().apply { p.all.keys.filter { it.startsWith("sent:") }.forEach { remove(it) } }.commit() }
         if (i.getBooleanExtra("stall_test", false)) android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ Thread.sleep(6_000) }, 300)
-        // The day's problem report goes now (its waits skipped): --ez digest_now true
-        if (i.getBooleanExtra("digest_now", false)) com.glasslauncher.tv.data.Health.releaseNow(app)
         if (i.hasExtra("tune_test")) com.glasslauncher.tv.data.Health.tuneOnce(app, i.getFloatExtra("tune_test", 0f))
         if (i.getBooleanExtra("safe_test", false)) app.getSharedPreferences("health", android.content.Context.MODE_PRIVATE).edit()
             .putString("early", "${System.currentTimeMillis() - 60_000},${System.currentTimeMillis()}").putString("changes", "[]").commit()
-        if (i.getBooleanExtra("auto_report_test", false)) Bg.io("glass-dev") {
-            val R = com.glasslauncher.tv.data.Report
-            val d = R.build(app, app.settings, app.updater.current, "Found by Glassio itself: a test of the automatic reports", emptyMap())
-                .copy(crash = "QA test", signature = com.glasslauncher.tv.data.Health.signature("stall", "qa"), auto = "stall")
-            val s = R.send(app, d, test = true)
-            com.glasslauncher.tv.data.Glog.i("QA: auto report test " + if (s.ok) "sent, issue #${s.number}" else s.note)
-        }
         if (i.getBooleanExtra("crash_test", false)) android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ throw RuntimeException("QA: a crash to try the crash report") }, 500)
         if (i.getBooleanExtra("dump_hidden", false)) android.util.Log.i("GlassPrefs", "hiddenApps(all)=" + st.hiddenApps.joinToString(","))
         i.getStringExtra("icon_pack")?.let { p ->
@@ -423,6 +438,16 @@ object DevHooks {
             val l = com.glasslauncher.tv.ui.Widgets.list(st)
             com.glasslauncher.tv.ui.Widgets.save(st, listOf(com.glasslauncher.tv.ui.Widget("qa" + (l.count { it.id.startsWith("qa") } + 1), p[0], p.getOrElse(1) { "m" }, opts)) + l)
         }
+        // Your own widget from words, as the store makes it once they are typed (GitHub build): --es ai_widget "words".
+        // (A size first, "l:words", else Wide.)
+        i.getStringExtra("ai_widget")?.let { t0 -> if (!com.glasslauncher.tv.data.Store.PLAY) android.os.Handler(android.os.Looper.getMainLooper()).post {
+            val size = t0.substringBefore(':', "").takeIf { it in setOf("s", "m", "l") } ?: "m"
+            val t = if (t0.startsWith("$size:")) t0.substringAfter(':') else t0
+            val l = com.glasslauncher.tv.ui.Widgets.list(app.settings)
+            val w = com.glasslauncher.tv.ui.Widget("qa" + (l.count { it.id.startsWith("qa") } + 1), "ai", size, mapOf("ask" to t))
+            com.glasslauncher.tv.ui.Widgets.save(app.settings, listOf(w) + l)
+            com.glasslauncher.tv.ui.AiMaking.make(app, w.id, t)
+        } }
         if (i.getBooleanExtra("widget_clear", false)) app.settings.let { st -> com.glasslauncher.tv.ui.Widgets.save(st, com.glasslauncher.tv.ui.Widgets.list(st).filterNot { it.id.startsWith("qa") }) }
         // An alert in the corner, as a goal or a prayer would show it: --es notice_test "title|line".
         i.getStringExtra("notice_test")?.let { t ->

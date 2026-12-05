@@ -87,7 +87,7 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
         if (!MessageDigest.isEqual(query(q, "t").toByteArray(), token.toByteArray())) { respond(c, 403, "text/plain", "Forbidden"); return }
         // The page opened by IP checks that the phone finds the TV by its name before moving there.
         if (method == "GET" && path == "/api/ping") { respond(c, 200, "application/json", "{\"ok\":true}", "Access-Control-Allow-Origin: *\r\n"); return }
-        if (method == "GET" && path == "/") { respond(c, 200, "text/html", PhonePage.PAGE.replace("__T__", token).replace("__C__", top)); return }
+        if (method == "GET" && path == "/") { respond(c, 200, "text/html", page()); return }
         // A web app on the phone's home screen: its manifest (opens this page, with its code) and its icon.
         if (method == "GET" && path == "/manifest.webmanifest") { respond(c, 200, "application/manifest+json", manifest().toString()); return }
         if (method == "GET" && path == "/icon.png") { respond(c, 200, "image/png", icon, "Cache-Control: max-age=86400\r\n"); return }
@@ -369,6 +369,28 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
             if (key.isNotBlank() || !j.has("key")) "Pexels saved" else "Pexels key removed"
         }
         // Pixabay: its key (empty removes it); its videos use the same words as Pexels'. Turned on with a key.
+        // Your own widget (GitHub build): the Gemini key, and a new widget from words typed on the phone.
+        "/api/ai/key" -> {
+            require(!com.glasslauncher.tv.data.Store.PLAY) { "Not in this build" }
+            val key = j.optString("key").trim(); app.settings.geminiKey = key
+            if (key.isNotBlank()) "Gemini key saved" else "Gemini key removed"
+        }
+        "/api/ai/new" -> {
+            require(!com.glasslauncher.tv.data.Store.PLAY) { "Not in this build" }
+            val words = j.optString("ask").trim().take(400)
+            require(words.isNotBlank()) { "Describe the widget" }
+            require(app.settings.geminiKey.isNotBlank()) { "Add your Gemini key first" }
+            val made = java.util.concurrent.CompletableFuture<String?>()
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                val w = com.glasslauncher.tv.ui.Widgets.add(app.settings, "ai", mapOf("ask" to words))
+                if (w != null) com.glasslauncher.tv.ui.AiMaking.make(app, w.id, words)
+                made.complete(w?.id)
+            }
+            // (A busy TV: the widget is still added when its turn comes, so the phone isn't told it failed and asked again.)
+            val got = runCatching { made.get(3, java.util.concurrent.TimeUnit.SECONDS) }
+            if (got.isSuccess && got.getOrNull() == null) throw IllegalStateException("The board is full: remove a widget first")
+            "Gemini is designing it: it comes on the board in a few seconds"
+        }
         "/api/pixabay" -> {
             val st = app.settings
             val key = j.optString("key").trim(); val px = com.glasslauncher.tv.saver.AerialSource.PIXABAY
@@ -508,7 +530,7 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
         when (k) {
             "theme" -> st.applyTheme(v); "glassColor" -> { st.skinColor = v; com.glasslauncher.tv.ui.GlassTint.apply(st) }; "lang" -> st.lang = v
             "showClock" -> st.showClock = b; "menuPhone" -> st.menuPhone = b; "heroAutoplay" -> st.heroAutoplay = b; "saverMode" -> st.saverMode = v
-            "idleSeconds" -> st.idleSeconds = v.toInt(); "saverInHome" -> st.saverInHome = b; "saverShuffle" -> st.saverShuffle = b
+            "idleSeconds" -> { st.idleSeconds = v.toInt(); com.glasslauncher.tv.data.SystemSetup.matchTvSaver(app) }; "saverInHome" -> st.saverInHome = b; "saverShuffle" -> st.saverShuffle = b
             "bgClock" -> st.bgClock = b; "searchPhoneQr" -> st.searchPhoneQr = b; "updateChannel" -> st.updateChannel = v
             "multiLayout" -> st.multiLayout = v; "cameraMenuFull" -> st.cameraMenuFull = b; "cameraSoundFollows" -> st.cameraSoundFollows = b
             // (A mode sets its values, as the TV's own Mode row does; your own changes stay.)
@@ -553,21 +575,44 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
         val pexels = JSONObject().put("key", app.settings.pexelsKey.isNotBlank()).put("words", app.settings.pexelsQuery).put("on", com.glasslauncher.tv.saver.AerialSource.PEXELS in app.settings.saverSources)
             .put("pixabay", app.settings.pixabayKey.isNotBlank())
         val pr = JSONArray()
-        prefs.forEach { p -> pr.put(JSONObject().put("k", p.key).put("sec", p.sec).put("t", p.title).put("d", p.desc).put("v", prefValue(p.key))
-            .put("opts", p.opts?.let { o -> JSONArray().apply { o.forEach { (v, l) -> put(JSONArray().put(v).put(l)) } } } ?: JSONObject.NULL)) }
-        return JSONObject().put("prefs", pr).put("byName", PhoneHost.byName(app) ?: "").put("name", LocalName.host(app) + ".local").put("pexels", pexels).put("youtube", !com.glasslauncher.tv.data.Store.PLAY).put("addons", addons).put("bg", back).put("apps", apps).put("aerial", aerial).put("cams", cams).put("accounts", acc).put("nuvioServer", nuvioServer)
+        prefs.forEach { p -> pr.put(JSONObject().put("k", p.key).put("sec", p.sec).put("t", tr(p.title)).put("d", tr(p.desc)).put("v", prefValue(p.key))
+            .put("opts", p.opts?.let { o -> JSONArray().apply { o.forEach { (v, l) -> put(JSONArray().put(v).put(tr(l))) } } } ?: JSONObject.NULL)) }
+        return JSONObject().put("prefs", pr).put("byName", PhoneHost.byName(app) ?: "").put("name", LocalName.host(app) + ".local").put("pexels", pexels).put("ai", if (com.glasslauncher.tv.data.Store.PLAY) JSONObject.NULL else JSONObject().put("key", app.settings.geminiKey.isNotBlank())).put("youtube", !com.glasslauncher.tv.data.Store.PLAY).put("addons", addons).put("bg", back).put("apps", apps).put("aerial", aerial).put("cams", cams).put("accounts", acc).put("nuvioServer", nuvioServer)
             .put("tmdb", app.settings.tmdbToken.isNotBlank()).put("ha", app.settings.haWebhook.isNotBlank())
             .put("simklClient", app.cw.simkl.clientId.isNotBlank()).put("city", st.weatherPlace).put("themeCode", com.glasslauncher.tv.data.ThemeCode.make(st))
             .put("profile", JSONObject().put("name", com.glasslauncher.tv.data.Profiles.nameOverride(app, com.glasslauncher.tv.data.Profiles.active(app))))
             // (Keys are write-only: only whether one is set.)
             .put("photos", JSONObject().put("source", st.photoSource).put("unsplash", st.unsplashKey.isNotBlank())
-                .put("sources", JSONArray().apply { com.glasslauncher.tv.data.Photos.SOURCES.forEach { put(JSONObject().put("id", it.first).put("name", it.second)) } }))
+                .put("sources", JSONArray().apply { com.glasslauncher.tv.data.Photos.SOURCES.forEach { put(JSONObject().put("id", it.first).put("name", tr(it.second))) } }))
             .put("home", JSONObject().put("url", st.haUrl).put("title", st.doorbellTitle).put("message", st.doorbellMessage).put("hue", st.hueIp))
-            .put("backup", JSONObject().put("moves", com.glasslauncher.tv.data.Backup.MOVES).put("stays", com.glasslauncher.tv.data.Backup.STAYS))
+            .put("backup", JSONObject().put("moves", tr(com.glasslauncher.tv.data.Backup.MOVES)).put("stays", tr(com.glasslauncher.tv.data.Backup.STAYS)))
             .put("version", app.updater.current).put("tv", android.os.Build.MODEL.let { m -> if (m.startsWith(android.os.Build.MANUFACTURER, ignoreCase = true)) m else android.os.Build.MANUFACTURER + " " + m })
     }
 
+    private fun tr(s: String) = com.glasslauncher.tv.data.I18n.tr(s)
     private fun err(m: String) = JSONObject().put("ok", false).put("error", m).toString()
+
+    /** The page with its code, colour, language and direction, and the TV's words for it (`L`). */
+    private fun page(): String {
+        val lang = com.glasslauncher.tv.data.I18n.lang
+        val rtl = lang == "ar" || lang == "fa"
+        return PhonePage.PAGE.replace("__AI__", AiPhone.ROWS).replace("__T__", token).replace("__C__", top).replace("__LANG__", lang)
+            .replace("__DIR__", if (rtl) "rtl" else "ltr").replace("__L__", words(lang))
+    }
+
+    /** Every t("…") of the page in the language in use, as JSON (only the ones that differ); kept per language. */
+    private fun words(lang: String): String = synchronized(wordsByLang) {
+        wordsByLang.getOrPut(lang) {
+            val o = JSONObject()
+            pageKeys.forEach { k -> val v = com.glasslauncher.tv.data.I18n.tr(k); if (v != k) o.put(k, v) }
+            // A "</" in a translation must never close the page's script.
+            o.toString().replace("</", "<\\/")
+        }
+    }
+    private val wordsByLang = HashMap<String, String>()
+    private val pageKeys: Set<String> by lazy {
+        Regex("""t\("((?:[^"\\]|\\.)*)"\)""").findAll(PhonePage.PAGE + AiPhone.ROWS).map { it.groupValues[1].replace("\\\"", "\"").replace("\\\\", "\\") }.toSet()
+    }
 
     /**
      * The colour along the top of the page's picture (with its shade), for the browser's own top: it took a black

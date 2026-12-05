@@ -196,8 +196,8 @@ class InstallResultReceiver : BroadcastReceiver() {
                 context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
             PackageInstaller.STATUS_SUCCESS -> Unit
-            else -> android.widget.Toast.makeText(context, "Update not installed: " +
-                (intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "cancelled"), android.widget.Toast.LENGTH_LONG).show()
+            else -> android.widget.Toast.makeText(context, I18n.tr("Update not installed") + ": " +
+                (intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: I18n.tr("Cancelled")), android.widget.Toast.LENGTH_LONG).show()
         }
     }
 }

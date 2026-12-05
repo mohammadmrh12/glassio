@@ -13,6 +13,7 @@ import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.clickable
@@ -87,7 +88,11 @@ class PickRow(val label: String, val sub: String = "", val value: () -> String,
     /** A dot of this colour before the name (a list of colours). */
     val swatch: Color? = null, val onClick: () -> Unit)
 /** [style]: the menus' look (Settings → Menu & themes → Look), so it is the same glass as the dock's menus and the side menu. */
-class PickDialog(val title: String, val note: String, val rows: List<PickRow>, val style: String = "liquid") : DialogState
+class PickDialog(val title: String, val note: String, val rows: List<PickRow>, val style: String = "liquid",
+    /** [note] is something to read (Gemini's words): wider, larger and whole, not one faint line. */
+    val reading: Boolean = false,
+    /** Its glass on Glassio's own lights (frosted, white writing), whatever the theme and the page behind (Ask Glassio). */
+    val lights: Boolean = false) : DialogState
 
 /** One app's catalogs and what stands in the carousel's place for it (the dock's menu → Catalogs, and Settings → Catalogs). */
 fun appCatalogsDialog(app: com.glasslauncher.tv.GlassApp, pkg: String, label: String): DialogState {
@@ -136,6 +141,8 @@ class ReportDialog(val data: com.glasslauncher.tv.data.Report.Data, val title: S
  * What a right is used for, read before it is asked for (Google Play: the accessibility service needs the person's
  * agreement first). [onAgree] runs on the first button; the second, or Back, changes nothing.
  */
+/** Ask Glassio (or Describe a look): one window where the words are typed and the answer comes under them. */
+class AskDialog(val lookOnly: Boolean, val initial: String = "", val auto: Boolean = false) : DialogState
 class ConsentDialog(val title: String, val text: String, val agree: String, val onAgree: () -> Unit) : DialogState
 class SupportDialog(val clean: (String) -> String?, val send: (String, String) -> Boolean) : DialogState
 
@@ -158,6 +165,7 @@ fun DialogHost(state: DialogState?, onDismiss: () -> Unit) {
             is SupportDialog -> if (!com.glasslauncher.tv.data.Store.PLAY) SupportDialogView(state, onDismiss)
             is ReportDialog -> ReportDialogView(state, onDismiss)
             is PickDialog -> PickDialogView(state, onDismiss)
+            is AskDialog -> if (!com.glasslauncher.tv.data.Store.PLAY) AskDialogView(state, onDismiss)
         }
     } }
     }
@@ -488,7 +496,7 @@ private suspend fun delay100() = kotlinx.coroutines.delay(100)
 @Composable
 private fun PickDialogView(d: PickDialog, onDismiss: () -> Unit) {
     val s = LocalScale.current
-    val light = d.style == "bow"
+    val light = d.style == "bow" && !d.lights
     val ink = if (light) Color(0xFF111114) else Color.White
     val fr = remember { FocusRequester() }
     // (Opened while OK is still held on a menu: that OK is not a press here.)
@@ -500,26 +508,30 @@ private fun PickDialogView(d: PickDialog, onDismiss: () -> Unit) {
     val st = (androidx.compose.ui.platform.LocalContext.current.applicationContext as com.glasslauncher.tv.GlassApp).settings
     var behind by remember { mutableStateOf<GlassEnv?>(null) }
     val overSettingsOuter = LocalOverSettings.current != null
-    LaunchedEffect(Unit) { if (!overSettingsOuter && act != null) ScreenGlass.capture(act, st) { behind = it } }
+    val lightsEnv = if (d.lights) lightsEnv(st) else null
+    LaunchedEffect(Unit) { if (!d.lights && !overSettingsOuter && act != null) ScreenGlass.capture(act, st) { behind = it } }
     // A light pop-up list on the menus' own glass (the menu's look, so also Black AMOLED and Black on white). Its
     // window covers the screen and dims nothing: the glass then sits over the page where it is drawn, as a menu's does.
     GlassDialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
         val dv = androidx.compose.ui.platform.LocalView.current
         val overSettings = LocalOverSettings.current != null
         LaunchedEffect(overSettings) { (dv.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window?.setDimAmount(if (overSettings) SettingsGlass.DIM else 0.18f) }
-        val envBehind = behind
+        val envBehind = lightsEnv ?: behind
         val envRef = androidx.compose.runtime.rememberUpdatedState(envBehind ?: LocalGlassEnv.current)
         androidx.compose.runtime.CompositionLocalProvider(LocalGlassEnv provides (envBehind ?: LocalGlassEnv.current), LocalGlassEnvRef provides envRef) {
         androidx.compose.foundation.layout.Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            GlassPanel(Modifier.width((300 * s).dp).onPreviewKeyEvent { ev ->
+            GlassPanel(Modifier.width(((if (d.reading) 440 else 300) * s).dp).onPreviewKeyEvent { ev ->
                 if (!ev.isSelect || armed) false
                 else if (ev.type == KeyEventType.KeyDown && ev.nativeKeyEvent.repeatCount == 0) { armed = true; false }
                 else true
-            }, radius = (20 * s).dp, style = d.style, darken = if (behind != null) 0.42f else 0.3f) {
+            }, radius = (20 * s).dp, style = if (d.lights) "liquid" else d.style, darken = if (d.lights) 0.1f else if (behind != null) 0.42f else 0.3f) {
                 Column(Modifier.fillMaxWidth().padding((8 * s).dp)) {
                     Text(d.title, color = ink.copy(alpha = 0.75f), fontSize = (10.5f * s).sp, fontWeight = FontWeight.Medium, maxLines = 1,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(start = (10 * s).dp, end = (10 * s).dp, top = (4 * s).dp))
-                    if (d.note.isNotBlank()) Text(d.note, color = ink.copy(alpha = 0.45f), fontSize = (8 * s).sp, maxLines = 1,
+                    if (d.note.isNotBlank() && d.reading) Plain(d.note, color = ink.copy(alpha = 0.88f), fontSize = (10 * s).sp, lineHeight = (14.5f * s).sp,
+                        style = androidx.compose.material3.LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content),
+                        modifier = Modifier.padding(start = (10 * s).dp, end = (10 * s).dp, top = (4 * s).dp).heightIn(max = (300 * s).dp))
+                    else if (d.note.isNotBlank()) Text(d.note, color = ink.copy(alpha = 0.45f), fontSize = (8 * s).sp, maxLines = 1,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(start = (10 * s).dp, end = (10 * s).dp, top = (1 * s).dp))
                     Spacer(Modifier.height((6 * s).dp))
                     Column(Modifier.heightIn(max = (236 * s).dp).verticalScroll(rememberScrollState())) {
@@ -725,4 +737,140 @@ internal fun GlassDialog(onDismissRequest: () -> Unit, properties: DialogPropert
     Dialog(onDismissRequest = onDismissRequest, properties = properties) {
         androidx.compose.foundation.layout.Box(Modifier.onPreviewKeyEvent { app.touch(); false }) { content() }
     }
+}
+
+
+/** Glassio's own lights (the setup's and the tour's) as the glass's picture: the same over any page, video or theme. */
+@Composable
+internal fun lightsEnv(st: com.glasslauncher.tv.data.Settings): GlassEnv {
+    val m = androidx.compose.ui.platform.LocalContext.current.resources.displayMetrics
+    return remember(m.widthPixels, m.heightPixels, st.blurRadius, st.glassTint, st.refraction) {
+        val pic = orbsPicture(480, 270, bright = true).asImageBitmap()
+        GlassEnv(pic, pic, pic, m.widthPixels, m.heightPixels, st.glassTint, st.refraction, blurDp = st.blurRadius * 0.45f, ignoreVideo = true)
+    }
+}
+
+@Composable
+private fun LightsButton(label: String, s: Float, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    Text(label, color = if (focused) Color(0xFF111114) else Color.White.copy(alpha = if (enabled) 1f else 0.45f), fontSize = (11 * s).sp, fontWeight = FontWeight.Medium,
+        modifier = modifier.clip(RoundedCornerShape(50)).background(if (focused) Color.White.copy(alpha = 0.94f) else Color.White.copy(alpha = 0.14f))
+            .onFocusChanged { focused = it.isFocused }.clickable { if (enabled) onClick() }.padding(horizontal = (16 * s).dp, vertical = (7 * s).dp))
+}
+
+
+/**
+ * Ask Glassio's one window, on Glassio's lights at the top of the screen (the keyboard, only with OK on the field,
+ * comes under it): the words, then "Gemini is on it…", then the answer under the field with what changed, *Undo*,
+ * *New question* and *Close*. A search Gemini opens closes it (the search is behind).
+ */
+@Composable
+private fun AskDialogView(d: AskDialog, onDismiss: () -> Unit) {
+    val s = LocalScale.current
+    val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as com.glasslauncher.tv.GlassApp
+    val st = app.settings
+    var text by remember { mutableStateOf(d.initial) }
+    var editing by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var out by remember { mutableStateOf<AskUi.Outcome?>(null) }
+    var undone by remember { mutableStateOf(false) }
+    // (The questions and answers of this window: "smaller still", "put it back" then mean something.)
+    val turns = remember { mutableListOf<Pair<String, String>>() }
+    val fieldRow = remember { FocusRequester() }
+    val field = remember { FocusRequester() }
+    val firstBtn = remember { FocusRequester() }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    fun send() {
+        if (text.isBlank() || busy) return
+        busy = true; out = null; undone = false
+        scope.launch {
+            val asked = text
+            val o = AskUi.work(app, asked, d.lookOnly, turns.toList())
+            busy = false
+            // (What it opened is on screen, with nothing left here to read or undo: the window goes.)
+            // (Its words go with it as a note: "where is…" is answered by the way there and by opening the place.)
+            if (o.leaves && o.error == null) {
+                onDismiss()
+                if (o.say.isNotBlank()) android.widget.Toast.makeText(app, o.say.take(220), android.widget.Toast.LENGTH_LONG).show()
+                return@launch
+            }
+            if (o.error == null) { turns += asked to (o.say + (if (o.lines.isNotEmpty()) " [" + o.lines.joinToString("; ") + "]" else "")); if (turns.size > 4) turns.removeAt(0) }
+            out = o
+            kotlinx.coroutines.delay(80); runCatching { firstBtn.requestFocus() }
+        }
+    }
+    GlassDialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        val dv = androidx.compose.ui.platform.LocalView.current
+        LaunchedEffect(Unit) { (dv.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window?.let { w ->
+            w.setDimAmount(0.2f); w.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING) } }
+        val env = lightsEnv(st)
+        val envRef = androidx.compose.runtime.rememberUpdatedState(env)
+        androidx.compose.runtime.CompositionLocalProvider(LocalGlassEnv provides env, LocalGlassEnvRef provides envRef) {
+        androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().padding(top = (26 * s).dp), contentAlignment = Alignment.TopCenter) {
+            GlassPanel(Modifier.width((470 * s).dp), radius = (22 * s).dp, style = "liquid", darken = 0.1f) {
+                Column(Modifier.fillMaxWidth().animateContentSize().padding(horizontal = (18 * s).dp, vertical = (14 * s).dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (d.lookOnly) "Describe a look" else "Ask Glassio", color = Color.White, fontSize = (14 * s).sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        Plain("✦", color = Color.White.copy(alpha = 0.8f), fontSize = (13 * s).sp)
+                    }
+                    Spacer(Modifier.height((3 * s).dp))
+                    Text(if (d.lookOnly) "e.g. calm autumn colours with a big white clock" else "e.g. a smaller dock and red glass · living room lights at 30 % · a heist film in space",
+                        color = Color.White.copy(alpha = 0.66f), fontSize = (9 * s).sp, lineHeight = (12.5f * s).sp)
+                    Spacer(Modifier.height((10 * s).dp))
+                    if (editing) {
+                        BasicTextField(value = text, onValueChange = { text = it.take(300) }, singleLine = true,
+                            textStyle = TextStyle(color = Color.White, fontSize = (12 * s).sp, textDirection = androidx.compose.ui.text.style.TextDirection.Content),
+                            cursorBrush = SolidColor(Color.White),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send, capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Sentences),
+                            keyboardActions = KeyboardActions(onSend = { editing = false; if (text.isNotBlank()) send() else scope.launch { kotlinx.coroutines.delay(60); runCatching { fieldRow.requestFocus() } } },
+                                onDone = { editing = false; if (text.isNotBlank()) send() }),
+                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape((13 * s).dp)).background(Color.White.copy(alpha = 0.16f))
+                                .border((1 * s).dp, Color.White.copy(alpha = 0.6f), RoundedCornerShape((13 * s).dp)).padding(horizontal = (12 * s).dp, vertical = (9 * s).dp).focusRequester(field))
+                        LaunchedEffect(Unit) { runCatching { field.requestFocus() } }
+                    } else {
+                        var focused by remember { mutableStateOf(false) }
+                        Plain(text.ifBlank { com.glasslauncher.tv.data.I18n.tr("Type or speak… (OK)") }, color = if (focused) Color(0xFF111114) else Color.White.copy(alpha = if (text.isBlank()) 0.5f else 1f),
+                            fontSize = (12 * s).sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            style = androidx.compose.material3.LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content),
+                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape((13 * s).dp))
+                                .background(if (focused) Color.White.copy(alpha = 0.94f) else Color.White.copy(alpha = 0.12f))
+                                .focusRequester(fieldRow).onFocusChanged { focused = it.isFocused }
+                                .clickable { if (!busy) editing = true }.padding(horizontal = (12 * s).dp, vertical = (9 * s).dp))
+                    }
+                    // The answer, under the words.
+                    val o = out
+                    if (busy) {
+                        Spacer(Modifier.height((10 * s).dp))
+                        Text("Gemini is on it…", color = Color.White.copy(alpha = 0.75f), fontSize = (10.5f * s).sp)
+                    } else if (o != null) {
+                        Spacer(Modifier.height((10 * s).dp))
+                        androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().height((1 * s).dp).background(Color.White.copy(alpha = 0.18f)))
+                        Spacer(Modifier.height((9 * s).dp))
+                        val words = if (o.error != null) o.error else (if (undone) com.glasslauncher.tv.data.I18n.tr("Put back") else (listOf(o.say) + o.lines.map { "· $it" }).filter { it.isNotBlank() }.joinToString("\n").ifBlank { "Done" })
+                        Plain(if (o.error != null) com.glasslauncher.tv.data.I18n.tr(words) else words, color = Color.White.copy(alpha = 0.92f), fontSize = (10.5f * s).sp, lineHeight = (15 * s).sp,
+                            style = androidx.compose.material3.LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content),
+                            modifier = Modifier.heightIn(max = (240 * s).dp))
+                    }
+                    Spacer(Modifier.height((11 * s).dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy((8 * s).dp)) {
+                        if (o == null) {
+                            LightsButton(if (d.lookOnly) "Make it" else "Send", s, enabled = text.isNotBlank() && !busy) { send() }
+                            LightsButton("Cancel", s) { onDismiss() }
+                        } else {
+                            if (o.undo && !undone) LightsButton("Undo", s, Modifier.focusRequester(firstBtn)) {
+                                com.glasslauncher.tv.data.AiMore.undoLast(app); undone = true
+                                turns.lastOrNull()?.let { t -> turns[turns.lastIndex] = t.first to (t.second + " [the person then undid this]") }
+                                // (The Undo button goes: the selection to New question, never left to fall on the field.)
+                                scope.launch { kotlinx.coroutines.delay(60); runCatching { firstBtn.requestFocus() } } }
+                            LightsButton("New question", s, if (!o.undo || undone) Modifier.focusRequester(firstBtn) else Modifier) {
+                                text = ""; out = null; scope.launch { kotlinx.coroutines.delay(60); runCatching { fieldRow.requestFocus() } } }
+                            LightsButton("Close", s) { onDismiss() }
+                        }
+                    }
+                }
+            }
+        }
+        }
+    }
+    LaunchedEffect(Unit) { kotlinx.coroutines.delay(80); runCatching { fieldRow.requestFocus() }; if (d.auto) send() }
 }

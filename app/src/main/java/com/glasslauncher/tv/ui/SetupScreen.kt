@@ -49,7 +49,8 @@ private class SignIn(val title: String, val url: String, val code: String, val n
 @Composable
 fun SetupScreen(app: GlassApp, onDone: () -> Unit) {
     val st = app.settings
-    var page by remember { mutableIntStateOf(0) }
+    // -1: the language first (like the Apple TV's own setup); 5: the free keys some features need.
+    var page by remember { mutableIntStateOf(-1) }
     var note by remember { mutableStateOf("") }
     var sign by remember { mutableStateOf<SignIn?>(null) }
     var signMsg by remember { mutableStateOf("") }
@@ -148,7 +149,7 @@ fun SetupScreen(app: GlassApp, onDone: () -> Unit) {
         Modifier.fillMaxSize().background(Color(0xFF05060B))
             .onPreviewKeyEvent {
                 if (it.type == KeyEventType.KeyUp && it.key == Key.Back) {
-                    when { sign != null -> stop(); page == 4 && profs.isEmpty() -> page = 2; page > 0 -> page--; else -> onDone() }; true
+                    when { sign != null -> stop(); page == 4 && profs.isEmpty() -> page = 2; page >= 0 -> page--; else -> onDone() }; true
                 } else false
             },
     ) {
@@ -168,6 +169,8 @@ fun SetupScreen(app: GlassApp, onDone: () -> Unit) {
                     val sg = sign
                     if (k >= 10 && sg != null) SignInPane(sg, signMsg) { stop() }
                     else when (k % 10) {
+                        -1 -> LanguagePage(app) { page = 0 }
+                        5 -> KeysPage(app) { page = 6 }
                         0 -> {
                             Image(painterResource(R.drawable.ic_launcher_glass), null, Modifier.size(92.dp).clip(RoundedCornerShape(24.dp)))
                             Spacer(Modifier.height(26.dp))
@@ -306,7 +309,7 @@ fun SetupScreen(app: GlassApp, onDone: () -> Unit) {
         }
         Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 26.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             // (The profile page has its dot only when it is shown.)
-            val pages = if (profs.size > 1) listOf(0, 1, 2, 3, 4, 5) else listOf(0, 1, 2, 4, 5)
+            val pages = if (profs.size > 1) listOf(-1, 0, 1, 2, 3, 4, 5, 6) else listOf(-1, 0, 1, 2, 4, 5, 6)
             pages.forEach { i ->
                 val w by animateDpAsState(if (i == page) 26.dp else 8.dp, tween(260), label = "dot")
                 Box(Modifier.size(w, 8.dp).clip(CircleShape).background(Color.White.copy(alpha = if (i == page) 0.9f else 0.28f)))
@@ -358,13 +361,14 @@ private fun Buttons(items: List<Pair<String, () -> Unit>>, wrap: Boolean = false
 
 /** A glass pill. Focus grows it on the GPU only (no new layout), so moving between them stays smooth. */
 @Composable
-private fun Pill(label: String, primary: Boolean, modifier: Modifier, face: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
+private fun Pill(label: String, primary: Boolean, modifier: Modifier, face: (@Composable () -> Unit)? = null, onFocus: (() -> Unit)? = null, plain: Boolean = false,
+                 small: Boolean = false, onClick: () -> Unit) {
     var f by remember { mutableStateOf(false) }
     val t = animateFloatAsState(if (f) 1f else 0f, spring(stiffness = Spring.StiffnessMediumLow), label = "f")
     val shape = RoundedCornerShape(50)
     Box(
         modifier.graphicsLayer { val sc = 1f + 0.07f * t.value; scaleX = sc; scaleY = sc }
-            .onFocusChanged { f = it.isFocused }
+            .onFocusChanged { f = it.isFocused; if (it.isFocused) onFocus?.invoke() }
             .onKeyEvent {
                 if (it.type == KeyEventType.KeyUp && (it.nativeKeyEvent.keyCode == AKeyEvent.KEYCODE_DPAD_CENTER || it.nativeKeyEvent.keyCode == AKeyEvent.KEYCODE_ENTER)) { onClick(); true } else false
             }
@@ -372,12 +376,13 @@ private fun Pill(label: String, primary: Boolean, modifier: Modifier, face: (@Co
             .clip(shape)
             .background(if (f) Color(0xFFF2F2F5) else Color.White.copy(alpha = if (primary) 0.16f else 0.08f))
             .border(1.dp, Color.White.copy(alpha = if (f) 0f else 0.22f), shape)
-            .padding(start = if (face != null) 10.dp else 30.dp, end = 30.dp, top = if (face != null) 8.dp else 14.dp, bottom = if (face != null) 8.dp else 14.dp),
+            .padding(start = if (face != null) 10.dp else if (small) 22.dp else 30.dp, end = if (small) 22.dp else 30.dp,
+                top = if (face != null) 8.dp else if (small) 10.dp else 14.dp, bottom = if (face != null) 8.dp else if (small) 10.dp else 14.dp),
     ) {
-        val shown = if (label.startsWith("✓ ")) "✓ " + com.glasslauncher.tv.data.I18n.tr(label.removePrefix("✓ ")) else com.glasslauncher.tv.data.I18n.tr(label)
+        val shown = if (plain) label else if (label.startsWith("✓ ")) "✓ " + com.glasslauncher.tv.data.I18n.tr(label.removePrefix("✓ ")) else com.glasslauncher.tv.data.I18n.tr(label)
         androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
             if (face != null) { face(); Spacer(Modifier.width(12.dp)) }
-            Text(shown, color = if (f) Color(0xFF0B0B10) else Color.White, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+            Text(shown, color = if (f) Color(0xFF0B0B10) else Color.White, fontSize = if (small) 15.sp else 17.sp, fontWeight = FontWeight.Medium)
         }
     }
 }
@@ -416,4 +421,111 @@ internal fun Orbs() {
         scaleX = sc; scaleY = sc
         translationX = 0.03f * size.width * kotlin.math.cos(t.value); translationY = 0.03f * size.height * kotlin.math.sin(t.value)
     })
+}
+
+
+/** "Hello" in each of Glassio's languages, for the first page. */
+private val HELLO = linkedMapOf("en" to "Hello", "ar" to "مرحباً", "fr" to "Bonjour", "es" to "Hola", "de" to "Hallo", "it" to "Ciao", "pt" to "Olá",
+    "ru" to "Привет", "tr" to "Merhaba", "fa" to "سلام", "ja" to "こんにちは", "hi" to "नमस्ते", "ms" to "Helo")
+
+/**
+ * The first page, like the Apple TV's own setup: a large "Hello" that goes round Glassio's languages until a language
+ * is selected, then says it in that one; OK chooses it (the pages after it are in it at once).
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun LanguagePage(app: GlassApp, onNext: () -> Unit) {
+    val st = app.settings
+    val I = com.glasslauncher.tv.data.I18n
+    var shown by remember { mutableStateOf("en") }
+    var picked by remember { mutableStateOf<String?>(null) }
+    var moves by remember { mutableIntStateOf(0) }
+    // Round the languages, one every 1.6 s, until the remote moves among them.
+    LaunchedEffect(moves > 1) {
+        if (moves > 1) return@LaunchedEffect
+        val all = HELLO.keys.toList()
+        var i = 0
+        while (true) { shown = all[i % all.size]; i++; delay(1600) }
+    }
+    val word = HELLO[picked ?: shown] ?: "Hello"
+    AnimatedContent(word, transitionSpec = { (fadeIn(tween(520)) + androidx.compose.animation.scaleIn(tween(520), initialScale = 0.96f)) togetherWith fadeOut(tween(360)) }, label = "hello") { w ->
+        Plain(w, color = Color.White, fontSize = 64.sp, fontWeight = FontWeight.Thin, maxLines = 1)
+    }
+    Spacer(Modifier.height(4.dp))
+    Text("Choose a language", color = Color.White.copy(alpha = 0.6f), fontSize = 15.sp)
+    Spacer(Modifier.height(20.dp))
+    val first = remember { FocusRequester() }
+    LaunchedEffect(Unit) { for (d in listOf(80L, 300L)) { delay(d); runCatching { first.requestFocus() } } }
+    val dev = I.deviceLang()
+    val langs = listOf("auto" to (I.LANGS[dev] ?: "English")) + I.LANGS.toList().filter { it.first != dev }
+    // (Smaller pills, five a row: the page keeps clear of the pane's edges.)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(10.dp), maxItemsInEachRow = 5) {
+        langs.forEachIndexed { i, (code, name) ->
+            val real = if (code == "auto") dev else code
+            Pill((if (st.lang == code) "✓ " else "") + name, primary = false, modifier = if (i == 0) Modifier.focusRequester(first) else Modifier, plain = true, small = true,
+                onFocus = { moves++; if (moves > 1) picked = real }) { st.lang = code; onNext() }
+        }
+    }
+}
+
+/**
+ * The free keys some of Glassio's features need, each with where it is made (a QR code in its window) and what it
+ * gives; or all of them typed on the phone (the phone page's QR code). Nothing here is needed: Next goes on.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun KeysPage(app: GlassApp, onNext: () -> Unit) {
+    val st = app.settings
+    var dialog by remember { mutableStateOf<DialogState?>(null) }
+    var rev by remember { mutableIntStateOf(0) }
+    class K(val name: String, val what: String, val url: String, val get: () -> String, val set: (String) -> Unit, val hint: String = "API key")
+    val keys = buildList {
+        add(K("TMDB", "Search, posters and pictures, platform rows, Picked for you. Free: an account, then Settings → API", KeyPages.TMDB,
+            { st.tmdbToken }, { st.tmdbToken = it; app.catalogs.clearEnrichment() }, "The long token starting eyJ… (API Read Access Token)"))
+        if (!com.glasslauncher.tv.data.Store.PLAY) add(K("Gemini", "Your own widget, Ask Glassio, lyrics' translation and more. Free: sign in, Get API key",
+            com.glasslauncher.tv.data.AiWidget.KEY_PAGE, { st.geminiKey }, { st.geminiKey = it }))
+        add(K("Unsplash", "Photos as the background. Free: a developer account, New application, the Access Key", KeyPages.UNSPLASH, { st.unsplashKey }, { st.unsplashKey = it }, "Access Key"))
+        add(K("Pexels", "Photos, and videos for the background and screensaver. Free: an account, then Your API key", KeyPages.PEXELS, { st.pexelsKey }, { st.pexelsKey = it }))
+        add(K("Pixabay", "Photos, and videos for the background and screensaver. Free: an account, the key is on the API page", KeyPages.PIXABAY, { st.pixabayKey }, { st.pixabayKey = it }))
+    }
+    var focus by remember { mutableIntStateOf(0) }
+    val phone by produceState<String?>(null) { value = withContext(Dispatchers.IO) { com.glasslauncher.tv.net.PhoneHost.start(app) } }
+    // (Lower than the other pages' titles: the page holds a code, five keys and their words, and must fit a 1080p screen.)
+    Text(com.glasslauncher.tv.data.I18n.tr("Keys"), color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.Light)
+    Spacer(Modifier.height(4.dp))
+    Text("Free keys for more of Glassio. All optional: you can add them later in Settings", color = Color.White.copy(alpha = 0.6f), fontSize = 14.sp, textAlign = TextAlign.Center)
+    Spacer(Modifier.height(20.dp))
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(36.dp)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(160.dp)) {
+            val p = phone
+            val qr = remember(p) { p?.let { com.glasslauncher.tv.net.Net.qr(it, 320).asImageBitmap() } }
+            if (qr != null) Image(qr, "QR code", Modifier.size(132.dp).clip(RoundedCornerShape(16.dp)))
+            else Box(Modifier.size(132.dp).clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.06f)))
+            Spacer(Modifier.height(8.dp))
+            Text("Or type them on your phone: Manage from phone", color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, textAlign = TextAlign.Center)
+        }
+        Column(Modifier.widthIn(max = 460.dp)) {
+            @Suppress("UNUSED_EXPRESSION") rev
+            val first = remember { FocusRequester() }
+            LaunchedEffect(Unit) { for (d in listOf(80L, 300L)) { delay(d); runCatching { first.requestFocus() } } }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), maxItemsInEachRow = 3) {
+                keys.forEachIndexed { i, k ->
+                    Pill((if (k.get().isNotBlank()) "✓ " else "") + k.name, primary = false, modifier = if (i == 0) Modifier.focusRequester(first) else Modifier, plain = true, small = true,
+                        onFocus = { focus = i }) {
+                        dialog = TextEntry("${k.name} key", k.get(), k.hint, getUrl = k.url) { v -> k.set(v.trim()); rev++ }
+                    }
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            val k = keys.getOrNull(focus)
+            if (k != null) {
+                Text(k.what, color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, lineHeight = 16.sp)
+                Spacer(Modifier.height(3.dp))
+                Text(if (k.get().isNotBlank()) "Saved on this TV" else "OK: where to get it (a QR code) and where to type it", color = Color.White.copy(alpha = 0.45f), fontSize = 11.sp)
+            }
+        }
+    }
+    Spacer(Modifier.height(18.dp))
+    Buttons(listOf("Next" to onNext), focusFirst = false)
+    DialogHost(dialog) { dialog = null }
 }

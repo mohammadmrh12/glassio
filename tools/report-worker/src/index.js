@@ -3,8 +3,6 @@
 //
 //   POST /report         the report as JSON (see check() in report.js)   →  { ok, number, url, added, fixed? }
 //   POST /admin/fixed    { sig, version, note } with "Authorization: Bearer <ADMIN_KEY>": a problem fixed in a version
-//   POST /ping           { install, version, build, maker, model, sdk } once a day from the GitHub build: counted
-//   GET  /admin/stats    with "Authorization: Bearer <ADMIN_KEY>": how many TVs, by day, version, model, country
 //   GET  /               "ok"
 //   daily (cron)         a TV's issue with no new problem for 14 days is closed
 //
@@ -54,6 +52,9 @@ async function report(request, env) {
   if (!(await allow(env, `a:${address}`, LIMITS.perAddressPerDay))) return json(429, { ok: false, error: "Too many reports today" });
   if (!(await allow(env, "all", LIMITS.allPerDay))) return json(429, { ok: false, error: "Too many reports today" });
 
+  // (Automatic reports are no longer taken, his ask 2026-12-05: an older Glassio still sends them; answered "ok" so it
+  // doesn't try again, and nothing is opened or kept.)
+  if (r.auto && !r.test) return json(200, { ok: true, number: 0, url: "", added: false, ignored: true });
   if (env.DRY_RUN === "1") return json(200, { ok: true, number: 0, url: "dry-run", added: false, title: r.auto ? deviceTitle(r) : title(r), labels: labels(r), body: body(r) });
 
   // Glassio's own reports: the TV's one issue.
@@ -158,6 +159,8 @@ export class TvState {
       number = issue.number;
     }
     await this.ctx.storage.put({ number, tab, head });
+    // (The live page's index: this TV's table, as it is now.)
+    // (The user count and its live page were taken out, his ask, 2026-12-05: nothing is written there any more.)
     // Which TVs have a problem: told when it is fixed (rarely written: only a TV's new problems).
     // (One key per problem and TV, only ever written, listed by its prefix: no list read, changed and written back,
     // which two TVs at once would have overwritten.)
@@ -252,6 +255,10 @@ export class Usage {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS seen (day TEXT, tv TEXT, version TEXT, build TEXT, model TEXT, country TEXT, PRIMARY KEY (day, tv))`);
     // (New TVs a network address brings in a day, kept as a hash with the day: made-up numbers can't fill the count.)
     this.sql.exec(`CREATE TABLE IF NOT EXISTS hits (day TEXT, addr TEXT, n INTEGER, PRIMARY KEY (day, addr))`);
+    // (Every TV's problems in one place for the live page: each TV's object sends its rows here.)
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS problems (tv TEXT, sig TEXT, kind TEXT, title TEXT, count INTEGER, first TEXT, last TEXT, version TEXT, fixed TEXT, issue INTEGER, model TEXT, PRIMARY KEY (tv, sig))`);
+    // (Wrong passwords to the page, per address and day.)
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS tries (day TEXT, addr TEXT, n INTEGER, PRIMARY KEY (day, addr))`);
   }
   /** At most [PER_ADDRESS] new TVs from one address a day, and [PER_DAY] TVs in all: false when past them. */
   allow(today, addr, tv) {
@@ -274,6 +281,37 @@ export class Usage {
         this.sql.exec(`DELETE FROM hits WHERE day < ?`, today);
       }
       return Response.json({ ok: true });
+    }
+    if (url.pathname === "/problems") {
+      const j = await request.json();
+      // (A fix marked here stays when the TV's table, not told yet, comes back without it: it went back to open.)
+      for (const r of j.rows || []) this.sql.exec(`INSERT INTO problems (tv, sig, kind, title, count, first, last, version, fixed, issue, model) VALUES (?,?,?,?,?,?,?,?,?,?,?)
+        ON CONFLICT (tv, sig) DO UPDATE SET kind = excluded.kind, title = excluded.title, count = excluded.count, first = excluded.first, last = excluded.last,
+        version = excluded.version, fixed = COALESCE(NULLIF(excluded.fixed, ''), problems.fixed), issue = excluded.issue, model = excluded.model`,
+        j.tv, r.sig, r.kind || "", r.title || "", r.count || 0, r.first || "", r.last || "", r.version || "", r.fixed || "", j.issue || 0, j.model || "");
+      if (Math.random() < 0.02) this.sql.exec(`DELETE FROM problems WHERE last < ?`, day(Date.now() - 120 * 24 * 3600 * 1000));
+      return Response.json({ ok: true });
+    }
+    if (url.pathname === "/fixed") {
+      const j = await request.json();
+      this.sql.exec(`UPDATE problems SET fixed = ? WHERE sig = ?`, j.version, j.sig);
+      return Response.json({ ok: true });
+    }
+    if (url.pathname === "/tries") {
+      // Every try counted before the password is looked at, in one step (read then add in two calls let many tries at
+      // once all read a count under the limit), for the address and for all of them together; old days dropped.
+      const j = await request.json();
+      const add = (a) => this.sql.exec(`INSERT INTO tries (day, addr, n) VALUES (?, ?, 1) ON CONFLICT (day, addr) DO UPDATE SET n = n + 1 RETURNING n`, day(), a).toArray()[0].n;
+      const n = add(j.addr), all = add("*");
+      this.sql.exec(`DELETE FROM tries WHERE day < ?`, day());
+      return Response.json({ n, all });
+    }
+    if (url.pathname === "/board") {
+      // The live page's problems: each one with how many TVs and times, when last, and whether it is fixed.
+      const since = day(Date.now() - 30 * 24 * 3600 * 1000);
+      const rows = this.sql.exec(`SELECT sig, kind, MAX(title) AS title, COUNT(*) AS tvs, SUM(count) AS times, MAX(last) AS last, MAX(fixed) AS fixed, MAX(version) AS version
+        FROM problems WHERE last >= ? GROUP BY sig ORDER BY (MAX(fixed) != '') , tvs DESC, times DESC LIMIT 100`, since).toArray();
+      return Response.json({ problems: rows });
     }
     // (Test rows, version ending in "-test", removed on asking.)
     if (url.searchParams.get("drop_test") === "1") this.sql.exec(`DELETE FROM seen WHERE version LIKE '%-test'`);
@@ -298,50 +336,12 @@ export class Usage {
 Usage.PER_ADDRESS = 20;
 Usage.PER_DAY = 50000;
 
-const usage = (env) => env.USAGE.get(env.USAGE.idFromName("all"));
-
-/** A TV saying it is here today: checked like a report, counted once a day per TV. */
-async function ping(request, env) {
-  if (!/^Glassio\/\d+\.\d+/.test(request.headers.get("User-Agent") || "")) return json(400, { ok: false });
-  // (The body read and measured itself: a request without a length, or a false one, can't pass a big body.)
-  const text = await request.text();
-  if (text.length > 2048) return json(413, { ok: false });
-  let j = null; try { j = JSON.parse(text); } catch {}
-  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-  if (!j || typeof j.install !== "string" || !UUID.test(j.install)) return json(400, { ok: false });
-  const clean = (v, n) => String(v || "").replace(/[^\p{L}\p{N} ._()+-]/gu, "").slice(0, n);
-  // (Hashed with a secret of the relay's: the stored id can't be matched to an install number by anyone without it.)
-  const salt = env.ADMIN_KEY || "";
-  const maker = clean(j.maker, 30), model = clean(j.model, 40);
-  const row = {
-    tv: await sha("u:" + salt + j.install.toLowerCase()),
-    version: clean(j.version, 20), build: j.build === "play" ? "play" : "github",
-    // (The maker once: "Google Google TV Streamer" read twice.)
-    model: (model.toLowerCase().startsWith(maker.toLowerCase()) ? model : (maker + " " + model)).trim() || "?",
-    country: clean(request.cf && request.cf.country, 2) || "?",
-    addr: await sha("a:" + salt + day() + (request.headers.get("CF-Connecting-IP") || "?")),
-  };
-  await usage(env).fetch("https://usage/ping", { method: "POST", body: JSON.stringify(row) });
-  return json(200, { ok: true });
-}
-
-async function stats(request, env) {
-  if (!env.ADMIN_KEY || request.headers.get("Authorization") !== `Bearer ${env.ADMIN_KEY}`) return json(403, { ok: false });
-  const res = await usage(env).fetch("https://usage/stats" + (new URL(request.url).searchParams.get("drop_test") === "1" ? "?drop_test=1" : ""));
-  return new Response(res.body, { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
-}
 
 export default {
   async scheduled(event, env, ctx) { ctx.waitUntil(closeQuiet(env).catch((e) => console.log("close quiet failed:", e && e.message))); },
   async fetch(request, env) {
     const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/") return new Response("ok");
-    if (request.method === "POST" && url.pathname === "/ping") {
-      try { return await ping(request, env); } catch (e) { return json(502, { ok: false }); }
-    }
-    if (request.method === "GET" && url.pathname === "/admin/stats") {
-      try { return await stats(request, env); } catch (e) { return json(502, { ok: false, error: e && e.message }); }
-    }
     if (request.method === "POST" && url.pathname === "/admin/fixed") {
       try { return await markFixed(request, env); } catch (e) { return json(502, { ok: false, error: e && e.message }); }
     }

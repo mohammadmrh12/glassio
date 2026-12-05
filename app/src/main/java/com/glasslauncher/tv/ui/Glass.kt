@@ -376,6 +376,9 @@ fun LiquidSurface(
      * like the clear glass (the small blurred copies made apart were ready at other moments).
      */
     frosted: Boolean = false,
+    /** Keeps its bending while the page slides (Still / Dynamic Glass frosted by *Blur on clear glass*): the other
+     *  frosted glass goes flat then, which saves the GPU most of a slide's frame. */
+    bendInSlide: Boolean = false,
     content: @Composable BoxScope.() -> Unit = {},
 ) {
     // Square look (Settings): every glass surface without rounded corners.
@@ -566,7 +569,9 @@ fun LiquidSurface(
                 }
                 // Frosted glass: no bending while the page slides. Over a blurred picture the rim's bending hardly
                 // shows, and it was most of the GPU's time in every frame of a slide (~20 ms of ~50).
-                if (fPx < 0.5f || !clearPic) { veil(n); tintIn(tint); return@Canvas }
+                // (Still / Dynamic Glass frosted by *Blur on clear glass* keeps its bending: there it is what the glass is, and
+                // going flat for the length of each slide showed as the rims vanishing and coming back, his video.)
+                if (fPx < 0.5f || (!clearPic && !bendInSlide)) { veil(n); tintIn(tint); return@Canvas }
                 val curS = shaders.cur(b); val prevS = shaders.prev(pv)
                 curS.place(env.rootW, env.rootH, p); prevS.place(env.rootW, env.rootH, p)
                 val whole = sz.width.toLong() * sz.height < env.rootW.toLong() * env.rootH / 12
@@ -746,7 +751,7 @@ fun GlassPanel(
             // Glass like glass: almost no frost or tint, strong rim bending, ripples after a move.
             "water", "water_still" -> LiquidSurface(
                 fill, radius, if (refract) (env.refractionDp * 1.5f).dp else 0.dp, rim ?: (radius * 1.2f).coerceIn(12.dp, 34.dp),
-                tint = Color.Black.copy(alpha = darken.coerceAtMost(0.9f)), sharp = true, wobble = if (refract && style == "water") env.wobble else 0f, cache = cache,
+                tint = Color.Black.copy(alpha = darken.coerceAtMost(0.9f)), sharp = !GlassLook.waterBlur.value, bendInSlide = GlassLook.waterBlur.value, wobble = if (refract && style == "water") env.wobble else 0f, cache = cache,
             )
             // Frosted panels slide their picture inside like the clear glass does (crossfading it ran ahead of the page).
             "clear" -> {
@@ -1050,6 +1055,14 @@ object GlassPage {
  */
 /** Inside the dock (its glass, its icons, the Apps folder): the look's colour shows there also with *Same colours everywhere* off. */
 val LocalDockGlass = androidx.compose.runtime.compositionLocalOf { false }
+
+/** Look switches every glass surface reads while drawing (set by the dock's [SkinHost] from Settings). */
+object GlassLook {
+    /** Still / Dynamic Glass frosted by *Glass blur* too. */
+    val waterBlur = androidx.compose.runtime.mutableStateOf(false)
+    /** Every icon's glass bends at its edges, not only the selected one's. */
+    val iconRefract = androidx.compose.runtime.mutableStateOf(false)
+}
 
 object GlassTint {
     val color = androidx.compose.runtime.mutableStateOf(Color.Transparent)

@@ -103,6 +103,9 @@ private fun norm(t: String) = t.trim().removePrefix("→").trim().trimStart('·'
  * A new version's list replaces the last one's.
  */
 private val NEW_IN = mapOf(
+    "5.6.0" to listOf("Search by description", "Picked for you", "Blur on clear glass", "Every icon bends at its edges", "VPN app",
+        "Clean and speed up", "  · Row above every app", "  · Gemini key", "  · Describe a look", "  · Ask Glassio", "  · Ask Glassio in the menu",
+        "  · On screen for", "  · A line by Gemini at full time", "  · Translate the lyrics", "  · Translate into", "Explain with Gemini"),
     "5.4.0" to listOf("  · ▶ at the dock's end opens the board", "  · Games over other apps", "  · On the screensaver", "  · Widget lettering",
         "  · Board size", "  · Row size", "  · Writing size", "  · Solid writing", "  · ▼ on the screensaver", "▼ on the screensaver", "Touch"),
     "5.3.0" to listOf("  · On the home screen", "  · Pinned camera", "  · Change them by themselves", "  · The icon shows", "  · Moving widgets",
@@ -142,6 +145,13 @@ private fun styleName(v: String) = when (v) { "water" -> "Dynamic Glass"; "water
 private fun themeName(v: String) = when (v) { "bow" -> "Black on white"; "amoled" -> "Black AMOLED"; "liquid" -> "Frosted Glass"; "clear" -> "Clear"; "water_still" -> "Still Glass"; "water" -> "Dynamic Glass"; else -> "Custom" }
 private fun hostOf(u: String) = runCatching { java.net.URI(u).host }.getOrNull() ?: "add-on"
 private fun pct(f: Float) = "${(f * 100).roundToInt()}%"
+
+/** The sheen's strengths, finer at the light end (his ask): 10, 20, 50, 100, 150, 200 %. */
+internal val SHEEN_STEPS = listOf(0f, 0.1f, 0.2f, 0.5f, 1f, 1.5f, 2f)
+internal fun sheenStep(now: Float, dir: Int): Float {
+    val i = SHEEN_STEPS.indices.minBy { kotlin.math.abs(SHEEN_STEPS[it] - now) }
+    return SHEEN_STEPS[(i + dir).coerceIn(0, SHEEN_STEPS.lastIndex)]
+}
 private fun tenth(f: Float, d: Int) = ((f * 10).roundToInt() + d) / 10f
 
 /** Google Play page of [pkg], or a Play search for [query]; falls back to the web page. */
@@ -797,6 +807,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                             add(Adjust("Card size", "Large: the titles and the videos as big as fits above the dock with both rows whole. Standard: the smaller cards",
                                 { if (st.searchCardSize == "large") "Large" else "Standard" }, { st.searchCardSize = if (st.searchCardSize == "large") "standard" else "large" }))
                             add(Toggle("Popular this week", "Shown before anything is typed. Needs the TMDB token (Accounts & profiles)", { st.searchTrending }, { st.searchTrending = it }))
+                            if (AskUi.available(app)) add(Toggle("Search by description", "Three words or more (\"a heist film in space\"): Gemini's titles first, marked ✦", { st.searchAi }, { st.searchAi = it }))
                             add(Toggle("Rating", "The title's rating, the number alone, faint, beside the year and Film / Series", { st.searchRating }, { st.searchRating = it }))
                             add(Toggle("Only on my services", "Only titles that a service's app on this TV has. Titles that are on none of them are left out, also when Nuvio or Stremio could open them",
                                 { st.searchMine }, { st.searchMine = it }))
@@ -985,6 +996,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 if (saves.isNotEmpty()) { add(Note("+ saves to")); addAll(saves) }
 
                 add(Note("Library rows"))
+                if (AskUi.available(app)) add(Toggle("Picked for you", "A row of titles Gemini picks from what you saved and are watching, once a day. Their names go to Google", { st.libraryAi }, { st.libraryAi = it }))
                 add(pageRow("Platform rows", if (st.tmdbToken.isBlank()) "Needs the TMDB token (Accounts & profiles) · a row per streaming service"
                     else "Popular titles of each streaming service, under your lists",
                     more(when (st.libraryPlatforms) { PR.AUTO -> "Installed apps"; PR.OFF -> "Off"; else -> "${st.libraryPlatforms.split(',').count { it.isNotBlank() }}" }), sp = SubPage("Platform rows") {
@@ -1115,7 +1127,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 add(Toggle("Sound", "", { !st.trailerMute }, { st.trailerMute = !it }))
                 add(Adjust("  · Volume", "How loud the trailers play (the TV's own volume stays as it is)", { "${st.trailerVolume} %" }, { st.trailerVolume += it * 10 }))
                 add(Toggle("Subtitles", "", { st.trailerSubs }, { st.trailerSubs = it }))
-                add(Adjust("  · Language", "", { java.util.Locale(st.trailerSubLang).getDisplayLanguage(java.util.Locale.ENGLISH) },
+                add(Adjust("  · Language", "", { java.util.Locale(st.trailerSubLang).getDisplayLanguage(com.glasslauncher.tv.data.I18n.dateLocale) },
                     { st.trailerSubLang = cycle(listOf("en", "ar", "fr", "de", "es", "it", "tr", "fa", "ru", "pt", "hi", "ja", "ko", "zh"), st.trailerSubLang, it) }))
                 add(Adjust("  · Size", "", { pct(st.trailerSubScale) }, { st.trailerSubScale = ((st.trailerSubScale * 10).roundToInt() + it) / 10f }))
                 }
@@ -1163,7 +1175,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                             addAll(colourRows())
                             if (!logo) add(Adjust("Sheen", "A soft light over the top of each plate, like polished glass: how strong it is",
                                 { if (!st.tilesSheen || st.tilesSheenAmount <= 0f) "Off" else pct(st.tilesSheenAmount) },
-                                { val v = (((if (st.tilesSheen) st.tilesSheenAmount else 0f) * 10).roundToInt() + it).coerceIn(0, 20) / 10f; st.tilesSheenAmount = v; st.tilesSheen = v > 0f }))
+                                { val v = sheenStep(if (st.tilesSheen) st.tilesSheenAmount else 0f, it); st.tilesSheenAmount = v; st.tilesSheen = v > 0f }))
                             if (!theme && !logo) add(Toggle("Banners fill the plate", "A wide icon fills its plate, cut a little at the sides. Off: the whole icon", { st.tilesFill }, { st.tilesFill = it }))
 
                             add(Note("Selected icon"))
@@ -1302,7 +1314,16 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
 
                 add(Note("Glass"))
                 add(Adjust("Glass blur", "0 turns blur off", { "${st.blurRadius}" }, { st.blurRadius += it * 4 }))
+                if (st.waterLook) add(Toggle("Blur on clear glass", "Still Glass and Dynamic Glass frosted by Glass blur too. Off: they show what is behind them sharp", { st.waterBlur }, { st.waterBlur = it }))
                 add(Adjust("Glass refraction", "How much the rim bends what is behind it (0 = flat)", { "${st.refraction}" }, { st.refraction += it * 2; st.ownPerf("refraction") }))
+                // (Only where it can do something: glass bends from Android 13, and never on a light TV.)
+                if (android.os.Build.VERSION.SDK_INT >= 33 && !st.lean) add(Toggle("Every icon bends at its edges", "Not only the selected one: every icon's glass bends the picture at its rim. More work for the TV", { st.iconRefract }, { st.iconRefract = it }))
+                if (st.tilesOn) add(Adjust("Sheen", "A soft light over the top of each icon's plate, like polished glass: how strong it is",
+                    { if (!st.tilesSheen || st.tilesSheenAmount <= 0f) "Off" else pct(st.tilesSheenAmount) },
+                    { val v = sheenStep(if (st.tilesSheen) st.tilesSheenAmount else 0f, it); st.tilesSheenAmount = v; st.tilesSheen = v > 0f }))
+                else add(Adjust("Sheen", "A soft light over the top of each icon's plate, like polished glass: how strong it is",
+                    { if (st.glassSheen <= 0f) "Off" else pct(st.glassSheen) },
+                    { st.glassSheen = sheenStep(st.glassSheen, it) }))
                 add(Adjust("Glass brightness", "", { "${st.glassTint}" }, { st.glassTint += it * 2 }))
 
                 add(Note("Shapes & text"))
@@ -1358,9 +1379,9 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     add(Adjust("  · Look", "", { styleName(st.menuStyle) },
                         { st.menuStyle = cycle(listOf("liquid", "water", "water_still", "clear", "amoled", "bow"), st.menuStyle, it); st.theme = "" }))
                     add(Adjust("  · Size", "", { pct(st.menuScale) }, { st.menuScale = ((st.menuScale * 20).roundToInt() + it) / 20f }))
-                    add(Act("  · Order", st.menuOrder.filterNot { com.glasslauncher.tv.data.Store.PLAY && it == "trailer" }.joinToString(" · ") { com.glasslauncher.tv.data.MENU_NAMES[it] ?: it }, "Change") {
+                    add(Act("  · Order", st.menuOrder.filterNot { com.glasslauncher.tv.data.Store.PLAY && (it == "trailer" || it == "ask") }.joinToString(" · ") { com.glasslauncher.tv.data.MENU_NAMES[it] ?: it }, "Change") {
                         // (The play build has no trailers: their item isn't offered, and stays in the saved order, at its end.)
-                        dialog = ReorderDialog("Menu order", st.menuOrder.filterNot { com.glasslauncher.tv.data.Store.PLAY && it == "trailer" }.map { it to (com.glasslauncher.tv.data.MENU_NAMES[it] ?: it) }) { st.menuOrder = if (com.glasslauncher.tv.data.Store.PLAY && "trailer" in st.menuOrder) it + "trailer" else it }
+                        dialog = ReorderDialog("Menu order", st.menuOrder.filterNot { com.glasslauncher.tv.data.Store.PLAY && (it == "trailer" || it == "ask") }.map { it to (com.glasslauncher.tv.data.MENU_NAMES[it] ?: it) }) { st.menuOrder = if (com.glasslauncher.tv.data.Store.PLAY && "trailer" in st.menuOrder) it + "trailer" else it }
                     })
                     add(Toggle("Greeting", "Hello and the profile's name at the top of the menu, with its picture (the name alone under a Hello button, no picture under a picture button)",
                         { st.menuHello }, { st.menuHello = it }))
@@ -1385,6 +1406,8 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                 add(Toggle("Recent apps", "Opens the app switcher (like holding Home)", { st.menuRecents }, { st.menuRecents = it }))
                                 add(Toggle("Manage from phone", "The phone page's QR code: change settings from your phone", { st.menuPhone }, { st.menuPhone = it }))
                                 add(Toggle("Sleep timer", "A row that sets it: OK goes to the next time (15 min … 2 h), then off", { st.menuSleep }, { st.menuSleep = it }))
+                                add(Toggle("VPN", "A row that shows the VPN on or off with its country; OK switches it (System → VPN app)", { st.menuVpn }, { st.menuVpn = it }))
+                                add(Toggle("Clean and speed up", "A row that empties every app's cache and closes the apps in the background", { st.menuClean }, { st.menuClean = it }))
                                 if (st.widgetsOn) add(Toggle("Widgets", "Your widgets and the widget store", { st.menuWidgets }, { st.menuWidgets = it }))
                                 if (st.searchOn) add(Toggle("Search", "Glassio's search: films, series, videos, songs", { st.menuSearch }, { st.menuSearch = it }))
                                 add(Toggle("Wi-Fi", "", { st.menuWifi }, { st.menuWifi = it }))
@@ -1392,8 +1415,8 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                 add(Toggle("Android settings", "", { st.menuAndroid }, { st.menuAndroid = it }))
                             }
                         }))
-                    val info = listOf(st.sysIp, st.sysCpu, st.sysGpu, st.sysRam, st.sysStorage)
-                    add(pageRow("TV info", "Under the weather in the menu: IP, CPU, GPU, RAM, storage", if (st.menuSys) more("${info.count { it }} / 5") else more("Off"), sp = SubPage("TV info") {
+                    val info = listOf(st.sysIp, st.sysCpu, st.sysGpu, st.sysRam, st.sysStorage, st.sysNet, st.sysVpn, st.sysBt)
+                    add(pageRow("TV info", "Under the weather in the menu: IP, CPU, GPU, RAM, storage, network, VPN, Bluetooth", if (st.menuSys) more("${info.count { it }} / ${info.size}") else more("Off"), sp = SubPage("TV info") {
                             buildList {
                                 add(Toggle("TV info in the menu", "Under the weather: IP, CPU, GPU, RAM, storage (CPU and GPU need TV access (ADB))", { st.menuSys }, { st.menuSys = it }))
                                 if (st.menuSys) {
@@ -1402,6 +1425,9 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                     add(Toggle("GPU", "Use, or its memory where the TV doesn't tell the use", { st.sysGpu }, { st.sysGpu = it }))
                                     add(Toggle("RAM", "", { st.sysRam }, { st.sysRam = it }))
                                     add(Toggle("Storage", "", { st.sysStorage }, { st.sysStorage = it }))
+                                    add(Toggle("Network", "The Wi-Fi's name, or Ethernet", { st.sysNet }, { st.sysNet = it }))
+                                    add(Toggle("VPN", "On or off, and the country the TV is seen from (asked of Cloudflare while the menu is open)", { st.sysVpn }, { st.sysVpn = it }))
+                                    add(Toggle("Bluetooth devices", "The ones connected, the remote left out (needs TV access)", { st.sysBt }, { st.sysBt = it }))
                                 }
                             }
                         }))
@@ -1441,9 +1467,23 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     add(Toggle("  · Over other apps", "The Widgets remote button in another app shows your widgets over it, for a quick look (needs the Home button service); off: it opens Glassio", { st.widgetsOverApps }, { st.widgetsOverApps = it }))
                     if (st.widgetsOverApps) add(Toggle("  · Games over other apps", "A game chosen in the widgets over another app is played there, over it (the app goes on behind); off: Glassio opens on it", { st.widgetsGamesOver }, { st.widgetsGamesOver = it }))
                     add(Adjust("  · Widget lettering", "Spaced by size like Apple's widgets, digits of one width (a clock or a score never shifts); or as before", { if (st.widgetsType == "plain") "As before" else "Like Apple's" }, { st.widgetsType = if (st.widgetsType == "plain") "apple" else "plain" }))
+                    add(Toggle("  · Row above every app", "With your own background: the widgets' row stays above the dock whichever app is selected, in place of its rows or cards (the Music, Inputs and Search icons keep their own pages)", { st.widgetsRowAlways }, { st.widgetsRowAlways = it }))
                     add(Toggle("  · On the screensaver", "The row's widgets at the bottom of the screensaver, to look at", { st.widgetsOnSaver }, { st.widgetsOnSaver = it }))
-                    add(Toggle("  · ▶ at the dock's end opens the board", "▶ past the dock's last app opens your widgets, like a page to the right (not with the strip dock, which goes round)", { st.widgetsEdgeEnter }, { st.widgetsEdgeEnter = it }))
+                    add(Toggle("  · ▶ at the dock's end opens the board", "▶ past the dock's last app opens your widgets, like a page to the right (the strip dock too, when the Widgets icon is its last app)", { st.widgetsEdgeEnter }, { st.widgetsEdgeEnter = it }))
                     add(Toggle("  · ▶ at the edge leaves the board", "▶ on the last widget of a row goes back to the home screen, like a page swiped away", { st.widgetsEdgeExit }, { st.widgetsEdgeExit = it }))
+                    // Your own widget's Gemini key (GitHub build).
+                    if (!com.glasslauncher.tv.data.Store.PLAY) add(Act("  · Gemini key", "For Your own widget: describe one in a few words and Gemini designs it. Free at aistudio.google.com, kept on this TV only",
+                        if (st.geminiKey.isBlank()) "Not set" else "Saved") {
+                        dialog = TextEntry("Gemini key", st.geminiKey, "API key", getUrl = com.glasslauncher.tv.data.AiWidget.KEY_PAGE) { v -> st.geminiKey = v }
+                    })
+                    // Gemini's other helpers, with that key: a look from a few words, and Ask Glassio in the menu.
+                    if (AskUi.available(app)) {
+                        add(Act("  · Describe a look", "A few words (\"calm autumn colours, a big white clock\") and Gemini sets the look, with Undo", "✦") {
+                            AskUi.start(app, lookOnly = true) { dialog = it } })
+                        add(Act("  · Ask Glassio", "Settings, the Hue lights or a search in a few words, typed or spoken: \"a smaller dock\", \"living room lights at 30 %\"", "✦") {
+                            AskUi.start(app) { dialog = it } })
+                        add(Toggle("  · Ask Glassio in the menu", "A row in the side menu (a remote button can open it too: Remote buttons)", { st.menuAsk }, { st.menuAsk = it }))
+                    }
                     // The live alerts of the Matches and Prayer times widgets (off by default; always here, his ask: choosing
                     // one with no such widget on the board adds it).
                     add(pageRow("  · Live alerts", "Goals and games, prayer times: a note in the corner over any app", "${LiveAlerts.matchModeName(st)} · ${LiveAlerts.prayerModeName(st)}  ›", sp = SubPage("Live alerts") {
@@ -1455,10 +1495,13 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                             add(Toggle("  · Kick-off, half-time, full-time", "", { on("startend", true) }, { LiveAlerts.set(app, "matches", "startend", if (it) "1" else "0") }))
                             add(Toggle("  · Red cards", "", { on("reds", true) }, { LiveAlerts.set(app, "matches", "reds", if (it) "1" else "0") }))
                             add(Toggle("  · Alert sound", "", { on("sound", false) }, { LiveAlerts.set(app, "matches", "sound", if (it) "1" else "0") }))
+                            add(Adjust("  · On screen for", "How long a game's alert stays before it goes by itself", { LiveAlerts.secsName(st, "matches") }, { LiveAlerts.nextSecs(app, "matches") }))
                             add(Act("  · Test a match alert", "Shows one now, as a goal would come", "Test") { LiveAlerts.testMatch(app) })
+                            if (AskUi.available(app)) add(Toggle("  · A line by Gemini at full time", "The game's story in one sentence on the full-time alert", { st.matchesAi }, { st.matchesAi = it }))
                             add(Note("Prayer times"))
                             add(Adjust("Prayer alerts", "At each of the five prayers, where the weather's city is", { LiveAlerts.prayerModeName(st) }, { LiveAlerts.nextPrayerMode(app) }))
                             add(Toggle("  · Alert sound", "", { LiveAlerts.get(st, "prayer", "sound", "0") == "1" }, { LiveAlerts.set(app, "prayer", "sound", if (it) "1" else "0") }))
+                            add(Adjust("  · On screen for", "How long a prayer's alert stays before it goes by itself", { LiveAlerts.secsName(st, "prayer") }, { LiveAlerts.nextSecs(app, "prayer") }))
                             add(Act("  · Test a prayer alert", "Shows one now, as a prayer time would come", "Test") { LiveAlerts.testPrayer(app) })
                         }
                     }))
@@ -1672,6 +1715,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 add(Note("Screensaver · When"))
                 add(Adjust("Start after (on the home screen)", if (ours && st.saverInHome && st.saverMode != "system") "With One player it starts here a little before the TV's own, Off or not" else if (ours) "Not needed while Glassio is the TV screensaver" else "Idle time on the launcher", { st.idleSeconds.let { v -> if (v == 0) "Off" else if (v < 60) "$v s" else "${v / 60} min" } }, {
                     st.idleSeconds = cycle(listOf(0, 10, 30, 60, 120, 180, 300, 600, 900, 1800), st.idleSeconds, it)
+                    com.glasslauncher.tv.data.SystemSetup.matchTvSaver(app)
                 }))
                 add(Toggle("One player", if (st.saverMode == "system") "Off while the type is the TV's screensaver app (another process). On: the type becomes Videos, shown on the home screen itself" else "Shown on the home screen itself instead of a screen of its own: back at once, nothing loaded again. With the aerial background it goes on with the background's own video", { st.saverInHome && st.saverMode != "system" }, { st.saverInHome = it }))
                 add(Toggle("Glassio is the TV screensaver (ADB)", if (ours) "On: it starts in every app when the TV is idle, not only on the home screen"
@@ -1922,6 +1966,14 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                             { st.lyricsSaver }, { st.lyricsSaver = it }))
                         val all = com.glasslauncher.tv.data.Lyrics.SOURCES
                         val on = com.glasslauncher.tv.data.Lyrics.sourcesOn(st)
+                        // The translation under each line (Gemini, with the person's key).
+                        add(Toggle("  · Translate the lyrics", if (st.geminiKey.isBlank()) "Each line's translation under it, by Gemini. Needs your Gemini key (Look, menu & widgets → Gemini key)"
+                            else "Each line's translation under it, by Gemini with your key: the song's words go to Google once, then the translation is kept on the TV",
+                            { st.lyricsTranslate }, { st.lyricsTranslate = it }))
+                        if (st.lyricsTranslate) add(Act("  · Translate into", "", if (st.lyricsTranslateTo.isBlank()) "Glassio's language" else (com.glasslauncher.tv.data.I18n.LANGS[st.lyricsTranslateTo] ?: st.lyricsTranslateTo)) {
+                            dialog = PickDialog("Translate into", "", (listOf("" to "Glassio's language") + com.glasslauncher.tv.data.I18n.LANGS.toList()).map { (code, name) ->
+                                PickRow(name, "", { if (st.lyricsTranslateTo == code) "✓" else "" }) { st.lyricsTranslateTo = code } }, st.menuStyle)
+                        })
                         add(pageRow("  · Lyrics sources", "Where the words are looked for. All are asked at once and the best answer is kept: word by word before line by line, the song's own writing before Latin letters",
                             more("${on.size} / ${all.size}"), sp = SubPage("Lyrics sources") {
                                 buildList {
@@ -2439,6 +2491,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 opts += ThumbItem("Sleep timer", "Each press the next time (15 min … 2 h), then off: the TV goes to sleep when it ends", HueArt.sleep()) { mapTo(code, "sleep", "Sleep timer") }
                 opts += ThumbItem("Close the app in front", "Stops the app on screen and comes back to Glassio. Needs TV access (ADB)", HueArt.close()) { mapTo(code, "closeapp", "Close the app in front") }
                 if (st.searchOn) opts += ThumbItem("Search", "Glassio's search: films, series, videos, songs", HueArt.search()) { mapTo(code, "search", "Search") }
+                if (AskUi.available(app)) opts += ThumbItem("Ask Glassio", "A few words, typed or spoken: Gemini changes settings, the lights or searches", HueArt.search()) { mapTo(code, "ask", "Ask Glassio") }
                 if (st.widgetsOn) opts += ThumbItem("Widgets", "The widgets' board over the home screen · press again to close", WidgetsUi.dockIcon()) { mapTo(code, "widgets", "Widgets") }
                 if (st.widgetsOn) opts += ThumbItem("Widget home", "The widgets' board as your home screen, on and off", WidgetsUi.dockIcon()) { mapTo(code, "widgetshome", "Widget home") }
                 if (st.cameras.isNotEmpty()) opts += ThumbItem("Cameras on the whole screen", "Your multi-view cameras filling the screen · OK turns a camera's sound on · Back closes", HueArt.cameras()) { mapTo(code, "cameras", "Cameras") }
@@ -2508,6 +2561,15 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
 
                 add(Adjust("Sleep timer", "The TV goes to sleep after this long, whatever is on screen (a note shows a minute before). Also a row in the menu (Look, menu & widgets → Menu items) and a job for a remote button. It ends when Glassio or the TV restarts",
                     { com.glasslauncher.tv.data.SleepTimer.label() }, { d -> com.glasslauncher.tv.data.SleepTimer.step(app, if (d > 0) 1 else -1) }))
+                // (#120) Every app's cache emptied and the apps waiting in the background closed, through TV access.
+                add(Act("Clean and speed up", "Empties every app's cache and closes the apps waiting in the background (what plays stays). Needs TV access (ADB). Also a row in the menu",
+                    "") { com.glasslauncher.tv.data.Cleaner.runAndSay(app) })
+                run {
+                    val vpns = remember { com.glasslauncher.tv.data.Vpn.apps(app) }
+                    if (vpns.isNotEmpty()) add(Adjust("VPN app", "The app the menu's VPN row switches: on by pressing its own connect button, off by stopping it (both through TV access)",
+                        { vpns.firstOrNull { it.first == st.vpnApp }?.second ?: if (vpns.size == 1) vpns[0].second else "Choose" },
+                        { d -> val i = vpns.indexOfFirst { it.first == st.vpnApp }; st.vpnApp = vpns[((if (i < 0) -1 else i) + d).mod(vpns.size)].first }))
+                }
 
                 add(Note("Home button & start"))
                 // The play build: what the service is for is read and agreed to before the TV's settings open
@@ -2564,7 +2626,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     if (com.glasslauncher.tv.data.AppHistory.usageAccess(ctx)) "On" else "Off", ok = if (com.glasslauncher.tv.data.AppHistory.usageAccess(ctx)) true else null) {
                     val i = android.content.Intent(android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
                     if (runCatching { ctx.startActivity(i) }.isFailure)
-                        android.widget.Toast.makeText(ctx, "This TV has no Usage access screen: Recent apps still works without it", android.widget.Toast.LENGTH_LONG).show()
+                        android.widget.Toast.makeText(ctx, com.glasslauncher.tv.data.I18n.tr("This TV has no Usage access screen: Recent apps still works without it"), android.widget.Toast.LENGTH_LONG).show()
                 })
 
                 add(Note("Performance"))
@@ -2794,13 +2856,19 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                 }
                             }
                             add(Act("Check again", "", "") { rev.intValue++ })
-                            // Reports of problems found without a crash: asked each time (with Always and Never), always, or never.
-                            add(Adjust("Problems Glassio finds", "A short report to GitHub when the screen stops answering, Android closes Glassio, a video keeps failing, a repair is needed again and again. You see it before it goes, unless you chose Always",
-                                { when (st.autoReports) { "always" -> "Sent by themselves"; "never" -> "Never sent"; else -> "Ask each time" } },
-                                { st.autoReports = cycle(listOf("ask", "always", "never"), st.autoReports, it) }))
+                            // Gemini explains it (GitHub build, a key): pressed, the checks and measures below go to Google.
+                            if (AskUi.available(app) && l != null) add(Act("Explain with Gemini", "In plain words, with what to do. Sends these checks, memory and speed (no names or addresses) to Google", "✦") {
+                                AskUi.answer(app, "Health", { dialog = it }) {
+                                    val facts = buildString {
+                                        append("TV: ").append(st.tvKind).append(" · mode ").append(st.perfMode).append('\n')
+                                        l.forEach { c -> append("- ").append(c.title).append(": ").append(c.state).append(" · ").append(c.detail).append('\n') }
+                                        append("Memory: ").append(H.memParts(app)).append('\n')
+                                        append("Frames while moving: ").append(H.framesSummary())
+                                    }
+                                    com.glasslauncher.tv.data.AiMore.health(st, com.glasslauncher.tv.data.Report.scrub(facts))
+                                }
+                            })
                             if (!com.glasslauncher.tv.data.Store.PLAY) {
-                                add(Toggle("Count this TV", "Once a day Glassio says this TV is here (its version and the TV's model, a random number for this install; no address, nothing you watch), so the number of people using it is known",
-                                    { st.usageCount }, { st.usageCount = it }))
                                 add(Toggle("Adjusts itself", "In Auto or Lite: when moving around is slow for a while, Glassio lowers one performance setting, keeps it only if it helped, and raises it again after days of smoothness. Never a setting you set",
                                     { st.selfTune }, { st.selfTune = it }))
                                 val tuned = H.tuned(ctx)
@@ -3178,7 +3246,13 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                         if (t.trim().startsWith("→")) return@mapNotNull null // (a link: its row itself is found)
                         val tt = com.glasslauncher.tv.data.I18n.tr(t)
                         val inTitle = t.lowercase().contains(q) || tt.lowercase().contains(q)
-                        if (inTitle || d.lowercase().contains(q)) Pair(inTitle, f) else null
+                        // (Several words: each one somewhere in the row's name, its page's names or its description.
+                        // "screensaver videos" found nothing: no row holds those two words side by side.)
+                        val ws = q.split(' ').filter { it.isNotBlank() }
+                        val hay = if (ws.size > 1) (t + " " + tt + " " + d + " " + com.glasslauncher.tv.data.I18n.tr(d) + " " + f.chain.joinToString(" ") { c -> c.first.title + " " + com.glasslauncher.tv.data.I18n.tr(c.first.title) } +
+                            " " + CATEGORY_ORDER.getOrElse(f.ci) { "" }).lowercase() else ""
+                        val score = when { inTitle -> 3; d.lowercase().contains(q) -> 2; ws.size > 1 && ws.all { hay.contains(it) } -> if (ws.all { (t + " " + tt).lowercase().contains(it) }) 2 else 1; else -> 0 }
+                        if (score > 0) Pair(score, f) else null
                     }.sortedByDescending { it.first }.map { it.second }.distinctBy { Triple(it.ci, it.chain.map { c -> c.first.title }, it.ri) }.take(60)
                     // The New and Changed pages, found by their names too.
                     val pages = listOfNotNull(
@@ -3769,8 +3843,6 @@ private fun AboutPane(app: GlassApp, s: Float, onApp: (com.glasslauncher.tv.data
                     }
                 }
             })
-            add(Toggle("Send crash reports by themselves", "After Glassio closes by itself, its report goes without asking. Off: the next start asks, and you see the report first",
-                { app.settings.crashAutoSend }, { app.settings.crashAutoSend = it }))
             // Support: a PSN gift card code, typed here and sent straight to the developer (see Support).
             if (!com.glasslauncher.tv.data.Store.PLAY) add(Note("Support me"))
             if (!com.glasslauncher.tv.data.Store.PLAY) add(Act("PlayStation gift card (PSN, USA)", if (com.glasslauncher.tv.data.Support.ready) "Type the code and press Send: it comes straight to me. Thank you!"

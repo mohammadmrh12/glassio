@@ -10,7 +10,7 @@ TV unless you choose to send a problem report, and you see all of it before it g
 
 - Your settings, your dock and icons, your Library and Continue Watching lists, your profiles.
 - The sign-in tokens of the services you connect (Nuvio, Stremio, Trakt, Simkl, your Jellyfin server) and the keys
-  you type in (TMDB, Unsplash, Pexels, Pixabay, football-data.org, API-Football, Philips Hue, Home Assistant, camera links). A password typed to sign in is sent to that service
+  you type in (TMDB, Unsplash, Pexels, Pixabay, Gemini, football-data.org, API-Football, Philips Hue, Home Assistant, camera links). A password typed to sign in is sent to that service
   only and is not kept.
 - The list of apps installed on the TV: it is what a home screen shows. It is never sent anywhere.
 - A backup is a file on your TV (Downloads), made when you ask for one.
@@ -27,9 +27,13 @@ as any website does, and what is asked for:
 | Nuvio, Stremio, Trakt, Simkl (only when you sign in) | Your own lists and progress there, with your token. A profile's PIN set in Nuvio is checked by Nuvio: the digits you type go to it, and only a salted hash of the PIN it accepted stays on the TV. A PIN made in Glassio never leaves the TV |
 | Your Jellyfin server (only when you connect it) | Its libraries, your progress and favourites there, and their pictures, with your token |
 | Wikidata, JustWatch (with *Play opens the streaming app* on, or from the search) | A title's id and your country, to find where it can be watched and its page in a streaming app |
+| Cloudflare (`www.cloudflare.com/cdn-cgi/trace`, only with *VPN* in the menu or the TV info) | Nothing is sent: the answer says which country the TV's connection is seen from (with a VPN, the VPN's) |
+
+Switching a VPN on from the menu, Glassio reads that VPN app's own screen through TV access (the TV's own shell) to find its connect button and press it with the remote's keys; nothing of it is kept or sent. Glassio's accessibility service never reads other apps' screens.
 | Open-Meteo, OpenStreetMap Nominatim | The city you typed, for the weather, the place name and the prayer times (worked out on the TV from that place) |
 | ESPN, football-data.org and API-Football (the last two with your key) | The leagues and days asked for, when a Matches widget is on the board |
 | Yahoo Finance | The symbols you chose, when a Stocks widget is on the board |
+| Google Gemini (Glassio from GitHub only, with your own key) | The words you wrote to describe *Your own widget*, and your language, once when it is made or made again; then the public address Gemini chose for it is read by the TV itself, with nothing of yours in it (a TMDB address with your TMDB token, as the rest of Glassio uses it). With *Translate the lyrics* on, a song's words and the language to put them in, once per song (the translation is then kept on the TV). Also with that key. **Working by themselves once a key is saved, each with its own switch (on from the start):** search words of three or more, once the typing has ended (*Search by description*); the names of the titles you saved or are watching, once a day (*Picked for you*); a finished game's teams, score and events (*A line by Gemini at full time*); a song's words (*Translate the lyrics*, above). **Only when you press or ask:** a series' name and the episode you stopped at (*Previously on*); a song's name, artist and words (*About this song*); Health's checks, memory and speed with names and addresses taken out (*Explain with Gemini*); and what you ask *Ask Glassio* or *Describe a look*, together with what it needs to answer and act: the names and current values of the settings it may change, your Hue rooms' and scenes' names, the names of the apps on the TV and of its inputs, the song playing and the title on the carousel, the names of the titles in Continue Watching, which services you are signed in to (never an account's name), how many cameras there are (never their names or links), the TV's model and the time, and the earlier questions and answers of the same window. Never sent: keys, tokens, passwords, addresses, camera or stream links, a profile's name. Answers are kept on the TV. With a free Gemini key, Google's terms let Google use what is sent to improve its products, and people there may read it (not so for keys of people in the EEA, the UK and Switzerland, or on a paid plan): see Google's Gemini API terms. |
 | alquran.cloud, jsDelivr (the open hadith-api collections), ZenQuotes | The day's verse, hadith or quote, and the language, when a Words of the day widget is on the board |
 | Unsplash, Pexels and Pixabay (each with your key), Bing and Windows Spotlight (Microsoft), Wikimedia Commons, the Cleveland Museum of Art (paintings), Apple and GitHub (aerial videos and their list) | Background pictures and videos, when you choose that source; for Pexels and Pixabay, the words you chose |
 | wsrv.nl | Simkl's posters, resized |
@@ -69,18 +73,8 @@ you press Send. It becomes a public issue at github.com/mohammadmrh12/glassio. A
 install, and your network address, are used by the relay only to limit how many reports one TV can send; they are
 not published.
 
-Problems Glassio finds by itself (the screen stopping, Android closing it, memory) are reported only if you allow
-it (*Send problem reports*: ask, always or never). They go once a day, together, and carry how smooth each screen has
-been (the share of slow frames while something moved) and how much memory and space the TV has. All reports from one
-TV go to one issue, found by the random install number, which is kept by the relay only as a hash.
-
-## Counting users (GitHub version only)
-
-To know how many people use Glassio, the GitHub version tells Glassio's relay once a day that this TV is here: its
-Glassio version and the TV's maker and model, with the random number made for this install. The relay keeps only a
-hash of that number, keeps no network address, and keeps the country Cloudflare reports with the connection; nothing
-about what you watch, open or set. Rows older than 120 days are removed. Turn it off in Settings → System → *Count this
-TV*. The Google Play version does not count users.
+Problems Glassio finds by itself (the screen stopping, Android closing it, memory) stay on the TV: they show in
+Settings → System → *Health* and are never sent. Glassio does not count its users.
 
 ## Children
 

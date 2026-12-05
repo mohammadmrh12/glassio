@@ -57,6 +57,7 @@ object RemoteMap {
         m.action == "folder" -> "Opens the Apps folder"
         m.action == "recents" -> "Opens the recent apps"
         m.action == "search" -> "Opens the search"
+        m.action == "ask" && !Store.PLAY -> "Ask Glassio: a few words, Gemini does them"
         m.action == "widgets" -> "Opens the widgets"
         m.action == "widgetshome" -> "Turns Widget home on and off"
         m.action == "closeapp" -> "Closes the app in front"
@@ -91,7 +92,7 @@ object RemoteMap {
                         val i = (pm.getLeanbackLaunchIntentForPackage(pkg) ?: pm.getLaunchIntentForPackage(pkg))
                             ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
                         if (i != null) app.startActivity(i)
-                        else android.widget.Toast.makeText(app, "${m.label.ifBlank { pkg }} isn't installed", android.widget.Toast.LENGTH_SHORT).show()
+                        else android.widget.Toast.makeText(app, com.glasslauncher.tv.data.I18n.tr("${m.label.ifBlank { pkg }} isn't installed"), android.widget.Toast.LENGTH_SHORT).show()
                     }
                 }
                 // On the home screen the button opens the folder and closes it again; elsewhere it opens Glassio on it.
@@ -104,6 +105,7 @@ object RemoteMap {
                 a == "recents" -> app.startActivity(Intent(app, com.glasslauncher.tv.RecentsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 a.startsWith("input:") -> Inputs.open(app, a)
                 a == "search" -> glass(app) { it.putExtra("open_search", true) }
+                a == "ask" -> glass(app) { it.putExtra("open_ask", true) }
                 // The widgets' board (#56): on the home screen it opens and closes; elsewhere Glassio opens on it.
                 // Widget home on and off (his ask): the board as the home screen, or the home screen as before.
                 a == "widgetshome" -> android.os.Handler(android.os.Looper.getMainLooper()).post {
@@ -130,12 +132,12 @@ object RemoteMap {
                     android.widget.Toast.makeText(app, I18n.tr("Sleep timer") + ": " + (if (n == 0) I18n.tr("Off") else "$n min"), android.widget.Toast.LENGTH_SHORT).show()
                 }
                 a == "cameras" -> com.glasslauncher.tv.MultiHost.toggle(bottom = false, full = true)
-                    ?: android.widget.Toast.makeText(app, "The cameras page needs the Home button service: Glassio settings → System", android.widget.Toast.LENGTH_LONG).show()
+                    ?: android.widget.Toast.makeText(app, com.glasslauncher.tv.data.I18n.tr("The cameras page needs the Home button service: Glassio settings → System"), android.widget.Toast.LENGTH_LONG).show()
                 // Glassio's own three buttons as jobs too, so they can sit on a double press or a hold (#30): until now
                 // they were buttons of their own (Shuffle / Multi-view / Corner camera button), single press only.
                 a == "multiview" -> com.glasslauncher.tv.MultiHost.toggle(bottom = false)
                 a == "corner" -> com.glasslauncher.tv.HomeKeyService.instance?.toggleCorner()
-                    ?: android.widget.Toast.makeText(app, "The corner camera needs the Home button service: Glassio settings → System", android.widget.Toast.LENGTH_LONG).show()
+                    ?: android.widget.Toast.makeText(app, com.glasslauncher.tv.data.I18n.tr("The corner camera needs the Home button service: Glassio settings → System"), android.widget.Toast.LENGTH_LONG).show()
                 a == "shuffle" -> if (com.glasslauncher.tv.KeyHub.homeInFront) app.shuffleRev.intValue++
             }
         }.onFailure { Glog.w("Remote button ${m.code}", it) }
@@ -163,7 +165,7 @@ object RemoteMap {
     private fun hueToggle(app: GlassApp, group: String, label: String) {
         val st = app.settings
         if (st.hueIp.isBlank() || st.hueUser.isBlank()) {
-            android.widget.Toast.makeText(app, "Connect your Hue Bridge first: Glassio settings → Hue lights", android.widget.Toast.LENGTH_SHORT).show(); return
+            android.widget.Toast.makeText(app, com.glasslauncher.tv.data.I18n.tr("Connect your Hue Bridge first: Glassio settings → Hue lights"), android.widget.Toast.LENGTH_SHORT).show(); return
         }
         Bg.io("glass-hue-key") {
             // Turned off by this button last time: on again (all of them). Asking the bridge whether any light was on

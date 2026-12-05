@@ -10,7 +10,7 @@ package com.glasslauncher.tv.net
  * Plain JavaScript in the old style, with no dollar sign before a name or a brace: this is a Kotlin string.
  */
 internal object PhonePage {
-    const val PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
+    const val PAGE = """<!doctype html><html lang="__LANG__" dir="__DIR__"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark"><meta name="theme-color" content="__C__"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Glassio">
@@ -23,18 +23,20 @@ body:before{content:"";position:fixed;inset:-4%;z-index:-1;background:linear-gra
 button,input,textarea{font:inherit;color:inherit}button{appearance:none;border:0;background:none;padding:0;cursor:pointer;text-align:inherit}
 header{position:sticky;top:0;z-index:5;padding:max(14px,env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:6px;max-width:620px;margin:0 auto;
 -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
-#back{width:36px;height:36px;margin-left:-8px;border-radius:18px;font-size:26px;line-height:1;text-align:center;color:var(--sub)}#back[hidden]{display:none}
+#back{width:36px;height:36px;margin-inline-start:-8px;border-radius:18px;font-size:26px;line-height:1;text-align:center;color:var(--sub)}#back[hidden]{display:none}
 h1{font-size:22px;font-weight:650;letter-spacing:-.01em;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}h1 span{color:var(--sub);font-weight:500}
 main{max-width:620px;margin:0 auto;padding:0 16px max(96px,env(safe-area-inset-bottom))}
 .find{width:100%;border-radius:14px;padding:11px 14px;outline:none;margin:2px 0 6px;background:linear-gradient(135deg,rgba(255,255,255,.15),rgba(255,255,255,.06));-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 10px 30px rgba(0,0,0,.22)}.find::placeholder{color:var(--sub)}.find:focus-visible{outline:2px solid var(--hi)}
 h2{font-size:12.5px;font-weight:600;color:var(--sub);margin:22px 14px 7px;letter-spacing:.02em}
 .card{border-radius:18px;overflow:hidden;background:linear-gradient(135deg,rgba(255,255,255,.15),rgba(255,255,255,.06));-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 10px 30px rgba(0,0,0,.22)}.card+.card{margin-top:10px}
 .row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:10px 14px;position:relative}
-.row+.row:before{content:"";position:absolute;top:0;left:14px;right:0;border-top:1px solid var(--line)}
+.row+.row:before{content:"";position:absolute;top:0;inset-inline-start:14px;inset-inline-end:0;border-top:1px solid var(--line)}
 button.row:active{background:rgba(255,255,255,.1)}button.row:focus-visible{outline:2px solid var(--hi);outline-offset:-2px}
 .rt{flex:1;min-width:0}.rt b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis}.rt small{display:block;color:var(--sub);font-size:13px;margin-top:1px;overflow-wrap:anywhere}
-.rv{color:var(--sub);font-size:14px;max-width:46%;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rv.ok{color:var(--green)}
-.ch{color:var(--sub);font-size:20px;line-height:1;margin-left:-4px}.red .rt b{color:var(--red)}.hl{animation:hl 1.6s ease-out}
+.rv{color:var(--sub);font-size:14px;max-width:46%;text-align:end;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rv.ok{color:var(--green)}
+.ch{color:var(--sub);font-size:20px;line-height:1;margin-inline-start:-4px}
+/* Right to left (Arabic, Persian): the arrows point the other way; the report stays as it is written. */
+[dir=rtl] #back,[dir=rtl] .ch{transform:scaleX(-1)}[dir=rtl] dialog pre{direction:ltr;text-align:left}.red .rt b{color:var(--red)}.hl{animation:hl 1.6s ease-out}
 @keyframes hl{0%,40%{background:rgba(224,138,160,.3)}100%{background:transparent}}
 @media (prefers-reduced-motion:reduce){.hl{animation:none;outline:2px solid var(--hi);outline-offset:-2px}}
 .foot{color:var(--sub);font-size:13px;margin:8px 14px 0}.empty{color:var(--sub);font-size:14px;padding:16px 14px}
@@ -70,14 +72,19 @@ background:rgba(30,30,38,.6);-webkit-backdrop-filter:blur(24px) saturate(170%);b
 <input type="file" id="file" hidden>
 <script>
 var T=new URLSearchParams(location.search).get('t')||'',D=null,HL='',mt=0,poll=0,busy='';
+// The TV's words for this page (its language), filled in when the page is served; English is the key.
+var L=__L__,SEP=document.documentElement.dir=='rtl'?'‹':'›';
+function t(s){return L[s]||s}
 document.documentElement.style.setProperty('--pic','url("/bg.jpg?t='+encodeURIComponent(T)+'")');
 function G(i){return document.getElementById(i)}
+G('back').setAttribute('aria-label',t("Back"));G('q').placeholder=t("Search");G('q').setAttribute('aria-label',t("Search every setting"));G('sh-get').textContent=t("Get the key ↗");
+G('sh-x').textContent=t("Cancel");G('pk-x').textContent=t("Cancel");G('pv-x').textContent=t("Cancel");G('sh-ok').textContent=t("Save");
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined&&x!==null)e.textContent=x;return e}
 function say(t,ok,stay){var m=G('msg');m.textContent=t;m.className=(ok?'':'bad ')+'show';clearTimeout(mt);if(!stay)mt=setTimeout(function(){m.className=ok?'':'bad'},3400)}
 function api(p,b){return fetch(p+(p.indexOf('?')<0?'?':'&')+'t='+encodeURIComponent(T),b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{}).then(function(r){return r.json()})}
-function act(p,b,then){return api(p,b).then(function(r){say(r.ok?r.message:r.error,r.ok);if(r.ok){if(then)then(r);load()}return r}).catch(function(){say('Cannot reach the TV. Is the page still open there?',false)})}
+function act(p,b,then){return api(p,b).then(function(r){say(r.ok?r.message:r.error,r.ok);if(r.ok){if(then)then(r);load()}return r}).catch(function(){say(t("Cannot reach the TV. Is the page still open there?"),false)})}
 function host(u){var m=/^[a-z]+:\/\/([^\/?#]+)/i.exec(u||'');return m?m[1].replace(/^[^@]*@/,''):(u||'')}
-function plural(n,w){return n+' '+w+(n==1?'':'s')}
+function plural(n,one,many){return (n==1?one:many).replace("{n}",n)}
 
 /* ---- Small windows: type a value, pick from a list, read before sending ---- */
 function closing(d){d.addEventListener('close',function(){d.returnValue=''});
@@ -92,7 +99,7 @@ function edit(o){var d=G('sheet'),b=G('sh-b');G('sh-t').textContent=o.t;G('sh-n'
   x.setAttribute('autocapitalize','off');x.setAttribute('autocomplete',f.ac||'off');x.spellcheck=!!f.area;if(f.mode)x.inputMode=f.mode;if(i==0)x.autofocus=true;
   if(f.label){var l=el('label','',f.label);l.htmlFor=x.id;b.appendChild(l)}else x.setAttribute('aria-label',f.ph||o.t);b.appendChild(x);return x});
  function vals(){var r={};o.f.forEach(function(f,i){r[f.k]=f.type=='password'?ins[i].value:ins[i].value.trim()});return r}
- G('sh-ok').textContent=o.ok||'Save';G('sh-f').onsubmit=function(e){e.preventDefault();d.close();o.save(vals())};
+ G('sh-ok').textContent=o.ok||t("Save");G('sh-f').onsubmit=function(e){e.preventDefault();d.close();o.save(vals())};
  var a=G('sh-alt');a.hidden=!o.alt;if(o.alt){a.textContent=o.alt.t;a.onclick=function(){d.close();o.alt.save(vals())}}
  d.showModal()}
 function pick(t,note,opts){var d=G('pick'),b=G('pk-b');G('pk-t').textContent=t;G('pk-n').textContent=note||'';G('pk-n').hidden=!note;b.textContent='';
@@ -104,129 +111,130 @@ function show(t,note,text,label,fn){G('pv-t').textContent=t;G('pv-n').textConten
 function choose(accept,fn){var f=G('file');f.accept=accept;f.value='';f.onchange=function(){if(f.files[0])fn(f.files[0])};f.click()}
 
 /* ---- Sending files ---- */
-function iconUp(pkg,f){say('Sending…',true,true);fetch('/api/icon/upload?pkg='+encodeURIComponent(pkg)+'&t='+encodeURIComponent(T),{method:'POST',body:f}).then(function(r){return r.json()})
- .then(function(r){say(r.ok?r.message:r.error,r.ok);load()}).catch(function(){say('Upload failed',false)})}
-function bgUp(f){var x=new XMLHttpRequest();busy='Uploading 0%';draw();
+function iconUp(pkg,f){say(t("Sending…"),true,true);fetch('/api/icon/upload?pkg='+encodeURIComponent(pkg)+'&t='+encodeURIComponent(T),{method:'POST',body:f}).then(function(r){return r.json()})
+ .then(function(r){say(r.ok?r.message:r.error,r.ok);load()}).catch(function(){say(t("Upload failed"),false)})}
+function bgUp(f){var x=new XMLHttpRequest();busy=t("Uploading {n}%").replace("{n}",0);draw();
  x.open('POST','/api/bg/upload?use=1&name='+encodeURIComponent(f.name)+'&t='+encodeURIComponent(T));
- x.upload.onprogress=function(e){if(e.lengthComputable){busy='Uploading '+Math.round(e.loaded*100/e.total)+'%';say(busy,true,true)}};
- x.onload=function(){busy='';try{var r=JSON.parse(x.responseText);say(r.ok?r.message:r.error,r.ok)}catch(e){say('Upload failed',false)}load()};
- x.onerror=function(){busy='';say('Upload failed',false);draw()};say('Uploading…',true,true);x.send(f)}
-function musicUp(f){var x=new XMLHttpRequest();busy='Uploading 0%';draw();
+ x.upload.onprogress=function(e){if(e.lengthComputable){busy=t("Uploading {n}%").replace("{n}",Math.round(e.loaded*100/e.total));say(busy,true,true)}};
+ x.onload=function(){busy='';try{var r=JSON.parse(x.responseText);say(r.ok?r.message:r.error,r.ok)}catch(e){say(t("Upload failed"),false)}load()};
+ x.onerror=function(){busy='';say(t("Upload failed"),false);draw()};say(t("Uploading…"),true,true);x.send(f)}
+function musicUp(f){var x=new XMLHttpRequest();busy=t("Uploading {n}%").replace("{n}",0);draw();
  x.open('POST','/api/music/upload?name='+encodeURIComponent(f.name)+'&t='+encodeURIComponent(T));
- x.upload.onprogress=function(e){if(e.lengthComputable){busy='Uploading '+Math.round(e.loaded*100/e.total)+'%';say(busy,true,true)}};
- x.onload=function(){busy='';try{var r=JSON.parse(x.responseText);say(r.ok?r.message:r.error,r.ok)}catch(e){say('Upload failed',false)}load()};
- x.onerror=function(){busy='';say('Upload failed',false);draw()};say('Uploading…',true,true);x.send(f)}
-function restore(f){ask('Replace every setting on this TV?','Nothing is merged, and Glassio restarts. Icons you made, background pictures and TV access (ADB) stay as they are on this TV.','Restore this backup',function(){
- f.text().then(function(t){say('Restoring…',true,true);return fetch('/api/restore?t='+encodeURIComponent(T),{method:'POST',headers:{'Content-Type':'application/json'},body:t})})
- .then(function(r){return r.json()}).then(function(r){say(r.ok?r.message:r.error,r.ok)}).catch(function(){say('Restore failed',false)})})}
-function report(){edit({t:'Report a problem',note:'What happened, and what you did just before. You see everything before it is sent.',ok:'Next',f:[{k:'text',area:true,ph:'What went wrong?'}],save:function(v){
- if(v.text.length<10){say('Write a few more words, so the problem can be found',false);return}
+ x.upload.onprogress=function(e){if(e.lengthComputable){busy=t("Uploading {n}%").replace("{n}",Math.round(e.loaded*100/e.total));say(busy,true,true)}};
+ x.onload=function(){busy='';try{var r=JSON.parse(x.responseText);say(r.ok?r.message:r.error,r.ok)}catch(e){say(t("Upload failed"),false)}load()};
+ x.onerror=function(){busy='';say(t("Upload failed"),false);draw()};say(t("Uploading…"),true,true);x.send(f)}
+function restore(f){ask(t("Replace every setting on this TV?"),t("Nothing is merged, and Glassio restarts. Icons you made, background pictures and TV access (ADB) stay as they are on this TV."),t("Restore this backup"),function(){
+ f.text().then(function(body){say(t("Restoring…"),true,true);return fetch('/api/restore?t='+encodeURIComponent(T),{method:'POST',headers:{'Content-Type':'application/json'},body:body})})
+ .then(function(r){return r.json()}).then(function(r){say(r.ok?r.message:r.error,r.ok)}).catch(function(){say(t("Restore failed"),false)})})}
+function report(){edit({t:t("Report a problem"),note:t("What happened, and what you did just before. You see everything before it is sent."),ok:t("Next"),f:[{k:'text',area:true,ph:t("What went wrong?")}],save:function(v){
+ if(v.text.length<10){say(t("Write a few more words, so the problem can be found"),false);return}
  api('/api/report/preview',{text:v.text}).then(function(r){if(!r.ok){say(r.error,false);return}
-  show('This is what goes to GitHub','Addresses, names, links and keys were removed. It becomes a public issue.',r.message,'Send',function(){say('Sending…',true,true);
+  show(t("This is what goes to GitHub"),t("Addresses, names, links and keys were removed. It becomes a public issue."),r.message,t("Send"),function(){say(t("Sending…"),true,true);
    api('/api/report/send',{}).then(function(s){var m=s.ok?s.message:s.error,u=/https:\/\/\S+/.exec(m||'');say(m.replace(/\s*https:\/\/\S+/,''),s.ok);
-    if(u)pick(s.ok?'Sent':'Not sent from the TV',s.ok?'':'You can open the report on GitHub from this phone instead.',[{t:s.ok?'Open the issue':'Open on GitHub',href:u[0]}])})
-   .catch(function(){say('Cannot reach the TV',false)})})}).catch(function(){say('Cannot reach the TV',false)})}})}
+    if(u)pick(s.ok?t("Sent"):t("Not sent from the TV"),s.ok?'':t("You can open the report on GitHub from this phone instead."),[{t:s.ok?t("Open the issue"):t("Open on GitHub"),href:u[0]}])})
+   .catch(function(){say(t("Cannot reach the TV"),false)})})}).catch(function(){say(t("Cannot reach the TV"),false)})}})}
 
 /* ---- The sections (as on the TV: Settings) ---- */
-var BG={carousel:'Titles',image:'Picture',photos:'Photos',aerial:'Videos',video:'One video'};
+var BG={carousel:t("Titles"),image:t("Picture"),photos:t("Photos"),aerial:t("Videos"),video:t("One video")};
 function txt(t,d,v,o){return {t:t,d:d,v:v,ok:o&&o.okv,k:o&&o.k,go:function(){edit(o.e)}}}
-function setOr(b){return b?'Set':'Not set'}
+function setOr(b){return b?t("Set"):t("Not set")}
 function model(){var d=D,A=d.accounts,N=d.nuvioServer,g=d.bg,P=d.photos,H=d.home;
- function signIn(name,path,note){return function(){edit({t:'Sign in to '+name,note:note,ok:'Sign in',f:[{k:'email',ph:'Email',type:'email',ac:'username',mode:'email'},{k:'password',ph:'Password',type:'password',ac:'current-password'}],save:function(v){act(path,v)}})}}
- function onTv(name){return function(){say(name+' signs in with a code on the TV: Settings → Accounts & profiles',true)}}
- function addonRows(){var r=[{t:'Add an add-on',d:'A manifest.json link, or a stremio:// link',go:function(){edit({t:'Add an add-on',ok:'Add',f:[{k:'url',ph:'https://…/manifest.json',mode:'url'}],save:function(v){if(v.url)act('/api/addon/add',v)}})}},{h:plural(d.addons.length,'add-on')}];
-  d.addons.forEach(function(x){r.push({t:x.name,d:x.host,v:x.account?'Nuvio account':'',go:x.account?null:function(){ask(x.name,x.host,'Remove this add-on',function(){act('/api/addon/remove',{url:x.url})})}})});return r}
- function appRows(){return d.apps.map(function(x){return {t:x.label,v:[x.hidden?'Hidden':'',x.custom?'Own icon':''].filter(String).join(' · '),go:function(){pick(x.label,'',[
-   {t:'Icon from a link',go:function(){edit({t:'Icon for '+x.label,note:'A link to a picture (png, jpg, webp).',f:[{k:'url',ph:'https://…',mode:'url'}],save:function(v){if(v.url)act('/api/icon/url',{pkg:x.pkg,url:v.url})}})}},
-   {t:'Upload an icon from this phone',go:function(){choose('image/*',function(f){iconUp(x.pkg,f)})}},
-   x.custom?{t:'Back to the original icon',go:function(){act('/api/icon/reset',{pkg:x.pkg})}}:null,
-   x.own?null:{t:x.hidden?'Show in the dock':'Hide from the dock',go:function(){act('/api/app/hide',{pkg:x.pkg})}}])}}})}
- function fileRows(){if(!g.files.length)return [{empty:'Nothing saved on the TV yet.'}];return g.files.map(function(f){return {t:f.name,d:(f.video?'Video':'Picture')+' · '+f.mb+' MB',v:f.used?'In use':'',ok:f.used,go:function(){pick(f.name,'',[
-   {t:'Use as the background',go:function(){act('/api/bg/use',{name:f.name})}},{t:'Delete from the TV',red:true,go:function(){act('/api/bg/delete',{name:f.name})}}])}}})}
- function musicRows(){if(!g.music.length)return [{empty:'No music on the TV yet.'}];return g.music.map(function(f){return {t:f.name,d:f.mb+' MB',go:function(){ask(f.name,'','Delete from the TV',function(){act('/api/music/delete',{name:f.name})})}}})}
- function aerialRows(){var r=[{t:'Add a video link',d:d.youtube?'An mp4, or a YouTube video or playlist':'An mp4',go:function(){edit({t:'Add a video',ok:'Add',f:[{k:'url',ph:'https://…/video.mp4',mode:'url'}],save:function(v){if(v.url)act('/api/aerial/add',v)}})}},{h:plural(d.aerial.length,'video')}];
-  d.aerial.forEach(function(u){r.push({t:host(u),d:u.replace(/^.*\//,'').replace(/\?.*/,''),go:function(){ask(host(u),u,'Remove this video',function(){act('/api/aerial/remove',{url:u})})}})});return r}
- function camRows(){var r=[{t:'Add a camera',d:'An rtsp:// or http(s):// stream',go:function(){edit({t:'Add a camera',ok:'Add',f:[{k:'name',ph:'Name, e.g. Garden'},{k:'url',ph:'rtsp://user:pass@camera:554/stream',mode:'url'}],save:function(v){if(v.url)act('/api/camera/add',v)}})}},{h:plural(d.cams.length,'camera')}];
-  d.cams.forEach(function(x,i){r.push({t:x.name,d:x.host,go:function(){pick(x.name,x.host,[{t:'Rename',go:function(){edit({t:'Camera name',f:[{k:'name',ph:'Name',val:x.name}],save:function(v){if(v.name)act('/api/camera/rename',{i:i,name:v.name})}})}},
-   {t:'Remove',red:true,go:function(){act('/api/camera/remove',{i:i})}}])}})});return r}
+ function signIn(name,path,note){return function(){edit({t:t("Sign in to {n}").replace("{n}",name),note:note,ok:t("Sign in"),f:[{k:'email',ph:t("Email"),type:'email',ac:'username',mode:'email'},{k:'password',ph:t("Password"),type:'password',ac:'current-password'}],save:function(v){act(path,v)}})}}
+ function onTv(name){return function(){say(t("{n} signs in with a code on the TV: Settings → Accounts & profiles").replace("{n}",name),true)}}
+ function addonRows(){var r=[{t:t("Add an add-on"),d:t("A manifest.json link, or a stremio:// link"),go:function(){edit({t:t("Add an add-on"),ok:t("Add"),f:[{k:'url',ph:'https://…/manifest.json',mode:'url'}],save:function(v){if(v.url)act('/api/addon/add',v)}})}},{h:plural(d.addons.length,t("{n} add-on"),t("{n} add-ons"))}];
+  d.addons.forEach(function(x){r.push({t:x.name,d:x.host,v:x.account?t("Nuvio account"):'',go:x.account?null:function(){ask(x.name,x.host,t("Remove this add-on"),function(){act('/api/addon/remove',{url:x.url})})}})});return r}
+ function appRows(){return d.apps.map(function(x){return {t:x.label,v:[x.hidden?t("Hidden"):'',x.custom?t("Own icon"):''].filter(String).join(' · '),go:function(){pick(x.label,'',[
+   {t:t("Icon from a link"),go:function(){edit({t:t("Icon for {n}").replace("{n}",x.label),note:t("A link to a picture (png, jpg, webp)."),f:[{k:'url',ph:'https://…',mode:'url'}],save:function(v){if(v.url)act('/api/icon/url',{pkg:x.pkg,url:v.url})}})}},
+   {t:t("Upload an icon from this phone"),go:function(){choose('image/*',function(f){iconUp(x.pkg,f)})}},
+   x.custom?{t:t("Back to the original icon"),go:function(){act('/api/icon/reset',{pkg:x.pkg})}}:null,
+   x.own?null:{t:x.hidden?t("Show in the dock"):t("Hide from the dock"),go:function(){act('/api/app/hide',{pkg:x.pkg})}}])}}})}
+ function fileRows(){if(!g.files.length)return [{empty:t("Nothing saved on the TV yet.")}];return g.files.map(function(f){return {t:f.name,d:(f.video?t("Video"):t("Picture"))+' · '+f.mb+' MB',v:f.used?t("In use"):'',ok:f.used,go:function(){pick(f.name,'',[
+   {t:t("Use as the background"),go:function(){act('/api/bg/use',{name:f.name})}},{t:t("Delete from the TV"),red:true,go:function(){act('/api/bg/delete',{name:f.name})}}])}}})}
+ function musicRows(){if(!g.music.length)return [{empty:t("No music on the TV yet.")}];return g.music.map(function(f){return {t:f.name,d:f.mb+' MB',go:function(){ask(f.name,'',t("Delete from the TV"),function(){act('/api/music/delete',{name:f.name})})}}})}
+ function aerialRows(){var r=[{t:t("Add a video link"),d:d.youtube?t("An mp4, or a YouTube video or playlist"):t("An mp4"),go:function(){edit({t:t("Add a video"),ok:t("Add"),f:[{k:'url',ph:'https://…/video.mp4',mode:'url'}],save:function(v){if(v.url)act('/api/aerial/add',v)}})}},{h:plural(d.aerial.length,t("{n} video"),t("{n} videos"))}];
+  d.aerial.forEach(function(u){r.push({t:host(u),d:u.replace(/^.*\//,'').replace(/\?.*/,''),go:function(){ask(host(u),u,t("Remove this video"),function(){act('/api/aerial/remove',{url:u})})}})});return r}
+ function camRows(){var r=[{t:t("Add a camera"),d:t("An rtsp:// or http(s):// stream"),go:function(){edit({t:t("Add a camera"),ok:t("Add"),f:[{k:'name',ph:t("Name, e.g. Garden")},{k:'url',ph:'rtsp://user:pass@camera:554/stream',mode:'url'}],save:function(v){if(v.url)act('/api/camera/add',v)}})}},{h:plural(d.cams.length,t("{n} camera"),t("{n} cameras"))}];
+  d.cams.forEach(function(x,i){r.push({t:x.name,d:x.host,go:function(){pick(x.name,x.host,[{t:t("Rename"),go:function(){edit({t:t("Camera name"),f:[{k:'name',ph:t("Name"),val:x.name}],save:function(v){if(v.name)act('/api/camera/rename',{i:i,name:v.name})}})}},
+   {t:t("Remove"),red:true,go:function(){act('/api/camera/remove',{i:i})}}])}})});return r}
  var connected=['nuvio','stremio','trakt','simkl','jellyfin'].filter(function(k){return A[k]}).length;
- function prefRows(sec){var l=(d.prefs||[]).filter(function(p){return p.sec==sec});if(!l.length)return [];var r=[{h:'Settings'}];
+ function prefRows(sec){var l=(d.prefs||[]).filter(function(p){return p.sec==sec});if(!l.length)return [];var r=[{h:t("Settings")}];
   l.forEach(function(p){if(p.opts){var cur=p.opts.filter(function(o){return o[0]==p.v})[0];
    r.push({t:p.t,d:p.d,v:cur?cur[1]:p.v,k:'setting',go:function(){pick(p.t,p.d,p.opts.map(function(o){return {t:o[1],on:o[0]==p.v,go:function(){act('/api/pref',{k:p.k,v:o[0]})}}}))}})}
-   else{var on=p.v=='true';r.push({t:p.t,d:p.d,v:on?'On':'Off',ok:on,k:'setting',go:function(){act('/api/pref',{k:p.k,v:on?'false':'true'})}})}});return r}
+   else{var on=p.v=='true';r.push({t:p.t,d:p.d,v:on?t("On"):t("Off"),ok:on,k:'setting',go:function(){act('/api/pref',{k:p.k,v:on?'false':'true'})}})}});return r}
  var M=[
- {id:'accounts',t:'Accounts & profiles',v:connected+' of 5',rows:function(){return [
-  {h:'Profile'},
-  txt('Name','As Glassio shows this profile. Empty: the name it has in Nuvio',d.profile.name||'As in Nuvio',{e:{t:'Profile name',f:[{k:'name',ph:'Empty: the name in Nuvio',val:d.profile.name}],save:function(v){act('/api/profile/name',v)}}}),
-  {h:'Accounts'},
-  {t:'Nuvio',d:A.nuvio?'Catalogs, Library and Continue Watching':'With email and password here, or with a code on the TV',v:A.nuvio?'Connected':'Sign in',ok:A.nuvio,go:signIn('Nuvio','/api/nuvio/login','Sent to your Nuvio server only. The password is not kept.')},
-  {t:'Stremio',d:'Library and Continue Watching',v:A.stremio?'Connected':'Sign in',ok:A.stremio,go:signIn('Stremio','/api/stremio/login','Sent to Stremio only. The password is not kept.')},
-  {t:'Trakt',d:'Signs in with a code on the TV',v:A.trakt?'Connected':'On the TV',ok:A.trakt,go:onTv('Trakt')},
-  {t:'Simkl',d:'Signs in with a code on the TV',v:A.simkl?'Connected':'On the TV',ok:A.simkl,go:onTv('Simkl')},
-  {t:'Jellyfin',d:A.jellyfin?A.jellyfinWho:'Your own server: its libraries, what you are watching, favourites and search',v:A.jellyfin?'Connected':'Sign in',ok:A.jellyfin,k:'jellyfin server media',
-   go:A.jellyfin?function(){ask('Jellyfin',A.jellyfinWho,'Sign out',function(){act('/api/jellyfin/logout',{})})}:function(){edit({t:'Sign in to Jellyfin',note:'Sent to your Jellyfin server only. The password is not kept.',ok:'Sign in',
-   f:[{k:'server',label:'Server',ph:'jellyfin.local:8096 or https://…',mode:'url'},{k:'user',label:'User name',ph:'User name',ac:'username'},{k:'password',label:'Password',ph:'Empty if it has none',type:'password',ac:'current-password'}],save:function(v){act('/api/jellyfin/login',v)}})}},
-  txt('Simkl client ID','Simkl asks every app for its own: simkl.com/settings/developer',setOr(d.simklClient),{okv:d.simklClient,e:{t:'Simkl client ID',get:'https://simkl.com/settings/developer/new/',note:'Free. Sign in at simkl.com, make a new app (any name; Redirect URI: urn:ietf:wg:oauth:2.0:oob), then copy its Client ID.',f:[{k:'id',ph:'Client ID'}],save:function(v){act('/api/simkl/client',v)}}}),
-  {h:'Your own Nuvio server'},
-  txt('Server','Only for a self-hosted Nuvio backend. Changing it signs out',N.custom?N.host:'Official',{k:'supabase self-hosted backend',e:{t:'Nuvio server',note:'Empty address: the official server. The anon key is in Supabase → Project Settings → API. Without a TV sign-in page, sign in above with email and password.',
-   f:[{k:'url',label:'Address',ph:'https://your-project.supabase.co',mode:'url'},{k:'key',label:'Anon (public) key',ph:'eyJ…'},{k:'login',label:'TV sign-in page (optional)',ph:'https://…',mode:'url',val:N.login}],save:function(v){act('/api/nuvio/server',v)}}})]}},
- {id:'catalogs',t:'Catalogs & add-ons',v:plural(d.addons.length,'add-on'),rows:function(){return [
-  {t:'Add-ons',d:'Where the carousel\'s titles come from',v:d.addons.length,more:'addons'},
-  txt('TMDB token','Logos, synopsis, ratings and backdrops',setOr(d.tmdb),{okv:d.tmdb,k:'key logos ratings',e:{t:'TMDB token',get:'https://www.themoviedb.org/settings/api',note:'Free. Sign in at themoviedb.org, open Settings → API (ask for a key once: Developer, any app name), then copy the long API Read Access Token (starts eyJ…), not the short API Key. Empty removes it.',f:[{k:'token',ph:'eyJ…'}],save:function(v){act('/api/tmdb',v)}}})]},
-  subs:{addons:{t:'Add-ons',rows:addonRows}}},
- {id:'dock',t:'Dock & icons',v:plural(d.apps.length-1,'app'),rows:function(){return [
-  {t:'Apps',d:'Each app\'s icon, and whether it shows in the dock',v:d.apps.length-1,more:'apps'},
-  {t:'Settings button picture',d:'The round button at the top of Glassio',v:d.apps[0].custom?'Own picture':'',go:function(){pick('Settings button picture','',[{t:'Upload a picture from this phone',go:function(){choose('image/*',function(f){iconUp(d.apps[0].pkg,f)})}},d.apps[0].custom?{t:'Remove the picture',red:true,go:function(){act('/api/icon/reset',{pkg:d.apps[0].pkg})}}:null])}}]},
-  subs:{apps:{t:'Apps',find:true,rows:function(){return appRows().slice(1)}}}},
- {id:'look',t:'Look, menu & widgets',v:d.city,rows:function(){return [
-  {h:'Theme code'},txt('Theme code','Copy it to send this look to someone; paste one to use theirs (the look here is replaced)','',{k:'theme code share look',e:{t:'Theme code',note:'Copy the code below to share. To use another, replace it and save.',f:[{k:'code',ph:'GL1-…',val:d.themeCode}],save:function(v){if(v.code&&v.code!==d.themeCode)act('/api/theme',{code:v.code})}}}),
-  {h:'Weather'},txt('City','For the weather in the menu and on the clock',d.city,{k:'weather temperature',e:{t:'Weather city',f:[{k:'city',ph:'Baghdad',val:d.city}],save:function(v){if(v.city)act('/api/weather',v)}}})]}},
- {id:'bg',t:'Background & screensaver',v:BG[g.mode]||g.mode,rows:function(){return [
-  {h:'Background'},
-  {t:'Shows',d:'What is behind the home screen',v:BG[g.mode]||g.mode,k:'mode wallpaper',go:function(){pick('The background shows','',Object.keys(BG).map(function(m){return {t:BG[m],on:g.mode==m,go:function(){act('/api/bg/mode',{mode:m})}}}))}},
-  g.mode=='aerial'||g.mode=='video'?{t:'Plays',d:'All the videos (the collections and your videos), only your videos, or one video on a loop',v:g.mode=='video'?'One video':(g.videos=='mine'?'Your videos':'All the videos'),k:'videos background',go:function(){pick('The background plays','',[{t:'All the videos',on:g.mode=='aerial'&&g.videos!='mine',go:function(){act('/api/bg/videos',{videos:'all'})}},{t:'Your videos',on:g.mode=='aerial'&&g.videos=='mine',go:function(){act('/api/bg/videos',{videos:'mine'})}},{t:'One video',on:g.mode=='video',go:function(){act('/api/bg/mode',{mode:'video'})}}])}}:null,
-  {t:'Upload from this phone',d:busy||g.downloading&&('Downloading '+g.downloading+'…')||g.last||'A picture or a video, saved on the TV',k:'photo file',go:function(){choose('image/*,video/*',bgUp)}},
-  txt('Picture','From a link: used as it is, or saved on the TV',g.image,{k:'url link image wallpaper',e:{t:'Picture link',note:'Use the link as it is, or save the picture on the TV first (it then shows without the internet).',ok:'Use link',f:[{k:'url',ph:'https://… (jpg, png, webp)',mode:'url'}],
-   save:function(v){if(v.url)act('/api/bg/link',{kind:'image',url:v.url})},alt:{t:'Save on TV',save:function(v){if(v.url)act('/api/bg/download',{url:v.url,use:true})}}}}),
-  txt('Video','From a link: used as it is, or saved on the TV',g.video,{k:'url link mp4',e:{t:'Video link',note:'Use the link as it is, or save the video on the TV first (up to 1.5 GB).',ok:'Use link',f:[{k:'url',ph:'https://… (mp4, mkv, webm)',mode:'url'}],
-   save:function(v){if(v.url)act('/api/bg/link',{kind:'video',url:v.url})},alt:{t:'Save on TV',save:function(v){if(v.url)act('/api/bg/download',{url:v.url,use:true})}}}}),
-  {t:'Saved on the TV',d:'Pictures and videos you uploaded or saved',v:g.files.length,more:'files'},
-  {h:'Photos'},
-  {t:'Source',d:'Where the Photos background gets its pictures',v:(P.sources.filter(function(s){return s.id==P.source})[0]||{}).name,k:'bing spotlight unsplash pexels wikimedia paintings art',go:function(){pick('Photos from','',P.sources.map(function(s){return {t:s.name,on:s.id==P.source,go:function(){act('/api/photos/source',{source:s.id})}}}))}},
-  txt('Unsplash key','unsplash.com/developers → New application → Access Key',setOr(P.unsplash),{okv:P.unsplash,e:{t:'Unsplash Access Key',get:'https://unsplash.com/oauth/applications/new',note:'Free. Sign in at unsplash.com, make a new application (accept the terms, any name), then copy its Access Key. Empty removes it.',f:[{k:'key',ph:'Access Key'}],save:function(v){act('/api/unsplash',v)}}}),
-  {h:'Videos'},
-  {t:'Your videos',d:'Links the screensaver and the background play with the collections',v:d.aerial.length,more:'aerial',k:'aerial mp4 youtube playlist'},
-  txt('Pexels key','Free videos from pexels.com for your words: pexels.com/api → your key',d.pexels.key?'Set':'Not set',{okv:d.pexels.key,k:'pexels videos',e:{t:'Pexels key',get:'https://www.pexels.com/api/new/',note:'Free. Sign in at pexels.com, fill in the short form (any project name) and your key shows at once. Kept on the TV only. Empty removes it.',f:[{k:'key',ph:'Your Pexels key'}],save:function(v){act('/api/pexels',v)}}}),
-  txt('Pixabay key','Free videos from pixabay.com for the same words: pixabay.com/api/docs → your key shows there once signed in',d.pexels.pixabay?'Set':'Not set',{okv:d.pexels.pixabay,k:'pixabay videos',e:{t:'Pixabay key',get:'https://pixabay.com/api/docs/',note:'Free. Sign in at pixabay.com, open the API page: your key is written there (under Parameters, "key"). Kept on the TV only. Empty removes it.',f:[{k:'key',ph:'Your Pixabay key'}],save:function(v){act('/api/pixabay',v)}}}),
-  txt('Pexels words','What the videos of Pexels and Pixabay show: aerial, ocean, forest, city, gaming…',d.pexels.words,{k:'pexels',e:{t:'Pexels words',f:[{k:'words',ph:'aerial',val:d.pexels.words}],save:function(v){act('/api/pexels',{words:v.words})}}}),
-  {h:'Music'},
-  {t:'Music on the screensaver',d:'Your music files under the screensaver, shuffled (never over a song another app plays). Volume: on the TV, Settings → Background & screensaver → Sound',v:g.musicOn?'On':'Off',ok:g.musicOn,k:'music mp3 audio sound',go:function(){act('/api/music/on',{on:!g.musicOn})}},
-  {t:'Send music from this phone',d:busy||'mp3, m4a, ogg, flac or wav, saved on the TV',k:'music mp3 audio upload',go:function(){choose('audio/*',musicUp)}},
-  {t:'Music on the TV',d:'The files sent from here',v:g.music.length,more:'music',k:'music files'}]},
-  subs:{files:{t:'Saved on the TV',rows:fileRows},aerial:{t:'Your videos',rows:aerialRows},music:{t:'Music on the TV',rows:musicRows}}},
- {id:'home',t:'Smart home',v:d.cams.length?plural(d.cams.length,'camera'):'',rows:function(){return [
-  {h:'Cameras'},{t:'Cameras',d:'Shown in the menu, the corner, multi-view and for the doorbell',v:d.cams.length,more:'cams',k:'rtsp onvif'},
+ {id:'accounts',t:t("Accounts & profiles"),v:t("{n} of 5").replace("{n}",connected),rows:function(){return [
+  {h:t("Profile")},
+  txt(t("Name"),t("As Glassio shows this profile. Empty: the name it has in Nuvio"),d.profile.name||t("As in Nuvio"),{e:{t:t("Profile name"),f:[{k:'name',ph:t("Empty: the name in Nuvio"),val:d.profile.name}],save:function(v){act('/api/profile/name',v)}}}),
+  {h:t("Accounts")},
+  {t:'Nuvio',d:A.nuvio?t("Catalogs, Library and Continue Watching"):t("With email and password here, or with a code on the TV"),v:A.nuvio?t("Connected"):t("Sign in"),ok:A.nuvio,go:signIn('Nuvio','/api/nuvio/login',t("Sent to your Nuvio server only. The password is not kept."))},
+  {t:'Stremio',d:t("Library and Continue Watching"),v:A.stremio?t("Connected"):t("Sign in"),ok:A.stremio,go:signIn('Stremio','/api/stremio/login',t("Sent to Stremio only. The password is not kept."))},
+  {t:'Trakt',d:t("Signs in with a code on the TV"),v:A.trakt?t("Connected"):t("On the TV"),ok:A.trakt,go:onTv('Trakt')},
+  {t:'Simkl',d:t("Signs in with a code on the TV"),v:A.simkl?t("Connected"):t("On the TV"),ok:A.simkl,go:onTv('Simkl')},
+  {t:'Jellyfin',d:A.jellyfin?A.jellyfinWho:t("Your own server: its libraries, what you are watching, favourites and search"),v:A.jellyfin?t("Connected"):t("Sign in"),ok:A.jellyfin,k:'jellyfin server media',
+   go:A.jellyfin?function(){ask('Jellyfin',A.jellyfinWho,t("Sign out"),function(){act('/api/jellyfin/logout',{})})}:function(){edit({t:t("Sign in to {n}").replace("{n}",'Jellyfin'),note:t("Sent to your Jellyfin server only. The password is not kept."),ok:t("Sign in"),
+   f:[{k:'server',label:t("Server"),ph:t("jellyfin.local:8096 or https://…"),mode:'url'},{k:'user',label:t("User name"),ph:t("User name"),ac:'username'},{k:'password',label:t("Password"),ph:t("Empty if it has none"),type:'password',ac:'current-password'}],save:function(v){act('/api/jellyfin/login',v)}})}},
+  txt(t("Simkl client ID"),t("Simkl asks every app for its own: simkl.com/settings/developer"),setOr(d.simklClient),{okv:d.simklClient,e:{t:t("Simkl client ID"),get:'https://simkl.com/settings/developer/new/',note:t("Free. Sign in at simkl.com, make a new app (any name; Redirect URI: urn:ietf:wg:oauth:2.0:oob), then copy its Client ID."),f:[{k:'id',ph:t("Client ID")}],save:function(v){act('/api/simkl/client',v)}}}),
+  {h:t("Your own Nuvio server")},
+  txt(t("Server"),t("Only for a self-hosted Nuvio backend. Changing it signs out"),N.custom?N.host:t("Official"),{k:'supabase self-hosted backend',e:{t:t("Nuvio server"),note:t("Empty address: the official server. The anon key is in Supabase → Project Settings → API. Without a TV sign-in page, sign in above with email and password."),
+   f:[{k:'url',label:t("Address"),ph:'https://your-project.supabase.co',mode:'url'},{k:'key',label:t("Anon (public) key"),ph:'eyJ…'},{k:'login',label:t("TV sign-in page (optional)"),ph:'https://…',mode:'url',val:N.login}],save:function(v){act('/api/nuvio/server',v)}}})]}},
+ {id:'catalogs',t:t("Catalogs & add-ons"),v:plural(d.addons.length,t("{n} add-on"),t("{n} add-ons")),rows:function(){return [
+  {t:t("Add-ons"),d:t("Where the carousel's titles come from"),v:d.addons.length,more:'addons'},
+  txt(t("TMDB token"),t("Logos, synopsis, ratings and backdrops"),setOr(d.tmdb),{okv:d.tmdb,k:'key logos ratings',e:{t:t("TMDB token"),get:'https://www.themoviedb.org/settings/api',note:t("Free. Sign in at themoviedb.org, open Settings → API (ask for a key once: Developer, any app name), then copy the long API Read Access Token (starts eyJ…), not the short API Key. Empty removes it."),f:[{k:'token',ph:'eyJ…'}],save:function(v){act('/api/tmdb',v)}}})]},
+  subs:{addons:{t:t("Add-ons"),rows:addonRows}}},
+ {id:'dock',t:t("Dock & icons"),v:plural(d.apps.length-1,t("{n} app"),t("{n} apps")),rows:function(){return [
+  {t:t("Apps"),d:t("Each app's icon, and whether it shows in the dock"),v:d.apps.length-1,more:'apps'},
+  {t:t("Settings button picture"),d:t("The round button at the top of Glassio"),v:d.apps[0].custom?t("Own picture"):'',go:function(){pick(t("Settings button picture"),'',[{t:t("Upload a picture from this phone"),go:function(){choose('image/*',function(f){iconUp(d.apps[0].pkg,f)})}},d.apps[0].custom?{t:t("Remove the picture"),red:true,go:function(){act('/api/icon/reset',{pkg:d.apps[0].pkg})}}:null])}}]},
+  subs:{apps:{t:t("Apps"),find:true,rows:function(){return appRows().slice(1)}}}},
+ {id:'look',t:t("Look, menu & widgets"),v:d.city,rows:function(){return [
+  {h:t("Theme code")},txt(t("Theme code"),t("Copy it to send this look to someone; paste one to use theirs (the look here is replaced)"),'',{k:'theme code share look',e:{t:t("Theme code"),note:t("Copy the code below to share. To use another, replace it and save."),f:[{k:'code',ph:'GL1-…',val:d.themeCode}],save:function(v){if(v.code&&v.code!==d.themeCode)act('/api/theme',{code:v.code})}}}),
+  __AI__
+  {h:t("Weather")},txt(t("City"),t("For the weather in the menu and on the clock"),d.city,{k:'weather temperature',e:{t:t("Weather city"),f:[{k:'city',ph:'Baghdad',val:d.city}],save:function(v){if(v.city)act('/api/weather',v)}}})]}},
+ {id:'bg',t:t("Background & screensaver"),v:BG[g.mode]||g.mode,rows:function(){return [
+  {h:t("Background")},
+  {t:t("Shows"),d:t("What is behind the home screen"),v:BG[g.mode]||g.mode,k:'mode wallpaper',go:function(){pick(t("The background shows"),'',Object.keys(BG).map(function(m){return {t:BG[m],on:g.mode==m,go:function(){act('/api/bg/mode',{mode:m})}}}))}},
+  g.mode=='aerial'||g.mode=='video'?{t:t("Plays"),d:t("All the videos (the collections and your videos), only your videos, or one video on a loop"),v:g.mode=='video'?t("One video"):(g.videos=='mine'?t("Your videos"):t("All the videos")),k:'videos background',go:function(){pick(t("The background plays"),'',[{t:t("All the videos"),on:g.mode=='aerial'&&g.videos!='mine',go:function(){act('/api/bg/videos',{videos:'all'})}},{t:t("Your videos"),on:g.mode=='aerial'&&g.videos=='mine',go:function(){act('/api/bg/videos',{videos:'mine'})}},{t:t("One video"),on:g.mode=='video',go:function(){act('/api/bg/mode',{mode:'video'})}}])}}:null,
+  {t:t("Upload from this phone"),d:busy||g.downloading&&t("Downloading {n}…").replace("{n}",g.downloading)||g.last||t("A picture or a video, saved on the TV"),k:'photo file',go:function(){choose('image/*,video/*',bgUp)}},
+  txt(t("Picture"),t("From a link: used as it is, or saved on the TV"),g.image,{k:'url link image wallpaper',e:{t:t("Picture link"),note:t("Use the link as it is, or save the picture on the TV first (it then shows without the internet)."),ok:t("Use link"),f:[{k:'url',ph:'https://… (jpg, png, webp)',mode:'url'}],
+   save:function(v){if(v.url)act('/api/bg/link',{kind:'image',url:v.url})},alt:{t:t("Save on TV"),save:function(v){if(v.url)act('/api/bg/download',{url:v.url,use:true})}}}}),
+  txt(t("Video"),t("From a link: used as it is, or saved on the TV"),g.video,{k:'url link mp4',e:{t:t("Video link"),note:t("Use the link as it is, or save the video on the TV first (up to 1.5 GB)."),ok:t("Use link"),f:[{k:'url',ph:'https://… (mp4, mkv, webm)',mode:'url'}],
+   save:function(v){if(v.url)act('/api/bg/link',{kind:'video',url:v.url})},alt:{t:t("Save on TV"),save:function(v){if(v.url)act('/api/bg/download',{url:v.url,use:true})}}}}),
+  {t:t("Saved on the TV"),d:t("Pictures and videos you uploaded or saved"),v:g.files.length,more:'files'},
+  {h:t("Photos")},
+  {t:t("Source"),d:t("Where the Photos background gets its pictures"),v:(P.sources.filter(function(s){return s.id==P.source})[0]||{}).name,k:'bing spotlight unsplash pexels wikimedia paintings art',go:function(){pick(t("Photos from"),'',P.sources.map(function(s){return {t:s.name,on:s.id==P.source,go:function(){act('/api/photos/source',{source:s.id})}}}))}},
+  txt(t("Unsplash key"),t("unsplash.com/developers → New application → Access Key"),setOr(P.unsplash),{okv:P.unsplash,e:{t:t("Unsplash Access Key"),get:'https://unsplash.com/oauth/applications/new',note:t("Free. Sign in at unsplash.com, make a new application (accept the terms, any name), then copy its Access Key. Empty removes it."),f:[{k:'key',ph:t("Access Key")}],save:function(v){act('/api/unsplash',v)}}}),
+  {h:t("Videos")},
+  {t:t("Your videos"),d:t("Links the screensaver and the background play with the collections"),v:d.aerial.length,more:'aerial',k:'aerial mp4 youtube playlist'},
+  txt(t("Pexels key"),t("Free videos from pexels.com for your words: pexels.com/api → your key"),setOr(d.pexels.key),{okv:d.pexels.key,k:'pexels videos',e:{t:t("Pexels key"),get:'https://www.pexels.com/api/new/',note:t("Free. Sign in at pexels.com, fill in the short form (any project name) and your key shows at once. Kept on the TV only. Empty removes it."),f:[{k:'key',ph:t("Your Pexels key")}],save:function(v){act('/api/pexels',v)}}}),
+  txt(t("Pixabay key"),t("Free videos from pixabay.com for the same words: pixabay.com/api/docs → your key shows there once signed in"),setOr(d.pexels.pixabay),{okv:d.pexels.pixabay,k:'pixabay videos',e:{t:t("Pixabay key"),get:'https://pixabay.com/api/docs/',note:t("Free. Sign in at pixabay.com, open the API page: your key is written there (under Parameters, \"key\"). Kept on the TV only. Empty removes it."),f:[{k:'key',ph:t("Your Pixabay key")}],save:function(v){act('/api/pixabay',v)}}}),
+  txt(t("Pexels words"),t("What the videos of Pexels and Pixabay show: aerial, ocean, forest, city, gaming…"),d.pexels.words,{k:'pexels',e:{t:t("Pexels words"),f:[{k:'words',ph:'aerial',val:d.pexels.words}],save:function(v){act('/api/pexels',{words:v.words})}}}),
+  {h:t("Music")},
+  {t:t("Music on the screensaver"),d:t("Your music files under the screensaver, shuffled (never over a song another app plays). Volume: on the TV, Settings → Background & screensaver → Sound"),v:g.musicOn?t("On"):t("Off"),ok:g.musicOn,k:'music mp3 audio sound',go:function(){act('/api/music/on',{on:!g.musicOn})}},
+  {t:t("Send music from this phone"),d:busy||t("mp3, m4a, ogg, flac or wav, saved on the TV"),k:'music mp3 audio upload',go:function(){choose('audio/*',musicUp)}},
+  {t:t("Music on the TV"),d:t("The files sent from here"),v:g.music.length,more:'music',k:'music files'}]},
+  subs:{files:{t:t("Saved on the TV"),rows:fileRows},aerial:{t:t("Your videos"),rows:aerialRows},music:{t:t("Music on the TV"),rows:musicRows}}},
+ {id:'home',t:t("Smart home"),v:d.cams.length?plural(d.cams.length,t("{n} camera"),t("{n} cameras")):'',rows:function(){return [
+  {h:t("Cameras")},{t:t("Cameras"),d:t("Shown in the menu, the corner, multi-view and for the doorbell"),v:d.cams.length,more:'cams',k:'rtsp onvif'},
   {h:'Home Assistant'},
-  txt('Link and token','Glassio watches the doorbell sensor itself',H.url?host(H.url):'Not set',{okv:!!H.url,k:'doorbell long-lived',e:{t:'Home Assistant',note:'Token: Home Assistant → your profile → Security → Long-lived access tokens. Then pick the sensor on the TV: Settings → Smart home → Doorbell.',
-   f:[{k:'url',label:'Address',ph:'http://homeassistant.local:8123',mode:'url',val:H.url},{k:'token',label:'Token (empty keeps the one saved)',ph:'Long-lived access token',type:'password'}],save:function(v){act('/api/ha/doorbell',v)}}}),
-  txt('Doorbell words','The title and the line shown with the camera',H.title,{k:'title message',e:{t:'Doorbell words',f:[{k:'title',label:'Title',ph:'Front Door',val:H.title},{k:'message',label:'Message',ph:'Someone is at the door',val:H.message}],save:function(v){act('/api/doorbell/text',v)}}}),
-  txt('Webhook','Called when you open an app',setOr(d.ha),{okv:d.ha,e:{t:'Home Assistant webhook',note:'Empty removes it.',f:[{k:'url',ph:'http://homeassistant.local:8123/api/webhook/…',mode:'url'}],save:function(v){act('/api/ha',v)}}}),
+  txt(t("Link and token"),t("Glassio watches the doorbell sensor itself"),H.url?host(H.url):t("Not set"),{okv:!!H.url,k:'doorbell long-lived',e:{t:'Home Assistant',note:t("Token: Home Assistant → your profile → Security → Long-lived access tokens. Then pick the sensor on the TV: Settings → Smart home → Doorbell."),
+   f:[{k:'url',label:t("Address"),ph:'http://homeassistant.local:8123',mode:'url',val:H.url},{k:'token',label:t("Token (empty keeps the one saved)"),ph:t("Long-lived access token"),type:'password'}],save:function(v){act('/api/ha/doorbell',v)}}}),
+  txt(t("Doorbell words"),t("The title and the line shown with the camera"),H.title,{k:'title message',e:{t:t("Doorbell words"),f:[{k:'title',label:t("Title"),ph:t("Front Door"),val:H.title},{k:'message',label:t("Message"),ph:t("Someone is at the door"),val:H.message}],save:function(v){act('/api/doorbell/text',v)}}}),
+  txt(t("Webhook"),t("Called when you open an app"),setOr(d.ha),{okv:d.ha,e:{t:t("Home Assistant webhook"),note:t("Empty removes it."),f:[{k:'url',ph:'http://homeassistant.local:8123/api/webhook/…',mode:'url'}],save:function(v){act('/api/ha',v)}}}),
   {h:'Philips Hue'},
-  txt('Bridge address','The Hue app shows it: Settings → Bridges. Then Connect on the TV',H.hue||'Not set',{okv:!!H.hue,e:{t:'Hue bridge address',f:[{k:'ip',ph:'The address the Hue app shows',val:H.hue,mode:'decimal'}],save:function(v){act('/api/hue',v)}}})]},
-  subs:{cams:{t:'Cameras',rows:camRows}}},
- {id:'system',t:'System',v:'',rows:function(){return [
-  {h:'Backup'},
-  {t:'Download a backup',d:'Every setting of this TV, as one file',go:function(){location.href='/api/backup?t='+encodeURIComponent(T)}},
-  {t:'Restore from a file',d:'Replaces everything on this TV',go:function(){choose('.json,application/json',restore)}},
-  {note:'Another TV: download the backup here, open this page on the other TV and restore it there. '+d.backup.moves+' '+d.backup.stays},
-  {h:'This page on your phone'},
-  d.byName?{t:'Address by name',d:'Stays the same when the TV gets another IP from the router. Open it, then Share → Add to Home Screen',v:d.name,k:'web app home screen ip address fixed',go:function(){
-   if(location.hostname==d.name){say('This page is already open by its name',true);return}
-   say('Looking for the TV by its name…',true,true);
+  txt(t("Bridge address"),t("The Hue app shows it: Settings → Bridges. Then Connect on the TV"),H.hue||t("Not set"),{okv:!!H.hue,e:{t:t("Hue bridge address"),f:[{k:'ip',ph:t("The address the Hue app shows"),val:H.hue,mode:'decimal'}],save:function(v){act('/api/hue',v)}}})]},
+  subs:{cams:{t:t("Cameras"),rows:camRows}}},
+ {id:'system',t:t("System"),v:'',rows:function(){return [
+  {h:t("Backup")},
+  {t:t("Download a backup"),d:t("Every setting of this TV, as one file"),go:function(){location.href='/api/backup?t='+encodeURIComponent(T)}},
+  {t:t("Restore from a file"),d:t("Replaces everything on this TV"),go:function(){choose('.json,application/json',restore)}},
+  {note:t("Another TV: download the backup here, open this page on the other TV and restore it there.")+' '+d.backup.moves+' '+d.backup.stays},
+  {h:t("This page on your phone")},
+  d.byName?{t:t("Address by name"),d:t("Stays the same when the TV gets another IP from the router. Open it, then Share → Add to Home Screen"),v:d.name,k:'web app home screen ip address fixed',go:function(){
+   if(location.hostname==d.name){say(t("This page is already open by its name"),true);return}
+   say(t("Looking for the TV by its name…"),true,true);
    fetch(d.byName.replace('/?','/api/ping?'),{mode:'cors'}).then(function(r){if(!r.ok)throw 0;location.href=d.byName})
-   .catch(function(){say('This phone can\'t find the TV by its name. Give the TV a fixed address in your router instead',false)})}}:null,
-  {h:'Help'},
-  {t:'Report a problem',d:'Typed here, sent from the TV to GitHub with its log',go:report,k:'bug issue feedback'}]}}];
+   .catch(function(){say(t("This phone can't find the TV by its name. Give the TV a fixed address in your router instead"),false)})}}:null,
+  {h:t("Help")},
+  {t:t("Report a problem"),d:t("Typed here, sent from the TV to GitHub with its log"),go:report,k:'bug issue feedback'}]}}];
  M.forEach(function(s){var f=s.rows;s.rows=function(){return f().concat(prefRows(s.id))}});return M}
 
 /* ---- Drawing ---- */
@@ -244,19 +252,19 @@ function rows(into,list,sec,filter){var card=null;list.forEach(function(r){
  if(!card){card=el('div','card');into.appendChild(card)}card.appendChild(rowEl(r,sec))})}
 function found(q,M){var out=[];M.forEach(function(s){function add(list,where,hash){list.forEach(function(r){if(!r||!r.t||r.h!==undefined)return;
   if((r.t+' '+(r.d||'')+' '+(r.k||'')+' '+where).toLowerCase().indexOf(q)<0)return;out.push({t:r.t,d:where,v:r.v,ok:r.ok,go:function(){HL=r.t;G('q').value='';if(location.hash=='#'+hash)draw();else location.hash=hash}})})}
- add(s.rows(),s.t,s.id);Object.keys(s.subs||{}).forEach(function(k){add(s.subs[k].rows(),s.t+' › '+s.subs[k].t,s.id+'/'+k)})});return out}
+ add(s.rows(),s.t,s.id);Object.keys(s.subs||{}).forEach(function(k){add(s.subs[k].rows(),s.t+' '+SEP+' '+s.subs[k].t,s.id+'/'+k)})});return out}
 function draw(){if(!D)return;var M=model(),h=location.hash.replace(/^#/,'').split('/'),sec=M.filter(function(s){return s.id==h[0]})[0],sub=sec&&sec.subs&&sec.subs[h[1]];
  G('back').hidden=!sec;G('home').hidden=!!sec;G('view').hidden=!sec;var ti=G('title');ti.textContent='';if(sec)G('menu').textContent='';
  if(!sec){ti.textContent='Glassio';var m=G('menu'),q=G('q').value.trim().toLowerCase();m.textContent='';
-  if(q){var f=found(q,M);if(f.length)rows(m,f,null);else m.appendChild(el('p','empty','Nothing found for "'+q+'"'))}
+  if(q){var f=found(q,M);if(f.length)rows(m,f,null);else m.appendChild(el('p','empty',t("Nothing found for \"{n}\"").replace("{n}",q)))}
   else GROUPS.forEach(function(g){var c=el('div','card');c.style.marginTop='12px';g.forEach(function(id){var s=M.filter(function(x){return x.id==id})[0];c.appendChild(rowEl({t:s.t,v:s.v,more:1,go:function(){location.hash=s.id}},s))});m.appendChild(c)});
-  G('about').textContent='Glassio '+D.version+' · '+D.tv+' · This page works while Settings → System → Manage from phone keeps it on (Always: whenever Glassio runs). To keep it as an app: Share → Add to Home Screen.';return}
+  G('about').textContent='Glassio '+D.version+' · '+D.tv+' · '+t("This page works while Settings → System → Manage from phone keeps it on (Always: whenever Glassio runs). To keep it as an app: Share → Add to Home Screen.");return}
  var v=G('view'),keep=sub&&sub.find&&G('sf')?G('sf').value:'';v.textContent='';
- if(sub){ti.appendChild(el('span','',sec.t+' › '));ti.appendChild(document.createTextNode(sub.t));
-  if(sub.find){var i=el('input','find');i.id='sf';i.type='search';i.placeholder='Find';i.setAttribute('aria-label','Find in this list');i.value=keep;var box=el('div');i.oninput=function(){box.textContent='';rows(box,sub.rows(),sec,i.value.trim().toLowerCase())};v.appendChild(i);v.appendChild(box);rows(box,sub.rows(),sec,keep.trim().toLowerCase())}
+ if(sub){ti.appendChild(el('span','',sec.t+' '+SEP+' '));ti.appendChild(document.createTextNode(sub.t));
+  if(sub.find){var i=el('input','find');i.id='sf';i.type='search';i.placeholder=t("Find");i.setAttribute('aria-label',t("Find in this list"));i.value=keep;var box=el('div');i.oninput=function(){box.textContent='';rows(box,sub.rows(),sec,i.value.trim().toLowerCase())};v.appendChild(i);v.appendChild(box);rows(box,sub.rows(),sec,keep.trim().toLowerCase())}
   else rows(v,sub.rows(),sec)}
  else{ti.textContent=sec.t;rows(v,sec.rows(),sec)}}
-function load(){return api('/api/state').then(function(d){D=d;draw();clearTimeout(poll);if(d.bg.downloading)poll=setTimeout(load,2000)}).catch(function(){say('Cannot reach the TV. Is the page still open there?',false)})}
+function load(){return api('/api/state').then(function(d){D=d;draw();clearTimeout(poll);if(d.bg.downloading)poll=setTimeout(load,2000)}).catch(function(){say(t("Cannot reach the TV. Is the page still open there?"),false)})}
 G('back').onclick=function(){var h=location.hash.replace(/^#/,'').split('/');location.hash=h.length>1?h[0]:''};
 G('q').oninput=draw;window.addEventListener('hashchange',function(){window.scrollTo(0,0);draw()});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});

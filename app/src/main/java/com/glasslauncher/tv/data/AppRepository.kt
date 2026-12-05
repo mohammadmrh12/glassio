@@ -53,8 +53,13 @@ class AppRepository(private val ctx: Context, private val settings: Settings, pr
         // The list kept from the last run first (#91: reading every app's name at the start held a TV's main thread 5 s),
         // then read again in the background. Only with none kept (the very first start) is it read here.
         val kept = readKept()
-        if (kept.isEmpty()) reloadNow()
-        else {
+        if (kept.isEmpty()) {
+            // (Read on a worker; the start waits for it a little over a second at most, then goes on with an empty dock
+            // that fills as soon as the reading ends: on a slow TV it held the first start for 5 s, #128.)
+            val done = java.util.concurrent.CountDownLatch(1)
+            Thread({ runCatching { reloadNow() }.onFailure { Glog.w("Apps: first reading", it) }; done.countDown() }, "glass-apps-first").start()
+            if (!done.await(1200, java.util.concurrent.TimeUnit.MILLISECONDS)) Glog.i("Apps: still being read, the dock fills when they are")
+        } else {
             val found = linkedMapOf<String, AppEntry>(); kept.forEach { found[it.pkg] = it }
             publish(found)
             Glog.i("Apps: ${kept.size} from the last run, read again in the background")

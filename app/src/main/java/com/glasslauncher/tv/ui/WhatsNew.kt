@@ -42,10 +42,9 @@ import com.glasslauncher.tv.GlassApp
  */
 object WhatsNew {
     /** Bumped when the tour has new pages: everyone who updates sees it once. */
-    const val ID = 78
+    const val ID = 79
 
-    /** [support]: the page ends with "Send a gift card" and "Done" instead of "Next". */
-    class Page(val title: String, val points: List<String>, val where: String, val qr: String? = null, val support: Boolean = false)
+    class Page(val title: String, val points: List<String>, val where: String, val qr: String? = null)
 
     const val GITHUB = "https://github.com/mohammadmrh12/glassio"
 
@@ -55,217 +54,64 @@ object WhatsNew {
         "A ⭐ on GitHub and sharing Glassio with friends keeps it going.",
     ), "github.com/mohammadmrh12/glassio", qr = GITHUB)
 
-    /** Always the last page when this build can send support: a PSN gift card, typed and sent from here. */
-    private val SUPPORT_PAGE get() = if (com.glasslauncher.tv.data.Store.PLAY) null else Page("Support Glassio", listOf(
-        "Glassio is free, with no ads, made in my spare time.",
-        "If you enjoy it, a PlayStation gift card (PSN, USA) helps a lot. Maybe for GTA VI 😉",
-        "Press OK, type the code and press Send: it comes straight to me. Thank you!",
-    ), "Also in Settings → About → PlayStation gift card", support = true)
-
-    // A welcome first, then everything new since 4.0.0, newest last, then GitHub and support.
+    // Short (his ask): a welcome, what this version brought, one page of what else is in Glassio 5, then GitHub.
+    // No support page and no pages of older versions: a new release replaces the middle pages with its own.
     val PAGES = listOfNotNull(
         Page("Welcome to Glassio 5", listOf(
-            // (His ask: an apology for the many updates, and why.)
-            "Sorry for so many updates lately. Each one is to make Glassio better to use, and to build for what comes next. Thank you for your patience.",
-            "Everything new since Glassio 4.0, page by page, the newest first. Your setup stays as it is: each new thing is a choice.",
+            "What's new in this version, page by page. Your setup stays as it is: each new thing is a choice.",
             "Something wrong? Settings → About → Report a problem.",
             "Press ▶ to see what's new.",
         ), "Settings → About → What's new"),
-        // (New in 5.4.)
-        Page("New in 5.4", listOf(
-            "▼ on the screensaver can bring up your widgets over it: use them with the remote, play a game right there, OK on a camera shows them all.",
-            "New widgets: Ping pong, Blocks, News and a Photo frame; the weather shows the next five days; ▶ past the dock's last app opens the board.",
-            "Clearer widgets: bolder, larger writing with a light shadow; the board and the row each have their own size.",
-            "▲ on the screensaver always opens the island, and Play there starts your music where it left off. Tablets can use Glassio by touch.",
-        ), "Settings → Look, menu & widgets · Settings → Background & screensaver"),
-        // (New in 5.3.)
-        Page("Widgets everywhere", listOf(
-            "Your widgets in a row above the dock when the Widgets icon is selected, with their own order: hold OK to move one, take it out or set it up; ＋ adds more.",
-            "Two small widgets pinned at the top of the home screen (or chosen for you every few minutes), and the Widgets remote button shows them over any app or screensaver.",
-            "New widgets: prayer times, football and other sports with live scores, stocks, and a verse, hadith or quote of the day.",
-            "Live alerts for goals and prayer times, off until you turn them on: menu → Widgets.",
-        ), "Menu → Widgets · Settings → Look, menu & widgets"),
-        // (New in 5.2.)
-        Page("Widgets", listOf(
-            "A board of widgets over the home screen, or as the home screen itself: clock, weather with a moving sky, calendar, now playing, a live camera, Hue rooms, TV info, notes, games and more.",
-            "Your own picture behind them from the phone, or a ready one; one look and colour for all of them.",
-            "Glassio watches itself (Health) and offers a short report when something goes wrong; apps can open with an animation.",
-        ), "Dock → Widgets · Settings → Look, menu & widgets → Widgets"),
-        // (New in 5.1.)
-        Page("New in 5.1", listOf(
-            "Favourite photos: ♥ the photo on screen from the menu's Background page; Only favourites plays just them.",
-            "Loop this video: hold OK on a video of the screensaver; it plays again and again until ◀ ▶.",
-            "The menu's Background and Screensaver pages in order, with one Videos page for both; Settings → Background & screensaver in short pages.",
-            "A profile's PIN can be asked only when changing to it, not every time the TV starts.",
-        ), "Menu → Background · Settings → Background & screensaver"),
-        // (New in 5.0.)
-        Page("Floating icons", listOf(
-            "The dock as one row of icons standing on their own, with no dock behind them: square, round, wide, or the logo alone.",
-            "Their size and the room between them, plates in the theme's glass or plain, a sheen, a small move up or sideways.",
-            "The selected icon deepens, gets an outline, or with Colour on focus a plate behind it.",
-        ), "Settings → Dock & icons → Floating icons, no dock"),
-        Page("One colour for the look", listOf(
-            "One colour through all the glass, with any dock: from a list of 23, or the colour of the picture, title or video behind.",
-            "Same colours everywhere decides whether the menus, the island and the buttons take it too, or only the dock.",
-            "The large clock and the top bar can take it as well.",
-        ), "Settings → Look, menu & widgets → Colour"),
-        Page("Share your look", listOf(
-            "Your whole look as one short code: read it off the TV, scan it, or copy it from Manage from phone.",
-            "Type or paste someone else's code and your look becomes theirs. Only the look: never accounts or apps.",
-        ), "Settings → Look, menu & widgets → Share this look"),
-        Page("Clocks", listOf(
-            "Clock style, one row for the screensaver and one for the background: the large clock, an analog one, Apple's or Netflix's small one, or none.",
-            "The analog clock stands in the middle or at a side; on the screensaver it moves with each video.",
-            "Tall digits for every look of the large clock, and it keeps clear of the music island.",
-        ), "Menu → Screensaver / Background → Clock style"),
-        Page("Sleep timer", listOf(
-            "The TV goes to sleep after 15 minutes to 2 hours, whatever is on screen, with a note a minute before.",
-            "Set it from the menu, from a remote button, or from Settings.",
-        ), "Settings → System → Sleep timer"),
-        Page("More in the menu", listOf(
-            "Themes, Background and Screensaver in the menu have many more choices, and each change shows at once behind the menu.",
-            "Photos: their source and subject. Videos: collections, Pixabay with your own free key, search words, Lock & release.",
-            "The open music island shows the time, the date and the weather.",
-        ), "Menu → Themes / Background / Screensaver"),
-        // (New in 4.8.)
-        Page("A PIN for a profile", listOf(
-            "A profile can ask for its four-digit PIN: when the TV starts, when it wakes after a while, and when you change to that profile.",
-            "A profile with a PIN in Nuvio uses that one, checked by Nuvio. Any other profile can get a PIN made here, kept on this TV only.",
-            "Ask for the PIN → Automatic: this TV goes in without it.",
-        ), "Settings → Accounts & profiles → PIN"),
-        if (com.glasslauncher.tv.data.Store.PLAY) null else Page("Lyrics", listOf(
-            "A song's words beside the player, in time with the song: the line being sung is bright and lights word by word.",
-            "Over the video screensaver too, while a song plays.",
-            "The lyrics button of the player and of the open island turns them on and off. Off until you turn it on: the song's name and artist go to the lyrics sources.",
-        ), "Settings → Music & app rows → Lyrics"),
-        Page("The music player", listOf(
-            "The shuffle button has a second press: the song playing starts again each time it ends. A third press turns both off.",
-            "It shows the shuffle you set in the music app itself.",
-            "OK on a music app's card plays in that app, without opening it.",
-        ), "Music icon in the dock · Settings → Music & app rows"),
-        Page("Photos, the Apps folder, cameras", listOf(
-            "Photos as your background: Windows Spotlight, museum paintings and Pexels photos are new sources.",
-            "The Apps folder shows three whole rows and grows as you go down, like the dock. It opens and closes faster.",
-            "Over a video background Glassio keeps its full frame rate. Changing profile starts Glassio once.",
-            "A TV that can't play HEVC videos gets only the videos it can play. Home Assistant cameras fall back to their live picture, and Reolink cameras turn with the remote.",
-        ), "Settings → Background & screensaver · Smart home"),
-        // (New in 4.7.)
-        Page("Continue Watching cards", listOf(
-            "Over your own background, what you're watching as small glass cards right above the dock: the picture stays whole.",
-            "An app with its own Continue watching row (Netflix, Stremio…) shows it as cards too while it is selected.",
-            "Up from the dock goes to them, OK opens the title. Off by default.",
-        ), "Settings → Background & screensaver → Continue Watching cards"),
-        Page("Screensaver and clock", listOf(
-            "One player starts on the home screen just before the TV's own screensaver, which stays for other apps; the TV still sleeps on time.",
-            "Home over the TV's screensaver now takes you straight to Glassio.",
-            "The large clock's Still Glass style looks like the lock screen: tall digits of thick glass under the date.",
-            "A paused song leaves the music island and stays gone (Island → A paused song goes).",
-        ), "Settings → Background & screensaver · Music & app rows → Island"),
-        // (New in 4.5.)
-        Page("A tidier menu", listOf(
-            "Themes, Background and Screensaver show their choices across one row, each theme as a small sample of itself.",
-            "Glass over the video and the video quality are in the menu too.",
-            "Page behind the player: your own video or picture can stay behind the music player.",
-        ), "Menu → Themes, Background, Screensaver · Settings → Music & app rows"),
-        // (New in 4.4.)
-        Page("Cameras", listOf(
-            "Multi-view never goes past the screen: four cameras two by two, as big as the screen allows.",
-            "The cameras page: your cameras over the whole screen; the arrows choose one, OK turns its sound on.",
-            "Hold OK on a camera that turns (PTZ): move and zoom it with the remote.",
-            "Every camera plays, also with a video behind it: the video waits and gives its decoder back.",
-        ), "Settings → Smart home → Multi-view"),
-        Page("Lighter", listOfNotNull(
-            "Performance → Lite: the same look, lighter on memory and on the processor.",
-            "Away in another app for a while, Glassio lets its pictures go and brings them back when you return.",
-            if (com.glasslauncher.tv.data.Store.PLAY) null else "Unneeded apps: turn off the TV's apps that only send reports, show ads or install other apps (Settings → System).",
-        ), "Settings → System → Performance"),
-        Page("Profiles", listOf(
-            "One Glassio per profile of your Nuvio account: its own look, dock, catalogs, Library and Continue Watching.",
-            "Who is watching? at start or from the menu, with Nuvio's profile pictures and a greeting at the top of the menu.",
-        ), "Settings → Accounts & profiles"),
-        Page("Your streaming apps", listOf(
-            "Catalogs for apps: with Netflix, Apple TV or Prime Video selected in the dock, the carousel shows that app's titles.",
-            "Play opens the streaming app: the title's own page in Netflix, Apple TV, Prime Video or Disney+.",
-            "Rows per service in the Library (On Netflix, On Apple TV…), for your country.",
-        ), "Settings → Catalogs & add-ons"),
-        Page("New Settings", listOf(
-            "11 sections in groups, every setting in one place, long lists on their own pages.",
-            "New: what this version added. Changed: every setting you changed, with Back to default.",
-            "The search finds any setting, also inside those pages.",
-        ), "Glassio settings"),
-        Page("Search", listOfNotNull(
-            "Find a film or a series and open it where it can be watched: your streaming apps, Nuvio or Stremio.",
-            if (com.glasslauncher.tv.data.Store.PLAY) null else "YouTube videos and songs under the titles; a song plays while you stay in Glassio.",
-            "Its icon is in the dock. Turn Search off in Settings if you don't want it.",
-        ), "Settings → Continue Watching & Library → Search"),
-        Page("Nine languages", listOf(
-            "Every screen of Glassio in your language, changed at once.",
-            "The translations were made by machine: tell us where the wording is wrong.",
+        // (The GitHub build's own: Gemini's helpers, with the person's key.)
+        if (com.glasslauncher.tv.data.Store.PLAY) null else Page("Ask Glassio", listOf(
+            "Say what you want in your own words, typed or spoken: \"a smaller dock in red\", \"open Netflix\", \"sleep in 45 minutes\", \"where are the screensaver's videos?\"",
+            "It changes settings, opens apps and screens, plays music, dims the lights and finds a film from a description. Then it says what it did, with Undo.",
+            "It works with your own free Gemini key from Google. Without a key nothing is sent anywhere.",
+        ), "Menu → Ask Glassio · Settings → Look, menu & widgets → Gemini key"),
+        if (com.glasslauncher.tv.data.Store.PLAY) null else Page("More with your Gemini key", listOf(
+            "Your own widget: describe it in a few words (\"the dollar in dinars\", \"films in cinemas\") and it is made for you.",
+            "A song's lyrics translated under each line, in your language.",
+            "Search by a description, a row of titles picked for you in the Library, and a series' story so far.",
+        ), "Widgets → ✨ · Settings → Music & app rows → Lyrics · Continue Watching & Library"),
+        Page("Clean, VPN and the menu", listOf(
+            "Clean and speed up: clears every app's cache and closes what runs in the background, never what is playing.",
+            "VPN on and off from the menu, with the country it puts you in.",
+            "Add more, the menu's last row: every row of the menu and every line of its top, each on or off.",
+            "New widgets: Wi-Fi, Bluetooth, VPN and Clean. Over your own background the widgets' row can stand above every app.",
+        ), "Menu → Add more · Settings → System · Settings → Look, menu & widgets"),
+        Page("Glass", listOf(
+            "Blur on clear glass: Still and Dynamic Glass frosted as much as you like.",
+            "Sheen: a soft light along the top of the dock and its icons, with any dock.",
+            "Every icon can bend the picture at its own edges.",
+        ), "Settings → Look, menu & widgets · Menu → Themes"),
+        Page("Thirteen languages", listOf(
+            "Italian, Japanese, Hindi and Malay are new, and the other languages were read through and corrected.",
+            "Manage from phone is in your language too, right to left in Arabic and Persian.",
         ), "Settings → System → Language"),
-        Page("Jellyfin", listOf(
-            "Connect your Jellyfin server with a code (Quick Connect), nothing to type.",
-            "Its libraries in the carousel, what you are watching, your favourites in the Library, its titles first in the search.",
-            "A title on your server opens on its page in the Jellyfin app.",
-        ), "Settings → Accounts & profiles → Connect Jellyfin"),
-        Page("Screensaver", listOfNotNull(
-            "One player: the screensaver on the home screen itself. With the screensaver's videos as background it goes on with the same video, and you are back at once.",
-            "Hold OK on a video: keep it, or never show it again.",
-            if (com.glasslauncher.tv.data.Store.PLAY) "Pexels videos for the words you choose, with your own free key." else "Pexels videos, and YouTube videos and playlists among My videos, each one on or off.",
-            "In the menu: Screensaver → Collections and One player.",
-        ), "Settings → Background & screensaver"),
-        Page("Remote buttons", listOf(
-            "Each button can do three things: a press, a double press and a hold.",
-            "New job: close the app in front and come back to Glassio.",
-            "Buttons that send no key code (some remotes' Netflix button) can be given a job too.",
-            "A TV inputs button: your inputs over any app.",
-        ), "Settings → System → Remote buttons"),
-        Page("Manage from phone", listOf(
-            "Its QR code is in the menu and in Settings' search, ready to scan.",
-            "The page stays on with one code for this TV: save it to your phone's home screen and it keeps working.",
-            "Change the theme, language, screensaver and more from your phone.",
-        ), "Menu → Manage from phone"),
-        Page("And more", listOf(
-            "The Library scrolls in one smooth movement, also with a button held down.",
-            "Rows above the dock: an app's row sits right above the dock, so the clock stays in view.",
-            "Report a problem from the TV or the phone, cleaned of anything private before it goes.",
-            "Recommended for this TV: the right settings for a weaker TV in one press (Settings → System → Performance).",
-            "With Nuvio connected, the settings button becomes your Nuvio profile's picture.",
-        ), "Settings → About → Report a problem"),
+        Page("Also in Glassio 5", listOf(
+            "A board of widgets over the home screen, or as the home screen itself: clock, weather with a moving sky, calendar, now playing, a live camera, Hue rooms, TV info, notes, games and more.",
+            "The dock as one row of icons standing on their own, with no dock behind them: square, round, wide, or the logo alone.",
+            "Your whole look as one short code: read it off the TV, scan it, or copy it from Manage from phone.",
+            "The TV goes to sleep after 15 minutes to 2 hours, whatever is on screen, with a note a minute before.",
+        ), "Dock → Widgets · Settings → Dock & icons · Settings → Look, menu & widgets · Settings → System"),
         GITHUB_PAGE,
-        SUPPORT_PAGE?.takeIf { com.glasslauncher.tv.data.Support.ready },
     )
 
     val open = mutableStateOf(false)
     val page = mutableIntStateOf(0)
-    /** On a support page: 0 = Send a gift card, 1 = Done. */
-    val choice = mutableIntStateOf(0)
-    /** Set when "Send a gift card" is picked: the home screen opens the support window. */
-    val support = mutableStateOf(false)
 
-    fun show() { page.intValue = 0; choice.intValue = 0; open.value = true }
+    fun show() { page.intValue = 0; open.value = true }
 
     /** The remote while the tour shows (true = used). */
     fun onKey(app: GlassApp, code: Int, down: Boolean): Boolean {
         if (!open.value) return false
         if (code == KeyEvent.KEYCODE_HOME) return false
         if (!down) return true
-        val p = PAGES[page.intValue]
         when (code) {
-            // ▶ only turns the page: on the last one it does nothing (or moves to Done on the support page), so the
-            // tour isn't closed by accident; OK closes it.
-            KeyEvent.KEYCODE_DPAD_RIGHT -> when {
-                p.support && choice.intValue == 0 -> choice.intValue = 1
-                page.intValue < PAGES.lastIndex -> { page.intValue++; choice.intValue = 0 }
-            }
-            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> when {
-                p.support && choice.intValue == 0 -> { close(app); support.value = true }
-                page.intValue < PAGES.lastIndex -> { page.intValue++; choice.intValue = 0 }
-                else -> close(app)
-            }
-            KeyEvent.KEYCODE_DPAD_LEFT -> when {
-                p.support && choice.intValue == 1 -> choice.intValue = 0
-                page.intValue > 0 -> { page.intValue--; choice.intValue = 0 }
-            }
+            // ▶ only turns the page: on the last one it does nothing, so the tour isn't closed by accident; OK closes it.
+            KeyEvent.KEYCODE_DPAD_RIGHT -> if (page.intValue < PAGES.lastIndex) page.intValue++
+            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> if (page.intValue < PAGES.lastIndex) page.intValue++ else close(app)
+            KeyEvent.KEYCODE_DPAD_LEFT -> if (page.intValue > 0) page.intValue--
             KeyEvent.KEYCODE_BACK -> close(app)
         }
         return true
@@ -311,7 +157,9 @@ fun WhatsNewHost(app: GlassApp, s: Float, bottom: Float = 0f) {
                         p.points.forEach { line ->
                             Row(Modifier.padding(bottom = (7 * s).dp)) {
                                 Box(Modifier.padding(top = (6 * s).dp, end = (10 * s).dp).size((5 * s).dp).clip(CircleShape).background(ink.copy(alpha = 0.7f)))
-                                Text(line, color = ink.copy(alpha = 0.88f), fontSize = (11.5f * s).sp, lineHeight = (16 * s).sp)
+                                // (Each line read in its own direction: Arabic words with English names in them came out of order.)
+                                Text(line, color = ink.copy(alpha = 0.88f), fontSize = (11.5f * s).sp, lineHeight = (16 * s).sp,
+                                    style = androidx.compose.material3.LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content))
                             }
                         }
                         p.qr?.let { url ->
@@ -330,14 +178,14 @@ fun WhatsNewHost(app: GlassApp, s: Float, bottom: Float = 0f) {
                         Spacer(Modifier.height((8 * s).dp))
                         Box(Modifier.fillMaxWidth().clip(RoundedCornerShape((12 * s).dp)).background(ink.copy(alpha = 0.08f))
                             .padding(horizontal = (12 * s).dp, vertical = (9 * s).dp)) {
-                            Text(p.where, color = ink.copy(alpha = 0.75f), fontSize = (10 * s).sp, lineHeight = (14 * s).sp)
+                            Text(p.where, color = ink.copy(alpha = 0.75f), fontSize = (10 * s).sp, lineHeight = (14 * s).sp,
+                                style = androidx.compose.material3.LocalTextStyle.current.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content))
                         }
                     }
                 }
                 Spacer(Modifier.height((18 * s).dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    // (The dots take only the room the buttons leave: with 28 pages they pushed the two buttons of the
-                    // last page together, and Done was squeezed into one letter a line. Closer and smaller with many pages.)
+                    // (The dots take only the room the button leaves. Closer and smaller with many pages.)
                     val many = WhatsNew.PAGES.size > 20
                     Row(Modifier.weight(1f).clipToBounds(), horizontalArrangement = Arrangement.spacedBy(((if (many) 4 else 6) * s).dp)) {
                         WhatsNew.PAGES.indices.forEach { d ->
@@ -347,13 +195,7 @@ fun WhatsNewHost(app: GlassApp, s: Float, bottom: Float = 0f) {
                         }
                     }
                     Spacer(Modifier.width((10 * s).dp))
-                    if (!com.glasslauncher.tv.data.Store.PLAY && WhatsNew.PAGES[i].support) {
-                        val c = WhatsNew.choice.intValue
-                        Row(horizontalArrangement = Arrangement.spacedBy((8 * s).dp)) {
-                            TourPill("🎁  Send a gift card", c == 0, ink, light, s)
-                            TourPill("Done", c == 1, ink, light, s)
-                        }
-                    } else TourPill(if (i == WhatsNew.PAGES.lastIndex) "OK  Done" else "OK  Next  ▶", true, ink, light, s)
+                    TourPill(if (i == WhatsNew.PAGES.lastIndex) "OK  Done" else "OK  Next  ▶", true, ink, light, s)
                 }
             }
         }

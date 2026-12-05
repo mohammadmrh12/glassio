@@ -27,9 +27,27 @@ class PureLogicTest {
     @Test fun everyLanguageTranslatesTheSections() {
         for (l in I18n.LANGS.keys - "en") {
             I18n.lang = l
+            // (The words come from the language's file, as on the TV; the hand table has no column for the newer ones.)
+            I18n.useForTest(I18n.parse(java.io.File("src/main/assets/i18n/$l.tsv").readLines().asSequence()))
             for (w in listOf("Settings", "Connections", "Library", "Screensaver", "About", "Hello", "Later"))
                 assertNotEquals("$l has no \"$w\"", w, I18n.tr(w))
         }
+        I18n.useForTest(emptyMap())
+    }
+    @Test fun composedTextsAreTranslated() {
+        I18n.lang = "es"
+        I18n.useForTest(mapOf("{n} min" to "{n} min.", "{n} h {n} min" to "{n} h y {n} min", "On" to "Sí", "Sign out of {n}?" to "¿Salir de {n}?", "{n} videos" to "{n} vídeos"))
+        assertEquals("30 min.", I18n.tr("30 min"))
+        assertEquals("2 h y 5 min", I18n.tr("2 h 5 min"))
+        assertEquals("Sí · 12 vídeos", I18n.tr("On · 12 videos"))
+        assertEquals("¿Salir de Trakt?", I18n.tr("Sign out of Trakt?"))
+        assertEquals("Dahua 4", I18n.tr("Dahua 4"))
+        assertEquals("Stranger Things · 2016", I18n.tr("Stranger Things · 2016"))
+        I18n.useForTest(mapOf("Update {n}" to "Actualizar {n}", "Remove “{n}”?" to "¿Quitar «{n}»?", "Home" to "Inicio"))
+        assertEquals("Actualizar 5.6.0", I18n.tr("Update 5.6.0"))
+        assertEquals("Update on the war", I18n.tr("Update on the war"))
+        assertEquals("¿Quitar «Home»?", I18n.tr("Remove “Home”?"))
+        I18n.useForTest(emptyMap()); I18n.lang = "en"
     }
     @Test fun untranslatedStaysEnglish() { I18n.lang = "ar"; assertEquals("Some new row", I18n.tr("Some new row")) }
     @Test fun indentedRowsKeepTheirDot() { I18n.lang = "ar"; assertEquals("  · " + I18n.tr("Glow"), I18n.tr("  · Glow")) }

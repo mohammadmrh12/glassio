@@ -29,7 +29,7 @@ class HomeKeyService : AccessibilityService() {
         multi?.let { if (it.showing) { it.close(); multi = null; return } }
         val app = application as GlassApp
         val cams = MultiCamOverlay.cams(app)
-        if (cams.isEmpty()) { android.widget.Toast.makeText(this, "Add a camera first: Glassio settings → Cameras", android.widget.Toast.LENGTH_LONG).show(); return }
+        if (cams.isEmpty()) { android.widget.Toast.makeText(this, com.glasslauncher.tv.data.I18n.tr("Add a camera first: Glassio settings → Cameras"), android.widget.Toast.LENGTH_LONG).show(); return }
         multi = MultiCamOverlay(this, cams, bottom && !full, app.settings.multiSec, app.settings.multiScale, app.settings.multiLayout, full).also { it.show() }
     }
 
@@ -75,7 +75,7 @@ class HomeKeyService : AccessibilityService() {
     private fun toggleCamera() {
         camera?.let { if (it.showing) { it.close(); camera = null; return } }
         val cams = (application as GlassApp).settings.cameras.mapNotNull { com.glasslauncher.tv.ui.Cam.parse(it) }
-        if (cams.isEmpty()) { android.widget.Toast.makeText(this, "Add a camera first: Glassio settings → Cameras", android.widget.Toast.LENGTH_LONG).show(); return }
+        if (cams.isEmpty()) { android.widget.Toast.makeText(this, com.glasslauncher.tv.data.I18n.tr("Add a camera first: Glassio settings → Cameras"), android.widget.Toast.LENGTH_LONG).show(); return }
         val st = (application as GlassApp).settings
         // The camera chosen in Settings → Cameras (the first one if none is chosen or it was removed).
         val start = cams.indexOfFirst { it.url == st.cornerCamera }.coerceAtLeast(0)
@@ -91,12 +91,16 @@ class HomeKeyService : AccessibilityService() {
         val now = System.currentTimeMillis()
         if (now - lastLaunch < 1000) return
         lastLaunch = now
-        startActivity(
-            Intent(this, MainActivity::class.java)
-                .setAction(Intent.ACTION_MAIN)
-                .addCategory(Intent.CATEGORY_HOME)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        )
+        // (The TV can refuse for a moment, e.g. while Glassio is being updated: "Unable to find explicit activity class"
+        // closed Glassio from the Home key, #127. Then the next press may try at once.)
+        runCatching {
+            startActivity(
+                Intent(this, MainActivity::class.java)
+                    .setAction(Intent.ACTION_MAIN)
+                    .addCategory(Intent.CATEGORY_HOME)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            )
+        }.onFailure { lastLaunch = 0; com.glasslauncher.tv.data.Glog.w("Home button: Glassio couldn't be opened", it) }
     }
 
     /** A screensaver (any app's) is the window in front. */

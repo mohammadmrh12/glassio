@@ -60,7 +60,7 @@ object NuvioLaunch {
 
     /** Opens the title in one particular app ([target] as in [TARGETS]). */
     fun openIn(ctx: Context, target: String, item: HeroItem): Boolean = runCatching { ctx.startActivity(intentFor(ctx, target, item.type, item.id)) }
-        .onFailure { Glog.w("Open in $target", it); Toast.makeText(ctx, "${NAMES[target]} can't open this title", Toast.LENGTH_LONG).show() }.isSuccess
+        .onFailure { Glog.w("Open in $target", it); Toast.makeText(ctx, com.glasslauncher.tv.data.I18n.tr("${NAMES[target]} can't open this title"), Toast.LENGTH_LONG).show() }.isSuccess
 
     /**
      * Starts the title in a Nuvio app instead of showing its page, where the app has a way in for that; its page
@@ -192,7 +192,7 @@ object NuvioLaunch {
             ctx.startActivity(if (own != null) intentFor(ctx, own, item.type, item.id) else intent(ctx, s, item.type, item.id))
         } catch (e: Exception) {
             Glog.w("Open ${item.type} ${item.id} in ${packageName(ctx, s)}", e)
-            Toast.makeText(ctx, "${NAMES[resolve(ctx, s)]} is not installed or can't open this title", Toast.LENGTH_LONG).show()
+            Toast.makeText(ctx, com.glasslauncher.tv.data.I18n.tr("${NAMES[resolve(ctx, s)]} is not installed or can't open this title"), Toast.LENGTH_LONG).show()
             return
         }
         if (s.haOnLaunch && s.haWebhook.startsWith("http")) {

@@ -103,7 +103,7 @@ class CameraOverlay(private val ctx: Context, private val cams: List<Cam>, priva
                 val m = (12 * dm.density * k).toInt()
                 addView(lines, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply { setMargins(m, 0, m, (10 * dm.density * k).toInt()) })
             }
-            status = TextView(ctx).apply { setTextColor(0xB3FFFFFF.toInt()); textSize = 11f; text = "Connecting…" }
+            status = TextView(ctx).apply { setTextColor(0xB3FFFFFF.toInt()); textSize = 11f; text = com.glasslauncher.tv.data.I18n.tr("Connecting…") }
             addView(status, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
         }
         val lp = WindowManager.LayoutParams(w, h, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
@@ -125,7 +125,7 @@ class CameraOverlay(private val ctx: Context, private val cams: List<Cam>, priva
                     com.glasslauncher.tv.data.MediaLog.error("Corner camera", this@apply, error)
                     if (CamPlayer.selfHealing(cams[index.mod(cams.size)].url)) return
                     if (tries++ < 2) { val at = index; handler.postDelayed({ if (root != null && index == at) play(retry = true) }, 1500L * tries); return }
-                    status?.text = "Can't reach the camera"; status?.visibility = View.VISIBLE
+                    status?.text = com.glasslauncher.tv.data.I18n.tr("Can't reach the camera"); status?.visibility = View.VISIBLE
                 }
             })
         }
@@ -139,8 +139,8 @@ class CameraOverlay(private val ctx: Context, private val cams: List<Cam>, priva
         if (!retry) tries = 0
         val c = cams[index.mod(cams.size)]
         name?.text = c.name
-        status?.text = "Connecting…"; status?.visibility = View.VISIBLE
-        CamPlayer.play(ctx, p, c.url, tex, onFail = { status?.text = "Can't reach the camera"; status?.visibility = View.VISIBLE }) { status?.visibility = View.GONE }
+        status?.text = com.glasslauncher.tv.data.I18n.tr("Connecting…"); status?.visibility = View.VISIBLE
+        CamPlayer.play(ctx, p, c.url, tex, onFail = { status?.text = com.glasslauncher.tv.data.I18n.tr("Can't reach the camera"); status?.visibility = View.VISIBLE }) { status?.visibility = View.GONE }
     }
 
     /** The countdown starts again (also when you switch camera). */

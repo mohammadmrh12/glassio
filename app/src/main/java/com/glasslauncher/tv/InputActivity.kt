@@ -36,7 +36,7 @@ class InputActivity : ComponentActivity() {
                 // Nothing plugged in or the device asleep: said once, the input stays (it may wake up).
                 if (reason == android.media.tv.TvInputManager.VIDEO_UNAVAILABLE_REASON_UNKNOWN ||
                     reason == android.media.tv.TvInputManager.VIDEO_UNAVAILABLE_REASON_WEAK_SIGNAL)
-                    android.widget.Toast.makeText(this@InputActivity, "No picture on this input yet", android.widget.Toast.LENGTH_SHORT).show()
+                    android.widget.Toast.makeText(this@InputActivity, com.glasslauncher.tv.data.I18n.tr("No picture on this input yet"), android.widget.Toast.LENGTH_SHORT).show()
             }
         })
         runCatching { view.tune(id, TvContract.buildChannelUriForPassthroughInput(id)) }
@@ -46,7 +46,7 @@ class InputActivity : ComponentActivity() {
     private fun fail(why: String) {
         if (isFinishing) return
         Glog.w("Input: $why")
-        android.widget.Toast.makeText(this, "This TV didn't open the input ($why)", android.widget.Toast.LENGTH_LONG).show()
+        android.widget.Toast.makeText(this, com.glasslauncher.tv.data.I18n.tr("This TV didn't open the input ($why)"), android.widget.Toast.LENGTH_LONG).show()
         finish()
     }
 

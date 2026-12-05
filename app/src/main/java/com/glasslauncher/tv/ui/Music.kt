@@ -887,7 +887,7 @@ fun MusicStage(app: GlassApp, s: Float, heroFocus: FocusRequester, firstTile: Fo
             }
             Spacer(Modifier.height((8 * k).dp))
             // (With Lyrics on and no words to show: why, in the app's line.)
-            Text(NowPlaying.appLabel(tr.pkg) + when { !lyricsOn || words != null -> ""; lyrics == null || lyrics.second == null -> "  ·  " + com.glasslauncher.tv.data.I18n.tr("Looking for the lyrics…"); else -> "  ·  " + com.glasslauncher.tv.data.I18n.tr("No lyrics for this song") },
+            Plain(NowPlaying.appLabel(tr.pkg) + when { !lyricsOn || words != null -> ""; lyrics == null || lyrics.second == null -> "  ·  " + com.glasslauncher.tv.data.I18n.tr("Looking for the lyrics…"); else -> "  ·  " + com.glasslauncher.tv.data.I18n.tr("No lyrics for this song") },
                 color = Color.White.copy(alpha = 0.45f), fontSize = (9 * k).sp)
         }
     }

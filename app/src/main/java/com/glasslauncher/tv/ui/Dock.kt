@@ -382,7 +382,7 @@ internal fun Dock(
     val edge: (androidx.compose.ui.focus.FocusDirection) -> Boolean = { d ->
         if (d == androidx.compose.ui.focus.FocusDirection.Down && settings.libraryDown) { onLibrary(); true }
         // ▶ past the dock's last app: the widgets' board, like a page to the right (EB, #73; the board's ▶ at its edge
-        // comes back). Not for the strip (it goes round) or the column (▶ is the menu there).
+        // comes back). The strip too, from its last app (it went round); not the column (▶ is the menu there).
         else if (d == androidx.compose.ui.focus.FocusDirection.Right && settings.widgetsOn && settings.widgetsEdgeEnter && movingPkg == null) { WidgetsUi.open(app); true }
         else false
     }
@@ -474,7 +474,7 @@ internal fun Dock(
                         val edges = gridEdges(c, row.size, r, rows.size, allowUp = true)
                         val base = Modifier.weight(1f)
                             .then(if (idx == 0) Modifier.focusRequester(firstTile) else Modifier)
-                            .then(if (r == 0) Modifier.focusProperties { up = if (ChannelsUi.showing) ChannelsUi.entry else if (MusicUi.appsVisible.value && e?.pkg == MusicUi.DOCK_PKG) MusicUi.appsEntry else if (InputsUi.page.value && e?.pkg == com.glasslauncher.tv.data.Inputs.DOCK_PKG) InputsUi.entry else if (WidgetsUi.rowPage.value && e?.pkg == WidgetsUi.DOCK_PKG) WidgetsUi.rowEntry else if (SearchUi.page.value && e?.pkg == SearchUi.DOCK_PKG) SearchUi.entry else heroFocus } else Modifier)
+                            .then(if (r == 0) Modifier.focusProperties { up = if (ChannelsUi.showing) ChannelsUi.entry else if (MusicUi.appsVisible.value && e?.pkg == MusicUi.DOCK_PKG) MusicUi.appsEntry else if (InputsUi.page.value && e?.pkg == com.glasslauncher.tv.data.Inputs.DOCK_PKG) InputsUi.entry else if (WidgetsUi.rowPage.value && (e?.pkg == WidgetsUi.DOCK_PKG || WidgetsUi.always(settings, e?.pkg))) WidgetsUi.rowEntry else if (SearchUi.page.value && e?.pkg == SearchUi.DOCK_PKG) SearchUi.entry else heroFocus } else Modifier)
                         if (e == null) {
                             key(FOLDER) {
                                 FolderTile(
@@ -648,14 +648,18 @@ private fun StripDock(
                     if (d >= n / 2f) d -= n
                     return d
                 }
-                val edges = setOf(androidx.compose.ui.focus.FocusDirection.Down)
+                // (▶ on the last app opens the widgets' board, with *▶ at the dock's end opens the board* on (EB, #73: his
+                // Widgets icon is the strip's last); it went round to the first app. Off: round as before.)
+                // (Only when that last app is the Widgets icon itself: for everyone else ▶ still goes round, as it always did.)
+                val edges = if (i == items.lastIndex && e?.pkg == WidgetsUi.DOCK_PKG && settings.widgetsOn && settings.widgetsEdgeEnter) setOf(androidx.compose.ui.focus.FocusDirection.Down, androidx.compose.ui.focus.FocusDirection.Right)
+                    else setOf(androidx.compose.ui.focus.FocusDirection.Down)
                 val base = Modifier.width(metrics.cellW.dp).fillMaxHeight()
                     .offset { androidx.compose.ui.unit.IntOffset(((metrics.screenW / 2f - metrics.cellW / 2f + place() * step) * density).toInt(), 0) }
                     .graphicsLayer { alpha = (halfOn + 1f - kotlin.math.abs(place())).coerceIn(0f, 1f) }
                     .then(if (i == 0) Modifier.focusRequester(firstTile) else Modifier)
                     .focusProperties {
                         left = focus[(i - 1 + n) % n]; right = focus[(i + 1) % n]
-                        up = if (ChannelsUi.showing) ChannelsUi.entry else if (MusicUi.appsVisible.value && e?.pkg == MusicUi.DOCK_PKG) MusicUi.appsEntry else if (InputsUi.page.value && e?.pkg == com.glasslauncher.tv.data.Inputs.DOCK_PKG) InputsUi.entry else if (WidgetsUi.rowPage.value && e?.pkg == WidgetsUi.DOCK_PKG) WidgetsUi.rowEntry else if (SearchUi.page.value && e?.pkg == SearchUi.DOCK_PKG) SearchUi.entry else heroFocus
+                        up = if (ChannelsUi.showing) ChannelsUi.entry else if (MusicUi.appsVisible.value && e?.pkg == MusicUi.DOCK_PKG) MusicUi.appsEntry else if (InputsUi.page.value && e?.pkg == com.glasslauncher.tv.data.Inputs.DOCK_PKG) InputsUi.entry else if (WidgetsUi.rowPage.value && (e?.pkg == WidgetsUi.DOCK_PKG || WidgetsUi.always(settings, e?.pkg))) WidgetsUi.rowEntry else if (SearchUi.page.value && e?.pkg == SearchUi.DOCK_PKG) SearchUi.entry else heroFocus
                     }
                 androidx.compose.runtime.CompositionLocalProvider(LocalEdge provides edge) {
                     if (e == null) key(FOLDER) {
@@ -746,6 +750,12 @@ private fun SkinHost(settings: com.glasslauncher.tv.data.Settings, tiles: Boolea
         if (TileSkin.colour.value != c) TileSkin.colour.value = c
         TileSkin.deepen = fl != "rim" && fl != "rimIcon"; TileSkin.rimIcon = fl == "rimIcon"; TileSkin.sheen = sheen; TileSkin.sheenK = sheenK
         TileSkin.glass = !plain
+        val wb = settings.waterBlur && settings.waterLook
+        if (GlassLook.waterBlur.value != wb) GlassLook.waterBlur.value = wb
+        // (Only where glass can bend at all, Android 13+, and not on a light TV: below 13 every icon drew a whole glass
+        // surface for nothing; on a weak TV each one costs a slide's frame.)
+        val ir = settings.iconRefract && android.os.Build.VERSION.SDK_INT >= 33 && !settings.lean
+        if (GlassLook.iconRefract.value != ir) GlassLook.iconRefract.value = ir
         if (GlassTint.everywhere.value != everywhere) GlassTint.everywhere.value = everywhere
         val ink = when (settings.focusInk) { "black" -> Color(0xFF111114); 
             // (A little darker than the colour on the dock's glass, so the icon is seen on it.)
@@ -854,7 +864,7 @@ private fun TilesDock(
                     .focusProperties {
                         left = if (i > 0) focus[i - 1] else FocusRequester.Cancel
                         right = if (i < items.lastIndex) focus[i + 1] else FocusRequester.Cancel
-                        up = if (ChannelsUi.showing) ChannelsUi.entry else if (MusicUi.appsVisible.value && e?.pkg == MusicUi.DOCK_PKG) MusicUi.appsEntry else if (InputsUi.page.value && e?.pkg == com.glasslauncher.tv.data.Inputs.DOCK_PKG) InputsUi.entry else if (WidgetsUi.rowPage.value && e?.pkg == WidgetsUi.DOCK_PKG) WidgetsUi.rowEntry else if (SearchUi.page.value && e?.pkg == SearchUi.DOCK_PKG) SearchUi.entry else heroFocus
+                        up = if (ChannelsUi.showing) ChannelsUi.entry else if (MusicUi.appsVisible.value && e?.pkg == MusicUi.DOCK_PKG) MusicUi.appsEntry else if (InputsUi.page.value && e?.pkg == com.glasslauncher.tv.data.Inputs.DOCK_PKG) InputsUi.entry else if (WidgetsUi.rowPage.value && (e?.pkg == WidgetsUi.DOCK_PKG || WidgetsUi.always(settings, e?.pkg))) WidgetsUi.rowEntry else if (SearchUi.page.value && e?.pkg == SearchUi.DOCK_PKG) SearchUi.entry else heroFocus
                     }
                 androidx.compose.runtime.CompositionLocalProvider(LocalEdge provides edge) {
                     if (e == null) key(FOLDER) {
@@ -918,7 +928,8 @@ private fun TilePlate(style: String, focused: Boolean, s: Float, radius: Dp, fla
             // icons be kept as one ready picture while the page moves: see the dock.)
             // (Selected too below Android 13: the glass can't bend there, so the plate would only draw the same picture
             // again, one more glass surface built at every move in the dock.)
-            "water", "water_still" -> if ((!focused || android.os.Build.VERSION.SDK_INT < 33) && LocalClearBehind.current) {
+            // (*Edges bend on every icon* and *Blur on clear glass*: then every plate draws its own glass.)
+            "water", "water_still" -> if ((!focused || android.os.Build.VERSION.SDK_INT < 33) && LocalClearBehind.current && !GlassLook.iconRefract.value && !GlassLook.waterBlur.value) {
                 // (The glass colour only where no dock glass is under the icon (Dock glass off): on the dock's glass it
                 // is there already, and coloured twice the plates were darker than the dock and than the selected icon.)
                 val gt = if (LocalOnGlass.current || !(GlassTint.everywhere.value || LocalDockGlass.current)) Color.Transparent else GlassTint.color.value
@@ -926,8 +937,8 @@ private fun TilePlate(style: String, focused: Boolean, s: Float, radius: Dp, fla
                     .border(0.6.dp, Color.White.copy(alpha = if (focused) 0.30f else 0.16f), shape))
             } else {
                 LiquidSurface(
-                    fill, radius = radius, refraction = if (focused) (env.refractionDp * 1.2f).dp else 0.dp, bezel = (16 * s).dp,
-                    tint = Color.White.copy(alpha = if (focused) 0.05f else 0.02f), sharp = true, wobble = if (focused && style == "water") env.wobble else 0f,
+                    fill, radius = radius, refraction = if (focused) (env.refractionDp * 1.2f).dp else if (GlassLook.iconRefract.value) (env.refractionDp * 0.9f).dp else 0.dp, bezel = (16 * s).dp,
+                    tint = Color.White.copy(alpha = if (focused) 0.05f else 0.02f), sharp = !GlassLook.waterBlur.value, bendInSlide = GlassLook.waterBlur.value, wobble = if (focused && style == "water") env.wobble else 0f,
                 )
                 Box(fill.border(0.6.dp, Color.White.copy(alpha = if (focused) 0.30f else 0.16f), shape))
             }
@@ -941,7 +952,7 @@ private fun TilePlate(style: String, focused: Boolean, s: Float, radius: Dp, fla
                 .border(0.6.dp, Color.White.copy(alpha = if (focused) 0.32f else 0.14f), shape))
             // Only the selected icon bends light: no extra GPU layer per icon, fast dock and folder.
             else -> LiquidSurface(
-                fill, radius = radius, refraction = if (focused) (env.refractionDp * 0.75f).dp else 0.dp, bezel = (14 * s).dp,
+                fill, radius = radius, refraction = if (focused) (env.refractionDp * 0.75f).dp else if (GlassLook.iconRefract.value) (env.refractionDp * 0.6f).dp else 0.dp, bezel = (14 * s).dp,
                 tint = Color.White.copy(alpha = if (focused) 0.10f else 0.04f),
                 // Slides inside like the clear glass, in step with the page.
             )
@@ -1261,7 +1272,9 @@ internal fun DockTile(
     val own = look?.plate
     val solid = if (look?.bare == true) false else if (own != null) own.alpha > 0.95f else style == "amoled" || style == "bow"
     val bare = look?.bare == true
-    val sheen = look?.sheen == true
+    // (The floating icons have their own sheen in their look; every other dock takes *Sheen* from the theme's settings.)
+    val sheen = look?.sheen ?: (app.settings.glassSheen > 0f)
+    val sheenK = look?.sheenK ?: app.settings.glassSheen
     val logoGlow = bare && app.settings.tilesLogoGlow
     val colorOnFocus = app.settings.focusColor
     // *Selected icon*, one choice for every dock: a plate behind it (with Colour on focus), or deeper / a line round it.
@@ -1294,8 +1307,8 @@ internal fun DockTile(
         }
         else if (colorOnFocus) {
             val lit = animateFloatAsState(if (focused) 1f else 0f, tween(220), label = "lit")
-            TilePlate(style, focused, s, r, flat) { if (sheen) Sheen(look?.sheenK ?: 1f); if (themeFocus) ThemeFocus(fl == "deepen", focused, r, artColor.takeIf { rimIcon }); Box(Modifier.fillMaxSize().graphicsLayer { scaleX = iz; scaleY = iz }) { FocusColorArt(art, entry.label, s, lit, focusPlate, restOnLight = style == "bow") } }
-        } else TilePlate(style, focused, s, r, flat) { if (sheen) Sheen(look?.sheenK ?: 1f); if (themeFocus) ThemeFocus(fl == "deepen", focused, r, artColor.takeIf { rimIcon }); Box(Modifier.fillMaxSize().graphicsLayer { scaleX = iz; scaleY = iz }) { IconArt(art, entry.label, style, s) } }
+            TilePlate(style, focused, s, r, flat) { if (sheen) Sheen(sheenK); if (themeFocus) ThemeFocus(fl == "deepen", focused, r, artColor.takeIf { rimIcon }); Box(Modifier.fillMaxSize().graphicsLayer { scaleX = iz; scaleY = iz }) { FocusColorArt(art, entry.label, s, lit, focusPlate, restOnLight = style == "bow") } }
+        } else TilePlate(style, focused, s, r, flat) { if (sheen) Sheen(sheenK); if (themeFocus) ThemeFocus(fl == "deepen", focused, r, artColor.takeIf { rimIcon }); Box(Modifier.fillMaxSize().graphicsLayer { scaleX = iz; scaleY = iz }) { IconArt(art, entry.label, style, s) } }
     }
 }
 

@@ -2,6 +2,39 @@
 
 What changed in each version of Glassio. Downloads: [Releases](https://github.com/mohammadmrh12/glassio/releases) · [العربية](docs/CHANGELOG.ar.md)
 
+## 5.6.0 — Ask Glassio, your own widget, thirteen languages, clean and VPN
+
+- **Ask Glassio** (GitHub version, with your own free Gemini key): say what you want in your own words, typed or with the
+  remote's microphone. It changes settings (about a hundred of them: the look, the dock, the clock, the carousel, the
+  screensaver, widgets, performance…), opens apps and Glassio's screens, plays music, sets the sleep timer, switches
+  the VPN, dims the Hue lights, continues a title and finds a film from a description. It says what it did, with Undo,
+  and you can go on in the same window ("smaller still"). Menu → Ask Glassio. *Describe a look* builds a whole look
+  from a sentence.
+- **Your own widget** (#110): describe it in a few words ("the dollar in dinars", "next rocket launch", "films in
+  cinemas") and Gemini designs it from a public source; Glassio reads that source itself and draws it in its own glass:
+  values with their change and a day's graph, or a list as posters or lines. ✨ in the board's head.
+- **More with your Gemini key:** a song's lyrics translated under each line; search by a description ("a heist film in
+  space"); *Picked for you* in the Library; *Previously on* for a series; *About this song*; a line at the end of a
+  match; Health explained. Each has its own switch. Without a key nothing is sent anywhere.
+- **Clean and speed up** (#120): clears every app's cache and closes what runs in the background, never what is
+  playing. In the menu, as a widget, and in Settings → System.
+- **VPN** on and off from the menu, with the country it puts you in; network and Bluetooth in TV info; widgets for
+  Wi-Fi, Bluetooth, VPN and Clean. *Add more*, the menu's last row, switches any row of the menu and any line of its top.
+- **Thirteen languages:** Italian, Japanese, Hindi and Malay are new; the other languages were read through and
+  corrected; texts put together from parts are translated too; the phone page is in the TV's language (right to left in
+  Arabic and Persian); the weather's words in your language (#112).
+- **Setup:** a language page first, with "Hello" in each language, and a page with every key (TMDB, Gemini, photos and
+  videos), a QR code to where each is made.
+- **Glass:** *Blur on clear glass* for Still and Dynamic Glass, *Sheen* for any dock, and every icon can bend the picture
+  at its own edges (off by default: heavier).
+- **Widgets:** the board's picture is exactly the carousel's; *Row above every app* over your own background; each alert
+  stays on screen as long as you choose; two matches side by side; ▶ from the strip dock's last app opens the board when
+  that app is the Widgets icon (#73).
+- **Privacy:** Glassio no longer counts TVs or sends anything by itself; a report goes only when you send it.
+- **Fixes:** the Home key closed Glassio on some TVs (#127); a Fire TV froze for seconds over the catalogs; the very first
+  start waits less for the app list; *Starts after* also sets the TV's own screensaver time; the glass rims no longer
+  flatten during a slide with blur on clear glass; Ping pong and Blocks play fairer.
+
 ## 5.5.0
 
 - Fixes bugs and optimizations.

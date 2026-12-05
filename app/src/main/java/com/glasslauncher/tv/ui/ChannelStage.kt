@@ -248,7 +248,8 @@ fun ChannelStage(app: com.glasslauncher.tv.GlassApp, s: Float, pkg: String, rows
                             Text(name, color = Color.White, fontSize = (10.5f * s).sp, fontWeight = FontWeight.Bold, maxLines = 1, style = onPicture)
                             // The selected card's title, next to the row's name.
                             val t = ch.programs.getOrNull(sel)
-                            if (t != null) Text("   " + listOf(t.title, t.sub).filter { it.isNotBlank() }.joinToString("  ·  "), color = Color.White.copy(alpha = 0.86f),
+                            // (Another app's words, a film's or a video's: never translated.)
+                            if (t != null) Plain("   " + listOf(t.title, t.sub).filter { it.isNotBlank() }.joinToString("  ·  "), color = Color.White.copy(alpha = 0.86f),
                                 fontSize = (10 * s).sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, style = onPicture)
                         }
                         val poster = ch.programs.firstOrNull()?.wide == false

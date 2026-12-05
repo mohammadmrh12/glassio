@@ -4,24 +4,156 @@ Apple aerial	مناظر Apple الجوية
 My video	الفيديو الخاص بي
 night city	مدينة ليلًا
 night sky	سماء الليل
-Pexels video	مقطع من Pexels
-Pixabay video	مقطع من Pixabay
+Pexels video	فيديو من Pexels
+Pixabay video	فيديو من Pixabay
+Done in part:	تم جزئيًا:
+Glassio couldn't do that	لم يتمكن Glassio من تنفيذ ذلك
+The board is full: take a widget off first	اللوحة ممتلئة: أزل أداة أولًا
+Add your TMDB key first	أضف مفتاح TMDB أولاً
+Films and series need your TMDB key: add it first	الأفلام والمسلسلات تتطلب مفتاح TMDB: أضفه أولًا
+No answer	لا توجد استجابة
+Only addresses on the internet	العناوين على الإنترنت فقط
+Only https addresses	عناوين https فقط
+Netflix Movies	أفلام Netflix
+Netflix Series	مسلسلات Netflix
 Code saved	تم حفظ الرمز
 Current code	الرمز الحالي
 New code · OK saves it	الرمز الجديد · اضغط OK للحفظ
+Unlock {n}	فتح قفل {n}
+OK	موافق
+Couldn't download the depth model ({n})	تعذّر تنزيل نموذج العمق ({n})
 couldn't save it	تعذّر الحفظ
+Depth effect failed: {n}	فشل تأثير العمق: {n}
 Downloading the depth model (33 MB)…	جارٍ تنزيل نموذج العمق (33 MB)…
 Location	الموقع
+Doesn't move: icons you made yourself, background pictures, videos and photos, and TV access (ADB) with the Home button service: allow those again on the other TV. Apps that aren't installed there are left out of the dock, and the performance settings go back to Auto.	لا يُنقل: الأيقونات التي صنعتها بنفسك، وصور الخلفية والفيديوهات والصور، والوصول إلى التلفاز (ADB) مع خدمة زر Home: اسمح بها مجددًا على التلفاز الآخر. التطبيقات غير المثبّتة هناك تُستبعد من شريط التطبيقات، وتعود إعدادات الأداء إلى «تلقائي».
+Glassio's files (Download wasn't available)	ملفات Glassio (مجلد Download غير متاح)
+Moves: every setting (theme, dock order and hidden apps, icon pack, channels, music, Hue, cameras, remote mapping), add-ons and catalogs, the Library and Continue Watching lists, and the accounts with their sign-ins (Nuvio, Stremio, Trakt, Simkl, TMDB, Home Assistant).	يُنقل: كل الإعدادات (السمة، ترتيب شريط التطبيقات والتطبيقات المخفية، حزمة الأيقونات، القنوات، الموسيقى، Hue، الكاميرات، تعيين أزرار جهاز التحكم)، والإضافات والكتالوجات، وقائمتا المكتبة ومتابعة المشاهدة، والحسابات مع تسجيلات دخولها (Nuvio، Stremio، Trakt، Simkl، TMDB، Home Assistant).
+Not a Glassio backup	ليست نسخة احتياطية من Glassio
+Restoring replaces everything on this TV (nothing is merged). Both TVs then share the same sign-ins: a service may sign one of them out (sign in again there if it does). A remote's button mapping may need setting again for another remote. Keep the file private: it holds your sign-ins.	الاستعادة تستبدل كل ما على هذا التلفاز (لا يُدمج شيء). بعدها يتشارك التلفازان تسجيلات الدخول نفسها: قد تسجّل إحدى الخدمات خروج أحدهما (سجّل الدخول هناك مجددًا إن حدث ذلك). قد يلزم ضبط تعيين الأزرار من جديد لجهاز تحكم آخر. أبقِ الملف خاصًّا: فهو يحتوي على تسجيلات دخولك.
+No backup on the TV yet	لا توجد نسخة احتياطية على التلفاز بعد
+Bluetooth isn't on	Bluetooth غير مشغّل
+Needs TV access (ADB): Glassio settings → System	يتطلب الوصول إلى التلفاز (ADB): إعدادات Glassio → النظام
+Can't reach	تعذّر الوصول
 Camera	الكاميرا
 Can't reach the camera	تعذّر الوصول إلى الكاميرا
 Connecting…	جارٍ الاتصال…
+Illegal character in path	حرف غير مسموح في المسار
+Loading catalogs…	جارٍ تحميل الكتالوجات…
+No catalogs selected	لم يتم اختيار أي كتالوج
+Nuvio add-on server not found. Open Nuvio > Add-ons > Manage from phone (QR) and keep it open.	لم يُعثر على خادم إضافات Nuvio. افتح Nuvio > Add-ons > Manage from phone (QR) وأبقِه مفتوحًا.
+Nuvio returned no add-ons.	لم يُرجع Nuvio أي إضافات.
+Recently added	أُضيف مؤخرًا
+Removed	تمت الإزالة
 Continue watching	متابعة المشاهدة
+Recommended	موصى به
+TV listings	جدول برامج التلفاز
+Apps in the background closed: {n} of memory freed. Emptying caches needs TV access (ADB)	أُغلقت التطبيقات في الخلفية: تحرّرت {n} من الذاكرة. يحتاج إفراغ ذاكرة التخزين المؤقت إلى الوصول إلى التلفاز (ADB)
+Clean and speed up needs TV access (ADB): Glassio settings → System	تتطلب ميزة «التنظيف والتسريع» الوصول إلى التلفاز (ADB): إعدادات Glassio → النظام
+Cleaning…	جارٍ التنظيف…
+Freed {n} of storage and {n} of memory	تم تحرير {n} من التخزين و{n} من الذاكرة
 AM	ص
 PM	م
+Allow access to all device logs?	هل تسمح بالوصول إلى جميع سجلات الجهاز؟
+Allow USB debugging	السماح بتصحيح USB
+Go to … and enter CODE	انتقل إلى … وأدخل الرمز
+Trakt connected	تم ربط Trakt
 A copy of the background video never came back	لم تصل نسخة من فيديو الخلفية أبدًا
 glass copies of the video	نسخ الزجاج من الفيديو
 YouTube doesn't give this video to other apps (videos made for children are like that)	لا يتيح YouTube هذا الفيديو للتطبيقات الأخرى (كما في الفيديوهات المخصصة للأطفال)
 YouTube doesn't give this video to other apps (videos made for children are like that). Its picture shows instead	لا يتيح YouTube هذا الفيديو للتطبيقات الأخرى (كما في الفيديوهات المخصصة للأطفال). تُعرض صورته بدلًا منه
+A hadith	حديث
+A quote	اقتباس
+A verse of the Quran	آية من القرآن
+One after another, by day	واحدًا تلو الآخر، حسب اليوم
+Ad personalisation	تخصيص الإعلانات
+Ad services	خدمات الإعلانات
+Ads shown when the TV starts	إعلانات تظهر عند تشغيل التلفاز
+Amazon advertising ID	معرّف إعلانات Amazon
+Amazon analytics	تحليلات Amazon
+Amazon app metrics	مقاييس تطبيقات Amazon
+Amazon content recognition	تعرّف Amazon على المحتوى
+Amazon device metrics	مقاييس جهاز Amazon
+Amazon Live shopping	تسوّق Amazon Live
+Amazon logger	مسجّل Amazon
+Amazon network metrics	مقاييس شبكة Amazon
+Amazon performance collection	جمع بيانات الأداء لـ Amazon
+Amazon performance data	بيانات أداء Amazon
+Amazon shopping	تسوّق Amazon
+Amazon system metrics	مقاييس نظام Amazon
+Ambient mode	الوضع المحيطي
+Android's ad measurement and ad topics	قياس الإعلانات ومواضيع الإعلانات في Android
+Bug report sender	مرسل تقارير الأخطاء
+Collects performance data for Amazon	يجمع بيانات الأداء لصالح Amazon
+Collects the device's logs for Amazon	يجمع سجلات الجهاز لصالح Amazon
+Collects the TV's logs and sends them to TCL	يجمع سجلات التلفاز ويرسلها إلى TCL
+Federated learning	التعلّم الموحّد
+Fetches the ads of the Fire TV home screen	يجلب إعلانات الشاشة الرئيسية لـ Fire TV
+Films and series bought from Google: they can't be watched while it is off	الأفلام والمسلسلات المشتراة من Google: لا يمكن مشاهدتها أثناء إيقافه
+Google feedback	ملاحظات Google
+Google TV purchases	مشتريات Google TV
+Google's connection checks and their reports	فحوص الاتصال من Google وتقاريرها
+Google's screensaver (kept while it is the TV's screensaver)	شاشة توقف Google (تبقى ما دامت هي شاشة توقف التلفاز)
+Hands what you watch to other apps	يسلّم ما تشاهده إلى تطبيقات أخرى
+Home screen ads	إعلانات الشاشة الرئيسية
+Installs the maker's chosen apps after a setup or a reset	يثبّت التطبيقات التي اختارها المصنّع بعد الإعداد أو إعادة الضبط
+Keeps your Wi-Fi passwords with Amazon (other Amazon devices then need the Wi-Fi typed at setup)	يحفظ كلمات مرور Wi-Fi لدى Amazon (عند إيقافه تحتاج أجهزة Amazon الأخرى إلى إدخال بيانات Wi-Fi عند الإعداد)
+Maker's app installer	مثبّت تطبيقات المصنّع
+Network diagnostics	تشخيص الشبكة
+Pushes TCL's content to the home screen at start	يدفع محتوى TCL إلى الشاشة الرئيسية عند التشغيل
+Recognises what is on screen, for ads	يتعرّف على ما يُعرض على الشاشة، لأغراض الإعلانات
+Recognises what is on screen, HDMI inputs too, for ads	يتعرّف على ما يُعرض على الشاشة، ومنه مداخل HDMI، لأغراض الإعلانات
+Remote tutorial	شرح جهاز التحكم
+Self-diagnosis help	مساعدة التشخيص الذاتي
+Sends analytics to Amazon	يرسل التحليلات إلى Amazon
+Sends app usage data to Amazon	يرسل بيانات استخدام التطبيقات إلى Amazon
+Sends feedback and problem reports to Google	يرسل الملاحظات وتقارير المشكلات إلى Google
+Sends performance data to Amazon	يرسل بيانات الأداء إلى Amazon
+Sends the system's metrics to Amazon	يرسل مقاييس النظام إلى Amazon
+Sends the TV's bug reports to Google	يرسل تقارير أخطاء التلفاز إلى Google
+Sends usage data to Amazon	يرسل بيانات الاستخدام إلى Amazon
+Sends usage data to TCL	يرسل بيانات الاستخدام إلى TCL
+Sends usage data to Xiaomi	يرسل بيانات الاستخدام إلى Xiaomi
+Sends Wi-Fi data to Amazon	يرسل بيانات Wi-Fi إلى Amazon
+Shopping on TV	التسوّق على التلفاز
+Sponsored previews that play by themselves on the home screen	معاينات مموّلة تعمل تلقائيًا على الشاشة الرئيسية
+Store demo content	محتوى العرض في المتاجر
+Suggested apps and promotions	تطبيقات مقترحة وعروض ترويجية
+TCL analytics	تحليلات TCL
+TCL app promotions	ترويج تطبيقات TCL
+TCL Channel feed	موجز TCL Channel
+TCL e-manual	الدليل الإلكتروني لـ TCL
+TCL Home content	محتوى TCL Home
+TCL hotel mode	وضع الفندق لـ TCL
+TCL log kit	أدوات سجلات TCL
+TCL messages	رسائل TCL
+TCL repair guide	دليل إصلاح TCL
+TCL start-up ads	إعلانات بدء التشغيل لـ TCL
+TCL store stickers	ملصقات المتجر لـ TCL
+TCL's film and series feed (TCL's own Live TV channel list goes with it on some models)	موجز أفلام ومسلسلات TCL (في بعض الطرازات تذهب معه قائمة قنوات البث المباشر الخاصة بـ TCL)
+TCL's free channels with ads (TCL's own Live TV channel list goes with it on some models)	قنوات TCL المجانية المدعومة بالإعلانات (في بعض الطرازات تذهب معها قائمة قنوات البث المباشر الخاصة بـ TCL)
+TCL's other free channels app	تطبيق TCL الآخر للقنوات المجانية
+TCL's pushed messages and promotion pop-ups	رسائل TCL المرسلة والنوافذ الترويجية المنبثقة
+The ad ID that ads are matched to	معرّف الإعلانات الذي تُطابَق به الإعلانات
+The games app and its sign-in	تطبيق الألعاب وتسجيل الدخول إليه
+The hotel-mode portal	بوابة وضع الفندق
+The live shopping tile	مربّع التسوّق المباشر
+The new-features pop-up after updates	نافذة الميزات الجديدة المنبثقة بعد التحديثات
+The older Ambient screensaver (kept while it is the TV's screensaver)	شاشة التوقف المحيطية الأقدم (تبقى ما دامت هي شاشة توقف التلفاز)
+The remote's how-to screens	شاشات شرح استخدام جهاز التحكم
+The shop's demo content	محتوى العرض الخاص بالمتاجر
+The shop's demo stickers on screen	ملصقات العرض الخاصة بالمتاجر على الشاشة
+The user manual on the screen	دليل المستخدم على الشاشة
+Tokens for ads	رموز مميّزة للإعلانات
+Trains Google's models with data from the TV	يدرّب نماذج Google ببيانات من التلفاز
+Upgrade promotion	ترويج الترقية
+Viewing data for apps	بيانات المشاهدة للتطبيقات
+What's new pop-up	نافذة «ما الجديد» المنبثقة
+Wi-Fi locker	خزنة Wi-Fi
+Works out personalised ads on the TV	يحدّد الإعلانات المخصّصة على التلفاز
+Xiaomi analytics	تحليلات Xiaomi
+Home button service	خدمة زر Home
+TV access	الوصول إلى التلفاز
 (TV access)	(الوصول إلى التلفاز)
 1 row	صف واحد
 Always	دائمًا
@@ -31,31 +163,37 @@ Button	زر
 Cancel	إلغاء
 Close	إغلاق
 Couldn't send it. Check the internet and try again	تعذّر الإرسال. تحقق من الإنترنت وحاول مرة أخرى
+Done	تم
+e.g. a smaller dock and red glass · living room lights at 30 % · a heist film in space	مثلاً: شريط أصغر وزجاج أحمر · أضواء الصالة على 30 % · فيلم سرقة في الفضاء
+e.g. calm autumn colours with a big white clock	مثلاً: ألوان خريفية هادئة مع ساعة بيضاء كبيرة
 Get the key	احصل على المفتاح
 Gift card code	رمز بطاقة الهدية
-Glassio comes back when you leave an app it opened, it waits while the TV asks you to allow USB debugging, and a camera, the doorbell, your widgets or an alert can show over another app.	يعود Glassio عند مغادرة تطبيق فتحه، وينتظر أثناء طلب التلفاز السماح بتصحيح USB، ويمكن أن تظهر كاميرا أو جرس الباب أو أدواتك أو تنبيه فوق تطبيق آخر.
-Glassio uses Android's Accessibility API for two things: to notice the buttons of your remote, and to know which app is in front (its name only).	يستخدم Glassio واجهة إمكانية الوصول في Android لغرض واحد: رصد أزرار جهاز التحكم، ومعرفة وقت ظهور الشاشة الرئيسية الخاصة بالتلفاز.
+Glassio uses Android's Accessibility API for two things: to notice the buttons of your remote, and to know which app is in front (its name only). That is how the Home button opens Glassio instead of the TV's own home screen, the remote buttons you choose do what you set, Recent apps lists the apps you used, Glassio comes back when you leave an app it opened, it waits while the TV asks you to allow USB debugging, and a camera, the doorbell, your widgets or an alert can show over another app.\n\nThe service does not read what is on the screen, does not read what you type, and collects or shares nothing: what it notices stays on this TV. It only works after you turn it on yourself in the TV's Accessibility settings, and you can turn it off there at any time.	يستخدم Glassio واجهة إمكانية الوصول في Android لأمرين: رصد أزرار جهاز التحكم، ومعرفة التطبيق الظاهر في المقدمة (اسمه فقط). بهذا يفتح زر Home تطبيق Glassio بدلًا من الشاشة الرئيسية الخاصة بالتلفاز، وتنفّذ أزرار جهاز التحكم التي تختارها ما حدّدته، وتعرض «التطبيقات الأخيرة» التطبيقات التي استخدمتها، ويعود Glassio عند مغادرتك تطبيقًا فتحه، وينتظر عندما يطلب التلفاز منك السماح بتصحيح USB، ويمكن أن تظهر كاميرا أو جرس الباب أو أدواتك المصغّرة أو تنبيه فوق تطبيق آخر.\n\nالخدمة لا تقرأ ما على الشاشة، ولا تقرأ ما تكتبه، ولا تجمع أو تشارك أي شيء: ما ترصده يبقى على هذا التلفاز. ولا تعمل إلا بعد أن تشغّلها بنفسك من إعدادات إمكانية الوصول في التلفاز، ويمكنك إيقافها من هناك في أي وقت.
 Glassio's accessibility service	خدمة إمكانية الوصول في Glassio
 In the carousel's place	مكان العرض الدوّار
+It couldn't be sent from the TV ({n}). Scan the code: it opens a new issue on GitHub with a short summary, no log	تعذّر الإرسال من التلفاز ({n}). امسح الرمز: يفتح بلاغًا جديدًا على GitHub مع ملخص قصير، دون سجل
 It has none now	لا توجد لديه صفوف حاليًا
-It only works after you turn it on yourself in the TV's Accessibility settings, and you can turn it off there at any time.	لا تعمل إلا بعد أن تشغّلها بنفسك من إعدادات إمكانية الوصول في التلفاز، ويمكنك إيقافها من هناك في أي وقت.
 Its catalogs	كتالوجاته
 Its own rows	صفوفه الخاصة
 Its rows	صفوفه
+Make it	اصنعه
 Never	أبدًا
+New question	سؤال جديد
 No catalogs yet: add an add-on in Settings → Catalogs	لا توجد كتالوجات بعد: أضف إضافة من الإعدادات → الكتالوجات
 Not now	ليس الآن
 Not set	غير محدد
 Nothing	لا شيء
-OK picks a row up · Back saves	OK لالتقاط الصف · رجوع للحفظ
+OK picks a row up · Back saves	OK لالتقاط الصف · Back للحفظ
 Play/Pause	تشغيل/إيقاف مؤقت
 Press OK to type	اضغط OK للكتابة
 Press OK to type it (XXXX-XXXX-XXXX)	اضغط OK لكتابته (XXXX-XXXX-XXXX)
-Press the button on the remote you want to use (Back cancels)	اضغط الزر الذي تريد استخدامه في جهاز التحكم (رجوع للإلغاء)
+Press the button on the remote you want to use (Back cancels)	اضغط الزر الذي تريد استخدامه في جهاز التحكم (Back للإلغاء)
 Press the button you want	اضغط الزر الذي تريده
+Put back	أُعيدت
 Red	أحمر
 Report a problem	الإبلاغ عن مشكلة
 Report sent	تم إرسال البلاغ
+Rows from	الصفوف من
 Save	حفظ
 Scan the code with your phone: it opens a new issue on GitHub with a short summary (this build can't send from the TV)	امسح الرمز بهاتفك: يفتح بلاغًا جديدًا على GitHub مع ملخص قصير (لا يمكن لهذا الإصدار الإرسال من التلفاز)
 Scan with your phone, or open	امسح الرمز بهاتفك، أو افتح
@@ -63,16 +201,17 @@ Scan with your phone: it opens the page where the key is made	امسح الرم�
 Send	إرسال
 Sending…	جارٍ الإرسال…
 Sent. Thank you so much for your support!	تم الإرسال. شكرًا جزيلًا على دعمك!
+Shown while {n} is selected in the dock	يظهر عند تحديد {n} في شريط التطبيقات
 Support Glassio	دعم Glassio
 Support me	ادعمني
 Thank you!	شكرًا لك!
-That is how the Home button opens Glassio instead of the TV's own home screen, the remote buttons you choose do what you set, Recent apps lists the apps you used,	بهذه الطريقة يفتح زر Home تطبيق Glassio بدلًا من الشاشة الرئيسية للتلفاز، وتؤدي أزرار جهاز التحكم التي تختارها ما حددته لها، وتعرض التطبيقات الأخيرة التطبيقات التي استخدمتها،
 That isn't a PSN code: 12 letters and digits	هذا ليس رمز PSN: يتكون من 12 حرفًا ورقمًا
 The arrows and OK move around Glassio: pick another button	تُستخدم الأسهم وOK للتنقل داخل Glassio: اختر زرًا آخر
-The service does not read what is on the screen, does not read what you type, and collects or shares nothing: what it notices stays on this TV.	لا تقرأ الخدمة ما يظهر على الشاشة، ولا ما تكتبه، ولا تجمع أو تشارك أي شيء: ما ترصده يبقى على هذا التلفاز.
 This button sends nothing Glassio can tell apart: pick another button	هذا الزر لا يرسل ما يمكن لـ Glassio تمييزه: اختر زرًا آخر
 This is everything that will be sent. It becomes a public issue on GitHub: addresses, keys, emails and names were removed	هذا كل ما سيتم إرساله. سيصبح بلاغًا عامًا على GitHub: تمت إزالة العناوين والمفاتيح والبريد الإلكتروني والأسماء
+Type or speak… (OK)	اكتب أو تحدّث… (OK)
 Type the code first	اكتب الرمز أولًا
+Undo	تراجع
 Up: read it all	للأعلى: قراءة الكل
 With a PlayStation gift card (PSN, US store). Type its 12-character code: it goes straight to me, nobody else sees it. Thank you!	ببطاقة هدية PlayStation (PSN، المتجر الأمريكي). اكتب رمزها المكوّن من 12 حرفًا: يصلني مباشرة ولا يراه أحد غيري. شكرًا لك!
 Your name or a message (optional)	اسمك أو رسالة (اختياري)
@@ -106,7 +245,73 @@ With the theme	مع السمة
 Yellow	أصفر
 Glass blur	ضبابية الزجاج
 Glass like glass	زجاج شفاف
+UI hidden	الواجهة مخفية
+When you leave	عند المغادرة
 Glassio is the TV screensaver	Glassio هو شاشة التوقف للتلفاز
+Screensaver on the home screen:	شاشة التوقف على الشاشة الرئيسية:
+Can't reach Home Assistant	تعذّر الوصول إلى Home Assistant
+Connecting again…	جارٍ إعادة الاتصال…
+Pick the doorbell sensor	اختر مستشعر جرس الباب
+That isn't a Home Assistant link	هذا ليس رابط Home Assistant
+Wrong token	الرمز المميّز غير صحيح
+Adjusted: Glass over the video bent → see-through	تم التعديل: الزجاج فوق الفيديو، منحنٍ → شفاف
+Allow it	اسمح به
+Allowed and connected	مسموح ومتصل
+Allowed. No song is playing now	مسموح. لا توجد أغنية قيد التشغيل الآن
+And	و
+Android closed Glassio for memory	أغلق Android تطبيق Glassio بسبب الذاكرة
+Android closed Glassio: the GPU hung	أغلق Android تطبيق Glassio: توقّف معالج الرسوميات (GPU) عن الاستجابة
+Another app is the TV's home: the Home button service takes Home to Glassio	تطبيق آخر هو الشاشة الرئيسية للتلفاز: خدمة زر Home توجّه Home إلى Glassio
+Another app is the TV's screensaver (One player still shows on the home screen)	تطبيق آخر هو شاشة توقف التلفاز (يظل «المشغّل الواحد» يظهر على الشاشة الرئيسية)
+Asked Android to connect it again	طُلب من Android إعادة الاتصال به
+Back to normal after safe mode	العودة إلى الوضع العادي بعد الوضع الآمن
+Background work	العمل في الخلفية
+Caches emptied	تم تفريغ الذاكرة المؤقتة
+Connect again	إعادة الاتصال
+Developer options or USB debugging are off on the TV	خيارات المطوّرين أو تصحيح USB متوقفة على التلفاز
+Empty Glassio's caches	تفريغ الذاكرة المؤقتة لـ Glassio
+Frames while moving, by screen:	الإطارات أثناء الحركة، حسب الشاشة:
+Glass copies	نسخ الزجاج
+Glassio closed twice right after starting (safe mode)	أُغلق Glassio مرتين فور بدء تشغيله (الوضع الآمن)
+Glassio is the home app	Glassio هو تطبيق الشاشة الرئيسية
+Glassio ran short of memory on this TV: Settings → System → Health → Settings for this TV	نقصت الذاكرة لدى Glassio على هذا التلفاز: الإعدادات → النظام → الصحة → إعدادات هذا التلفاز
+Glassio's	الخاص بـ Glassio
+GPU hang	توقّف GPU عن الاستجابة
+Its page is up	صفحته تعمل
+Its page should always be up and isn't	يُفترض أن تعمل صفحته دائمًا لكنها متوقفة
+Make Glassio the home app	اجعل Glassio تطبيق الشاشة الرئيسية
+Never used yet	لم يُستخدم بعد
+No errors	لا أخطاء
+No network	لا توجد شبكة
+Not allowed: the island and the player can't see songs	غير مسموح: الجزيرة والمشغّل لا يستطيعان رؤية الأغاني
+Not set up	غير مُعدّ
+Notification access (music)	الوصول إلى الإشعارات (الموسيقى)
+Off: Home opens the TV's own home. Turn it on in Settings → System if you want it	متوقف: زر Home يفتح الشاشة الرئيسية الخاصة بالتلفاز. شغّله من الإعدادات → النظام إن أردت
+On and running	مشغّل ويعمل
+Open the TV's page	فتح صفحة التلفاز
+Recent apps, the TV's inputs, buttons the TV keeps for itself, Close the app in front, CPU in the menu, starting Glassio's own compile	التطبيقات الأخيرة، ومداخل التلفاز، والأزرار التي يحتفظ بها التلفاز لنفسه، وإغلاق التطبيق المعروض، والمعالج (CPU) في القائمة، وبدء التحويل البرمجي الخاص بـ Glassio
+Recommended for this TV is on	«الموصى به لهذا التلفاز» مفعّل
+Safe mode: Glassio closed twice right after starting	الوضع الآمن: أُغلق Glassio مرتين فور بدء تشغيله
+Settings for this TV	إعدادات هذا التلفاز
+Slide length	مدة الشريحة
+Slides prepared ahead	الشرائح المجهّزة مسبقًا
+Start it	شغّله
+Start it again	أعد تشغيله
+Started	تم التشغيل
+Started again	أُعيد التشغيل
+Switched on in the TV's settings but not running (the TV stopped it)	مفعّل في إعدادات التلفاز لكنه لا يعمل (أوقفه التلفاز)
+The screen answering	استجابة الشاشة
+The screen stopped answering for a few seconds	توقفت الشاشة عن الاستجابة لبضع ثوانٍ
+The TV didn't allow it	لم يسمح التلفاز بذلك
+The TV is low on memory	ذاكرة التلفاز منخفضة
+The TV's graphics stalled over the video: the glass over it is now See-through (Settings → Background & screensaver → Glass over the video)	تعثّرت رسوميات التلفاز فوق الفيديو: أصبح الزجاج فوقه «شفاف» (الإعدادات → الخلفية وشاشة التوقف → الزجاج فوق الفيديو)
+The TV's graphics stalled over the video: the glass over it is now See-through (Settings → System → Health)	تعثّرت رسوميات التلفاز فوق الفيديو: أصبح الزجاج فوقه «شفاف» (الإعدادات → النظام → الصحة)
+The TV's page is open	صفحة التلفاز مفتوحة
+TV access works	الوصول إلى التلفاز يعمل
+TV's screensaver	شاشة توقف التلفاز
+Undone:	تم التراجع عن:
+Use Recommended for this TV	استخدام «الموصى به لهذا التلفاز»
+What needs TV access	ما يتطلب الوصول إلى التلفاز
 Change artwork	تغيير الصورة
 Continue	متابعة
 Hide this title	إخفاء هذا العنوان
@@ -115,20 +320,24 @@ Movie	فيلم
 Music apps	تطبيقات الموسيقى
 Next up	التالي
 No music app on this TV	لا يوجد تطبيق موسيقى على هذا التلفاز
+No other pictures for {n} (add a TMDB token for more)	لا توجد صور أخرى لـ {n} (أضف رمز TMDB المميّز للمزيد)
+No trailer for {n}	لا يوجد إعلان تشويقي لـ {n}
 Open Catalogs	فتح الكتالوجات
 Open Settings → Catalogs & add-ons to connect Nuvio and fill the carousel.	افتح الإعدادات → الكتالوجات والإضافات لربط Nuvio وملء العرض الدوّار.
 Series	مسلسل
 Stop trailer	إيقاف الإعلان التشويقي
 Trailer	إعلان تشويقي
+{n}  (Settings → Carousel → Hidden titles)	{n}  (الإعدادات → العرض الدوّار → العناوين المخفية)
+Add a camera first: Glassio settings → Cameras	أضف كاميرا أولًا: إعدادات Glassio → الكاميرات
 Don't show it again	لا تعرضه مجددًا
-Keep this video	احتفظ بهذا المقطع
-Loop this video	كرّر هذا المقطع
+Keep this video	احتفظ بهذا الفيديو
+Loop this video	كرّر هذا الفيديو
 Off	إيقاف
-Release this video	ألغِ تثبيت هذا المقطع
-Video	مقطع
+Release this video	ألغِ قفل هذا الفيديو
+Video	فيديو
 Video sound	صوت الفيديو
 Who is watching?	من يشاهد؟
-Won't show again · Settings → Background & screensaver → Videos → Hidden videos	لن يُعرض مجددًا · الإعدادات ← الخلفية وشاشة التوقف ← الفيديوهات ← المقاطع المخفية
+Won't show again · Settings → Background & screensaver → Videos → Hidden videos	لن يُعرض مجددًا · الإعدادات ← الخلفية وشاشة التوقف ← الفيديوهات ← الفيديوهات المخفية
 Your music	موسيقاك
 (Settings → About → Updates)	(الإعدادات ← حول ← التحديثات)
 , and your last changes undone (	، وأُلغيت آخر تغييراتك (
@@ -158,14 +367,32 @@ Show in dock	إظهار في شريط التطبيقات
 Show its rows	إظهار صفوفه
 Unlock	إلغاء القفل
 Widgets in a row above the dock	أدوات في صف فوق شريط التطبيقات
-Widgets: the board on OK	الأدوات المصغّرة: اللوحة عند OK
+Widgets: the board on OK	الأدوات: اللوحة عند OK
+{n}: its rows show again	{n}: تظهر صفوفه من جديد
+{n}: the carousel stays in place of its rows	{n}: يبقى العرض الدوّار مكان صفوفه
 Every input is hidden: show them in Settings → Dock & icons → Inputs → TV inputs	جميع المداخل مخفية: أظهرها من الإعدادات → شريط التطبيقات والأيقونات → المداخل → مداخل التلفاز
 Inputs	المداخل
 Music	الموسيقى
 No inputs found. On a TV they come from its own list; on a box like the Google TV Streamer from HDMI-CEC (TV access: Glassio settings → System).	لم يتم العثور على مداخل. في التلفاز تأتي من قائمته الخاصة؛ وفي جهاز مثل Google TV Streamer تأتي من HDMI-CEC (الوصول إلى التلفاز: إعدادات Glassio → النظام).
 No music app on this TV (Spotify, SoundCloud, Apple Music…)	لا يوجد تطبيق موسيقى على هذا التلفاز (Spotify، SoundCloud، Apple Music…)
+OK plays where {n} left off	OK يشغّل من حيث توقف {n}
 Paused  ·	متوقف مؤقتًا  ·
 Playing  ·	قيد التشغيل  ·
+Along the strip (left → top → right)	على امتداد الشريط (يسار → أعلى → يمين)
+Centre	الوسط
+Its place in the entertainment area, else one of the picture's colours	موضعه في منطقة الترفيه، وإلا فأحد ألوان الصورة
+Several colours along a gradient strip	عدة ألوان على امتداد شريط متدرّج
+The colour that fills that part most	اللون الأكثر انتشارًا في ذلك الجزء
+The picture's main colour	اللون الرئيسي للصورة
+Abstract coloured icons (square)	أيقونات تجريدية ملوّنة (مربّعة)
+Arcticons that follow light and dark	Arcticons تتبع الوضعين الفاتح والداكن
+Banner icons made for TV launchers, 800+ apps	أيقونات بانر مصمّمة لواجهات التلفاز، لأكثر من 800 تطبيق
+Clean symbols on one background colour	رموز واضحة على خلفية بلون واحد
+Downloading 40%	جارٍ التنزيل 40%
+Downloading…	جارٍ التنزيل…
+Installing…	جارٍ التثبيت…
+Simple coloured line icons, 900+ apps	أيقونات خطية ملوّنة بسيطة، لأكثر من 900 تطبيق
+The same icons as plain glyphs	الأيقونات نفسها كرموز بسيطة
 Allow access to photos on this TV	السماح بالوصول إلى الصور على هذا التلفاز
 Apple TV icons	أيقونات Apple TV
 Apple TV · Clear	Apple TV · شفاف
@@ -176,9 +403,13 @@ e.g. netflix, music, tv	مثل: netflix, music, tv
 Failed	فشل
 From a link	من رابط
 From my phone	من هاتفي
+Icon link	رابط الأيقونة
 Icon updated	تم تحديث الأيقونة
 Loading icons…	جارٍ تحميل الأيقونات…
+No icon named like «{n}». Try a shorter word.	لا توجد أيقونة باسم يشبه «{n}». جرّب كلمة أقصر.
 No icons here yet.	لا توجد أيقونات هنا بعد.
+No images yet. Allow access above, or copy images into {n}	لا توجد صور بعد. اسمح بالوصول أعلاه، أو انسخ صورًا إلى {n}
+No images yet. Send one from your phone (Settings → System → Manage from phone), or copy images into {n}	لا توجد صور بعد. أرسل واحدة من هاتفك (الإعدادات → النظام → التحكم عبر الهاتف)، أو انسخ صورًا إلى {n}
 No pack has an icon that matches this app. Pick a pack on the left to browse all its icons.	لا توجد حزمة تحتوي على أيقونة تطابق هذا التطبيق. اختر حزمة من اليسار لاستعراض جميع أيقوناتها.
 Original icon	الأيقونة الأصلية
 Photos on this TV	الصور على هذا التلفاز
@@ -187,6 +418,15 @@ Search icons · all packs	بحث عن أيقونات · جميع الحزم
 Search icons…	بحث عن أيقونات…
 Suggested	مقترحة
 This pack has no icons.	لا تحتوي هذه الحزمة على أيقونات.
+Image is too large	الصورة كبيرة جدًا
+The file is not a valid image	الملف ليس صورة صالحة
+No picture on this input yet	لا توجد صورة لهذا المدخل بعد
+This TV didn't open the input ({n})	لم يفتح هذا التلفاز المدخل ({n})
+Wisdom	حكمة
+Switching to {n}…	جارٍ التبديل إلى {n}…
+No TV inputs found	لم يُعثر على مداخل للتلفاز
+Quick Connect is off on this server: sign in with a password	Quick Connect متوقف على هذا الخادم: سجّل الدخول بكلمة المرور
+Wrong user name or password	اسم المستخدم أو كلمة المرور غير صحيحة
 3D flip	قلب ثلاثي الأبعاد
 A different one each time	تأثير مختلف في كل مرة
 Fade	تلاشي
@@ -206,14 +446,55 @@ Jellyfin · Favourites	Jellyfin · المفضلة
 Library	المكتبة
 Nothing here yet. On the home screen, press + next to Play to save a title.	لا يوجد شيء هنا بعد. في الشاشة الرئيسية، اضغط + بجانب Play لحفظ عنوان.
 Nuvio library	مكتبة Nuvio
+Nuvio: couldn't remove {n}	Nuvio: تعذّرت إزالة {n}
 OK opens · hold OK for its trailer and more	OK للفتح · اضغط مطولًا على OK للإعلان التشويقي والمزيد
 OK opens · hold OK for more	OK للفتح · اضغط مطولًا على OK للمزيد
+On {n}	على {n}
+Open in {n}	فتح في {n}
 Remove	إزالة
+Remove “{n}”?	إزالة «{n}»؟
 Removed from Continue Watching	تمت الإزالة من متابعة المشاهدة
+Removed from Jellyfin's favourites	تمت الإزالة من مفضلة Jellyfin
+Removed from Simkl	تمت الإزالة من Simkl
+Removed from the Trakt watchlist	تمت الإزالة من قائمة المشاهدة في Trakt
+Removed from your Nuvio library	تمت الإزالة من مكتبتك في Nuvio
 Save to the Library	حفظ في المكتبة
 Saved	تم الحفظ
 Simkl · Plan to watch	Simkl · أخطط لمشاهدته
 Trakt watchlist	قائمة المشاهدة في Trakt
+Allow USB debugging?	هل تسمح بتصحيح USB؟
+Always allow	السماح دائمًا
+An open lyrics database. Line by line	قاعدة بيانات مفتوحة لكلمات الأغاني. سطرًا بسطر
+Artist - Song	الفنان - الأغنية
+Artist - Song (Official Video)	الفنان - الأغنية (Official Video)
+Name - Artist	الاسم - الفنان
+Plain words with no times: the last resort	كلمات فقط بلا توقيت: الملاذ الأخير
+Word by word for well-known songs, else line by line	كلمة بكلمة للأغاني المعروفة، وإلا فسطرًا بسطر
+Word by word or line by line; other writings often in Latin letters	كلمة بكلمة أو سطرًا بسطر؛ والكتابات الأخرى غالبًا بحروف لاتينية
+Choose leagues	اختيار الدوريات
+Egypt	مصر
+England	إنجلترا
+France	فرنسا
+Germany	ألمانيا
+Half-time	الاستراحة
+Indian Premier League (cricket)	Indian Premier League (كريكيت)
+Iraq	العراق
+Italy	إيطاليا
+Kick-off	بداية المباراة
+Morocco	المغرب
+Netherlands	هولندا
+Portugal	البرتغال
+Qatar	قطر
+Red card ·	بطاقة حمراء ·
+Some leagues need an API-Football key	بعض الدوريات تتطلب مفتاح API-Football
+Spain	إسبانيا
+Test Player	لاعب تجريبي
+The match services didn't answer	لم تستجب خدمات المباريات
+Turkey	تركيا
+World	العالم
+Can't reach this camera's controls (ONVIF)	تعذّر الوصول إلى عناصر التحكم بهذه الكاميرا (ONVIF)
+No sound · hold OK: move it	لا يوجد صوت · اضغط مطولًا على OK: للتحريك
+PTZ · checking the camera…	PTZ · جارٍ فحص الكاميرا…
 doesn't play	لا يعمل التشغيل
 has no session	لا توجد له جلسة
 Looking for the lyrics…	جارٍ البحث عن كلمات الأغنية…
@@ -221,17 +502,246 @@ No lyrics for this song	لا توجد كلمات لهذه الأغنية
 No music app on this TV (Spotify, YouTube Music, Apple Music…)	لا يوجد تطبيق موسيقى على هذا التلفاز (Spotify، YouTube Music، Apple Music…)
 Nothing is playing. Pick a music app to start something.	لا يوجد شيء قيد التشغيل. اختر تطبيق موسيقى لبدء التشغيل.
 Nothing playing	لا يوجد تشغيل
+Play carries on where {n} left off	يتابع التشغيل من حيث توقف {n}
 the letters dance while the name moves	تهتز الأحرف أثناء حركة الاسم
 This song again	هذه الأغنية مجددًا
 to its own receiver	إلى مستقبله الخاص
+Business	الأعمال
+Headline - Source	العنوان - المصدر
+Science	العلوم
+Sports	الرياضة
+Technology	التقنية
+Top stories	أهم الأخبار
+Your country	دولتك
 OK opens it	OK لفتحها
+Door	الباب
+Doorbell from Home Assistant	جرس الباب من Home Assistant
+Add the server's anon key (Supabase → Project Settings → API)	أضف مفتاح anon الخاص بالخادم (Supabase → Project Settings → API)
+Nuvio can't empty the whole list	لا يستطيع Nuvio تفريغ القائمة كلها
+The code expired	انتهت صلاحية الرمز
+This server has no TV sign-in page: sign in with email instead	هذا الخادم لا يملك صفحة تسجيل دخول للتلفاز: سجّل الدخول بالبريد الإلكتروني بدلًا من ذلك
+Install the Jellyfin app and sign in to open this title	ثبّت تطبيق Jellyfin وسجّل الدخول لفتح هذا العنوان
+Nuvio (official)	Nuvio (الرسمي)
+Set the webhook URL first	اضبط رابط webhook أولًا
+Who's watching?	من يشاهد؟
+Wrong camera login	بيانات دخول الكاميرا غير صحيحة
 1280 enhanced	1280 محسّن
 High	عالية
+Add-ons & catalogs	الإضافات والكتالوجات
+App lock & code	قفل التطبيقات والرمز
+Cameras & doorbell	الكاميرات وجرس الباب
+Can't reach…	تعذّر الوصول…
+Channels & music	القنوات والموسيقى
+Home screen & carousel	الشاشة الرئيسية والعرض الدوّار
+Hue bridge	جسر Hue
+Keys: TMDB, Unsplash, Home Assistant	المفاتيح: TMDB، Unsplash، Home Assistant
+Library & likes	المكتبة والإعجابات
+Look & theme	المظهر والسمة
+Up to date	محدَّث
+Wrong or expired code	الرمز غير صحيح أو منتهي الصلاحية
+Stops when you leave	يتوقف عند المغادرة
+A link to a picture (png, jpg, webp).	رابط إلى صورة (png أو jpg أو webp).
+A manifest.json link, or a stremio:// link	رابط manifest.json، أو رابط stremio://
+A picture or a video, saved on the TV	صورة أو فيديو، محفوظ على التلفاز
+Accounts	الحسابات
+Add a camera	إضافة كاميرا
+Add a video	إضافة فيديو
+Add a video link	إضافة رابط فيديو
+Address	العنوان
+Address by name	العنوان بالاسم
+Addresses, names, links and keys were removed. It becomes a public issue.	أُزيلت العناوين والأسماء والروابط والمفاتيح. سيصبح بلاغًا عامًا.
+All the videos (the collections and your videos), only your videos, or one video on a loop	كل الفيديوهات (المجموعات وفيديوهاتك)، أو فيديوهاتك فقط، أو فيديو واحد بتكرار
+An mp4	ملف mp4
+An mp4, or a YouTube video or playlist	ملف mp4، أو فيديو أو قائمة تشغيل من YouTube
+An rtsp:// or http(s):// stream	بث rtsp:// أو http(s)://
+Anon (public) key	المفتاح العام (Anon)
+Another TV: download the backup here, open this page on the other TV and restore it there.	تلفاز آخر: نزّل النسخة الاحتياطية هنا، ثم افتح هذه الصفحة على التلفاز الآخر واستعدها هناك.
+Backup	النسخ الاحتياطي
+Bitcoin in dollars and its change today	البيتكوين بالدولار وتغيّره اليوم
+Called when you open an app	يُستدعى عند فتح تطبيق
+Cannot reach the TV	تعذّر الوصول إلى التلفاز
+Cannot reach the TV. Is the page still open there?	تعذّر الوصول إلى التلفاز. هل ما زالت الصفحة مفتوحة هناك؟
+Catalogs, Library and Continue Watching	الكتالوجات والمكتبة ومتابعة المشاهدة
+Client ID	معرّف العميل
+Copy it to send this look to someone; paste one to use theirs (the look here is replaced)	انسخه لإرسال هذا المظهر إلى شخص آخر؛ أو الصق رمزًا لاستخدام مظهره (يُستبدل المظهر الحالي)
+Copy the code below to share. To use another, replace it and save.	انسخ الرمز أدناه لمشاركته. لاستخدام رمز آخر، ضعه مكانه واحفظ.
+Delete from the TV	حذف من التلفاز
+Doorbell words	عبارات جرس الباب
+Download a backup	تنزيل نسخة احتياطية
+Downloading {n}…	جارٍ تنزيل {n}…
+Each app's icon, and whether it shows in the dock	أيقونة كل تطبيق، وهل يظهر في شريط التطبيقات
+Email	البريد الإلكتروني
+Empty address: the official server. The anon key is in Supabase → Project Settings → API. Without a TV sign-in page, sign in above with email and password.	العنوان الفارغ: الخادم الرسمي. المفتاح العام في Supabase → Project Settings → API. بدون صفحة تسجيل دخول على التلفاز، سجّل الدخول أعلاه بالبريد الإلكتروني وكلمة المرور.
+Empty if it has none	فارغ إن لم يكن له واحد
+Empty removes it.	تركه فارغًا يزيله.
+Every setting of this TV, as one file	كل إعدادات هذا التلفاز في ملف واحد
+Find in this list	بحث في هذه القائمة
+For the weather in the menu and on the clock	للطقس في القائمة وعلى الساعة
+Free videos from pexels.com for your words: pexels.com/api → your key	فيديوهات مجانية من pexels.com لكلماتك: pexels.com/api → مفتاحك
+Free videos from pixabay.com for the same words: pixabay.com/api/docs → your key shows there once signed in	فيديوهات مجانية من pixabay.com للكلمات نفسها: pixabay.com/api/docs → يظهر مفتاحك هناك بعد تسجيل الدخول
+Free. Sign in at pexels.com, fill in the short form (any project name) and your key shows at once. Kept on the TV only. Empty removes it.	مجاني. سجّل الدخول في pexels.com، واملأ النموذج القصير (أي اسم للمشروع) وسيظهر مفتاحك فورًا. يُحفظ على التلفاز فقط. تركه فارغًا يزيله.
+Free. Sign in at pixabay.com, open the API page: your key is written there (under Parameters, "key"). Kept on the TV only. Empty removes it.	مجاني. سجّل الدخول في pixabay.com وافتح صفحة API: مفتاحك مكتوب هناك (تحت Parameters، "key"). يُحفظ على التلفاز فقط. تركه فارغًا يزيله.
+Free. Sign in at simkl.com, make a new app (any name; Redirect URI: urn:ietf:wg:oauth:2.0:oob), then copy its Client ID.	مجاني. سجّل الدخول في simkl.com، وأنشئ تطبيقًا جديدًا (أي اسم؛ Redirect URI: urn:ietf:wg:oauth:2.0:oob)، ثم انسخ Client ID الخاص به.
+Free. Sign in at themoviedb.org, open Settings → API (ask for a key once: Developer, any app name), then copy the long API Read Access Token (starts eyJ…), not the short API Key. Empty removes it.	مجاني. سجّل الدخول في themoviedb.org، وافتح Settings → API (اطلب مفتاحًا مرة واحدة: Developer، أي اسم للتطبيق)، ثم انسخ API Read Access Token الطويل (يبدأ بـ eyJ…)، لا API Key القصير. تركه فارغًا يزيله.
+Free. Sign in at unsplash.com, make a new application (accept the terms, any name), then copy its Access Key. Empty removes it.	مجاني. سجّل الدخول في unsplash.com، وأنشئ تطبيقًا جديدًا (اقبل الشروط، أي اسم)، ثم انسخ Access Key الخاص به. تركه فارغًا يزيله.
+From a link: used as it is, or saved on the TV	من رابط: يُستخدم كما هو، أو يُحفظ على التلفاز
+Get the key ↗	الحصول على المفتاح ↗
+Glassio watches the doorbell sensor itself	يراقب Glassio مستشعر جرس الباب بنفسه
+Help	مساعدة
+Icon for {n}	أيقونة {n}
+jellyfin.local:8096 or https://…	jellyfin.local:8096 أو https://…
+Library and Continue Watching	المكتبة ومتابعة المشاهدة
+Link and token	الرابط والرمز المميز
+Links the screensaver and the background play with the collections	روابط تشغّلها شاشة التوقف والخلفية مع المجموعات
+Logos, synopsis, ratings and backdrops	الشعارات والملخص والتقييمات والخلفيات
+Looking for the TV by its name…	جارٍ البحث عن التلفاز باسمه…
+mp3, m4a, ogg, flac or wav, saved on the TV	mp3 أو m4a أو ogg أو flac أو wav، محفوظ على التلفاز
+Music on the screensaver	موسيقى على شاشة التوقف
+Music on the TV	الموسيقى على التلفاز
+Name, e.g. Garden	الاسم، مثل: الحديقة
+New widget	ودجت جديد
+No music on the TV yet.	لا توجد موسيقى على التلفاز بعد.
+Not sent from the TV	لم يُرسل من التلفاز
+Nothing found for "{n}"	لم يُعثر على شيء لـ "{n}"
+Nothing is merged, and Glassio restarts. Icons you made, background pictures and TV access (ADB) stay as they are on this TV.	لا يُدمج شيء، ويُعاد تشغيل Glassio. الأيقونات التي صنعتها وصور الخلفية والوصول إلى التلفاز (ADB) تبقى كما هي على هذا التلفاز.
+Nothing saved on the TV yet.	لا شيء محفوظ على التلفاز بعد.
+On the TV	على التلفاز
+Only for a self-hosted Nuvio backend. Changing it signs out	لخادم Nuvio مستضاف ذاتيًا فقط. تغييره يسجّل الخروج
+Open on GitHub	فتح على GitHub
+Open the issue	فتح البلاغ
+Own icon	أيقونة خاصة
+Own picture	صورة خاصة
+Pictures and videos you uploaded or saved	الصور والفيديوهات التي رفعتها أو حفظتها
+Remove this add-on	إزالة هذه الإضافة
+Remove this video	إزالة هذا الفيديو
+Rename	إعادة التسمية
+Replaces everything on this TV	يستبدل كل شيء على هذا التلفاز
+Restore failed	فشلت الاستعادة
+Restore from a file	الاستعادة من ملف
+Restore this backup	استعادة هذه النسخة الاحتياطية
+Restoring…	جارٍ الاستعادة…
+Save on TV	حفظ على التلفاز
+Saved on the TV	محفوظ على التلفاز
+Search every setting	البحث في كل الإعدادات
+Send music from this phone	إرسال موسيقى من هذا الهاتف
+Sent	أُرسل
+Sent to Stremio only. The password is not kept.	يُرسل إلى Stremio فقط. لا تُحفظ كلمة المرور.
+Sent to your Jellyfin server only. The password is not kept.	يُرسل إلى خادم Jellyfin الخاص بك فقط. لا تُحفظ كلمة المرور.
+Sent to your Nuvio server only. The password is not kept.	يُرسل إلى خادم Nuvio الخاص بك فقط. لا تُحفظ كلمة المرور.
+Server	الخادم
+Show in the dock	إظهار في شريط التطبيقات
+Shown in the menu, the corner, multi-view and for the doorbell	يظهر في القائمة والزاوية والعرض المتعدد ولجرس الباب
+Sign in	تسجيل الدخول
+Sign in to {n}	تسجيل الدخول إلى {n}
+Signs in with a code on the TV	يسجّل الدخول برمز على التلفاز
+Simkl asks every app for its own: simkl.com/settings/developer	يطلب Simkl من كل تطبيق معرّفًا خاصًا به: simkl.com/settings/developer
+Simkl client ID	معرّف عميل Simkl
+Stays the same when the TV gets another IP from the router. Open it, then Share → Add to Home Screen	يبقى كما هو حين يحصل التلفاز على عنوان IP آخر من الموجّه. افتحه، ثم مشاركة → إضافة إلى الشاشة الرئيسية
+The background plays	ما تشغّله الخلفية
+The background shows	ما تعرضه الخلفية
+The files sent from here	الملفات المرسلة من هنا
+The Hue app shows it: Settings → Bridges. Then Connect on the TV	يعرضه تطبيق Hue: Settings → Bridges. ثم اتصال على التلفاز
+The round button at the top of Glassio	الزر الدائري في أعلى Glassio
+The title and the line shown with the camera	العنوان والسطر المعروضان مع الكاميرا
+This is what goes to GitHub	هذا ما يُرسل إلى GitHub
+This page is already open by its name	هذه الصفحة مفتوحة باسمها بالفعل
+This page on your phone	هذه الصفحة على هاتفك
+This page works while Settings → System → Manage from phone keeps it on (Always: whenever Glassio runs). To keep it as an app: Share → Add to Home Screen.	تعمل هذه الصفحة ما دام الإعدادات → النظام → التحكم عبر الهاتف يُبقيها قيد التشغيل (دائمًا: طالما Glassio يعمل). للاحتفاظ بها كتطبيق: مشاركة → إضافة إلى الشاشة الرئيسية.
+This phone can't find the TV by its name. Give the TV a fixed address in your router instead	لا يستطيع هذا الهاتف العثور على التلفاز باسمه. امنح التلفاز عنوانًا ثابتًا في الموجّه بدلًا من ذلك
+Token (empty keeps the one saved)	الرمز المميز (فارغ يُبقي المحفوظ)
+Token: Home Assistant → your profile → Security → Long-lived access tokens. Then pick the sensor on the TV: Settings → Smart home → Doorbell.	الرمز المميز: Home Assistant → ملفك الشخصي → Security → Long-lived access tokens. ثم اختر المستشعر على التلفاز: الإعدادات → المنزل الذكي → جرس الباب.
+TV sign-in page (optional)	صفحة تسجيل الدخول على التلفاز (اختياري)
+Typed here, sent from the TV to GitHub with its log	يُكتب هنا، ويُرسل من التلفاز إلى GitHub مع سجلّه
+Upload a picture from this phone	رفع صورة من هذا الهاتف
+Upload an icon from this phone	رفع أيقونة من هذا الهاتف
+Upload failed	فشل الرفع
+Upload from this phone	رفع من هذا الهاتف
+Uploading {n}%	جارٍ الرفع {n}%
+Uploading…	جارٍ الرفع…
+Use as the background	استخدام كخلفية
+Use link	استخدام الرابط
+Use the link as it is, or save the picture on the TV first (it then shows without the internet).	استخدم الرابط كما هو، أو احفظ الصورة على التلفاز أولًا (فتظهر حينها دون إنترنت).
+Use the link as it is, or save the video on the TV first (up to 1.5 GB).	استخدم الرابط كما هو، أو احفظ الفيديو على التلفاز أولًا (حتى 1.5 غيغابايت).
+What happened, and what you did just before. You see everything before it is sent.	ما الذي حدث، وما الذي فعلته قبله مباشرة. سترى كل شيء قبل إرساله.
+What is behind the home screen	ما يظهر خلف الشاشة الرئيسية
+What the videos of Pexels and Pixabay show: aerial, ocean, forest, city, gaming…	ما تعرضه فيديوهات Pexels وPixabay: لقطات جوية، محيط، غابة، مدينة، ألعاب…
+Where the carousel's titles come from	مصدر عناوين العرض الدوّار
+Where the Photos background gets its pictures	مصدر صور خلفية الصور
+With email and password here, or with a code on the TV	بالبريد الإلكتروني وكلمة المرور هنا، أو برمز على التلفاز
+You can open the report on GitHub from this phone instead.	يمكنك فتح البلاغ على GitHub من هذا الهاتف بدلًا من ذلك.
+Your music files under the screensaver, shuffled (never over a song another app plays). Volume: on the TV, Settings → Background & screensaver → Sound	ملفات موسيقاك تحت شاشة التوقف بترتيب عشوائي (لا تُشغّل أبدًا فوق أغنية يشغّلها تطبيق آخر). مستوى الصوت: على التلفاز، الإعدادات → الخلفية وشاشة التوقف → الصوت
+Your own Nuvio server	خادم Nuvio الخاص بك
+Your own server: its libraries, what you are watching, favourites and search	خادمك الخاص: مكتباته وما تشاهده والمفضلة والبحث
+Your Pexels key	مفتاح Pexels الخاص بك
+Your Pixabay key	مفتاح Pixabay الخاص بك
+Your videos	فيديوهاتك
+{n} add-on	{n} إضافة
+{n} add-ons	{n} إضافات
+{n} app	{n} تطبيق
+{n} apps	{n} تطبيقات
+{n} camera	{n} كاميرا
+{n} cameras	{n} كاميرات
+{n} of 5	{n} من 5
+{n} signs in with a code on the TV: Settings → Accounts & profiles	يسجّل {n} الدخول برمز على التلفاز: الإعدادات → الحسابات والملفات الشخصية
+{n} video	{n} فيديو
+{n} videos	{n} فيديوهات
+1 min	1 دقيقة
+10 min	10 دقيقة
+15 min	15 دقيقة
+2 min	2 دقيقة
+3 min	3 دقيقة
+30 min	30 دقيقة
+Automatic (the TV's)	تلقائي (لغة التلفاز)
+Glassio's screens	شاشات Glassio
+Lite keeps the look and is lighter on memory	Lite يحافظ على المظهر ويستهلك ذاكرة أقل
+Manage from phone in the menu	التحكم عبر الهاتف في القائمة
+Multi-view layout	تخطيط العرض المتعدد
+On the whole screen, the selected camera is heard	على كامل الشاشة يُسمع صوت الكاميرا المحددة
+One colour for the look: on the dock's glass and its icons (all the glass with Same colours everywhere on the TV), and the floating icons' plain plates	لون واحد للمظهر: على زجاج الشريط وأيقوناته (كل الزجاج مع «الألوان نفسها في كل مكان» على التلفاز)، وعلى ألواح الأيقونات العائمة
+One look for the dock, the icons and the menu	مظهر واحد للشريط والأيقونات والقائمة
+One row when the cameras fit, else a grid	صف واحد عندما تتسع الكاميرات، وإلا فشبكة
+Performance mode	وضع الأداء
+Screensaver shows	ما تعرضه شاشة التوقف
+Screensaver starts after	تبدأ شاشة التوقف بعد
+Shuffle the screensaver	ترتيب عشوائي لشاشة التوقف
+Stable releases, or betas too	الإصدارات المستقرة، أو التجريبية أيضًا
+Straight to the cameras page	مباشرة إلى صفحة الكاميرات
+The big glass clock over your own background	الساعة الزجاجية الكبيرة فوق خلفيتك
+The carousel moves to the next title by itself	ينتقل العرض الدوّار إلى العنوان التالي تلقائيًا
+The screensaver plays on the home screen itself: back at once	تعمل شاشة التوقف على الشاشة الرئيسية نفسها: العودة فورية
+This page's code where the search is empty	رمز هذه الصفحة حين يكون البحث فارغًا
+This page's QR code in the side menu	رمز QR لهذه الصفحة في القائمة الجانبية
+Time and date in the corner of the home screen	الوقت والتاريخ في زاوية الشاشة الرئيسية
+Without a key pressed on the home screen	دون ضغط أي زر في الشاشة الرئيسية
+Artist	الفنان
+Bing photo of the day	صورة اليوم من Bing
+No photos found	لم يُعثر على صور
+Paintings (museum)	لوحات فنية (متحف)
+Pexels needs a free key (pexels.com/api): add it in Settings	يتطلب Pexels مفتاحًا مجانيًا (pexels.com/api): أضفه في الإعدادات
+Pixabay needs a free key (pixabay.com/api/docs): add it in Settings	يتطلب Pixabay مفتاحًا مجانيًا (pixabay.com/api/docs): أضفه في الإعدادات
+Unsplash needs a free Access Key (unsplash.com/developers): add it in Settings	يتطلب Unsplash مفتاح Access Key مجانيًا (unsplash.com/developers): أضفه في الإعدادات
+Wikimedia (featured, 4K)	Wikimedia (مختارة، 4K)
 Checking…	جارٍ التحقق…
 Nuvio can't be reached to check this PIN	تعذر الاتصال بـ Nuvio للتحقق من هذا الرمز PIN
-The remote's number keys work too · Back cancels	تعمل أزرار الأرقام في جهاز التحكم أيضًا · زر الرجوع يلغي
+The remote's number keys work too · Back cancels	تعمل أزرار الأرقام في جهاز التحكم أيضًا · Back يلغي
 Too many wrong tries. Try again in	محاولات خاطئة كثيرة. أعد المحاولة بعد
 Wrong PIN	رمز PIN غير صحيح
+On Apple TV	على Apple TV
+On Netflix	على Netflix
+Dhuhr	الظهر
+Egyptian Authority	الهيئة المصرية للمساحة
+Fajr	الفجر
+Gulf region	منطقة الخليج
+Isha	العشاء
+Karachi	كراتشي
+Kuwait	الكويت
+Muslim World League	رابطة العالم الإسلامي
+North America (ISNA)	أمريكا الشمالية (ISNA)
+Russia	روسيا
+Shia Ithna-Ashari (Jafari)	الشيعة الاثنا عشرية (الجعفري)
+Singapore	سنغافورة
+Sunrise	الشروق
+Umm al-Qura, Makkah	أم القرى، مكة المكرمة
 Ask	السؤال
 At start	عند البدء
 Automatic	تلقائي
@@ -243,8 +753,23 @@ Main profile	الملف الشخصي الرئيسي
 OK opens a profile · hold OK to always start as it	OK لفتح ملف شخصي · اضغط مطولًا على OK للبدء به دائمًا
 Opening Glassio as	فتح Glassio بالملف الشخصي
 Opening …	جارٍ الفتح …
+Profile {n}	الملف الشخصي {n}
 This profile's PIN in Nuvio	رمز PIN لهذا الملف الشخصي في Nuvio
-Credit	الشكر والتقدير
+Hour	الساعة
+Minute	الدقيقة
+Month	الشهر
+Second	الثانية
+Year	السنة
+No apps used lately	لا توجد تطبيقات مستخدمة مؤخرًا
+Swipe up (▲) to close an app	اسحب للأعلى (▲) لإغلاق تطبيق
+Closing an app needs TV access (ADB): Glassio settings → System	إغلاق تطبيق يتطلب الوصول إلى التلفاز (ADB): إعدادات Glassio → النظام
+No app to close	لا يوجد تطبيق لإغلاقه
+The cameras page needs the Home button service: Glassio settings → System	صفحة الكاميرات تتطلب خدمة زر Home: إعدادات Glassio → النظام
+The corner camera needs the Home button service: Glassio settings → System	كاميرا الزاوية تتطلب خدمة زر Home: إعدادات Glassio → النظام
+Widget home off	تم إيقاف الأدوات كشاشة رئيسية
+Widget home on	تم تشغيل الأدوات كشاشة رئيسية
+Set for this TV:	مضبوط لهذا التلفاز:
+Credit	المصوّر
 Date	التاريخ
 Place	المكان
 Storage	التخزين
@@ -253,15 +778,20 @@ Weather	الطقس
 Add to Library	إضافة إلى المكتبة
 Allow USB debugging for Glassio to use the TV screensaver	اسمح بتصحيح USB لكي يستخدم Glassio شاشة توقف التلفاز
 Like	إعجاب
+Like removed	أُزيل الإعجاب
 Liked	أعجبني
 Next	التالي
 Open in Nuvio	فتح في Nuvio
 Remove from Library	إزالة من المكتبة
+Removed from Library	تمت الإزالة من المكتبة
+Saved to Library	تم الحفظ في المكتبة
 Asking the add-ons…	جارٍ سؤال الإضافات…
 Film	فيلم
 Films and series	الأفلام والمسلسلات
+Install the Jellyfin app to open {n}	ثبّت تطبيق Jellyfin لفتح {n}
 Its own search	بحث خاص به
 Looking where it can be watched…	جارٍ البحث عن أماكن المشاهدة…
+No app here can open {n}	لا يوجد هنا تطبيق يستطيع فتح {n}
 No source fits: opening its page in Stremio	لا يوجد مصدر مناسب: جارٍ فتح صفحته في Stremio
 Nothing found	لم يتم العثور على شيء
 OK types	OK للكتابة
@@ -304,7 +834,7 @@ A button of your remote (Netflix, YouTube, a colour button…) opens what you ch
 A code that starts with GL2- (or an older GL1- one). Small letters, spaces and dashes are fine	رمز يبدأ بـ GL2- (أو رمز أقدم يبدأ بـ GL1-). لا بأس بالأحرف الصغيرة والمسافات والشرطات
 A colour each	لون لكلٍّ منها
 A direct .mp4 / .mov link (Manage from phone can also save it to the TV)	رابط مباشر بصيغة .mp4 / .mov (يمكن أيضًا حفظه على التلفاز من التحكم عبر الهاتف)
-A direct .mp4 / .mov link, or a YouTube video's link (Manage from phone can also save it to the TV)	رابط ‎.mp4 / .mov‎ مباشر، أو رابط مقطع YouTube (يمكن أيضًا حفظه على التلفاز من «الإدارة من الهاتف»)
+A direct .mp4 / .mov link, or a YouTube video's link (Manage from phone can also save it to the TV)	رابط ‎.mp4 / .mov‎ مباشر، أو رابط فيديو YouTube (يمكن أيضًا حفظه على التلفاز من «التحكم عبر الهاتف»)
 A game chosen in the widgets over another app is played there, over it (the app goes on behind); off: Glassio opens on it	تُلعب اللعبة المختارة من الأدوات فوق تطبيق آخر في مكانها، فوقه (ويستمر التطبيق خلفها)؛ عند الإيقاف: يُفتح Glassio عليها
 A list of the places it can be watched in, the first of them at once (services first, then Nuvio, then Stremio), or always one app: the list comes up when that app can't open the title	قائمة بالأماكن التي يمكن المشاهدة فيها، ويُفتح أولها فورًا (الخدمات أولًا ثم Nuvio ثم Stremio)، أو تطبيق واحد دائمًا: تظهر القائمة عندما يتعذّر على ذلك التطبيق فتح العنوان
 A list of your earlier searches under the bar while it is empty: OK on one searches it again	قائمة بعمليات بحثك السابقة أسفل الشريط عندما يكون فارغًا: اضغط OK على إحداها للبحث عنها مجددًا
@@ -313,18 +843,21 @@ A music app selected in the dock with nothing playing: its icon and Play. Off: i
 A Music icon (move, hide and change it like an app): opens the player	أيقونة الموسيقى (انقلها أو أخفها أو غيّرها كأي تطبيق): تفتح المشغّل
 A paused song goes	اختفاء الأغنية المتوقفة مؤقتًا
 A picture or a video of your own as the background, from a link or the folder	صورة أو فيديو خاص بك كخلفية، من رابط أو من المجلد
-A pill appears next to the clock when a new version is out.	تظهر كبسولة بجانب الساعة عند توفر إصدار جديد.
+A pill appears next to the clock when a new version is out.	تظهر شارة بجانب الساعة عند توفر إصدار جديد.
 A random mix from all your catalogs (different titles each time), fetched again on its own	مزيج عشوائي من جميع كتالوجاتك (عناوين مختلفة في كل مرة)، ويُجلب من جديد تلقائيًا
 A random order (else the source's own order)	ترتيب عشوائي (وإلا فترتيب المصدر نفسه)
 A random order. Off: the collections' order	ترتيب عشوائي. عند الإيقاف: ترتيب المجموعات
 A room or a group of lights · press again: on	غرفة أو مجموعة إضاءة · اضغط مرة أخرى: تشغيل
 A row above the dock	صف فوق شريط التطبيقات
-A row that sets it: OK goes to the next time (15 min … 2 h), then off	صف يضبطه: OK ينتقل إلى المدة التالية (15 min … 2 h)، ثم الإيقاف
+A row in the side menu (a remote button can open it too: Remote buttons)	صف في القائمة الجانبية (ويمكن فتحه بزر في جهاز التحكم أيضاً: أزرار جهاز التحكم)
+A row that empties every app's cache and closes the apps in the background	صف يُفرغ الذاكرة المؤقتة لكل التطبيقات ويُغلق التطبيقات العاملة في الخلفية
+A row that sets it: OK goes to the next time (15 min … 2 h), then off	صف يضبطه: OK ينتقل إلى المدة التالية (15 دقيقة … ساعتان)، ثم الإيقاف
+A row that shows the VPN on or off with its country; OK switches it (System → VPN app)	صف يعرض حالة VPN (مفعّل أو متوقف) مع بلده؛ يبدّله زر OK (النظام → تطبيق VPN)
 A Search row in the side menu; a remote button can open it too (System → Remote buttons)	صف «بحث» في القائمة الجانبية؛ ويمكن أيضًا فتحه بزر في جهاز التحكم (النظام ‹ أزرار جهاز التحكم)
 A short code that holds the look (theme, colours, dock, island, clock; never accounts or apps): read it off the screen, scan it, or copy it from Manage from phone → Look, menu & widgets	رمز قصير يحمل المظهر (السمة، الألوان، شريط التطبيقات، الجزيرة، الساعة؛ دون الحسابات أو التطبيقات): اقرأه من الشاشة، أو امسحه، أو انسخه من التحكم عبر الهاتف → المظهر والقائمة والأدوات
-A short report to GitHub when the screen stops answering, Android closes Glassio, a video keeps failing, a repair is needed again and again. You see it before it goes, unless you chose Always	تقرير قصير إلى GitHub عندما تتوقف الشاشة عن الاستجابة، أو يغلق Android تطبيق Glassio، أو يتكرر فشل فيديو، أو تتكرر الحاجة إلى إصلاح. تراه قبل إرساله، ما لم تختر دائمًا
 A short tour of what's new and where to change it	جولة قصيرة في الجديد وأماكن تغييره
 A soft ding-dong when it shows	رنين خفيف عند ظهوره
+A soft light over the top of each icon's plate, like polished glass: how strong it is	ضوء ناعم فوق أعلى لوح كل أيقونة، كالزجاج المصقول: مدى قوته
 A soft light over the top of each plate, like polished glass: how strong it is	ضوء ناعم أعلى كل لوحة، كالزجاج المصقول: مدى شدته
 A song name too long for the island scrolls by (off: shortened with …)	اسم الأغنية الطويل جدًا يتحرك في الجزيرة (عند الإيقاف: يُختصر بـ …)
 A song plays under the search	تشغيل الأغنية مع بقاء البحث
@@ -362,15 +895,17 @@ Add-ons asked for sources	الإضافات المطلوب منها المصاد�
 Add-ons from my Nuvio account	إضافات من حساب Nuvio الخاص بي
 Add-ons, tokens, icons, cameras, videos and backups from your phone's browser	الإضافات والرموز المميّزة والأيقونات والكاميرات والفيديوهات والنسخ الاحتياطية من متصفح هاتفك
 Added to your favourite photos	أُضيفت إلى صورك المفضلة
+Added {n}	تمت إضافة {n}
+Added {n} cameras from {n}	أُضيفت {n} من الكاميرات من {n}
 Adjusts itself	يضبط نفسه
 After 1 min	بعد دقيقة
 After each new photo or video	بعد كل صورة أو فيديو جديد
 After each new trailer	بعد كل إعلان تشويقي جديد
 After each new video	بعد كل فيديو جديد
-After Glassio closes by itself, its report goes without asking. Off: the next start asks, and you see the report first	بعد أن يُغلق Glassio من تلقاء نفسه يُرسل تقريره دون سؤال. عند الإيقاف: يسأل عند التشغيل التالي وترى التقرير أولًا
 After this long on a title its trailer starts; when it ends (or ◀ ▶) the next title comes	بعد هذه المدة على عنوان ما يبدأ إعلانه التشويقي؛ وعند انتهائه (أو بالضغط على ◀ ▶) يظهر العنوان التالي
 After you finish an episode, the next one waits here (from the Nuvio account and what Glassio saw)	بعد أن تنهي حلقة، تنتظرك التالية هنا (من حساب Nuvio وما رصده Glassio)
 After you leave this screen. The address and code stay the same, so the page saved on your phone works whenever the page is on. Always: whenever Glassio runs	بعد مغادرة هذه الشاشة. يبقى العنوان والرمز كما هما، فتعمل الصفحة المحفوظة على هاتفك كلما كانت الصفحة قيد التشغيل. دائمًا: كلما كان Glassio يعمل
+After {n} s	بعد {n} ث
 Agree and open the TV's Accessibility settings	موافقة وفتح إعدادات إمكانية الوصول في التلفاز
 Alert sound	صوت التنبيه
 All	الكل
@@ -440,7 +975,6 @@ As many as fit	بقدر ما يتسع
 As the theme	كالسمة
 As the theme: the theme's own selected plate. Deepens: it gets darker. Outline: a line round it, white or in the icon's colour. With Colour on focus, a white, dark or black plate behind it	كالسمة: لوحة التحديد الخاصة بالسمة. يغمق: تصبح أغمق. إطار: خط حولها، أبيض أو بلون الأيقونة. مع «اللون عند التحديد»: لوحة بيضاء أو داكنة أو سوداء خلفها
 As they were before Hue Sync (they follow the screen again on the home screen)	كما كانت قبل Hue Sync (وتتبع الشاشة مجددًا في الشاشة الرئيسية)
-Ask each time	السؤال في كل مرة
 Ask for the PIN	طلب رمز PIN
 Ask who is watching	السؤال عن المشاهد
 At each of the five prayers, where the weather's city is	عند كل صلاة من الصلوات الخمس، في مدينة الطقس
@@ -449,19 +983,22 @@ At the start	عند البدء
 At the top, with where each title came from	في الأعلى، مع مصدر كل عنوان
 Auto	تلقائي
 Auto (	تلقائي (
+Auto ({n})	تلقائي ({n})
 Auto uses the first installed: Nuvio Legacy, Nuvio (official), Nuvio Arc, Nuvio Re-Shaped	يستخدم التلقائي أول تطبيق مثبّت: Nuvio Legacy أو Nuvio (الرسمي) أو Nuvio Arc أو Nuvio Re-Shaped
 Auto ·	تلقائي ·
 Auto-hide	إخفاء تلقائي
 Auto-hide the top bar	إخفاء الشريط العلوي تلقائيًا
 Auto-play	تشغيل تلقائي
+Automatic ({n})	تلقائي ({n})
 Automatic · off	تلقائي · متوقف
 Automatic · on	تلقائي · مفعّل
 Automatic: one row when the cameras fit at this size, else a grid (two by two, three by three past four). They never go past the screen's edges	تلقائي: صف واحد عندما تتسع الكاميرات بهذا الحجم، وإلا شبكة (اثنتان في اثنتين، وثلاث في ثلاث عند تجاوز أربع). ولا تتجاوز حواف الشاشة أبدًا
 Automatic: what you change on the main TV shows here a moment later. Manual: only when you press Sync now	تلقائي: ما تغيّره في التلفاز الرئيسي يظهر هنا بعد لحظات. يدوي: فقط عند الضغط على مزامنة الآن
 Automatic: your background with see-through glass over a video, else the song's artwork. Your background: your video or picture stays behind the player. The song's artwork: its picture fills the page	تلقائي: خلفيتك مع الزجاج الشفاف فوق الفيديو، وإلا غلاف الأغنية. خلفيتك: يبقى الفيديو أو الصورة الخاصة بك خلف المشغّل. غلاف الأغنية: تملأ صورته الصفحة
+Automatic: {n}	تلقائي: {n}
 Back as they were	إعادتها كما كانت
 Back from Nuvio, the carousel shows that title first	عند العودة من Nuvio، يعرض العرض الدوّار ذلك العنوان أولًا
-Back on the home screen starts it	الرجوع في الشاشة الرئيسية يبدأه
+Back on the home screen starts it	Back في الشاشة الرئيسية يبدأه
 Back on the official Nuvio server	العودة إلى خادم Nuvio الرسمي
 back to	العودة إلى
 Back to default	العودة إلى الافتراضي
@@ -473,6 +1010,7 @@ Background	الخلفية
 Background & glass	الخلفية والزجاج
 Background & screensaver	الخلفية وشاشة التوقف
 Background video	فيديو الخلفية
+Backup failed: {n}	فشل النسخ الاحتياطي: {n}
 Balanced	متوازن
 Banners fill the plate	الأيقونات العريضة تملأ اللوحة
 Bar	الشريط
@@ -494,6 +1032,8 @@ Bing, Windows Spotlight, Wikimedia and the paintings need no account; Unsplash, 
 Black AMOLED	أسود AMOLED
 Black on white	أسود على أبيض
 Blink it	وميض
+Bluetooth devices	أجهزة Bluetooth
+Blur on clear glass	ضبابية على الزجاج الشفاف
 Blurred card	بطاقة مضببة
 Board size	حجم اللوحة
 Bold text	نص عريض
@@ -505,7 +1045,7 @@ Bridge	الجسر
 Bridge address	عنوان الجسر
 Brightness	السطوع
 Brightness only ·	السطوع فقط ·
-Brings up the cameras, or your widgets' row over it to use (◀ ▶ OK, a game played right there); Back closes them	يُظهر الكاميرات، أو صف أدواتك فوقها لاستخدامه (◀ ▶ موافق، واللعبة تُلعب في مكانها)؛ الرجوع يغلقها
+Brings up the cameras, or your widgets' row over it to use (◀ ▶ OK, a game played right there); Back closes them	يُظهر الكاميرات، أو صف أدواتك فوقها لاستخدامه (◀ ▶ OK، واللعبة تُلعب في مكانها)؛ Back يغلقها
 Button look	مظهر الأزرار
 Buttons	الأزرار
 Buttons in other apps need the Home button service: System → Home button opens Glassio.	تحتاج الأزرار في التطبيقات الأخرى إلى خدمة زر Home: النظام → زر Home يفتح Glassio.
@@ -520,9 +1060,9 @@ Cameras found	الكاميرات التي تم العثور عليها
 Cameras from Home Assistant	كاميرات من Home Assistant
 Cameras on the screensaver: ▼ brings them up from the bottom	الكاميرات على شاشة التوقف: ▼ يُظهرها من الأسفل
 Cameras on the whole screen	الكاميرات على الشاشة كاملة
-Cancelled	تم الإلغاء
+Cancelled	أُلغي
 Card	بطاقة
-Card size	حجم البطاقة
+Card size	حجم البطاقات
 Cards in a row	بطاقات في الصف
 Carousel	العرض الدوّار
 Carousel backdrops. 1280 enhanced: the light 1280 px picture, sharpened as it is scaled up	خلفيات العرض الدوّار. 1280 محسّن: صورة 1280 px الخفيفة، مع زيادة الحدّة عند تكبيرها
@@ -552,6 +1092,7 @@ Check again	إعادة الفحص
 Check for updates	التحقق من التحديثات
 Checks	الفحوصات
 Chime	نغمة تنبيه
+Choose	اختيار
 Choose Always allow on the TV, then press OK here again	اختر Always allow على التلفاز ثم اضغط OK هنا مرة أخرى
 Choose another button	اختر زرًا آخر
 Choose default home app	اختيار تطبيق الشاشة الرئيسية الافتراضي
@@ -562,6 +1103,7 @@ Cinematic (fill)	سينمائي (ملء)
 Cinematic (fills the screen)	سينمائي (يملأ الشاشة)
 Circle	دائرة
 City	المدينة
+Clean and speed up	التنظيف والتسريع
 Clear	شفاف
 Clear (matte)	شفاف (غير لامع)
 Clear locked videos	مسح الفيديوهات المقفلة
@@ -604,7 +1146,8 @@ Corner camera button	زر كاميرا الزاوية
 Corner radius	نصف قطر الزاوية
 Couldn't put it back from here: change it on its page	تعذّرت إعادته من هنا: غيّره من صفحته
 Couldn't show it	تعذّر عرضه
-Count this TV	احتساب هذا التلفاز
+Couldn't sync: {n}	تعذّرت المزامنة: {n}
+Couldn't use it: {n}	تعذّر استخدامه: {n}
 Country	الدولة
 Custom	مخصص
 Custom icon	أيقونة مخصصة
@@ -621,14 +1164,13 @@ Developer options are on	خيارات المطوّر مفعّلة
 Didn't work:	لم ينجح:
 Dim them	تخفيتها
 Dock & icons	شريط التطبيقات والأيقونات
-Dock and app tiles (0 = square)	شريط التطبيقات وبلاطات التطبيقات (0 = مربع)
+Dock and app tiles (0 = square)	شريط التطبيقات ومربعات التطبيقات (0 = مربع)
 Dock fits its apps	شريط التطبيقات بحجم تطبيقاته
 Dock from edge to edge	شريط التطبيقات من الحافة إلى الحافة
 Dock glass	زجاج شريط التطبيقات
 Dock position	موضع شريط التطبيقات
 Doesn't matter	لا يهم
 Don't show this app's channels	عدم إظهار قنوات هذا التطبيق
-Done	تم
 Done (the code works for 5 minutes)	تم (يعمل الرمز لمدة 5 دقائق)
 Done, but the TV didn't turn it on. Try the button above	تم، لكن التلفاز لم يشغّله. جرّب الزر أعلاه
 Door, Garden…	الباب، الحديقة…
@@ -646,6 +1188,7 @@ Double press: nothing	الضغط المزدوج: لا شيء
 Double press: set	الضغط المزدوج: تعيين
 Double press: something else	الضغط المزدوج: شيء آخر
 Down from the dock opens the Library	الضغط للأسفل من شريط التطبيقات يفتح المكتبة
+Down {n}	تنزيل {n}
 Downloads from GitHub and restarts Glass	ينزّل من GitHub ويعيد تشغيل Glass
 Dynamic Glass	زجاج ديناميكي
 e.g. year we met	مثل: سنة تعارفنا
@@ -658,18 +1201,21 @@ Each input as an icon: move, hide and change its icon like an app	كل مدخل 
 Each light a different colour of the picture, or all of them its main colour	كل إضاءة بلون مختلف من الصورة، أو جميعها بلونها الرئيسي
 Each light · the part of the screen it follows	كل إضاءة · جزء الشاشة الذي تتبعه
 Each music app selected in the dock: its player or its rows, and the player with nothing playing	كل تطبيق موسيقى محدد في شريط التطبيقات: مشغّله أو صفوفه، والمشغّل عند عدم تشغيل شيء
-Each press the next time (15 min … 2 h), then off: the TV goes to sleep when it ends	كل ضغطة تنتقل إلى المدة التالية (15 min … 2 h)، ثم الإيقاف: يدخل التلفاز وضع السكون عند انتهائها
+Each press the next time (15 min … 2 h), then off: the TV goes to sleep when it ends	كل ضغطة تنتقل إلى المدة التالية (15 دقيقة … ساعتان)، ثم الإيقاف: يدخل التلفاز وضع السكون عند انتهائها
 Each profile of your Nuvio account has its own Glassio: its look, dock, catalogs, Library and Continue Watching. Glassio starts again when you change it	لكل ملف شخصي في حساب Nuvio نسخته الخاصة من Glassio: مظهره وشريط تطبيقاته وكتالوجاته ومكتبته ومتابعة المشاهدة. يبدأ Glassio من جديد عند تغييره
 Each title's own picture, or yours: a picture, photos or videos	صورة كل عنوان، أو ما تختاره: صورة أو صور أو فيديوهات
+Empties every app's cache and closes the apps waiting in the background (what plays stays). Needs TV access (ADB). Also a row in the menu	يُفرغ الذاكرة المؤقتة لكل التطبيقات ويُغلق التطبيقات المنتظرة في الخلفية (ما يُشغَّل يبقى). يتطلب الوصول إلى التلفاز (ADB). ويتوفر أيضًا صفًّا في القائمة
 Empty: automatic (	فارغ: تلقائي (
 Empty: the name in Nuvio	فارغ: الاسم في Nuvio
 Entertainment	الترفيه
+Entertainment area	منطقة الترفيه
 Every	كل
 Every app · press again to close it	كل التطبيقات · اضغط مرة أخرى لإغلاقها
 Every clock: the top bar, the menu, the island, the screensaver and the large clock	كل الساعات: الشريط العلوي والقائمة والجزيرة وشاشة التوقف والساعة الكبيرة
 Every hidden title is back	عادت كل العناوين المخفية
 Every hour	كل ساعة
 Every Hue light	كل إضاءات Hue
+Every icon bends at its edges	كل أيقونة تنحني عند حوافها
 Every QR code and page saved on a phone stops working; scan the new code	يتوقف كل رمز QR وكل صفحة محفوظة على هاتف عن العمل؛ امسح الرمز الجديد
 Every row is hidden	كل الصفوف مخفية
 Every setting is as it comes	كل الإعدادات كما هي افتراضيًا
@@ -682,6 +1228,7 @@ Every title is back to the Artwork setting	عادت كل العناوين إلى
 Every video (Apple, Amazon or your link) is saved as it plays and starts at once next time	يُحفظ كل فيديو (من Apple أو Amazon أو رابطك) أثناء تشغيله ويبدأ فورًا في المرة القادمة
 Every video that's on	كل فيديو مفعّل
 Every widget Glassio has, with what it shows	كل أدوات Glassio وما تعرضه كل منها
+Every {n} min	كل {n} دقيقة
 Everything	كل شيء
 Everything is there: add-ons, backgrounds, icons, tokens, Stremio and Simkl, cameras (RTSP), backup and restore, and every setting.	كل شيء موجود: الإضافات والخلفيات والأيقونات والرموز المميّزة وStremio وSimkl والكاميرات (RTSP) والنسخ الاحتياطي والاستعادة وكل الإعدادات.
 Everything works. Things you turned off stay off: Glassio never turns them back on.	كل شيء يعمل. ما أوقفته يبقى متوقفًا: لا يعيد Glassio تشغيله أبدًا.
@@ -705,18 +1252,20 @@ Find links with JustWatch	البحث عن الروابط عبر JustWatch
 Find the bridge	البحث عن الجسر
 Find the Hue bridge on this network and connect to it	البحث عن جسر Hue في هذه الشبكة والاتصال به
 Find them on your network, take them from Home Assistant, or add a link	ابحث عنها في شبكتك، أو خذها من Home Assistant، أو أضف رابطًا
-Fire TV doesn't let apps use its own ADB any more (Fire OS 7.6.6.9 / 8.1.0.3 and later), so "Allow Glassio" can't work there.	لم يعد Fire TV يسمح للتطبيقات باستخدام ADB الخاص به (Fire OS 7.6.6.9 / 8.1.0.3 وما بعدهما)، لذا لا يعمل "السماح لـ Glassio" هناك.
+Fire TV doesn't let apps use its own ADB any more (Fire OS 7.6.6.9 / 8.1.0.3 and later), so "Allow Glassio" can't work there. From a computer or phone with ADB, connected to this Fire TV, type once:	لم يعد Fire TV يسمح للتطبيقات باستخدام ADB الخاص به (Fire OS 7.6.6.9 / 8.1.0.3 وما بعدهما)، لذا لا يعمل "السماح لـ Glassio" هناك. من حاسوب أو هاتف يدعم ADB ومتصل بجهاز Fire TV هذا، اكتب مرة واحدة:
 Fire TV doesn't let apps use its own ADB: see the note above (from a computer, once)	لا يسمح Fire TV للتطبيقات باستخدام ADB الخاص به: راجع الملاحظة أعلاه (من حاسوب، مرة واحدة)
 First	الأول
 First row	الصف الأول
 Floating icons	أيقونات عائمة
 Floating icons, no dock	أيقونات عائمة، دون شريط
+Folder for your pictures and videos: {n} (copy with adb push, a file manager or a USB stick). The glass shows the picture; with a video it shows one frame of it.	مجلد صورك وفيديوهاتك: {n} (انسخ إليه عبر adb push أو مدير ملفات أو ذاكرة USB). يعرض الزجاج الصورة؛ ومع الفيديو يعرض إطارًا واحدًا منه.
 Follow another TV	اتباع تلفاز آخر
 Follow the picture's brightness	اتباع سطوع الصورة
 Follow the theme	اتباع السمة
 Follow videos	اتباع الفيديوهات
 Follow which TV?	اتباع أي تلفاز؟
 Following this TV	يتبع هذا التلفاز
+Following {n}: its setup comes over now	جارٍ اتباع {n}: تُنقل إعداداته الآن
 Follows	يتبع
 Follows another TV	يتبع تلفازًا آخر
 Fonts: Inter (SIL OFL) · Weather: Open-Meteo · This product uses the TMDB API but is not endorsed or certified by TMDB.	الخطوط: Inter (SIL OFL) · الطقس: Open-Meteo · يستخدم هذا المنتج واجهة TMDB API لكنه غير معتمد أو موثّق من TMDB.
@@ -725,6 +1274,8 @@ For your favourite teams' games or every game the widget shows	لمباريات 
 Forget	نسيان
 Forget the bridge	نسيان الجسر
 Forget them	نسيانها
+Found {n}: press the round button on the bridge, then Connect	تم العثور على {n}: اضغط الزر الدائري على الجسر ثم «اتصال»
+Found: {n}	تم العثور على: {n}
 Four digits	أربعة أرقام
 Four digits before this profile opens. A profile with a PIN in Nuvio uses that one by itself	أربعة أرقام قبل فتح هذا الملف الشخصي. الملف الذي له رمز PIN في Nuvio يستخدم ذلك الرمز تلقائيًا
 Four digits before this profile opens. Kept on this TV only	أربعة أرقام قبل فتح هذا الملف الشخصي. تُحفظ على هذا التلفاز فقط
@@ -732,22 +1283,22 @@ Frame	إطار
 Frames:	الإطارات:
 Free at pexels.com/api: sign in there, then copy your key. Kept on this TV only	مجاني في pexels.com/api: سجّل الدخول هناك ثم انسخ مفتاحك. يُحفظ على هذا التلفاز فقط
 Free at pixabay.com/api/docs: sign in there and your key shows on that page. Kept on this TV only	مجاني في pixabay.com/api/docs: سجّل الدخول هناك وسيظهر مفتاحك في تلك الصفحة. يُحفظ على هذا التلفاز فقط
-Free videos from pexels.com for the words below	مقاطع مجانية من pexels.com للكلمات أدناه
-Free videos from pexels.com for the words below. Needs your own Pexels key	مقاطع مجانية من pexels.com للكلمات أدناه. يتطلب مفتاح Pexels الخاص بك
-Free videos from pixabay.com for the same words	مقاطع مجانية من pixabay.com للكلمات نفسها
-Free videos from pixabay.com for the same words. Needs your own Pixabay key	مقاطع مجانية من pixabay.com للكلمات نفسها. يتطلب مفتاح Pixabay الخاص بك
+Free videos from pexels.com for the words below	فيديوهات مجانية من pexels.com للكلمات أدناه
+Free videos from pexels.com for the words below. Needs your own Pexels key	فيديوهات مجانية من pexels.com للكلمات أدناه. يتطلب مفتاح Pexels الخاص بك
+Free videos from pixabay.com for the same words	فيديوهات مجانية من pixabay.com للكلمات نفسها
+Free videos from pixabay.com for the same words. Needs your own Pixabay key	فيديوهات مجانية من pixabay.com للكلمات نفسها. يتطلب مفتاح Pixabay الخاص بك
 Free: pexels.com/api → Your API key. The same key brings Pexels' videos to the screensaver. Easier to paste from your phone (Manage from phone)	مجاني: pexels.com/api ← مفتاح API الخاص بك. المفتاح نفسه يجلب فيديوهات Pexels إلى شاشة التوقف. يسهل لصقه من هاتفك (التحكم عبر الهاتف)
 Free: pixabay.com/api/docs shows your key once you are signed in. The same key brings Pixabay's videos to the screensaver. Easier to paste from your phone (Manage from phone)	مجاني: تعرض صفحة pixabay.com/api/docs مفتاحك بعد تسجيل الدخول. المفتاح نفسه يجلب فيديوهات Pixabay إلى شاشة التوقف. لصقه من هاتفك أسهل (التحكم عبر الهاتف)
 Free: unsplash.com/developers → New application → Access Key. Easier to paste from your phone (Manage from phone)	مجاني: unsplash.com/developers → New application → Access Key. ولصقه أسهل من هاتفك (التحكم عبر الهاتف)
-From a computer or phone with ADB, connected to this Fire TV, type once:	من حاسوب أو هاتف يدعم ADB ومتصل بجهاز Fire TV هذا، اكتب مرة واحدة:
 From Glassio (GitHub) when it is on this TV, else the newest backup in Download/Glassio. Glassio restarts after	من Glassio (GitHub) إن كان موجودًا على هذا التلفاز، وإلا أحدث نسخة احتياطية في Download/Glassio. يُعاد تشغيل Glassio بعد ذلك
 From Home Assistant	من Home Assistant
-From Home Assistant: the one its automation sends; or one of your cameras here	من Home Assistant: الكاميرا التي يرسلها الأتمتة؛ أو إحدى كاميراتك هنا
+From Home Assistant: the one its automation sends; or one of your cameras here	من Home Assistant: الكاميرا التي ترسلها الأتمتة؛ أو إحدى كاميراتك هنا
 From the artwork	من الصورة الفنية
 From the dock's last row	من آخر صف في شريط التطبيقات
 From your Nuvio account	من حساب Nuvio الخاص بك
 From your Nuvio account ·	من حساب Nuvio الخاص بك ·
 From your phone (QR code)	من هاتفك (رمز QR)
+From {n} ·	من {n} ·
 Front Door	الباب الأمامي
 Frosted Glass	زجاج مصنفر
 Full webhook URL from your Home Assistant	رابط webhook الكامل من Home Assistant
@@ -775,9 +1326,10 @@ Glassio opens on its own after the TV turns on. The right to do so is given over
 Glassio opens when the TV starts	يفتح Glassio عند تشغيل التلفاز
 Glassio's buttons	أزرار Glassio
 Glassio's home screen, from any app	الشاشة الرئيسية لـ Glassio، من أي تطبيق
+Glassio's language	لغة Glassio
 Glassio's remote buttons and Hold Home (for TVs with the same kind of remote)	أزرار جهاز التحكم في Glassio والضغط المطول على Home (لأجهزة التلفاز ذات جهاز التحكم المماثل)
 Glassio's screens in this language, at once. Made by machine: tell us where the wording is wrong	شاشات Glassio بهذه اللغة فورًا. الترجمة آلية: أخبرنا بمواضع الصياغة الخاطئة
-Glassio's search: films, series, videos, songs	بحث Glassio: أفلام ومسلسلات ومقاطع فيديو وأغانٍ
+Glassio's search: films, series, videos, songs	بحث Glassio: أفلام ومسلسلات وفيديوهات وأغانٍ
 Glassio: shows the input itself (for TVs on plain Android, where the TV's app doesn't open it)	Glassio: يعرض المدخل بنفسه (لأجهزة التلفاز التي تعمل بـ Android العادي، حيث لا يفتحه تطبيق التلفاز)
 Glow	توهج
 Glow behind the selected logo	توهج خلف الشعار المحدد
@@ -805,7 +1357,7 @@ HEVC videos	فيديوهات HEVC
 Hidden	مخفي
 Hidden titles	العناوين المخفية
 Hidden titles · pick one to show it again	العناوين المخفية · اختر عنوانًا لإظهاره مجددًا
-Hidden videos	المقاطع المخفية
+Hidden videos	الفيديوهات المخفية
 Hidden while you browse the apps	مخفي أثناء تصفح التطبيقات
 Hide from dock	إخفاء من شريط التطبيقات
 Hide the dock	إخفاء شريط التطبيقات
@@ -844,13 +1396,15 @@ How colourful the lights are	درجة تلوّن الإضاءات
 How dark the picture behind it is	درجة تعتيم الصورة خلفها
 How far and how strong it is	مدى امتداده وقوته
 How it works: Nuvio Legacy writes what you play to the TV's log (title, episode, how far). Glassio reads that log through the TV's own debugging connection (ADB), so this needs ADB once: System → TV access (ADB). Nothing leaves the TV.	طريقة العمل: يكتب Nuvio Legacy ما تشغّله في سجل التلفاز (العنوان والحلقة ومدى التقدم). ويقرأ Glassio هذا السجل عبر اتصال التصحيح الخاص بالتلفاز (ADB)، لذا يلزم تفعيل ADB مرة واحدة: النظام → الوصول إلى التلفاز (ADB). لا يغادر أي شيء التلفاز.
+How long a game's alert stays before it goes by itself	المدة التي يبقى فيها تنبيه المباراة قبل أن يختفي تلقائيًا
+How long a prayer's alert stays before it goes by itself	المدة التي يبقى فيها تنبيه الصلاة قبل أن يختفي تلقائيًا
 How long the island stays once nothing plays (it comes back when a song plays, or with ▲)	مدة بقاء الجزيرة بعد توقف التشغيل (تعود عند تشغيل أغنية، أو بالضغط على ▲)
 How long the lights take to follow a video (a new title's colours come at once)	المدة التي تستغرقها الإضاءات لتتبع الفيديو (تظهر ألوان العنوان الجديد فورًا)
 How loud the trailers play (the TV's own volume stays as it is)	مستوى صوت الإعلانات التشويقية (يبقى مستوى صوت التلفاز كما هو)
 How many cards fit across a row at first (posters are narrower: more of them show)	عدد البطاقات التي تتسع في الصف في البداية (الملصقات أضيق: فيظهر منها عدد أكبر)
 How many rows show at once (1 or 2): an app's other rows come in with ▲ / ▼	عدد الصفوف الظاهرة معًا (1 أو 2): وتظهر بقية صفوف التطبيق بالضغط على ▲ / ▼
 How many titles in progress open the carousel	عدد العناوين قيد المتابعة التي تفتتح العرض الدوّار
-How much the glass digits show: lower is clearer glass (Still / Dynamic / Frosted / Clear looks)	مدى ظهور تفاصيل الزجاج: الأقل يعني زجاجًا أوضح (أنماط ثابت / ديناميكي / مصنفر / شفاف)
+How much the glass digits show: lower is clearer glass (Still / Dynamic / Frosted / Clear looks)	مدى ظهور الأرقام الزجاجية: الأقل يعني زجاجًا أصفى (مظاهر الثابت / الديناميكي / المصنفر / الشفاف)
 How much the rim bends what is behind it (0 = flat)	مدى انحناء الحافة لما خلفها (0 = مسطح)
 How often the lights follow a video	عدد مرات تتبع الإضاءات للفيديو
 How strong the colour is, everywhere it shows: lower lets the picture show through	مدى شدة اللون في كل موضع يظهر فيه: القيمة الأقل تُظهر الصورة من خلاله
@@ -870,6 +1424,7 @@ Icon colour	لون الأيقونة
 Icon from a link	أيقونة من رابط
 Icon from my phone (Manage from phone)	أيقونة من هاتفي (التحكم عبر الهاتف)
 Icon in the dock	أيقونة في شريط التطبيقات
+Icon link for {n}	رابط الأيقونة لـ {n}
 Icon pack	حزمة الأيقونات
 Icon packs: install any Android TV / Projectivy icon pack from Google Play, then choose it above. Every app takes the pack's icon; you can still change single apps.	حزم الأيقونات: ثبّت أي حزمة أيقونات لـ Android TV / Projectivy من Google Play ثم اخترها أعلاه. يأخذ كل تطبيق أيقونة الحزمة، ويمكنك تغيير تطبيقات بعينها.
 Icon size	حجم الأيقونات
@@ -879,12 +1434,14 @@ Icons	الأيقونات
 Icons at rest	الأيقونات غير المحددة
 Idle time on the launcher	مدة الخمول في الشاشة الرئيسية
 Import icons from the folder	استيراد الأيقونات من المجلد
+Imported {n} icons	تم استيراد {n} من الأيقونات
 In a Jellyfin app signed in to this server: your profile → Quick Connect, then enter the code (or scan this). This closes by itself.	في تطبيق Jellyfin مسجَّل الدخول إلى هذا الخادم: ملفك الشخصي → Quick Connect، ثم أدخل الرمز (أو امسح هذا الرمز). تُغلق هذه النافذة تلقائيًا.
-In another app or the screensaver, the background video is let go after a few seconds and taken again on the way back: less memory used on a small TV	في تطبيق آخر أو في شاشة التوقف، يُحرَّر مقطع الخلفية بعد ثوانٍ ويُعاد عند الرجوع: ذاكرة أقل على التلفاز الصغير
+In another app or the screensaver, the background video is let go after a few seconds and taken again on the way back: less memory used on a small TV	في تطبيق آخر أو في شاشة التوقف، يُحرَّر فيديو الخلفية بعد ثوانٍ ويُعاد عند الرجوع: ذاكرة أقل على التلفاز الصغير
 In Auto or Lite: when moving around is slow for a while, Glassio lowers one performance setting, keeps it only if it helped, and raises it again after days of smoothness. Never a setting you set	في الوضع التلقائي أو الخفيف: عندما يبطؤ التنقل لفترة، يخفض Glassio إعدادًا واحدًا من إعدادات الأداء، ويبقيه فقط إن ساعد، ثم يرفعه مجددًا بعد أيام من السلاسة. لا يمسّ أبدًا إعدادًا ضبطته بنفسك
 In Glassio's music folder. Send mp3, m4a, ogg, flac or wav files from Manage from phone → Background & screensaver → Music	في مجلد الموسيقى في Glassio. أرسل ملفات mp3 أو m4a أو ogg أو flac أو wav من التحكم عبر الهاتف → الخلفية وشاشة التوقف → الموسيقى
 In its own colour	بلونه الخاص
 In place	في مكانها
+In plain words, with what to do. Sends these checks, memory and speed (no names or addresses) to Google	بكلمات بسيطة مع ما يجب فعله. يرسل هذه الفحوص والذاكرة والسرعة (دون أسماء أو عناوين) إلى Google
 In the carousel	في العرض الدوّار
 In the carousel. The Library's row: Continue Watching in the Library, below	في العرض الدوّار. أما صف المكتبة: متابعة المشاهدة في المكتبة، أدناه
 In the colour	باللون
@@ -916,7 +1473,7 @@ Instead of the title's page: the Nuvio app starts it and picks the source by its
 Intensity	الشدة
 IP address	عنوان IP
 Island	الجزيرة
-It goes away on its own after this (Back or holding Home again closes it sooner)	تختفي تلقائيًا بعد هذه المدة (رجوع أو الضغط المطول على Home مرة أخرى يغلقها أسرع)
+It goes away on its own after this (Back or holding Home again closes it sooner)	تختفي تلقائيًا بعد هذه المدة (Back أو الضغط المطول على Home مرة أخرى يغلقها أسرع)
 It is off: without it no service is found for a title	هو متوقف: وبدونه لا يتم العثور على أي خدمة للعنوان
 It is the TV's screensaver now	إنها الآن شاشة توقف التلفاز
 It is the TV's screensaver: choose another one first	إنها شاشة توقف التلفاز: اختر نوعًا آخر أولًا
@@ -940,7 +1497,7 @@ Joined to the top	ملتصق بالأعلى
 just now	الآن
 Keep accounts the same	إبقاء الحسابات متطابقة
 Keep Glassio the same on all your TVs	إبقاء Glassio متطابقًا على كل أجهزة التلفاز
-Keep Glassio the same on all your TVs: one is the main TV, the others follow it over your home network, live or when you press Sync now.	إبقاء Glassio متطابقًا على كل أجهزة التلفاز: يكون أحدها التلفاز الرئيسي وتتبعه الأخرى عبر شبكتك المنزلية، مباشرةً أو عند الضغط على مزامنة الآن.
+Keep Glassio the same on all your TVs: one is the main TV, the others follow it over your home network, live or when you press Sync now. Sign-ins and HDMI inputs never move (sign in on each TV). Performance, keys, Hue, cameras, remote buttons and the lock move only if you turn them on.	إبقاء Glassio متطابقًا على كل أجهزة التلفاز: يكون أحدها التلفاز الرئيسي وتتبعه الأخرى عبر شبكتك المنزلية، مباشرةً أو عند الضغط على مزامنة الآن. لا تُنقل تسجيلات الدخول ومداخل HDMI أبدًا (سجّل الدخول على كل تلفاز). ولا تُنقل إعدادات الأداء والمفاتيح وHue والكاميرات وأزرار جهاز التحكم والقفل إلا إذا شغّلت ذلك.
 Keep the page on	إبقاء الصفحة مفتوحة
 Keep the words searched	حفظ كلمات البحث
 Keep videos on the TV	الاحتفاظ بالفيديوهات على التلفاز
@@ -953,10 +1510,11 @@ Large	كبير
 Large clock	ساعة كبيرة
 Large clock in this colour	الساعة الكبيرة بهذا اللون
 Large clock on the screensaver	ساعة كبيرة على شاشة التوقف
-Large: the titles and the videos as big as fits above the dock with both rows whole. Standard: the smaller cards	كبير: العناوين والمقاطع بأكبر حجم يتسع له ما فوق شريط التطبيقات مع ظهور الصفّين كاملين. قياسي: البطاقات الأصغر
+Large: the titles and the videos as big as fits above the dock with both rows whole. Standard: the smaller cards	كبير: العناوين والفيديوهات بأكبر حجم يتسع له ما فوق شريط التطبيقات مع ظهور الصفّين كاملين. قياسي: البطاقات الأصغر
 Largest file	أكبر ملف
 Last	الأخير
 Last crash	آخر انهيار
+Last synced {n}	آخر مزامنة {n}
 Lately	مؤخرًا
 Layout	التخطيط
 Leave out cinema recordings	استبعاد تسجيلات السينما
@@ -965,7 +1523,7 @@ Left	يسار
 Left (column)	اليسار (عمود)
 Left shade	التظليل الأيسر
 Left, like Apple TV	اليسار، كما في Apple TV
-Let the video go while away	تحرير المقطع أثناء الابتعاد
+Let the video go while away	تحرير الفيديو أثناء الابتعاد
 Libraries in the carousel	المكتبات في العرض الدوّار
 Library look	مظهر المكتبة
 Library rows	صفوف المكتبة
@@ -975,7 +1533,7 @@ Lights	الإضاءات
 Lights & areas	الإضاءات والمناطق
 Lights back as they were	إعادة الإضاءات كما كانت
 Lights that follow the screen	إضاءات تتبع الشاشة
-Like a MacBook's notch, instead of floating below the top	كحدّة شاشة MacBook، بدلًا من أن تطفو أسفل الأعلى
+Like a MacBook's notch, instead of floating below the top	كنتوء شاشة MacBook، بدلًا من أن تطفو تحت الحافة العليا
 Like Apple TV	كما في Apple TV
 Like Apple TV: each title shows several of its pictures (needs the TMDB token)	كما في Apple TV: يعرض كل عنوان عدة صور له (يتطلب رمز TMDB المميّز)
 Like Apple's	مثل Apple
@@ -992,8 +1550,9 @@ Live view in the menu, like Apple TV (◀ ▶ switches camera)	عرض مباشر
 Living room	غرفة المعيشة
 Lock & release	القفل وإلغاؤه
 Lock an app: hold OK on it in the dock → Lock. It then asks for the code when opened from Glassio: ▲ ▼ change a digit, ◀ ▶ move, and it opens as soon as the code is right.	لقفل تطبيق: اضغط مطولًا على OK عليه في شريط التطبيقات → قفل. سيطلب الرمز عند فتحه من Glassio: ▲ ▼ لتغيير الرقم، ◀ ▶ للتنقل، ويُفتح بمجرد إدخال الرمز الصحيح.
-Locked and hidden videos	المقاطع المقفلة والمخفية
+Locked and hidden videos	الفيديوهات المقفلة والمخفية
 Locked app: its channels don't show	تطبيق مقفل: لا تظهر قنواته
+Login for {n}	بيانات الدخول لـ {n}
 Logo	الشعار
 Logo image, plain text, or nothing	صورة الشعار، أو نص عادي، أو لا شيء
 Logo only	الشعار فقط
@@ -1005,7 +1564,7 @@ Look, menu & widgets	المظهر والقائمة والأدوات
 Looking for Glassio on your network…	جارٍ البحث عن Glassio في شبكتك…
 Looks at the latest release on GitHub	يفحص أحدث إصدار على GitHub
 Looks for the Hue bridge on this network	يبحث عن جسر Hue في هذه الشبكة
-Loops one	يكرّر مقطعًا واحدًا
+Loops one	يكرّر فيديو واحدًا
 Lower	أدنى
 Lyrics	كلمات الأغاني
 Lyrics sources	مصادر كلمات الأغاني
@@ -1017,16 +1576,17 @@ Make one	إنشاء واحد
 Manage from phone	التحكم عبر الهاتف
 Manual	يدوي
 Many icons at once: copy <package>.png files (e.g. com.netflix.ninja.png) into the icon folder below, then Import.	عدة أيقونات دفعة واحدة: انسخ ملفات <package>.png (مثل com.netflix.ninja.png) إلى مجلد الأيقونات أدناه ثم اضغط استيراد.
-Mark them all as seen	تعليمها جميعًا كمقروءة
+Mark them all as seen	تمييز الكل كمُشاهَد
 Match alerts	تنبيهات المباريات
 Matches	المباريات
 Maximum	الحد الأقصى
 Maximum (original)	الحد الأقصى (الأصلية)
+Memory: Glassio {n} MB (Java {n}, native {n})	الذاكرة: Glassio {n} ميغابايت (Java {n}، native {n})
 Menu	القائمة
 Menu & themes	القائمة والسمات
 Menu items	عناصر القائمة
 Menu order	ترتيب القائمة
-Menu → Camera goes straight to the cameras page instead of the live card	القائمة ← الكاميرا تنتقل مباشرة إلى صفحة الكاميرات بدلًا من البطاقة الحية
+Menu → Camera goes straight to the cameras page instead of the live card	القائمة ← الكاميرا تنتقل مباشرة إلى صفحة الكاميرات بدلًا من البطاقة المباشرة
 Menu's Camera opens the whole screen	كاميرا القائمة تفتح الشاشة كاملة
 Message	الرسالة
 Middle	المنتصف
@@ -1080,10 +1640,11 @@ Needs your own background (not Title backdrops) and the dock at the bottom: then
 Neither Spotify nor SoundCloud is on this TV	لا يوجد Spotify ولا SoundCloud على هذا التلفاز
 Netflix (one by one)	Netflix (واحدًا واحدًا)
 Netflix, Apple TV, Prime Video, Disney+: the ones on this TV that have the title in your country (JustWatch)	Netflix وApple TV وPrime Video وDisney+: المتوفرة على هذا التلفاز والتي يتوفر فيها العنوان في بلدك (JustWatch)
-Never sent	لا تُرسل أبدًا
+Network	الشبكة
 Never synced: Nuvio, Stremio, Trakt and Simkl sign-ins. Each of them hands one TV a sign-in that the next use replaces: shared, the two TVs would sign each other out. Sign in on each TV once.	لا تتم مزامنتها أبدًا: تسجيلات الدخول إلى Nuvio وStremio وTrakt وSimkl. كل منها يمنح تلفازًا واحدًا تسجيل دخول يستبدله الاستخدام التالي: ولو شُورك لأخرج التلفازان بعضهما من الحساب. سجّل الدخول على كل تلفاز مرة واحدة.
 New	جديد
 New code	رمز جديد
+New in Glassio {n}: used once, a setting is no longer marked	الجديد في Glassio {n}: بعد استخدام الإعداد مرة واحدة تزول علامته
 New mix	مزيج جديد
 New mix every	مزيج جديد كل
 New PIN	رمز PIN جديد
@@ -1091,7 +1652,7 @@ New settings	إعدادات جديدة
 New titles first	العناوين الجديدة أولًا
 Next to Play (Apple TV buttons). Hold OK on Play has Trailer too	بجانب Play (أزرار Apple TV). والضغط المطول على OK على Play يتضمن الإعلان التشويقي أيضًا
 Next to the settings button	بجانب زر الإعدادات
-Next video when one ends	المقطع التالي عند انتهاء المقطع
+Next video when one ends	الفيديو التالي عند انتهاء الفيديو
 No add-ons yet	لا توجد إضافات بعد
 No app on this TV has published channels yet. Open YouTube, Netflix… once and come back.	لم ينشر أي تطبيق على هذا التلفاز قنوات بعد. افتح YouTube أو Netflix… مرة واحدة ثم عد.
 No background	بلا خلفية
@@ -1108,6 +1669,7 @@ No hidden titles	لا توجد عناوين مخفية
 No limit	بلا حد
 No main TV found. On the other TV: Settings → System → Sync between TVs → This TV → Main TV (both on the same network)	لم يتم العثور على تلفاز رئيسي. على التلفاز الآخر: الإعدادات → النظام → المزامنة بين أجهزة التلفاز → هذا التلفاز → التلفاز الرئيسي (على الشبكة نفسها)
 No music files yet: send them from Manage from phone	لا توجد ملفات موسيقى بعد: أرسلها من التحكم عبر الهاتف
+No new icons. Folder: {n}	لا توجد أيقونات جديدة. المجلد: {n}
 No photo on screen yet	لا توجد صورة على الشاشة بعد
 No results	لا توجد نتائج
 No rows of its own · OK → Rows from	لا صفوف خاصة به · OK ← صفوف من
@@ -1130,12 +1692,15 @@ Not allowed yet: press OK, then Always allow on the TV	غير مسموح بعد:
 Not available in this build	غير متاح في هذا الإصدار
 Not chosen yet: your Nuvio profile's picture shows (the sliders without one). Add your own from your phone (QR code) or a link	لم تُختر بعد: تظهر صورة ملفك الشخصي في Nuvio (أو المنزلقات إن لم تكن هناك صورة). أضف صورتك من هاتفك (رمز QR) أو من رابط
 Not needed while Glassio is the TV screensaver	غير لازم ما دام Glassio هو شاشة توقف التلفاز
+Not only the selected one: every icon's glass bends the picture at its rim. More work for the TV	ليست المحددة فقط: زجاج كل أيقونة يحني الصورة عند حافته. عمل أكثر على التلفاز
 Not set (the Hue app shows it: Settings → Bridges)	غير محدد (يعرضه تطبيق Hue: Settings → Bridges)
 Not synced with another TV	غير متزامن مع تلفاز آخر
 Not working	لا يعمل
 Nothing playing: the app's player	لا يوجد تشغيل: مشغّل التطبيق
 Nothing yet. Glassio only adjusts in Auto or Lite, after moves were slow for a while.	لا شيء بعد. يضبط Glassio نفسه فقط في الوضع التلقائي أو الخفيف، بعد بطء التنقل لفترة.
 Nothing: apps that were off before stay as they are	لا شيء: تبقى التطبيقات التي كانت متوقفة سابقًا كما هي
+Now the TV uses {n}	يستخدم التلفاز الآن {n}
+Now: {n}	الآن: {n}
 Nuvio account	حساب Nuvio
 Nuvio account connected	تم ربط حساب Nuvio
 Nuvio and Stremio	Nuvio وStremio
@@ -1158,7 +1723,7 @@ Off by itself: one failed to play on this TV (a green or black picture). Only H.
 Off in Performance and Lite (its model needs memory a light TV doesn't have)	متوقف في وضعي الأداء والخفيف (نموذجه يحتاج ذاكرة لا يملكها تلفاز خفيف)
 Off while the type is the TV's screensaver app (another process). On: the type becomes Videos, shown on the home screen itself	متوقف عندما يكون النوع تطبيق شاشة توقف التلفاز (عملية أخرى). عند التشغيل: يصبح النوع «الفيديوهات» ويُعرض على الشاشة الرئيسية نفسها
 Off: any device at home can show the pop-up. On: Home Assistant adds the header X-Glassio-Token (or ?token= in the link)	إيقاف: يمكن لأي جهاز في المنزل إظهار النافذة. تشغيل: يضيف Home Assistant الترويسة X-Glassio-Token (أو ?token= في الرابط)
-Off: holding OK locks a video, as always. On: a small menu to keep it or never show it again	عند الإيقاف: الضغط المطوّل على OK يثبّت المقطع كالمعتاد. عند التشغيل: قائمة صغيرة للاحتفاظ به أو عدم عرضه مجددًا
+Off: holding OK locks a video, as always. On: a small menu to keep it or never show it again	عند الإيقاف: الضغط المطوّل على OK يقفل الفيديو كالمعتاد. عند التشغيل: قائمة صغيرة للاحتفاظ به أو عدم عرضه مجددًا
 Off: only the icons, no glass behind them	إيقاف: الأيقونات فقط، دون زجاج خلفها
 Off: the trailers play muted	إيقاف: تُشغَّل الإعلانات التشويقية بصمت
 Office	المكتب
@@ -1169,10 +1734,12 @@ OK on a title	OK على عنوان
 OK on one: show it now, or take it out	OK على أي منها: اعرضها الآن أو أزلها
 OK picks an app up, ◀ ▶ moves it, OK puts it down. Hold OK (or Menu) for its options.	OK لالتقاط تطبيق، ◀ ▶ لنقله، OK لإفلاته. اضغط مطولًا على OK (أو Menu) لخياراته.
 OK: choose	OK: اختيار
-OK: Put it back	موافق: إرجاعه
+OK: Put it back	OK: إرجاعه
 On	تشغيل
+On or off, and the country the TV is seen from (asked of Cloudflare while the menu is open)	مفعّل أو متوقف، والبلد الذي يظهر منه التلفاز (يُستعلم من Cloudflare أثناء فتح القائمة)
 On pictures and photos with open sky (yours too): what stands in front (a mountain, a tower, a tree) covers the lower part of the large clock. Worked out on the TV, once per photo (a 33 MB model is downloaded the first time)	على الصور ذات السماء المفتوحة (صورك أيضًا): ما يقف في المقدمة (جبل أو برج أو شجرة) يغطي الجزء السفلي من الساعة الكبيرة. يُحسب على التلفاز مرة لكل صورة (ويُنزَّل نموذج حجمه 33 MB في المرة الأولى)
 On screen	على الشاشة
+On screen for	مدة الظهور
 On the board: OK uses a widget, hold OK for its size, look, colour and options · the ✥ above the board moves them	على لوحة الأدوات: OK يستخدم الأداة، والضغط المطوّل على OK لحجمها ومظهرها ولونها وخياراتها · ✥ أعلى اللوحة ينقلها
 On the home screen	على الشاشة الرئيسية
 On the home screen too	وفي الشاشة الرئيسية أيضًا
@@ -1188,14 +1755,14 @@ On: accounts and keys (Nuvio, Trakt, Simkl, Stremio, TMDB, Home Assistant, Hue, 
 On: following your music apps	تشغيل: يتابع تطبيقات الموسيقى لديك
 On: it starts in every app when the TV is idle, not only on the home screen	تشغيل: يبدأ في كل تطبيق عندما يكون التلفاز خاملًا، وليس في الشاشة الرئيسية فقط
 On: its rows. Off: its player (also with nothing playing)	تشغيل: صفوفه. إيقاف: مشغّله (حتى عند عدم تشغيل شيء)
+On: only requests with X-Glassio-Token: {n}	مشغّل: الطلبات التي تحمل X-Glassio-Token: {n} فقط
 On: the exact open apps, while USB debugging is on. Off, or with USB debugging off: the apps used lately, no ADB needed	تشغيل: التطبيقات المفتوحة بدقة، ما دام تصحيح USB مفعّلًا. إيقاف، أو مع إيقاف تصحيح USB: التطبيقات المستخدمة مؤخرًا، دون الحاجة إلى ADB
-On: the next video when each ends, fading through black like the screensaver (the order: Screensaver · Videos → Shuffle). Off: the same video on a loop	عند التشغيل: المقطع التالي عند انتهاء كل مقطع، مع تلاشٍ عبر الأسود كشاشة التوقف (الترتيب: شاشة التوقف · الفيديوهات ← عشوائي). عند الإيقاف: المقطع نفسه بشكل متكرر
-Once a day Glassio says this TV is here (its version and the TV's model, a random number for this install; no address, nothing you watch), so the number of people using it is known	مرة يوميًا يُبلغ Glassio بوجود هذا التلفاز (إصداره وطراز التلفاز ورقم عشوائي لهذا التثبيت؛ دون عنوان أو أي شيء تشاهده)، ليُعرف عدد مستخدميه
+On: the next video when each ends, fading through black like the screensaver (the order: Screensaver · Videos → Shuffle). Off: the same video on a loop	عند التشغيل: الفيديو التالي عند انتهاء كل فيديو، مع تلاشٍ عبر الأسود كشاشة التوقف (الترتيب: شاشة التوقف · الفيديوهات ← عشوائي). عند الإيقاف: الفيديو نفسه بشكل متكرر
 One by one, top left (like Netflix)	واحدًا تلو الآخر، أعلى اليسار (كما في Netflix)
 One colour	لون واحد
 One colour for the look: through all the glass (dock, icons, menus, island, panels), and the floating icons' plain plates. From the list, or the colour of the picture, video or title behind	لون واحد للمظهر: على كل الزجاج (شريط التطبيقات، الأيقونات، القوائم، الجزيرة، اللوحات)، وعلى اللوحات العادية للأيقونات العائمة. من القائمة، أو لون الصورة أو الفيديو أو العنوان في الخلف
 One Inputs icon (move, hide and change it like an app): its inputs show above the dock, like the Music icon's music apps. Hold OK on an input there: its icon, order, hide	أيقونة مداخل واحدة (انقلها أو أخفها أو غيّرها كأي تطبيق): تظهر مداخلها فوق شريط التطبيقات، كتطبيقات الموسيقى في أيقونة الموسيقى. اضغط مطولًا على OK على مدخل هناك: أيقونته وترتيبه وإخفاؤه
-One library for the screensaver and the background: collections, your videos, quality, shuffle, locked and hidden videos	مكتبة واحدة لشاشة التوقف والخلفية: المجموعات، مقاطعك، الجودة، الترتيب العشوائي، المقاطع المقفلة والمخفية
+One library for the screensaver and the background: collections, your videos, quality, shuffle, locked and hidden videos	مكتبة واحدة لشاشة التوقف والخلفية: المجموعات، فيديوهاتك، الجودة، الترتيب العشوائي، الفيديوهات المقفلة والمخفية
 One look for the dock, the icons and the menu. Black ones keep the dock clear (matte)	مظهر واحد لشريط التطبيقات والأيقونات والقائمة. تبقي الأنماط السوداء شريط التطبيقات شفافًا (غير لامع)
 One player	المشغّل الواحد
 One row	صف واحد
@@ -1224,6 +1791,7 @@ Open app	فتح التطبيق
 Open Glassio when the TV starts	فتح Glassio عند تشغيل التلفاز
 Open Nuvio > Add-ons > Manage from phone first	افتح Nuvio > Add-ons > Manage from phone أولًا
 Open on what I just watched	الفتح على ما شاهدته للتو
+Open Settings → System → Manage from phone, scan the QR code, then pick {n}	افتح الإعدادات → النظام → التحكم عبر الهاتف، وامسح رمز QR، ثم اختر {n}
 Open titles in	فتح العناوين في
 Open where it was watched	الفتح حيث شوهد
 Opening a title	فتح عنوان
@@ -1239,7 +1807,7 @@ Order of the list	ترتيب القائمة
 Original	الأصلي
 Original (whole picture)	الأصلي (الصورة كاملة)
 Other accounts	حسابات أخرى
-Other apps (YouTube, Netflix, Apple TV…) keep their Continue Watching private on Google TV; only the system launcher may read it.	تحتفظ التطبيقات الأخرى (YouTube وNetflix وApple TV…) بمتابعة المشاهدة الخاصة بها بشكل خاص على Google TV؛ ولا يستطيع قراءتها سوى مشغّل النظام.
+Other apps (YouTube, Netflix, Apple TV…) keep their Continue Watching private on Google TV; only the system launcher may read it.	تحتفظ التطبيقات الأخرى (YouTube وNetflix وApple TV…) بمتابعة المشاهدة الخاصة بها بشكل خاص على Google TV؛ ولا يستطيع قراءتها سوى تطبيق الشاشة الرئيسية للنظام.
 Other TVs & backups	أجهزة تلفاز أخرى ونسخ احتياطية
 Over other apps	فوق التطبيقات الأخرى
 Over the background	فوق الخلفية
@@ -1259,6 +1827,7 @@ Pexels words	كلمات Pexels
 Philips Hue lights in the colours of what's on screen: the backdrop, the poster or the logo, videos and trailers, the music's artwork	إضاءات Philips Hue بألوان ما يظهر على الشاشة: الخلفية أو الملصق أو الشعار، والفيديوهات والإعلانات التشويقية، وصورة الموسيقى
 Philips Hue lights in the colours of what's on screen: the backdrop, the poster or the logo, videos, the music's artwork	إضاءات Philips Hue بألوان ما يظهر على الشاشة: الخلفية أو الملصق أو الشعار، والفيديوهات، وصورة الموسيقى
 Photo	صورة
+Photo {n}	صورة {n}
 Photos	الصور
 Photos (4K)	الصور (4K)
 Photos from	الصور من
@@ -1281,7 +1850,7 @@ PIN set for this profile	تم تعيين رمز PIN لهذا الملف الشخ
 Pinned camera	كاميرا مثبّتة
 Pixabay key	مفتاح Pixabay
 Place & size	المكان والحجم
-Place and credit	المكان والشكر والتقدير
+Place and credit	المكان والمصوّر
 placed around the TV	موضوعة حول التلفاز
 Plain	عادي
 Plates	اللوحات
@@ -1325,7 +1894,6 @@ Press: something else	الضغطة: شيء آخر
 Pressing past the first or last icon nudges it, like tvOS	الضغط بعد الأيقونة الأولى أو الأخيرة يهزّ الشريط قليلًا، كما في tvOS
 Preview now	معاينة الآن
 Privacy: github.com/	الخصوصية: github.com/
-Problems Glassio finds	المشكلات التي يكتشفها Glassio
 Profile	الملف الشخصي
 Profile name	اسم الملف الشخصي
 Profiles	الملفات الشخصية
@@ -1354,13 +1922,14 @@ Red cards	البطاقات الحمراء
 Refresh catalogs	تحديث الكتالوجات
 Reload carousel now	إعادة تحميل العرض الدوّار الآن
 Reload to apply	أعد التحميل للتطبيق
-Remote & phone	الريموت والهاتف
+Remote & phone	جهاز التحكم والهاتف
 Remote buttons	أزرار جهاز التحكم
 Remote mapping	تعيين أزرار جهاز التحكم
 Remove add-on	إزالة الإضافة
 Remove the picture	إزالة الصورة
 Remove the PIN	إزالة رمز PIN
 Remove this button	إزالة هذا الزر
+Remove {n}?	إزالة {n}؟
 Replace every setting on this TV?	استبدال كل الإعدادات على هذا التلفاز؟
 Reset pictures picked per title	إعادة ضبط الصور المختارة لكل عنوان
 Reset to the original icon	إعادة ضبط الأيقونة الأصلية
@@ -1368,11 +1937,14 @@ Resolution of the picture the glass bends (higher = crisper glass, more memory)	
 Restore	استعادة
 Restore and restart	استعادة وإعادة التشغيل
 Restore backup	استعادة النسخة الاحتياطية
+Restore failed: {n}	فشلت الاستعادة: {n}
+Restored ({n} parts). Restarting…	تمت الاستعادة (الأجزاء: {n}). جارٍ إعادة التشغيل…
 Right	يمين
 Right, by Settings	اليمين، بجانب الإعدادات
 Room	الغرفة
 Room between icons	المسافة بين الأيقونات
 Round	دائري
+Row above every app	الصف فوق كل التطبيقات
 Row in the menu	صف في القائمة
 Row size	حجم الصف
 Rows	الصفوف
@@ -1384,7 +1956,7 @@ rtsp://user:password@ip:554/… , an HLS (.m3u8) or video link	rtsp://user:passw
 Run setup again	تشغيل الإعداد مرة أخرى
 Runs on its own every 30 minutes	يعمل تلقائيًا كل 30 دقيقة
 Same colours everywhere	الألوان نفسها في كل مكان
-Same video as the screensaver	المقطع نفسه في شاشة التوقف
+Same video as the screensaver	الفيديو نفسه في شاشة التوقف
 Saved. Allow TV access (ADB) so the TV lets Glassio open	تم الحفظ. اسمح بالوصول إلى التلفاز (ADB) لكي يسمح التلفاز بفتح Glassio
 Saved:	تم الحفظ:
 Scan a QR code with your phone and approve	امسح رمز QR بهاتفك ووافق
@@ -1417,10 +1989,8 @@ Selected icon	الأيقونة المحددة
 Selected in the dock: nothing until OK opens the board, or your widgets in a row above the dock, like an app's rows	عند تحديدها في شريط التطبيقات: لا شيء حتى يفتح OK اللوحة، أو أدواتك في صف فوق شريط التطبيقات، مثل صفوف التطبيق
 Selection	التحديد
 Send a test event	إرسال حدث تجريبي
-Send crash reports by themselves	إرسال تقارير الأعطال تلقائيًا
 Send Nuvio playback	إرسال تشغيل Nuvio
 Sends title, type and id as JSON	يرسل العنوان والنوع والمعرّف بصيغة JSON
-Sent by themselves	تُرسل تلقائيًا
 Service apps	تطبيقات الخدمات
 Services	الخدمات
 Services first	الخدمات أولًا
@@ -1430,6 +2000,7 @@ Settings	الإعدادات
 Settings background	خلفية الإعدادات
 Settings button	زر الإعدادات
 Settings button picture	صورة زر الإعدادات
+Settings, the Hue lights or a search in a few words, typed or spoken: "a smaller dock", "living room lights at 30 %"	الإعدادات أو أضواء Hue أو بحث في بضع كلمات، كتابةً أو نطقاً: "شريط أصغر"، "أضواء الصالة على 30 %"
 Shape	الشكل
 Shape & size	الشكل والحجم
 Shape and size, colour, the selected icon, their place, and what else takes their colour	الشكل والحجم، واللون، والأيقونة المحددة، ومكانها، وما يأخذ لونها غير ذلك
@@ -1446,6 +2017,7 @@ Show	إظهار
 Show a hint	إظهار تلميح
 Show a note when synced	إظهار ملاحظة عند المزامنة
 Show again	اعرضه مجددًا
+Show all again ({n})	إظهار الكل من جديد ({n})
 Show Apps folder	إظهار مجلد التطبيقات
 Show clock	إظهار الساعة
 Show code	إظهار الرمز
@@ -1473,10 +2045,10 @@ Shows the pop-up now with your camera	يعرض النافذة المنبثقة �
 Shuffle	عشوائي
 Shuffle all catalogs	ترتيب عشوائي لكل الكتالوجات
 Shuffle button	زر العشوائي
-Shuffle button repeats a song	زر الخلط يكرر الأغنية
+Shuffle button repeats a song	زر العشوائي يكرر الأغنية
 Shuffle my pictures	ترتيب عشوائي لصوري
 Shuffle photos	ترتيب عشوائي للصور
-Shuffle the carousel	خلط العرض الدوّار
+Shuffle the carousel	ترتيب عشوائي للعرض الدوّار
 Sideways	جانبيًا
 Sign in first	سجّل الدخول أولًا
 Sign in to Nuvio first (Accounts & profiles)	سجّل الدخول إلى Nuvio أولًا (الحسابات والملفات الشخصية)
@@ -1484,7 +2056,7 @@ Sign in to Nuvio first (Connections)	سجّل الدخول إلى Nuvio أولً
 Sign in with a password	تسجيل الدخول بكلمة المرور
 Sign in with email	تسجيل الدخول بالبريد الإلكتروني
 Sign out	تسجيل الخروج
-Sign-ins and HDMI inputs never move (sign in on each TV). Performance, keys, Hue, cameras, remote buttons and the lock move only if you turn them on.	لا تُنقل تسجيلات الدخول ومداخل HDMI أبدًا (سجّل الدخول على كل تلفاز). ولا تُنقل إعدادات الأداء والمفاتيح وHue والكاميرات وأزرار جهاز التحكم والقفل إلا إذا شغّلت ذلك.
+Sign out of {n}?	تسجيل الخروج من {n}؟
 Sign-ins in backups	تسجيلات الدخول في النسخ الاحتياطية
 Signed in	تم تسجيل الدخول
 Signed out of Jellyfin	تم تسجيل الخروج من Jellyfin
@@ -1517,7 +2089,7 @@ Smooth	سلس
 Smoothest: lighter pictures, quick fades, flat glass	الأكثر سلاسة: صور أخف، وتلاشٍ سريع، وزجاج مسطح
 Software	برمجي
 Software keeps the TV's own video playing while a camera shows (some TVs stopped it)	الوضع البرمجي يُبقي فيديو التلفاز نفسه قيد التشغيل أثناء عرض الكاميرا (بعض أجهزة التلفاز أوقفته)
-Solid writing	كتابة صلبة
+Solid writing	كتابة سميكة
 Someone is at the door	شخص ما عند الباب
 Song and artist	الأغنية والفنان
 Sound	الصوت
@@ -1542,6 +2114,7 @@ Start it, choose its videos and when it starts	ابدأها، واختر فيد�
 Start with an empty bar	البدء بشريط فارغ
 Stay in the search	البقاء في البحث
 Still Glass	زجاج ثابت
+Still Glass and Dynamic Glass frosted by Glass blur too. Off: they show what is behind them sharp	الزجاج الثابت والزجاج الديناميكي يُضبَّبان بضبابية الزجاج أيضًا. عند الإيقاف: يُظهران ما خلفهما واضحًا
 Stop	إيقاف
 Stop every TV following this one	إيقاف كل تلفاز يتبع هذا التلفاز
 Stop every TV following this one?	إيقاف كل تلفاز يتبع هذا التلفاز؟
@@ -1565,11 +2138,12 @@ Supporters	الداعمون
 Surprise me	فاجئني
 Switch between title backdrops, your picture, your video and the screensaver	التبديل بين خلفيات العناوين وصورتك وفيديوك وشاشة التوقف
 Switch cameras every	تبديل الكاميرات كل
-Switch colour	لون المفتاح
+Switch colour	لون مفتاح التبديل
 Sync	مزامنة
 Sync between TVs	المزامنة بين أجهزة التلفاز
 Sync Library, likes and Continue Watching	مزامنة المكتبة والإعجابات ومتابعة المشاهدة
 Sync now	مزامنة الآن
+Synced from {n}	تمت المزامنة من {n}
 Syncing…	جارٍ المزامنة…
 Synopsis	الملخص
 Synopsis language	لغة الملخص
@@ -1598,29 +2172,32 @@ The + button also adds the title to Simkl's Plan to watch	زر + يضيف الع
 The + button also saves the title to your Nuvio account (Legacy, official Nuvio and forks see it)	زر + يحفظ العنوان أيضًا في حساب Nuvio الخاص بك (يراه Legacy وNuvio الرسمي والنسخ المشتقة)
 The accessibility service is on	خدمة إمكانية الوصول قيد التشغيل
 The address the Hue app shows	العنوان الذي يعرضه تطبيق Hue
+The app the menu's VPN row switches: on by pressing its own connect button, off by stopping it (both through TV access)	التطبيق الذي يشغّله صف VPN في القائمة ويطفئه: يشغّله بالضغط على زر الاتصال فيه، ويطفئه بإيقافه (كلاهما عبر الوصول إلى التلفاز)
 The app's name over the rows: white, or in its icon's colour	اسم التطبيق فوق الصفوف: أبيض، أو بلون أيقونته
 The Apple TV-style menu at the settings button	قائمة بنمط Apple TV عند زر الإعدادات
 The Apps folder	مجلد التطبيقات
 The board is full: remove one or make one smaller	اللوحة ممتلئة: أزل أداة أو صغّر واحدة
-The board is the home screen itself, always: Back stays on it, ⚙ on it opens Settings, apps open from an Apps widget or the board's ⌂	لوحة الأدوات هي الشاشة الرئيسية نفسها دائمًا: يُبقيك زر الرجوع عليها، و⚙ فيها يفتح الإعدادات، وتُفتح التطبيقات من أداة التطبيقات أو من ⌂ في اللوحة
+The board is the home screen itself, always: Back stays on it, ⚙ on it opens Settings, apps open from an Apps widget or the board's ⌂	لوحة الأدوات هي الشاشة الرئيسية نفسها دائمًا: يُبقيك Back عليها، و⚙ فيها يفتح الإعدادات، وتُفتح التطبيقات من أداة التطبيقات أو من ⌂ في اللوحة
 The board on OK	اللوحة عند OK
 The board, the store, Widget home and the live alerts from the menu	اللوحة والمتجر و«الأدوات كشاشة رئيسية» والتنبيهات المباشرة من القائمة
 The bridge's button wasn't pressed: press it, then Connect again	لم يُضغط زر الجسر: اضغطه ثم اختر اتصال مرة أخرى
 The button at the top that opens the menu	الزر العلوي الذي يفتح القائمة
 The camera the home screen shows (OK: the next one)	الكاميرا التي تعرضها الشاشة الرئيسية (OK: التالية)
-The cameras filling the screen until Back; the arrows choose one, OK turns its sound on (also: menu → Camera → Whole screen, or a remote button)	الكاميرات تملأ الشاشة حتى الضغط على رجوع؛ تختار الأسهم إحداها، ويشغّل OK صوتها (أو: القائمة ← الكاميرا ← الشاشة كاملة، أو زر في جهاز التحكم)
+The cameras filling the screen until Back; the arrows choose one, OK turns its sound on (also: menu → Camera → Whole screen, or a remote button)	الكاميرات تملأ الشاشة حتى الضغط على Back؛ تختار الأسهم إحداها، ويشغّل OK صوتها (أو: القائمة ← الكاميرا ← الشاشة كاملة، أو زر في جهاز التحكم)
 The chips under the title	الشارات تحت العنوان
-The chosen video	المقطع المختار
+The chosen video	الفيديو المختار
 The clock and the settings button hide while you browse, and come back when you go up to them	تختفي الساعة وزر الإعدادات أثناء التصفح، وتعودان عند الصعود إليهما
 The clock, the date and the weather at the top, and the background of the settings button's picture	الساعة والتاريخ والطقس في الأعلى، وخلفية صورة زر الإعدادات
-The colour of the switches in Settings, and of a row while you change it	لون المفاتيح في الإعدادات، ولون الصف أثناء تغييره
+The code shown on {n}	الرمز المعروض على {n}
+The colour of the switches in Settings, and of a row while you change it	لون مفاتيح التبديل في الإعدادات، ولون الصف أثناء تغييره
 The dark shade along the left side (it keeps the clock and text readable on bright pictures)	التظليل الداكن على الجانب الأيسر (يُبقي الساعة والنص مقروءين على الصور الساطعة)
 The dark shades over the title's picture: on the left behind the logo, text and buttons, and at the bottom above the dock. Off: the picture as it is (the writing gets a soft shadow of its own)	التظليلات الداكنة فوق صورة العنوان: على اليسار خلف الشعار والنص والأزرار، وفي الأسفل فوق شريط التطبيقات. إيقاف: الصورة كما هي (ويحصل النص على ظل ناعم خاص به)
 The dock and the dots step aside while a trailer fills the page, and come back when it stops or ends (never with the window)	يتنحى شريط التطبيقات والنقاط جانبًا بينما يملأ الإعلان التشويقي الصفحة، ويعودان عند توقفه أو انتهائه (ولا يتنحيان مع النافذة أبدًا)
 The dock's order, hidden apps, its size and place, and icons you made	ترتيب شريط التطبيقات والتطبيقات المخفية وحجمه ومكانه والأيقونات التي أنشأتها
 The dots bar (and the liquid glass drops)	شريط النقاط (وقطرات الزجاج السائل)
 The folder with all your apps, in the dock. Hidden apps stay listed in Arrange apps	المجلد الذي يضم كل تطبيقاتك، في شريط التطبيقات. تبقى التطبيقات المخفية مدرجة في ترتيب التطبيقات
-The grey page, Glassio's soft coloured lights, or the carousel's picture blurred. The Music and Inputs icons' page is the same one	الصفحة الرمادية، أو أضواء Glassio الملوّنة الهادئة، أو صورة العرض الدوّار مموّهة. وهي نفسها صفحة أيقونتي الموسيقى والمداخل
+The game's story in one sentence on the full-time alert	قصة المباراة في جملة واحدة على تنبيه نهاية المباراة
+The grey page, Glassio's soft coloured lights, or the carousel's picture blurred. The Music and Inputs icons' page is the same one	الصفحة الرمادية، أو إضاءة Glassio الملونة الناعمة، أو صورة العرض الدوّار بعد تضبيبها. وهي نفسها صفحة أيقونتي الموسيقى والمداخل
 The home screen's widgets: two of the board's at random, others every few minutes, in place of the ones pinned	أدوات الشاشة الرئيسية: اثنتان من اللوحة عشوائيًا، وغيرهما كل بضع دقائق، بدلًا من المثبّتة
 The Hue bridge Glassio is paired with (each TV keeps its own lights and room)	جسر Hue المقترن به Glassio (يحتفظ كل تلفاز بإضاءاته وغرفته)
 The icon shows	ما تعرضه الأيقونة
@@ -1639,12 +2216,14 @@ The main TV: the TVs that follow it take its setup	التلفاز الرئيسي
 The menu	القائمة
 The menu, the dock and the icons with square corners	القائمة وشريط التطبيقات والأيقونات بزوايا مربعة
 The menus, the island, the dots, the search bar, the player's and the carousel's buttons and every other glass take the colour too. Off: only the dock and its icons	القوائم والجزيرة والنقاط وشريط البحث وأزرار المشغّل والعرض الدوّار وكل زجاج آخر تأخذ اللون أيضًا. إيقاف: شريط التطبيقات وأيقوناته فقط
+The most clean, comfortable and customisable launcher.	الواجهة الرئيسية الأكثر أناقة وراحة وقابلية للتخصيص.
 The music island at the top of the screensaver	جزيرة الموسيقى في أعلى شاشة التوقف
 The newest backup in Download/Glassio on the TV, else the settings of Glassio from Google Play on this TV. Glassio restarts after	أحدث نسخة احتياطية في Download/Glassio على التلفاز، وإلا إعدادات Glassio من Google Play على هذا التلفاز. يُعاد تشغيل Glassio بعد ذلك
 The next video, picture or photo now	الفيديو أو الصورة التالية الآن
 The Nuvio apps and Stremio on this TV: they can open any title	تطبيقات Nuvio وStremio على هذا التلفاز: يمكنها فتح أي عنوان
 The official Nuvio app, Nuvio Arc and Re-Shaped don't write that log: connect Trakt (and turn on Trakt in that Nuvio app) and what you pause there shows up here through Trakt.	لا يكتب تطبيق Nuvio الرسمي وNuvio Arc وRe-Shaped هذا السجل: اربط Trakt (وشغّله في تطبيق Nuvio ذاك) فيظهر هنا عبر Trakt ما توقفه مؤقتًا هناك.
 The one that turns on when the doorbell rings	الذي يعمل عند رنين جرس الباب
+The ones connected, the remote left out (needs TV access)	الأجهزة المتصلة، دون جهاز التحكم (يتطلب الوصول إلى التلفاز)
 The ones that give sources among your add-ons	الإضافات التي تقدّم مصادر من بين إضافاتك
 The ones without a tick are left out of the search	العناصر غير المحددة تُستبعد من البحث
 The ones without a tick never show for a title	التي بلا علامة ✓ لا تظهر أبدًا لعنوان
@@ -1654,13 +2233,13 @@ The others open a title as usual	أما البقية فتفتح العنوان �
 The performance mode and what it sets: picture quality, glass detail and refraction, slide animation, the backdrop gallery, caches and screensaver quality. Off: this TV keeps its own, so a weaker TV stays smooth	وضع الأداء وما يضبطه: جودة الصورة وتفاصيل الزجاج وانكساره وحركة الشرائح ومعرض الخلفيات والذاكرة المؤقتة وجودة شاشة التوقف. إيقاف: يحتفظ هذا التلفاز بإعداداته الخاصة، فيبقى التلفاز الأضعف سلسًا
 The phone page's QR code: change settings from your phone	رمز QR لصفحة الهاتف: غيّر الإعدادات من هاتفك
 The photo on screen now (also in the menu's Background page)	الصورة المعروضة الآن (وأيضًا في صفحة الخلفية في القائمة)
-The place, credit, time, date and weather over your photos or videos	المكان والمصدر والوقت والتاريخ والطقس فوق صورك أو مقاطعك
+The place, credit, time, date and weather over your photos or videos	المكان والمصوّر والوقت والتاريخ والطقس فوق صورك أو فيديوهاتك
 The row at the top of the results. The others follow in their usual order	الصف الذي يظهر أعلى النتائج. تتبعه الصفوف الأخرى بترتيبها المعتاد
 The row spans the screen whatever the icons' size: with smaller icons more of them show. Off: only as many as Apps in a row says	يمتد الصف بعرض الشاشة أيًّا كان حجم الأيقونات: مع الأيقونات الأصغر يظهر عدد أكبر منها. إيقاف: فقط بالعدد المحدد في «تطبيقات في الصف»
 The row's widgets at the bottom of the screensaver, to look at	أدوات الصف أسفل شاشة التوقف، للعرض فقط
 The same look, lighter on memory and processor: fewer pictures kept ready, less work in the background	المظهر نفسه، لكن أخف على الذاكرة والمعالج: صور أقل محفوظة مسبقًا وعمل أقل في الخلفية
 The same PIN again	كرر رمز PIN نفسه
-The screensaver starts with the video playing here, where it was, and the background goes on with the one it ended on. Lighter on a TV with little memory	تبدأ شاشة التوقف بالمقطع المعروض هنا من حيث توقف، وتكمل الخلفية بالمقطع الذي انتهت عنده. أخف على التلفاز ذي الذاكرة القليلة
+The screensaver starts with the video playing here, where it was, and the background goes on with the one it ended on. Lighter on a TV with little memory	تبدأ شاشة التوقف بالفيديو المعروض هنا من حيث توقف، وتكمل الخلفية بالفيديو الذي انتهت عنده. أخف على التلفاز ذي الذاكرة القليلة
 The screensaver: what it shows and how	شاشة التوقف: ما تعرضه وكيف
 The search opens empty each time. Off: what was typed last is still in the bar	يُفتح البحث فارغًا في كل مرة. إيقاف: يبقى آخر ما كُتب في الشريط
 The selected app	التطبيق المحدد
@@ -1670,7 +2249,7 @@ The selected logo grows; with this, a soft light in its colour follows its outli
 The selected poster in the Library	الملصق المحدد في المكتبة
 The service then does nothing, also while it is on in the TV's settings	عندها لا تفعل الخدمة شيئًا، حتى وهي مفعّلة في إعدادات التلفاز
 The services whose app is on this TV, the ones you choose, or none	الخدمات التي لها تطبيق على هذا التلفاز، أو التي تختارها، أو لا شيء
-The shuffle button of the player, the island and the menu has a second press: the song playing starts again each time it ends. Off → shuffle → this song again → off. An app that takes no repeat from outside is sent back to the song's start a second before its end	لزر الخلط في المشغّل والجزيرة والقائمة ضغطة ثانية: تبدأ الأغنية الحالية من جديد كلما انتهت. إيقاف ← خلط ← هذه الأغنية مجددًا ← إيقاف. أما التطبيق الذي لا يقبل التكرار من الخارج فيُعاد إلى بداية الأغنية قبل نهايتها بثانية
+The shuffle button of the player, the island and the menu has a second press: the song playing starts again each time it ends. Off → shuffle → this song again → off. An app that takes no repeat from outside is sent back to the song's start a second before its end	لزر العشوائي في المشغّل والجزيرة والقائمة ضغطة ثانية: تبدأ الأغنية الحالية من جديد كلما انتهت. إيقاف ← عشوائي ← هذه الأغنية مجددًا ← إيقاف. أما التطبيق الذي لا يقبل التكرار من الخارج فيُعاد إلى بداية الأغنية قبل نهايتها بثانية
 The small player in the menu is with the music	المشغّل الصغير في القائمة ضمن الموسيقى
 The song's artwork	غلاف الأغنية
 The title's logo	شعار العنوان
@@ -1693,14 +2272,15 @@ The TV's screensaver app (	تطبيق شاشة توقف التلفاز (
 The videos' own sound (YouTube and your own videos have it; most aerial videos have none). Never over a song another app is playing	صوت الفيديوهات نفسها (لفيديوهات YouTube وفيديوهاتك صوت؛ ومعظم الفيديوهات الجوية بلا صوت). لا يُشغَّل أبدًا فوق أغنية يشغّلها تطبيق آخر
 The videos' own sound, and your music under the screensaver	صوت الفيديوهات نفسها، وموسيقاك تحت شاشة التوقف
 The welcome screen: restore, catalogs, accounts and theme	شاشة الترحيب: الاستعادة والكتالوجات والحسابات والسمة
+The Wi-Fi's name, or Ethernet	اسم شبكة Wi-Fi، أو Ethernet
 The Widgets remote button in another app shows your widgets over it, for a quick look (needs the Home button service); off: it opens Glassio	زر الأدوات في جهاز التحكم داخل تطبيق آخر يعرض أدواتك فوقه لنظرة سريعة (يتطلب خدمة زر Home)؛ عند الإيقاف: يفتح Glassio
 The widgets' board as your home screen, on and off	لوحة الأدوات كشاشة رئيسية، تشغيل وإيقاف
 The widgets' board over the home screen · press again to close	لوحة الأدوات فوق الشاشة الرئيسية · اضغط مجددًا للإغلاق
 The widgets' size in the row above the dock, over other apps and on the screensaver	حجم الأدوات في الصف فوق الشريط وفوق التطبيقات الأخرى وعلى شاشة التوقف
-The widgets' size on the board and in Widget home · smaller: more of them on it	حجم الأدوات على اللوحة وفي «الأدوات كواجهة رئيسية» · الأصغر: تتسع لعدد أكبر منها
+The widgets' size on the board and in Widget home · smaller: more of them on it	حجم الأدوات على اللوحة وفي «الأدوات كشاشة رئيسية» · الأصغر: تتسع لعدد أكبر منها
 The widgets' small writing (names, days, lines under the numbers); the big numbers keep their size	الكتابة الصغيرة في الأدوات (الأسماء والأيام والأسطر تحت الأرقام)؛ الأرقام الكبيرة تبقى بحجمها
 The widgets' writing never thin, its grey lines brighter, with a light shadow under it	كتابة الأدوات غير رفيعة أبدًا، وأسطرها الرمادية أفتح، مع ظل خفيف تحتها
-The words also show over the screensaver's videos while a song plays (never over the posters or trailers). The island's lyrics button (▲ on the screensaver) turns Lyrics on and off	تظهر الكلمات أيضًا فوق فيديوهات شاشة التوقف أثناء تشغيل أغنية (ولا تظهر فوق الملصقات أو المقاطع الدعائية). ويشغّل زر الكلمات في الجزيرة (▲ على شاشة التوقف) الكلمات أو يوقفها
+The words also show over the screensaver's videos while a song plays (never over the posters or trailers). The island's lyrics button (▲ on the screensaver) turns Lyrics on and off	تظهر الكلمات أيضًا فوق فيديوهات شاشة التوقف أثناء تشغيل أغنية (ولا تظهر فوق الملصقات أو الإعلانات التشويقية). ويشغّل زر الكلمات في الجزيرة (▲ على شاشة التوقف) الكلمات أو يوقفها
 The words Pexels and Pixabay search for, from a list (or type your own above)	الكلمات التي يبحث عنها Pexels وPixabay، من قائمة (أو اكتب كلماتك أعلاه)
 Their look	مظهرها
 Their order in the dock, the hidden ones, and each app's options	ترتيبها في شريط التطبيقات، والمخفية منها، وخيارات كل تطبيق
@@ -1712,7 +2292,7 @@ Theme, glass, colours, glow, corners, icon pack, the settings button	السمة�
 Themes	السمات
 Then hidden until you go up to them	ثم تُخفى إلى أن تصعد إليها
 Then it goes away by itself	ثم تختفي تلقائيًا
-Then it goes away on its own (Back closes it sooner)	ثم تختفي تلقائيًا (رجوع يغلقها أسرع)
+Then it goes away on its own (Back closes it sooner)	ثم تختفي تلقائيًا (Back يغلقها أسرع)
 They need a new code to follow it again	تحتاج إلى رمز جديد لتتبعه مرة أخرى
 This add-on has no catalogs for the carousel	لا تحتوي هذه الإضافة على كتالوجات للعرض الدوّار
 This build has no Trakt app id.	لا يحتوي هذا الإصدار على معرّف تطبيق Trakt.
@@ -1723,6 +2303,7 @@ This profile has a PIN in Nuvio: Glassio asks for the same one, and Nuvio checks
 This screen is not available on this device	هذه الشاشة غير متاحة على هذا الجهاز
 This TV	هذا التلفاز
 This TV has no Usage access screen: Recent apps still works without it	لا تتوفر في هذا التلفاز شاشة الوصول إلى الاستخدام: وتعمل التطبيقات الأخيرة بدونها
+This TV no longer follows {n}	هذا التلفاز لم يعد يتبع {n}
 This TV's name	اسم هذا التلفاز
 Three dots	ثلاث نقاط
 Three lines	ثلاثة أسطر
@@ -1753,9 +2334,11 @@ Trailers	الإعلانات التشويقية
 Trailers (the carousel's titles, one after another) · OK opens the title in Nuvio · hold OK for more · ◀ ▶ skip	الإعلانات التشويقية (عناوين العرض الدوّار، واحدًا تلو الآخر) · OK يفتح العنوان في Nuvio · اضغط مطولًا على OK للمزيد · ◀ ▶ للتخطي
 Trakt account	حساب Trakt
 Transition speed	سرعة الانتقال
+Translate into	الترجمة إلى
+Translate the lyrics	ترجمة كلمات الأغاني
 Try it	جرّبه
 Turn back on what Glassio turned off	إعادة تشغيل ما أوقفه Glassio
-Turn off the TV's apps that only send reports, show ads or install other apps. Nothing is removed: a switch turns each back on	إيقاف تطبيقات التلفاز التي ترسل التقارير أو تعرض الإعلانات أو تثبّت تطبيقات أخرى فقط. لا يُحذف شيء: مفتاح يعيد تشغيل كل تطبيق
+Turn off the TV's apps that only send reports, show ads or install other apps. Nothing is removed: a switch turns each back on	إيقاف تطبيقات التلفاز التي ترسل التقارير أو تعرض الإعلانات أو تثبّت تطبيقات أخرى فقط. لا يُحذف شيء: مفتاح تبديل يعيد تشغيل كل تطبيق
 Turn on a collection first	شغّل مجموعة أولًا
 Turn on Glassio under Notification access, then switch Music on again	شغّل Glassio ضمن Notification access ثم شغّل الموسيقى مرة أخرى
 Turn on the service	تشغيل الخدمة
@@ -1778,7 +2361,7 @@ Type or paste a code someone shared (also from Manage from phone → Look, menu 
 Type the code and press Send: it comes straight to me. Thank you!	اكتب الرمز واضغط إرسال: يصلني مباشرة. شكرًا لك!
 Type with the keys below	اكتب بالأزرار أدناه
 Under the clock, like Apple TV	تحت الساعة، كما في Apple TV
-Under the weather in the menu: IP, CPU, GPU, RAM, storage	تحت الطقس في القائمة: IP وCPU وGPU وRAM والتخزين
+Under the weather in the menu: IP, CPU, GPU, RAM, storage, network, VPN, Bluetooth	تحت الطقس في القائمة: IP والمعالج ووحدة الرسومات والذاكرة والتخزين والشبكة وVPN وBluetooth
 Under the weather: IP, CPU, GPU, RAM, storage (CPU and GPU need TV access (ADB))	تحت الطقس: IP وCPU وGPU وRAM والتخزين (يتطلب CPU وGPU الوصول إلى التلفاز (ADB))
 Unknown	غير معروف
 Unlimited	غير محدود
@@ -1786,6 +2369,7 @@ Unneeded apps	تطبيقات غير ضرورية
 Unsplash key	مفتاح Unsplash
 Until closed	حتى الإغلاق
 Up	للأعلى
+Up {n}	رفع {n}
 Update	تحديث
 Updates	التحديثات
 Updates come from Google Play.	تأتي التحديثات من Google Play.
@@ -1802,14 +2386,16 @@ Video from a link	فيديو من رابط
 Video from the folder	فيديو من المجلد
 Video link	رابط الفيديو
 Video words	كلمات الفيديو
+Video {n} %	الفيديو {n} %
 Videos	الفيديوهات
 Videos from aerial-videos.netlify.app	فيديوهات من aerial-videos.netlify.app
 Videos in the folder	الفيديوهات في المجلد
-Videos under the titles; one opens in the app below	مقاطع فيديو أسفل العناوين؛ ويُفتح أحدها في التطبيق أدناه
+Videos under the titles; one opens in the app below	فيديوهات أسفل العناوين؛ ويُفتح أحدها في التطبيق أدناه
 Videos without it play the nearest one	الفيديوهات التي لا تحتويه تشغّل الأقرب إليه
-Videos you chose never to see again. OK on one shows it again	مقاطع اخترت ألا تراها مجددًا. OK على أحدها يعيد عرضه
+Videos you chose never to see again. OK on one shows it again	فيديوهات اخترت ألا تراها مجددًا. OK على أحدها يعيد عرضه
 Vivid	زاهٍ
 Volume	مستوى الصوت
+VPN app	تطبيق VPN
 Waiting…	جارٍ الانتظار…
 Weather city	مدينة الطقس
 What each service has differs by country	ما تقدمه كل خدمة يختلف باختلاف الدولة
@@ -1821,11 +2407,11 @@ What happened, and what you did just before	ما الذي حدث، وماذا ف
 What holding the Home button does, in any app	ما يفعله الضغط المطول على زر Home، في أي تطبيق
 What is searched	ما يتم البحث فيه
 What it shows	ما يعرضه
-What its videos show: aerial, ocean, forest, city…	ما تعرضه مقاطعه: مناظر جوية، محيط، غابة، مدينة…
+What its videos show: aerial, ocean, forest, city…	ما تعرضه فيديوهاته: مناظر جوية، محيط، غابة، مدينة…
 What Jellyfin brings	ما يقدّمه Jellyfin
 What moves in the widgets for nothing: only the selected one, or none (Performance and Lite: only the selected one)	ما يتحرك في الأدوات دون حاجة: المحددة فقط، أو لا شيء (الأداء والخفيف: المحددة فقط)
 What plays	ما يُعرض
-What shows over the screensaver's videos: style, clock, date, weather, place, size	ما يظهر فوق مقاطع شاشة التوقف: النمط، الساعة، التاريخ، الطقس، المكان، الحجم
+What shows over the screensaver's videos: style, clock, date, weather, place, size	ما يظهر فوق فيديوهات شاشة التوقف: النمط، الساعة، التاريخ، الطقس، المكان، الحجم
 What the icons are until selected: white (dark on a light plate), black, or the look's colour	لون الأيقونات إلى أن تُحدَّد: أبيض (داكن على لوحة فاتحة)، أو أسود، أو لون المظهر
 What the lights take their colours from	مصدر ألوان الإضاءات
 What the menu shows: the clock, the weather, the Library, themes, the profile, the background and more	ما تعرضه القائمة: الساعة والطقس والمكتبة والسمات والملف الشخصي والخلفية وغيرها
@@ -1867,12 +2453,12 @@ White logo	شعار أبيض
 White only (it follows the brightness)	الأبيض فقط (يتبع السطوع)
 White or black turn the other way round when selected	الأبيض أو الأسود ينعكسان عند التحديد
 White shades only: the nearest warm or cold white ·	درجات الأبيض فقط: أقرب أبيض دافئ أو بارد ·
-Whole tile grows	تكبر البلاطة كاملة
+Whole tile grows	يكبر المربع كاملًا
 Wide	عريض
 Widget home	الأدوات كشاشة رئيسية
 Widget lettering	خط الأدوات
 Widget store	متجر الأدوات
-Widgets	الأدوات المصغّرة
+Widgets	الأدوات
 Window	نافذة
 Window size	حجم النافذة
 With a streaming app selected in the dock, the carousel shows the catalogs linked to it. Catalogs named after a service are linked on their own	عند تحديد تطبيق بث في شريط التطبيقات، يعرض العرض الدوّار الكتالوجات المرتبطة به. وتُربط الكتالوجات التي تحمل اسم خدمة تلقائيًا
@@ -1886,6 +2472,7 @@ with the picture behind	مع الصورة في الخلف
 With the scorer and the minute	مع اسم الهدّاف والدقيقة
 With the theme: the digits are made exactly like the dock in your theme (its glass, tint and colour)	مع السمة: تُصنع الأرقام تمامًا كشريط التطبيقات في سمتك (زجاجه وصبغته ولونه)
 With the theme: the icons' own style (its glass), the colour through it. Plain: a flat plate in the colour (black with none)	مع السمة: نمط الأيقونات نفسه (زجاجه) واللون من خلاله. عادي: لوحة مسطحة باللون (سوداء إن لم يُحدَّد لون)
+With your own background: the widgets' row stays above the dock whichever app is selected, in place of its rows or cards (the Music, Inputs and Search icons keep their own pages)	مع خلفيتك الخاصة: يبقى صف الأدوات فوق شريط التطبيقات أيًّا كان التطبيق المحدد، بدلًا من صفوفه أو بطاقاته (تحتفظ أيقونات الموسيقى والمداخل والبحث بصفحاتها)
 With your own picture, photos, video or screensaver as the background	مع صورتك أو صورك أو فيديوك أو شاشة التوقف كخلفية
 Words	الكلمات
 Words from a list	كلمات من قائمة
@@ -1902,7 +2489,7 @@ Your Jellyfin favourites as a row in the Library	مفضلتك في Jellyfin كص
 Your links	روابطك
 Your links and the videos in the backgrounds folder	روابطك والفيديوهات في مجلد الخلفيات
 Your links below and the videos in the backgrounds folder	روابطك أدناه والفيديوهات في مجلد الخلفيات
-Your multi-view cameras filling the screen · OK turns a camera's sound on · Back closes	كاميرات العرض المتعدد تملأ الشاشة · OK يشغّل صوت كاميرا · رجوع يغلق
+Your multi-view cameras filling the screen · OK turns a camera's sound on · Back closes	كاميرات العرض المتعدد تملأ الشاشة · OK يشغّل صوت كاميرا · Back يغلق
 Your own mix of the settings below	مزيجك الخاص من الإعدادات أدناه
 Your own Nuvio backend, if you host one. Easier to type on the phone page	خادم Nuvio الخاص بك، إن كنت تستضيف واحدًا. الكتابة أسهل من صفحة الهاتف
 Your own words under the digits	كلماتك الخاصة تحت الأرقام
@@ -1917,20 +2504,27 @@ Your video background and trailers, live	خلفية الفيديو الخاصة 
 Your video background, live	خلفية الفيديو الخاصة بك، مباشرة
 Your widgets	أدواتك
 Your widgets and the widget store	أدواتك ومتجر الأدوات
-Your widgets' row over the screensaver to use (◀ ▶ OK, a game played right there), or the cameras	صف أدواتك فوق شاشة التوقف لاستخدامه (◀ ▶ موافق، واللعبة تُلعب في مكانها)، أو الكاميرات
+Your widgets' row over the screensaver to use (◀ ▶ OK, a game played right there), or the cameras	صف أدواتك فوق شاشة التوقف لاستخدامه (◀ ▶ OK، واللعبة تُلعب في مكانها)، أو الكاميرات
 Your YouTube videos and playlists: each one on or off	فيديوهات وقوائم YouTube الخاصة بك: تشغيل أو إيقاف كل منها
 YouTube lists	قوائم YouTube
 YouTube opens in	يُفتح YouTube في
 YouTube playlist	قائمة تشغيل YouTube
 YouTube video	فيديو YouTube
 Zone	المنطقة
+{n} (not installed)	{n} (غير مثبّت)
+{n} GB	{n} غيغابايت
+{n} MB	{n} ميغابايت
+{n} MB used	{n} ميغابايت مستخدمة
+{n}: colour method	{n}: طريقة الألوان
+{n}: rows	{n}: الصفوف
+{n}: rows, first on top	{n}: الصفوف، الأول في الأعلى
 }}) too. One that's already here isn't added twice	}}) أيضًا. ما هو موجود هنا لا يُضاف مرتين
 }}. What you pause in any app that uses Trakt (official Nuvio, Nuvio Arc, Re-Shaped, Stremio…)	}}. ما توقفه مؤقتًا في أي تطبيق يستخدم Trakt (Nuvio الرسمي وNuvio Arc وRe-Shaped وStremio…)
 ▶ at the dock's end opens the board	▶ في نهاية شريط التطبيقات يفتح اللوحة
 ▶ at the edge leaves the board	▶ عند الحافة يغادر اللوحة
 ▶ in the menu turns it into a small player	▶ في القائمة يحوّله إلى مشغّل صغير
 ▶ on the last widget of a row goes back to the home screen, like a page swiped away	▶ على آخر أداة في الصف يعود إلى الشاشة الرئيسية، كصفحة تُسحب جانبًا
-▶ past the dock's last app opens your widgets, like a page to the right (not with the strip dock, which goes round)	▶ بعد آخر تطبيق في شريط التطبيقات يفتح أدواتك، كصفحة إلى اليمين (ليس مع شريط التطبيقات من الحافة إلى الحافة، الذي يدور)
+▶ past the dock's last app opens your widgets, like a page to the right (the strip dock too, when the Widgets icon is its last app)	يفتح ▶ بعد آخر تطبيق في الشريط لوحة الأدوات، كصفحة إلى اليمين (وفي الشريط المتحرك أيضًا إذا كانت أيقونة الأدوات آخر تطبيق فيه)
 ▼ on the screensaver	▼ على شاشة التوقف
 ◀ higher · lower ▶	◀ أعلى · أدنى ▶
 ◀ ▶ to change · OK when done	◀ ▶ للتغيير · OK عند الانتهاء
@@ -1940,26 +2534,37 @@ Add your catalogs	أضف كتالوجاتك
 Ask every time	السؤال في كل مرة
 Asking the TV	جارٍ سؤال التلفاز
 Back	رجوع
+Choose a language	اختر لغة
 Choose a look	اختر مظهرًا
+Connect {n}	ربط {n}
 Couldn't start	تعذّر البدء
 Default home app	تطبيق الشاشة الرئيسية الافتراضي
 Default screensaver	شاشة التوقف الافتراضية
 Each profile of your Nuvio account has its own Glassio. Pick the one this TV opens, or have it ask every time	لكل ملف شخصي في حساب Nuvio نسخته الخاصة من Glassio. اختر الملف الذي يفتحه هذا التلفاز، أو دعه يسأل في كل مرة
+Free keys for more of Glassio. All optional: you can add them later in Settings	مفاتيح مجانية لمزيد من Glassio. كلها اختيارية: يمكنك إضافتها لاحقاً من الإعدادات
 Get started	ابدأ
 Home button	زر Home
 Home button, home app, screensaver and starting with the TV. Each opens the TV's own settings; the screensaver needs TV access (ADB)	زر Home وتطبيق الشاشة الرئيسية وشاشة التوقف والتشغيل مع التلفاز. يفتح كلٌّ منها إعدادات التلفاز نفسه؛ وتتطلب شاشة التوقف الوصول إلى التلفاز (ADB)
 Home button, home app, screensaver and starting with the TV. Uses the TV's debugging connection (ADB)	زر Home وتطبيق الشاشة الرئيسية وشاشة التوقف والتشغيل مع التلفاز. يستخدم اتصال التصحيح الخاص بالتلفاز (ADB)
+Keys	المفاتيح
 Later	لاحقًا
 Let's connect and customise your Glassio	لنربط Glassio ونخصصه
 Looking for a backup…	جارٍ البحث عن نسخة احتياطية…
 Making Glassio the home app	جارٍ جعل Glassio تطبيق الشاشة الرئيسية
 Making Glassio the screensaver	جارٍ جعل Glassio شاشة التوقف
 No backup on the TV. Restore from your phone: Settings → Manage from phone	لا توجد نسخة احتياطية على التلفاز. استعدها من هاتفك: الإعدادات → التحكم عبر الهاتف
+OK: where to get it (a QR code) and where to type it	OK: مكان الحصول عليه (رمز QR) ومكان كتابته
 Open Settings → About and press OK on the build number 7 times, then turn on USB debugging	افتح الإعدادات → حول واضغط OK على رقم الإصدار 7 مرات، ثم شغّل تصحيح USB
 Open the TV's settings → Accessibility and turn Glassio on	افتح إعدادات التلفاز → إمكانية الوصول وشغّل Glassio
 Open the TV's settings → Apps → Default apps → Home app	افتح إعدادات التلفاز → التطبيقات → التطبيقات الافتراضية → تطبيق الشاشة الرئيسية
+Or type them on your phone: Manage from phone	أو اكتبها على هاتفك: الإدارة من الهاتف
+Photos as the background. Free: a developer account, New application, the Access Key	الصور كخلفية. مجاناً: حساب مطوّر، ثم تطبيق جديد، ثم مفتاح الوصول
+Photos, and videos for the background and screensaver. Free: an account, the key is on the API page	الصور، والفيديوهات للخلفية وشاشة التوقف. مجاناً: حساب، والمفتاح في صفحة الـ API
+Photos, and videos for the background and screensaver. Free: an account, then Your API key	الصور، والفيديوهات للخلفية وشاشة التوقف. مجاناً: حساب، ثم مفتاح الـ API الخاص بك
 Press Done when you're finished	اضغط تم عند الانتهاء
 Restore a backup	استعادة نسخة احتياطية
+Restored ({n}). Glassio restarts…	تمت الاستعادة ({n}). يعيد Glassio التشغيل…
+Saved on this TV	محفوظ على هذا التلفزيون
 Scan and approve on simkl.com (the code is filled in)	امسح الرمز ووافق على simkl.com (الرمز مُدخل مسبقًا)
 Scan and approve, signed in to Stremio on your phone	امسح الرمز ووافق، مع تسجيل الدخول إلى Stremio على هاتفك
 Scan and paste the Client ID from simkl.com/settings/developer under Accounts. The sign-in follows here.	امسح الرمز والصق Client ID من simkl.com/settings/developer ضمن Accounts. يتبع ذلك تسجيل الدخول هنا.
@@ -1971,6 +2576,7 @@ Setting up	جارٍ الإعداد
 Start	ابدأ
 Start with the TV	التشغيل مع التلفاز
 Starting with the TV	جارٍ ضبط التشغيل مع التلفاز
+The long token starting eyJ… (API Read Access Token)	الرمز الطويل الذي يبدأ بـ eyJ… (رمز قراءة الـ API)
 Turn on Developer options and USB debugging first (TV access below)	شغّل خيارات المطوّر وتصحيح USB أولًا (الوصول إلى التلفاز أدناه)
 Turning on the Home button service	جارٍ تشغيل خدمة زر Home
 Waiting for your phone…	بانتظار هاتفك…
@@ -1981,6 +2587,8 @@ Your catalogs, Continue Watching and Library. Sign in with your phone	كتالو
 ✓ Ask every time	✓ السؤال في كل مرة
 ✓ Connected	✓ متصل
 1280 px pictures	صور بعرض 1280 px
+Add more	إضافة المزيد
+Added to your favourite photos ({n})	أُضيفت إلى صورك المفضلة ({n})
 All widgets	كل الأدوات
 Black icons	أيقونات سوداء
 Black plate	لوحة سوداء
@@ -1998,13 +2606,15 @@ Dark plate	لوحة داكنة
 Deepens	يغمق
 Disconnecting…	جارٍ قطع الاتصال…
 Don't show this video again	لا تعرض هذا الفيديو مجددًا
-Every 15 min	كل 15 min
-Every 30 min	كل 30 min
-Every 5 min	كل 5 min
+Every 15 min	كل 15 دقيقة
+Every 30 min	كل 30 دقيقة
+Every 5 min	كل 5 دقائق
+Feels {n}	الإحساس {n}
 Flat	مسطح
 Glassio settings	إعدادات Glassio
 Goal · Prayer	هدف · صلاة
-Hello, name	مرحبًا، name
+H {n}  L {n}	عظمى {n}  صغرى {n}
+Hello, name	مرحبًا، الاسم
 Icon shape	شكل الأيقونة
 Icon zoom	تكبير الأيقونة
 Icon's colour	لون الأيقونة
@@ -2014,6 +2624,7 @@ Island look	مظهر الجزيرة
 Large clock's look	مظهر الساعة الكبيرة
 Look of the widgets	مظهر الأدوات
 Lyrics on it	كلمات الأغاني عليها
+Match alert on screen	مدة تنبيه المباراة
 Moves (screensaver)	تنتقل (شاشة التوقف)
 Needs its key (Settings)	يتطلب مفتاحه (الإعدادات)
 New photo every	صورة جديدة كل
@@ -2022,7 +2633,7 @@ Next picture	الصورة التالية
 Next video	الفيديو التالي
 No inputs found. On a TV they come from its own list; on a box like the Google TV Streamer from HDMI-CEC (allow TV access: Glassio settings → System).	لم يتم العثور على مداخل. في التلفاز تأتي من قائمته الخاصة؛ وفي جهاز مثل Google TV Streamer تأتي من HDMI-CEC (اسمح بالوصول إلى التلفاز: إعدادات Glassio → النظام).
 No music files yet: send them from Manage from phone → Background & screensaver → Music	لا توجد ملفات موسيقى بعد: أرسلها من التحكم عبر الهاتف → الخلفية وشاشة التوقف → الموسيقى
-No video on screen yet	لا يوجد مقطع على الشاشة بعد
+No video on screen yet	لا يوجد فيديو على الشاشة بعد
 Off · light mode	متوقف · وضع خفيف
 OK again to disconnect	اضغط OK مرة أخرى لقطع الاتصال
 OK: multi-view	OK: العرض المتعدد
@@ -2032,6 +2643,7 @@ Pair a new device	إقران جهاز جديد
 Place name	اسم المكان
 Play trailer	تشغيل الإعلان التشويقي
 Posters	الملصقات
+Prayer alert on screen	مدة تنبيه الصلاة
 Quality behind the glass	الجودة خلف الزجاج
 Scan with your phone (same Wi-Fi) and change any setting there	امسح الرمز بهاتفك (الشبكة Wi-Fi نفسها) وغيّر أي إعداد من هناك
 Screensaver's	الخاص بشاشة التوقف
@@ -2040,21 +2652,55 @@ Starts after	يبدأ بعد
 Starts by itself	يبدأ تلقائيًا
 Test an alert	اختبار تنبيه
 The remote stays connected	يبقى جهاز التحكم متصلًا
-The screensaver and the background play the same ones	تعرض شاشة التوقف والخلفية المجموعات نفسها
+The screensaver and the background play the same ones	تعرض شاشة التوقف والخلفية الفيديوهات نفسها
 Titles	العناوين
 TV screensaver	شاشة توقف التلفاز
+VPN on top	VPN في الأعلى
 White icons	أيقونات بيضاء
 White plate	لوحة بيضاء
 Whole screen	الشاشة كاملة
-Whole tile	البلاطة كاملة
+Whole tile	المربع كاملًا
 Widgets on the screensaver	الأدوات على شاشة التوقف
 With the picture	مع الصورة
-Won't show again · Settings → Background & screensaver → Videos → Hidden videos brings it back	لن يُعرض مجددًا · يمكن إعادته من الإعدادات ← الخلفية وشاشة التوقف ← الفيديوهات ← المقاطع المخفية
+Won't show again · Settings → Background & screensaver → Videos → Hidden videos brings it back	لن يُعرض مجددًا · يمكن إعادته من الإعدادات ← الخلفية وشاشة التوقف ← الفيديوهات ← الفيديوهات المخفية
+Add a Simkl app id first	أضف معرّف تطبيق Simkl أولًا
+Simkl asked to wait a few minutes	طلب Simkl الانتظار بضع دقائق
+Simkl doesn't accept this app id	Simkl لا يقبل معرّف التطبيق هذا
+Simkl's daily limit for your account is used up; Glassio tries again tomorrow	استُنفد الحد اليومي لحسابك في Simkl؛ سيحاول Glassio مجددًا غدًا
+The sleep timer could not put the TV to sleep	تعذّر على مؤقت النوم إدخال التلفاز في وضع السكون
+The TV sleeps in a minute (sleep timer)	سيدخل التلفاز وضع السكون بعد دقيقة (مؤقت النوم)
+Sign-in failed	فشل تسجيل الدخول
+No account could be synced	تعذّرت مزامنة أي حساب
+Trakt isn't signed in	لم يتم تسجيل الدخول إلى Trakt
 screensaver did not start	لم تبدأ شاشة التوقف
+Arabic	العربية
+Chinese (Simplified)	الصينية (المبسّطة)
+Chinese (Traditional)	الصينية (التقليدية)
+Dutch	الهولندية
+French	الفرنسية
+German	الألمانية
+Greek	اليونانية
+Hebrew	العبرية
+Hindi	الهندية
+Indonesian	الإندونيسية
+Italian	الإيطالية
+Japanese	اليابانية
+Korean	الكورية
+Persian	الفارسية
+Polish	البولندية
+Portuguese	البرتغالية
+Portuguese (Brazil)	البرتغالية (البرازيل)
+Russian	الروسية
+Spanish (Latin America)	الإسبانية (أمريكا اللاتينية)
+Spanish (Spain)	الإسبانية (إسبانيا)
+Swedish	السويدية
+Turkish	التركية
+Ukrainian	الأوكرانية
 **Sharp glass**: …	**زجاج حاد**: …
 Go up to Update and press OK	اصعد إلى تحديث واضغط OK
 Press OK to update now	اضغط OK للتحديث الآن
 Sharp glass	زجاج حاد
+Update {n}	تحديث {n}
 Next trailer	الإعلان التشويقي التالي
 No internet connection\nThe trailers come back when it's back	لا يوجد اتصال بالإنترنت\nستعود الإعلانات التشويقية عند عودته
 No titles in the carousel yet	لا توجد عناوين في العرض الدوّار بعد
@@ -2062,162 +2708,72 @@ No trailers found	لم يتم العثور على إعلانات تشويقية
 Sound off	الصوت متوقف
 Sound on	الصوت يعمل
 Teaser	مقطع ترويجي
-11 sections in groups, every setting in one place, long lists on their own pages.	11 قسمًا في مجموعات، وكل إعداد في مكان واحد، والقوائم الطويلة في صفحات مستقلة.
+Trailer volume {n} %	مستوى صوت الإعلان التشويقي {n} %
+Code already used	الرمز مستخدم من قبل
+Invalid code	رمز غير صالح
+Sign-in was denied	رُفض تسجيل الدخول
+A newer Glassio is already installed	إصدار أحدث من Glassio مثبّت بالفعل
+Can't update this copy: it was signed differently. Back it up (Settings → System), uninstall Glassio and install it from GitHub	لا يمكن تحديث هذه النسخة: فهي موقّعة بتوقيع مختلف. انسخها احتياطيًا (الإعدادات → النظام)، ثم أزل تثبيت Glassio وثبّته من GitHub
+Confirm the update on screen	أكّد التحديث على الشاشة
+Downloading 42%	جارٍ التنزيل 42%
+Installed, restarting…	تم التثبيت، جارٍ إعادة التشغيل…
+No release published yet	لم يُنشر أي إصدار بعد
+Not enough space on the TV for the update	لا توجد مساحة كافية على التلفاز للتحديث
+Update not installed	لم يُثبَّت التحديث
+Updates come from Google Play	التحديثات تأتي من Google Play
+YouTube {n}: no sound stream	YouTube {n}: لا يوجد بث صوتي
+YouTube {n}: no stream	YouTube {n}: لا يوجد بث
+Turn the VPN off in its app	أوقف VPN من تطبيقه
+Turn the VPN on in its app	فعّل VPN من تطبيقه
+Choose a city	اختر مدينة
+City not found	لم يُعثر على المدينة
+Dhī Qār, Iraq	ذي قار، العراق
+Broken Clouds	غيوم متفرقة
+Clear sky	صافٍ
+Drizzle	رذاذ
+Fog	ضباب
+Freezing Drizzle	رذاذ متجمد
+Freezing Rain	مطر متجمد
+Hail Storm	عاصفة برَد
+Heavy Rain	مطر غزير
+Light Rain	مطر خفيف
+Mostly Clear	صافٍ غالبًا
+Partly Cloudy	غائم جزئيًا
+Rain	مطر
+Showers	زخات مطر
+Snow	ثلج
+Snow Showers	زخات ثلج
+Thunderstorm	عاصفة رعدية
 A board of widgets over the home screen, or as the home screen itself: clock, weather with a moving sky, calendar, now playing, a live camera, Hue rooms, TV info, notes, games and more.	لوحة أدوات مصغّرة فوق الشاشة الرئيسية، أو بدلًا منها: ساعة، وطقس بسماء متحركة، وتقويم، وما يُشغَّل الآن، وكاميرا مباشرة، وغرف Hue، ومعلومات التلفاز، وملاحظات، وألعاب، والمزيد.
-A paused song leaves the music island and stays gone (Island → A paused song goes).	تغادر الأغنية المتوقفة مؤقتًا جزيرة الموسيقى وتبقى غائبة (الجزيرة ← اختفاء الأغنية المتوقفة مؤقتًا).
-A PIN for a profile	رمز PIN لملف شخصي
-A profile can ask for its four-digit PIN: when the TV starts, when it wakes after a while, and when you change to that profile.	يمكن لملف شخصي أن يطلب رمز PIN من أربعة أرقام: عند تشغيل التلفاز، وعند استيقاظه بعد فترة، وعند التبديل إلى ذلك الملف.
-A profile with a PIN in Nuvio uses that one, checked by Nuvio. Any other profile can get a PIN made here, kept on this TV only.	الملف الشخصي الذي له رمز PIN في Nuvio يستخدم ذلك الرمز ويتحقق منه Nuvio. ويمكن لأي ملف آخر أن يحصل على رمز يُنشأ هنا ويُحفظ على هذا التلفاز فقط.
-A profile's PIN can be asked only when changing to it, not every time the TV starts.	يمكن طلب رمز الملف الشخصي عند التبديل إليه فقط، لا في كل مرة يعمل فيها التلفاز.
-A song's words beside the player, in time with the song: the line being sung is bright and lights word by word.	كلمات الأغنية بجانب المشغّل بالتزامن معها: السطر الذي يُغنّى ساطع ويضيء كلمة بكلمة.
-A tidier menu	قائمة أكثر ترتيبًا
-A title on your server opens on its page in the Jellyfin app.	يُفتح العنوان الموجود على خادمك على صفحته في تطبيق Jellyfin.
-A TV inputs button: your inputs over any app.	زر لمداخل التلفاز: مداخلك فوق أي تطبيق.
-A TV that can't play HEVC videos gets only the videos it can play. Home Assistant cameras fall back to their live picture, and Reolink cameras turn with the remote.	التلفاز الذي لا يشغّل فيديوهات HEVC يحصل فقط على الفيديوهات التي يستطيع تشغيلها. وتعود كاميرات Home Assistant إلى صورتها الحية، وتدور كاميرات Reolink بجهاز التحكم.
 A ⭐ on GitHub and sharing Glassio with friends keeps it going.	نجمة ⭐ على GitHub ومشاركة Glassio مع الأصدقاء تُبقيه مستمرًا.
-Also in Settings → About → PlayStation gift card	وأيضًا في الإعدادات → حول → بطاقة هدية PlayStation
-An app with its own Continue watching row (Netflix, Stremio…) shows it as cards too while it is selected.	التطبيق الذي له صف «متابعة المشاهدة» الخاص به (Netflix وStremio…) يعرضه كبطاقات أيضًا أثناء تحديده.
-And more	والمزيد
-Ask for the PIN → Automatic: this TV goes in without it.	طلب رمز PIN ← تلقائي: يدخل هذا التلفاز دون الرمز.
-Away in another app for a while, Glassio lets its pictures go and brings them back when you return.	عند البقاء في تطبيق آخر لفترة، يتخلى Glassio عن صوره ويعيدها عند عودتك.
-Buttons that send no key code (some remotes' Netflix button) can be given a job too.	يمكن أيضًا تعيين مهمة للأزرار التي لا ترسل رمز مفتاح (مثل زر Netflix في بعض أجهزة التحكم).
-Catalogs for apps: with Netflix, Apple TV or Prime Video selected in the dock, the carousel shows that app's titles.	كتالوجات التطبيقات: عند تحديد Netflix أو Apple TV أو Prime Video في شريط التطبيقات، يعرض العرض الدوّار عناوين ذلك التطبيق.
-Change the theme, language, screensaver and more from your phone.	غيّر السمة واللغة وشاشة التوقف وغيرها من هاتفك.
-Clearer widgets: bolder, larger writing with a light shadow; the board and the row each have their own size.	أدوات أوضح: كتابة أعرض وأكبر بظل خفيف؛ ولكلٍّ من اللوحة والصف حجمه الخاص.
-Clock style, one row for the screensaver and one for the background: the large clock, an analog one, Apple's or Netflix's small one, or none.	نمط الساعة، صف لشاشة التوقف وصف للخلفية: الساعة الكبيرة، أو ساعة بعقارب، أو ساعة Apple أو Netflix الصغيرة، أو بلا ساعة.
-Clocks	الساعات
-Connect your Jellyfin server with a code (Quick Connect), nothing to type.	اربط خادم Jellyfin برمز (Quick Connect)، دون أي كتابة.
-Dock → Widgets · Settings → Look, menu & widgets → Widgets	شريط التطبيقات → الأدوات المصغّرة · الإعدادات → المظهر والقائمة والأدوات → الأدوات المصغّرة
-Each button can do three things: a press, a double press and a hold.	يمكن لكل زر أداء ثلاث مهام: ضغطة، وضغطة مزدوجة، وضغطة مطوّلة.
-Every camera plays, also with a video behind it: the video waits and gives its decoder back.	تعمل كل كاميرا، حتى مع وجود فيديو خلفها: ينتظر الفيديو ويعيد مفكّك الترميز الخاص به.
-Every screen of Glassio in your language, changed at once.	كل شاشات Glassio بلغتك، ويتغير ذلك فورًا.
-Everything new since Glassio 4.0, page by page, the newest first. Your setup stays as it is: each new thing is a choice.	كل جديد منذ Glassio 4.0، صفحة بصفحة، الأحدث أولًا. يبقى إعدادك كما هو: كل ميزة جديدة اختيار لك.
-Favourite photos: ♥ the photo on screen from the menu's Background page; Only favourites plays just them.	الصور المفضلة: ♥ للصورة المعروضة من صفحة الخلفية في القائمة؛ ويعرض خيار «المفضلة فقط» هذه الصور وحدها.
-Find a film or a series and open it where it can be watched: your streaming apps, Nuvio or Stremio.	ابحث عن فيلم أو مسلسل وافتحه حيث يمكن مشاهدته: تطبيقات البث لديك أو Nuvio أو Stremio.
-Glass over the video and the video quality are in the menu too.	الزجاج فوق الفيديو وجودة الفيديو موجودان في القائمة أيضًا.
+Add more, the menu's last row: every row of the menu and every line of its top, each on or off.	إضافة المزيد، آخر صف في القائمة: كل صف في القائمة وكل سطر في أعلاها، كلٌّ منها يُشغَّل أو يُوقَف.
+Also in Glassio 5	وأيضًا في Glassio 5
+Blur on clear glass: Still and Dynamic Glass frosted as much as you like.	ضبابية على الزجاج الشفاف: الزجاج الثابت والديناميكي بالضبابية التي تريدها.
+Clean and speed up: clears every app's cache and closes what runs in the background, never what is playing.	التنظيف والتسريع: يمسح ذاكرة التخزين المؤقت لكل التطبيقات ويغلق ما يعمل في الخلفية، دون المساس بما يُشغَّل.
+Clean, VPN and the menu	التنظيف وVPN والقائمة
+Dock → Widgets · Settings → Dock & icons · Settings → Look, menu & widgets · Settings → System	شريط التطبيقات ← الأدوات · الإعدادات ← شريط التطبيقات والأيقونات · الإعدادات ← المظهر والقائمة والأدوات · الإعدادات ← النظام
+Every icon can bend the picture at its own edges.	يمكن لكل أيقونة أن تكسر الصورة عند حوافها.
 Glassio is free and open source. Scan the code to see every version, report a problem or ask for a feature.	Glassio مجاني ومفتوح المصدر. امسح الرمز لرؤية كل الإصدارات أو للإبلاغ عن مشكلة أو لطلب ميزة.
-Glassio is free, with no ads, made in my spare time.	Glassio مجاني وبلا إعلانات، وقد صنعته في أوقات فراغي.
 Glassio on GitHub	Glassio على GitHub
-Glassio watches itself (Health) and offers a short report when something goes wrong; apps can open with an animation.	يراقب Glassio نفسه (الصحة) ويعرض تقريرًا قصيرًا عند حدوث خلل؛ ويمكن أن تُفتح التطبيقات بحركة.
-Hold OK on a camera that turns (PTZ): move and zoom it with the remote.	اضغط مطولًا على OK على كاميرا تدور (PTZ): حرّكها وقرّبها بجهاز التحكم.
-Hold OK on a video: keep it, or never show it again.	اضغط مطوّلًا على OK أثناء عرض فيديو: للإبقاء عليه أو لعدم عرضه مجددًا.
-Home over the TV's screensaver now takes you straight to Glassio.	الضغط على Home فوق شاشة توقف التلفاز ينقلك الآن مباشرة إلى Glassio.
-If you enjoy it, a PlayStation gift card (PSN, USA) helps a lot. Maybe for GTA VI 😉	إن أعجبك، فإن بطاقة هدية PlayStation (PSN، الولايات المتحدة) تساعد كثيرًا. ربما من أجل GTA VI 😉
-In the menu: Screensaver → Collections and One player.	في القائمة: شاشة التوقف ← المجموعات والمشغّل الواحد.
-It shows the shuffle you set in the music app itself.	يعرض الخلط الذي ضبطته في تطبيق الموسيقى نفسه.
-Its icon is in the dock. Turn Search off in Settings if you don't want it.	أيقونته في شريط التطبيقات. أوقف البحث من الإعدادات إن لم تكن تريده.
-Its libraries in the carousel, what you are watching, your favourites in the Library, its titles first in the search.	مكتباته في العرض الدوّار، وما تشاهده، ومفضلتك في المكتبة، وعناوينه أولًا في البحث.
-Its QR code is in the menu and in Settings' search, ready to scan.	رمز QR الخاص بها في القائمة وفي بحث الإعدادات، جاهز للمسح.
-Lighter	أخف
-Live alerts for goals and prayer times, off until you turn them on: menu → Widgets.	تنبيهات مباشرة للأهداف ومواقيت الصلاة، متوقفة حتى تشغّلها: القائمة → الأدوات المصغّرة.
-Loop this video: hold OK on a video of the screensaver; it plays again and again until ◀ ▶.	كرّر هذا المقطع: اضغط OK مطولًا على مقطع في شاشة التوقف؛ فيُعاد مرارًا حتى تضغط ◀ ▶.
-Menu → Background · Settings → Background & screensaver	القائمة ← الخلفية · الإعدادات ← الخلفية وشاشة التوقف
-Menu → Manage from phone	القائمة ← التحكم عبر الهاتف
-Menu → Screensaver / Background → Clock style	القائمة ← شاشة التوقف / الخلفية ← نمط الساعة
-Menu → Themes / Background / Screensaver	القائمة ← السمات / الخلفية / شاشة التوقف
-Menu → Themes, Background, Screensaver · Settings → Music & app rows	القائمة ← السمات، الخلفية، شاشة التوقف · الإعدادات ← الموسيقى وصفوف التطبيقات
-Menu → Widgets · Settings → Look, menu & widgets	القائمة → الأدوات المصغّرة · الإعدادات → المظهر والقائمة والأدوات
-More in the menu	المزيد في القائمة
-Multi-view never goes past the screen: four cameras two by two, as big as the screen allows.	لا يتجاوز العرض المتعدد حدود الشاشة: أربع كاميرات اثنتان في اثنتين، بأكبر حجم تسمح به الشاشة.
-Music icon in the dock · Settings → Music & app rows	أيقونة الموسيقى في الشريط · الإعدادات ← الموسيقى وصفوف التطبيقات
-New in 5.1	الجديد في 5.1
-New in 5.4	الجديد في 5.4
-New job: close the app in front and come back to Glassio.	مهمة جديدة: إغلاق التطبيق المعروض والعودة إلى Glassio.
-New Settings	إعدادات جديدة
-New widgets: Ping pong, Blocks, News and a Photo frame; the weather shows the next five days; ▶ past the dock's last app opens the board.	أدوات جديدة: بينغ بونغ والكتل والأخبار وإطار الصور؛ والطقس يعرض الأيام الخمسة القادمة؛ و▶ بعد آخر تطبيق في الشريط يفتح اللوحة.
-New widgets: prayer times, football and other sports with live scores, stocks, and a verse, hadith or quote of the day.	أدوات جديدة: مواقيت الصلاة، وكرة القدم ورياضات أخرى بنتائج مباشرة، والأسهم، وآية أو حديث أو اقتباس لليوم.
-New: what this version added. Changed: every setting you changed, with Back to default.	جديد: ما أضافه هذا الإصدار. المُغيَّرة: كل إعداد غيّرته، مع خيار العودة إلى الافتراضي.
-Nine languages	تسع لغات
+Italian, Japanese, Hindi and Malay are new, and the other languages were read through and corrected.	الإيطالية واليابانية والهندية والملايوية جديدة، وقد رُوجعت اللغات الأخرى وصُحّحت.
+Manage from phone is in your language too, right to left in Arabic and Persian.	التحكم عبر الهاتف بلغتك أيضًا، ومن اليمين إلى اليسار بالعربية والفارسية.
+Menu → Add more · Settings → System · Settings → Look, menu & widgets	القائمة ← إضافة المزيد · الإعدادات ← النظام · الإعدادات ← المظهر والقائمة والأدوات
+New widgets: Wi-Fi, Bluetooth, VPN and Clean. Over your own background the widgets' row can stand above every app.	أدوات جديدة: Wi-Fi وBluetooth وVPN والتنظيف. ومع خلفيتك الخاصة يمكن أن يظهر صف الأدوات فوق كل تطبيق.
 OK  Done	OK  تم
 OK  Next  ▶	OK  التالي  ▶
-OK on a music app's card plays in that app, without opening it.	الضغط على OK على بطاقة تطبيق موسيقى يشغّل في ذلك التطبيق دون فتحه.
-One colour for the look	لون واحد للمظهر
-One colour through all the glass, with any dock: from a list of 23, or the colour of the picture, title or video behind.	لون واحد على كل الزجاج، مع أي شريط تطبيقات: من قائمة تضم 23 لونًا، أو لون الصورة أو العنوان أو الفيديو في الخلف.
-One Glassio per profile of your Nuvio account: its own look, dock, catalogs, Library and Continue Watching.	نسخة Glassio واحدة لكل ملف شخصي في حساب Nuvio: بمظهرها وشريط تطبيقاتها وكتالوجاتها ومكتبتها ومتابعة المشاهدة الخاصة بها.
-One player starts on the home screen just before the TV's own screensaver, which stays for other apps; the TV still sleeps on time.	يبدأ المشغّل الواحد على الشاشة الرئيسية قبل شاشة توقف التلفاز بقليل، وتبقى الأخيرة للتطبيقات الأخرى؛ ويظل التلفاز ينام في موعده.
-One player: the screensaver on the home screen itself. With the screensaver's videos as background it goes on with the same video, and you are back at once.	المشغّل الواحد: شاشة التوقف على الشاشة الرئيسية نفسها. عند استخدام فيديوهات شاشة التوقف خلفيةً، يتابع بالفيديو نفسه، وتعود فورًا.
-Over a video background Glassio keeps its full frame rate. Changing profile starts Glassio once.	فوق خلفية فيديو يحافظ Glassio على معدل الإطارات الكامل. وتبديل الملف الشخصي يشغّل Glassio مرة واحدة.
-Over the video screensaver too, while a song plays.	فوق شاشة توقف الفيديو أيضًا، أثناء تشغيل أغنية.
-Over your own background, what you're watching as small glass cards right above the dock: the picture stays whole.	فوق خلفيتك الخاصة، يظهر ما تشاهده كبطاقات زجاجية صغيرة فوق الشريط مباشرة: وتبقى الصورة كاملة.
-Page behind the player: your own video or picture can stay behind the music player.	الصفحة خلف المشغّل: يمكن أن يبقى الفيديو أو الصورة الخاصة بك خلف مشغّل الموسيقى.
-Performance → Lite: the same look, lighter on memory and on the processor.	الأداء ← خفيف: المظهر نفسه، لكن أخف على الذاكرة والمعالج.
-Pexels videos for the words you choose, with your own free key.	فيديوهات Pexels للكلمات التي تختارها، بمفتاحك المجاني الخاص.
-Pexels videos, and YouTube videos and playlists among My videos, each one on or off.	فيديوهات Pexels، وفيديوهات YouTube وقوائم تشغيله ضمن فيديوهاتي، ولكل منها تفعيل أو إيقاف.
-Photos as your background: Windows Spotlight, museum paintings and Pexels photos are new sources.	الصور كخلفية: Windows Spotlight ولوحات المتاحف وصور Pexels مصادر جديدة.
-Photos, the Apps folder, cameras	الصور، مجلد التطبيقات، الكاميرات
-Photos: their source and subject. Videos: collections, Pixabay with your own free key, search words, Lock & release.	الصور: مصدرها وموضوعها. الفيديوهات: المجموعات، وPixabay بمفتاحك المجاني الخاص، وكلمات البحث، والقفل وإلغاؤه.
-Play opens the streaming app: the title's own page in Netflix, Apple TV, Prime Video or Disney+.	Play يفتح تطبيق البث: صفحة العنوان نفسها في Netflix أو Apple TV أو Prime Video أو Disney+.
-Press OK, type the code and press Send: it comes straight to me. Thank you!	اضغط OK واكتب الرمز واضغط إرسال: يصلني مباشرة. شكرًا لك!
 Press ▶ to see what's new.	اضغط ▶ لرؤية الجديد.
-Recommended for this TV: the right settings for a weaker TV in one press (Settings → System → Performance).	الموصى به لهذا التلفاز: الإعدادات المناسبة للتلفاز الأضعف بضغطة واحدة (الإعدادات ← System ← Performance).
-Report a problem from the TV or the phone, cleaned of anything private before it goes.	أبلغ عن مشكلة من التلفاز أو الهاتف، بعد إزالة كل ما هو خاص قبل الإرسال.
-Rows above the dock: an app's row sits right above the dock, so the clock stays in view.	الصفوف فوق شريط التطبيقات: يظهر صف التطبيق فوق شريط التطبيقات مباشرة، فتبقى الساعة ظاهرة.
-Rows per service in the Library (On Netflix, On Apple TV…), for your country.	صفوف لكل خدمة في المكتبة (على Netflix، على Apple TV…) بحسب بلدك.
-Same colours everywhere decides whether the menus, the island and the buttons take it too, or only the dock.	خيار «الألوان نفسها في كل مكان» يحدد هل تأخذه القوائم والجزيرة والأزرار أيضًا، أم شريط التطبيقات فقط.
-Screensaver and clock	شاشة التوقف والساعة
-Send a gift card	إرسال بطاقة هدية
-Set it from the menu, from a remote button, or from Settings.	اضبطه من القائمة، أو بزر في جهاز التحكم، أو من الإعدادات.
-Settings → About → Report a problem	الإعدادات ← حول ← الإبلاغ عن مشكلة
 Settings → About → What's new	الإعدادات ← حول ← الجديد
-Settings → Accounts & profiles	الإعدادات → الحسابات والملفات الشخصية
-Settings → Accounts & profiles → Connect Jellyfin	الإعدادات ← الحسابات والملفات الشخصية ← ربط Jellyfin
-Settings → Accounts & profiles → PIN	الإعدادات ← الحسابات والملفات الشخصية ← PIN
-Settings → Background & screensaver	الإعدادات → الخلفية وشاشة التوقف
-Settings → Background & screensaver · Music & app rows → Island	الإعدادات ← الخلفية وشاشة التوقف · الموسيقى وصفوف التطبيقات ← الجزيرة
-Settings → Background & screensaver · Smart home	الإعدادات ← الخلفية وشاشة التوقف · المنزل الذكي
-Settings → Background & screensaver → Continue Watching cards	الإعدادات ← الخلفية وشاشة التوقف ← بطاقات متابعة المشاهدة
-Settings → Catalogs & add-ons	الإعدادات ← الكتالوجات والإضافات
-Settings → Continue Watching & Library → Search	الإعدادات ← Continue Watching & Library ← Search
-Settings → Dock & icons → Floating icons, no dock	الإعدادات ← شريط التطبيقات والأيقونات ← أيقونات عائمة، دون شريط
-Settings → Look, menu & widgets · Settings → Background & screensaver	الإعدادات ← المظهر والقائمة والأدوات · الإعدادات ← الخلفية وشاشة التوقف
-Settings → Look, menu & widgets → Colour	الإعدادات → المظهر والقائمة والأدوات → اللون
-Settings → Look, menu & widgets → Share this look	الإعدادات → المظهر والقائمة والأدوات → مشاركة هذا المظهر
-Settings → Music & app rows → Lyrics	الإعدادات ← الموسيقى وصفوف التطبيقات ← كلمات الأغاني
-Settings → Smart home → Multi-view	الإعدادات ← المنزل الذكي ← العرض المتعدد
-Settings → System → Language	الإعدادات ← System ← Language
-Settings → System → Performance	الإعدادات ← النظام ← الأداء
-Settings → System → Remote buttons	الإعدادات ← النظام ← أزرار جهاز التحكم
-Settings → System → Sleep timer	الإعدادات ← النظام ← مؤقت النوم
-Share your look	شارك مظهرك
+Settings → Look, menu & widgets · Menu → Themes	الإعدادات ← المظهر والقائمة والأدوات · القائمة ← السمات
+Settings → System → Language	الإعدادات ← النظام ← اللغة
+Sheen: a soft light along the top of the dock and its icons, with any dock.	لمعان: ضوء ناعم على طول أعلى شريط التطبيقات وأيقوناته، مع أي شريط تطبيقات.
 Something wrong? Settings → About → Report a problem.	هل هناك خطأ؟ الإعدادات → حول → الإبلاغ عن مشكلة.
-Sorry for so many updates lately. Each one is to make Glassio better to use, and to build for what comes next. Thank you for your patience.	نعتذر عن كثرة التحديثات مؤخرًا. فكل تحديث منها يهدف إلى جعل Glassio أسهل وأمتع في الاستخدام، وإلى التمهيد لما هو قادم. شكرًا جزيلًا لصبركم.
-Tall digits for every look of the large clock, and it keeps clear of the music island.	أرقام طويلة لكل مظاهر الساعة الكبيرة، وهي تبتعد عن جزيرة الموسيقى.
-The analog clock stands in the middle or at a side; on the screensaver it moves with each video.	تقف الساعة ذات العقارب في المنتصف أو على أحد الجانبين؛ وفي شاشة التوقف تنتقل مع كل فيديو.
-The Apps folder shows three whole rows and grows as you go down, like the dock. It opens and closes faster.	يعرض مجلد التطبيقات ثلاثة صفوف كاملة ويكبر كلما نزلت، مثل الشريط. ويُفتح ويُغلق بسرعة أكبر.
-The cameras page: your cameras over the whole screen; the arrows choose one, OK turns its sound on.	صفحة الكاميرات: كاميراتك على الشاشة كاملة؛ تختار الأسهم إحداها، ويشغّل OK صوتها.
 The dock as one row of icons standing on their own, with no dock behind them: square, round, wide, or the logo alone.	شريط التطبيقات كصف واحد من الأيقونات القائمة بذاتها، دون شريط خلفها: مربعة، أو دائرية، أو عريضة، أو الشعار وحده.
-The large clock and the top bar can take it as well.	يمكن للساعة الكبيرة والشريط العلوي أن يأخذاه أيضًا.
-The large clock's Still Glass style looks like the lock screen: tall digits of thick glass under the date.	نمط «الزجاج الثابت» للساعة الكبيرة يشبه شاشة القفل: أرقام طويلة من زجاج سميك أسفل التاريخ.
-The Library scrolls in one smooth movement, also with a button held down.	تتمرّر المكتبة بحركة واحدة سلسة، حتى مع الضغط المطوّل على زر.
-The lyrics button of the player and of the open island turns them on and off. Off until you turn it on: the song's name and artist go to the lyrics sources.	يشغّل زر الكلمات في المشغّل وفي الجزيرة المفتوحة الكلمات أو يوقفها. متوقفة إلى أن تشغّلها: يُرسل اسم الأغنية والفنان إلى مصادر الكلمات.
-The menu's Background and Screensaver pages in order, with one Videos page for both; Settings → Background & screensaver in short pages.	صفحتا الخلفية وشاشة التوقف في القائمة مرتبتان، مع صفحة فيديوهات واحدة لكليهما؛ والإعدادات ← الخلفية وشاشة التوقف في صفحات قصيرة.
-The music player	مشغّل الموسيقى
-The open music island shows the time, the date and the weather.	جزيرة الموسيقى المفتوحة تعرض الوقت والتاريخ والطقس.
-The page stays on with one code for this TV: save it to your phone's home screen and it keeps working.	تبقى الصفحة قيد التشغيل برمز واحد لهذا التلفاز: احفظها في الشاشة الرئيسية لهاتفك وستستمر في العمل.
-The search finds any setting, also inside those pages.	يجد البحث أي إعداد، حتى داخل تلك الصفحات.
-The selected icon deepens, gets an outline, or with Colour on focus a plate behind it.	الأيقونة المحددة تغمق، أو تحصل على إطار، أو مع «اللون عند التحديد» على لوحة خلفها.
-The shuffle button has a second press: the song playing starts again each time it ends. A third press turns both off.	لزر الخلط ضغطة ثانية: تبدأ الأغنية الحالية من جديد كلما انتهت. والضغطة الثالثة توقف الاثنين.
-The translations were made by machine: tell us where the wording is wrong.	الترجمات آلية: أخبرنا بمواضع الصياغة الخاطئة.
 The TV goes to sleep after 15 minutes to 2 hours, whatever is on screen, with a note a minute before.	يدخل التلفاز وضع السكون بعد 15 دقيقة إلى ساعتين، أيًّا كان المعروض على الشاشة، مع تنبيه قبل ذلك بدقيقة.
-Their size and the room between them, plates in the theme's glass or plain, a sheen, a small move up or sideways.	حجمها والمسافة بينها، ولوحات بزجاج السمة أو عادية، ولمعان، وتحريك يسير للأعلى أو جانبيًا.
-Themes, Background and Screensaver in the menu have many more choices, and each change shows at once behind the menu.	السمات والخلفية وشاشة التوقف في القائمة فيها خيارات أكثر بكثير، وكل تغيير يظهر فورًا خلف القائمة.
-Themes, Background and Screensaver show their choices across one row, each theme as a small sample of itself.	تعرض السمات والخلفية وشاشة التوقف خياراتها في صف واحد، وكل سمة كعينة صغيرة منها.
-Two small widgets pinned at the top of the home screen (or chosen for you every few minutes), and the Widgets remote button shows them over any app or screensaver.	أداتان صغيرتان مثبّتتان أعلى الشاشة الرئيسية (أو تُختاران لك كل بضع دقائق)، وزر الأدوات في جهاز التحكم يعرضها فوق أي تطبيق أو شاشة توقف.
-Type or paste someone else's code and your look becomes theirs. Only the look: never accounts or apps.	اكتب أو الصق رمز شخص آخر فيصبح مظهرك كمظهره. المظهر فقط: دون الحسابات أو التطبيقات.
-Unneeded apps: turn off the TV's apps that only send reports, show ads or install other apps (Settings → System).	تطبيقات غير ضرورية: أوقف تطبيقات التلفاز التي ترسل التقارير أو تعرض الإعلانات أو تثبّت تطبيقات أخرى فقط (الإعدادات ← النظام).
-Up from the dock goes to them, OK opens the title. Off by default.	الضغط على ▲ من الشريط ينتقل إليها، وOK يفتح العنوان. متوقفة افتراضيًا.
+Thirteen languages	ثلاث عشرة لغة
+VPN on and off from the menu, with the country it puts you in.	تشغيل VPN وإيقافه من القائمة، مع البلد الذي يضعك فيه.
 Welcome to Glassio 5	مرحبًا بك في Glassio 5
-Who is watching? at start or from the menu, with Nuvio's profile pictures and a greeting at the top of the menu.	من يشاهد؟ عند البدء أو من القائمة، مع صور الملفات الشخصية من Nuvio وترحيب أعلى القائمة.
-Widgets everywhere	الأدوات في كل مكان
-With Nuvio connected, the settings button becomes your Nuvio profile's picture.	عند ربط Nuvio، يصبح زر الإعدادات صورة ملفك الشخصي في Nuvio.
-Your own picture behind them from the phone, or a ready one; one look and colour for all of them.	صورتك الخاصة خلفها من الهاتف، أو صورة جاهزة؛ ومظهر ولون واحد لها جميعًا.
-Your streaming apps	تطبيقات البث لديك
+What's new in this version, page by page. Your setup stays as it is: each new thing is a choice.	ما الجديد في هذا الإصدار، صفحةً صفحة. إعداداتك تبقى كما هي: كل جديد هو اختيار.
 Your whole look as one short code: read it off the TV, scan it, or copy it from Manage from phone.	مظهرك كاملًا في رمز قصير واحد: اقرأه من التلفاز، أو امسحه، أو انسخه من التحكم عبر الهاتف.
-Your widgets in a row above the dock when the Widgets icon is selected, with their own order: hold OK to move one, take it out or set it up; ＋ adds more.	أدواتك في صف فوق شريط التطبيقات عند تحديد أيقونة الأدوات، بترتيبها الخاص: اضغط مطولًا على OK لنقل أداة أو إخراجها أو ضبطها؛ ＋ يضيف المزيد.
-YouTube videos and songs under the titles; a song plays while you stay in Glassio.	مقاطع YouTube والأغاني تحت العناوين؛ وتُشغَّل الأغنية وأنت باقٍ في Glassio.
-▲ on the screensaver always opens the island, and Play there starts your music where it left off. Tablets can use Glassio by touch.	يفتح ▲ على شاشة التوقف الجزيرة دائمًا، وزر التشغيل فيها يُكمل موسيقاك من حيث توقفت. ويمكن استخدام Glassio باللمس على الأجهزة اللوحية.
-▼ on the screensaver can bring up your widgets over it: use them with the remote, play a game right there, OK on a camera shows them all.	يمكن لـ ▼ على شاشة التوقف أن يُظهر أدواتك فوقها: استخدمها بجهاز التحكم، والعب لعبة في مكانها، و«موافق» على كاميرا يُظهرها جميعًا.
-🎁  Send a gift card	🎁  إرسال بطاقة هدية
 (not there yet: a plain ground)	(غير متوفرة بعد: خلفية سادة)
 12 hours	12 ساعة
 24 hours	24 ساعة
@@ -2230,7 +2786,7 @@ All the lights off, again on	إطفاء كل الإضاءات، ومرة أخر�
 Apps in the widget	التطبيقات في الأداة
 Apps of your choice, opened from here	تطبيقات من اختيارك تُفتح من هنا
 Arrange	ترتيب
-Arrange: OK picks a widget up, the arrows move it, OK puts it down · Back ends	الترتيب: OK يلتقط الأداة، والأسهم تنقلها، وOK يضعها · رجوع للإنهاء
+Arrange: OK picks a widget up, the arrows move it, OK puts it down · Back ends	الترتيب: OK يلتقط الأداة، والأسهم تنقلها، وOK يضعها · Back للإنهاء
 Arranging ended	انتهى الترتيب
 As Glassio	مثل Glassio
 Aurora	الشفق القطبي
@@ -2268,10 +2824,12 @@ Feels like, wind, humidity	درجة الإحساس والرياح والرطوب
 Find the pairs in as few turns as you can · OK plays	اعثر على الأزواج المتطابقة بأقل عدد من المحاولات · OK للعب
 Football and other sports: your leagues' and teams' games, live scores, today, the next days · alerts for goals	كرة القدم ورياضات أخرى: مباريات دورياتك وفرقك، ونتائج مباشرة، واليوم، والأيام القادمة · تنبيهات للأهداف
 Forget the best score	مسح أفضل نتيجة
+Free memory and storage · OK empties the apps' caches and closes what waits in the background	الذاكرة والتخزين المتاحان · OK يفرغ ذاكرة التطبيقات المؤقتة ويغلق ما ينتظر في الخلفية
 Frosted	مصنفر
 Game	اللعبة
 Game over	انتهت اللعبة
 Graphite	غرافيت
+H:{n}  L:{n}	عظمى:{n}  صغرى:{n}
 Hard	صعب
 Headlines in your language and country, or one topic, or a feed of your own · OK: the next ones	عناوين الأخبار بلغتك ودولتك، أو موضوع واحد، أو موجز خاص بك · OK: العناوين التالية
 Here	هنا
@@ -2299,7 +2857,6 @@ Medium	متوسط
 Memory	الذاكرة
 Midnight	منتصف الليل
 Monday	الاثنين
-Network	الشبكة
 New Year	رأس السنة
 New York	نيويورك
 News	الأخبار
@@ -2317,11 +2874,12 @@ Ocean	المحيط
 Off: the snake comes out on the other side	إيقاف: يخرج الثعبان من الجهة الأخرى
 Offline	غير متصل
 OK adds or takes away	OK للإضافة أو الإزالة
-OK picks a widget up · Back ends	OK يلتقط الأداة · رجوع للإنهاء
-OK plays again · Back leaves	OK للعب مجددًا · رجوع للخروج
+OK picks a widget up · Back ends	OK يلتقط الأداة · Back للإنهاء
+OK plays again · Back leaves	OK للعب مجددًا · Back للخروج
 OK: choose its date	OK: اختر تاريخه
 OK: write a note	OK: اكتب ملاحظة
 On for	مدة التشغيل
+On or off and the country you are seen from · OK switches it	تشغيل أو إيقاف والبلد الذي تظهر منه · OK يبدّل الحالة
 On the carousel · OK plays	على العرض الدوّار · OK للتشغيل
 One job a tap away	وظيفة واحدة بضغطة زر
 One job a tap away: the cameras, Hue lights off and on, the sleep timer, search, recent apps… (each its own widget)	وظيفة واحدة بضغطة زر: الكاميرات، وإطفاء إضاءات Hue وإشعالها، ومؤقت النوم، والبحث، والتطبيقات الأخيرة… (لكل منها أداة خاصة)
@@ -2348,7 +2906,7 @@ Score	النتيجة
 Seconds	الثواني
 Shortcut	اختصار
 Show the bar only with ▲	إظهار الشريط فقط بـ ▲
-Slide the tiles together up to 2048 · OK plays	اجمع البلاطات معًا حتى 2048 · OK للعب
+Slide the tiles together up to 2048 · OK plays	اجمع المربعات معًا حتى 2048 · OK للعب
 Small	صغير
 Small, at the top left, never in the way (two at most)	صغيرة، في أعلى اليسار، لا تعترض الطريق أبدًا (اثنتان كحد أقصى)
 Smaller	أصغر
@@ -2363,7 +2921,7 @@ São Paulo	ساو باولو
 Tehran	طهران
 The arrows move it · OK puts it down	الأسهم تنقلها · OK يضعها
 The arrows move it, OK puts it down	الأسهم تنقلها، وOK يضعها
-The arrows play, OK chooses · Back leaves	الأسهم للعب، وOK للاختيار · رجوع للخروج
+The arrows play, OK chooses · Back leaves	الأسهم للعب، وOK للاختيار · Back للخروج
 The ball's speed, the bat's size, the rows	سرعة الكرة، وحجم المضرب، والصفوف
 The board is full: remove a widget or make one smaller first	لوحة الأدوات ممتلئة: أزل أداة أو صغّر إحداها أولًا
 The board is no longer your home screen	لم تعد اللوحة شاشتك الرئيسية
@@ -2373,10 +2931,12 @@ The carousel's titles one after another, without moving the carousel	عناوي�
 The classic game · OK plays, the arrows steer	اللعبة الكلاسيكية · OK للعب، والأسهم للتوجيه
 The day and the date in big letters, with the week's number	اليوم والتاريخ بأحرف كبيرة، مع رقم الأسبوع
 The days left to a date of yours	الأيام المتبقية حتى تاريخ تختاره
+The devices connected, the remote left out (needs TV access) · OK: connect or disconnect them	الأجهزة المتصلة دون جهاز التحكم (يتطلب الوصول إلى التلفزيون) · OK: توصيلها أو فصلها
 The headings, bars and coloured plates	العناوين والأشرطة واللوحات الملونة
 The Hue Bridge didn't answer	لم يستجب جسر Hue
 The look's	كالمظهر
 The look's colour	لون المظهر
+The network: its name, the address, the signal · OK: the TV's network settings	الشبكة: اسمها والعنوان والإشارة · OK: إعدادات الشبكة في التلفزيون
 The next picture, photo or video, when it is known	الصورة أو الفيديو التالي، حين يُعرف
 The picture softened behind the widgets	الصورة مُنعَّمة خلف الأدوات
 The picture stays behind the widgets	تبقى الصورة خلف الأدوات
@@ -2406,7 +2966,7 @@ Well done	أحسنت
 What is behind the home screen and what comes next · OK shows the next one	ما خلف الشاشة الرئيسية وما يأتي بعده · OK لعرض التالي
 Which camera	الكاميرا
 Wide, Large and Big sizes	الأحجام العريض والكبير والأكبر
-Widget home off: Back leaves the board	الأدوات كشاشة رئيسية متوقفة: زر الرجوع يغادر اللوحة
+Widget home off: Back leaves the board	الأدوات كشاشة رئيسية متوقفة: Back يغادر اللوحة
 Widget home on: the board is your home screen	الأدوات كشاشة رئيسية مفعّلة: اللوحة هي شاشتك الرئيسية
 Widgets picture	صورة الأدوات
 Widgets' colour	لون الأدوات
@@ -2418,13 +2978,35 @@ Write the date as 2027-01-01	اكتب التاريخ بصيغة 2027-01-01
 Your own pictures one after another: My pictures (send them from your phone) or your favourite photos · OK: the next	صورك الخاصة واحدة تلو الأخرى: صوري (أرسلها من هاتفك) أو صورك المفضلة · OK: التالية
 YYYY-MM-DD, e.g. 2027-01-01	YYYY-MM-DD، مثال: 2027-01-01
 ▶ Playing · OK pauses	▶ قيد التشغيل · OK للإيقاف المؤقت
-◀ ▶ move the bat · Back leaves	◀ ▶ لتحريك المضرب · رجوع للخروج
-◀ ▶ move · ▲ turns · ▼ down · OK drops · Back leaves	◀ ▶ للتحريك · ▲ للتدوير · ▼ للإنزال · OK للإسقاط · رجوع للخروج
+◀ ▶ move the bat · Back leaves	◀ ▶ لتحريك المضرب · Back للخروج
+◀ ▶ move · ▲ turns · ▼ down · OK drops · Back leaves	◀ ▶ للتحريك · ▲ للتدوير · ▼ للإنزال · OK للإسقاط · Back للخروج
 ◀ ▶ ▲ ▼ move it · OK puts it down	◀ ▶ ▲ ▼ لنقلها · OK يضعها
 ❚❚ Paused · OK plays	❚❚ متوقف مؤقتًا · OK للتشغيل
-10 min before	قبل 10 min
-15 min before	قبل 15 min
-5 min before	قبل 5 min
+Bitcoin in dollars, its change and the day's graph	البيتكوين بالدولار وتغيّره ورسم اليوم البياني
+Describe it	صِفه
+Describe it…	صفها…
+e.g. Bitcoin in dollars and its change today	مثال: البيتكوين بالدولار وتغيّره اليوم
+Films in cinemas now	الأفلام المعروضة في السينما الآن
+From your phone	من هاتفك
+Hold OK → Describe it	اضغط مطولاً على OK → صِفه
+Its source didn't answer	لم يستجب مصدره
+Make it again	أنشئه من جديد
+OK: try again	موافق: إعادة المحاولة
+Scan the code: Look, menu & widgets → New widget	امسح الرمز: المظهر والقائمة والأدوات ← أداة جديدة
+Scan with your phone: Look, menu & widgets → New widget. It comes on the board in a few seconds.	امسح الرمز بهاتفك: المظهر والقائمة والأدوات ← أداة جديدة. تظهر على اللوحة خلال ثوانٍ.
+The dollar in Iraqi dinars and euros	الدولار بالدينار العراقي واليورو
+The same words, a new design	الكلمات نفسها بتصميم جديد
+The top stories on Hacker News	أبرز الأخبار على Hacker News
+Tomorrow's weather in London	طقس الغد في لندن
+Trending series this week	المسلسلات الرائجة هذا الأسبوع
+Type it, or speak with the keyboard's microphone	اكتبها أو تحدّث عبر ميكروفون لوحة المفاتيح
+Updated just now	تم التحديث الآن
+Updated {n} min ago	تم التحديث قبل {n} د
+Updated … ago	تم التحديث قبل …
+Your own key, kept on this TV only	مفتاحك الخاص، يُحفظ على هذا التلفاز فقط
+10 min before	قبل 10 دقائق
+15 min before	قبل 15 دقيقة
+5 min before	قبل 5 دقائق
 A note in the corner, over any app	إشعار في الزاوية، فوق أي تطبيق
 A test alert ·	تنبيه تجريبي ·
 A test alert · 67'	تنبيه تجريبي · 67'
@@ -2448,6 +3030,7 @@ football-data.org key	مفتاح football-data.org
 From	من
 From the matches of your leagues · OK adds or takes away	من مباريات دورياتك · OK للإضافة أو الإزالة
 FT	انتهت
+Full-time	نهاية المباراة
 Goal!	هدف!
 Google News, in Glassio's language and the TV's country	Google News، بلغة Glassio ودولة التلفاز
 Hadith of the day	حديث اليوم
@@ -2456,11 +3039,13 @@ Hold OK → Open matches in: choose the app for matches	اضغط مطولًا ع
 Hold OK → Symbols	اضغط مطولًا على OK → الرموز
 How Fajr and Isha are worked out	طريقة حساب الفجر والعشاء
 HT	بين الشوطين
+in {n} h {n} min	بعد {n} س {n} د
+in {n} min	بعد {n} د
 Leagues	الدوريات
 Maghrib	المغرب
 Manage from phone → Background & screensaver → Saved on the TV (they go into My pictures)	التحكم عبر الهاتف ← الخلفية وشاشة التوقف ← المحفوظ على التلفاز (تُضاف إلى صوري)
 Method	طريقة الحساب
-min before	min قبل
+min before	دقيقة قبل الوقت
 My pictures	صوري
 Needs an API-Football key	يتطلب مفتاح API-Football
 News · your own feed	الأخبار · موجزك الخاص
@@ -2506,7 +3091,23 @@ Your key	مفتاحك
 Your own feed	موجزك الخاص
 ◀ ▶ move it · ▲ take it out · OK puts it down	◀ ▶ لنقلها · ▲ لإخراجها · OK يضعها
 ◀ ▶ move it, OK puts it down	◀ ▶ لنقلها، وOK يضعها
-Back closes	رجوع للإغلاق
+Clean	التنظيف
+memory free	ذاكرة متاحة
+Needs TV access (ADB)	يتطلب الوصول إلى التلفزيون (ADB)
+No VPN app on this TV	لا يوجد تطبيق VPN على هذا التلفاز
+Nothing connected	لا شيء متصل
+Signal	الإشارة
+storage free	تخزين متاح
+{n} Mbps	{n} ميغابت/ث
+Back closes	Back للإغلاق
 launched on top of any app for a quick look, like the cameras	تُفتح فوق أي تطبيق لنظرة سريعة، مثل الكاميرات
-No widgets in the row yet: OK adds some	لا توجد أدوات في الشريط بعد: اضغط OK لإضافة بعضها
-▼ or Back closes	▼ أو الرجوع يغلق
+No widgets in the row yet: OK adds some	لا توجد أدوات في الصف بعد: اضغط OK لإضافة بعضها
+▼ or Back closes	▼ أو Back للإغلاق
+Look & menu	المظهر والقائمة
+Screensaver videos as background	فيديوهات شاشة التوقف كخلفية
+Info over photos	المعلومات فوق الصور
+Screensaver · What plays	شاشة التوقف · ما يُعرض
+Screensaver · Trailers	شاشة التوقف · الإعلانات التشويقية
+Screensaver · Videos	شاشة التوقف · الفيديوهات
+Screensaver · Locked videos	شاشة التوقف · الفيديوهات المقفلة
+Screensaver · On screen	شاشة التوقف · على الشاشة

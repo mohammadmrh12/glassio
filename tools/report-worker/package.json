@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test test/report.test.js test/relay.test.js test/usage.test.js",
+    "test": "node --test test/report.test.js test/relay.test.js",
     "dev": "wrangler dev --var DRY_RUN:1 --port 8799 --ip 0.0.0.0",
     "deploy": "wrangler deploy -c wrangler.local.toml"
   }

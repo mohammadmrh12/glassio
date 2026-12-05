@@ -19,9 +19,11 @@ internal fun warmStates() {
         com.glasslauncher.tv.data.PeerSync, com.glasslauncher.tv.data.Photos,
         com.glasslauncher.tv.saver.HomeSaver, com.glasslauncher.tv.saver.SaverControl, com.glasslauncher.tv.saver.SaverFrames,
         com.glasslauncher.tv.saver.TrailerSaver,
-        AppLock, ChannelsUi, CustomBackground, Depth, GlassCache, GlassShape, GlassTint, InputsUi, LibTrace, MusicUi,
+        AppLock, ChannelsUi, CustomBackground, Depth, GlassCache, GlassShape, GlassLook, GlassTint, InputsUi, LibTrace, MusicUi,
         PageGlass, PopAnchors, ProfilesUi, SaverGate, SaverTest, Scrims, SearchUi, SettingsGlass, Trailers, VideoFrames,
         VideoGlass, WhatsNew, com.glasslauncher.tv.MultiCamOverlay.open,
+        // (Gemini's: Ask Glassio's window, Your own widget's making, the lyrics' translations.)
+        AskUi, AiMaking, com.glasslauncher.tv.data.LyricsTr,
         // (Values at the top of a file: touching one makes them all for that file.)
         DebugHide, SettingsAskSearch, SettingsCovers, SettingsLoseFocus, topBarStates(), settingsStates(),
     )
