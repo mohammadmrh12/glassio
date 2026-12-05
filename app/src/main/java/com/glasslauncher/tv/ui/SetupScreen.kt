@@ -480,7 +480,8 @@ private fun KeysPage(app: GlassApp, onNext: () -> Unit) {
     var rev by remember { mutableIntStateOf(0) }
     class K(val name: String, val what: String, val url: String, val get: () -> String, val set: (String) -> Unit, val hint: String = "API key")
     val keys = buildList {
-        add(K("TMDB", "Search, posters and pictures, platform rows, Picked for you. Free: an account, then Settings → API", KeyPages.TMDB,
+        add(K("TMDB", if (com.glasslauncher.tv.data.Store.PLAY) "Search, posters and pictures, platform rows. Free: an account, then Settings → API"
+            else "Search, posters and pictures, platform rows, Picked for you. Free: an account, then Settings → API", KeyPages.TMDB,
             { st.tmdbToken }, { st.tmdbToken = it; app.catalogs.clearEnrichment() }, "The long token starting eyJ… (API Read Access Token)"))
         if (!com.glasslauncher.tv.data.Store.PLAY) add(K("Gemini", "Your own widget, Ask Glassio, lyrics' translation and more. Free: sign in, Get API key",
             com.glasslauncher.tv.data.AiWidget.KEY_PAGE, { st.geminiKey }, { st.geminiKey = it }))

@@ -156,6 +156,22 @@ Tap a guide to open it. Every path starts in Glassio's **Settings** (the button 
 </details>
 
 <details>
+<summary><b><img src="docs/icons/key.svg" width="18" alt=""> Gemini key and Ask Glassio</b> — say what you want; your own widgets (GitHub version)</summary>
+
+1. Sign in at [aistudio.google.com](https://aistudio.google.com/) with a Google account → **Get API key** → copy it. It is free.
+2. Paste it in **Look, menu & widgets → Gemini key** (easier from *Manage from phone*; the window shows a QR to that page,
+   and the first-run setup has a page for every key).
+3. **Ask Glassio** (in the menu, or a remote button): type or speak what you want — "a smaller dock in red", "open
+   Netflix", "living room lights at 30 %", "sleep in 45 minutes", "where are the screensaver's videos?". It says what it
+   did, with **Undo**, and you can go on in the same window.
+4. **Your own widget**: ✨ in the widgets board's head, then a few words ("the dollar in dinars", "films in cinemas").
+5. With the key you also get the lyrics translated (*Music & app rows → Lyrics*), search by a description, *Picked for
+   you* in the Library, *Previously on* and a line at the end of a match. Each has its own switch.
+
+What goes to Google, and when, is in the [privacy policy](docs/PRIVACY.md). Without a key nothing is sent.
+</details>
+
+<details>
 <summary><b><img src="docs/icons/play.svg" width="18" alt=""> Continue Watching</b> — from Nuvio, Stremio, Trakt, Simkl and Jellyfin</summary>
 
 - **Accounts & profiles**: sign in to Nuvio, Stremio, Trakt, Simkl or Jellyfin with a code or QR on your phone — no
@@ -356,8 +372,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for testing from a computer and the setti
 
 ## Privacy & security
 
-- <img src="docs/icons/shield-check.svg" width="18" alt=""> No accounts of ours, no ads, nothing counted. Settings stay on the TV. Reports of a problem go
-  only when you send them, cleaned of addresses, names and keys. [Privacy policy](docs/PRIVACY.md).
+- <img src="docs/icons/shield-check.svg" width="18" alt=""> No accounts of ours, no ads, nothing counted, nothing sent by itself. Settings stay on the TV. Reports of a
+  problem go only when you send them, cleaned of addresses, names and keys. Gemini's helpers ask Google only with your
+  own key. [Privacy policy](docs/PRIVACY.md).
 - <img src="docs/icons/device-mobile.svg" width="18" alt=""> The phone page answers only on your home network, and every request needs the TV's own code from its QR
   code (*New code* in Settings stops every page that had the old one).
 - <img src="docs/icons/key.svg" width="18" alt=""> Backups hold your sign-ins — keep the file private. Sync never sends sign-ins, and talks only to TVs you paired.

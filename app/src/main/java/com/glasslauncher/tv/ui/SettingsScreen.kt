@@ -103,9 +103,10 @@ private fun norm(t: String) = t.trim().removePrefix("→").trim().trimStart('·'
  * A new version's list replaces the last one's.
  */
 private val NEW_IN = mapOf(
-    "5.6.0" to listOf("Search by description", "Picked for you", "Blur on clear glass", "Every icon bends at its edges", "VPN app",
-        "Clean and speed up", "  · Row above every app", "  · Gemini key", "  · Describe a look", "  · Ask Glassio", "  · Ask Glassio in the menu",
-        "  · On screen for", "  · A line by Gemini at full time", "  · Translate the lyrics", "  · Translate into", "Explain with Gemini"),
+    "5.6.0" to listOf("Blur on clear glass", "Every icon bends at its edges", "VPN app", "Clean and speed up", "  · Row above every app", "  · On screen for") +
+        // (Gemini's rows are the GitHub build's own: their names stay out of the Play build.)
+        (if (com.glasslauncher.tv.data.Store.PLAY) emptyList() else listOf("Search by description", "Picked for you", "  · Gemini key", "  · Describe a look",
+            "  · Ask Glassio", "  · Ask Glassio in the menu", "  · A line by Gemini at full time", "  · Translate the lyrics", "  · Translate into", "Explain with Gemini")),
     "5.4.0" to listOf("  · ▶ at the dock's end opens the board", "  · Games over other apps", "  · On the screensaver", "  · Widget lettering",
         "  · Board size", "  · Row size", "  · Writing size", "  · Solid writing", "  · ▼ on the screensaver", "▼ on the screensaver", "Touch"),
     "5.3.0" to listOf("  · On the home screen", "  · Pinned camera", "  · Change them by themselves", "  · The icon shows", "  · Moving widgets",
