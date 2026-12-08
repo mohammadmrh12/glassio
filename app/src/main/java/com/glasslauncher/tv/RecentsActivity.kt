@@ -51,11 +51,16 @@ import kotlinx.coroutines.withContext
  * ([AppHistory]) and closing ends their background process.
  */
 class RecentsActivity : ComponentActivity() {
+    // (A TV's own Back for the mouse's right button and mouseRoot's: one of the two only, as in MainActivity.)
+    @android.annotation.SuppressLint("RestrictedApi") // a plain Activity override; lint misreads the androidx stub (as MainActivity)
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean =
+        com.glasslauncher.tv.ui.Touch.mouseKey(event) || super.dispatchKeyEvent(event)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val app = application as GlassApp
         showing = this
-        setContent { Recents(app) { close() } }
+        // (A mouse's right button is Back here too.)
+        setContent { com.glasslauncher.tv.ui.MouseRoot { Recents(app) { close() } } }
     }
 
     fun close() { if (!isFinishing) { finish(); overridePendingTransition(0, android.R.anim.fade_out) } }

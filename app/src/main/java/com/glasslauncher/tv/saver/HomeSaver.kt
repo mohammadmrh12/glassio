@@ -59,6 +59,9 @@ object HomeSaver {
      *  afterwards with nothing selected (his report: menu open, screensaver, ▼ cameras, back: the menu stuck). */
     @Volatile var closeMenu: (() -> Unit)? = null
 
+    /** When it last started (a mouse's moves in the first second after don't end it: [com.glasslauncher.tv.ui.PointerWake]). */
+    @Volatile var startedAt = 0L
+
     /** The key that ended it: its release (and repeats) is eaten, so it can't act on the home screen (Back started it again). */
     @Volatile private var endedBy = 0
 
@@ -83,6 +86,7 @@ object HomeSaver {
             closeMenu?.invoke()
             onBackground = st.bgMode == "aerial" && st.saverMode == "aerial" && CustomBackground.aerial.value != null
             com.glasslauncher.tv.data.Glog.i(com.glasslauncher.tv.data.Glog.HOME_SAVER + (if (onBackground) "background" else st.saverMode))
+            startedAt = android.os.SystemClock.uptimeMillis()
             state.value = 1
         } else {
             com.glasslauncher.tv.ui.SaverGate.opening.value = true

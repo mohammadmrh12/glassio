@@ -338,6 +338,13 @@ internal object DockFocus {
     val lowerRow get() = cols > 0 && idx >= cols
 }
 
+/** The dock's apps going by while a mouse's pointer rests at its left or right end ([PointerEdges]); set by the strip and the floating icons. */
+internal object DockPointer {
+    @Volatile var side: ((Int) -> Unit)? = null
+    /** Its number of apps: the pointer resting there goes once round them, then the dock rests. */
+    @Volatile var count = 0
+}
+
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 internal fun Dock(
@@ -432,7 +439,7 @@ internal fun Dock(
 
     DockGlass(
         off = settings.dockGlassOff,
-        modifier = modifier.padding(horizontal = side.dp).padding(bottom = if (centered) 0.dp else metrics.bottomMargin.dp).fillMaxWidth().layout { m, c ->
+        modifier = modifier.padding(horizontal = side.dp).padding(bottom = if (centered) 0.dp else metrics.bottomMargin.dp).fillMaxWidth().pointerBlock().layout { m, c ->
             val px = hState.value.roundToPx()
             val p = m.measure(c.copy(minHeight = px, maxHeight = px))
             layout(p.width, px) { p.place(0, 0) }
@@ -482,7 +489,7 @@ internal fun Dock(
                                 FolderTile(
                                     app, s, radius, moving = movingPkg == FOLDER,
                                     modifier = base.focusRequester(folderFocus).onGloballyPositioned { PopAnchors.tiles[FOLDER] = it.boundsInRoot() },
-                                    onFocus = { f -> DockFocus.on(idx, f); if (f) { onExpanded(r > 0); onMove(); ChannelsUi.lastPkg = FOLDER } },
+                                    onFocus = { f -> DockFocus.on(idx, f); if (f) { if (r > 0 || !Touch.byPointer()) onExpanded(r > 0); onMove(); ChannelsUi.lastPkg = FOLDER } },
                                     onMoveKey = onMoveKey, onClick = onFolder, onLong = onFolderMenu, edges = edges,
                                 )
                             }
@@ -494,7 +501,8 @@ internal fun Dock(
                                 modifier = base.focusRequester(tileFocus.requester(e.pkg))
                                     .onGloballyPositioned { PopAnchors.tiles[e.pkg] = it.boundsInRoot() },
                                 onFocus = { f ->
-                                    DockFocus.on(idx, f); if (f) { onExpanded(r > 0); onMove(); ChannelsUi.back = null }
+                                    // (The pointer on the first row of the open dock leaves it open: folded, the row went from under it.)
+                                    DockFocus.on(idx, f); if (f) { if (r > 0 || !Touch.byPointer()) onExpanded(r > 0); onMove(); ChannelsUi.back = null }
                                     // Channels: the app selected in the first row (its rows take the carousel's place).
                                     if (f) ChannelsUi.lastPkg = e.pkg
                                     if (f && r == 0) ChannelsUi.dockPkg.value = e.pkg else if (ChannelsUi.dockPkg.value == e.pkg) ChannelsUi.dockPkg.value = null
@@ -531,7 +539,7 @@ private fun VerticalDock(
     val h = minOf(fullH, screenH * 0.84f)
     DockGlass(
         off = app.settings.dockGlassOff,
-        modifier = modifier.padding(start = (28 * s).dp).width((cellW + 2 * metrics.padH).dp).height(h.dp),
+        modifier = modifier.padding(start = (28 * s).dp).width((cellW + 2 * metrics.padH).dp).height(h.dp).pointerBlock(),
         radius = (radius * s).dp, style = app.settings.dockStyle, refract = true, cache = true,
     ) {
         Column(
@@ -602,13 +610,18 @@ private fun StripDock(
     // dock was built again (the Apps folder opened and closed).
     val keys = remember(items) { items.map { it?.pkg ?: FOLDER } }
     var selKey by remember { mutableStateOf(keys.firstOrNull()) }
-    val lastSel = remember { intArrayOf(0) }
+    // The app in the middle: the selected one, except for a mouse's pointer, which selects what it rests on while the
+    // strip stays where it is (slid to the middle, the app pointed at went from under the pointer, another came under
+    // it and was selected, and so on). The remote's next arrow brings the selection to the middle again.
+    var midKey by remember { mutableStateOf(keys.firstOrNull()) }
+    val lastSel = remember { intArrayOf(0, 0) }
     // (Its app gone from the list: the one that took its place.)
     val sel = keys.indexOf(selKey).let { if (it >= 0) it else lastSel[0].coerceIn(0, n - 1) }
-    lastSel[0] = sel
-    androidx.compose.runtime.SideEffect { if (selKey !in keys) selKey = keys.getOrNull(sel) }
+    val mid = keys.indexOf(midKey).let { if (it >= 0) it else lastSel[1].coerceIn(0, n - 1) }
+    lastSel[0] = sel; lastSel[1] = mid
+    androidx.compose.runtime.SideEffect { if (selKey !in keys) selKey = keys.getOrNull(sel); if (midKey !in keys) midKey = keys.getOrNull(mid) }
     // [pos] counts every step and [shift] follows it: what is left between them is how far the strip still has to
-    // slide. Places are counted from the selected app, so only that difference matters.
+    // slide. Places are counted from the app in the middle, so only that difference matters.
     var pos by remember { mutableIntStateOf(0) }
     val shift by animateFloatAsState(pos.toFloat(), spring(0.9f, 420f), label = "stripShift")
     val step = metrics.cellW + metrics.gap
@@ -622,12 +635,31 @@ private fun StripDock(
     val halfOn = if (n > fit) (fit - 1) / 2f else Float.MAX_VALUE
     val focus = remember(items) { items.map { e -> if (e == null) folderFocus else tileFocus.requester(e.pkg) } }
     val onSel: (Int) -> Unit = { i ->
-        if (i != sel || keys.getOrNull(i) != selKey) {
-            // The shortest way round from the last one.
-            var d = (i - sel) % n; if (d > n / 2) d -= n; if (d < -(n - 1) / 2) d += n
-            pos += d; selKey = keys.getOrNull(i)
+        if (!Touch.byPointer() && (i != mid || keys.getOrNull(i) != midKey)) {
+            // The shortest way round from the one in the middle.
+            var d = (i - mid) % n; if (d > n / 2) d -= n; if (d < -(n - 1) / 2) d += n
+            pos += d; midKey = keys.getOrNull(i)
+        }
+        selKey = keys.getOrNull(i)
+    }
+    // The pointer resting at the strip's left or right end: the strip moves on by one, and the app at that end (beside
+    // the pointer) is the selected one. Only with more apps than the strip shows.
+    val edgeStep by androidx.compose.runtime.rememberUpdatedState { dir: Int ->
+        if (n > fit) {
+            val m = ((mid + dir) % n + n) % n
+            pos += dir; midKey = keys.getOrNull(m)
+            val t = ((m + dir * ((fit - 1) / 2)) % n + n) % n
+            Touch.pointerFocusAt = android.os.SystemClock.uptimeMillis()
+            runCatching { focus[t].requestFocus() }
         }
     }
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        val step: (Int) -> Unit = { d -> edgeStep(d) }
+        DockPointer.side = step
+        onDispose { if (DockPointer.side === step) { DockPointer.side = null; DockPointer.count = 0 } }
+    }
+    // (With more apps than it shows: else nothing moves at its ends.)
+    androidx.compose.runtime.SideEffect { if (DockPointer.side != null) DockPointer.count = if (n > fit) n else 0 }
     LaunchedEffect(items, movingPkg) {
         val p = movingPkg ?: return@LaunchedEffect
         delay(30)
@@ -636,7 +668,7 @@ private fun StripDock(
     LaunchedEffect(Unit) { onCover(androidx.compose.ui.geometry.Rect.Zero) }
     DockGlass(
         off = settings.dockGlassOff,
-        modifier = modifier.fillMaxWidth().height(metrics.collapsedH.dp),
+        modifier = modifier.fillMaxWidth().height(metrics.collapsedH.dp).pointerBlock(),
         // (The rims bend the picture like the other docks' do. It was off from the day the strip was made, with no
         // cost measured; a slide costs the same with it on.)
         radius = 0.dp, style = settings.dockStyle, refract = true, cache = true,
@@ -645,7 +677,7 @@ private fun StripDock(
             items.forEachIndexed { i, e ->
                 // Where this app sits from the middle, in steps (between -n/2 and n/2: the far ones go round).
                 fun place(): Float {
-                    var d = (i - sel + (pos - shift)) % n
+                    var d = (i - mid + (pos - shift)) % n
                     if (d < -n / 2f) d += n
                     if (d >= n / 2f) d -= n
                     return d
@@ -660,6 +692,8 @@ private fun StripDock(
                 val base = Modifier.width(metrics.cellW.dp).fillMaxHeight()
                     .offset { androidx.compose.ui.unit.IntOffset(((metrics.screenW / 2f - metrics.cellW / 2f + place() * step) * density).toInt(), 0) }
                     .graphicsLayer { alpha = (halfOn + 1f - kotlin.math.abs(place())).coerceIn(0f, 1f) }
+                    // (Faded out past the screen's edge: the pointer goes past it.)
+                    .pointerOff { kotlin.math.abs(place()) > halfOn + 0.5f }
                     .then(if (i == 0) Modifier.focusRequester(firstTile) else Modifier)
                     .focusProperties {
                         left = focus[(i - 1 + n) % n]; right = focus[(i + 1) % n]
@@ -832,6 +866,21 @@ private fun TilesDock(
     androidx.compose.runtime.SideEffect { if (first != want) first = want }
     val shift by animateFloatAsState(want.toFloat(), tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing), label = "tilesShift")
     val focus = remember(items) { items.map { e -> if (e == null) folderFocus else tileFocus.requester(e.pkg) } }
+    // The pointer resting at the row's left or right end: the selection goes to the last icon in view on that side, then on
+    // past it one at a time, the row moving with it.
+    val edgeStep by androidx.compose.runtime.rememberUpdatedState { dir: Int ->
+        val i = keys.indexOf(selKey)
+        val end = if (dir > 0) first + fit - 1 else first
+        val t = if (i < 0) end else if (dir > 0) (if (i < end) end else i + 1) else (if (i > end) end else i - 1)
+        if (t in 0 until n) { Touch.pointerFocusAt = android.os.SystemClock.uptimeMillis(); runCatching { focus[t].requestFocus() } }
+    }
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        val step: (Int) -> Unit = { d -> edgeStep(d) }
+        DockPointer.side = step
+        onDispose { if (DockPointer.side === step) { DockPointer.side = null; DockPointer.count = 0 } }
+    }
+    // (With more apps than it shows: else nothing moves at its ends.)
+    androidx.compose.runtime.SideEffect { if (DockPointer.side != null) DockPointer.count = if (n > fit) n else 0 }
     LaunchedEffect(items, movingPkg) {
         val p = movingPkg ?: return@LaunchedEffect
         delay(30)
@@ -848,45 +897,64 @@ private fun TilesDock(
             fl != "rim" && fl != "rimIcon", fl == "rimIcon", settings.tilesSize,
             settings.tilesSheen && settings.tilesSheenAmount > 0f && settings.tilesShape != "logo", settings.tilesSheenAmount, settings.tilesGlowAmount)
     }
-    // (The page itself is under the icons: a clear plate, *With the theme*, draws only its tint, as with Dock glass off.)
-    androidx.compose.runtime.CompositionLocalProvider(LocalClearBehind provides true, LocalTileLook provides look) {
-        Box(modifier.fillMaxWidth().height(metrics.collapsedH.dp).padding(top = metrics.padTop.dp, bottom = metrics.padBottom.dp)) {
-            items.forEachIndexed { i, e ->
-                // How far outside the whole tiles in view this one is, in tiles (0: in view).
-                fun out(): Float { val d = i - shift; return maxOf(-d, d - (fit - 1), 0f) }
-                val edges = buildSet {
-                    add(androidx.compose.ui.focus.FocusDirection.Down)
-                    if (i == 0) add(androidx.compose.ui.focus.FocusDirection.Left)
-                    if (i == items.lastIndex) add(androidx.compose.ui.focus.FocusDirection.Right)
-                }
-                val base = Modifier.width(metrics.cellW.dp)
-                    .offset { androidx.compose.ui.unit.IntOffset(((x0 + (i - shift) * step) * density).roundToInt(), 0) }
-                    // (Its opacity goes into each of its draws, with no picture of the tile made first: such a picture is as big as the
-                    // tile, and the glow round a selected tile coming in from the edge was cut to a square until the row rested.)
-                    .graphicsLayer { alpha = (1f - out()).coerceIn(0f, 1f); compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha }
-                    .then(if (i == 0) Modifier.focusRequester(firstTile) else Modifier)
-                    .focusProperties {
-                        left = if (i > 0) focus[i - 1] else FocusRequester.Cancel
-                        right = if (i < items.lastIndex) focus[i + 1] else FocusRequester.Cancel
-                        up = if (ChannelsUi.showing) ChannelsUi.entry else if (MusicUi.appsVisible.value && e?.pkg == MusicUi.DOCK_PKG) MusicUi.appsEntry else if (InputsUi.page.value && e?.pkg == com.glasslauncher.tv.data.Inputs.DOCK_PKG) InputsUi.entry else if (WidgetsUi.rowPage.value && (e?.pkg == WidgetsUi.DOCK_PKG || WidgetsUi.always(settings, e?.pkg))) WidgetsUi.rowEntry else if (SearchUi.page.value && e?.pkg == SearchUi.DOCK_PKG) SearchUi.entry else heroFocus
+    // *Dock glass behind them* (his ask): the dock's own glass, in its style and with the look's colour, as a band round the
+    // icons in view; it stands still while the row moves under it (the icons past its ends fade, as without it).
+    val panel = settings.tilesPanel && !settings.dockGlassOff
+    // (The page itself is under the icons: a clear plate, *With the theme*, draws only its tint, as with Dock glass off.
+    // On the band: what's under them is that glass, clear or frosted, as on the dock; and the band carries the colour.)
+    androidx.compose.runtime.CompositionLocalProvider(LocalClearBehind provides (!panel || settings.dockStyle.startsWith("water")), LocalTileLook provides look,
+        LocalOnGlass provides (panel && settings.dockStyle != "amoled" && settings.dockStyle != "bow")) {
+        Box(modifier.fillMaxWidth().height(metrics.collapsedH.dp)) {
+            if (panel) {
+                val pad = 12 * s
+                val shown = minOf(fit, n)
+                val bandW = shown * metrics.cellW + (shown - 1) * gap + 2 * pad
+                GlassPanel(
+                    modifier = Modifier.offset { androidx.compose.ui.unit.IntOffset(((x0 - pad) * density).roundToInt(), 0) }.width(bandW.dp).fillMaxHeight().pointerBlock(),
+                    // (Round icons: a capsule round them; others: their corners plus the band's margin, so the curves run together.)
+                    radius = if (settings.squareCorners) 0.dp else if (settings.tilesShape == "round") (metrics.collapsedH / 2f).dp
+                        else if (radius <= 0) 0.dp else ((radius + 12) * s).dp, style = settings.dockStyle, refract = true, cache = true,
+                ) {}
+            }
+            Box(Modifier.fillMaxSize().pointerBlock().padding(top = metrics.padTop.dp, bottom = metrics.padBottom.dp)) {
+                items.forEachIndexed { i, e ->
+                    // How far outside the whole tiles in view this one is, in tiles (0: in view).
+                    fun out(): Float { val d = i - shift; return maxOf(-d, d - (fit - 1), 0f) }
+                    val edges = buildSet {
+                        add(androidx.compose.ui.focus.FocusDirection.Down)
+                        if (i == 0) add(androidx.compose.ui.focus.FocusDirection.Left)
+                        if (i == items.lastIndex) add(androidx.compose.ui.focus.FocusDirection.Right)
                     }
-                androidx.compose.runtime.CompositionLocalProvider(LocalEdge provides edge) {
-                    if (e == null) key(FOLDER) {
-                        FolderTile(app, s, radius, moving = movingPkg == FOLDER, modifier = base.focusRequester(folderFocus).onGloballyPositioned { PopAnchors.tiles[FOLDER] = it.boundsInRoot() },
-                            onFocus = { f -> DockFocus.on(i, f); if (f) { selKey = FOLDER; onExpanded(false); onMove(); ChannelsUi.lastPkg = FOLDER } }, onMoveKey = onMoveKey, onClick = onFolder, onLong = onFolderMenu, edges = edges)
-                    } else key(e.pkg) {
-                        androidx.compose.runtime.DisposableEffect(e.pkg) { onDispose { if (ChannelsUi.dockPkg.value == e.pkg) ChannelsUi.dockPkg.value = null } }
-                        DockTile(entry = e, app = app, s = s, radius = radius, moving = movingPkg == e.pkg,
-                            modifier = base.focusRequester(focus[i])
-                                .onGloballyPositioned { PopAnchors.tiles[e.pkg] = it.boundsInRoot() },
-                            onFocus = { f ->
-                                DockFocus.on(i, f); if (f) { selKey = e.pkg; onExpanded(false); onMove(); ChannelsUi.back = null }
-                                if (f) ChannelsUi.lastPkg = e.pkg
-                                if (f) ChannelsUi.dockPkg.value = e.pkg else if (ChannelsUi.dockPkg.value == e.pkg) ChannelsUi.dockPkg.value = null
-                            },
-                            onMoveKey = onMoveKey,
-                            onClick = { com.glasslauncher.tv.ui.AppLock.open(app, ctx, e) },
-                            onLong = { onMenu(e) }, edges = edges)
+                    val base = Modifier.width(metrics.cellW.dp)
+                        .offset { androidx.compose.ui.unit.IntOffset(((x0 + (i - shift) * step) * density).roundToInt(), 0) }
+                        // (Its opacity goes into each of its draws, with no picture of the tile made first: such a picture is as big as the
+                        // tile, and the glow round a selected tile coming in from the edge was cut to a square until the row rested.)
+                        .graphicsLayer { alpha = (1f - out()).coerceIn(0f, 1f); compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha }
+                        .pointerOff { out() > 0.5f }
+                        .then(if (i == 0) Modifier.focusRequester(firstTile) else Modifier)
+                        .focusProperties {
+                            left = if (i > 0) focus[i - 1] else FocusRequester.Cancel
+                            right = if (i < items.lastIndex) focus[i + 1] else FocusRequester.Cancel
+                            up = if (ChannelsUi.showing) ChannelsUi.entry else if (MusicUi.appsVisible.value && e?.pkg == MusicUi.DOCK_PKG) MusicUi.appsEntry else if (InputsUi.page.value && e?.pkg == com.glasslauncher.tv.data.Inputs.DOCK_PKG) InputsUi.entry else if (WidgetsUi.rowPage.value && (e?.pkg == WidgetsUi.DOCK_PKG || WidgetsUi.always(settings, e?.pkg))) WidgetsUi.rowEntry else if (SearchUi.page.value && e?.pkg == SearchUi.DOCK_PKG) SearchUi.entry else heroFocus
+                        }
+                    androidx.compose.runtime.CompositionLocalProvider(LocalEdge provides edge) {
+                        if (e == null) key(FOLDER) {
+                            FolderTile(app, s, radius, moving = movingPkg == FOLDER, modifier = base.focusRequester(folderFocus).onGloballyPositioned { PopAnchors.tiles[FOLDER] = it.boundsInRoot() },
+                                onFocus = { f -> DockFocus.on(i, f); if (f) { selKey = FOLDER; onExpanded(false); onMove(); ChannelsUi.lastPkg = FOLDER } }, onMoveKey = onMoveKey, onClick = onFolder, onLong = onFolderMenu, edges = edges)
+                        } else key(e.pkg) {
+                            androidx.compose.runtime.DisposableEffect(e.pkg) { onDispose { if (ChannelsUi.dockPkg.value == e.pkg) ChannelsUi.dockPkg.value = null } }
+                            DockTile(entry = e, app = app, s = s, radius = radius, moving = movingPkg == e.pkg,
+                                modifier = base.focusRequester(focus[i])
+                                    .onGloballyPositioned { PopAnchors.tiles[e.pkg] = it.boundsInRoot() },
+                                onFocus = { f ->
+                                    DockFocus.on(i, f); if (f) { selKey = e.pkg; onExpanded(false); onMove(); ChannelsUi.back = null }
+                                    if (f) ChannelsUi.lastPkg = e.pkg
+                                    if (f) ChannelsUi.dockPkg.value = e.pkg else if (ChannelsUi.dockPkg.value == e.pkg) ChannelsUi.dockPkg.value = null
+                                },
+                                onMoveKey = onMoveKey,
+                                onClick = { com.glasslauncher.tv.ui.AppLock.open(app, ctx, e) },
+                                onLong = { onMenu(e) }, edges = edges)
+                        }
                     }
                 }
             }
@@ -1168,6 +1236,8 @@ private fun TileFrame(
     cut: Boolean = true,
     /** The glow's strength (the floating icons' own setting). */
     glowK: Float = 1f,
+    /** A mouse's pointer resting on it selects it while this says so. */
+    hover: (() -> Boolean)? = null,
     plate: @Composable (focused: Boolean, radius: Dp) -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -1224,7 +1294,7 @@ private fun TileFrame(
             .fillMaxWidth()
             .zIndex(if (focused) 1f else 0f)
             .onFocusChanged { focused = it.isFocused; onFocus(it.isFocused) }
-            .tvPress(onLong = onLong, onKey = keys, onClick = onClick),
+            .tvPress(onLong = onLong, onKey = keys, hover = hover, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
@@ -1258,6 +1328,19 @@ private fun TileFrame(
             }
         }
     }
+}
+
+/** Drawn inside the open Apps folder (its icons take the pointer then; the dock's under it don't). */
+internal val LocalInFolder = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+/**
+ * A mouse's pointer resting on a dock icon selects it (his ask, with an air mouse): on the home screen while nothing is
+ * over it, in the Apps folder while it is open. *Pointer selects* (Settings → System) turns it off.
+ */
+@Composable
+private fun hoverOn(app: GlassApp): () -> Boolean {
+    val inFolder = LocalInFolder.current
+    return remember(inFolder) { { app.settings.mouseHover && if (inFolder) com.glasslauncher.tv.saver.HomeSaver.folderOpen else Touch.homeFree() } }
 }
 
 @Composable
@@ -1296,7 +1379,7 @@ internal fun DockTile(
     val dockPlace = modifier.onGloballyPositioned { LaunchFx.tileAt[entry.pkg] = it.boundsInWindow() }
         .graphicsLayer { if (LaunchFx.run.value?.pkg == entry.pkg) translationY = -LaunchFx.bounce.floatValue * size.height * 0.45f }
     TileFrame(s, radius, moving, label, alwaysLabel, dockPlace, onFocus, onMoveKey, onClick, onLong, solid, app.settings.tileLift, app.settings.edgeBounce, edges,
-        zoom = zoom, glow = if (bare) "off" else glow, glowColor = glowColor, ratio = look?.ratio ?: 1.6f, corner = look?.corner, pick = if (bare) 1.3f else null, cut = !bare, glowK = look?.glowK ?: 1f) { focused, r ->
+        zoom = zoom, glow = if (bare) "off" else glow, glowColor = glowColor, ratio = look?.ratio ?: 1.6f, corner = look?.corner, pick = if (bare) 1.3f else null, cut = !bare, glowK = look?.glowK ?: 1f, hover = hoverOn(app)) { focused, r ->
         HueFocus(app, hueApps, focused, artColor)
         // "Inside the glass": the tile stays put and only the icon grows in it.
         val iz by animateFloatAsState(if (focused && zoom == "icon") 1.12f else 1f, spring(0.72f, 520f), label = "iconZoom")
@@ -1346,7 +1429,7 @@ private fun FolderTile(
             }
     }
     TileFrame(s, radius, moving, "Apps", false, modifier, onFocus, onMoveKey, onClick, onLong, if (look?.bare == true) false else if (own != null) own.alpha > 0.95f else style == "amoled" || style == "bow", app.settings.tileLift, app.settings.edgeBounce, edges,
-        ratio = look?.ratio ?: 1.6f, corner = look?.corner) { focused, r ->
+        ratio = look?.ratio ?: 1.6f, corner = look?.corner, hover = hoverOn(app)) { focused, r ->
         if (own != null) ColourPlate(own, focused, r, look, null, inner) else if (look?.bare == true) Box(Modifier.fillMaxSize(), content = inner) else TilePlate(style, focused, s, r) { if (look?.sheen == true) Sheen(look.sheenK); inner() }
     }
 }
@@ -1459,7 +1542,7 @@ internal fun FolderOverlay(
                     radius = (radius * 1.6f * s).dp, style = app.settings.dockStyle, refract = false, cache = true) {
                     // (The folder moves its rows itself, a whole row at a time: Compose's own "bring into view" stopped
                     // wherever the selected icon was just inside.)
-                    CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides NoBringIntoView) {
+                    CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides NoBringIntoView, LocalInFolder provides true) {
                     Column(
                         Modifier.fillMaxWidth().padding(vertical = outer).verticalScroll(scroll).padding(horizontal = (20 * s).dp, vertical = gap),
                         verticalArrangement = Arrangement.spacedBy(gap),

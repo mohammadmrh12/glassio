@@ -68,7 +68,8 @@ object Profiles {
      * Hue, cameras and the doorbell, Home Assistant, the remote's buttons, the inputs, Nuvio's link, updates, start-up,
      * app locks, the keys of outside services), not how Glassio looks or what it shows.
      */
-    private val DEVICE = setOf("vpnApp", "crashAutoSend", "autoReports", "selfTune", "usageCount", "hevcFailed", "photoFavs", 
+    // (The mouse and touch settings: what is connected to this TV, as its remote's buttons are; a reviewer's find.)
+    private val DEVICE = setOf("touchMode", "mouseHover", "mouseEdges", "mouseWheel", "mouseKeyboard", "mouseKeyboardLayout", "vpnApp", "crashAutoSend", "autoReports", "selfTune", "usageCount", "hevcFailed", "photoFavs", 
         // Performance and storage (what this TV can carry)
         "perfMode", "perfOwn", "heroAutoplayWhere", "pageScale", "memTier", "glassRes", "imageQuality", "prefetchDepth", "cacheMb", "saverCache", "saverCacheGb",
         "photoCacheMb", "bgAerialQuality", "saverQuality", "multiQuality", "cameraDecoder",

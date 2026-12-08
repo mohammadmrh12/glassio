@@ -284,6 +284,36 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
     val gearReq = remember { FocusRequester() }
     // Just closed: focus can pass over the settings button on its way back, which must not open it again.
     var menuClosedAt by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
+    // A mouse (his asks, with an air mouse): the home screen is free for its pointer (it selects what it rests on, its
+    // edges act) only while nothing is over the page; the wheel goes ◀ ▶ along the dock and the pages of one row; the
+    // edges: up the menu, down the remote's ▼ (the dock's other rows, then the Library), the sides the dock's apps.
+    val dockBand = remember { floatArrayOf(0f) }
+    val hostView = androidx.compose.ui.platform.LocalView.current
+    run {
+        // (Nothing over it either: "Who is watching?", a PIN asked for, the tour, an app opening.)
+        // (Only the home screen's own states are read here; the others (an app opening above all) are read when asked, in
+        // `free`: read here, every app opened composed the whole home screen again, twice: a reviewer's find.)
+        val ownFree by androidx.compose.runtime.rememberUpdatedState(screen == Screen.Home && !menuOpen && !folderOpen && pickerFor == null &&
+            pop == null && dialog == null && movingPkg == null)
+        fun freeNow() = ownFree && !WidgetsUi.showing(settings) && !SearchUi.full.value &&
+            !ProfilesUi.open.value && PinUi.ask.value == null && !WhatsNew.open.value && !LaunchFx.busy()
+        val column by androidx.compose.runtime.rememberUpdatedState(settings.bgMode != "carousel" && settings.dockPos == "left")
+        androidx.compose.runtime.DisposableEffect(Unit) {
+            // (Glassio in front: in another app's time nothing here moves.)
+            val free = { freeNow() && com.glasslauncher.tv.KeyHub.homeInFront && com.glasslauncher.tv.saver.HomeSaver.state.value == 0 && com.glasslauncher.tv.saver.HomeSaver.homeShown && !SearchUi.typing }
+            Touch.homeFree = free
+            // (An opened regular dock: the wheel goes up and down its rows and on to the Library, as the remote's ▲ ▼.)
+            Touch.wheelAcross = { free() && ((DockFocus.dock && !column && !expanded) || WidgetsUi.rowOn.value ||
+                (DockFocus.hero && HomePage.now in setOf(PageKind.Carousel, PageKind.MusicApps, PageKind.Inputs, PageKind.Player, PageKind.IdlePlayer))) }
+            PointerEdges.acts = PointerEdges.Acts(
+                top = { menuClosedAt = 0L; menuOpen = true },
+                bottom = { TouchKeys.press(android.view.KeyEvent.KEYCODE_DPAD_DOWN) },
+                side = { d -> DockPointer.side?.invoke(d) },
+                sideCount = { DockPointer.count },
+                dockTop = { if (dockBand[0] <= 0f) Float.MAX_VALUE else hostView.height - dockBand[0] })
+            onDispose { Touch.homeFree = { false }; Touch.wheelAcross = { false }; PointerEdges.acts = null; PointerEdges.leave() }
+        }
+    }
     var folderMoving by remember { mutableStateOf<String?>(null) }
     val tileFocus = remember { HashMap<String, FocusRequester>() }
     // An app's icon in the dock, only while that app is in the dock: one that left it (uninstalled from its App info,
@@ -881,10 +911,14 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
             else if (android.os.SystemClock.uptimeMillis() - folderClosedAt[0] < 400) tween(220, delayMillis = 40) else tween(100), label = "veil")
         val blur = veil
         var dockHasFocus by remember { mutableStateOf(false) }
-        // A trailer playing in the carousel: the dock steps aside (back when it stops or ends, or when you go to it).
+        // A trailer playing in the carousel, with *Hide everything during trailers*: the dock steps aside with the rest,
+        // whatever the trailer's size (back when it stops or ends, or with an arrow). Off: the dock stays, also for a
+        // Cinematic or Original trailer (it had its own switch, `trailerHideDock`, on by default: his ask to tie the two).
         // (Hidden even with the dock selected: the trailer has the whole page; Back stops it and the dock comes back.)
-        val trailerHides = Trailers.started.value && screen == Screen.Home && settings.trailerHideDock && settings.trailerSize != "popup" && !Trailers.dockAsked.value
-        val dockShownTarget = if (trailerHides) expanded || folderOpen else !settings.dockHide || dockHasFocus || expanded || folderOpen
+        val hidesAll = Trailers.hidesAll(settings)
+        // (Everything but the trailer, *Hide everything*: these fade together; the carousel's own parts read the same rule.)
+        val chromeA by animateFloatAsState(if (hidesAll) 0f else 1f, tween(if (hidesAll) 420 else 220), label = "trailerAll")
+        val dockShownTarget = if (hidesAll) expanded || folderOpen else !settings.dockHide || dockHasFocus || expanded || folderOpen
         // Away from the home screen (Settings, the Library): the trailer waits there and goes on when you come back.
         androidx.compose.runtime.SideEffect { Trailers.held.value = screen != Screen.Home }
         val dockShown = animateFloatAsState(if (dockShownTarget) 1f else 0f, tween(if (dockShownTarget) 200 else 260, easing = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0f, 0f, 1f)), label = "dockShown")
@@ -972,6 +1006,9 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
         val metrics = remember(s, maxWidth, settings.dockScale, settings.dockColumns, tilesOn, tilesUp, settings.tilesGap, settings.tilesShape, settings.tilesSize) {
             DockMetrics(s, maxWidth.value, settings.dockScale, settings.dockColumns, tilesOn, tilesUp.toFloat(), settings.tilesGap.toFloat(), settings.tilesShape, settings.tilesSize)
         }
+        // (The dock's band at the bottom, for the pointer at the screen's sides: only a dock at the bottom goes by there.)
+        dockBand[0] = if (settings.bgMode != "carousel" && settings.dockPos != "bottom") 0f
+            else (metrics.collapsedH + metrics.bottomMargin + 24 * s) * LocalDensity.current.density
 
         val envRef = androidx.compose.runtime.rememberUpdatedState(env)
         CompositionLocalProvider(LocalGlassEnv provides env, LocalGlassEnvRef provides envRef, LocalScale provides s) {
@@ -1175,8 +1212,12 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
             val homeTakesFocus = screen == Screen.Home && pickerFor == null && !folderOpen && !(menuOpen && menuHasFocus) && pop == null
             // (Under the Apps folder too: it left the composition there, and closing the folder built the whole home
             // screen again: one frame of 90-110 ms and a second of heavy ones.)
+            // (Drawn at all: its alpha. Read while drawing and placing, never in the composition.)
+            val pageAlpha = { if (homeVisible || homePrep || (screen == Screen.Home && !folderOpen)) homeAlphaState.value else 0f }
+            // (Whether it is drawn at all: the placing reads this, so it isn't done again at every frame of a fade.)
+            val pageShown = remember { androidx.compose.runtime.derivedStateOf { pageAlpha() > 0.001f } }
             if (screen == Screen.Home || homePrep || libFromDock || libScroll.value > 0.001f || homeVisible || screen == Screen.Settings) Box(
-                Modifier.fillMaxSize().graphicsLayer { alpha = if (homeVisible || homePrep || (screen == Screen.Home && !folderOpen)) homeAlphaState.value else 0f; translationY = -libScroll.value * size.height }
+                Modifier.fillMaxSize().graphicsLayer { alpha = pageAlpha(); translationY = -libScroll.value * size.height }
                     .onGloballyPositioned { GlassPage.coords = it }
                     .focusProperties {
                         canFocus = homeTakesFocus
@@ -1191,10 +1232,16 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                             if (ev.type == KeyEventType.KeyUp || ev.nativeKeyEvent.repeatCount == 0) LibPace.swallowUp = false
                             return@onPreviewKeyEvent ev.type == KeyEventType.KeyDown && ev.nativeKeyEvent.repeatCount > 0 || ev.type == KeyEventType.KeyUp
                         }
-                        if (ev.type == KeyEventType.KeyDown && ev.key == Key.DirectionDown && Trailers.started.value && settings.trailerHideDock &&
-                            settings.trailerSize != "popup" && !Trailers.dockAsked.value) { Trailers.dockAsked.value = true; dockHasFocus } else false
+                        // (*Hide everything*: the first arrow, any of the four, only brings it all back.)
+                        if (ev.type == KeyEventType.KeyDown && Trailers.hidesAll(settings) &&
+                            (ev.key == Key.DirectionDown || ev.key == Key.DirectionUp || ev.key == Key.DirectionLeft || ev.key == Key.DirectionRight)) {
+                            Trailers.dockAsked.value = true; true } else false
                     }
                     .focusGroup()
+                    // Its contents aren't placed at all while it isn't drawn (under the widgets' board, Settings, the folder,
+                    // the Library): placed, they still caught a mouse there with nothing showing. A click on the board went
+                    // to the hidden carousel, and one on an empty spot of Settings could open the hidden dock's app.
+                    .layout { m, c -> val p = m.measure(c); layout(p.width, p.height) { if (pageShown.value) p.place(0, 0) } }
             ) {
                 Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (DebugHide.intValue and 2 != 0) 0f else 1f }.onFocusChanged { DockFocus.hero = it.hasFocus }) {
                     // Channels (Settings → Channels): the selected app's rows stand in the carousel's place. They come a
@@ -1432,7 +1479,7 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                     // the menu closes, so the old 400 ms wait only showed the settings button for a moment first.
                     onMenu = { _ -> if (!menuOpen) menuOpen = true }, modifier = Modifier.fillMaxWidth().align(Alignment.TopStart)
                         // (An alert in the corner hides what is under it, his ask: the top bar fades while it shows.)
-                        .graphicsLayer { alpha = 1f - noticeK.value })
+                        .graphicsLayer { alpha = (1f - noticeK.value) * chromeA })
                 // Your own background: the dock may sit in the middle or as a column on the left.
                 val customPos = if (settings.bgMode != "carousel") settings.dockPos else "bottom"
                 Dock(
@@ -1458,7 +1505,8 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                         ), PopAnchors.tiles[FOLDER])
                     },
                     modifier = Modifier.align(when (customPos) { "center" -> Alignment.Center; "left" -> Alignment.CenterStart; else -> Alignment.BottomCenter })
-                        .onFocusChanged { dockHasFocus = it.hasFocus; DockFocus.dock = it.hasFocus }
+                        // (The pointer leaving the open dock for the carousel folds it, as the remote's Up does from its first row.)
+                        .onFocusChanged { dockHasFocus = it.hasFocus; DockFocus.dock = it.hasFocus; if (!it.hasFocus && expanded && !folderOpen && Touch.byPointer()) expanded = false }
                         .graphicsLayer {
                             alpha = if (DebugHide.intValue and 8 != 0) 0f else 1f
                             translationY = (1f - dockShown.value) * (metrics.collapsedH + metrics.bottomMargin + 6 * s) * this.density
@@ -1486,7 +1534,7 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                 // (Never under the widgets' board, his ask.)
                 if (settings.musicOn && !MusicUi.forced.value && (homeIsland || settings.musicMode) && !WidgetsUi.showing(settings))
                     // (The screensaver on the home screen draws the island while it shows, and hands it back in one frame.)
-                    Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (com.glasslauncher.tv.saver.HomeSaver.ownsIsland(settings)) 0f else islandA }) { if (islandA > 0f || (homeIsland && !searchUp)) MusicIsland(app, s) }
+                    Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (com.glasslauncher.tv.saver.HomeSaver.ownsIsland(settings)) 0f else islandA * chromeA }) { if (islandA > 0f || (homeIsland && !searchUp)) MusicIsland(app, s) }
             }
             // The folder fades out over the home screen instead of vanishing: the dock's glass is drawn again under it
             // first (it showed black for a couple of frames as the folder closed).
@@ -1506,10 +1554,10 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
             }
             // (These two sit outside the home page's layer: they fade with it, so the screensaver on the home screen (One
             // player) takes them away too, his report.)
-            if (screen == Screen.Home && !folderOpen && !boardUnder) UpdateBanner(app, s, Modifier.align(Alignment.TopEnd).padding(end = (34 * s).dp).graphicsLayer { alpha = homeAlphaState.value })
+            if (screen == Screen.Home && !folderOpen && !boardUnder) UpdateBanner(app, s, Modifier.align(Alignment.TopEnd).padding(end = (34 * s).dp).graphicsLayer { alpha = homeAlphaState.value * chromeA })
             // Small widgets at the top left (never selected), under the clock when the clock is there.
             if (screen == Screen.Home && !folderOpen && !WidgetsUi.showing(settings) && !SearchUi.page.value && !SearchUi.full.value)
-                MiniWidgets(app, s, "home", Modifier.align(Alignment.TopStart).graphicsLayer { alpha = homeAlphaState.value }.padding(start = (48 * s).dp, top = ((if (settings.showClock && settings.clockPos != "right") 66 else 22) * s).dp))
+                MiniWidgets(app, s, "home", Modifier.align(Alignment.TopStart).graphicsLayer { alpha = homeAlphaState.value * chromeA }.padding(start = (48 * s).dp, top = ((if (settings.showClock && settings.clockPos != "right") 66 else 22) * s).dp))
             // The widgets' board (#56) over the home screen: its dock icon, the menu, a remote button. Back closes it
             // and the selection goes back to the icon (or where it was).
             // (Drawn by MainActivity over everything, the dock and the island too; here: the selection back to the icon.)
@@ -1531,7 +1579,8 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                     scope.launch { repeat(6) { if (runCatching { tileOf(SearchUi.DOCK_PKG)?.requestFocus() ?: firstTile.requestFocus() }.getOrDefault(false)) return@launch; delay(40) } }
                     Unit
                 }
-                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.82f)).focusGroup()) {
+                // (The mouse stops here: the page shows through it, and a click on an empty spot opened the dock's app under it.)
+                Box(Modifier.fillMaxSize().pointerBlock().background(Color.Black.copy(alpha = 0.82f)).focusGroup()) {
                     SearchStage(app, s, bottom = 20 * s, leave = closeSearch, toMenu = { })
                 }
             } else if (SearchUi.full.value) androidx.compose.runtime.SideEffect { SearchUi.full.value = false }

@@ -231,7 +231,8 @@ fun ProfileChooserHost(app: GlassApp) {
     val list = ProfilesUi.list.value
     val sel = ProfilesUi.sel.intValue
     val active = Profiles.active(app)
-    Box(Modifier.fillMaxSize().graphicsLayer { alpha = shown }.background(Color(0xFF05060B)), contentAlignment = Alignment.Center) {
+    // (The mouse stops here: a click went through to the home screen under it.)
+    Box(Modifier.fillMaxSize().pointerBlock().graphicsLayer { alpha = shown }.background(Color(0xFF05060B)), contentAlignment = Alignment.Center) {
         // The same soft lights as the first-run setup, under a light shade.
         Orbs()
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.28f)))

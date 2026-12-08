@@ -464,6 +464,49 @@ class PureLogicTest {
         assertEquals(3, sp.size); assertTrue(sp[0].at < sp[1].at && sp[1].at < sp[2].at && sp[2].at < 100_000)
     }
 
+    /**
+     * LRCLIB's entries are written by people: one with the very times of an entry of a clearly other length is that
+     * recording's lines under a wrong length. Tame Impala's "Loser": the album 223 s (singing at 0:12.56), the video
+     * 268 s with 45 s before the singing; three entries of 268 s carry the album's times, one its own (0:57.86).
+     */
+    @Test fun lyricsOffsetTag() {
+        val l = com.glasslauncher.tv.data.Lyrics
+        // (A positive offset brings the words sooner; none changes nothing; never before the start.)
+        assertEquals(listOf(11_500L, 20_000L), l.parse("[offset:+500]\n[00:12.00]One\n[00:20.50]Two").map { it.at })
+        assertEquals(listOf(12_300L), l.parse("[OFFSET: -300]\n[00:12.00]One").map { it.at })
+        assertEquals(listOf(12_000L), l.parse("[00:12.00]One").map { it.at })
+        assertEquals(listOf(0L), l.parse("[offset:5000]\n[00:02.00]One").map { it.at })
+    }
+
+    @Test fun lyricsOwnTimes() {
+        val L = com.glasslauncher.tv.data.Lyrics
+        fun lrc(start: Double) = listOf(0.0, 11.51, 17.2, 23.9, 30.4, 36.0).mapIndexed { i, d ->
+            val t = start + d; "[%02d:%05.2f]line %d".format(java.util.Locale.ROOT, (t / 60).toInt(), t % 60, i) }.joinToString("\n")
+        fun entry(length: Double, synced: String, plain: String) = com.glasslauncher.tv.data.Lyrics.LrclibEntry(length, synced, plain)
+        val album = entry(223.0, lrc(12.56), "plain")
+        val copy = entry(268.0, lrc(12.56), "plain")
+        val own = entry(268.0, lrc(57.86), "plain")
+        // The video: the entry with its own times, wherever it stands (LRCLIB's exact match was one of the copies).
+        assertEquals(own.synced, L.lrclibChoice(listOf(copy, album, copy, own, album), 268)!!.text)
+        // The album: its own times; the entries of the video's length are not near it.
+        assertEquals(album.synced, L.lrclibChoice(listOf(copy, own, album), 223)!!.text)
+        // The album beside another sync of about its length: the original (whose times the video's entries copied) is
+        // no copy itself; it stays the nearest (it was set aside, and the other sync taken).
+        val other = entry(224.0, lrc(13.4), "plain")
+        assertEquals(album.synced, L.lrclibChoice(listOf(copy, other, album), 223)!!.text)
+        // Only copies of the album's times at the video's length: they are all there is (as before).
+        assertEquals(copy.synced, L.lrclibChoice(listOf(album, copy), 268)!!.text)
+        // A sync of its own at the same length (times apart by more than a moment) is no copy.
+        val resync = entry(268.0, lrc(12.96), "plain")
+        assertEquals(resync.synced, L.lrclibChoice(listOf(copy, resync, album), 268)!!.text)
+        // The length unknown: the first timed one, as LRCLIB lists them.
+        assertEquals(copy.synced, L.lrclibChoice(listOf(copy, own, album), 0)!!.text)
+        // Nothing timed near the length: plain words within 8 s; nothing within 8 s: none.
+        val f = L.lrclibChoice(listOf(album, entry(266.0, "", "words only")), 268)!!
+        assertEquals('P', f.kind); assertEquals("words only", f.text)
+        assertNull(L.lrclibChoice(listOf(album), 300))
+    }
+
     /** Lyrics from the other sources: word-by-word files, credits left out, which answer wins, which song is the same. */
     @Test fun lyricsSources() {
         val L = com.glasslauncher.tv.data.Lyrics
@@ -620,5 +663,38 @@ class RemoteRulesTest {
         // (The repository's own file is read whole.)
         val f = java.io.File("../config/rules.json").takeIf { it.isFile } ?: java.io.File("config/rules.json")
         org.junit.Assert.assertTrue(com.glasslauncher.tv.data.RemoteRules.parse(f.readText()).isNotEmpty())
+    }
+
+    /** #140: a YouTube app's video shows as its song and artist. */
+    @Test fun youtubeVideoAsSong() {
+        fun s(t: String, c: String) = com.glasslauncher.tv.data.NowPlaying.songOfVideo(t, c)
+        org.junit.Assert.assertEquals("Blinding Lights" to "The Weeknd", s("The Weeknd - Blinding Lights (Official Video)", "TheWeekndVEVO"))
+        // The channel second: the halves the other way round.
+        org.junit.Assert.assertEquals("Blinding Lights" to "The Weeknd", s("Blinding Lights - The Weeknd [Official Audio]", "TheWeekndVEVO"))
+        // Brackets that are part of the song stay; several kinds of noise go.
+        org.junit.Assert.assertEquals("Song (feat. Someone)" to "Artist", s("Artist - Song (feat. Someone) (Official Music Video) [4K]", "Artist"))
+        org.junit.Assert.assertEquals("Song (Live at Wembley)" to "Artist", s("Artist - Song (Live at Wembley)", "Artist Official"))
+        // No dash: the title as it is, the channel without " - Topic" / "VEVO".
+        org.junit.Assert.assertEquals("Blinding Lights" to "The Weeknd", s("Blinding Lights", "The Weeknd - Topic"))
+        org.junit.Assert.assertEquals("Ocean Eyes" to "BillieEilish", s("Ocean Eyes (Lyrics)", "BillieEilishVEVO"))
+        // Other languages' kinds of video; " | " with one of them after it.
+        org.junit.Assert.assertEquals("Canção" to "Cantor", s("Cantor - Canção (Clipe Oficial)", "Cantor"))
+        org.junit.Assert.assertEquals("يتعلموا" to "عمرو دياب", s("عمرو دياب - يتعلموا (فيديو كليب حصري)", "Amr Diab"))
+        org.junit.Assert.assertEquals("Song" to "Artist", s("Artist - Song | Official Video", "Artist"))
+        org.junit.Assert.assertEquals("Song | Part 2" to "Artist", s("Artist - Song | Part 2", "Artist"))
+        // YouTube Music's channels: the title whole.
+        org.junit.Assert.assertEquals("Let It Be - Remastered 2009" to "The Beatles", s("Let It Be - Remastered 2009", "The Beatles - Topic"))
+        // Not music: left as it is.
+        org.junit.Assert.assertEquals("Minecraft - Episode 5" to "SomeGamer", s("Minecraft - Episode 5", "SomeGamer"))
+        org.junit.Assert.assertEquals("Cooking pasta at home" to "Chef", s("Cooking pasta at home", "Chef"))
+        // A lyrics channel's upload says it is music.
+        org.junit.Assert.assertEquals("Blinding Lights" to "The Weeknd", s("The Weeknd - Blinding Lights (Lyrics)", "7clouds"))
+        // Topic in another language; Artist "Song" M/V.
+        org.junit.Assert.assertEquals("Despacito" to "Luis Fonsi", s("Despacito", "Luis Fonsi - Tema"))
+        org.junit.Assert.assertEquals("FANCY" to "TWICE", s("TWICE \"FANCY\" M/V", "JYP Entertainment"))
+        // Brackets that only say HD / 4K, or a trailer: not music.
+        org.junit.Assert.assertEquals("Minecraft - Episode 5 (HD)" to "SomeGamer", s("Minecraft - Episode 5 (HD)", "SomeGamer"))
+        org.junit.Assert.assertEquals("Tokyo - Shibuya Night Walk (4K HDR)" to "Walks", s("Tokyo - Shibuya Night Walk (4K HDR)", "Walks"))
+        org.junit.Assert.assertEquals("Dune - Part Two (Official Trailer)" to "Warner Bros.", s("Dune - Part Two (Official Trailer)", "Warner Bros."))
     }
 }

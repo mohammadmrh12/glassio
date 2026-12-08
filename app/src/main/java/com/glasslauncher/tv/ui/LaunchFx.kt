@@ -59,6 +59,14 @@ object LaunchFx {
     /** Opens [intent] with the animation chosen in [st] (or at once when none). */
     fun open(ctx: Context, st: Settings, intent: Intent, pkg: String = "", icon: androidx.compose.ui.graphics.ImageBitmap? = null, label: String = "") {
         val style = st.launchFx.let { if (it == "random") REAL.random() else it }
+        // One opening at a time: a second one while an animation plays is dropped. (A mouse's double click started the
+        // app at once, and the first animation, left waiting, opened it again on the way back to Glassio.)
+        // Another app asked meanwhile (a remote button's job, Ask Glassio, an alert's OK): that one wins, at once, and the
+        // waiting one is dropped (it was dropped silently, and the other app never opened: a reviewer's find).
+        run.value?.takeIf { it.launched == false }?.let { r ->
+            if (pkg.isEmpty() || pkg == r.pkg || intent.component?.packageName == r.intent.component?.packageName) return
+            clear(); runCatching { ctx.startActivity(intent) }.onFailure { Glog.w("Opening an app", it) }; return
+        }
         if (style == "none" || style !in REAL || run.value != null || ctx !is android.app.Activity) {
             runCatching { ctx.startActivity(intent) }.onFailure { Glog.w("Opening an app", it) }
             return
@@ -86,6 +94,9 @@ object LaunchFx {
      * animation starts, and clearing it then dropped the app.
      */
     fun clear(onResume: Boolean = false) { val r = run.value ?: return; if (onResume && !r.launched) return; run.value = null; progress.floatValue = 0f; bounce.floatValue = 0f }
+
+    /** Glassio left before the app was started (another app came in front, the TV's screensaver): it isn't started later. */
+    fun dropPending() { if (run.value?.launched == false) clear() }
 
     /** Keys wait while it plays (an arrow then moved the dock under it). */
     fun busy() = run.value != null

@@ -247,6 +247,7 @@ Glass like glass	कांच जैसा ग्लास
 UI hidden	UI छिपा है
 When you leave	जब आप बाहर जाएं
 Glassio is the TV screensaver	Glassio टीवी का स्क्रीनसेवर है
+Search	खोजें
 Screensaver on the home screen:	होम स्क्रीन पर स्क्रीनसेवर:
 Can't reach Home Assistant	Home Assistant से कनेक्ट नहीं हो पा रहा
 Connecting again…	दोबारा कनेक्ट हो रहा है…
@@ -465,7 +466,6 @@ Trakt watchlist	Trakt वॉचलिस्ट
 Allow USB debugging?	USB डीबगिंग की अनुमति दें?
 Always allow	हमेशा अनुमति दें
 An open lyrics database. Line by line	एक खुला लिरिक्स डेटाबेस। लाइन-दर-लाइन
-Artist - Song	कलाकार - गाना
 Artist - Song (Official Video)	कलाकार - गाना (Official Video)
 Lyrics by: …	गीतकार: …
 Name - Artist	नाम - कलाकार
@@ -714,6 +714,7 @@ Stable releases, or betas too	स्थिर रिलीज़, या बी�
 Straight to the cameras page	सीधे कैमरा पेज पर
 The big glass clock over your own background	आपके अपने बैकग्राउंड पर बड़ी ग्लास घड़ी
 The carousel moves to the next title by itself	कैरोसेल अपने-आप अगले टाइटल पर जाता है
+The Home button shows the carousel's first title again	Home बटन कैरोसेल का पहला टाइटल फिर से दिखाता है
 The screensaver plays on the home screen itself: back at once	स्क्रीनसेवर होम स्क्रीन पर ही चलता है: तुरंत वापसी
 This page's code where the search is empty	खोज खाली होने पर इस पेज का कोड
 This page's QR code in the side menu	साइड मेन्यू में इस पेज का QR कोड
@@ -804,12 +805,12 @@ OK types	OK से टाइप करें
 OK types  ·  hold the microphone key to speak	OK से टाइप करें  ·  बोलने के लिए माइक्रोफ़ोन बटन दबाए रखें
 Play in	इसमें चलाएं
 Popular this week	इस हफ़्ते लोकप्रिय
-Search	खोजें
 Searched before	पहले खोजा गया
 Searching…	खोजा जा रहा है…
 Source	सोर्स
 The search didn't answer	खोज से जवाब नहीं मिला
 any setting	कोई भी सेटिंग
+Artist - Song	कलाकार - गाना
 back to default	डिफ़ॉल्ट पर वापस
 display over other apps	दूसरे ऐप के ऊपर दिखाएं
 Hello, …	नमस्ते, …
@@ -845,6 +846,8 @@ A game chosen in the widgets over another app is played there, over it (the app 
 A list of the places it can be watched in, the first of them at once (services first, then Nuvio, then Stremio), or always one app: the list comes up when that app can't open the title	उन जगहों की सूची जहां यह देखा जा सकता है, उनमें से पहली जगह तुरंत (पहले सर्विस, फिर Nuvio, फिर Stremio), या हमेशा एक ही ऐप: जब वह ऐप टाइटल नहीं खोल पाता तब सूची आती है
 A list of your earlier searches under the bar while it is empty: OK on one searches it again	बार खाली होने पर उसके नीचे आपकी पिछली खोजों की सूची: किसी पर OK दबाने से वह दोबारा खोजी जाती है
 A live camera in the corner, over any app	कोने में लाइव कैमरा, किसी भी ऐप के ऊपर
+A mouse on the home screen: pushed up against the top the menu opens; pushed down against the bottom, the dock's other rows, then the Library; resting at the left or right end, the dock's apps go by	होम स्क्रीन पर माउस: स्क्रीन के ऊपरी किनारे से सटाने पर मेन्यू खुलता है; निचले किनारे से सटाने पर डॉक की दूसरी पंक्तियां, फिर लाइब्रेरी; बाएं या दाएं छोर पर रोकने पर डॉक के ऐप एक-एक करके आगे बढ़ते हैं
+A mouse's pointer resting on an app in the dock, or on the carousel, selects it; a click opens it	माउस का पॉइंटर डॉक के किसी ऐप या कैरोसेल पर रुकने पर उसे चुन लेता है; क्लिक करने पर वह खुलता है
 A music app selected in the dock with nothing playing: its icon and Play. Off: its rows, or the carousel (its player still comes while its song is on)	डॉक में चुना गया म्यूज़िक ऐप जब कुछ नहीं चला रहा: उसका आइकॉन और ‘चलाएं’। बंद: उसकी पंक्तियां, या कैरोसेल (गाना चलने पर उसका प्लेयर फिर भी आता है)
 A Music icon (move, hide and change it like an app): opens the player	म्यूज़िक आइकॉन (ऐप की तरह खिसकाएं, छिपाएं और बदलें): प्लेयर खोलता है
 A paused song goes	रुका हुआ गाना हट जाता है
@@ -866,9 +869,10 @@ A soft ding-dong when it shows	दिखने पर हल्की डिं�
 A soft light over the top of each icon's plate, like polished glass: how strong it is	हर आइकन की प्लेट के ऊपर पॉलिश किए ग्लास जैसी हल्की रोशनी: यह कितनी तेज़ हो
 A soft light over the top of each plate, like polished glass: how strong it is	हर प्लेट के ऊपरी हिस्से पर हल्की रोशनी, पॉलिश किए कांच जैसी: यह कितनी तेज़ हो
 A song name too long for the island scrolls by (off: shortened with …)	आइलैंड के लिए बहुत लंबा गाने का नाम स्क्रॉल होता है (बंद: … के साथ छोटा किया जाता है)
+A song playing in a YouTube app (SmartTube, YouTube…) shows as the song and its artist: "The Weeknd - Blinding Lights (Official Video)" on TheWeekndVEVO becomes Blinding Lights · The Weeknd. Off: the video's title and channel	किसी YouTube ऐप (SmartTube, YouTube…) में चल रहा गाना, गाने और उसके कलाकार के नाम से दिखता है: TheWeekndVEVO पर "The Weeknd - Blinding Lights (Official Video)" बन जाता है Blinding Lights · The Weeknd। बंद: वीडियो का टाइटल और चैनल
 A song plays under the search	खोज के नीचे गाना चलता है
 A song's words beside the player, in time with it, lighting as they are sung. Found by the song's name and artist (only those are sent, to the sources below). The player's and the island's lyrics buttons do the same	प्लेयर के बगल में गाने के बोल, गाने के साथ-साथ, गाए जाने पर रोशन होते हुए। गाने के नाम और कलाकार से खोजे जाते हैं (सिर्फ़ यही नीचे दिए सोर्स को भेजे जाते हैं)। प्लेयर और आइलैंड के लिरिक्स बटन भी यही करते हैं
-A tablet: a tap is OK, a long press holds OK, a swipe moves like the arrows (applies the next time Glassio starts)	टैबलेट: टैप करना OK है, देर तक दबाना OK दबाए रखना है, स्वाइप तीरों की तरह चलता है (Glassio के अगली बार शुरू होने पर लागू होता है)
+A tablet: a tap is OK, a long press holds OK, a swipe moves like the arrows (applies the next time Glassio starts). A mouse (an air mouse): its click is OK, also on a TV, unless this is Off	टैबलेट: टैप करना OK है, देर तक दबाना OK दबाए रखना है, स्वाइप तीरों की तरह चलता है (Glassio के अगली बार शुरू होने पर लागू होता है)। माउस (एयर माउस): उसका क्लिक OK है, टीवी पर भी, जब तक यह बंद न हो
 A tall poster or a wide card with the title's backdrop. The name, the year and the rating are inside the picture, like a Continue Watching card of the Library	लंबा पोस्टर या टाइटल के बैकड्रॉप वाला चौड़ा कार्ड। नाम, साल और रेटिंग तस्वीर के अंदर होते हैं, लाइब्रेरी के ‘देखना जारी रखें’ कार्ड की तरह
 A title here opens in its own app: Nuvio Legacy, Nuvio or Stremio (Trakt and Simkl titles: Open titles in)	यहां का टाइटल अपने ही ऐप में खुलता है: Nuvio Legacy, Nuvio या Stremio (Trakt और Simkl के टाइटल: ‘टाइटल इसमें खोलें’)
 A title that is on Netflix, Apple TV, Prime Video or Disney+ opens on its own page in that app, if it is installed; a title from an app's catalogs, in that app. Any other title opens as before	जो टाइटल Netflix, Apple TV, Prime Video या Disney+ पर है, वह उस ऐप में अपने पेज पर खुलता है, अगर ऐप इंस्टॉल है; किसी ऐप के कैटलॉग का टाइटल, उसी ऐप में। बाकी टाइटल पहले की तरह खुलते हैं
@@ -1173,6 +1177,7 @@ Dock and app tiles (0 = square)	डॉक और ऐप टाइल (0 = चौ
 Dock fits its apps	डॉक अपने ऐप जितना
 Dock from edge to edge	किनारे से किनारे तक डॉक
 Dock glass	डॉक का ग्लास
+Dock glass behind them	पीछे डॉक का ग्लास
 Dock position	डॉक की जगह
 Doesn't matter	फ़र्क नहीं पड़ता
 Don't show this app's channels	इस ऐप के चैनल न दिखाएं
@@ -1206,6 +1211,7 @@ Each input as an icon: move, hide and change its icon like an app	हर इन�
 Each light a different colour of the picture, or all of them its main colour	हर लाइट में तस्वीर का अलग रंग, या सभी में उसका मुख्य रंग
 Each light · the part of the screen it follows	हर लाइट · स्क्रीन का वह हिस्सा जिसके साथ वह चलती है
 Each music app selected in the dock: its player or its rows, and the player with nothing playing	डॉक में चुना गया हर म्यूज़िक ऐप: उसका प्लेयर या उसकी पंक्तियां, और कुछ न चलने पर प्लेयर
+Each notch moves the selection like the remote's arrows: along the dock and the carousel, up and down everywhere else	व्हील का हर खटका चुनाव को रिमोट के तीरों की तरह चलाता है: डॉक और कैरोसेल में आगे-पीछे, बाकी हर जगह ऊपर-नीचे
 Each press the next time (15 min … 2 h), then off: the TV goes to sleep when it ends	हर बार दबाने पर अगला समय (15 मिनट … 2 घंटे), फिर बंद: समय पूरा होने पर टीवी स्लीप में चला जाता है
 Each profile of your Nuvio account has its own Glassio: its look, dock, catalogs, Library and Continue Watching. Glassio starts again when you change it	आपके Nuvio अकाउंट की हर प्रोफ़ाइल का अपना Glassio है: उसका लुक, डॉक, कैटलॉग, लाइब्रेरी और ‘देखना जारी रखें’। इसे बदलने पर Glassio दोबारा शुरू होता है
 Each title's own picture, or yours: a picture, photos or videos	हर टाइटल की अपनी तस्वीर, या आपकी: एक तस्वीर, फ़ोटो या वीडियो
@@ -1331,6 +1337,7 @@ Glassio opens on its own after the TV turns on. The right to do so is given over
 Glassio opens when the TV starts	टीवी शुरू होने पर Glassio खुलता है
 Glassio's buttons	Glassio के बटन
 Glassio's home screen, from any app	Glassio की होम स्क्रीन, किसी भी ऐप से
+Glassio's keyboard	Glassio का कीबोर्ड
 Glassio's language	Glassio की भाषा
 Glassio's remote buttons and Hold Home (for TVs with the same kind of remote)	Glassio के रिमोट बटन और ‘Home दबाए रखें’ (एक जैसे रिमोट वाले टीवी के लिए)
 Glassio's screens in this language, at once. Made by machine: tell us where the wording is wrong	Glassio की स्क्रीन इस भाषा में, तुरंत। मशीन से अनुवाद किया गया: जहां शब्द गलत हों, हमें बताएं
@@ -1364,9 +1371,9 @@ Hidden titles	छिपाए गए टाइटल
 Hidden titles · pick one to show it again	छिपाए गए टाइटल · दोबारा दिखाने के लिए एक चुनें
 Hidden videos	छिपाए गए वीडियो
 Hidden while you browse the apps	ऐप ब्राउज़ करते समय छिपा रहता है
+Hide everything during trailers	ट्रेलर के दौरान सब कुछ छिपाएं
 Hide from dock	डॉक से छिपाएं
 Hide the dock	डॉक छिपाएं
-Hide the dock during trailers	ट्रेलर के दौरान डॉक छिपाएं
 Hide when complete	पूरा होने पर छिपाएं
 Hide:	छिपाएं:
 High (1280 px)	हाई (1280 px)
@@ -1394,6 +1401,7 @@ Home Assistant → your profile → Security → Long-lived access tokens. Easie
 Home button & recent apps	Home बटन और हाल के ऐप
 Home button & start	Home बटन और शुरुआत
 Home button opens Glassio	Home बटन Glassio खोलता है
+Home goes to the first slide	Home से पहली स्लाइड पर जाएं
 How bright the blurred card is behind the rows	पंक्तियों के पीछे धुंधला कार्ड कितना चमकदार हो
 How bright the lights are with the app's colour	ऐप के रंग के साथ लाइटें कितनी तेज़ हों
 How bright the lights are with the poster's colour	पोस्टर के रंग के साथ लाइटें कितनी तेज़ हों
@@ -1599,6 +1607,7 @@ Mixed with catalogs	कैटलॉग के साथ मिला हुआ
 Mode	मोड
 More apps make the icons smaller	ज़्यादा ऐप होने पर आइकॉन छोटे हो जाते हैं
 More results	और नतीजे
+Mouse wheel	माउस व्हील
 Move, hide and change it like an app	इसे ऐप की तरह खिसकाएं, छिपाएं और बदलें
 Move, hide and change it like an app · OK opens the board	इसे ऐप की तरह खिसकाएं, छिपाएं और बदलें · OK से बोर्ड खुलता है
 Moves each time	हर बार जगह बदलती है
@@ -1790,6 +1799,7 @@ Only on the carousel: slides change only while the carousel itself is selected (
 Only the look, nothing is uploaded. Type it on another TV (Use a theme code), scan it, or copy it from Manage from phone → Look, menu & widgets.	सिर्फ़ लुक, कुछ अपलोड नहीं होता। इसे दूसरे टीवी पर टाइप करें (थीम कोड इस्तेमाल करें), स्कैन करें, या ‘फ़ोन से मैनेज करें’ → लुक, मेन्यू और विजेट से कॉपी करें।
 Only the selected one	सिर्फ़ चुना हुआ
 Only the song's name, artist and length are sent, and only to the sources that are on.	सिर्फ़ गाने का नाम, कलाकार और लंबाई भेजी जाती है, और सिर्फ़ उन सोर्स को जो चालू हैं।
+Only the trailer stays: the top bar, the island, the title and its buttons, the dots, the dock and the small widgets step aside, with any size. An arrow brings them back. Off: everything stays, also with Cinematic and Original	सिर्फ़ ट्रेलर रहता है: ऊपर का बार, आइलैंड, टाइटल और उसके बटन, डॉट, डॉक और छोटे विजेट हट जाते हैं, किसी भी साइज़ में। कोई तीर उन्हें वापस लाता है। बंद: सब कुछ रहता है, सिनेमाई और ओरिजनल के साथ भी
 Only titles that a service's app on this TV has. Titles that are on none of them are left out, also when Nuvio or Stremio could open them	सिर्फ़ वे टाइटल जो इस टीवी पर किसी सर्विस के ऐप में हैं। जो टाइटल इनमें से किसी पर नहीं हैं वे छोड़ दिए जाते हैं, तब भी जब Nuvio या Stremio उन्हें खोल सकते हों
 Only when selected	सिर्फ़ चुने जाने पर
 Open app	ऐप खोलें
@@ -1878,6 +1888,7 @@ Plays just the videos you locked (when there are some). Also in the menu's Scree
 Plays just your favourite photos (Photos from → Favourite photos)	सिर्फ़ आपकी पसंदीदा फ़ोटो चलाता है (फ़ोटो यहां से → पसंदीदा फ़ोटो)
 Plays the first that fits	जो पहला ठीक बैठे उसे चलाता है
 PlayStation gift card (PSN, USA)	PlayStation गिफ़्ट कार्ड (PSN, USA)
+Pointer selects	पॉइंटर से चुनें
 Pop-up look	पॉप-अप का लुक
 Pop-up token (optional)	पॉप-अप टोकन (ज़रूरी नहीं)
 Popular titles of each streaming service, under your lists	आपकी सूचियों के नीचे, हर स्ट्रीमिंग सर्विस के लोकप्रिय टाइटल
@@ -1976,6 +1987,7 @@ Scan with your phone	अपने फ़ोन से स्कैन करे�
 Scan with your phone and approve on nuvio.tv. This closes by itself once you approve.	अपने फ़ोन से स्कैन करें और nuvio.tv पर मंज़ूरी दें। मंज़ूरी देते ही यह अपने-आप बंद हो जाएगा।
 Scan with your phone and press Upload a picture. This closes by itself when it arrives.	अपने फ़ोन से स्कैन करें और ‘Upload a picture’ दबाएं। तस्वीर पहुंचते ही यह अपने-आप बंद हो जाएगा।
 Scan, then paste the Client ID from simkl.com/settings/developer under Accounts. Sign-in follows here.	स्कैन करें, फिर simkl.com/settings/developer से Client ID को Accounts में पेस्ट करें। इसके बाद साइन-इन यहां होगा।
+Screen edges	स्क्रीन के किनारे
 Screensaver	स्क्रीनसेवर
 Screensaver · Also on it	स्क्रीनसेवर · इस पर और भी
 Screensaver · When	स्क्रीनसेवर · कब
@@ -2197,12 +2209,13 @@ The code shown on {n}	{n} पर दिखाया गया कोड
 The colour of the switches in Settings, and of a row while you change it	सेटिंग में स्विच का रंग, और किसी पंक्ति का रंग जब आप उसे बदल रहे हों
 The dark shade along the left side (it keeps the clock and text readable on bright pictures)	बाईं ओर का गहरा शेड (यह चमकदार तस्वीरों पर घड़ी और टेक्स्ट को पढ़ने लायक रखता है)
 The dark shades over the title's picture: on the left behind the logo, text and buttons, and at the bottom above the dock. Off: the picture as it is (the writing gets a soft shadow of its own)	टाइटल की तस्वीर पर गहरे शेड: बाईं ओर लोगो, टेक्स्ट और बटनों के पीछे, और नीचे डॉक के ऊपर। बंद: तस्वीर जैसी है वैसी (लिखावट को अपनी हल्की परछाई मिलती है)
-The dock and the dots step aside while a trailer fills the page, and come back when it stops or ends (never with the window)	जब ट्रेलर पूरे पेज पर चलता है तो डॉक और डॉट हट जाते हैं, और उसके रुकने या खत्म होने पर वापस आते हैं (विंडो के साथ कभी नहीं)
+The dock's glass, in its style and the look's colour, as a band behind the icons in view	डॉक का ग्लास, अपने स्टाइल और लुक के रंग में, दिख रहे आइकॉन के पीछे एक पट्टी की तरह
 The dock's order, hidden apps, its size and place, and icons you made	डॉक का क्रम, छिपाए गए ऐप, उसका साइज़ और जगह, और आपके बनाए आइकॉन
 The dots bar (and the liquid glass drops)	डॉट वाला बार (और लिक्विड ग्लास की बूंदें)
 The folder with all your apps, in the dock. Hidden apps stay listed in Arrange apps	डॉक में आपके सभी ऐप वाला फ़ोल्डर। छिपाए गए ऐप ‘ऐप व्यवस्थित करें’ में दिखते रहते हैं
 The game's story in one sentence on the full-time alert	मैच के अंत की सूचना पर मैच की कहानी एक वाक्य में
 The grey page, Glassio's soft coloured lights, or the carousel's picture blurred. The Music and Inputs icons' page is the same one	स्लेटी पेज, Glassio की हल्की रंगीन रोशनियां, या कैरोसेल की धुंधली तस्वीर। म्यूज़िक और इनपुट आइकॉन का पेज भी यही है
+The Home button shows the carousel's first title again (Continue Watching first). Off: the title it was on stays	Home बटन कैरोसेल का पहला टाइटल फिर से दिखाता है (पहले देखना जारी रखें)। बंद: जिस टाइटल पर था, वही रहता है
 The home screen's widgets: two of the board's at random, others every few minutes, in place of the ones pinned	होम स्क्रीन के विजेट: बोर्ड के कोई दो रैंडम विजेट, हर कुछ मिनट में दूसरे, पिन किए गए विजेट की जगह
 The Hue bridge Glassio is paired with (each TV keeps its own lights and room)	वह Hue ब्रिज जिससे Glassio जुड़ा है (हर टीवी अपनी लाइटें और कमरा रखता है)
 The icon shows	आइकॉन यह दिखाता है
@@ -2271,6 +2284,7 @@ The TV's app	टीवी का ऐप
 The TV's Bluetooth: remotes, headphones, speakers and controllers	टीवी का Bluetooth: रिमोट, हेडफ़ोन, स्पीकर और कंट्रोलर
 The TV's HDMI inputs and the devices plugged into them (found by themselves, by name over HDMI-CEC)	टीवी के HDMI इनपुट और उनमें लगे डिवाइस (अपने-आप मिलते हैं, HDMI-CEC से नाम के साथ)
 The TV's inputs over any app · press again to close	किसी भी ऐप के ऊपर टीवी के इनपुट · बंद करने के लिए दोबारा दबाएं
+The TV's keyboard takes only the remote: a click on the search or any place to type opens Glassio's keyboard, which takes the mouse's clicks (and the remote's arrows). Its small keyboard key goes back to the TV's	टीवी का कीबोर्ड सिर्फ़ रिमोट से चलता है: सर्च या टाइप करने की किसी भी जगह पर क्लिक करने से Glassio का कीबोर्ड खुलता है, जो माउस के क्लिक (और रिमोट के तीर) लेता है। उसका छोटा कीबोर्ड बटन टीवी के कीबोर्ड पर वापस ले जाता है
 The TV's own idle time, in any app (ADB)	टीवी का अपना खाली समय, किसी भी ऐप में (ADB)
 The TV's own music	टीवी का अपना म्यूज़िक
 The TV's screensaver app (	टीवी का स्क्रीनसेवर ऐप (
@@ -2515,6 +2529,7 @@ Your YouTube videos and playlists: each one on or off	आपके YouTube व�
 YouTube lists	YouTube सूचियां
 YouTube opens in	YouTube इसमें खुलता है
 YouTube playlist	YouTube प्लेलिस्ट
+YouTube songs by name	YouTube गाने नाम से
 YouTube video	YouTube वीडियो
 Zone	ज़ोन
 {n} (not installed)	{n} (इंस्टॉल नहीं है)
@@ -2623,6 +2638,7 @@ Glassio settings	Glassio सेटिंग
 Goal · Prayer	गोल · नमाज़
 H {n}  L {n}	अधि. {n}  न्यून. {n}
 Hello, name	नमस्ते, नाम
+Hide everything	सब कुछ छिपाएं
 Icon shape	आइकॉन का आकार
 Icon zoom	आइकॉन ज़ूम
 Icon's colour	आइकॉन का रंग
@@ -2753,32 +2769,34 @@ Snow	बर्फ़बारी
 Snow Showers	बर्फ़ की बौछारें
 Thunderstorm	गरज के साथ तूफ़ान
 A board of widgets over the home screen, or as the home screen itself: clock, weather with a moving sky, calendar, now playing, a live camera, Hue rooms, TV info, notes, games and more.	होम स्क्रीन के ऊपर विजेट का बोर्ड, या खुद होम स्क्रीन के रूप में: घड़ी, चलते आसमान वाला मौसम, कैलेंडर, अभी चल रहा है, लाइव कैमरा, Hue के कमरे, टीवी की जानकारी, नोट, गेम और बहुत कुछ।
-A film or a series shows its wide picture with its name, year and rating; OK opens it in your app.	कोई फ़िल्म या सीरीज़ अपनी चौड़ी तस्वीर नाम, साल और रेटिंग के साथ दिखाती है; OK उसे आपके ऐप में खोलता है।
-A remote's OK, arrows, Back and Home can no longer be given another job by mistake.	रिमोट के OK, तीर, वापस और होम बटन को अब गलती से कोई दूसरा काम नहीं दिया जा सकता।
+A click opens what is under the pointer, the right button is Back, and the wheel moves like the arrows.	क्लिक करने से पॉइंटर के नीचे वाली चीज़ खुलती है, दायां बटन वापस का काम करता है, और व्हील तीरों की तरह चलता है।
+A mouse or an air mouse	माउस या एयर माउस
+A song playing in a YouTube app shows as the song and its artist, with lyrics found by its length.	किसी YouTube ऐप में चल रहा गाना, गाने और उसके कलाकार के नाम से दिखता है, और लिरिक्स उसकी लंबाई से ढूंढे जाते हैं।
 A ⭐ on GitHub and sharing Glassio with friends keeps it going.	GitHub पर एक ⭐ और दोस्तों के साथ Glassio शेयर करना इसे चलाए रखता है।
 Also in Glassio 5	Glassio 5 में और भी
-Clean and speed up is in Recent apps too: ▼ under the apps.	साफ़ करें और तेज़ करें अब हाल के ऐप में भी है: ऐप के नीचे ▼।
 Dock → Widgets · Settings → Dock & icons · Settings → Look, menu & widgets · Settings → System	डॉक → विजेट · सेटिंग → डॉक और आइकॉन · सेटिंग → लुक, मेन्यू और विजेट · सेटिंग → सिस्टम
-Fourteen languages	चौदह भाषाएँ
+English, Arabic, Persian and Russian letters, numbers and symbols; its small keyboard key goes back to the TV's.	अंग्रेज़ी, अरबी, फ़ारसी और रूसी अक्षर, अंक और चिह्न; उसका छोटा कीबोर्ड बटन टीवी के कीबोर्ड पर वापस ले जाता है।
 Glassio is free and open source. Scan the code to see every version, report a problem or ask for a feature.	Glassio मुफ़्त और ओपन सोर्स है। हर वर्शन देखने, समस्या की रिपोर्ट करने या कोई फ़ीचर मांगने के लिए कोड स्कैन करें।
 Glassio on GitHub	GitHub पर Glassio
+Hide everything during trailers: only the trailer stays on screen, an arrow brings the rest back.	ट्रेलर के दौरान सब कुछ छिपाएं: स्क्रीन पर सिर्फ़ ट्रेलर रहता है, कोई तीर बाकी सब वापस लाता है।
 OK  Done	OK  हो गया
 OK  Next  ▶	OK  अगला  ▶
-Photos and films now show one at a time on the whole widget, turning by themselves.	फ़ोटो और फ़िल्में अब पूरे विजेट पर एक-एक करके दिखती हैं और अपने-आप बदलती हैं।
-Photos from Bing, Pexels, Pixabay and Unsplash, with your own keys.	Bing, Pexels, Pixabay और Unsplash से फ़ोटो, आपकी अपनी कुंजियों के साथ।
 Press ▶ to see what's new.	नया क्या है, यह देखने के लिए ▶ दबाएं।
+Pushed against the top of the screen the menu opens; against the bottom, the Library; at the sides the dock moves.	स्क्रीन के ऊपरी किनारे से सटाने पर मेन्यू खुलता है; निचले किनारे से, लाइब्रेरी; दोनों साइड पर डॉक चलता है।
+Resting on an app in the dock or on the carousel selects it.	डॉक के किसी ऐप या कैरोसेल पर रुकने से वह चुना जाता है।
 Settings → About → What's new	सेटिंग → जानकारी → नया क्या है
-Settings → Look, menu & widgets · hold OK on the Wi-Fi widget	सेटिंग → लुक, मेन्यू और विजेट · Wi-Fi विजेट पर OK दबाए रखें
-Settings → System → Language	सेटिंग → सिस्टम → भाषा
+Settings → Carousel · Music & app rows · Dock & icons	सेटिंग → कैरोसेल · म्यूज़िक और ऐप की पंक्तियां · डॉक और आइकॉन
+Settings → System → Touch	सेटिंग → सिस्टम → टच
+Settings → System → Touch → Glassio's keyboard	सेटिंग → सिस्टम → टच → Glassio का कीबोर्ड
 Something wrong? Settings → About → Report a problem.	कुछ गड़बड़ है? सेटिंग → जानकारी → समस्या की रिपोर्ट करें।
-Swedish is new.	स्वीडिश नई है।
 The dock as one row of icons standing on their own, with no dock behind them: square, round, wide, or the logo alone.	डॉक अपने-आप खड़े आइकॉन की एक पंक्ति के रूप में, जिनके पीछे कोई डॉक नहीं: चौकोर, गोल, चौड़े, या सिर्फ़ लोगो।
+The Home button can leave the carousel on the title it shows; the floating icons can have the dock's glass behind them.	Home बटन कैरोसेल को उसी टाइटल पर छोड़ सकता है जो वह दिखा रहा है; तैरते आइकॉन के पीछे डॉक का ग्लास हो सकता है।
 The TV goes to sleep after 15 minutes to 2 hours, whatever is on screen, with a note a minute before.	स्क्रीन पर जो भी हो, टीवी 15 मिनट से 2 घंटे बाद स्लीप में चला जाता है, एक मिनट पहले नोट के साथ।
-The Wi-Fi widget shows a QR code your guests scan to join, once its password is saved.	Wi-Fi विजेट एक QR कोड दिखाता है जिसे आपके मेहमान जुड़ने के लिए स्कैन करते हैं, जब उसका पासवर्ड सेव हो जाए।
+The TV's keyboard takes only the remote. A click where you type now opens Glassio's own keyboard, which takes the mouse.	टीवी का कीबोर्ड सिर्फ़ रिमोट से चलता है। अब टाइप करने की जगह पर क्लिक करने से Glassio का अपना कीबोर्ड खुलता है, जो माउस से चलता है।
+Trailers, songs and the dock	ट्रेलर, गाने और डॉक
 Welcome to Glassio 5	Glassio 5 में आपका स्वागत है
 What's new in this version, page by page. Your setup stays as it is: each new thing is a choice.	इस वर्शन में क्या नया है, पेज दर पेज। आपकी सेटिंग जैसी है वैसी रहती है: हर नई चीज़ एक विकल्प है।
 Your whole look as one short code: read it off the TV, scan it, or copy it from Manage from phone.	आपका पूरा लुक एक छोटे कोड में: इसे टीवी से पढ़ें, स्कैन करें, या ‘फ़ोन से मैनेज करें’ से कॉपी करें।
-◀ past the dock's first app or ▶ past its last can open the widgets, each its own switch.	डॉक के पहले ऐप से आगे ◀ या आखिरी से आगे ▶ विजेट खोल सकता है, दोनों का अपना-अपना स्विच है।
 (not there yet: a plain ground)	(अभी नहीं है: सादा बैकग्राउंड)
 12 hours	12 घंटे
 24 hours	24 घंटे

@@ -248,6 +248,7 @@ Glass like glass	ガラスらしいガラス
 UI hidden	UI 非表示
 When you leave	離れたとき
 Glassio is the TV screensaver	Glassio がテレビのスクリーンセーバーです
+Search	検索
 Screensaver on the home screen:	ホーム画面のスクリーンセーバー:
 Can't reach Home Assistant	Home Assistant に接続できません
 Connecting again…	再接続中…
@@ -466,7 +467,6 @@ Trakt watchlist	Trakt ウォッチリスト
 Allow USB debugging?	USB デバッグを許可しますか?
 Always allow	常に許可
 An open lyrics database. Line by line	オープンな歌詞データベース。行単位
-Artist - Song	アーティスト - 曲
 Artist - Song (Official Video)	アーティスト - 曲 (Official Video)
 Lyrics by: …	作詞: …
 Name - Artist	曲名 - アーティスト
@@ -714,6 +714,7 @@ Stable releases, or betas too	安定版、またはベータ版も
 Straight to the cameras page	カメラページへ直接
 The big glass clock over your own background	自分の背景の上に大きなガラス時計
 The carousel moves to the next title by itself	カルーセルが自動で次の作品へ
+The Home button shows the carousel's first title again	ホームボタンでカルーセルの最初の作品を再表示
 The screensaver plays on the home screen itself: back at once	ホーム画面そのものでスクリーンセーバー：すぐ戻れます
 This page's code where the search is empty	検索が空のときにこのページのコード
 This page's QR code in the side menu	サイドメニューにこのページの QR コード
@@ -805,11 +806,11 @@ OK types	OK で入力
 OK types  ·  hold the microphone key to speak	OK で入力  ·  マイクキー長押しで音声入力
 Play in	再生するアプリ
 Popular this week	今週の人気
-Search	検索
 Searched before	検索履歴
 Searching…	検索中…
 Source	ソース
 The search didn't answer	検索から応答がありませんでした
+Artist - Song	アーティスト - 曲
 Hello, …	こんにちは、…
 Plan to watch	見る予定
 Videos · My videos	ビデオ · マイビデオ
@@ -842,6 +843,8 @@ A game chosen in the widgets over another app is played there, over it (the app 
 A list of the places it can be watched in, the first of them at once (services first, then Nuvio, then Stremio), or always one app: the list comes up when that app can't open the title	視聴できる場所のリストを表示、最初の場所ですぐに開く(サービス、Nuvio、Stremio の順)、または常に 1 つのアプリで開く: そのアプリで作品を開けないときはリストが表示されます
 A list of your earlier searches under the bar while it is empty: OK on one searches it again	バーが空のとき、その下に以前の検索のリストを表示: OK でもう一度検索します
 A live camera in the corner, over any app	どのアプリの上にも、コーナーにライブカメラを表示
+A mouse on the home screen: pushed up against the top the menu opens; pushed down against the bottom, the dock's other rows, then the Library; resting at the left or right end, the dock's apps go by	ホーム画面のマウス: 画面の上端に押し当てるとメニューが開き、下端に押し当てるとドックの他の行、次にライブラリが開きます。左端または右端で止めると、ドックのアプリが順に流れます
+A mouse's pointer resting on an app in the dock, or on the carousel, selects it; a click opens it	マウスのポインターをドックのアプリやカルーセルの上で止めると選択され、クリックで開きます
 A music app selected in the dock with nothing playing: its icon and Play. Off: its rows, or the carousel (its player still comes while its song is on)	ドックで選択したミュージックアプリで何も再生していないとき: アイコンと再生ボタンを表示。オフ: アプリの行、またはカルーセル(曲の再生中はプレーヤーが表示されます)
 A Music icon (move, hide and change it like an app): opens the player	ミュージックアイコン(アプリと同じように移動、非表示、変更が可能): プレーヤーを開きます
 A paused song goes	一時停止した曲を消すまでの時間
@@ -863,9 +866,10 @@ A soft ding-dong when it shows	表示時にやわらかいチャイムを鳴ら�
 A soft light over the top of each icon's plate, like polished glass: how strong it is	各アイコンのプレート上部にかかる、磨いたガラスのような柔らかな光の強さ
 A soft light over the top of each plate, like polished glass: how strong it is	各プレートの上部にかかる、磨いたガラスのようなやわらかい光の強さ
 A song name too long for the island scrolls by (off: shortened with …)	アイランドに収まらない長い曲名をスクロール表示(オフ: … で省略)
+A song playing in a YouTube app (SmartTube, YouTube…) shows as the song and its artist: "The Weeknd - Blinding Lights (Official Video)" on TheWeekndVEVO becomes Blinding Lights · The Weeknd. Off: the video's title and channel	YouTube アプリ (SmartTube、YouTube…) で再生中の曲を、曲名とアーティスト名で表示します: TheWeekndVEVO の "The Weeknd - Blinding Lights (Official Video)" は Blinding Lights · The Weeknd になります。オフ: ビデオのタイトルとチャンネル
 A song plays under the search	検索中も曲を再生
 A song's words beside the player, in time with it, lighting as they are sung. Found by the song's name and artist (only those are sent, to the sources below). The player's and the island's lyrics buttons do the same	曲に合わせて歌詞をプレーヤーの横に表示し、歌われている部分を光らせます。曲名とアーティスト名で検索します(送信されるのはこの 2 つだけで、送信先は下記のソースです)。プレーヤーとアイランドの歌詞ボタンでも切り替えられます
-A tablet: a tap is OK, a long press holds OK, a swipe moves like the arrows (applies the next time Glassio starts)	タブレット: タップは OK、長押しは OK 長押し、スワイプは矢印の移動(次回 Glassio を起動したときに適用)
+A tablet: a tap is OK, a long press holds OK, a swipe moves like the arrows (applies the next time Glassio starts). A mouse (an air mouse): its click is OK, also on a TV, unless this is Off	タブレット: タップは OK、長押しは OK 長押し、スワイプは矢印の移動(次回 Glassio を起動したときに適用)。マウス (エアマウス): クリックは OK として働き、オフにしない限りテレビでも有効です
 A tall poster or a wide card with the title's backdrop. The name, the year and the rating are inside the picture, like a Continue Watching card of the Library	縦長のポスター、または作品の背景画像を使った横長のカード。名前、年、評価はライブラリの「続きを見る」カードのように画像の中に表示されます
 A title here opens in its own app: Nuvio Legacy, Nuvio or Stremio (Trakt and Simkl titles: Open titles in)	ここの作品はそれぞれのアプリで開きます: Nuvio Legacy、Nuvio、Stremio(Trakt と Simkl の作品: 「作品を開くアプリ」)
 A title that is on Netflix, Apple TV, Prime Video or Disney+ opens on its own page in that app, if it is installed; a title from an app's catalogs, in that app. Any other title opens as before	Netflix、Apple TV、Prime Video、Disney+ にある作品は、そのアプリがインストールされていれば、アプリ内の作品ページで開きます。アプリのカタログの作品は、そのアプリで開きます。それ以外の作品は従来どおりに開きます
@@ -1170,6 +1174,7 @@ Dock and app tiles (0 = square)	ドックとアプリのタイル(0 = 四角)
 Dock fits its apps	ドックをアプリ数に合わせる
 Dock from edge to edge	ドックを端から端まで
 Dock glass	ドックのガラス
+Dock glass behind them	背後にドックのガラス
 Dock position	ドックの位置
 Doesn't matter	指定なし
 Don't show this app's channels	このアプリのチャンネルを表示しない
@@ -1203,6 +1208,7 @@ Each input as an icon: move, hide and change its icon like an app	各入力を�
 Each light a different colour of the picture, or all of them its main colour	照明ごとに画像の別々の色、またはすべてを主要な色に
 Each light · the part of the screen it follows	各照明 · 追従する画面の部分
 Each music app selected in the dock: its player or its rows, and the player with nothing playing	ドックで選択した各ミュージックアプリ: プレーヤーまたは行、および何も再生していないときのプレーヤー
+Each notch moves the selection like the remote's arrows: along the dock and the carousel, up and down everywhere else	ホイールを 1 段回すごとに、リモコンの矢印と同じように選択が動きます: ドックとカルーセルでは左右、その他の場所では上下
 Each press the next time (15 min … 2 h), then off: the TV goes to sleep when it ends	押すたびに次の時間へ(15 分 … 2 時間)、その次はオフ: 時間になるとテレビがスリープします
 Each profile of your Nuvio account has its own Glassio: its look, dock, catalogs, Library and Continue Watching. Glassio starts again when you change it	Nuvio アカウントのプロフィールごとに専用の Glassio があります: 外観、ドック、カタログ、ライブラリ、続きを見る。切り替えると Glassio が再起動します
 Each title's own picture, or yours: a picture, photos or videos	各作品の画像、または自分のもの: 画像、写真、ビデオ
@@ -1328,6 +1334,7 @@ Glassio opens on its own after the TV turns on. The right to do so is given over
 Glassio opens when the TV starts	テレビの起動時に Glassio を開く
 Glassio's buttons	Glassio のボタン
 Glassio's home screen, from any app	どのアプリからでも Glassio のホーム画面へ
+Glassio's keyboard	Glassio のキーボード
 Glassio's language	Glassio の言語
 Glassio's remote buttons and Hold Home (for TVs with the same kind of remote)	Glassio のリモコンボタンと「ホーム長押し」(同じ種類のリモコンを使うテレビ向け)
 Glassio's screens in this language, at once. Made by machine: tell us where the wording is wrong	Glassio の画面がすぐにこの言語になります。機械翻訳です。表現のおかしな箇所があればお知らせください
@@ -1361,9 +1368,9 @@ Hidden titles	非表示の作品
 Hidden titles · pick one to show it again	非表示の作品 · 選ぶと再表示します
 Hidden videos	非表示のビデオ
 Hidden while you browse the apps	アプリを見ている間は非表示
+Hide everything during trailers	予告編の再生中はすべて隠す
 Hide from dock	ドックから非表示
 Hide the dock	ドックを隠す
-Hide the dock during trailers	予告編の再生中はドックを隠す
 Hide when complete	見終えたら非表示
 Hide:	非表示:
 High (1280 px)	高 (1280 px)
@@ -1391,6 +1398,7 @@ Home Assistant → your profile → Security → Long-lived access tokens. Easie
 Home button & recent apps	ホームボタンと最近使ったアプリ
 Home button & start	ホームボタンと起動
 Home button opens Glassio	ホームボタンで Glassio を開く
+Home goes to the first slide	ホームで最初のスライドへ
 How bright the blurred card is behind the rows	行の背後のぼかしたカードの明るさ
 How bright the lights are with the app's colour	アプリの色での照明の明るさ
 How bright the lights are with the poster's colour	ポスターの色での照明の明るさ
@@ -1596,6 +1604,7 @@ Mixed with catalogs	カタログと混ぜる
 Mode	モード
 More apps make the icons smaller	アプリが多いほどアイコンが小さくなります
 More results	結果をさらに表示
+Mouse wheel	マウスホイール
 Move, hide and change it like an app	アプリと同じように移動、非表示、変更が可能
 Move, hide and change it like an app · OK opens the board	アプリと同じように移動、非表示、変更が可能 · OK でボードを開く
 Moves each time	毎回移動
@@ -1787,6 +1796,7 @@ Only on the carousel: slides change only while the carousel itself is selected (
 Only the look, nothing is uploaded. Type it on another TV (Use a theme code), scan it, or copy it from Manage from phone → Look, menu & widgets.	外観のみで、何もアップロードされません。別のテレビで入力する(テーマコードを使用)、スキャンする、または「スマートフォンから管理」→ 外観、メニュー、ウィジェットからコピーできます。
 Only the selected one	選択中のもののみ
 Only the song's name, artist and length are sent, and only to the sources that are on.	送信されるのは曲名、アーティスト名、長さのみで、送信先はオンになっているソースだけです。
+Only the trailer stays: the top bar, the island, the title and its buttons, the dots, the dock and the small widgets step aside, with any size. An arrow brings them back. Off: everything stays, also with Cinematic and Original	予告編だけが残ります: トップバー、アイランド、タイトルとボタン、ドット、ドック、小さなウィジェットが、どのサイズでも退きます。矢印で元に戻ります。オフ: すべて残ります (シネマティックとオリジナルでも)
 Only titles that a service's app on this TV has. Titles that are on none of them are left out, also when Nuvio or Stremio could open them	このテレビにあるサービスのアプリで配信されている作品のみ。どのサービスにもない作品は、Nuvio や Stremio で開ける場合でも除外されます
 Only when selected	選択時のみ
 Open app	アプリを開く
@@ -1875,6 +1885,7 @@ Plays just the videos you locked (when there are some). Also in the menu's Scree
 Plays just your favourite photos (Photos from → Favourite photos)	お気に入りの写真だけを表示します(写真の取得元 → お気に入りの写真)
 Plays the first that fits	条件に合う最初のソースを再生
 PlayStation gift card (PSN, USA)	PlayStation ギフトカード(PSN、米国)
+Pointer selects	ポインターで選択
 Pop-up look	ポップアップの外観
 Pop-up token (optional)	ポップアップのトークン(任意)
 Popular titles of each streaming service, under your lists	自分のリストの下に、各ストリーミングサービスの人気作品を表示
@@ -1973,6 +1984,7 @@ Scan with your phone	スマートフォンでスキャン
 Scan with your phone and approve on nuvio.tv. This closes by itself once you approve.	スマートフォンでスキャンして nuvio.tv で承認してください。承認するとこの画面は自動的に閉じます。
 Scan with your phone and press Upload a picture. This closes by itself when it arrives.	スマートフォンでスキャンして「Upload a picture」を押してください。画像が届くとこの画面は自動的に閉じます。
 Scan, then paste the Client ID from simkl.com/settings/developer under Accounts. Sign-in follows here.	スキャンして、simkl.com/settings/developer の Client ID を「Accounts」に貼り付けてください。その後ここでサインインします。
+Screen edges	画面の端
 Screensaver	スクリーンセーバー
 Screensaver · Also on it	スクリーンセーバー · 追加表示
 Screensaver · When	スクリーンセーバー · 開始条件
@@ -2195,12 +2207,13 @@ The code shown on {n}	{n} に表示されたコード
 The colour of the switches in Settings, and of a row while you change it	設定のスイッチの色と、変更中の行の色
 The dark shade along the left side (it keeps the clock and text readable on bright pictures)	左側に沿った暗いシェード(明るい画像でも時計とテキストを読みやすくします)
 The dark shades over the title's picture: on the left behind the logo, text and buttons, and at the bottom above the dock. Off: the picture as it is (the writing gets a soft shadow of its own)	作品の画像にかかる暗いシェード: 左側(ロゴ、テキスト、ボタンの背後)と下部(ドックの上)。オフ: 画像をそのまま表示します(文字には専用のやわらかい影が付きます)
-The dock and the dots step aside while a trailer fills the page, and come back when it stops or ends (never with the window)	予告編がページいっぱいに表示されている間、ドックとドットは退き、停止または終了すると戻ります(ウィンドウ表示では退きません)
+The dock's glass, in its style and the look's colour, as a band behind the icons in view	ドックのガラスを、そのスタイルと外観のカラーで、表示中のアイコンの背後に帯として表示
 The dock's order, hidden apps, its size and place, and icons you made	ドックの順序、非表示のアプリ、サイズと位置、自作のアイコン
 The dots bar (and the liquid glass drops)	ドットのバー(およびリキッドガラスのしずく)
 The folder with all your apps, in the dock. Hidden apps stay listed in Arrange apps	すべてのアプリが入ったフォルダをドックに表示します。非表示のアプリも「アプリを並べ替え」には表示されます
 The game's story in one sentence on the full-time alert	試合終了の通知に試合の流れを一文で
 The grey page, Glassio's soft coloured lights, or the carousel's picture blurred. The Music and Inputs icons' page is the same one	グレーのページ、Glassio のやわらかいカラーライト、またはカルーセルの画像をぼかしたもの。ミュージックアイコンと入力アイコンのページも同じものです
+The Home button shows the carousel's first title again (Continue Watching first). Off: the title it was on stays	ホームボタンでカルーセルの最初の作品を再表示します (続きを見るが先)。オフ: 表示していた作品のまま
 The home screen's widgets: two of the board's at random, others every few minutes, in place of the ones pinned	ホーム画面のウィジェット: 固定したものの代わりに、ボードのウィジェットからランダムに 2 つを表示し、数分ごとに入れ替えます
 The Hue bridge Glassio is paired with (each TV keeps its own lights and room)	Glassio とペアリングした Hue ブリッジ(照明と部屋はテレビごとに保持されます)
 The icon shows	アイコンを表示
@@ -2269,6 +2282,7 @@ The TV's app	テレビのアプリ
 The TV's Bluetooth: remotes, headphones, speakers and controllers	テレビの Bluetooth: リモコン、ヘッドフォン、スピーカー、コントローラー
 The TV's HDMI inputs and the devices plugged into them (found by themselves, by name over HDMI-CEC)	テレビの HDMI 入力と接続されたデバイス(HDMI-CEC 経由で名前とともに自動検出)
 The TV's inputs over any app · press again to close	どのアプリの上にもテレビの入力を表示 · もう一度押すと閉じる
+The TV's keyboard takes only the remote: a click on the search or any place to type opens Glassio's keyboard, which takes the mouse's clicks (and the remote's arrows). Its small keyboard key goes back to the TV's	テレビのキーボードはリモコンでしか操作できません。検索や入力欄をクリックすると Glassio のキーボードが開き、マウスのクリック (とリモコンの矢印) で入力できます。小さなキーボードキーでテレビのキーボードに戻ります
 The TV's own idle time, in any app (ADB)	テレビ本体の無操作時間(どのアプリでも有効、ADB)
 The TV's own music	テレビ内の音楽
 The TV's screensaver app (	テレビのスクリーンセーバーアプリ (
@@ -2513,6 +2527,7 @@ Your YouTube videos and playlists: each one on or off	自分の YouTube ビデ�
 YouTube lists	YouTube リスト
 YouTube opens in	YouTube を開くアプリ
 YouTube playlist	YouTube プレイリスト
+YouTube songs by name	YouTube の曲を曲名で表示
 YouTube video	YouTube ビデオ
 Zone	ゾーン
 {n} (not installed)	{n} (未インストール)
@@ -2619,6 +2634,7 @@ Glassio settings	Glassio の設定
 Goal · Prayer	ゴール · 礼拝
 H {n}  L {n}	最高 {n}  最低 {n}
 Hello, name	こんにちは、名前
+Hide everything	すべて隠す
 Icon shape	アイコンの形
 Icon zoom	アイコンの拡大
 Icon's colour	アイコンの色
@@ -2748,32 +2764,34 @@ Snow	雪
 Snow Showers	にわか雪
 Thunderstorm	雷雨
 A board of widgets over the home screen, or as the home screen itself: clock, weather with a moving sky, calendar, now playing, a live camera, Hue rooms, TV info, notes, games and more.	ホーム画面の上に、またはホーム画面そのものとして使えるウィジェットボード: 時計、空が動く天気、カレンダー、再生中、ライブカメラ、Hue の部屋、テレビ情報、メモ、ゲームなど。
-A film or a series shows its wide picture with its name, year and rating; OK opens it in your app.	映画やシリーズは、タイトル・公開年・評価付きのワイド画像で表示され、OK でアプリで開きます。
-A remote's OK, arrows, Back and Home can no longer be given another job by mistake.	リモコンの OK、矢印、戻る、ホームに誤って別の機能が割り当てられることはなくなりました。
+A click opens what is under the pointer, the right button is Back, and the wheel moves like the arrows.	クリックでポインターの下にあるものを開き、右ボタンは「戻る」、ホイールは矢印のように動きます。
+A mouse or an air mouse	マウスまたはエアマウス
+A song playing in a YouTube app shows as the song and its artist, with lyrics found by its length.	YouTube アプリで再生中の曲を曲名とアーティスト名で表示し、歌詞は曲の長さで探します。
 A ⭐ on GitHub and sharing Glassio with friends keeps it going.	GitHub で ⭐ を付けたり、友だちに Glassio を紹介したりしていただけると、開発の励みになります。
 Also in Glassio 5	Glassio 5 のその他の機能
-Clean and speed up is in Recent apps too: ▼ under the apps.	クリーンアップと高速化は最近使ったアプリにもあります: アプリの下で ▼。
 Dock → Widgets · Settings → Dock & icons · Settings → Look, menu & widgets · Settings → System	ドック → ウィジェット · 設定 → ドックとアイコン · 設定 → 外観、メニュー、ウィジェット · 設定 → システム
-Fourteen languages	14 の言語
+English, Arabic, Persian and Russian letters, numbers and symbols; its small keyboard key goes back to the TV's.	英語、アラビア語、ペルシャ語、ロシア語の文字、数字、記号。小さなキーボードキーでテレビのキーボードに戻ります。
 Glassio is free and open source. Scan the code to see every version, report a problem or ask for a feature.	Glassio は無料のオープンソースです。コードをスキャンすると、すべてのバージョンの確認、問題の報告、機能のリクエストができます。
 Glassio on GitHub	GitHub の Glassio
+Hide everything during trailers: only the trailer stays on screen, an arrow brings the rest back.	予告編の再生中はすべて隠す: 画面には予告編だけが残り、矢印で残りが戻ります。
 OK  Done	OK  完了
 OK  Next  ▶	OK  次へ  ▶
-Photos and films now show one at a time on the whole widget, turning by themselves.	写真や映画はウィジェット全体に 1 つずつ表示され、自動で切り替わるようになりました。
-Photos from Bing, Pexels, Pixabay and Unsplash, with your own keys.	Bing、Pexels、Pixabay、Unsplash の写真を、自分のキーで。
 Press ▶ to see what's new.	▶ を押して新機能を見る。
+Pushed against the top of the screen the menu opens; against the bottom, the Library; at the sides the dock moves.	画面の上端に押し当てるとメニュー、下端ではライブラリが開き、左右の端ではドックが動きます。
+Resting on an app in the dock or on the carousel selects it.	ドックのアプリやカルーセルの上で止めると選択されます。
 Settings → About → What's new	設定 → 情報 → 新機能
-Settings → Look, menu & widgets · hold OK on the Wi-Fi widget	設定 → 外観、メニュー、ウィジェット · Wi-Fi ウィジェットで OK 長押し
-Settings → System → Language	設定 → システム → 言語
+Settings → Carousel · Music & app rows · Dock & icons	設定 → カルーセル · ミュージックとアプリの行 · ドックとアイコン
+Settings → System → Touch	設定 → システム → タッチ操作
+Settings → System → Touch → Glassio's keyboard	設定 → システム → タッチ操作 → Glassio のキーボード
 Something wrong? Settings → About → Report a problem.	問題がありますか?設定 → 情報 → 問題を報告。
-Swedish is new.	スウェーデン語が加わりました。
 The dock as one row of icons standing on their own, with no dock behind them: square, round, wide, or the logo alone.	ドックを、背後にドックのない独立したアイコンの 1 列に: 四角形、丸形、ワイド、またはロゴのみ。
+The Home button can leave the carousel on the title it shows; the floating icons can have the dock's glass behind them.	ホームボタンでカルーセルを表示中の作品のままにできます。フローティングアイコンの背後にドックのガラスを置くこともできます。
 The TV goes to sleep after 15 minutes to 2 hours, whatever is on screen, with a note a minute before.	画面の内容にかかわらず、15 分から 2 時間後にテレビがスリープします。1 分前に通知が表示されます。
-The Wi-Fi widget shows a QR code your guests scan to join, once its password is saved.	Wi-Fi ウィジェットに、パスワードを保存するとゲストがスキャンして接続できる QR コードが表示されます。
+The TV's keyboard takes only the remote. A click where you type now opens Glassio's own keyboard, which takes the mouse.	テレビのキーボードはリモコンでしか操作できません。入力する場所をクリックすると、マウスで使える Glassio 独自のキーボードが開くようになりました。
+Trailers, songs and the dock	予告編、曲、ドック
 Welcome to Glassio 5	Glassio 5 へようこそ
 What's new in this version, page by page. Your setup stays as it is: each new thing is a choice.	このバージョンの新機能を 1 ページずつ紹介します。今の設定はそのままです：新しい機能はどれも選べるものです。
 Your whole look as one short code: read it off the TV, scan it, or copy it from Manage from phone.	外観全体を 1 つの短いコードに: テレビから読み取る、スキャンする、または「スマートフォンから管理」からコピーできます。
-◀ past the dock's first app or ▶ past its last can open the widgets, each its own switch.	ドックの最初のアプリの先で ◀、最後のアプリの先で ▶ を押すとウィジェットを開けます (それぞれ個別にオン/オフ)。
 (not there yet: a plain ground)	(まだありません: 無地の背景)
 12 hours	12 時間
 24 hours	24 時間

@@ -500,6 +500,7 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
             Pref("showClock", "look", "Clock at the top", "Time and date in the corner of the home screen", onOff),
             Pref("menuPhone", "look", "Manage from phone in the menu", "This page's QR code in the side menu", onOff),
             Pref("heroAutoplay", "catalogs", "Slides change on their own", "The carousel moves to the next title by itself", onOff),
+            Pref("homeFirstSlide", "catalogs", "Home goes to the first slide", "The Home button shows the carousel's first title again", onOff),
             Pref("saverMode", "bg", "Screensaver shows", "", listOfNotNull("aerial" to "Videos", "slideshow" to "Posters",
                 ("trailer" to "Trailers").takeIf { !com.glasslauncher.tv.data.Store.PLAY }, "system" to "The TV's own")),
             Pref("idleSeconds", "bg", "Screensaver starts after", "Without a key pressed on the home screen", listOf("0" to "Off", "10" to "10 s", "30" to "30 s", "60" to "1 min",
@@ -521,7 +522,7 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
 
     private fun prefValue(k: String): String { val st = app.settings; return when (k) {
         "theme" -> st.theme; "glassColor" -> st.skinColor; "lang" -> st.lang; "showClock" -> st.showClock.toString()
-        "menuPhone" -> st.menuPhone.toString(); "heroAutoplay" -> st.heroAutoplay.toString(); "saverMode" -> st.saverMode
+        "menuPhone" -> st.menuPhone.toString(); "heroAutoplay" -> st.heroAutoplay.toString(); "homeFirstSlide" -> st.homeFirstSlide.toString(); "saverMode" -> st.saverMode
         "idleSeconds" -> st.idleSeconds.toString(); "saverInHome" -> (st.saverInHome && st.saverMode != "system").toString(); "saverShuffle" -> st.saverShuffle.toString()
         "bgClock" -> st.bgClock.toString(); "searchPhoneQr" -> st.searchPhoneQr.toString(); "updateChannel" -> st.updateChannel
         "multiLayout" -> st.multiLayout; "cameraMenuFull" -> st.cameraMenuFull.toString(); "cameraSoundFollows" -> st.cameraSoundFollows.toString()
@@ -536,7 +537,7 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
         val st = app.settings; val b = v == "true"
         when (k) {
             "theme" -> st.applyTheme(v); "glassColor" -> { st.skinColor = v; com.glasslauncher.tv.ui.GlassTint.apply(st) }; "lang" -> st.lang = v
-            "showClock" -> st.showClock = b; "menuPhone" -> st.menuPhone = b; "heroAutoplay" -> st.heroAutoplay = b; "saverMode" -> st.saverMode = v
+            "showClock" -> st.showClock = b; "menuPhone" -> st.menuPhone = b; "heroAutoplay" -> st.heroAutoplay = b; "homeFirstSlide" -> st.homeFirstSlide = b; "saverMode" -> st.saverMode = v
             "idleSeconds" -> { st.idleSeconds = v.toInt(); com.glasslauncher.tv.data.SystemSetup.matchTvSaver(app) }; "saverInHome" -> st.saverInHome = b; "saverShuffle" -> st.saverShuffle = b
             "bgClock" -> st.bgClock = b; "searchPhoneQr" -> st.searchPhoneQr = b; "updateChannel" -> st.updateChannel = v
             "multiLayout" -> st.multiLayout = v; "cameraMenuFull" -> st.cameraMenuFull = b; "cameraSoundFollows" -> st.cameraSoundFollows = b

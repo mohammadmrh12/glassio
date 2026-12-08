@@ -141,7 +141,8 @@ fun PinHost(app: GlassApp) {
         if (PinUi.wrong.intValue == 0) return@LaunchedEffect
         shake.snapTo(1f); shake.animateTo(0f, spring(0.28f, 600f))
     }
-    Box(Modifier.fillMaxSize().graphicsLayer { alpha = shown }.background(Color(0xFF05060B)), contentAlignment = Alignment.Center) {
+    // (The mouse stops here: a click went through to the dock under it, an app opened without the PIN.)
+    Box(Modifier.fillMaxSize().pointerBlock().graphicsLayer { alpha = shown }.background(Color(0xFF05060B)), contentAlignment = Alignment.Center) {
         // The same soft lights as "Who is watching?", a little darker: the digits are what this page is about.
         Orbs()
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.42f)))

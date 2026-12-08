@@ -103,6 +103,8 @@ private fun norm(t: String) = t.trim().removePrefix("→").trim().trimStart('·'
  * A new version's list replaces the last one's.
  */
 private val NEW_IN = mapOf(
+    "5.8.0" to listOf("Pointer selects", "Screen edges", "Mouse wheel", "Glassio's keyboard", "Hide everything during trailers",
+        "YouTube songs by name", "Home goes to the first slide", "Dock glass behind them"),
     "5.7.0" to listOf("  · ◀ at the dock's start opens the board"),
     "5.6.0" to listOf("Blur on clear glass", "Every icon bends at its edges", "VPN app", "Clean and speed up", "  · Row above every app", "  · On screen for") +
         // (Gemini's rows are the GitHub build's own: their names stay out of the Play build.)
@@ -1045,6 +1047,8 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 add(Adjust("  · Where", "Only on the carousel: slides change only while the carousel itself is selected (lighter on a weak TV)",
                     { if (st.heroAutoplayWhere == "carousel") "Only on the carousel" else "Always" },
                     { st.heroAutoplayWhere = cycle(listOf("always", "carousel"), st.heroAutoplayWhere, it); st.ownPerf("heroAutoplayWhere") }))
+                add(Toggle("Home goes to the first slide", "The Home button shows the carousel's first title again (Continue Watching first). Off: the title it was on stays",
+                    { st.homeFirstSlide }, { st.homeFirstSlide = it }))
                 add(Adjust("Slide animation", "Apple TV: the next picture opens up from the right (from the left going back) · Slide: pushed in · Fade",
                     { when (st.slideAnim) { "apple" -> "Apple TV"; "slide" -> "Slide"; else -> "Fade" } },
                     { st.slideAnim = cycle(listOf("apple", "slide", "fade"), st.slideAnim, it) }))
@@ -1124,8 +1128,8 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 }, { st.trailerSize = cycle(listOf("cinema", "original", "popup"), st.trailerSize, it) }))
                 if (st.trailerSize == "popup")
                     add(Adjust("  · Window size", "", { pct(st.trailerPopupScale) }, { st.trailerPopupScale = ((st.trailerPopupScale * 10).roundToInt() + it) / 10f }))
-                add(Toggle("Hide the dock during trailers", "The dock and the dots step aside while a trailer fills the page, and come back when it stops or ends (never with the window)",
-                    { st.trailerHideDock }, { st.trailerHideDock = it }))
+                add(Toggle("Hide everything during trailers", "Only the trailer stays: the top bar, the island, the title and its buttons, the dots, the dock and the small widgets step aside, with any size. An arrow brings them back. Off: everything stays, also with Cinematic and Original",
+                    { st.trailerHideAll }, { st.trailerHideAll = it }))
                 add(Toggle("Sound", "", { !st.trailerMute }, { st.trailerMute = !it }))
                 add(Adjust("  · Volume", "How loud the trailers play (the TV's own volume stays as it is)", { "${st.trailerVolume} %" }, { st.trailerVolume += it * 10 }))
                 add(Toggle("Subtitles", "", { st.trailerSubs }, { st.trailerSubs = it }))
@@ -1170,6 +1174,9 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                             add(Toggle("Sharp corners", "The menu, the dock and the icons with square corners", { st.squareCorners }, { st.squareCorners = it }))
                             add(Toggle("As many as fit", "The row spans the screen whatever the icons' size: with smaller icons more of them show. Off: only as many as Apps in a row says",
                                 { st.tilesFillRow }, { st.tilesFillRow = it }))
+                            // (Not with Dock glass off: there is no glass to show.)
+                            if (!st.dockGlassOff) add(Toggle("Dock glass behind them", "The dock's glass, in its style and the look's colour, as a band behind the icons in view",
+                                { st.tilesPanel }, { st.tilesPanel = it }))
 
                             add(Note("Colour"))
                             if (!logo) add(Adjust("Plates", "With the theme: the icons' own style (its glass), the colour through it. Plain: a flat plate in the colour (black with none)",
@@ -1959,6 +1966,8 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                         } else app.apps.reload()
                     }))
                 if (st.musicOn) {
+                    add(Toggle("YouTube songs by name", "A song playing in a YouTube app (SmartTube, YouTube…) shows as the song and its artist: \"The Weeknd - Blinding Lights (Official Video)\" on TheWeekndVEVO becomes Blinding Lights · The Weeknd. Off: the video's title and channel",
+                        { st.ytSongNames }, { st.ytSongNames = it }))
                     add(Toggle("Shuffle button repeats a song", "The shuffle button of the player, the island and the menu has a second press: the song playing starts again each time it ends. Off → shuffle → this song again → off. An app that takes no repeat from outside is sent back to the song's start a second before its end",
                         { st.shuffleRepeat }, { st.shuffleRepeat = it }))
                     // (github build: the words come from an open database Google Play may not accept as a source.)
@@ -2523,9 +2532,21 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
             buildList {
                 // (First in System: asked for 2026-11-22, they were far down the section.)
                 // Touch on a tablet (his ask): read at start, so a change shows after Glassio starts again.
-                add(Adjust("Touch", "A tablet: a tap is OK, a long press holds OK, a swipe moves like the arrows (applies the next time Glassio starts)",
+                add(Adjust("Touch", "A tablet: a tap is OK, a long press holds OK, a swipe moves like the arrows (applies the next time Glassio starts). A mouse (an air mouse): its click is OK, also on a TV, unless this is Off",
                     { when (st.touchMode) { "on" -> "On"; "off" -> "Off"; else -> if (com.glasslauncher.tv.ui.Touch.on) "Automatic · on" else "Automatic · off" } },
                     { st.touchMode = cycle(listOf("auto", "on", "off"), st.touchMode, it) }))
+                // A mouse (his asks with an air mouse): what its pointer, its edges and its wheel do.
+                if (st.touchMode != "off") {
+                    add(Toggle("Pointer selects", "A mouse's pointer resting on an app in the dock, or on the carousel, selects it; a click opens it",
+                        { st.mouseHover }, { st.mouseHover = it }))
+                    add(Toggle("Screen edges", "A mouse on the home screen: pushed up against the top the menu opens; pushed down against the bottom, the dock's other rows, then the Library; resting at the left or right end, the dock's apps go by",
+                        { st.mouseEdges }, { st.mouseEdges = it }))
+                    add(Toggle("Mouse wheel", "Each notch moves the selection like the remote's arrows: along the dock and the carousel, up and down everywhere else",
+                        { st.mouseWheel }, { st.mouseWheel = it }))
+                    add(Toggle("Glassio's keyboard", if (com.glasslauncher.tv.data.Store.PLAY) "The TV's keyboard takes only the remote: a click on the search or any place to type opens Glassio's keyboard, which takes the mouse's clicks (and the remote's arrows). Its small keyboard key goes back to the TV's"
+                        else "The TV's keyboard takes only the remote: a click on the search, Ask Glassio or any place to type opens Glassio's keyboard, which takes the mouse's clicks (and the remote's arrows). Its small keyboard key goes back to the TV's",
+                        { st.mouseKeyboard }, { st.mouseKeyboard = it }))
+                }
                 add(Note("Remote & phone"))
                 val mapped = com.glasslauncher.tv.data.RemoteMap.all(st).map { it.code }.distinct().size + listOf(st.shuffleKey, st.multiKey, st.cornerKey).count { it != 0 }
                 add(pageRow("Remote buttons", "A button of your remote (Netflix, YouTube, a colour button…) opens what you choose; Glassio's own: shuffle, multi-view, corner camera", more(mapped), sp = SubPage("Remote buttons") {
@@ -3904,6 +3925,14 @@ fun sectionAfterReorder(old: Int): Int = OLD_SECTIONS.getOrNull(old)?.let { CATE
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 private object SettingsPivot : androidx.compose.foundation.gestures.BringIntoViewSpec {
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
+        // (A row clicked with a mouse stays under the pointer: only what shows it whole. Brought to the pivot, the page
+        // slid away under it and the next click landed on another row; seen: Sleep timer clicked, Clean and speed up
+        // was under the pointer after.)
+        if (Touch.justClicked()) return when {
+            size > containerSize || offset < 0f -> offset
+            offset + size > containerSize -> offset + size - containerSize
+            else -> 0f
+        }
         val target = containerSize * 0.33f
         val d = if (size > containerSize) offset else offset - target
         return if (kotlin.math.abs(d) < 12f) 0f else d

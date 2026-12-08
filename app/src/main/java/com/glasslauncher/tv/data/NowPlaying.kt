@@ -19,6 +19,10 @@ object NowPlaying {
     data class Track(
         val pkg: String, val title: String, val artist: String, val album: String, val art: Bitmap?,
         val duration: Long, val position: Long, val at: Long, val speed: Float, val playing: Boolean,
+        /** What its lyrics are found by: a YouTube video's own title and channel, also when [title] / [artist] show it as
+         *  the song (#140). Found by the tidied names, another recording's words came (NetEase's "Blinding Lights" for its
+         *  4:22 video, not in time with it); by the video's title they were the ones in time, as before. */
+        val lookTitle: String = title, val lookArtist: String = artist,
     ) {
         /** The position now (it moves on by itself while playing). */
         fun positionNow(): Long = if (!playing) position else (position + ((android.os.SystemClock.elapsedRealtime() - at) * speed).toLong()).coerceAtMost(if (duration > 0) duration else Long.MAX_VALUE)
@@ -68,6 +72,8 @@ object NowPlaying {
     val MUSIC_APPS = linkedMapOf(
         "com.spotify.tv.android" to "Spotify", "com.spotify.music" to "Spotify", "com.google.android.youtube.tvmusic" to "YouTube Music",
         "com.google.android.apps.youtube.music" to "YouTube Music", "com.apple.android.music" to "Apple Music", "com.anghami" to "Anghami",
+        // An unofficial Apple Music client for TVs (lavande16/Apple-Music-For-Android-TV, discussion #145).
+        "com.applemusic.lavande" to "Apple Music",
         "deezer.android.tv" to "Deezer", "deezer.android.app" to "Deezer", "com.aspiro.tidal" to "TIDAL", "com.soundcloud.android" to "SoundCloud",
         "com.amazon.mp3" to "Amazon Music", "com.amazon.music.tv" to "Amazon Music", "com.pandora.android.atv" to "Pandora", "com.pandora.android" to "Pandora",
         "com.clearchannel.iheartradio.controller" to "iHeart", "com.clearchannel.iheartradio.tv" to "iHeart", "com.soundcloud.android.tv" to "SoundCloud",
@@ -169,9 +175,18 @@ object NowPlaying {
         runCatching { ctx.packageManager.getApplicationInfo(pkg, 0).category == android.content.pm.ApplicationInfo.CATEGORY_AUDIO }.getOrDefault(false)
     }
 
+    /**
+     * The TV's media sessions, each with its app's name. Every reading of the sessions goes through here: a TV can list
+     * a session whose app has no name (a VS KM7 on Android 11, #144), and that name went on into code that needs one:
+     * Glassio closed as soon as such a session reported its state.
+     */
+    fun sessions(ctx: Context): List<MediaController> = runCatching {
+        (msm ?: ctx.getSystemService(MediaSessionManager::class.java))?.getActiveSessions(listener(ctx))
+    }.getOrNull().orEmpty().filter { it.packageName != null }
+
     /** The music session to follow: the one playing, else the last one that has a song. */
     private fun pick(ctx: Context) {
-        val all = runCatching { msm?.getActiveSessions(listener(ctx)) }.getOrNull().orEmpty()
+        val all = sessions(ctx)
         val list = all.filter { isMusic(it) }
         // The one playing; else the one followed so far, while it is still there (stopped from Glassio too: its
         // player goes, and another app's paused song from before didn't come up under it); else the last to play.
@@ -241,7 +256,7 @@ object NowPlaying {
     /** For testing: every media session and the fields of its song (log "GlassMedia"). */
     fun dumpSessions(ctx: Context) {
         android.util.Log.i("GlassMedia", "media key app=" + runCatching { if (android.os.Build.VERSION.SDK_INT >= 33) ctx.getSystemService(MediaSessionManager::class.java)?.mediaKeyEventSessionPackageName else "n/a" }.fold({ it.toString() }, { it.javaClass.simpleName + " " + it.message }))
-        runCatching { msm?.getActiveSessions(listener(ctx)) }.getOrNull().orEmpty().forEach { c ->
+        sessions(ctx).forEach { c ->
             val md = c.metadata
             val keys = md?.keySet().orEmpty().joinToString(", ") { k -> k.removePrefix("android.media.metadata.") + "=" + (runCatching { md?.getString(k) }.getOrNull()?.take(40) ?: "…") }
             val compat = compatCtl?.takeIf { c.sessionToken == controller?.sessionToken }
@@ -292,6 +307,74 @@ object NowPlaying {
     @Volatile private var pendingUntil = 0L
 
     /** The song of one session, or nothing (no title, stopped, or stopped from Glassio). */
+    /** Words in brackets that only say what kind of video it is (any of them makes the brackets go). */
+    private val VIDEO_WORDS = setOf("official", "oficial", "officiel", "ufficiale", "offiziell", "offizielles", "video", "vídeo", "videoclip",
+        "videoclipe", "clip", "clipe", "audio", "áudio", "lyric", "lyrics", "letra", "paroles", "visualizer", "visualiser", "mv", "hd", "hq",
+        "4k", "8k", "vevo", "كليب", "فيديو", "حصريا", "حصري", "اوديو", "أوديو")
+    /**
+     * Of those, the ones that say the video is music (brackets of HD / 4K / Video alone only go: "Minecraft - Episode 5 (HD)"
+     * was split into a song). "Official" counts with video, audio, music or clip beside it, never with one of [NOT_MUSIC].
+     */
+    private val MUSIC_WORDS = setOf("videoclip", "videoclipe", "clipe", "audio", "áudio", "lyric", "lyrics", "letra", "paroles",
+        "visualizer", "visualiser", "mv", "vevo", "كليب", "حصريا", "حصري", "اوديو", "أوديو")
+    private val OFFICIAL = setOf("official", "oficial", "officiel", "ufficiale", "offiziell", "offizielles")
+    private val WITH_OFFICIAL = setOf("video", "vídeo", "audio", "áudio", "music", "musik", "musique", "musical", "clip")
+    private val NOT_MUSIC = setOf("trailer", "teaser", "gameplay", "walkthrough", "review", "episode", "ep", "reaction", "tutorial",
+        "podcast", "interview", "vlog", "highlights", "documentary", "تريلر", "إعلان", "اعلان", "حلقة", "الحلقة")
+    private val WORDS_SPLIT = Regex("""[^\p{L}\p{N}]+""")
+    private val BRACKETS = Regex("""\s*[(\[]([^)\]]*)[)\]]""")
+    private val AFTER_BAR = Regex("""\s+\|\s+(.*)$""")
+    private val TAIL_KIND = Regex("""(?i)\s+(M/V|MV|Official (Music )?Video)$""")
+    private val SPACES = Regex("""\s\s+""")
+    private val VEVO_END = Regex("""(?i)\s*VEVO$""")
+    private val NOT_LETTERS = Regex("""[^\p{L}\p{N}]""")
+    private val QUOTED = Regex("""^(.+?)\s*["“「『](.+?)["”」』]\s*$""")
+    private val DASH = Regex("""\s+[-–—‒―]\s+""")
+    private val CHANNEL_TAIL = Regex("""(official|oficial|officiel|music|musica|musique|tv|channel|band)+$""")
+
+    /**
+     * A YouTube app's song as a song (#140): the video's title "The Weeknd - Blinding Lights (Official Video)" and its
+     * channel "TheWeekndVEVO" become "Blinding Lights" by "The Weeknd". Brackets go only when they say what kind of video
+     * it is ([VIDEO_WORDS]), so "(Live at Wembley)" or "(feat. …)" stay, and so does what follows a " | " only when it is
+     * one of those words. The title's two halves around " - " are the artist and the song, the other way round when the
+     * second half is the channel. No " - ": the title as it is, and the channel without its "VEVO" / " - Topic".
+     */
+    private val TOPIC = Regex("""\s+-\s+(Topic|Tema|Тема|Thema|Thème|Temat|Téma|Tópico|Konu|Topik|Chủ đề|Onderwerp|주제|トピック|主題|主题|الموضوع|موضوع|נושא|Θέμα|หัวข้อ|विषय)$""")
+
+    fun songOfVideo(title: String, channel: String): Pair<String, String> {
+        // (Kept ready: it runs at every report of a YouTube app's playback.)
+        fun words(s: String) = s.lowercase().replace("m/v", "mv").split(WORDS_SPLIT).filter { it.isNotEmpty() }
+        fun kindOnly(s: String) = words(s).any { it in VIDEO_WORDS }
+        fun music(s: String) = words(s).let { w -> w.none { it in NOT_MUSIC } && (w.any { it in MUSIC_WORDS } || (w.any { it in OFFICIAL } && w.any { it in WITH_OFFICIAL })) }
+        var said = false
+        var t = BRACKETS.replace(title) { m -> if (kindOnly(m.groupValues[1])) { if (music(m.groupValues[1])) said = true; "" } else m.value }
+        t = AFTER_BAR.replace(t) { m -> if (kindOnly(m.groupValues[1])) { if (music(m.groupValues[1])) said = true; "" } else m.value }
+        // ("M/V", "MV" or "Official Video" at the very end with no brackets: K-pop's and others' way.)
+        t = TAIL_KIND.replace(t) { said = true; "" }
+        t = t.replace(SPACES, " ").trim().ifBlank { title.trim() }
+        val c0 = channel.trim()
+        // YouTube Music's own channels: the title is the song's whole name ("Let It Be - Remastered 2009"), the channel
+        // the artist. Split, its "- Remastered 2009" became the song (a reviewer's find).
+        // ("Topic" in the language YouTube shows the channel in, as Web Scrobbler's YouTube connector lists them.)
+        TOPIC.find(c0)?.let { m -> return t to c0.substring(0, m.range.first).trim() }
+        val vevo = VEVO_END.containsMatchIn(c0)
+        val chan = c0.replace(VEVO_END, "").trim()
+        fun norm(s: String) = s.lowercase().replace(NOT_LETTERS, "")
+        // Artist "Song" / Artist「Song」 (no dash): the words in quotes are the song.
+        if (vevo || said) QUOTED.find(t)?.let { m -> return m.groupValues[2].trim() to m.groupValues[1].trim() }
+        val halves = DASH.split(t, 2).map { it.trim() }
+        if (halves.size == 2 && halves[0].isNotBlank() && halves[1].isNotBlank()) {
+            // (An artist's own channel often carries a word after the name: "Artist Official", "Artist Music", "ArtistTV".)
+            val c = norm(chan).replace(CHANNEL_TAIL, "").ifEmpty { norm(chan) }
+            if (c.isNotEmpty() && norm(halves[1]) == c && norm(halves[0]) != c) return halves[0] to halves[1]
+            // Only a video that says it is music is split: an artist's VEVO channel, the artist's name as the first half,
+            // or brackets that said "Official Video", "Lyrics"... ("Minecraft - Episode 5" stays as it is).
+            if (vevo || said || (c.isNotEmpty() && norm(halves[0]) == c)) return halves[1] to halves[0]
+            return title.trim() to c0
+        }
+        return if (vevo || said) t to chan else title.trim() to c0
+    }
+
     private fun trackOf(c: MediaController): Track? {
         val md = c.metadata ?: return null
         val ps = c.playbackState
@@ -300,19 +383,25 @@ object NowPlaying {
         val vid = md.getString(MediaMetadata.METADATA_KEY_MEDIA_ID)?.takeIf { c.packageName in YOUTUBE_CLIENTS && Regex("[A-Za-z0-9_-]{11}").matches(it) }
         val own = (md.getString(MediaMetadata.METADATA_KEY_TITLE) ?: md.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE))?.takeIf { it.isNotBlank() }
         val yt = if (own == null && vid != null) ytInfo(vid) else null
-        val title = own ?: yt?.first ?: vid?.let { appLabel(c.packageName) }
-        if (title.isNullOrBlank()) return null
-        val art = if (own == null && yt?.third != null) yt.third else artOf(c, md, title)
+        val title0 = own ?: yt?.first ?: vid?.let { appLabel(c.packageName) }
+        if (title0.isNullOrBlank()) return null
+        val artist0 = md.getString(MediaMetadata.METADATA_KEY_ARTIST)?.takeIf { it.isNotBlank() } ?: md.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE)?.takeIf { it.isNotBlank() } ?: yt?.second ?: ""
+        // A YouTube app's video as the song and its artist (*YouTube songs by name*; the app's name alone stays as it is).
+        val asSong = c.packageName in SOMETIMES_MUSIC && (own != null || yt != null) &&
+            (lastCtx?.applicationContext as? com.glasslauncher.tv.GlassApp)?.settings?.ytSongNames != false
+        val (title, artist) = if (asSong) songOfVideo(title0, artist0) else title0 to artist0
+        val art = if (own == null && yt?.third != null) yt.third else artOf(c, md, title0)
         val state = ps?.state ?: PlaybackState.STATE_NONE
         if (stoppedToken != null && c.sessionToken == stoppedToken) {
             if (state == PlaybackState.STATE_PLAYING) stoppedToken = null else return null
         }
         if (state == PlaybackState.STATE_STOPPED || state == PlaybackState.STATE_NONE || state == PlaybackState.STATE_ERROR) return null
         return Track(
-            c.packageName, title, md.getString(MediaMetadata.METADATA_KEY_ARTIST)?.takeIf { it.isNotBlank() } ?: md.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE)?.takeIf { it.isNotBlank() } ?: yt?.second ?: "",
+            c.packageName, title, artist,
             md.getString(MediaMetadata.METADATA_KEY_ALBUM) ?: "", art, md.getLong(MediaMetadata.METADATA_KEY_DURATION),
             ps?.position ?: 0L, ps?.lastPositionUpdateTime ?: android.os.SystemClock.elapsedRealtime(), ps?.playbackSpeed?.takeIf { it > 0f } ?: 1f,
             state == PlaybackState.STATE_PLAYING || state == PlaybackState.STATE_BUFFERING,
+            lookTitle = title0, lookArtist = artist0,
         )
     }
 
@@ -372,7 +461,7 @@ object NowPlaying {
     /** For testing: what each media session hands over (log "GlassMedia"). */
     fun dump() {
         val ctx = lastCtx ?: return
-        runCatching { msm?.getActiveSessions(listener(ctx)) }.getOrNull().orEmpty().forEach { c ->
+        sessions(ctx).forEach { c ->
             val md = c.metadata
             android.util.Log.i("GlassMedia", "${c.packageName} state=${c.playbackState?.state} keys=${md?.keySet()?.sorted()} " +
                 "bitmap=${md?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) != null || md?.getBitmap(MediaMetadata.METADATA_KEY_ART) != null || md?.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON) != null} " +
@@ -395,7 +484,7 @@ object NowPlaying {
     fun play() { val c = controller ?: return; Bg.io("glass-play") { runCatching { c.transportControls.play() } } }
     /** [pkg]'s media session, null when it has none or Glassio may not read the sessions. */
     fun sessionOf(ctx: Context, pkg: String): MediaController? = runCatching {
-        ctx.getSystemService(MediaSessionManager::class.java)?.getActiveSessions(listener(ctx))?.firstOrNull { it.packageName == pkg }
+        sessions(ctx).firstOrNull { it.packageName == pkg }
     }.getOrNull()
     /** Play in [pkg]'s own session, whichever session is followed (false: it has none). */
     fun playIn(ctx: Context, pkg: String): Boolean {

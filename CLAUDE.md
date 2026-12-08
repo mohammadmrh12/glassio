@@ -63,7 +63,7 @@
 - Kotlin + Jetpack Compose (TV). One activity (`MainActivity`) with screens Home / Settings / Library, an
   accessibility service for the Home key (`HomeKeyService`), and its own screensaver (`saver/`).
 - Version: see `app/build.gradle.kts` (`versionCode` / `versionName`).
-  - The last published version is **5.6.0 (code 105, stable, 2026-12-05, GitHub and Play's Alpha)**, public `afca4e3` (docs `e5f7690` on it); 5.5.0 (code 104, GitHub only), public `d999a62`; 5.4.0 (code 103), public `ef5e166`; 5.3.0 (code 102), public `e8d2b20`; 5.2.4 (code 101); 5.2.3 (code 100); 5.2.2 (code 99); 5.2.1 (code 98); 5.2.0 (code 97); 5.1.0 (code 96, 2026-11-30), public `7d44233`, sha256 `373a5991…47045421`; 5.0.0 (code 95, 2026-11-29); 4.8.1 (code 91, 2026-11-27), public `e5201db`, sha256 `d9827a34…d2431592`; 4.8.0 (code 89, `a8e063b`); 4.7.2 (code 87, `69142ca`); 4.7.1 (code 86, `b7c9f9e`); 4.7.0 (code 85, `d4db232`); 4.6.1 (code 84, `7c4dd9f`); 4.6.0 (code 83, `8b2c496`); 4.5.1 (code 82, `9fe45a7`); 4.5.0 (code 81, `2f851e8`); 4.4.2 (code 80, `c42674e`); 4.4.1 (code 79, `d81b8f9`); 4.4.0 (code 77, `4064a51`); 4.3.0 (code 76, stable, 2026-11-23): public `9af8b7c` on `origin/main`
+  - The last published version is **5.8.0 (code 107, stable, 2026-12-08, GitHub and Play's Alpha)**, public: see Open items; 5.7.0 (code 106), public `b5bfd8b`; 5.6.0 (code 105), public `afca4e3` (docs `e5f7690` on it); 5.5.0 (code 104, GitHub only), public `d999a62`; 5.4.0 (code 103), public `ef5e166`; 5.3.0 (code 102), public `e8d2b20`; 5.2.4 (code 101); 5.2.3 (code 100); 5.2.2 (code 99); 5.2.1 (code 98); 5.2.0 (code 97); 5.1.0 (code 96, 2026-11-30), public `7d44233`, sha256 `373a5991…47045421`; 5.0.0 (code 95, 2026-11-29); 4.8.1 (code 91, 2026-11-27), public `e5201db`, sha256 `d9827a34…d2431592`; 4.8.0 (code 89, `a8e063b`); 4.7.2 (code 87, `69142ca`); 4.7.1 (code 86, `b7c9f9e`); 4.7.0 (code 85, `d4db232`); 4.6.1 (code 84, `7c4dd9f`); 4.6.0 (code 83, `8b2c496`); 4.5.1 (code 82, `9fe45a7`); 4.5.0 (code 81, `2f851e8`); 4.4.2 (code 80, `c42674e`); 4.4.1 (code 79, `d81b8f9`); 4.4.0 (code 77, `4064a51`); 4.3.0 (code 76, stable, 2026-11-23): public `9af8b7c` on `origin/main`
     (parent ea23eb4, the privacy policy on 4.2.1), tag `v4.3.0`, *latest*, `Glassio.apk` and `Glassio-4.3.0.apk`
     (sha256 `5c97d378…e92f4241`, downloaded and compared, also through `releases/latest/download/Glassio.apk`; the
     same file is on the Streamer). 4.2.1 (code 74, `85cfac8`) before it.
@@ -168,6 +168,10 @@
   next start of Glassio); `glassqa.py install` applies the profile and compiles too (`--no-compile` skips it).
   **Never measure speed on a build whose state is `verify`**: restart Glassio after the compile first.
   Half of 2026-11-21's "slow" numbers were this.
+- **Every Compose window that takes keys has `mouseRoot` on its root** (`ui/Touch.kt`; `MouseRoot` for a whole
+  content): the home screen, `GlassDialog`, Recent apps, the inputs, the widgets over apps. It keeps a mouse from taking
+  the remote's selection away (Compose's `AutoClearFocusBehavior` off, touch mode left at each press) and makes its
+  right button Back in that window. A new window without it loses the selection at every click.
 - Background work goes through `Bg.io` (an error nobody caught is logged there). A `runCatching` whose failure
   matters ends in `.onFailure { Glog.w("what", it) }`; the bare form is for things that may fail by design (a focus
   request, closing a socket).
@@ -4396,6 +4400,263 @@ Run `TV=<tv>:5555 tools/qa/glassqa.py <command>`; output goes to `build/qa/`.
   Code 106. `NEW_IN` 5.7.0 (*◀ at the dock's start opens the board*), the tour's middle pages replaced with 5.7's
   (`WhatsNew.ID` 80; his `tourSeen` put back to 79). Lint caught a `FocusRequester()` made in composition in Recent apps
   (`cards.requester` now). Mapping `build/mappings/5.7.0.txt`. Play notes in `build/notes-5.7.0-play.txt` (420 chars).
+  Public `b5bfd8b` (tree of local `beta` at `be8a932`, parent e5f7690) on `origin/main`, tag `v5.7.0`, *latest*,
+  `Glassio.apk` and `Glassio-5.7.0.apk` (sha256 `50132697…47478b8ae`, downloaded and compared, also `releases/latest`;
+  the Streamer's file). Play: bundle 106 sent to Alpha (105 completed there), a copy in the Desktop folder; the Play
+  dex has none of the GitHub-only words. No issue told yet (#137, #136, EB on #73 / #120). Code 107+ next.
+- **Discussion #145 (2026-12-08, local, not released, nothing posted):** the unofficial Apple Music client for TVs
+  (`lavande16/Apple-Music-For-Android-TV`, package `com.applemusic.lavande`, V84 installed on the Streamer, his account
+  signed in by him through its token page `http://<TV>:8080`) is in `NowPlaying.MUSIC_APPS` as "Apple Music": its icon
+  shows the player, it is among the music apps. Seen: the player page with its song and "Apple Music" under it. The
+  "music stops in Glassio's Settings" of #145 was **not reproduced**: with the app's own *Background Playback* on (its
+  page → More Settings; off by default: "pause when leaving the app") it played on over Glassio's home and Settings.
+  His was off; turned on for the test and left on (he was listening). Its session has no skip-to-next.
+  **Glassio's player buttons don't control it, nor the TV's media keys**: its `PlayerViewModel.buildMediaSession`
+  rejects every controller but itself (`onConnect`: `pkg == context.packageName`); seen: Glassio's next / pause / stop /
+  play reached the session (system log `MediaSessionRecord:…`), the state stayed PLAYING. Its web server has no play
+  routes. **Not merged into Glassio** (his question): it carries a software Widevine CDM and a dumped L3 device key
+  (`WvdBlob.kt`) to decrypt Apple's songs. Asked its developer (his yes, 2026-12-08): lavande16/Apple-Music-For-Android-TV
+  issue #4. #145 not answered yet.
+- **#140-#144, the trailers and the mouse (2026-12-08, his "سوي المشاكل البقية"; local, not released, nothing posted):**
+  - *#144* (a crash): `NowPlaying.sessions` leaves out a session with no package name (from the report's stack; not
+    reproduced). *#142*: Gemini's answers read from the sofa (`ReadingText` in `Dialogs.kt`: 13 sp, ▲ ▼ through a long
+    one with a bar on its side, selected first when longer than its box; the Ask window 540 wide, the reading lists 520).
+  - *#143 and his ask after it:* *Hide everything during trailers* (`trailerHideAll`, off): the top bar, island, the
+    carousel's words, buttons and dots, the dock and the small widgets step aside while a trailer plays, any size; an
+    arrow brings them back (`Trailers.hidesAll`). **Off, nothing hides, also with Cinematic and Original** (his ask: the
+    dock hid with the option off): *Hide the dock during trailers* is gone (`trailerHideDock` unread; Settings and the
+    menu's Trailer page). Seen: off with Cinematic (dock stays), on, Original off.
+  - *#140* (SmartTube: no lyrics, a video's title as the song): *YouTube songs by name* (`ytSongNames`, on;
+    `NowPlaying.songOfVideo`: "Artist - Song (Official Video)" on a "VEVO" / "- Topic" channel → the song and artist;
+    `PureLogicTest.youtubeVideoAsSong`). Lyrics are looked up by the video's own title and channel (`Track.lookTitle` /
+    `lookArtist`) **and its length**: his "the words are out of time" was an album recording's lines found before the
+    length was known (Electric Eel gives no length at a video's start). The words are kept by length too, and a
+    lookup without a length waits 2.5 s for it. Seen: lookups with 262 / 267 / 256 s, LRCLIB's entry of the video's
+    length chosen.
+  - *Then his photo of Tame Impala's "Loser" out of time:* **LRCLIB's entries are written by people and some carry
+    another recording's times under the video's length.** The official video is 268 s with 45 s before the singing
+    (the album 223 s); LRCLIB had three 268 s entries with the album's times (singing at 0:12.56), one with its own
+    (0:57.86), and its exact match (`api/get`, any length 266-270) answered one of the three: the lines ran 45 s
+    ahead. Now `Lyrics.lrclibChoice`: a search first (every entry), an entry with the very times of an entry of a
+    clearly other length (> 8 s) is set aside when this length has one with times of its own; the exact match is
+    only asked when the search has nothing timed near the length, and judged with the rest
+    (`PureLogicTest.lyricsOwnTimes`). Cache names end "|4". Log: "Lyrics: LRCLIB's entries of about N s: …". Seen on
+    the Streamer with that video in Electric Eel, over the screensaver: 3 set aside, the first line current at 61 s
+    (sung from 57.86), the second at 76 s. **Not judged by ear.** Still wrong when LRCLIB has only the album's times
+    under a video's length and the video's extra time comes first (nothing tells an intro from an ending).
+  - *#141 (an air mouse):* a click is OK on what is under the pointer (`Touch.taps` = a tablet or a mouse connected,
+    `Touch.watchMice`; `tvPress` and `tapFocusable`), sent to the window it was in (`TouchKeys.press(view)`: a pop-up's
+    click pressed the page behind it); the right (and side Back) button is Back there; moving or clicking counts as use
+    (One player started under the mouse in 30 s); a row clicked in Settings stays under the pointer
+    (`SettingsPivot`, `Touch.justClicked`). **Compose 1.12 takes the selection away when a mouse presses anywhere but on
+    the selected item** (`AutoClearFocusBehavior`, "cursor based" by default) and a press puts the window in touch mode
+    (no `clickable` can take the selection there): in Settings the right button never closed it (seen with logs). Both
+    off in `mouseRoot`. Seen on the Streamer with a virtual air mouse (`hid`): the lyrics button, the settings button,
+    menu rows and pages, a pick list's row, the board and a camera card, Settings' sections and rows, the right button
+    closing a list, a page, the menu, the board, the cameras page and Settings (editing → sections → closed, like the
+    remote's Back), the remote's keys right after. **A click on the carousel's picture is OK on Play** (a test click
+    opened Nuvio Legacy twice; Back, and it was stopped after). Not seen: a real air mouse, its wheel.
+- **His mouse list after #141 (2026-12-08 afternoon; local, not released, nothing posted):** Settings → System, under
+  *Touch* (shown unless it is Off): *Pointer selects* (`mouseHover`), *Screen edges* (`mouseEdges`), *Mouse wheel*
+  (`mouseWheel`); all on, per profile. In `ui/Touch.kt` unless said.
+  - *Pointer selects:* a dock app (the Apps folder's icons while it is open) is selected once the pointer rests on it
+    70 ms (`hoverSelects`, through `tvPress(hover = …)`); the carousel the same way (`heroMouse` in `Hero.kt`; a left click
+    selects it, a second click is Play). Only after the pointer itself moved (`Touch.pointerMoving`: real moves, read in
+    `MainActivity.dispatchGenericMotionEvent` → `PointerEdges.feed`; Compose sends its own hover events after every
+    layout with the pointer still). After a remote key the pointer must travel 14 dp within a second before it selects
+    again (an air mouse trembles while its arrows are pressed). The strip doesn't slide for the pointer's selection
+    (`midKey` apart from `selKey`, `Touch.byPointer()`); a remote key after it centres the app as before. The dock's
+    glass stops the pointer (`pointerBlock`); icons sliding out of the strip don't take it (`pointerOff`).
+  - *Screen edges* (`PointerEdges`; the home screen with nothing over it, `Touch.homeFree`):
+    - Pushed up against the top: the menu.
+    - Pushed down against the bottom: the remote's ▼ (the dock, its other rows, then the Library). It is a hot-corner
+      push: 40 dp, then 80 dp every 0.55 s. A mouse that doesn't report its own movement acts after resting 450 ms.
+    - Resting at the left or right end at the dock's height: the strip and the floating icons move one app every
+      0.33 s, once round their apps at most (`DockPointer`). The bottom corners count as the sides.
+    - An edge that acted (the menu, the Library) or was clicked on acts again only once the pointer has left it
+      (`spent`). Android reports the pointer leaving just before each press and coming back after it.
+    - Nothing acts in the second after a remote key, and everything stops when Glassio is paused.
+  - *Mouse wheel* (`mouseRoot`): a notch is one arrow, at most one per 90 ms. It goes ◀ ▶ along the dock, the widgets
+    row and the carousel's / music apps' / inputs' / player's pages (`Touch.wheelAcross`), and ▲ ▼ elsewhere (menu,
+    Settings, Library, lists). Off: Compose's own scrolling.
+  - *Back and the screensaver:*
+    - The right button is Back on the home screen too, so it starts the screensaver as the remote's Back does.
+    - The home screensaver, its own screen and the TV's (dream) close for a press, the wheel, or a move of 40 dp within a
+      second (`PointerWake`). They ignore the first second (the click that started it), the click's release and a
+      tremble.
+    - A TV that turns a mouse button into Back itself gets no second Back. `Touch.mouseKey` keeps that key's press and
+      release together, and `mouseRoot` skips its own Back when the TV's came during that press. Compose's cancel is not
+      taken for a release.
+  - **The hidden home page caught the mouse** (a read-only review found it; seen on the Streamer):
+    - The page stays composed, only not drawn, under the widgets board (drawn *under* the home screen), Settings, the
+      folder and the Library. Compose hands a pointer event to the top-most sibling with any pointer input.
+    - With a mouse, the board's cards took no click at all (the carousel's `heroMouse` covered them), and an empty spot
+      in Settings could open a hidden dock app.
+    - Now the page's contents are **not placed** while its alpha is 0: a `layout` at the end of the page box's chain,
+      `pageAlpha`. The box itself stays placed (focus group, `GlassPage.coords`).
+    - The full-screen search, *Who is watching?*, the PIN pad and the tour stop the mouse themselves (`pointerBlock`).
+      They, an app opening and Glassio in the background all count in `freeNow`.
+  - Also from the review:
+    - `LaunchFx.open` drops a second open while an animation plays. A double click started the app at once, and the
+      waiting animation opened it again on the way back. `dropPending()` in `onStop`.
+    - LRCLIB's choice sets an entry aside only when the other length fits its times better (`fitsBetter`: the shortest
+      length that holds the last line). The album's own entry, whose times the video's entries copied, had been set
+      aside for a worse one; this case is now in `lyricsOwnTimes`.
+  - From the web (an agent):
+    - LRC's `[offset:]` is read (`Lyrics.parse`; positive means sooner; `lyricsOffsetTag`).
+    - Android 11-14 enter touch mode on a mouse press and on a scroll; `leaveTouchMode` handles both.
+    - Stock Android turns a mouse's side Back button into Back itself.
+    - Suggested, not done: SponsorBlock's music-video intro marks to shift a video's lyrics (needs the video id; its data
+      is CC BY-NC-SA), and a check of SmartTube's reported position.
+  - Seen on the Streamer with a virtual mouse with a wheel (Android's `hid` tool):
+    - The right button on home started One player. It stayed through a tremble, went with a real move, and the
+      selection was kept.
+    - The pointer selected the carousel and dock apps, and the strip didn't slide.
+    - The strip and the floating icons moved at both ends and in both corners, went round once, then stopped. A click
+      there stopped them and they didn't start again.
+    - Pushed up: menu. The right button closed it. Pushed again at the top: nothing. Left the top and came back: menu.
+    - Pushed down: the dock, its second row (regular dock), then the Library.
+    - The wheel moved along the dock and down the menu, Settings and the Library.
+    - The board's clock card took a click (none before the fix), and closing the board went back to the Widgets icon.
+    - An empty spot in About over the hidden dock did nothing.
+    - A double click on Stremio with *Like the carousel's slide* started it once, and not again on the way back.
+    - A click on the dock under the tour did nothing.
+    - Tests and lint pass for both builds; the play scan is clean.
+  - **Not seen:**
+    - A real air mouse, or a TV that makes the right button Back.
+    - The PIN pad and the chooser blocking a click: his profile has his own PIN, and the gate would wait for it.
+    - Compose's cancel during a right press, or a drifting mouse.
+    - The column dock, or the TCL.
+  - Other notes: his *Touch* is **On** (the tablet way), left as he set it. The three rows' words are English only. Next
+    `NEW_IN`: *Pointer selects*, *Screen edges*, *Mouse wheel*, plus *Hide everything during trailers* and *YouTube songs
+    by name* from #140-#144.
+- **Glassio's keyboard for the mouse (2026-12-08, his "الكيبورد خلي يدعم الماوس بالبحث و ask glassio"; local, not
+  released, nothing posted):**
+  - *Found on the Streamer:* Gboard for TV takes only the D-pad. Its window takes every pointer event in the bottom half
+    (touchable region (0,600)-(1920,1080)), and a mouse click, `input touchscreen tap` and `input mouse tap` on its keys
+    did nothing.
+  - *Built* (`ui/GlassKeyboard.kt`, `GlassKeys`): Glassio's own keyboard in a non-focusable `Popup` at the bottom of the
+    screen, as wide as the screen (the pointer beside the keys never reaches the dock under it).
+    - The field keeps the selection; the remote's keys come through `GlassKeys.key`: arrows light a key, OK presses
+      it, Back closes, a real keyboard types.
+    - Pages: English, Arabic (and أ١: hamzas, Arabic digits, punctuation), Persian (and آ۱), Russian, ?123, àé.
+    - Shift (a double press locks it); ⌫ repeats while held; the action key (Search / Send / Save / Done).
+    - The language key (`mouseKeyboardLayout`: the last one used, else Glassio's language); the small keyboard key
+      goes to the TV's keyboard.
+    - `TypedText`: the words with a blinking caret at the end, scrolled to keep it in view. Words are only added or
+      deleted at the end.
+  - *When:* typing begun with a mouse click (`Touch.justClicked()`, 700 ms) while `mouseKeyboard` is on (System, under
+    *Touch*: *Glassio's keyboard*, on; not listed with Touch Off; Play's words leave Ask Glassio out). While the TV's
+    keyboard types, a press, or a real move (40 dp within a second, not within 1.2 s of a remote key) in a `mouseRoot`
+    window brings Glassio's (`toGlass`, `MouseBrings`); a click on the field too (`mouseTakes`). Not when the TV's
+    keyboard was chosen with its key.
+  - *Where:* the home search's bar, Ask Glassio, every words window (`TextEntryDialog`, 53 places) and the gift card's
+    two fields. The words window goes to the top of the screen while the keyboard shows; Back hides the keyboard, OK or
+    a click on the field brings it back, a second Back closes. Settings' own search had a clickable keyboard already.
+  - *Fixed on the way, each seen:*
+    - A field row made anew as typing began (`Plain` ⇄ `Box` in Ask and the gift card) lost the selection, and that
+      ended the typing: one row element in both looks.
+    - A click on the keyboard (its own window) puts the field's window in touch mode for a moment, where a `clickable`
+      loses the selection: typing ended now and then. Those rows are `tvPress` now (selectable in touch mode).
+    - A window that moves (the words window going up) took the keyboard with it, off the bottom: the keyboard shows
+      once its window has stood still (~100 ms) and is placed again if it moves.
+    - Typing ends only when the selection leaves the field's row itself, not when the TV keyboard's field inside it
+      leaves. The keyboard's panel is opaque (the page showed through).
+  - *Seen on the Streamer* with the virtual mouse:
+    - Search: a click on the bar brings Glassio's keyboard (no Gboard); "hello" by clicks, with the caret; hover lights
+      a key; ⌫; the four languages; ?123, Shift and a capital ("Q1"); the remote's arrows and OK typed ا; Back.
+    - Search: OK on the bar brings Gboard and a mouse move swaps it; the keyboard key brings Gboard and a click on the
+      bar swaps back; Search; a right click closes it; a click on the settings button opens the menu.
+    - Ask Glassio: a click on the field, "hello" twice with clicks beside the keys in between.
+    - The weather city's window: opened by a click with the keyboard at the bottom; typed; Back; a click on the field
+      brings it back; the remote's arrows and OK; Cancel (his city unchanged). Opened with the remote: Gboard, and a
+      move over the window swaps it.
+    - The gift card's note field: "hi", then Cancel.
+  - *Not seen:* Send in Ask (Gemini with his key), Persian and Russian typed (only shown), ⌫ held, a real air mouse,
+    the setup's keys page, the play build on a TV. While a window is open, moves outside it reach none of Glassio's
+    windows (it takes the pointer and Compose drops what is outside it): there a move over the window or a click on the
+    field swaps the keyboard. The keyboard's words are English only. Next `NEW_IN`: *Glassio's keyboard*.
+  - His settings put back: `idleSeconds` 30, the TV's screen time 38 s, `mouseEdges` and `mouseKeyboardLayout` unset.
+- **A deeper review of the day (2026-12-08 night, his "سوي مراجعه بعد اكثر" + "بقية المشاكل"; three read-only readers:
+  the keyboard, the mouse, the rest; local, not released). Fixed, each checked in the code first:**
+  - *Song names* (`NowPlaying.songOfVideo`): every YouTube video was split at its dash ("Minecraft - Episode 5" became
+    "Episode 5" by "Minecraft"); now only a video that says it is music is split (a VEVO channel, the artist's name as
+    a half, the channel's name without Official / Music / TV, or brackets like "(Official Video)", "| Vevo"); a
+    "- Topic" channel keeps the title whole ("Let It Be - Remastered 2009" was swapped). Two more dashes. Tests added.
+  - *Lyrics:* with no length yet, words kept with no length aren't shown before the 2.5 s wait; the lookup is keyed on
+    the length itself (`Lyrics.lengthKey`), so an app that corrects its length asks again.
+  - The official Apple Music and the TV client are both listed (one name dropped the other); YouTube's two packages
+    stay one. Gemini's long answer selected first by `requestFocus`'s own answer, after ~120 ms.
+  - *Mouse:* a remote key at a dock side leaves it spent and sides need a real move (the strip moved against the
+    remote); a dock with every app in view never steps; a lone left press ends a right press whose release was lost;
+    one Back only in Recent apps, the inputs picker and the widgets over apps (`Touch.mouseKey`; `@SuppressLint
+    ("RestrictedApi")` as MainActivity); the wheel goes ▲▼ in an opened regular dock; an app asked to open while another's
+    animation waits opens at once, the waiting one dropped (a second open of the same app is still dropped).
+  - *Keyboard:* every key the TV gets counts for the pointer (`HomeKeyService` and `GlassDialog` set `Health.keyAt`: an air
+    mouse drifting while typing on the TV's keyboard swapped it); only moves swap from the TV's keyboard (a click on a
+    card made the keyboard flash); "." and "," on ?123; ⌫ deletes a whole character (`BreakIterator`) and its repeat ends
+    with its handler; words written right to left start on the right; ß stays ß with Shift; the words window's
+    keyboard goes when the selection leaves the field; the window's place is looked at every 250 ms once it stands
+    still; `mouseKeyboardLayout` never synced.
+  - *Not changed:* the hidden home page left unplaced (finding: the remote might lose the dock): seen on the Streamer
+    with the remote only, Up from the Library (opened by Down), closing the folder and Back from Settings all land on the
+    dock. Enter saving a words window from a real keyboard (dropped: an air mouse sending Enter for OK would save).
+    `[offset:]` on word-by-word files, cached `mouseEdges`, a mouse combined with a keyboard counted as a mouse.
+  - Seen on the Streamer: Arabic typed by clicks on the right of the bar, ⌫, ?123 with . and , the TV's keyboard then a
+    click on the bar. Not seen: the song names (unit tests only), the lyrics' length change, the mouse fixes (from the
+    code). Tests, lint for both builds, the Play scan clean. The scratchpad's mouse tools were lost and rewritten
+    (`mouse/bridge.py`, `aim.sh`: slow moves of about 0.5 px a count, found by screenshot differences).
+  - His *Touch* read Automatic at the end (it was On this afternoon): not changed by this round, left as it is.
+- **Home goes to the first slide (2026-12-08 night, his ask: an option to stop Home returning to the carousel's start;
+  local):** `homeFirstSlide` (on: as always; per profile; Settings → Carousel under *Where*, the phone page's Pref list,
+  Ask Glassio's knobs). Off: Home (`homeRev` in `Hero.kt`) leaves the slide shown, the selection still comes to the
+  carousel. Seen on the Streamer with a HOME intent: on, Cupertino → The Walking Dead (the first); off, Avatar stays;
+  the row in Settings' search. Next `NEW_IN`: *Home goes to the first slide*. English only.
+- **The whole day reviewed again, and the web searched (2026-12-08 night, his ask; one reader of all of today's code, one
+  web researcher; local, not released):**
+  - *From the review, fixed:* Glassio's keyboard stood over the screensaver on the home screen, "Who is watching?" and a
+    PIN (its own window; its keys typed into the hidden search): the search's typing ends when one comes, and the
+    keyboard never shows under them; a right click on the keyboard is one Back (`Touch.ourBackAt`); the home screen reads
+    the overlays (an app opening above all) only when asked (`freeNow()`), not in its composition (every app opened
+    composed it twice); the hidden page's placing reads a `derivedStateOf`, not every frame of a fade; *Hide everything
+    during trailers* with a mouse: a real move brings it all back, a press only does that (it pressed the unseen Play or
+    settings button; `MainActivity.trailerSwallow`); song names: brackets of HD / 4K / Video alone no longer make a video
+    a song, "Official" counts only with Video / Audio / Music / Clip, a trailer, gameplay, episode… never (regexes kept
+    ready, it runs at every playback report); `touchMode`, `mouseHover`, `mouseEdges`, `mouseWheel`, `mouseKeyboard`,
+    `mouseKeyboardLayout` are the TV's (`Profiles.DEVICE`) and never synced.
+  - *From the research, fixed:* LRCLIB's 429 / `Retry-After` is kept (`lrclibUntil`; its docs: clients that don't wait are
+    banned), a failure or a source still out is never kept as "no words" (file or memory: the next play asks again), the
+    User-Agent carries the version (LRCLIB asks for it); song names: "Topic" in other languages (Tema, Тема, الموضوع… as
+    Web Scrobbler lists them), `Artist "Song" M/V` and a bare trailing MV / Official Video. LRC `[offset:]`: positive is
+    sooner, as the code has it (Wikipedia).
+  - *From the research, his to know, not done:* Google TV's coming pointer remotes (I/O, May 2026) send touch events, not a
+    mouse's: Glassio's mouse code (`SOURCE_MOUSE`) would not see them; `leanback.supports_touch` meta-data would list
+    Glassio for them on Play; Google asks for a hover look on every item. **The LG Magic Remote can't be a mouse on a Google
+    TV box**: it pairs with LG TVs only and sends LG's own gyro reports (lg-magic driver docs); over SIMPLINK only the keys
+    come; the working setups need a rooted LG TV (magicptr, magic-remote-bridge).
+  - Seen on the Streamer: Glassio's keyboard up in the search, the screensaver started: the keyboard gone; the pointer
+    selecting Netflix, Prime Video and Apple TV in the dock, also right after a remote key (once, right after the
+    screensaver ended, a first rest on Netflix selected nothing: not seen again). Not seen: the trailer with a mouse (a song
+    was playing on his TV: no trailer sound over it), LRCLIB's 429, the right click on the keyboard on a TV that makes it
+    Back. Tests, lint for both builds, the Play scan clean.
+- **Dock glass behind the floating icons (2026-12-08 night, his ask; local):** `tilesPanel` (off; per profile; the
+  floating icons' page under *As many as fit*, the menu's Themes page beside *Plates*; carried by theme codes, `TABLE`'s
+  end). `TilesDock` draws a `GlassPanel` in `dockStyle` round the icons in view (12 dp of glass round them, the tiles'
+  radius + 12, square with *Sharp corners*), standing still while the row moves; the icons on it are `LocalOnGlass` (the
+  band carries the colour) and see clear glass only on a water style. Not with *Dock glass* off. Seen on the Streamer
+  with his Still Glass and round icons (his dock put back to the strip after, every value the same). Not seen: frosted
+  styles, a colour, a row longer than the screen, the regular theme's plates. Next `NEW_IN`: *Dock glass behind them*.
+  Reviewed after (his ask): round icons get a capsule (half its height), not the square tiles' corners; the rows are
+  hidden with *Dock glass* off (they did nothing there). Seen: the capsule round his round icons. With a frosted dock style
+  every plate draws its own glass on the band (as on the regular dock): its cost not measured.
+- **The carousel stood still with the dock selected (2026-12-08 night, his report):** his *Where* was *Only on the
+  carousel* though he never set it (not in `perfOwn`) and his mode is Quality: Performance and Lite set it, and Balanced,
+  Quality and Auto (on a TV that isn't weak) never put it back. Now they set *Always* (`applyMode`, also the `null` tier),
+  and `Settings.fixAutoplayWhere()` (once, from `GlassApp`, `autoplayWhereFixed`) puts it back on Quality / Balanced / Auto
+  when the person didn't set it (Custom left alone). Seen on the Streamer: the repair ran, the dock selected and the
+  carousel moved on by itself (The Pitt → The West Wing; with his gallery of 3 shots × 9 s a title stays 27 s).
+  Still left as before (from the code): Auto / Quality after Performance keep Performance's other values (pictures at
+  1280 px, the screensaver's 1080p, slide animation…): Auto sets nothing on a TV that isn't weak.
 - The next release with new rows adds its own `NEW_IN` entry; bump `WhatsNew.ID` only if the tour changes. Code 103+.
 - Title links, not done or not seen:
   - He must look at the TV: the apps block screenshots, so that Apple TV and Netflix land on the title's page (and

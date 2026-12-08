@@ -132,9 +132,9 @@ class ScreensaverActivity : ComponentActivity() {
     }
     // Touch (a tablet): a swipe is the screensaver's own key (◀ ▶ the next one, up from the bottom ▼ the cameras, down
     // from the top's middle ▲ the island); a tap ends it, as any key does.
-    private var downX = 0f; private var downY = 0f; private var swiped = false
+    private var downX = 0f; private var downY = 0f; private var swiped = true
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        if (!com.glasslauncher.tv.ui.Touch.on) { exit(); return true }
+        if (!com.glasslauncher.tv.ui.Touch.on) { if (ev.actionMasked == MotionEvent.ACTION_DOWN) exit(); return true }
         val w = window.decorView.width.toFloat().coerceAtLeast(1f); val h = window.decorView.height.toFloat().coerceAtLeast(1f)
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> { downX = ev.x; downY = ev.y; swiped = false }
@@ -153,7 +153,10 @@ class ScreensaverActivity : ComponentActivity() {
         }
         return true
     }
-    override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean { if (ev.actionMasked != MotionEvent.ACTION_HOVER_EXIT) exit(); return true }
+    // A mouse: a press, the wheel or the pointer really moved (an air mouse trembles; the pointer comes in after a click).
+    private val openedAt = android.os.SystemClock.uptimeMillis()
+    private val wake by lazy { com.glasslauncher.tv.ui.PointerWake(40 * resources.displayMetrics.density) { openedAt } }
+    override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean { if (wake.wakes(ev)) exit(); return true }
 
     /**
      * Closes it faded to black, and the home screen then comes out of black. Closing straight away showed the home

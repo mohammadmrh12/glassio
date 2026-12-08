@@ -55,7 +55,7 @@ object PeerSync {
 
     // ---- What belongs to each TV (never synced)
     // (geminiKey: one person's key for Your own widget, kept on the TV it was typed on.)
-    private val NEVER = setOf("usageCount", "geminiKey",
+    private val NEVER = setOf("usageCount", "geminiKey", "mouseKeyboardLayout", "touchMode", "mouseHover", "mouseEdges", "mouseWheel", "mouseKeyboard",
         // (The Wi-Fi widget's code for guests: the network of the home this TV is in.)
         "wifiQrName", "wifiQrPass", "wifiQrSec",
         "interceptHome", "a11yConsent", "inputs", "inputPlayer", "setupDone", "tourSeen", "musicLastPkg", "bootStart", "recentsAdb",

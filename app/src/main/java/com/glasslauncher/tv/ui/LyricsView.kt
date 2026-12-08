@@ -201,7 +201,7 @@ fun saverLyricsShown(app: com.glasslauncher.tv.GlassApp): Boolean {
     val st = app.settings
     if (com.glasslauncher.tv.data.Store.PLAY || !st.lyricsOn || !st.lyricsSaver || !st.musicOn) return false
     val tr = NowPlaying.track.value ?: return false
-    return tr.playing && Lyrics.shown.value?.takeIf { it.first == Lyrics.keyOf(tr.title, tr.artist) }?.second?.lines?.isNotEmpty() == true
+    return tr.playing && Lyrics.shown.value?.takeIf { it.first == Lyrics.keyOf(tr.lookTitle, tr.lookArtist) }?.second?.lines?.isNotEmpty() == true
 }
 
 /**
@@ -216,8 +216,8 @@ fun SaverLyrics(app: com.glasslauncher.tv.GlassApp) {
     val t by NowPlaying.track.collectAsState()
     val tr = t ?: return
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    LaunchedEffect(tr.title, tr.artist, tr.duration > 0, st.lyricsSourcesOff) { Lyrics.want(ctx, tr.title, tr.artist, tr.duration) }
-    val song = Lyrics.shown.value?.takeIf { it.first == Lyrics.keyOf(tr.title, tr.artist) }?.second?.takeIf { it.lines.isNotEmpty() } ?: return
+    LaunchedEffect(tr.lookTitle, tr.lookArtist, com.glasslauncher.tv.data.Lyrics.lengthKey(tr.duration), st.lyricsSourcesOff) { Lyrics.want(ctx, tr.lookTitle, tr.lookArtist, tr.duration) }
+    val song = Lyrics.shown.value?.takeIf { it.first == Lyrics.keyOf(tr.lookTitle, tr.lookArtist) }?.second?.takeIf { it.lines.isNotEmpty() } ?: return
     val a by animateFloatAsState(if (tr.playing) 1f else 0f, tween(600), label = "saverLyrics")
     if (a < 0.01f) return
     BoxWithConstraints(Modifier.fillMaxSize().graphicsLayer { alpha = a }) {

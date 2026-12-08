@@ -53,10 +53,16 @@ object Trailers {
     val playing = mutableStateOf<Req?>(null)
     /** Its picture is on screen (the dock and the page dots step aside then). */
     val started = mutableStateOf(false)
-    /** ▼ pressed while the trailer hides the dock: the dock comes back (until the next trailer). */
+    /** ▼ pressed while the trailer hides the dock (any arrow with *Hide everything*): it comes back (until the next trailer). */
     val dockAsked = mutableStateOf(false)
     /** Settings, the Library or another page is open: the trailer waits, and goes on when you are back home. */
     val held = mutableStateOf(false)
+    /**
+     * *Hide everything* (#143): while the trailer's picture is on screen on the home screen, all but the trailer steps
+     * aside (the top bar, the island, the carousel's words, buttons and dots, the dock, the small widgets), in any size
+     * of the trailer. An arrow brings it all back until the next trailer ([dockAsked]); OK and Back act as before.
+     */
+    fun hidesAll(st: com.glasslauncher.tv.data.Settings): Boolean = started.value && !held.value && st.trailerHideAll && !dockAsked.value
     /** Bumped when a trailer ends on its own (the carousel then moves on). */
     val endedRev = mutableIntStateOf(0)
     private var rev = 0

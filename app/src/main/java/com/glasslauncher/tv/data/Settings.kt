@@ -169,6 +169,8 @@ class Settings(private val ctx: Context) {
     /** Where slides change on their own: "always", or "carousel" (only while the carousel itself is selected: a weak TV
      *  then draws nothing while you sit on the dock). */
     var heroAutoplayWhere: String get() = s("heroAutoplayWhere", "always"); set(v) = putS("heroAutoplayWhere", v)
+    /** The Home button shows the carousel's first title again (as always); off: the title it was on stays (his ask). */
+    var homeFirstSlide: Boolean get() = b("homeFirstSlide", true); set(v) = putB("homeFirstSlide", v)
     /** auto | performance | balanced | quality | custom */
     var perfMode: String get() = s("perfMode", "auto"); set(v) = putS("perfMode", v)
 
@@ -305,7 +307,7 @@ class Settings(private val ctx: Context) {
                 set("saverQuality") { saverQuality = "1080-H264" }; set("cacheMb") { cacheMb = 1024 }; set("heroAutoplayWhere") { heroAutoplayWhere = "carousel" } }
             "balanced" -> { set("imageQuality") { imageQuality = "high" }; set("prefetchDepth") { prefetchDepth = 3 }; set("transitionMs") { transitionMs = 450 }
                 set("refraction") { refraction = 6 }; set("heroGallery") { heroGallery = true }; set("galleryShots") { galleryShots = 2 }; set("glassRes") { glassRes = 480 }
-                set("pageScale") { pageScale = 1f }; set("memTier") { memTier = 1 } }
+                set("pageScale") { pageScale = 1f }; set("memTier") { memTier = 1 }; set("heroAutoplayWhere") { heroAutoplayWhere = "always" } }
             // Lite: the same look (pictures, resolution, glass, animations untouched), less kept ready and less work:
             // two slides prepared ahead, the middle caches, slides that change on their own only on the carousel, the
             // screensaver's video in 1080p, and the light ways of [lean].
@@ -313,7 +315,9 @@ class Settings(private val ctx: Context) {
                 set("saverQuality") { saverQuality = "1080-H264" } }
             "quality" -> { set("imageQuality") { imageQuality = "max" }; set("prefetchDepth") { prefetchDepth = 6 }; set("transitionMs") { transitionMs = 700 }
                 set("refraction") { refraction = 14 }; set("heroGallery") { heroGallery = true }; set("galleryShots") { galleryShots = 3 }; set("glassRes") { glassRes = 720 }
-                set("pageScale") { pageScale = 1f }; set("memTier") { memTier = 2 } }
+                set("pageScale") { pageScale = 1f }; set("memTier") { memTier = 2 }; set("heroAutoplayWhere") { heroAutoplayWhere = "always" } }
+            // Auto on a TV that isn't weak keeps the defaults: the slides change on their own everywhere again.
+            null -> set("heroAutoplayWhere") { heroAutoplayWhere = "always" }
         }
         perfMode = m
     }
@@ -563,7 +567,11 @@ class Settings(private val ctx: Context) {
     var saverTrailerVolume: Int get() = i("saverTrailerVolume", 20); set(v) = putI("saverTrailerVolume", v.coerceIn(10, 100))
     var trailerSubs: Boolean get() = b("trailerSubs", true); set(v) = putB("trailerSubs", v)
     /** While a trailer fills the page, the dock and the page dots step aside (never with the trailer in its window). */
+    /** No longer read: the dock hides for a trailer only with [trailerHideAll] (his ask, 2026-12-08). The key stays. */
     var trailerHideDock: Boolean get() = b("trailerHideDock", true); set(v) = putB("trailerHideDock", v)
+    /** While a trailer plays, everything else on the home screen steps aside too (top bar, island, the carousel's words,
+     *  buttons and dots, the dock, the small widgets), with any size of the trailer; an arrow brings it back (#143). */
+    var trailerHideAll: Boolean get() = b("trailerHideAll", false); set(v) = putB("trailerHideAll", v)
     /** "auto": H.264 up to 1080p (720p on small TVs); "full": the best this TV plays, up to its screen (4K: VP9 / AV1). */
     var trailerSubLang: String get() = s("trailerSubLang", "ar"); set(v) = putS("trailerSubLang", v)
     /** Seconds on a title before its trailer starts by itself (0 = only when asked). */
@@ -784,6 +792,8 @@ class Settings(private val ctx: Context) {
     var tilesSheenAmount: Float get() = f("tilesSheenAmount", 1f); set(v) = putF("tilesSheenAmount", v.coerceIn(0f, 2f))
     /** The row spans the screen whatever the icons' size: as many icons as fit whole, not only [dockColumns]. */
     var tilesFillRow: Boolean get() = b("tilesFillRow", true); set(v) = putB("tilesFillRow", v)
+    /** The dock's glass (its style and colour) as a band behind the floating icons in view (his ask); off: none, as always. */
+    var tilesPanel: Boolean get() = b("tilesPanel", false); set(v) = putB("tilesPanel", v)
     /** The top bar's writing (clock, date, weather) and the settings button's picture background in the icons' colour. */
     var tilesTopBar: Boolean get() = b("tilesTopBar", false); set(v) = putB("tilesTopBar", v)
     /** How strong the glow of a selected floating icon is (behind a logo, or round a plate): 0 .. 2, 1 = as made. */
@@ -1023,6 +1033,16 @@ class Settings(private val ctx: Context) {
     var widgetsEdgeExit: Boolean get() = b("widgetsEdgeExit", true); set(v) = putB("widgetsEdgeExit", v)
     /** Touch on a tablet: "auto" (a touchscreen that isn't a TV), "on", "off" (read at start: Touch.decide). */
     var touchMode: String get() = s("touchMode", "auto"); set(v) = putS("touchMode", v)
+    /** A mouse's pointer resting on a dock app or the carousel selects it (his ask, with an air mouse). */
+    var mouseHover: Boolean get() = b("mouseHover", true); set(v) = putB("mouseHover", v)
+    /** A mouse at the screen's edges on the home screen: up the menu, down the dock's rows then the Library, the sides move the dock. */
+    var mouseEdges: Boolean get() = b("mouseEdges", true); set(v) = putB("mouseEdges", v)
+    /** A mouse's wheel moves the selection like the remote's arrows. */
+    var mouseWheel: Boolean get() = b("mouseWheel", true); set(v) = putB("mouseWheel", v)
+    /** Typing started with a mouse's click opens Glassio's own keyboard (the TV's takes only the remote; GlassKeys). */
+    var mouseKeyboard: Boolean get() = b("mouseKeyboard", true); set(v) = putB("mouseKeyboard", v)
+    /** The letters Glassio's keyboard showed last: "latin", "ar", "fa", "ru"; "" = those of Glassio's language. */
+    var mouseKeyboardLayout: String get() = s("mouseKeyboardLayout", ""); set(v) = putS("mouseKeyboardLayout", v)
     /** The widgets' lettering: "apple" (Inter spaced by size, figures of one width) or "plain" (as before). */
     var widgetsType: String get() = s("widgetsType", "apple"); set(v) = putS("widgetsType", v)
     /** The widgets' row at the bottom of the screensaver (EB, #73). */
@@ -1132,6 +1152,21 @@ class Settings(private val ctx: Context) {
      * Once: "My video" with *Shuffle my videos* (the folder's videos one after another) is "Videos · My videos" now.
      * "My video" without it stays as it is ("One video").
      */
+    /**
+     * Balanced and Quality left *Where* as Performance or Lite had set it ("Only on the carousel"): the slides then stood
+     * still while the dock was selected, with nothing chosen by the person (his report). Once, at the start: put back
+     * where a mode other than those two is in use, unless the person set it.
+     */
+    fun fixAutoplayWhere() {
+        if (b("autoplayWhereFixed", false)) return
+        // (Not on Custom: chosen there by hand, before choices were kept apart in perfOwn.)
+        if (heroAutoplayWhere == "carousel" && perfMode in setOf("quality", "balanced", "auto") && "heroAutoplayWhere" !in perfOwn &&
+            !(perfMode == "auto" && deviceTier() == "performance")) {
+            heroAutoplayWhere = "always"; Glog.i("Carousel: slides change on their own again with the dock selected (left by a lighter mode)")
+        }
+        putB("autoplayWhereFixed", true)
+    }
+
     fun mergeVideos() {
         val k = "videosMerged"
         if (sp(k).getBoolean(k, false)) return
@@ -1283,6 +1318,8 @@ class Settings(private val ctx: Context) {
      * and artist go to LRCLIB to find them. The player's lyrics button and Settings → Music & app rows set it.
      */
     var lyricsOn: Boolean get() = b("lyricsOn", false); set(v) = putB("lyricsOn", v)
+    /** A YouTube app's video shows as its song and artist (the title's "Artist - Song", without "(Official Video)"), #140. */
+    var ytSongNames: Boolean get() = b("ytSongNames", true); set(v) = putB("ytSongNames", v)
     /** With Lyrics on: the words also show over the video screensaver while a song plays (not the posters or trailers). */
     var lyricsSaver: Boolean get() = b("lyricsSaver", true); set(v) = putB("lyricsSaver", v)
     /** The lyrics sources switched off (keys of Lyrics.SOURCES, with commas; empty = all are asked). */

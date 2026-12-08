@@ -246,6 +246,7 @@ Glass like glass	Vidro como vidro
 UI hidden	Interface oculta
 When you leave	Quando você sai
 Glassio is the TV screensaver	O Glassio é o protetor de tela da TV
+Search	Buscar
 Screensaver on the home screen:	Protetor de tela na tela inicial:
 Can't reach Home Assistant	Não foi possível acessar o Home Assistant
 Connecting again…	Conectando de novo…
@@ -464,7 +465,6 @@ Trakt watchlist	Lista de interesse do Trakt
 Allow USB debugging?	Permitir depuração USB?
 Always allow	Permitir sempre
 An open lyrics database. Line by line	Um banco de letras aberto. Linha por linha
-Artist - Song	Artista - Música
 Artist - Song (Official Video)	Artista - Música (Official Video)
 Name - Artist	Nome - Artista
 Plain words with no times: the last resort	Texto simples sem tempos: o último recurso
@@ -702,6 +702,7 @@ Stable releases, or betas too	Versões estáveis, ou betas também
 Straight to the cameras page	Direto para a página das câmeras
 The big glass clock over your own background	O grande relógio de vidro sobre seu próprio fundo
 The carousel moves to the next title by itself	O carrossel passa sozinho para o próximo título
+The Home button shows the carousel's first title again	O botão Home volta a mostrar o primeiro título do carrossel
 The screensaver plays on the home screen itself: back at once	O protetor de tela toca na própria tela inicial: volta na hora
 This page's code where the search is empty	O código desta página quando a busca está vazia
 This page's QR code in the side menu	O QR code desta página no menu lateral
@@ -787,13 +788,13 @@ OK types	OK digita
 OK types  ·  hold the microphone key to speak	OK digita  ·  segure a tecla do microfone para falar
 Play in	Reproduzir em
 Popular this week	Populares esta semana
-Search	Buscar
 Searched before	Pesquisado antes
 Searching…	Pesquisando…
 Source	Fonte
 The search didn't answer	A busca não respondeu
 any setting	qualquer ajuste
 app=other app	app=outro app
+Artist - Song	Artista - Música
 back to default	voltar ao padrão
 display over other apps	exibir sobre outros apps
 Hello, …	Olá, …
@@ -831,6 +832,8 @@ A game chosen in the widgets over another app is played there, over it (the app 
 A list of the places it can be watched in, the first of them at once (services first, then Nuvio, then Stremio), or always one app: the list comes up when that app can't open the title	Uma lista dos lugares onde assistir, o primeiro abre na hora (primeiro os serviços, depois o Nuvio, depois o Stremio), ou sempre um só app: a lista aparece quando esse app não consegue abrir o título
 A list of your earlier searches under the bar while it is empty: OK on one searches it again	Uma lista das suas buscas anteriores sob a barra quando ela está vazia: OK em uma busca de novo
 A live camera in the corner, over any app	Uma câmera ao vivo no canto, sobre qualquer app
+A mouse on the home screen: pushed up against the top the menu opens; pushed down against the bottom, the dock's other rows, then the Library; resting at the left or right end, the dock's apps go by	Um mouse na tela inicial: empurrado contra o topo, abre o menu; contra a parte de baixo, as outras linhas da dock e depois a Biblioteca; parado na ponta esquerda ou direita, os apps da dock vão passando
+A mouse's pointer resting on an app in the dock, or on the carousel, selects it; a click opens it	O ponteiro do mouse parado sobre um app da dock, ou sobre o carrossel, o seleciona; um clique o abre
 A music app selected in the dock with nothing playing: its icon and Play. Off: its rows, or the carousel (its player still comes while its song is on)	Um app de música selecionado na dock sem nada tocando: seu ícone e Reproduzir. Desligado: suas linhas, ou o carrossel (o player dele ainda aparece enquanto a música toca)
 A Music icon (move, hide and change it like an app): opens the player	Um ícone de Música (mova, oculte e mude como um app): abre o player
 A paused song goes	Uma música pausada sai
@@ -852,9 +855,10 @@ A soft ding-dong when it shows	Um ding-dong suave quando aparece
 A soft light over the top of each icon's plate, like polished glass: how strong it is	Uma luz suave no topo da placa de cada ícone, como vidro polido: a intensidade
 A soft light over the top of each plate, like polished glass: how strong it is	Uma luz suave no topo de cada placa, como vidro polido: quão forte ela é
 A song name too long for the island scrolls by (off: shortened with …)	Um nome de música longo demais para a ilha rola pela tela (desligado: abreviado com …)
+A song playing in a YouTube app (SmartTube, YouTube…) shows as the song and its artist: "The Weeknd - Blinding Lights (Official Video)" on TheWeekndVEVO becomes Blinding Lights · The Weeknd. Off: the video's title and channel	Uma música tocando em um app do YouTube (SmartTube, YouTube…) aparece como a música e o artista: "The Weeknd - Blinding Lights (Official Video)" em TheWeekndVEVO vira Blinding Lights · The Weeknd. Desligado: o título e o canal do vídeo
 A song plays under the search	A música toca sob a busca
 A song's words beside the player, in time with it, lighting as they are sung. Found by the song's name and artist (only those are sent, to the sources below). The player's and the island's lyrics buttons do the same	A letra da música ao lado do player, em sincronia, acendendo conforme é cantada. Encontrada pelo nome e artista da música (só isso é enviado, às fontes abaixo). Os botões de letra do player e da ilha fazem o mesmo
-A tablet: a tap is OK, a long press holds OK, a swipe moves like the arrows (applies the next time Glassio starts)	Tablet: um toque é OK, um toque longo segura o OK, deslizar move como as setas (vale a partir do próximo início do Glassio)
+A tablet: a tap is OK, a long press holds OK, a swipe moves like the arrows (applies the next time Glassio starts). A mouse (an air mouse): its click is OK, also on a TV, unless this is Off	Tablet: um toque é OK, um toque longo segura o OK, deslizar move como as setas (vale a partir do próximo início do Glassio). Um mouse (um air mouse): o clique é OK, também numa TV, a menos que isto esteja Desligado
 A tall poster or a wide card with the title's backdrop. The name, the year and the rating are inside the picture, like a Continue Watching card of the Library	Um pôster vertical ou um cartão largo com o fundo do título. O nome, o ano e a avaliação ficam dentro da imagem, como um cartão de Continuar assistindo da Biblioteca
 A title here opens in its own app: Nuvio Legacy, Nuvio or Stremio (Trakt and Simkl titles: Open titles in)	Um título aqui abre no próprio app: Nuvio Legacy, Nuvio ou Stremio (títulos do Trakt e Simkl: Abrir títulos em)
 A title that is on Netflix, Apple TV, Prime Video or Disney+ opens on its own page in that app, if it is installed; a title from an app's catalogs, in that app. Any other title opens as before	Um título que está na Netflix, Apple TV, Prime Video ou Disney+ abre na própria página desse app, se estiver instalado; um título dos catálogos de um app, nesse app. Qualquer outro título abre como antes
@@ -1153,6 +1157,7 @@ Dock and app tiles (0 = square)	Dock e blocos de apps (0 = quadrado)
 Dock fits its apps	Dock se ajusta aos apps
 Dock from edge to edge	Dock de borda a borda
 Dock glass	Vidro da dock
+Dock glass behind them	Vidro da dock atrás deles
 Dock position	Posição da dock
 Doesn't matter	Tanto faz
 Don't show this app's channels	Não mostrar os canais deste app
@@ -1186,6 +1191,7 @@ Each input as an icon: move, hide and change its icon like an app	Cada entrada c
 Each light a different colour of the picture, or all of them its main colour	Cada luz com uma cor diferente da imagem, ou todas com a cor principal dela
 Each light · the part of the screen it follows	Cada luz · a parte da tela que ela segue
 Each music app selected in the dock: its player or its rows, and the player with nothing playing	Cada app de música selecionado na dock: seu player ou suas linhas, e o player sem nada tocando
+Each notch moves the selection like the remote's arrows: along the dock and the carousel, up and down everywhere else	Cada clique da roda move a seleção como as setas do controle: ao longo da dock e do carrossel, para cima e para baixo em todo o resto
 Each press the next time (15 min … 2 h), then off: the TV goes to sleep when it ends	A cada toque o próximo tempo (15 min … 2 h), depois desligado: a TV entra em suspensão quando ele termina
 Each profile of your Nuvio account has its own Glassio: its look, dock, catalogs, Library and Continue Watching. Glassio starts again when you change it	Cada perfil da sua conta Nuvio tem seu próprio Glassio: aparência, dock, catálogos, Biblioteca e Continuar assistindo. O Glassio reinicia quando você troca
 Each title's own picture, or yours: a picture, photos or videos	A imagem de cada título, ou a sua: uma imagem, fotos ou vídeos
@@ -1310,6 +1316,7 @@ Glassio opens on its own after the TV turns on. The right to do so is given over
 Glassio opens when the TV starts	O Glassio abre quando a TV inicia
 Glassio's buttons	Botões do Glassio
 Glassio's home screen, from any app	A tela inicial do Glassio, a partir de qualquer app
+Glassio's keyboard	Teclado do Glassio
 Glassio's language	O idioma do Glassio
 Glassio's remote buttons and Hold Home (for TVs with the same kind of remote)	Botões do controle do Glassio e Segurar Home (para TVs com o mesmo tipo de controle)
 Glassio's screens in this language, at once. Made by machine: tell us where the wording is wrong	As telas do Glassio neste idioma, na hora. Tradução automática: avise onde o texto está errado
@@ -1342,9 +1349,9 @@ Hidden titles	Títulos ocultos
 Hidden titles · pick one to show it again	Títulos ocultos · escolha um para mostrar de novo
 Hidden videos	Vídeos ocultos
 Hidden while you browse the apps	Oculta enquanto você navega pelos apps
+Hide everything during trailers	Ocultar tudo durante os trailers
 Hide from dock	Ocultar da dock
 Hide the dock	Ocultar a dock
-Hide the dock during trailers	Ocultar a dock durante os trailers
 Hide when complete	Ocultar quando completo
 Hide:	Ocultar:
 High (1280 px)	Alta (1280 px)
@@ -1372,6 +1379,7 @@ Home Assistant → your profile → Security → Long-lived access tokens. Easie
 Home button & recent apps	Botão Home e apps recentes
 Home button & start	Botão Home e início
 Home button opens Glassio	O botão Home abre o Glassio
+Home goes to the first slide	Home vai para o primeiro slide
 How bright the blurred card is behind the rows	Quão claro é o cartão desfocado atrás das linhas
 How bright the lights are with the app's colour	Quão vivas são as luzes com a cor do app
 How bright the lights are with the poster's colour	Quão vivas são as luzes com a cor do pôster
@@ -1572,6 +1580,7 @@ Mixed with catalogs	Misturado com catálogos
 Mode	Modo
 More apps make the icons smaller	Mais apps deixam os ícones menores
 More results	Mais resultados
+Mouse wheel	Roda do mouse
 Move, hide and change it like an app	Mova, oculte e mude como um app
 Move, hide and change it like an app · OK opens the board	Mova, oculte e altere como um app · OK abre o painel
 Moves each time	Muda a cada vez
@@ -1761,6 +1770,7 @@ Only on the carousel: slides change only while the carousel itself is selected (
 Only the look, nothing is uploaded. Type it on another TV (Use a theme code), scan it, or copy it from Manage from phone → Look, menu & widgets.	Só a aparência, nada é enviado. Digite-o em outra TV (Usar um código de tema), escaneie-o ou copie-o em Gerenciar pelo celular → Aparência, menu e widgets.
 Only the selected one	Só o selecionado
 Only the song's name, artist and length are sent, and only to the sources that are on.	Só o nome, o artista e a duração da música são enviados, e apenas às fontes ativadas.
+Only the trailer stays: the top bar, the island, the title and its buttons, the dots, the dock and the small widgets step aside, with any size. An arrow brings them back. Off: everything stays, also with Cinematic and Original	Só o trailer fica: a barra superior, a ilha, o título e seus botões, os pontos, a dock e os widgets pequenos saem do caminho, em qualquer tamanho. Uma seta os traz de volta. Desligado: tudo fica, também com Cinematográfico e Original
 Only titles that a service's app on this TV has. Titles that are on none of them are left out, also when Nuvio or Stremio could open them	Só títulos que o app de um serviço desta TV tem. Títulos que não estão em nenhum ficam de fora, mesmo que o Nuvio ou o Stremio pudessem abri-los
 Only when selected	Só quando selecionado
 Open app	Abrir app
@@ -1847,6 +1857,7 @@ Plays just the videos you locked (when there are some). Also in the menu's Scree
 Plays just your favourite photos (Photos from → Favourite photos)	Mostra só suas fotos favoritas (Fotos de → Fotos favoritas)
 Plays the first that fits	Reproduz o primeiro que servir
 PlayStation gift card (PSN, USA)	Vale-presente PlayStation (PSN, EUA)
+Pointer selects	O ponteiro seleciona
 Pop-up look	Aparência do pop-up
 Pop-up token (optional)	Token do pop-up (opcional)
 Popular titles of each streaming service, under your lists	Títulos populares de cada serviço de streaming, abaixo das suas listas
@@ -1946,6 +1957,7 @@ Scan with your phone	Leia com o celular
 Scan with your phone and approve on nuvio.tv. This closes by itself once you approve.	Leia com o celular e aprove em nuvio.tv. Isto fecha sozinho depois que você aprovar.
 Scan with your phone and press Upload a picture. This closes by itself when it arrives.	Leia com o celular e pressione Enviar uma imagem. Isto fecha sozinho quando ela chegar.
 Scan, then paste the Client ID from simkl.com/settings/developer under Accounts. Sign-in follows here.	Leia o código e cole o Client ID de simkl.com/settings/developer em Contas. O login continua aqui.
+Screen edges	Bordas da tela
 Screensaver	Protetor de tela
 Screensaver · Also on it	Protetor de tela · Também nele
 Screensaver · When	Protetor de tela · Quando
@@ -2166,12 +2178,13 @@ The code shown on {n}	O código mostrado em {n}
 The colour of the switches in Settings, and of a row while you change it	A cor dos botões liga/desliga nos Ajustes e de uma linha enquanto você a altera
 The dark shade along the left side (it keeps the clock and text readable on bright pictures)	A sombra escura na lateral esquerda (mantém o relógio e o texto legíveis em imagens claras)
 The dark shades over the title's picture: on the left behind the logo, text and buttons, and at the bottom above the dock. Off: the picture as it is (the writing gets a soft shadow of its own)	As sombras escuras sobre a imagem do título: à esquerda atrás do logo, texto e botões, e embaixo acima da dock. Desligado: a imagem como está (o texto ganha uma sombra suave própria)
-The dock and the dots step aside while a trailer fills the page, and come back when it stops or ends (never with the window)	A dock e os pontos saem do caminho enquanto um trailer preenche a página e voltam quando ele para ou termina (nunca com a janela)
+The dock's glass, in its style and the look's colour, as a band behind the icons in view	O vidro da dock, no seu estilo e na cor da aparência, como uma faixa atrás dos ícones visíveis
 The dock's order, hidden apps, its size and place, and icons you made	A ordem da dock, os apps ocultos, seu tamanho e posição, e os ícones que você criou
 The dots bar (and the liquid glass drops)	A barra de pontos (e as gotas de vidro líquido)
 The folder with all your apps, in the dock. Hidden apps stay listed in Arrange apps	A pasta com todos os seus apps, na dock. Os apps ocultos continuam listados em Organizar apps
 The game's story in one sentence on the full-time alert	A história do jogo numa frase no alerta de fim
 The grey page, Glassio's soft coloured lights, or the carousel's picture blurred. The Music and Inputs icons' page is the same one	A página cinza, as luzes coloridas suaves do Glassio ou a imagem desfocada do carrossel. É a mesma página dos ícones Música e Entradas
+The Home button shows the carousel's first title again (Continue Watching first). Off: the title it was on stays	O botão Home volta a mostrar o primeiro título do carrossel (Continuar assistindo primeiro). Desligado: fica o título em que estava
 The home screen's widgets: two of the board's at random, others every few minutes, in place of the ones pinned	Os widgets da tela inicial: dois do painel ao acaso, outros a cada poucos minutos, no lugar dos fixados
 The Hue bridge Glassio is paired with (each TV keeps its own lights and room)	O Hue Bridge com o qual o Glassio está pareado (cada TV mantém suas próprias luzes e cômodo)
 The icon shows	O ícone mostra
@@ -2240,6 +2253,7 @@ The TV's app	O app da TV
 The TV's Bluetooth: remotes, headphones, speakers and controllers	O Bluetooth da TV: controles, fones, alto-falantes e joysticks
 The TV's HDMI inputs and the devices plugged into them (found by themselves, by name over HDMI-CEC)	As entradas HDMI da TV e os dispositivos ligados a elas (encontrados sozinhos, pelo nome via HDMI-CEC)
 The TV's inputs over any app · press again to close	As entradas da TV sobre qualquer app · aperte de novo para fechar
+The TV's keyboard takes only the remote: a click on the search or any place to type opens Glassio's keyboard, which takes the mouse's clicks (and the remote's arrows). Its small keyboard key goes back to the TV's	O teclado da TV só aceita o controle: um clique na busca ou em qualquer lugar de digitar abre o teclado do Glassio, que aceita os cliques do mouse (e as setas do controle). A pequena tecla de teclado dele volta para o da TV
 The TV's own idle time, in any app (ADB)	O tempo ocioso da própria TV, em qualquer app (ADB)
 The TV's own music	As músicas da própria TV
 The TV's screensaver app (	O app de protetor de tela da TV (
@@ -2478,6 +2492,7 @@ Your YouTube videos and playlists: each one on or off	Seus vídeos e playlists d
 YouTube lists	Listas do YouTube
 YouTube opens in	O YouTube abre em
 YouTube playlist	Playlist do YouTube
+YouTube songs by name	Músicas do YouTube pelo nome
 YouTube video	Vídeo do YouTube
 Zone	Zona
 {n} (not installed)	{n} (não instalado)
@@ -2585,6 +2600,7 @@ Glassio settings	Ajustes do Glassio
 Goal · Prayer	Gol · Oração
 H {n}  L {n}	Máx. {n}  Mín. {n}
 Hello, name	Olá, nome
+Hide everything	Ocultar tudo
 Icon shape	Forma dos ícones
 Icon zoom	Zoom do ícone
 Icon's colour	Cor do ícone
@@ -2714,32 +2730,34 @@ Snow	Neve
 Snow Showers	Pancadas de neve
 Thunderstorm	Trovoada
 A board of widgets over the home screen, or as the home screen itself: clock, weather with a moving sky, calendar, now playing, a live camera, Hue rooms, TV info, notes, games and more.	Um painel de widgets sobre a tela inicial, ou como a própria tela inicial: relógio, clima com céu animado, calendário, tocando agora, câmera ao vivo, cômodos Hue, informações da TV, notas, jogos e mais.
-A film or a series shows its wide picture with its name, year and rating; OK opens it in your app.	Um filme ou uma série mostra sua imagem larga com nome, ano e avaliação; OK abre no seu app.
-A remote's OK, arrows, Back and Home can no longer be given another job by mistake.	OK, setas, Voltar e Início do controle remoto não podem mais receber outra função por engano.
+A click opens what is under the pointer, the right button is Back, and the wheel moves like the arrows.	Um clique abre o que está sob o ponteiro, o botão direito é Voltar e a roda move como as setas.
+A mouse or an air mouse	Um mouse ou um air mouse
+A song playing in a YouTube app shows as the song and its artist, with lyrics found by its length.	Uma música tocando em um app do YouTube aparece como a música e o artista, com a letra encontrada pela duração.
 A ⭐ on GitHub and sharing Glassio with friends keeps it going.	Uma ⭐ no GitHub e compartilhar o Glassio com amigos o mantêm vivo.
 Also in Glassio 5	Também no Glassio 5
-Clean and speed up is in Recent apps too: ▼ under the apps.	Limpar e acelerar também está em Apps recentes: ▼ abaixo dos apps.
 Dock → Widgets · Settings → Dock & icons · Settings → Look, menu & widgets · Settings → System	Dock → Widgets · Ajustes → Dock e ícones · Ajustes → Aparência, menu e widgets · Ajustes → Sistema
-Fourteen languages	Catorze idiomas
+English, Arabic, Persian and Russian letters, numbers and symbols; its small keyboard key goes back to the TV's.	Letras em inglês, árabe, persa e russo, números e símbolos; a pequena tecla de teclado dele volta para o da TV.
 Glassio is free and open source. Scan the code to see every version, report a problem or ask for a feature.	O Glassio é gratuito e de código aberto. Leia o código para ver todas as versões, relatar um problema ou pedir um recurso.
 Glassio on GitHub	Glassio no GitHub
+Hide everything during trailers: only the trailer stays on screen, an arrow brings the rest back.	Ocultar tudo durante os trailers: só o trailer fica na tela, e uma seta traz o resto de volta.
 OK  Done	OK  Concluir
 OK  Next  ▶	OK  Próximo  ▶
-Photos and films now show one at a time on the whole widget, turning by themselves.	Fotos e filmes agora aparecem um de cada vez no widget inteiro e mudam sozinhos.
-Photos from Bing, Pexels, Pixabay and Unsplash, with your own keys.	Fotos do Bing, Pexels, Pixabay e Unsplash, com suas próprias chaves.
 Press ▶ to see what's new.	Pressione ▶ para ver as novidades.
+Pushed against the top of the screen the menu opens; against the bottom, the Library; at the sides the dock moves.	Empurrado contra o topo da tela, abre o menu; contra a parte de baixo, a Biblioteca; nas laterais, a dock se move.
+Resting on an app in the dock or on the carousel selects it.	Parado sobre um app da dock ou sobre o carrossel, o ponteiro o seleciona.
 Settings → About → What's new	Ajustes → Sobre → Novidades
-Settings → Look, menu & widgets · hold OK on the Wi-Fi widget	Ajustes → Aparência, menu e widgets · segure OK no widget de Wi-Fi
-Settings → System → Language	Ajustes → Sistema → Idioma
+Settings → Carousel · Music & app rows · Dock & icons	Ajustes → Carrossel · Música e linhas de apps · Dock e ícones
+Settings → System → Touch	Ajustes → Sistema → Toque
+Settings → System → Touch → Glassio's keyboard	Ajustes → Sistema → Toque → Teclado do Glassio
 Something wrong? Settings → About → Report a problem.	Algo errado? Ajustes → Sobre → Relatar um problema.
-Swedish is new.	Agora tem sueco.
 The dock as one row of icons standing on their own, with no dock behind them: square, round, wide, or the logo alone.	A dock como uma linha de ícones soltos, sem dock atrás deles: quadrados, redondos, largos ou só o logo.
+The Home button can leave the carousel on the title it shows; the floating icons can have the dock's glass behind them.	O botão Home pode deixar o carrossel no título que mostra; os ícones flutuantes podem ter o vidro da dock atrás.
 The TV goes to sleep after 15 minutes to 2 hours, whatever is on screen, with a note a minute before.	A TV entra em suspensão após 15 minutos a 2 horas, não importa o que esteja na tela, com um aviso um minuto antes.
-The Wi-Fi widget shows a QR code your guests scan to join, once its password is saved.	O widget de Wi-Fi mostra um código QR que seus convidados escaneiam para se conectar, depois que a senha é salva.
+The TV's keyboard takes only the remote. A click where you type now opens Glassio's own keyboard, which takes the mouse.	O teclado da TV só aceita o controle. Agora um clique onde você digita abre o próprio teclado do Glassio, que aceita o mouse.
+Trailers, songs and the dock	Trailers, músicas e a dock
 Welcome to Glassio 5	Bem-vindo ao Glassio 5
 What's new in this version, page by page. Your setup stays as it is: each new thing is a choice.	As novidades desta versão, página por página. Sua configuração continua igual: cada novidade é uma escolha.
 Your whole look as one short code: read it off the TV, scan it, or copy it from Manage from phone.	Toda a sua aparência em um código curto: leia-o na TV, escaneie-o ou copie-o em Gerenciar pelo celular.
-◀ past the dock's first app or ▶ past its last can open the widgets, each its own switch.	◀ antes do primeiro app da dock ou ▶ depois do último pode abrir os widgets, cada um com sua própria chave.
 (not there yet: a plain ground)	(ainda não chegou: um fundo liso)
 12 hours	12 horas
 24 hours	24 horas

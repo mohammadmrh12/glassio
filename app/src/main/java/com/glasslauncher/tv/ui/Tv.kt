@@ -31,22 +31,25 @@ val KeyEvent.isSelect: Boolean
 fun Modifier.tvPress(
     onLong: (() -> Unit)? = null,
     onKey: ((KeyEvent) -> Boolean)? = null,
+    /** A mouse's pointer resting on it selects it while this says so ([hoverSelects]; the dock's icons). */
+    hover: (() -> Boolean)? = null,
     onClick: () -> Unit,
 ): Modifier {
     var longFired by remember { mutableStateOf(false) }
     var downSeen by remember { mutableStateOf(false) }
-    // Touch (a tablet: Touch.on): a tap selects it and is OK, a long press holds OK.
-    val tap = if (!Touch.on) Modifier else {
-        val req = remember { androidx.compose.ui.focus.FocusRequester() }
-        val click by androidx.compose.runtime.rememberUpdatedState(onClick)
-        val long by androidx.compose.runtime.rememberUpdatedState(onLong)
-        Modifier.focusRequester(req).pointerInput(Unit) {
-            detectTapGestures(
-                onTap = { runCatching { req.requestFocus() }; click() },
-                onLongPress = { runCatching { req.requestFocus() }; long?.invoke() })
-        }
-    }
-    return this.then(tap).onFocusChanged { if (!it.isFocused) { downSeen = false; longFired = false } }.onKeyEvent { ev ->
+    // Touch (a tablet: Touch.on) or a mouse's click (an air mouse, Touch.mouse): a tap selects it and is OK, a long press
+    // holds OK. (The same calls whether taps are on or not: a mouse can come while the screen is up.)
+    val req = remember { androidx.compose.ui.focus.FocusRequester() }
+    val click by androidx.compose.runtime.rememberUpdatedState(onClick)
+    val long by androidx.compose.runtime.rememberUpdatedState(onLong)
+    val hoverNow by androidx.compose.runtime.rememberUpdatedState(hover)
+    val isFocused = remember { booleanArrayOf(false) }
+    val tap = if (!Touch.taps) Modifier else Modifier.focusRequester(req).pointerInput(Unit) {
+        detectTapGestures(
+            onTap = { runCatching { req.requestFocus() }; click() },
+            onLongPress = { runCatching { req.requestFocus() }; long?.invoke() })
+    }.then(if (hover != null && Touch.mouse.value) Modifier.hoverSelects(req, { isFocused[0] }, { hoverNow?.invoke() == true }) else Modifier)
+    return this.then(tap).onFocusChanged { isFocused[0] = it.isFocused; if (!it.isFocused) { downSeen = false; longFired = false } }.onKeyEvent { ev ->
         if (onKey != null && onKey(ev)) return@onKeyEvent true
         when {
             ev.isSelect -> when (ev.type) {

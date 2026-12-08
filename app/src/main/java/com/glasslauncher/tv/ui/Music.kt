@@ -264,9 +264,7 @@ object MusicUi {
         // with no session listed takes Play through its own receiver: SoundCloud played on it.)
         val order = (listOfNotNull(last, keyApp) + installed).distinct()
         // (One reading of the sessions for all of it, off the main thread: the review.)
-        val sessions = runCatching { app.getSystemService(android.media.session.MediaSessionManager::class.java)
-            ?.getActiveSessions(android.content.ComponentName(app, com.glasslauncher.tv.data.MusicListener::class.java)) }.getOrNull().orEmpty()
-            .associateBy { it.packageName }
+        val sessions = com.glasslauncher.tv.data.NowPlaying.sessions(app).associateBy { it.packageName }
         fun state(p: String) = sessions[p]?.let { it.playbackState to it.metadata }
         order.firstOrNull { state(it)?.first?.state == android.media.session.PlaybackState.STATE_PAUSED }?.let { return it }
         order.firstOrNull { (state(it)?.first?.position ?: -1L) > 0L }?.let { return it }
@@ -775,7 +773,9 @@ private fun findMusicApps(ctx: android.content.Context): List<Pair<String, Strin
             .filter { it.category == android.content.pm.ApplicationInfo.CATEGORY_AUDIO && it.packageName != ctx.packageName }
             .map { it.packageName to pm.getApplicationLabel(it).toString() }
     }.getOrDefault(emptyList())
-    return (known + others).distinctBy { it.first }.distinctBy { it.second }
+    // (One YouTube of its two packages; two other apps of one name both stay: the official Apple Music and the unofficial
+    // TV client are both "Apple Music", and one was dropped.)
+    return (known + others).distinctBy { it.first }.distinctBy { if (it.second == "YouTube") it.second else it.first }
 }
 
 /** Opens a music app (the chosen platform), to pick something to play. */
@@ -824,8 +824,8 @@ fun MusicStage(app: GlassApp, s: Float, heroFocus: FocusRequester, firstTile: Fo
         // Lyrics (see data/Lyrics.kt): asked for when the song changes, only with Lyrics on. With words to show the
         // player moves to the left and they take the right half; without, the player stays in the middle.
         val lyricsOn = st.lyricsOn && !com.glasslauncher.tv.data.Store.PLAY
-        LaunchedEffect(lyricsOn, tr.title, tr.artist, tr.duration > 0, st.lyricsSourcesOff) { if (lyricsOn) com.glasslauncher.tv.data.Lyrics.want(ctx, tr.title, tr.artist, tr.duration) }
-        val lyrics = if (lyricsOn) com.glasslauncher.tv.data.Lyrics.shown.value?.takeIf { it.first == com.glasslauncher.tv.data.Lyrics.keyOf(tr.title, tr.artist) } else null
+        LaunchedEffect(lyricsOn, tr.lookTitle, tr.lookArtist, com.glasslauncher.tv.data.Lyrics.lengthKey(tr.duration), st.lyricsSourcesOff) { if (lyricsOn) com.glasslauncher.tv.data.Lyrics.want(ctx, tr.lookTitle, tr.lookArtist, tr.duration) }
+        val lyrics = if (lyricsOn) com.glasslauncher.tv.data.Lyrics.shown.value?.takeIf { it.first == com.glasslauncher.tv.data.Lyrics.keyOf(tr.lookTitle, tr.lookArtist) } else null
         val words = lyrics?.second?.takeIf { it.lines.isNotEmpty() }
         val aside by androidx.compose.animation.core.animateFloatAsState(if (words != null) 1f else 0f, tween(520, easing = androidx.compose.animation.core.FastOutSlowInEasing), label = "lyricsAside")
         if (words != null) LyricsPane(tr, words, k, soft = !st.lean, modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(0.5f)

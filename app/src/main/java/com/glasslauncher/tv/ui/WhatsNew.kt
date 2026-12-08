@@ -42,7 +42,7 @@ import com.glasslauncher.tv.GlassApp
  */
 object WhatsNew {
     /** Bumped when the tour has new pages: everyone who updates sees it once. */
-    const val ID = 80
+    const val ID = 81
 
     class Page(val title: String, val points: List<String>, val where: String, val qr: String? = null)
 
@@ -62,21 +62,20 @@ object WhatsNew {
             "Something wrong? Settings → About → Report a problem.",
             "Press ▶ to see what's new.",
         ), "Settings → About → What's new"),
-        // (The GitHub build's own: Your own widget is made by Gemini, with the person's key.)
-        if (com.glasslauncher.tv.data.Store.PLAY) null else Page("Your own widget, one at a time", listOf(
-            "Photos and films now show one at a time on the whole widget, turning by themselves.",
-            "A film or a series shows its wide picture with its name, year and rating; OK opens it in your app.",
-            "Photos from Bing, Pexels, Pixabay and Unsplash, with your own keys.",
-        ), "Widgets → ✨ · hold OK on a widget: Turns by itself, Every"),
-        Page("Widgets", listOf(
-            "◀ past the dock's first app or ▶ past its last can open the widgets, each its own switch.",
-            "The Wi-Fi widget shows a QR code your guests scan to join, once its password is saved.",
-            "Clean and speed up is in Recent apps too: ▼ under the apps.",
-        ), "Settings → Look, menu & widgets · hold OK on the Wi-Fi widget"),
-        Page("Fourteen languages", listOf(
-            "Swedish is new.",
-            "A remote's OK, arrows, Back and Home can no longer be given another job by mistake.",
-        ), "Settings → System → Language"),
+        Page("A mouse or an air mouse", listOf(
+            "A click opens what is under the pointer, the right button is Back, and the wheel moves like the arrows.",
+            "Resting on an app in the dock or on the carousel selects it.",
+            "Pushed against the top of the screen the menu opens; against the bottom, the Library; at the sides the dock moves.",
+        ), "Settings → System → Touch"),
+        Page("Glassio's keyboard", listOf(
+            "The TV's keyboard takes only the remote. A click where you type now opens Glassio's own keyboard, which takes the mouse.",
+            "English, Arabic, Persian and Russian letters, numbers and symbols; its small keyboard key goes back to the TV's.",
+        ), "Settings → System → Touch → Glassio's keyboard"),
+        Page("Trailers, songs and the dock", listOf(
+            "Hide everything during trailers: only the trailer stays on screen, an arrow brings the rest back.",
+            "A song playing in a YouTube app shows as the song and its artist, with lyrics found by its length.",
+            "The Home button can leave the carousel on the title it shows; the floating icons can have the dock's glass behind them.",
+        ), "Settings → Carousel · Music & app rows · Dock & icons"),
         Page("Also in Glassio 5", listOf(
             "A board of widgets over the home screen, or as the home screen itself: clock, weather with a moving sky, calendar, now playing, a live camera, Hue rooms, TV info, notes, games and more.",
             "The dock as one row of icons standing on their own, with no dock behind them: square, round, wide, or the logo alone.",
@@ -119,7 +118,8 @@ fun WhatsNewHost(app: GlassApp, s: Float, bottom: Float = 0f) {
     // The home screen as it is behind it (no dimming: his ask); the window itself is Glassio's own lights (the setup's and the
     // profile chooser's): its glass reads those lights, not the page or the video behind, so it looks the same
     // over any background.
-    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    // (The mouse stops here: the home screen shows behind it, and a click on it opened the dock's app under the tour.)
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().pointerBlock(), contentAlignment = Alignment.Center) {
     val w = constraints.maxWidth; val h = constraints.maxHeight
     val env = androidx.compose.runtime.remember(w, h, st.blurRadius, st.glassTint, st.refraction) {
         val pic = orbsPicture(480, 270, bright = true).asImageBitmap()

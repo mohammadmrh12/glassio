@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import com.glasslauncher.tv.ui.touchSwipes
+import com.glasslauncher.tv.ui.mouseRoot
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -51,6 +52,8 @@ class MainActivity : ComponentActivity() {
         val app = application as GlassApp
         // Touch on a tablet: decided once here; held in landscape there (Glassio is laid out for a TV's wide screen).
         com.glasslauncher.tv.ui.Touch.decide(this, app.settings.touchMode)
+        // (A mouse, an air mouse's pointer: its clicks press on a TV too, from the moment one is connected (#141).)
+        com.glasslauncher.tv.ui.Touch.watchMice(applicationContext)
         com.glasslauncher.tv.ui.TouchKeys.send = { e -> dispatchKeyEvent(e) }
         if (com.glasslauncher.tv.ui.Touch.on) requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         // Each frame's length, by place (Health: the Health page and the self-tuning), on its own quiet thread.
@@ -111,7 +114,7 @@ class MainActivity : ComponentActivity() {
             com.glasslauncher.tv.ui.GlassType {
               // Swipes that no list took, as arrow presses (a tablet only).
               val swipeStep = with(androidx.compose.ui.platform.LocalDensity.current) { 90f * density }
-              androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().touchSwipes(swipeStep) { code -> sendKey(code) }) {
+              androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().mouseRoot().touchSwipes(swipeStep) { code -> sendKey(code) }) {
                 var setup by androidx.compose.runtime.remember { mutableStateOf(!app.settings.setupDone) }
                 LaunchedEffect(app.requestSetup.intValue) { if (app.requestSetup.intValue > 0) setup = true }
                 // Glassio's own accessibility service (the Home key) counts as "accessibility on", so Compose kept
@@ -302,6 +305,8 @@ class MainActivity : ComponentActivity() {
         // Another app or the TV's own screensaver in front: the screensaver on the home screen ends (as its own
         // screen does).
         com.glasslauncher.tv.saver.HomeSaver.drop()
+        // (An app opening whose animation didn't end: it isn't started later, on the way back.)
+        com.glasslauncher.tv.ui.LaunchFx.dropPending()
     }
 
     override fun onPause() {
@@ -315,6 +320,8 @@ class MainActivity : ComponentActivity() {
         // (700 ms: an ordinary page that is slow to draw stops Glassio by then; Settings went dark for a moment first.)
         window.decorView.postDelayed(seeThroughCheck, 700)
         KeyHub.homeInFront = false
+        // (The pointer at a screen's edge acts no more: the dock went on moving behind another app.)
+        com.glasslauncher.tv.ui.PointerEdges.leave()
     }
 
     override fun onDestroy() {
@@ -354,12 +361,23 @@ class MainActivity : ComponentActivity() {
         lastInput = System.currentTimeMillis(); userAt = lastInput; sleepLetGo.value = false; com.glasslauncher.tv.ui.CustomBackground.resting.value = false
     }
 
+    /** What of a mouse wakes the screensaver on the home screen (not the pointer coming in after the click that started it). */
+    private val saverWake by lazy { com.glasslauncher.tv.ui.PointerWake(40 * resources.displayMetrics.density) { com.glasslauncher.tv.saver.HomeSaver.startedAt } }
+
     override fun dispatchGenericMotionEvent(ev: android.view.MotionEvent): Boolean {
-        if (com.glasslauncher.tv.saver.HomeSaver.state.value == 1 && ev.actionMasked != android.view.MotionEvent.ACTION_HOVER_EXIT) { com.glasslauncher.tv.saver.HomeSaver.exit(); return true }
+        if (com.glasslauncher.tv.saver.HomeSaver.state.value == 1) { if (saverWake.wakes(ev)) com.glasslauncher.tv.saver.HomeSaver.exit(); return true }
+        saverWake.reset()
+        // (A real move of the mouse too, as an arrow: everything comes back for it.)
+        if (ev.isFromSource(android.view.InputDevice.SOURCE_MOUSE) && com.glasslauncher.tv.ui.Trailers.hidesAll((application as GlassApp).settings)) {
+            if (trailerWake.wakes(ev)) com.glasslauncher.tv.ui.Trailers.dockAsked.value = true
+        } else trailerWake.reset()
+        // The pointer's moves (what it rests on may take the selection) and the screen's edges (his asks).
+        com.glasslauncher.tv.ui.PointerEdges.feed(ev, window.decorView.width.toFloat(), window.decorView.height.toFloat(),
+            resources.displayMetrics.density, (application as GlassApp).settings.mouseEdges)
         return super.dispatchGenericMotionEvent(ev)
     }
 
-    private var saverDownX = 0f; private var saverDownY = 0f
+    private var saverDownX = 0f; private var saverDownY = 0f; private var saverDown = false
     /** A press of the remote made by a finger (Touch: a swipe), down and up, through the activity's own key path. */
     private fun sendKey(code: Int) {
         val t = android.os.SystemClock.uptimeMillis()
@@ -367,14 +385,29 @@ class MainActivity : ComponentActivity() {
         dispatchKeyEvent(android.view.KeyEvent(t, t, android.view.KeyEvent.ACTION_UP, code, 0))
     }
 
+    /** *Hide everything during trailers*: the mouse's first press only brings it all back (the rest of its click goes nowhere). */
+    private var trailerSwallow = false
+    private val trailerWake by lazy { com.glasslauncher.tv.ui.PointerWake(40 * resources.displayMetrics.density) { 0L } }
+
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        // (With everything hidden for a trailer, a click pressed the unseen Play or settings button: a reviewer's find.
+        // Like the remote's first arrow, the first press brings it all back.)
+        if (trailerSwallow) { if (ev.actionMasked == android.view.MotionEvent.ACTION_UP || ev.actionMasked == android.view.MotionEvent.ACTION_CANCEL) trailerSwallow = false; return true }
+        if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN && ev.isFromSource(android.view.InputDevice.SOURCE_MOUSE) &&
+            com.glasslauncher.tv.ui.Trailers.hidesAll((application as GlassApp).settings)) {
+            com.glasslauncher.tv.ui.Trailers.dockAsked.value = true; trailerSwallow = true; return true
+        }
+        if (com.glasslauncher.tv.saver.HomeSaver.state.value != 1) saverDown = false
         if (com.glasslauncher.tv.saver.HomeSaver.state.value == 1) {
             // (A tablet: the swipes are the screensaver's (the touch layer turns them into its keys); a tap ends it.)
-            if (!com.glasslauncher.tv.ui.Touch.on) { com.glasslauncher.tv.saver.HomeSaver.exit(); return true }
+            // (A mouse: a new press ends it, not the rest of the click whose Back started it.)
+            if (!com.glasslauncher.tv.ui.Touch.on) { if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN) com.glasslauncher.tv.saver.HomeSaver.exit(); return true }
             when (ev.actionMasked) {
-                android.view.MotionEvent.ACTION_DOWN -> { saverDownX = ev.x; saverDownY = ev.y }
-                android.view.MotionEvent.ACTION_UP -> if (kotlin.math.hypot(ev.x - saverDownX, ev.y - saverDownY) < 30 * resources.displayMetrics.density) { com.glasslauncher.tv.saver.HomeSaver.exit(); return true }
+                android.view.MotionEvent.ACTION_DOWN -> { saverDownX = ev.x; saverDownY = ev.y; saverDown = true }
+                // (Only a tap begun on it: the release of the click whose Back started it ended it at once.)
+                android.view.MotionEvent.ACTION_UP -> if (saverDown && kotlin.math.hypot(ev.x - saverDownX, ev.y - saverDownY) < 30 * resources.displayMetrics.density) { saverDown = false; com.glasslauncher.tv.saver.HomeSaver.exit(); return true }
             }
+            if (ev.actionMasked == android.view.MotionEvent.ACTION_UP || ev.actionMasked == android.view.MotionEvent.ACTION_CANCEL) saverDown = false
         }
         return super.dispatchTouchEvent(ev)
     }
@@ -392,6 +425,8 @@ class MainActivity : ComponentActivity() {
         // Home button service (which counts every key on the TV) the screensaver started while the tour was being read
         // or a PIN typed. Seen with keys sent past the service: it started 1.4 s after a ▶ in the tour.
         if (event.action == KeyEvent.ACTION_DOWN) { (application as GlassApp).touch(); com.glasslauncher.tv.data.Health.keyAt = android.os.SystemClock.uptimeMillis() }
+        // A TV that makes a mouse's right button Back itself, right after Glassio's own for the same press: once is enough.
+        if (com.glasslauncher.tv.ui.Touch.mouseKey(event)) return true
         // An alert drawn here (no Home button service): OK opens it, Back closes it.
         if (Notice.inApp.value != null && Notice.key(event)) return true
         // An app opening with its animation: keys wait (an arrow moved the dock under it).

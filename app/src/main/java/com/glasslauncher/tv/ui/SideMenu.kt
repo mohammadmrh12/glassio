@@ -758,7 +758,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                             val o = listOf("cinema", "original", "popup")
                             st.trailerSize = o[(o.indexOf(st.trailerSize).coerceAtLeast(0) + 1).mod(o.size)]
                         })
-                        add(Triple("Hide the dock", if (st.trailerHideDock) "On" else "Off") { st.trailerHideDock = !st.trailerHideDock })
+                        add(Triple("Hide everything", if (st.trailerHideAll) "On" else "Off") { st.trailerHideAll = !st.trailerHideAll })
                         add(Triple("Subtitles", if (st.trailerSubs) "On" else "Off") { st.trailerSubs = !st.trailerSubs })
                         if (st.trailerSubs) add(Triple("Language", java.util.Locale(st.trailerSubLang).getDisplayLanguage(com.glasslauncher.tv.data.I18n.dateLocale)) {
                             val o = listOf("en", "ar", "fr", "de", "es", "it", "tr", "fa", "ru", "pt", "hi", "ja", "ko", "zh")
@@ -953,6 +953,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                             add(Line("Icon shape", shapes.firstOrNull { it.first == st.tilesShape }?.second ?: "Square", { c -> glyph("more", c) })
                                 { st.tilesShape = shapes[(shapes.indexOfFirst { it.first == st.tilesShape } + 1).mod(shapes.size)].first })
                             if (!logo) add(Line("Plates", if (st.skinPlain) "Plain" else "With the theme", dot(st.skinPlain)) { st.skinPlain = !st.skinPlain })
+                            if (!st.dockGlassOff) add(Line("Dock glass behind them", if (st.tilesPanel) "On" else "Off", dot(st.tilesPanel)) { st.tilesPanel = !st.tilesPanel })
                         }
                         // More of the look, each seen at once behind the menu (asked for in #55: in Settings a change can't
                         // be seen until you leave). OK goes to the next choice.

@@ -251,6 +251,7 @@ Glass like glass	زجاج شفاف
 UI hidden	الواجهة مخفية
 When you leave	عند المغادرة
 Glassio is the TV screensaver	Glassio هو شاشة التوقف للتلفاز
+Search	بحث
 Screensaver on the home screen:	شاشة التوقف على الشاشة الرئيسية:
 Can't reach Home Assistant	تعذّر الوصول إلى Home Assistant
 Connecting again…	جارٍ إعادة الاتصال…
@@ -468,7 +469,6 @@ Trakt watchlist	قائمة المشاهدة في Trakt
 Allow USB debugging?	هل تسمح بتصحيح USB؟
 Always allow	السماح دائمًا
 An open lyrics database. Line by line	قاعدة بيانات مفتوحة لكلمات الأغاني. سطرًا بسطر
-Artist - Song	الفنان - الأغنية
 Artist - Song (Official Video)	الفنان - الأغنية (Official Video)
 Name - Artist	الاسم - الفنان
 Plain words with no times: the last resort	كلمات فقط بلا توقيت: الملاذ الأخير
@@ -714,6 +714,7 @@ Stable releases, or betas too	الإصدارات المستقرة، أو الت�
 Straight to the cameras page	مباشرة إلى صفحة الكاميرات
 The big glass clock over your own background	الساعة الزجاجية الكبيرة فوق خلفيتك
 The carousel moves to the next title by itself	ينتقل العرض الدوّار إلى العنوان التالي تلقائيًا
+The Home button shows the carousel's first title again	زر Home يعيد عرض العنوان الأول في العرض الدوّار
 The screensaver plays on the home screen itself: back at once	تعمل شاشة التوقف على الشاشة الرئيسية نفسها: العودة فورية
 This page's code where the search is empty	رمز هذه الصفحة حين يكون البحث فارغًا
 This page's QR code in the side menu	رمز QR لهذه الصفحة في القائمة الجانبية
@@ -804,12 +805,12 @@ OK types	OK للكتابة
 OK types  ·  hold the microphone key to speak	OK للكتابة  ·  اضغط مطولًا على زر الميكروفون للتحدث
 Play in	التشغيل في
 Popular this week	الأكثر رواجًا هذا الأسبوع
-Search	بحث
 Searched before	عمليات البحث السابقة
 Searching…	جارٍ البحث…
 Source	المصدر
 The search didn't answer	لم يستجب البحث
 any setting	أي إعداد
+Artist - Song	الفنان - الأغنية
 back to default	العودة إلى الافتراضي
 display over other apps	العرض فوق التطبيقات الأخرى
 Hello, …	مرحبًا، …
@@ -845,6 +846,8 @@ A game chosen in the widgets over another app is played there, over it (the app 
 A list of the places it can be watched in, the first of them at once (services first, then Nuvio, then Stremio), or always one app: the list comes up when that app can't open the title	قائمة بالأماكن التي يمكن المشاهدة فيها، ويُفتح أولها فورًا (الخدمات أولًا ثم Nuvio ثم Stremio)، أو تطبيق واحد دائمًا: تظهر القائمة عندما يتعذّر على ذلك التطبيق فتح العنوان
 A list of your earlier searches under the bar while it is empty: OK on one searches it again	قائمة بعمليات بحثك السابقة أسفل الشريط عندما يكون فارغًا: اضغط OK على إحداها للبحث عنها مجددًا
 A live camera in the corner, over any app	كاميرا مباشرة في الزاوية فوق أي تطبيق
+A mouse on the home screen: pushed up against the top the menu opens; pushed down against the bottom, the dock's other rows, then the Library; resting at the left or right end, the dock's apps go by	الماوس على الشاشة الرئيسية: عند دفعه نحو أعلى الشاشة تُفتح القائمة؛ وعند دفعه نحو أسفلها تظهر صفوف شريط التطبيقات الأخرى ثم المكتبة؛ وعند إبقائه عند الطرف الأيسر أو الأيمن تتوالى تطبيقات شريط التطبيقات
+A mouse's pointer resting on an app in the dock, or on the carousel, selects it; a click opens it	عند استقرار مؤشر الماوس على تطبيق في شريط التطبيقات أو على العرض الدوّار يُحدَّد؛ والنقر يفتحه
 A music app selected in the dock with nothing playing: its icon and Play. Off: its rows, or the carousel (its player still comes while its song is on)	تطبيق موسيقى محدد في شريط التطبيقات دون تشغيل شيء: أيقونته وPlay. عند الإيقاف: صفوفه أو العرض الدوّار (يظهر مشغّله أثناء تشغيل أغنيته)
 A Music icon (move, hide and change it like an app): opens the player	أيقونة الموسيقى (انقلها أو أخفها أو غيّرها كأي تطبيق): تفتح المشغّل
 A paused song goes	اختفاء الأغنية المتوقفة مؤقتًا
@@ -866,9 +869,10 @@ A soft ding-dong when it shows	رنين خفيف عند ظهوره
 A soft light over the top of each icon's plate, like polished glass: how strong it is	ضوء ناعم فوق أعلى لوح كل أيقونة، كالزجاج المصقول: مدى قوته
 A soft light over the top of each plate, like polished glass: how strong it is	ضوء ناعم أعلى كل لوحة، كالزجاج المصقول: مدى شدته
 A song name too long for the island scrolls by (off: shortened with …)	اسم الأغنية الطويل جدًا يتحرك في الجزيرة (عند الإيقاف: يُختصر بـ …)
+A song playing in a YouTube app (SmartTube, YouTube…) shows as the song and its artist: "The Weeknd - Blinding Lights (Official Video)" on TheWeekndVEVO becomes Blinding Lights · The Weeknd. Off: the video's title and channel	تظهر الأغنية التي تُشغَّل في تطبيق YouTube (مثل SmartTube وYouTube…) باسمها واسم فنانها: "The Weeknd - Blinding Lights (Official Video)" على TheWeekndVEVO يصبح Blinding Lights · The Weeknd. إيقاف: عنوان الفيديو وقناته
 A song plays under the search	تشغيل الأغنية مع بقاء البحث
 A song's words beside the player, in time with it, lighting as they are sung. Found by the song's name and artist (only those are sent, to the sources below). The player's and the island's lyrics buttons do the same	كلمات الأغنية بجانب المشغّل، متزامنة معها وتضيء أثناء غنائها. يُبحث عنها باسم الأغنية والفنان (يُرسل هذان فقط إلى المصادر أدناه). وزرّا الكلمات في المشغّل والجزيرة يؤديان الوظيفة نفسها
-A tablet: a tap is OK, a long press holds OK, a swipe moves like the arrows (applies the next time Glassio starts)	جهاز لوحي: النقر يعمل كـ OK، والضغط المطوّل كالإمساك بـ OK، والسحب يتحرك كالأسهم (يُطبَّق عند تشغيل Glassio التالي)
+A tablet: a tap is OK, a long press holds OK, a swipe moves like the arrows (applies the next time Glassio starts). A mouse (an air mouse): its click is OK, also on a TV, unless this is Off	جهاز لوحي: النقر يعمل كـ OK، والضغط المطوّل كالإمساك بـ OK، والسحب يتحرك كالأسهم (يُطبَّق عند تشغيل Glassio التالي). الماوس (أو الماوس الهوائي): نقرته تعمل كـ OK، على التلفاز أيضًا، ما لم يكن هذا الخيار على «إيقاف»
 A tall poster or a wide card with the title's backdrop. The name, the year and the rating are inside the picture, like a Continue Watching card of the Library	ملصق طولي أو بطاقة عريضة بخلفية العنوان. الاسم والسنة والتقييم داخل الصورة، مثل بطاقة متابعة المشاهدة في المكتبة
 A title here opens in its own app: Nuvio Legacy, Nuvio or Stremio (Trakt and Simkl titles: Open titles in)	يُفتح العنوان هنا في تطبيقه الخاص: Nuvio Legacy أو Nuvio أو Stremio (عناوين Trakt وSimkl: فتح العناوين في)
 A title that is on Netflix, Apple TV, Prime Video or Disney+ opens on its own page in that app, if it is installed; a title from an app's catalogs, in that app. Any other title opens as before	العنوان المتوفر على Netflix أو Apple TV أو Prime Video أو Disney+ يُفتح في صفحته داخل ذلك التطبيق إن كان مثبّتًا؛ وعنوان كتالوجات تطبيق ما يُفتح في ذلك التطبيق. أما أي عنوان آخر فيُفتح كما كان
@@ -1174,6 +1178,7 @@ Dock and app tiles (0 = square)	شريط التطبيقات ومربعات ال�
 Dock fits its apps	شريط التطبيقات بحجم تطبيقاته
 Dock from edge to edge	شريط التطبيقات من الحافة إلى الحافة
 Dock glass	زجاج شريط التطبيقات
+Dock glass behind them	زجاج شريط التطبيقات خلفها
 Dock position	موضع شريط التطبيقات
 Doesn't matter	لا يهم
 Don't show this app's channels	عدم إظهار قنوات هذا التطبيق
@@ -1207,6 +1212,7 @@ Each input as an icon: move, hide and change its icon like an app	كل مدخل 
 Each light a different colour of the picture, or all of them its main colour	كل إضاءة بلون مختلف من الصورة، أو جميعها بلونها الرئيسي
 Each light · the part of the screen it follows	كل إضاءة · جزء الشاشة الذي تتبعه
 Each music app selected in the dock: its player or its rows, and the player with nothing playing	كل تطبيق موسيقى محدد في شريط التطبيقات: مشغّله أو صفوفه، والمشغّل عند عدم تشغيل شيء
+Each notch moves the selection like the remote's arrows: along the dock and the carousel, up and down everywhere else	كل نقرة من العجلة تحرّك التحديد كأسهم جهاز التحكم: على طول شريط التطبيقات والعرض الدوّار، وللأعلى وللأسفل في كل مكان آخر
 Each press the next time (15 min … 2 h), then off: the TV goes to sleep when it ends	كل ضغطة تنتقل إلى المدة التالية (15 دقيقة … ساعتان)، ثم الإيقاف: يدخل التلفاز وضع السكون عند انتهائها
 Each profile of your Nuvio account has its own Glassio: its look, dock, catalogs, Library and Continue Watching. Glassio starts again when you change it	لكل ملف شخصي في حساب Nuvio نسخته الخاصة من Glassio: مظهره وشريط تطبيقاته وكتالوجاته ومكتبته ومتابعة المشاهدة. يبدأ Glassio من جديد عند تغييره
 Each title's own picture, or yours: a picture, photos or videos	صورة كل عنوان، أو ما تختاره: صورة أو صور أو فيديوهات
@@ -1332,6 +1338,7 @@ Glassio opens on its own after the TV turns on. The right to do so is given over
 Glassio opens when the TV starts	يفتح Glassio عند تشغيل التلفاز
 Glassio's buttons	أزرار Glassio
 Glassio's home screen, from any app	الشاشة الرئيسية لـ Glassio، من أي تطبيق
+Glassio's keyboard	لوحة مفاتيح Glassio
 Glassio's language	لغة Glassio
 Glassio's remote buttons and Hold Home (for TVs with the same kind of remote)	أزرار جهاز التحكم في Glassio والضغط المطول على Home (لأجهزة التلفاز ذات جهاز التحكم المماثل)
 Glassio's screens in this language, at once. Made by machine: tell us where the wording is wrong	شاشات Glassio بهذه اللغة فورًا. الترجمة آلية: أخبرنا بمواضع الصياغة الخاطئة
@@ -1365,9 +1372,9 @@ Hidden titles	العناوين المخفية
 Hidden titles · pick one to show it again	العناوين المخفية · اختر عنوانًا لإظهاره مجددًا
 Hidden videos	الفيديوهات المخفية
 Hidden while you browse the apps	مخفي أثناء تصفح التطبيقات
+Hide everything during trailers	إخفاء كل شيء أثناء الإعلانات التشويقية
 Hide from dock	إخفاء من شريط التطبيقات
 Hide the dock	إخفاء شريط التطبيقات
-Hide the dock during trailers	إخفاء شريط التطبيقات أثناء الإعلانات التشويقية
 Hide when complete	إخفاء عند الاكتمال
 Hide:	إخفاء:
 High (1280 px)	عالية (1280 px)
@@ -1395,6 +1402,7 @@ Home Assistant → your profile → Security → Long-lived access tokens. Easie
 Home button & recent apps	زر Home والتطبيقات الأخيرة
 Home button & start	زر Home والتشغيل
 Home button opens Glassio	زر Home يفتح Glassio
+Home goes to the first slide	زر Home يعود إلى الشريحة الأولى
 How bright the blurred card is behind the rows	درجة سطوع البطاقة المضببة خلف الصفوف
 How bright the lights are with the app's colour	درجة سطوع الإضاءات بلون التطبيق
 How bright the lights are with the poster's colour	درجة سطوع الإضاءات بلون الملصق
@@ -1600,6 +1608,7 @@ Mixed with catalogs	ممزوج مع الكتالوجات
 Mode	الوضع
 More apps make the icons smaller	كلما زادت التطبيقات صغرت الأيقونات
 More results	نتائج أكثر
+Mouse wheel	عجلة الماوس
 Move, hide and change it like an app	انقله أو أخفه أو غيّره كأي تطبيق
 Move, hide and change it like an app · OK opens the board	انقلها وأخفِها وغيّرها كأي تطبيق · OK يفتح لوحة الأدوات
 Moves each time	يتحرك في كل مرة
@@ -1791,6 +1800,7 @@ Only on the carousel: slides change only while the carousel itself is selected (
 Only the look, nothing is uploaded. Type it on another TV (Use a theme code), scan it, or copy it from Manage from phone → Look, menu & widgets.	المظهر فقط، ولا يُرفع أي شيء. اكتبه على تلفاز آخر (استخدام رمز سمة)، أو امسحه، أو انسخه من التحكم عبر الهاتف → المظهر والقائمة والأدوات.
 Only the selected one	المحددة فقط
 Only the song's name, artist and length are sent, and only to the sources that are on.	يُرسل اسم الأغنية والفنان والمدة فقط، وإلى المصادر المفعّلة فقط.
+Only the trailer stays: the top bar, the island, the title and its buttons, the dots, the dock and the small widgets step aside, with any size. An arrow brings them back. Off: everything stays, also with Cinematic and Original	يبقى الإعلان التشويقي وحده: يتنحى الشريط العلوي والجزيرة والعنوان وأزراره والنقاط وشريط التطبيقات والأدوات الصغيرة جانبًا، بأي حجم. ويعيدها أي سهم. إيقاف: يبقى كل شيء، حتى مع «سينمائي» و«الأصلي»
 Only titles that a service's app on this TV has. Titles that are on none of them are left out, also when Nuvio or Stremio could open them	العناوين المتوفرة في تطبيق خدمة على هذا التلفاز فقط. وتُستبعد العناوين غير المتوفرة في أي منها، حتى لو كان بإمكان Nuvio أو Stremio فتحها
 Only when selected	عند التحديد فقط
 Open app	فتح التطبيق
@@ -1879,6 +1889,7 @@ Plays just the videos you locked (when there are some). Also in the menu's Scree
 Plays just your favourite photos (Photos from → Favourite photos)	يعرض صورك المفضلة فقط (الصور من ← الصور المفضلة)
 Plays the first that fits	يشغّل أول ما يناسب
 PlayStation gift card (PSN, USA)	بطاقة هدية PlayStation (PSN، الولايات المتحدة)
+Pointer selects	المؤشر يحدّد
 Pop-up look	مظهر النافذة المنبثقة
 Pop-up token (optional)	الرمز المميّز للنافذة المنبثقة (اختياري)
 Popular titles of each streaming service, under your lists	العناوين الشائعة في كل خدمة بث، تحت قوائمك
@@ -1977,6 +1988,7 @@ Scan with your phone	امسح بهاتفك
 Scan with your phone and approve on nuvio.tv. This closes by itself once you approve.	امسح بهاتفك ووافق على nuvio.tv. تُغلق هذه النافذة تلقائيًا بعد موافقتك.
 Scan with your phone and press Upload a picture. This closes by itself when it arrives.	امسح بهاتفك واضغط Upload a picture. تُغلق هذه النافذة تلقائيًا عند وصول الصورة.
 Scan, then paste the Client ID from simkl.com/settings/developer under Accounts. Sign-in follows here.	امسح الرمز ثم الصق Client ID من simkl.com/settings/developer ضمن Accounts. يتبع ذلك تسجيل الدخول هنا.
+Screen edges	حواف الشاشة
 Screensaver	شاشة التوقف
 Screensaver · Also on it	شاشة التوقف · وعليها أيضًا
 Screensaver · When	شاشة التوقف · التوقيت
@@ -2198,12 +2210,13 @@ The code shown on {n}	الرمز المعروض على {n}
 The colour of the switches in Settings, and of a row while you change it	لون مفاتيح التبديل في الإعدادات، ولون الصف أثناء تغييره
 The dark shade along the left side (it keeps the clock and text readable on bright pictures)	التظليل الداكن على الجانب الأيسر (يُبقي الساعة والنص مقروءين على الصور الساطعة)
 The dark shades over the title's picture: on the left behind the logo, text and buttons, and at the bottom above the dock. Off: the picture as it is (the writing gets a soft shadow of its own)	التظليلات الداكنة فوق صورة العنوان: على اليسار خلف الشعار والنص والأزرار، وفي الأسفل فوق شريط التطبيقات. إيقاف: الصورة كما هي (ويحصل النص على ظل ناعم خاص به)
-The dock and the dots step aside while a trailer fills the page, and come back when it stops or ends (never with the window)	يتنحى شريط التطبيقات والنقاط جانبًا بينما يملأ الإعلان التشويقي الصفحة، ويعودان عند توقفه أو انتهائه (ولا يتنحيان مع النافذة أبدًا)
+The dock's glass, in its style and the look's colour, as a band behind the icons in view	زجاج شريط التطبيقات، بنمطه ولون المظهر، كشريط خلف الأيقونات الظاهرة
 The dock's order, hidden apps, its size and place, and icons you made	ترتيب شريط التطبيقات والتطبيقات المخفية وحجمه ومكانه والأيقونات التي أنشأتها
 The dots bar (and the liquid glass drops)	شريط النقاط (وقطرات الزجاج السائل)
 The folder with all your apps, in the dock. Hidden apps stay listed in Arrange apps	المجلد الذي يضم كل تطبيقاتك، في شريط التطبيقات. تبقى التطبيقات المخفية مدرجة في ترتيب التطبيقات
 The game's story in one sentence on the full-time alert	قصة المباراة في جملة واحدة على تنبيه نهاية المباراة
 The grey page, Glassio's soft coloured lights, or the carousel's picture blurred. The Music and Inputs icons' page is the same one	الصفحة الرمادية، أو إضاءة Glassio الملونة الناعمة، أو صورة العرض الدوّار بعد تضبيبها. وهي نفسها صفحة أيقونتي الموسيقى والمداخل
+The Home button shows the carousel's first title again (Continue Watching first). Off: the title it was on stays	زر Home يعيد عرض العنوان الأول في العرض الدوّار (متابعة المشاهدة أولًا). إيقاف: يبقى العنوان الذي كان عليه
 The home screen's widgets: two of the board's at random, others every few minutes, in place of the ones pinned	أدوات الشاشة الرئيسية: اثنتان من اللوحة عشوائيًا، وغيرهما كل بضع دقائق، بدلًا من المثبّتة
 The Hue bridge Glassio is paired with (each TV keeps its own lights and room)	جسر Hue المقترن به Glassio (يحتفظ كل تلفاز بإضاءاته وغرفته)
 The icon shows	ما تعرضه الأيقونة
@@ -2272,6 +2285,7 @@ The TV's app	تطبيق التلفاز
 The TV's Bluetooth: remotes, headphones, speakers and controllers	Bluetooth الخاص بالتلفاز: أجهزة التحكم وسماعات الرأس والمكبرات ووحدات التحكم
 The TV's HDMI inputs and the devices plugged into them (found by themselves, by name over HDMI-CEC)	مداخل HDMI في التلفاز والأجهزة الموصولة بها (تُكتشف تلقائيًا، بالاسم عبر HDMI-CEC)
 The TV's inputs over any app · press again to close	مداخل التلفاز فوق أي تطبيق · اضغط مرة أخرى للإغلاق
+The TV's keyboard takes only the remote: a click on the search or any place to type opens Glassio's keyboard, which takes the mouse's clicks (and the remote's arrows). Its small keyboard key goes back to the TV's	لوحة مفاتيح التلفاز لا تستجيب إلا لجهاز التحكم: النقر على البحث أو أي مكان للكتابة يفتح لوحة مفاتيح Glassio، التي تستجيب لنقرات الماوس (ولأسهم جهاز التحكم). ويعيد زر لوحة المفاتيح الصغير فيها إلى لوحة مفاتيح التلفاز
 The TV's own idle time, in any app (ADB)	مدة خمول التلفاز نفسه، في أي تطبيق (ADB)
 The TV's own music	موسيقى التلفاز نفسه
 The TV's screensaver app (	تطبيق شاشة توقف التلفاز (
@@ -2515,6 +2529,7 @@ Your YouTube videos and playlists: each one on or off	فيديوهات وقوا�
 YouTube lists	قوائم YouTube
 YouTube opens in	يُفتح YouTube في
 YouTube playlist	قائمة تشغيل YouTube
+YouTube songs by name	أغاني YouTube بأسمائها
 YouTube video	فيديو YouTube
 Zone	المنطقة
 {n} (not installed)	{n} (غير مثبّت)
@@ -2624,6 +2639,7 @@ Glassio settings	إعدادات Glassio
 Goal · Prayer	هدف · صلاة
 H {n}  L {n}	عظمى {n}  صغرى {n}
 Hello, name	مرحبًا، الاسم
+Hide everything	إخفاء كل شيء
 Icon shape	شكل الأيقونة
 Icon zoom	تكبير الأيقونة
 Icon's colour	لون الأيقونة
@@ -2754,32 +2770,34 @@ Snow	ثلج
 Snow Showers	زخات ثلج
 Thunderstorm	عاصفة رعدية
 A board of widgets over the home screen, or as the home screen itself: clock, weather with a moving sky, calendar, now playing, a live camera, Hue rooms, TV info, notes, games and more.	لوحة أدوات مصغّرة فوق الشاشة الرئيسية، أو بدلًا منها: ساعة، وطقس بسماء متحركة، وتقويم، وما يُشغَّل الآن، وكاميرا مباشرة، وغرف Hue، ومعلومات التلفاز، وملاحظات، وألعاب، والمزيد.
-A film or a series shows its wide picture with its name, year and rating; OK opens it in your app.	يعرض الفيلم أو المسلسل صورته العريضة مع اسمه وسنته وتقييمه؛ ويفتحه OK في تطبيقك.
-A remote's OK, arrows, Back and Home can no longer be given another job by mistake.	لم يعد بالإمكان إسناد مهمة أخرى إلى أزرار OK والأسهم والرجوع والرئيسية في جهاز التحكم عن طريق الخطأ.
+A click opens what is under the pointer, the right button is Back, and the wheel moves like the arrows.	النقر يفتح ما تحت المؤشر، والزر الأيمن للرجوع، والعجلة تتحرك كالأسهم.
+A mouse or an air mouse	الماوس أو الماوس الهوائي
+A song playing in a YouTube app shows as the song and its artist, with lyrics found by its length.	تظهر الأغنية التي تُشغَّل في تطبيق YouTube باسمها واسم فنانها، مع كلمات يُعثر عليها بحسب مدتها.
 A ⭐ on GitHub and sharing Glassio with friends keeps it going.	نجمة ⭐ على GitHub ومشاركة Glassio مع الأصدقاء تُبقيه مستمرًا.
 Also in Glassio 5	وأيضًا في Glassio 5
-Clean and speed up is in Recent apps too: ▼ under the apps.	التنظيف والتسريع موجود في التطبيقات الأخيرة أيضًا: ▼ أسفل التطبيقات.
 Dock → Widgets · Settings → Dock & icons · Settings → Look, menu & widgets · Settings → System	شريط التطبيقات ← الأدوات · الإعدادات ← شريط التطبيقات والأيقونات · الإعدادات ← المظهر والقائمة والأدوات · الإعدادات ← النظام
-Fourteen languages	أربع عشرة لغة
+English, Arabic, Persian and Russian letters, numbers and symbols; its small keyboard key goes back to the TV's.	أحرف إنجليزية وعربية وفارسية وروسية وأرقام ورموز؛ ويعيد زر لوحة المفاتيح الصغير فيها إلى لوحة مفاتيح التلفاز.
 Glassio is free and open source. Scan the code to see every version, report a problem or ask for a feature.	Glassio مجاني ومفتوح المصدر. امسح الرمز لرؤية كل الإصدارات أو للإبلاغ عن مشكلة أو لطلب ميزة.
 Glassio on GitHub	Glassio على GitHub
+Hide everything during trailers: only the trailer stays on screen, an arrow brings the rest back.	إخفاء كل شيء أثناء الإعلانات التشويقية: يبقى الإعلان التشويقي وحده على الشاشة، ويعيد أي سهم الباقي.
 OK  Done	OK  تم
 OK  Next  ▶	OK  التالي  ▶
-Photos and films now show one at a time on the whole widget, turning by themselves.	تُعرض الصور والأفلام الآن واحدةً تلو الأخرى على الأداة كاملةً، وتتبدّل تلقائيًا.
-Photos from Bing, Pexels, Pixabay and Unsplash, with your own keys.	صور من Bing وPexels وPixabay وUnsplash، بمفاتيحك الخاصة.
 Press ▶ to see what's new.	اضغط ▶ لرؤية الجديد.
+Pushed against the top of the screen the menu opens; against the bottom, the Library; at the sides the dock moves.	بدفعه نحو أعلى الشاشة تُفتح القائمة؛ ونحو أسفلها المكتبة؛ وعند الجانبين يتحرك شريط التطبيقات.
+Resting on an app in the dock or on the carousel selects it.	استقراره على تطبيق في شريط التطبيقات أو على العرض الدوّار يحدّده.
 Settings → About → What's new	الإعدادات ← حول ← الجديد
-Settings → Look, menu & widgets · hold OK on the Wi-Fi widget	الإعدادات → المظهر والقائمة والأدوات · اضغط مطولًا على OK على أداة Wi-Fi
-Settings → System → Language	الإعدادات ← النظام ← اللغة
+Settings → Carousel · Music & app rows · Dock & icons	الإعدادات → العرض الدوّار · الموسيقى وصفوف التطبيقات · شريط التطبيقات والأيقونات
+Settings → System → Touch	الإعدادات → النظام → اللمس
+Settings → System → Touch → Glassio's keyboard	الإعدادات → النظام → اللمس → لوحة مفاتيح Glassio
 Something wrong? Settings → About → Report a problem.	هل هناك خطأ؟ الإعدادات → حول → الإبلاغ عن مشكلة.
-Swedish is new.	أُضيفت اللغة السويدية.
 The dock as one row of icons standing on their own, with no dock behind them: square, round, wide, or the logo alone.	شريط التطبيقات كصف واحد من الأيقونات القائمة بذاتها، دون شريط خلفها: مربعة، أو دائرية، أو عريضة، أو الشعار وحده.
+The Home button can leave the carousel on the title it shows; the floating icons can have the dock's glass behind them.	يمكن لزر Home أن يُبقي العرض الدوّار على العنوان الظاهر؛ ويمكن أن يكون زجاج شريط التطبيقات خلف الأيقونات العائمة.
 The TV goes to sleep after 15 minutes to 2 hours, whatever is on screen, with a note a minute before.	يدخل التلفاز وضع السكون بعد 15 دقيقة إلى ساعتين، أيًّا كان المعروض على الشاشة، مع تنبيه قبل ذلك بدقيقة.
-The Wi-Fi widget shows a QR code your guests scan to join, once its password is saved.	تعرض أداة Wi-Fi رمز QR يمسحه ضيوفك للاتصال بالشبكة، بعد حفظ كلمة مرورها.
+The TV's keyboard takes only the remote. A click where you type now opens Glassio's own keyboard, which takes the mouse.	لوحة مفاتيح التلفاز لا تستجيب إلا لجهاز التحكم. والنقر حيث تكتب يفتح الآن لوحة مفاتيح Glassio الخاصة، التي تستجيب للماوس.
+Trailers, songs and the dock	الإعلانات التشويقية والأغاني وشريط التطبيقات
 Welcome to Glassio 5	مرحبًا بك في Glassio 5
 What's new in this version, page by page. Your setup stays as it is: each new thing is a choice.	ما الجديد في هذا الإصدار، صفحةً صفحة. إعداداتك تبقى كما هي: كل جديد هو اختيار.
 Your whole look as one short code: read it off the TV, scan it, or copy it from Manage from phone.	مظهرك كاملًا في رمز قصير واحد: اقرأه من التلفاز، أو امسحه، أو انسخه من التحكم عبر الهاتف.
-◀ past the dock's first app or ▶ past its last can open the widgets, each its own switch.	◀ بعد أول تطبيق في شريط التطبيقات أو ▶ بعد آخر تطبيق فيه يمكن أن يفتح الأدوات، ولكلٍّ منهما مفتاح تشغيل خاص.
 (not there yet: a plain ground)	(غير متوفرة بعد: خلفية سادة)
 12 hours	12 ساعة
 24 hours	24 ساعة

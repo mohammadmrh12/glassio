@@ -116,6 +116,10 @@ class HomeKeyService : AccessibilityService() {
         // (Every key on the TV passes here: someone is at the remote, also for windows whose keys never reach the home
         // screen (the cameras' page, the corner camera): the screensaver doesn't start under them.)
         (application as? GlassApp)?.touch()
+        // (Keys the home screen never gets, the TV keyboard's above all, count for the pointer too: an air mouse held while
+        // typing on the TV's keyboard drifted, and Glassio's keyboard took its place mid-word: a reviewer's find.)
+        if (event.action == KeyEvent.ACTION_DOWN && !event.isFromSource(android.view.InputDevice.SOURCE_MOUSE))
+            com.glasslauncher.tv.data.Health.keyAt = android.os.SystemClock.uptimeMillis()
         // An alert in the corner (a goal, a prayer time): OK opens it, Back closes it; other keys go on.
         if (Notice.showing && agreed() && Notice.key(event)) return true
         // The widgets over an app: Home closes them (and goes on as Home); any key keeps them up a while longer.

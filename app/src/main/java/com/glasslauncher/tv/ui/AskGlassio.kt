@@ -81,7 +81,7 @@ internal fun aboutSong(app: GlassApp): List<PopOption> {
     val tr = com.glasslauncher.tv.data.NowPlaying.track.value ?: return emptyList()
     if (!AskUi.available(app) || tr.title.isBlank()) return emptyList()
     return listOf(PopOption("About this song  ✦") {
-        val words = com.glasslauncher.tv.data.Lyrics.shown.value?.takeIf { it.first == com.glasslauncher.tv.data.Lyrics.keyOf(tr.title, tr.artist) }
+        val words = com.glasslauncher.tv.data.Lyrics.shown.value?.takeIf { it.first == com.glasslauncher.tv.data.Lyrics.keyOf(tr.lookTitle, tr.lookArtist) }
             ?.second?.lines?.joinToString("\n") { it.text }.orEmpty()
         AskUi.answer(app, tr.title + (if (tr.artist.isNotBlank()) " · " + tr.artist else ""), AskUi::home) {
             com.glasslauncher.tv.data.AiMore.songAbout(app.settings, tr.title, tr.artist, words) }

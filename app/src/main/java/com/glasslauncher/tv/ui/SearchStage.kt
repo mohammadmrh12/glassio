@@ -111,6 +111,10 @@ object SearchUi {
     val passing = mutableStateOf(false)
     /** OK on the icon was pressed: the page goes straight into typing as soon as it is there. */
     @Volatile var typeAsked = false
+    /** …and it was a mouse's click: Glassio's keyboard, not the TV's ([GlassKeys]). */
+    @Volatile var typeByMouse = false
+    /** The bar is being typed in (either keyboard): the mouse's screen edges leave the home screen alone meanwhile. */
+    @Volatile var typing = false
     /** OK on the icon: straight into typing. */
     val type = mutableIntStateOf(0)
     /** Asked for from outside its icon (the menu's row, a remote button): the page comes up and the bar is selected. */
@@ -179,8 +183,14 @@ internal fun SearchStage(app: GlassApp, s: Float, bottom: Float, leave: () -> Un
     var asked by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
     var editing by remember { mutableStateOf(false) }
+    // Typing on Glassio's keyboard (started with a mouse's click; the TV's takes only the remote), and the TV's chosen
+    // from its key (then the mouse doesn't bring Glassio's back by itself).
+    var glass by remember { mutableStateOf(false) }
+    var chosenTv by remember { mutableStateOf(false) }
+    fun startTyping(byMouse: Boolean) { glass = byMouse && st.mouseKeyboard; chosenTv = false; editing = true }
     var dialog by remember { mutableStateOf<DialogState?>(null) }
     val field = remember { FocusRequester() }
+    val fieldFocus = remember { booleanArrayOf(false) }
     val back = remember { arrayOfNulls<FocusRequester>(1) }
     val scroll = rememberScrollState()
     val tubeApp = remember(st.searchYoutube, st.searchYoutubeApp) { if (st.searchYoutube && MediaSearch.AVAILABLE) Search.youtubeApp(ctx, st) else null }
@@ -231,7 +241,8 @@ internal fun SearchStage(app: GlassApp, s: Float, bottom: Float, leave: () -> Un
         if (SearchUi.type.intValue == typeSeen[0] && !SearchUi.typeAsked) return@LaunchedEffect
         typeSeen[0] = SearchUi.type.intValue; SearchUi.typeAsked = false
         // (The page may have just been made: the bar is asked for until it takes the selection.)
-        repeat(10) { if (runCatching { SearchUi.entry.requestFocus() }.getOrDefault(false)) { editing = true; return@LaunchedEffect }; delay(40) }
+        val byMouse = SearchUi.typeByMouse; SearchUi.typeByMouse = false
+        repeat(10) { if (runCatching { SearchUi.entry.requestFocus() }.getOrDefault(false)) { startTyping(byMouse); return@LaunchedEffect }; delay(40) }
     }
     // Opened from the menu's row or a remote button: the bar is selected (asked for until it is there).
     LaunchedEffect(SearchUi.want.intValue) {
@@ -239,10 +250,23 @@ internal fun SearchStage(app: GlassApp, s: Float, bottom: Float, leave: () -> Un
         repeat(25) { if (runCatching { SearchUi.entry.requestFocus() }.getOrDefault(false)) { SearchUi.pending = false; return@LaunchedEffect }; delay(40) }
         SearchUi.pending = false
     }
-    LaunchedEffect(editing) {
-        if (editing) { repeat(8) { if (runCatching { field.requestFocus() }.getOrDefault(false)) { keyboard?.show(); return@LaunchedEffect }; delay(30) } }
+    LaunchedEffect(editing, glass) {
+        if (editing && !glass) { repeat(8) { if (runCatching { field.requestFocus() }.getOrDefault(false)) { keyboard?.show(); return@LaunchedEffect }; delay(30) } }
+        // (Glassio's keyboard: the bar keeps the selection and its keys come through it; the TV's goes.)
+        else if (editing) { keyboard?.hide(); repeat(8) { if (runCatching { SearchUi.entry.requestFocus() }.getOrDefault(false)) return@LaunchedEffect; delay(30) } }
         else keyboard?.hide()
     }
+    androidx.compose.runtime.SideEffect { SearchUi.typing = editing }
+    // The screensaver on the home screen, "Who is watching?" or a PIN coming up end the typing: a keyboard is a window
+    // of its own and stood over them, its keys still typing into the search under them (a reviewer's find).
+    val covered = com.glasslauncher.tv.saver.HomeSaver.state.value != 0 || ProfilesUi.open.value || PinUi.ask.value != null
+    LaunchedEffect(covered) { if (covered && editing) editing = false }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { SearchUi.typing = false } }
+    // The TV's keyboard up, and the mouse used: Glassio's comes in its place (GlassKeys.toGlass, from mouseRoot).
+    GlassKeys.MouseBrings(editing && !glass && !chosenTv && st.mouseKeyboard) { glass = true }
+    val kbTarget = remember { GlassKeys.Target(
+        text = { SearchUi.query.value }, set = { SearchUi.query.value = it.take(60) }, action = "Search",
+        onAction = { editing = false }, onClose = { editing = false }, onTv = { chosenTv = true; glass = false }) }
     SearchUi.busy = dialog != null
     // Leaving the search: the bar is empty the next time (Settings → Search → Start with an empty bar).
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { if (st.searchFresh) SearchUi.query.value = "" } }
@@ -509,27 +533,37 @@ internal fun SearchStage(app: GlassApp, s: Float, bottom: Float, leave: () -> Un
                     modifier = Modifier.width((430 * s).dp).height((34 * s).dp).clip(shape)
                         .background(if (skin != null) (if (lit) TileSkin.picked(skin) else skin) else if (lit) Color.White.copy(alpha = 0.94f) else Color.Black.copy(alpha = 0.34f))
                         .border((1 * s).dp, Color.White.copy(alpha = if (lit) (if (skin != null) 0.85f else 0f) else 0.30f), shape)
-                        .focusRequester(SearchUi.entry).onFocusChanged { barFocus = it.isFocused; topFocus(0, it.isFocused) }
+                        .then(with(GlassKeys) { Modifier.mouseTakes({ editing && !glass && st.mouseKeyboard }) { glass = true } })
+                        .focusRequester(SearchUi.entry).onFocusChanged {
+                            val was = barFocus
+                            barFocus = it.isFocused; topFocus(0, it.isFocused)
+                            // (Glassio's keyboard types through the bar: the selection gone from it to elsewhere (a card clicked)
+                            // ends it. Only from the bar itself: the field inside it leaving, as the TV's keyboard hands over, isn't.)
+                            if (was && !it.isFocused && editing && glass) editing = false
+                        }
                         .tvPress(onKey = { ev ->
-                            when (ev.key) {
+                            if (editing && glass) GlassKeys.key(ev, kbTarget, st) else when (ev.key) {
                                 Key.DirectionUp -> { if (ev.type == KeyEventType.KeyDown) onUp(); true }
                                 Key.DirectionDown -> { if (ev.type == KeyEventType.KeyDown) { if (rowKeys.isEmpty()) onDown() else runCatching { entry(rowKeys.first()).requestFocus() } }; true }
                                 Key.DirectionLeft, Key.DirectionRight -> true
                                 else -> false
                             }
-                        }) { editing = true }
+                        }) { startTyping(Touch.justClicked()) }
                         .padding(horizontal = (14 * s).dp)) {
                     val ink = if (skin != null) TileSkin.ink(skin) else if (lit) Color(0xFF111114) else Color.White
                     Text("⌕", color = ink.copy(alpha = 0.7f), fontSize = (15 * s).sp)
                     Spacer(Modifier.width((8 * s).dp))
                     Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                         if (query.isEmpty()) Text("Search", color = ink.copy(alpha = if (lit) 0.5f else 0.75f), fontSize = (13 * s).sp, maxLines = 1)
-                        BasicTextField(query, { query = it.take(60) }, singleLine = true, enabled = editing,
+                        if (editing && glass) TypedText(query, ink, (13 * s).sp, Modifier.fillMaxWidth())
+                        else BasicTextField(query, { query = it.take(60) }, singleLine = true, enabled = editing,
                             textStyle = TextStyle(color = ink, fontSize = (13 * s).sp), cursorBrush = SolidColor(ink),
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                             keyboardActions = KeyboardActions(onSearch = { editing = false; runCatching { SearchUi.entry.requestFocus() } }),
                             modifier = Modifier.fillMaxWidth().focusRequester(field)
-                                .onFocusChanged { if (!it.isFocused && editing) editing = false }
+                                // (Only a field that had the selection: put back as the TV's keyboard takes over from Glassio's, it
+                                // is told "not selected" once as it comes, and that ended the typing.)
+                                .onFocusChanged { val was = fieldFocus[0]; fieldFocus[0] = it.isFocused; if (was && !it.isFocused && editing && !glass) editing = false }
                                 .onPreviewKeyEvent { ev ->
                                     // Out of the typing: Back (after the keyboard's own Back), or ▼ once it has gone.
                                     // (▼ goes straight on to the first row: it took one press to leave the typing and a second to move.)
@@ -545,6 +579,7 @@ internal fun SearchStage(app: GlassApp, s: Float, bottom: Float, leave: () -> Un
                     }
                     if (query.isNotEmpty() && !editing) Text("OK types", color = ink.copy(alpha = 0.45f), fontSize = (9 * s).sp)
                 }
+                if (editing && glass) GlassKeys.Board(kbTarget)
                 Spacer(Modifier.height((8 * s).dp))
                 if (rowKeys.isEmpty() || note.isNotBlank()) Text(note.ifBlank { if (query.isBlank()) "OK types  ·  hold the microphone key to speak" else "" },
                     color = Color.White.copy(alpha = 0.88f), fontSize = (10 * s).sp, fontWeight = FontWeight.Medium, style = androidx.compose.material3.LocalTextStyle.current.copy(shadow = lift))

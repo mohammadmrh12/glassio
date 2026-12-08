@@ -251,6 +251,7 @@ Glass like glass	شیشه‌ی شفاف
 UI hidden	رابط کاربری پنهان است
 When you leave	وقتی بیرون می‌روید
 Glassio is the TV screensaver	Glassio محافظ صفحه‌ی تلویزیون است
+Search	جستجو
 Screensaver on the home screen:	محافظ صفحه در صفحه‌ی اصلی:
 Can't reach Home Assistant	Home Assistant در دسترس نیست
 Connecting again…	در حال اتصال دوباره…
@@ -469,7 +470,6 @@ Trakt watchlist	فهرست تماشای Trakt
 Allow USB debugging?	اشکال‌زدایی USB مجاز شود؟
 Always allow	همیشه اجازه داده شود
 An open lyrics database. Line by line	پایگاه داده‌ی آزاد متن آهنگ. خط به خط
-Artist - Song	خواننده - آهنگ
 Artist - Song (Official Video)	خواننده - آهنگ (Official Video)
 Name - Artist	نام - خواننده
 Plain words with no times: the last resort	متن ساده بدون زمان‌بندی: آخرین چاره
@@ -716,6 +716,7 @@ Stable releases, or betas too	نسخه‌های پایدار، یا بتا هم
 Straight to the cameras page	مستقیم به صفحهٔ دوربین‌ها
 The big glass clock over your own background	ساعت شیشه‌ای بزرگ روی پس‌زمینهٔ خودتان
 The carousel moves to the next title by itself	کاروسل خودش به عنوان بعدی می‌رود
+The Home button shows the carousel's first title again	دکمه‌ی Home دوباره اولین عنوان کاروسل را نشان می‌دهد
 The screensaver plays on the home screen itself: back at once	محافظ صفحه روی خود صفحهٔ اصلی پخش می‌شود: بازگشت فوری
 This page's code where the search is empty	کد این صفحه وقتی جستجو خالی است
 This page's QR code in the side menu	کد QR این صفحه در منوی کناری
@@ -806,12 +807,12 @@ OK types	OK برای نوشتن
 OK types  ·  hold the microphone key to speak	OK برای نوشتن  ·  نگه داشتن دکمه‌ی میکروفون برای صحبت
 Play in	پخش در
 Popular this week	محبوب‌های این هفته
-Search	جستجو
 Searched before	جستجوهای قبلی
 Searching…	در حال جستجو…
 Source	منبع
 The search didn't answer	جستجو پاسخی نداد
 any setting	هر تنظیم
+Artist - Song	خواننده - آهنگ
 back to default	بازگشت به پیش‌فرض
 display over other apps	نمایش روی برنامه‌های دیگر
 Hello, …	سلام، …
@@ -847,6 +848,8 @@ A game chosen in the widgets over another app is played there, over it (the app 
 A list of the places it can be watched in, the first of them at once (services first, then Nuvio, then Stremio), or always one app: the list comes up when that app can't open the title	فهرستی از جاهایی که می‌شود تماشا کرد و اولی بلافاصله باز می‌شود (اول سرویس‌ها، بعد Nuvio، بعد Stremio)، یا همیشه یک برنامه: فهرست وقتی نشان داده می‌شود که آن برنامه نتواند عنوان را باز کند
 A list of your earlier searches under the bar while it is empty: OK on one searches it again	فهرست جستجوهای قبلی زیر نوار وقتی خالی است: با OK روی هر کدام دوباره جستجو می‌شود
 A live camera in the corner, over any app	دوربین زنده در گوشه، روی هر برنامه‌ای
+A mouse on the home screen: pushed up against the top the menu opens; pushed down against the bottom, the dock's other rows, then the Library; resting at the left or right end, the dock's apps go by	ماوس در صفحه‌ی اصلی: با فشار به بالای صفحه منو باز می‌شود؛ با فشار به پایین صفحه، ردیف‌های دیگر داک و سپس کتابخانه؛ با ماندن در لبه‌ی چپ یا راست، برنامه‌های داک یکی‌یکی رد می‌شوند
+A mouse's pointer resting on an app in the dock, or on the carousel, selects it; a click opens it	وقتی نشانگر ماوس روی برنامه‌ای در داک یا روی کاروسل بماند، آن را انتخاب می‌کند؛ کلیک آن را باز می‌کند
 A music app selected in the dock with nothing playing: its icon and Play. Off: its rows, or the carousel (its player still comes while its song is on)	برنامه‌ی موسیقی انتخاب‌شده در داک وقتی چیزی پخش نمی‌شود: آیکون و پخش. خاموش: ردیف‌هایش یا کاروسل (پخش‌کننده‌اش تا زمانی که آهنگ پخش می‌شود می‌آید)
 A Music icon (move, hide and change it like an app): opens the player	آیکون موسیقی (مثل یک برنامه جابه‌جا، پنهان و تغییرش دهید): پخش‌کننده را باز می‌کند
 A paused song goes	آهنگ متوقف‌شده می‌رود
@@ -868,9 +871,10 @@ A soft ding-dong when it shows	صدای زنگ ملایم هنگام نمایش
 A soft light over the top of each icon's plate, like polished glass: how strong it is	نوری نرم روی بالای صفحه‌ی هر آیکون، مانند شیشه‌ی صیقلی: میزان شدت آن
 A soft light over the top of each plate, like polished glass: how strong it is	نوری ملایم بر بالای هر زمینه، مثل شیشه‌ی صیقلی: میزان شدت آن
 A song name too long for the island scrolls by (off: shortened with …)	نام آهنگ بلند در جزیره حرکت می‌کند (خاموش: با … کوتاه می‌شود)
+A song playing in a YouTube app (SmartTube, YouTube…) shows as the song and its artist: "The Weeknd - Blinding Lights (Official Video)" on TheWeekndVEVO becomes Blinding Lights · The Weeknd. Off: the video's title and channel	آهنگی که در یک برنامه‌ی YouTube (SmartTube، YouTube…) پخش می‌شود با نام آهنگ و خواننده‌اش نشان داده می‌شود: "The Weeknd - Blinding Lights (Official Video)" در TheWeekndVEVO می‌شود Blinding Lights · The Weeknd. خاموش: عنوان ویدیو و کانال
 A song plays under the search	پخش آهنگ زیر جستجو
 A song's words beside the player, in time with it, lighting as they are sung. Found by the song's name and artist (only those are sent, to the sources below). The player's and the island's lyrics buttons do the same	متن آهنگ کنار پخش‌کننده و هم‌زمان با آن، با روشن شدن کلمات هنگام خوانده شدن. بر اساس نام و خواننده‌ی آهنگ پیدا می‌شود (فقط همین‌ها به منابع زیر فرستاده می‌شود). دکمه‌های متن آهنگ در پخش‌کننده و جزیره هم همین کار را می‌کنند
-A tablet: a tap is OK, a long press holds OK, a swipe moves like the arrows (applies the next time Glassio starts)	تبلت: ضربه مثل OK، نگه‌داشتن مثل نگه‌داشتن OK، کشیدن مثل کلیدهای جهت حرکت می‌کند (از اجرای بعدی Glassio)
+A tablet: a tap is OK, a long press holds OK, a swipe moves like the arrows (applies the next time Glassio starts). A mouse (an air mouse): its click is OK, also on a TV, unless this is Off	تبلت: ضربه مثل OK، نگه‌داشتن مثل نگه‌داشتن OK، کشیدن مثل کلیدهای جهت حرکت می‌کند (از اجرای بعدی Glassio). ماوس (ماوس هوایی): کلیک آن مثل OK است، روی تلویزیون هم، مگر اینکه این گزینه خاموش باشد
 A tall poster or a wide card with the title's backdrop. The name, the year and the rating are inside the picture, like a Continue Watching card of the Library	پوستر عمودی یا کارت پهن با تصویر زمینه‌ی عنوان. نام، سال و امتیاز درون تصویر هستند، مثل کارت ادامه تماشا در کتابخانه
 A title here opens in its own app: Nuvio Legacy, Nuvio or Stremio (Trakt and Simkl titles: Open titles in)	عنوان اینجا در برنامه‌ی خودش باز می‌شود: Nuvio Legacy، Nuvio یا Stremio (عنوان‌های Trakt و Simkl: باز کردن عنوان‌ها در)
 A title that is on Netflix, Apple TV, Prime Video or Disney+ opens on its own page in that app, if it is installed; a title from an app's catalogs, in that app. Any other title opens as before	عنوانی که در Netflix، Apple TV، Prime Video یا Disney+ باشد، اگر برنامه نصب باشد در صفحه‌ی خودش در همان برنامه باز می‌شود؛ عنوان کاتالوگ یک برنامه هم در همان برنامه. بقیه مثل قبل باز می‌شوند
@@ -1176,6 +1180,7 @@ Dock and app tiles (0 = square)	داک و کاشی‌های برنامه (0 = م
 Dock fits its apps	داک اندازه‌ی برنامه‌هایش می‌شود
 Dock from edge to edge	داک از لبه تا لبه
 Dock glass	شیشه‌ی داک
+Dock glass behind them	شیشه‌ی داک پشت آن‌ها
 Dock position	جای داک
 Doesn't matter	فرقی ندارد
 Don't show this app's channels	کانال‌های این برنامه نمایش داده نشود
@@ -1209,6 +1214,7 @@ Each input as an icon: move, hide and change its icon like an app	هر ورود�
 Each light a different colour of the picture, or all of them its main colour	هر چراغ یک رنگ متفاوت تصویر، یا همه رنگ اصلی آن
 Each light · the part of the screen it follows	هر چراغ · بخشی از صفحه که دنبال می‌کند
 Each music app selected in the dock: its player or its rows, and the player with nothing playing	هر برنامه‌ی موسیقی انتخاب‌شده در داک: پخش‌کننده یا ردیف‌هایش، و پخش‌کننده وقتی چیزی پخش نمی‌شود
+Each notch moves the selection like the remote's arrows: along the dock and the carousel, up and down everywhere else	هر پله‌ی چرخ، انتخاب را مثل کلیدهای جهت ریموت جابه‌جا می‌کند: در طول داک و کاروسل، و در جاهای دیگر بالا و پایین
 Each press the next time (15 min … 2 h), then off: the TV goes to sleep when it ends	با هر فشار زمان بعدی (15 دقیقه … 2 ساعت)، سپس خاموش: با پایان آن تلویزیون به خواب می‌رود
 Each profile of your Nuvio account has its own Glassio: its look, dock, catalogs, Library and Continue Watching. Glassio starts again when you change it	هر پروفایل حساب Nuvio، Glassio خودش را دارد: ظاهر، داک، کاتالوگ‌ها، کتابخانه و ادامه تماشا. با تغییر آن، Glassio دوباره شروع می‌شود
 Each title's own picture, or yours: a picture, photos or videos	تصویر هر عنوان، یا مال شما: یک تصویر، عکس‌ها یا ویدیوها
@@ -1334,6 +1340,7 @@ Glassio opens on its own after the TV turns on. The right to do so is given over
 Glassio opens when the TV starts	Glassio با شروع تلویزیون باز می‌شود
 Glassio's buttons	دکمه‌های Glassio
 Glassio's home screen, from any app	صفحه‌ی اصلی Glassio، از هر برنامه
+Glassio's keyboard	صفحه‌کلید Glassio
 Glassio's language	زبان Glassio
 Glassio's remote buttons and Hold Home (for TVs with the same kind of remote)	دکمه‌های ریموت Glassio و نگه داشتن Home (برای تلویزیون‌هایی با همین نوع ریموت)
 Glassio's screens in this language, at once. Made by machine: tell us where the wording is wrong	صفحه‌های Glassio به این زبان، بی‌درنگ. ترجمه‌ی ماشینی: بگویید کجا عبارت نادرست است
@@ -1367,9 +1374,9 @@ Hidden titles	عنوان‌های پنهان
 Hidden titles · pick one to show it again	عنوان‌های پنهان · یکی را انتخاب کنید تا دوباره نمایش داده شود
 Hidden videos	ویدیوهای پنهان
 Hidden while you browse the apps	هنگام مرور برنامه‌ها پنهان است
+Hide everything during trailers	پنهان کردن همه‌چیز هنگام تریلر
 Hide from dock	پنهان کردن از داک
 Hide the dock	پنهان کردن داک
-Hide the dock during trailers	پنهان کردن داک هنگام تریلر
 Hide when complete	پنهان کردن وقتی کامل شد
 Hide:	پنهان کردن:
 High (1280 px)	بالا (1280 px)
@@ -1397,6 +1404,7 @@ Home Assistant → your profile → Security → Long-lived access tokens. Easie
 Home button & recent apps	دکمه‌ی Home و برنامه‌های اخیر
 Home button & start	دکمه‌ی Home و شروع
 Home button opens Glassio	دکمه‌ی Home، Glassio را باز می‌کند
+Home goes to the first slide	دکمه‌ی Home به اسلاید اول برمی‌گردد
 How bright the blurred card is behind the rows	روشنایی کارت محو پشت ردیف‌ها
 How bright the lights are with the app's colour	روشنایی چراغ‌ها با رنگ برنامه
 How bright the lights are with the poster's colour	روشنایی چراغ‌ها با رنگ پوستر
@@ -1600,6 +1608,7 @@ Mixed with catalogs	ترکیب با کاتالوگ‌ها
 Mode	حالت
 More apps make the icons smaller	برنامه‌ی بیشتر یعنی آیکون‌های کوچک‌تر
 More results	نتیجه‌های بیشتر
+Mouse wheel	چرخ ماوس
 Move, hide and change it like an app	مثل برنامه جابه‌جا، پنهان و تغییرش دهید
 Move, hide and change it like an app · OK opens the board	مانند یک برنامه جابه‌جا، پنهان و تغییرش دهید · OK تابلو را باز می‌کند
 Moves each time	هر بار جابه‌جا می‌شود
@@ -1791,6 +1800,7 @@ Only on the carousel: slides change only while the carousel itself is selected (
 Only the look, nothing is uploaded. Type it on another TV (Use a theme code), scan it, or copy it from Manage from phone → Look, menu & widgets.	فقط ظاهر، چیزی بارگذاری نمی‌شود. آن را روی تلویزیون دیگری وارد کنید (استفاده از کد تم)، اسکن کنید، یا از مدیریت از گوشی → ظاهر، منو و ابزارک‌ها کپی کنید.
 Only the selected one	فقط انتخاب‌شده
 Only the song's name, artist and length are sent, and only to the sources that are on.	فقط نام، خواننده و طول آهنگ فرستاده می‌شود، آن هم فقط به منابع روشن.
+Only the trailer stays: the top bar, the island, the title and its buttons, the dots, the dock and the small widgets step aside, with any size. An arrow brings them back. Off: everything stays, also with Cinematic and Original	فقط تریلر می‌ماند: نوار بالا، جزیره، عنوان و دکمه‌هایش، نقطه‌ها، داک و ابزارک‌های کوچک کنار می‌روند، در هر اندازه‌ای. یک کلید جهت آن‌ها را برمی‌گرداند. خاموش: همه‌چیز می‌ماند، با «سینمایی» و «اصلی» هم
 Only titles that a service's app on this TV has. Titles that are on none of them are left out, also when Nuvio or Stremio could open them	فقط عنوان‌هایی که برنامه‌ی یک سرویس روی این تلویزیون دارد. عنوان‌هایی که در هیچ‌کدام نیستند حذف می‌شوند، حتی اگر Nuvio یا Stremio بتواند آن‌ها را باز کند
 Only when selected	فقط وقتی انتخاب شده
 Open app	باز کردن برنامه
@@ -1879,6 +1889,7 @@ Plays just the videos you locked (when there are some). Also in the menu's Scree
 Plays just your favourite photos (Photos from → Favourite photos)	فقط عکس‌های موردعلاقه‌ی شما را نشان می‌دهد (عکس‌ها از ← عکس‌های موردعلاقه)
 Plays the first that fits	اولین مناسب را پخش می‌کند
 PlayStation gift card (PSN, USA)	کارت هدیه‌ی PlayStation (PSN، آمریکا)
+Pointer selects	انتخاب با نشانگر
 Pop-up look	ظاهر پنجره‌ی بازشو
 Pop-up token (optional)	توکن پنجره‌ی بازشو (اختیاری)
 Popular titles of each streaming service, under your lists	عنوان‌های محبوب هر سرویس پخش، زیر فهرست‌های شما
@@ -1977,6 +1988,7 @@ Scan with your phone	با گوشی اسکن کنید
 Scan with your phone and approve on nuvio.tv. This closes by itself once you approve.	با گوشی اسکن کنید و در nuvio.tv تأیید کنید. بعد از تأیید خودش بسته می‌شود.
 Scan with your phone and press Upload a picture. This closes by itself when it arrives.	با گوشی اسکن کنید و Upload a picture را بزنید. وقتی رسید خودش بسته می‌شود.
 Scan, then paste the Client ID from simkl.com/settings/developer under Accounts. Sign-in follows here.	اسکن کنید، سپس Client ID را از simkl.com/settings/developer در بخش Accounts بچسبانید. ورود در ادامه همین‌جاست.
+Screen edges	لبه‌های صفحه
 Screensaver	محافظ صفحه
 Screensaver · Also on it	محافظ صفحه · همچنین روی آن
 Screensaver · When	محافظ صفحه · چه زمانی
@@ -2199,12 +2211,13 @@ The code shown on {n}	کدی که روی {n} نشان داده می‌شود
 The colour of the switches in Settings, and of a row while you change it	رنگ سوئیچ‌ها در تنظیمات، و رنگ ردیف هنگام تغییر آن
 The dark shade along the left side (it keeps the clock and text readable on bright pictures)	سایه‌ی تیره در سمت چپ (ساعت و متن را روی تصاویر روشن خوانا نگه می‌دارد)
 The dark shades over the title's picture: on the left behind the logo, text and buttons, and at the bottom above the dock. Off: the picture as it is (the writing gets a soft shadow of its own)	سایه‌های تیره روی تصویر عنوان: سمت چپ پشت لوگو، متن و دکمه‌ها، و پایین بالای داک. خاموش: تصویر همان‌طور که هست (نوشته سایه‌ی ملایم خودش را می‌گیرد)
-The dock and the dots step aside while a trailer fills the page, and come back when it stops or ends (never with the window)	وقتی تریلر صفحه را پر می‌کند داک و نقطه‌ها کنار می‌روند و با توقف یا پایان برمی‌گردند (هرگز با پنجره)
+The dock's glass, in its style and the look's colour, as a band behind the icons in view	شیشه‌ی داک، با سبک خودش و رنگ ظاهر، به‌صورت نواری پشت آیکون‌های پیدا
 The dock's order, hidden apps, its size and place, and icons you made	ترتیب داک، برنامه‌های پنهان، اندازه و جای آن، و آیکون‌هایی که ساخته‌اید
 The dots bar (and the liquid glass drops)	نوار نقطه‌ها (و قطره‌های شیشه‌ی مایع)
 The folder with all your apps, in the dock. Hidden apps stay listed in Arrange apps	پوشه‌ی همه‌ی برنامه‌ها، در داک. برنامه‌های پنهان در چیدن برنامه‌ها فهرست می‌مانند
 The game's story in one sentence on the full-time alert	داستان بازی در یک جمله روی هشدار پایان بازی
 The grey page, Glassio's soft coloured lights, or the carousel's picture blurred. The Music and Inputs icons' page is the same one	صفحه‌ی خاکستری، نورهای رنگی ملایم Glassio، یا تصویر محو کاروسل. صفحه‌ی آیکون‌های موسیقی و ورودی‌ها هم همین است
+The Home button shows the carousel's first title again (Continue Watching first). Off: the title it was on stays	دکمه‌ی Home دوباره اولین عنوان کاروسل را نشان می‌دهد (اول ادامه تماشا). خاموش: عنوانی که روی آن بود می‌ماند
 The home screen's widgets: two of the board's at random, others every few minutes, in place of the ones pinned	ابزارک‌های صفحه‌ی اصلی: دو تا از تابلو به‌صورت تصادفی، و بقیه هر چند دقیقه، به‌جای سنجاق‌شده‌ها
 The Hue bridge Glassio is paired with (each TV keeps its own lights and room)	پل Hue که Glassio با آن جفت شده (هر تلویزیون چراغ‌ها و اتاق خودش را نگه می‌دارد)
 The icon shows	آیکون نشان می‌دهد
@@ -2273,6 +2286,7 @@ The TV's app	برنامه‌ی تلویزیون
 The TV's Bluetooth: remotes, headphones, speakers and controllers	Bluetooth تلویزیون: ریموت‌ها، هدفون‌ها، بلندگوها و دسته‌ها
 The TV's HDMI inputs and the devices plugged into them (found by themselves, by name over HDMI-CEC)	ورودی‌های HDMI تلویزیون و دستگاه‌های وصل‌شده به آن‌ها (خودکار، با نام از طریق HDMI-CEC پیدا می‌شوند)
 The TV's inputs over any app · press again to close	ورودی‌های تلویزیون روی هر برنامه · دوباره بزنید تا بسته شود
+The TV's keyboard takes only the remote: a click on the search or any place to type opens Glassio's keyboard, which takes the mouse's clicks (and the remote's arrows). Its small keyboard key goes back to the TV's	صفحه‌کلید تلویزیون فقط ریموت را می‌پذیرد: کلیک روی جستجو یا هر جای تایپ، صفحه‌کلید Glassio را باز می‌کند که کلیک‌های ماوس (و کلیدهای جهت ریموت) را می‌پذیرد. دکمه‌ی کوچک صفحه‌کلید آن به صفحه‌کلید تلویزیون برمی‌گردد
 The TV's own idle time, in any app (ADB)	زمان بی‌کاری خود تلویزیون، در هر برنامه (ADB)
 The TV's own music	موسیقی خود تلویزیون
 The TV's screensaver app (	برنامه‌ی محافظ صفحه‌ی تلویزیون (
@@ -2517,6 +2531,7 @@ Your YouTube videos and playlists: each one on or off	ویدیوها و فهرس
 YouTube lists	فهرست‌های YouTube
 YouTube opens in	YouTube باز می‌شود در
 YouTube playlist	فهرست پخش YouTube
+YouTube songs by name	آهنگ‌های YouTube با نامشان
 YouTube video	ویدیوی YouTube
 Zone	منطقه
 {n} (not installed)	{n} (نصب نیست)
@@ -2626,6 +2641,7 @@ Glassio settings	تنظیمات Glassio
 Goal · Prayer	گل · نماز
 H {n}  L {n}	بیشینه {n}  کمینه {n}
 Hello, name	سلام، نام
+Hide everything	پنهان کردن همه‌چیز
 Icon shape	شکل آیکون
 Icon zoom	بزرگ‌نمایی آیکون
 Icon's colour	رنگ آیکون
@@ -2756,32 +2772,34 @@ Snow	برف
 Snow Showers	رگبار برف
 Thunderstorm	رعد و برق
 A board of widgets over the home screen, or as the home screen itself: clock, weather with a moving sky, calendar, now playing, a live camera, Hue rooms, TV info, notes, games and more.	تابلویی از ابزارک‌ها روی صفحه اصلی، یا به جای خود صفحه اصلی: ساعت، آب‌وهوا با آسمان متحرک، تقویم، در حال پخش، دوربین زنده، اتاق‌های Hue، اطلاعات تلویزیون، یادداشت، بازی و بیشتر.
-A film or a series shows its wide picture with its name, year and rating; OK opens it in your app.	فیلم یا سریال تصویر عریض خود را با نام، سال و امتیازش نشان می‌دهد؛ OK آن را در برنامه‌ی شما باز می‌کند.
-A remote's OK, arrows, Back and Home can no longer be given another job by mistake.	دیگر نمی‌توان OK، پیکان‌ها، Back و Home کنترل را به اشتباه به کار دیگری داد.
+A click opens what is under the pointer, the right button is Back, and the wheel moves like the arrows.	کلیک آنچه را زیر نشانگر است باز می‌کند، دکمه‌ی راست Back است و چرخ مثل کلیدهای جهت حرکت می‌کند.
+A mouse or an air mouse	ماوس یا ماوس هوایی
+A song playing in a YouTube app shows as the song and its artist, with lyrics found by its length.	آهنگی که در یک برنامه‌ی YouTube پخش می‌شود با نام آهنگ و خواننده‌اش نشان داده می‌شود، با متنی که بر اساس مدتش پیدا می‌شود.
 A ⭐ on GitHub and sharing Glassio with friends keeps it going.	یک ⭐ در GitHub و معرفی Glassio به دوستان، آن را زنده نگه می‌دارد.
 Also in Glassio 5	همچنین در Glassio 5
-Clean and speed up is in Recent apps too: ▼ under the apps.	پاک‌سازی و افزایش سرعت در برنامه‌های اخیر هم هست: ▼ زیر برنامه‌ها.
 Dock → Widgets · Settings → Dock & icons · Settings → Look, menu & widgets · Settings → System	داک ← ابزارک‌ها · تنظیمات ← داک و آیکون‌ها · تنظیمات ← ظاهر، منو و ابزارک‌ها · تنظیمات ← سیستم
-Fourteen languages	چهارده زبان
+English, Arabic, Persian and Russian letters, numbers and symbols; its small keyboard key goes back to the TV's.	حروف انگلیسی، عربی، فارسی و روسی، عددها و نمادها؛ دکمه‌ی کوچک صفحه‌کلید آن به صفحه‌کلید تلویزیون برمی‌گردد.
 Glassio is free and open source. Scan the code to see every version, report a problem or ask for a feature.	Glassio رایگان و متن‌باز است. کد را اسکن کنید تا همه‌ی نسخه‌ها را ببینید، مشکلی گزارش دهید یا قابلیتی بخواهید.
 Glassio on GitHub	Glassio در GitHub
+Hide everything during trailers: only the trailer stays on screen, an arrow brings the rest back.	پنهان کردن همه‌چیز هنگام تریلر: فقط تریلر روی صفحه می‌ماند و یک کلید جهت بقیه را برمی‌گرداند.
 OK  Done	OK  انجام شد
 OK  Next  ▶	OK  بعدی  ▶
-Photos and films now show one at a time on the whole widget, turning by themselves.	عکس‌ها و فیلم‌ها اکنون یکی‌یکی روی کل ابزارک نمایش داده می‌شوند و خودکار عوض می‌شوند.
-Photos from Bing, Pexels, Pixabay and Unsplash, with your own keys.	عکس از Bing، Pexels، Pixabay و Unsplash، با کلیدهای خودتان.
 Press ▶ to see what's new.	برای دیدن تازه‌ها ▶ را بزنید.
+Pushed against the top of the screen the menu opens; against the bottom, the Library; at the sides the dock moves.	با فشار به بالای صفحه منو باز می‌شود؛ به پایین، کتابخانه؛ در کناره‌ها داک حرکت می‌کند.
+Resting on an app in the dock or on the carousel selects it.	ماندن روی برنامه‌ای در داک یا روی کاروسل آن را انتخاب می‌کند.
 Settings → About → What's new	تنظیمات ← درباره ← تازه‌ها
-Settings → Look, menu & widgets · hold OK on the Wi-Fi widget	تنظیمات → ظاهر، منو و ابزارک‌ها · روی ابزارک Wi-Fi OK را نگه دارید
-Settings → System → Language	تنظیمات ← سیستم ← زبان
+Settings → Carousel · Music & app rows · Dock & icons	تنظیمات → کاروسل · موسیقی و ردیف‌های برنامه · داک و آیکون‌ها
+Settings → System → Touch	تنظیمات → سیستم → لمس
+Settings → System → Touch → Glassio's keyboard	تنظیمات → سیستم → لمس → صفحه‌کلید Glassio
 Something wrong? Settings → About → Report a problem.	مشکلی هست؟ تنظیمات ← درباره ← گزارش مشکل.
-Swedish is new.	سوئدی اضافه شد.
 The dock as one row of icons standing on their own, with no dock behind them: square, round, wide, or the logo alone.	داک به‌شکل یک ردیف آیکون مستقل، بدون داک پشتشان: مربع، گرد، پهن، یا فقط لوگو.
+The Home button can leave the carousel on the title it shows; the floating icons can have the dock's glass behind them.	دکمه‌ی Home می‌تواند کاروسل را روی عنوانی که نشان می‌دهد نگه دارد؛ آیکون‌های شناور می‌توانند شیشه‌ی داک را پشت خود داشته باشند.
 The TV goes to sleep after 15 minutes to 2 hours, whatever is on screen, with a note a minute before.	تلویزیون پس از 15 دقیقه تا 2 ساعت به خواب می‌رود، هر چه روی صفحه باشد، با اعلانی یک دقیقه پیش از آن.
-The Wi-Fi widget shows a QR code your guests scan to join, once its password is saved.	ابزارک Wi-Fi یک کد QR نشان می‌دهد که مهمان‌هایتان برای اتصال اسکن می‌کنند، پس از ذخیره‌ی رمز آن.
+The TV's keyboard takes only the remote. A click where you type now opens Glassio's own keyboard, which takes the mouse.	صفحه‌کلید تلویزیون فقط ریموت را می‌پذیرد. حالا کلیک در جای تایپ، صفحه‌کلید خود Glassio را باز می‌کند که ماوس را می‌پذیرد.
+Trailers, songs and the dock	تریلرها، آهنگ‌ها و داک
 Welcome to Glassio 5	به Glassio 5 خوش آمدید
 What's new in this version, page by page. Your setup stays as it is: each new thing is a choice.	تازه‌های این نسخه، صفحه به صفحه. تنظیمات شما همان‌طور می‌ماند: هر چیز تازه یک انتخاب است.
 Your whole look as one short code: read it off the TV, scan it, or copy it from Manage from phone.	کل ظاهر شما در یک کد کوتاه: آن را از روی تلویزیون بخوانید، اسکن کنید، یا از مدیریت از گوشی کپی کنید.
-◀ past the dock's first app or ▶ past its last can open the widgets, each its own switch.	◀ پیش از اولین برنامه‌ی داک یا ▶ پس از آخرینش می‌تواند ابزارک‌ها را باز کند، هر کدام با کلید جداگانه.
 (not there yet: a plain ground)	(هنوز نیست: زمینه‌ی ساده)
 12 hours	12 ساعته
 24 hours	24 ساعته

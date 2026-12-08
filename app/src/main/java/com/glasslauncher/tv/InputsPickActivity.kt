@@ -60,11 +60,15 @@ import kotlinx.coroutines.withContext
  * lights, like the What's new tour's (his choice): the same look over any app.
  */
 class InputsPickActivity : ComponentActivity() {
+    // (A TV's own Back for the mouse's right button and mouseRoot's: one of the two only, as in MainActivity.)
+    @android.annotation.SuppressLint("RestrictedApi") // a plain Activity override; lint misreads the androidx stub (as MainActivity)
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean =
+        com.glasslauncher.tv.ui.Touch.mouseKey(event) || super.dispatchKeyEvent(event)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         showing = this
         val app = application as GlassApp
-        setContent { com.glasslauncher.tv.ui.GlassType { InputsPick(app) { close() } } }
+        setContent { com.glasslauncher.tv.ui.GlassType { com.glasslauncher.tv.ui.MouseRoot { InputsPick(app) { close() } } } }
     }
 
     fun close() { if (!isFinishing) { finish(); @Suppress("DEPRECATION") overridePendingTransition(0, android.R.anim.fade_out) } }

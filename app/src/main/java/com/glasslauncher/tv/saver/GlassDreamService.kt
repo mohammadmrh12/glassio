@@ -63,9 +63,18 @@ class GlassDreamService : DreamService(), LifecycleOwner, SavedStateRegistryOwne
         if (event.action == android.view.KeyEvent.ACTION_DOWN) wakeUp()
         return true
     }
-    override fun dispatchGenericMotionEvent(event: android.view.MotionEvent): Boolean { wakeUp(); return true }
+    // A mouse: a press, the wheel or the pointer really moved wakes the TV (an air mouse trembles; the pointer comes in after
+    // a click). A press is a touch event here (the screensaver takes keys: its window gets them).
+    @Volatile private var dreamAt = 0L
+    private val wake by lazy { com.glasslauncher.tv.ui.PointerWake(40 * resources.displayMetrics.density) { dreamAt } }
+    override fun dispatchGenericMotionEvent(event: android.view.MotionEvent): Boolean { if (wake.wakes(event)) wakeUp(); return true }
+    override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
+        if (com.glasslauncher.tv.ui.Touch.on) return super.dispatchTouchEvent(event)
+        if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) wakeUp()
+        return true
+    }
 
-    override fun onDreamingStarted() { super.onDreamingStarted(); current = this; if (registry.currentState.isAtLeast(Lifecycle.State.CREATED)) registry.currentState = Lifecycle.State.RESUMED }
+    override fun onDreamingStarted() { super.onDreamingStarted(); current = this; dreamAt = android.os.SystemClock.uptimeMillis(); wake.reset(); if (registry.currentState.isAtLeast(Lifecycle.State.CREATED)) registry.currentState = Lifecycle.State.RESUMED }
     // (Android calls onDreamingStopped from onDestroy too, after the state is DESTROYED: moving back to CREATED then
     // threw and Glassio closed, #36.)
     override fun onDreamingStopped() {

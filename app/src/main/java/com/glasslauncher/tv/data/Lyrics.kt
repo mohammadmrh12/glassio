@@ -51,7 +51,10 @@ object Lyrics {
     )
     fun sourceName(key: String) = SOURCES.firstOrNull { it.first == key }?.second ?: key
 
-    private const val UA = "Glassio (Google TV launcher; https://github.com/mohammadmrh12/glassio)"
+    // (Its name with its version and home page, as LRCLIB asks of every client: docs.md.)
+    private val UA = "Glassio/" + com.glasslauncher.tv.BuildConfig.VERSION_NAME + " (Google TV launcher; https://github.com/mohammadmrh12/glassio)"
+    /** LRCLIB asked to wait (429 with Retry-After): not asked again before this (its docs: clients that don't wait get banned). */
+    @Volatile private var lrclibUntil = 0L
     private const val BROWSER = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
     private val memory = object : LinkedHashMap<String, Song?>(16, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Song?>?) = size > 24
@@ -62,6 +65,8 @@ object Lyrics {
     @Volatile private var asking = ""
 
     fun keyOf(title: String, artist: String) = title.trim().lowercase() + "|" + artist.trim().lowercase()
+    /** A song's length as part of what its words are remembered by: to 5 s (the sources' own match is within 3 s); 0 unknown. */
+    fun lengthKey(durationMs: Long) = if (durationMs <= 0) 0L else (durationMs + 2_500) / 5_000
 
     /** The sources in use ([Settings.lyricsSourcesOff] lists the ones switched off). */
     fun sourcesOn(st: Settings): List<String> { val off = st.lyricsSourcesOff.split(',').map { it.trim() }.toSet(); return SOURCES.map { it.first }.filter { it !in off } }
@@ -70,19 +75,30 @@ object Lyrics {
     fun want(ctx: Context, title: String, artist: String, durationMs: Long) {
         val app = ctx.applicationContext
         val sources = (app as? com.glasslauncher.tv.GlassApp)?.settings?.let { sourcesOn(it) } ?: SOURCES.map { it.first }
-        // (A change of the sources asks again: they are part of what a song's words are remembered by.)
-        val key = keyOf(title, artist); val memKey = key + "|" + sources.joinToString(",")
+        // (A change of the sources asks again: they are part of what a song's words are remembered by. So is its
+        // length: another recording of the same name, a 4:22 video against the 3:20 song, has other moments.)
+        val key = keyOf(title, artist); val memKey = key + "|" + lengthKey(durationMs) + "|" + sources.joinToString(",")
         if (title.isBlank()) { shown.value = key to NONE; return }
-        synchronized(memory) { if (memory.containsKey(memKey)) { shown.value = key to (memory[memKey] ?: NONE); return } }
+        // (Not at once with no length known: what was kept with no length can be another recording's words; the wait
+        // below gives the length its chance first, a reviewer's find.)
+        if (durationMs > 0) synchronized(memory) { if (memory.containsKey(memKey)) { shown.value = key to (memory[memKey] ?: NONE); return } }
         if (asking == memKey) return
         asking = memKey
         shown.value = key to null
         Bg.io("glass-lyrics") {
-            val song = runCatching { load(app, title, artist, durationMs, sources) }.onFailure { Glog.w("Lyrics", it) }.getOrNull()
-            synchronized(memory) { memory[memKey] = song }
+            // (A song whose length isn't known yet: a moment for it first. Asked with no length, any recording of that
+            // name was taken, and a video's words ran a minute off: #140. The length arriving asks again, and this one goes.)
+            if (durationMs <= 0) {
+                kotlinx.coroutines.delay(2_500); if (asking != memKey) return@io
+                synchronized(memory) { if (memory.containsKey(memKey)) { asking = ""; shown.value = key to (memory[memKey] ?: NONE); return@io } }
+            }
+            val got = runCatching { load(app, title, artist, durationMs, sources) }.onFailure { Glog.w("Lyrics", it) }.getOrNull()
+            val song = got?.first
+            // (Nothing found because a source didn't answer: not remembered, the next play asks again.)
+            if (got != null && (song != null || !got.second)) synchronized(memory) { memory[memKey] = song }
             if (asking == memKey) { asking = ""; shown.value = key to (song ?: NONE) }
-            Glog.i("Lyrics: " + if (song == null) "none found" else "${song.lines.count { it.text.isNotBlank() }} lines from ${song.source}" +
-                if (song.byWord) " (word by word)" else if (song.synced) "" else " (not timed)")
+            Glog.i("Lyrics: " + (if (song == null) "none found" else "${song.lines.count { it.text.isNotBlank() }} lines from ${song.source}" +
+                if (song.byWord) " (word by word)" else if (song.synced) "" else " (not timed)") + " · ${durationMs / 1000} s long")
         }
     }
 
@@ -90,21 +106,24 @@ object Lyrics {
     private fun fileOf(ctx: Context, key: String) =
         File(dir(ctx), java.security.MessageDigest.getInstance("SHA-1").digest(key.toByteArray()).joinToString("") { "%02x".format(it) } + ".txt")
 
-    private fun load(ctx: Context, title: String, artist: String, durationMs: Long, sources: List<String>): Song? {
-        // ("|2": NetEase's word-by-word files are kept with its lines since then, see [respace]; older files are left to age out.)
-        val f = fileOf(ctx, keyOf(title, artist) + "|" + sources.joinToString(",") + "|2")
+    /** The words, and whether a source failed (then "none" isn't kept: a busy or unreachable source isn't "no words"). */
+    private fun load(ctx: Context, title: String, artist: String, durationMs: Long, sources: List<String>): Pair<Song?, Boolean> {
+        // ("|2": NetEase's word-by-word files are kept with its lines since then, see [respace]; "|3": the song's length
+        // is in the name, one recording's words never stand for another's (#140); "|4": LRCLIB's entries judged by each
+        // other, see [lrclibChoice]. Older files are left to age out.)
+        val f = fileOf(ctx, keyOf(title, artist) + "|" + lengthKey(durationMs) + "|" + sources.joinToString(",") + "|4")
         if (f.isFile) {
             val age = System.currentTimeMillis() - f.lastModified()
             val text = f.readText()
-            if (text == "-" && age < 24 * 3600_000L) return null
-            if (text != "-" && age < 30L * 24 * 3600_000L) decode(text, durationMs)?.let { return it }
+            if (text == "-" && age < 24 * 3600_000L) return null to false
+            if (text != "-" && age < 30L * 24 * 3600_000L) decode(text, durationMs)?.let { return it to false }
         }
-        val got = fetch(title, artist, durationMs, sources)
+        val (got, failed) = fetch(title, artist, durationMs, sources)
         val song = got?.let { decode(it.kept(), durationMs) }
-        runCatching { f.writeText(if (song != null) got.kept() else "-") }
+        if (song != null || !failed) runCatching { f.writeText(if (song != null) got!!.kept() else "-") }
         // (A few hundred songs at most: the oldest go.)
         runCatching { dir(ctx).listFiles().orEmpty().sortedByDescending { it.lastModified() }.drop(300).forEach { it.delete() } }
-        return song
+        return song to failed
     }
 
     /**
@@ -133,6 +152,12 @@ object Lyrics {
         referer?.let { c.setRequestProperty("Referer", it) }
         try {
             val code = c.responseCode
+            // (Too many requests or a server's error: the source didn't answer, which is not "no words". LRCLIB's wait is kept.)
+            if (code == 429 || code >= 500) {
+                if (url.contains("lrclib.net")) lrclibUntil = System.currentTimeMillis() +
+                    (c.getHeaderField("Retry-After")?.trim()?.toLongOrNull()?.coerceIn(5, 3600) ?: 60) * 1000
+                throw java.io.IOException("HTTP $code")
+            }
             return code to (if (code in 200..299) c.inputStream.bufferedReader().use { it.readText() } else "")
         } finally { c.disconnect() }
     }
@@ -144,7 +169,8 @@ object Lyrics {
      * NetEase's word by word once LRCLIB has answered too (its words may be in the song's own writing), LRCLIB's
      * lines once NetEase has answered (or 4 s in), anything timed once those two have; 9 s at most.
      */
-    private fun fetch(title: String, artist: String, durationMs: Long, sources: List<String>): Found? {
+    private fun fetch(title: String, artist: String, durationMs: Long, sources: List<String>): Pair<Found?, Boolean> {
+        val failed = java.util.concurrent.atomic.AtomicBoolean(false)
         val secs = durationMs / 1000
         val names = candidates(title, artist)
         val found = java.util.Collections.synchronizedList(ArrayList<Found>())
@@ -159,7 +185,7 @@ object Lyrics {
                     "ovh" -> ovh(names)
                     else -> emptyList()
                 }.let { found.addAll(it) }
-            } catch (e: Exception) { Glog.i("Lyrics: $s didn't answer (${e.javaClass.simpleName})") }
+            } catch (e: Exception) { failed.set(true); Glog.i("Lyrics: $s didn't answer (${e.javaClass.simpleName} ${e.message?.take(40) ?: ""})") }
             finally { finished += s; done.countDown() }
         }
         val t0 = System.currentTimeMillis()
@@ -172,7 +198,8 @@ object Lyrics {
             if (best >= 50 && (over("netease") || waited > 4_000)) break
             if (best >= 25 && over("lrclib") && over("netease")) break
         }
-        return pick(synchronized(found) { found.toList() })
+        // (Stopped waiting with a source still out: as good as not answered, for whether "none" is kept.)
+        return pick(synchronized(found) { found.toList() }) to (failed.get() || sources.any { it !in finished })
     }
 
     /** How good an answer is: the higher the better (kept apart for tests). */
@@ -208,32 +235,69 @@ object Lyrics {
     }
 
     // ---- LRCLIB
+    /** One of LRCLIB's entries: the recording's length (s), its timed words and its plain ones ("" when none). */
+    class LrclibEntry(val duration: Double, val synced: String, val plain: String)
+
     private fun lrclib(names: List<Pair<String, String>>, secs: Long): List<Found> {
-        fun pick(o: JSONObject): Found? {
-            val synced = if (o.isNull("syncedLyrics")) "" else o.optString("syncedLyrics")
-            if (synced.isNotBlank()) return Found("lrclib", 'S', synced)
-            val plain = if (o.isNull("plainLyrics")) "" else o.optString("plainLyrics")
-            return if (plain.isNotBlank()) Found("lrclib", 'P', plain) else null
-        }
+        if (System.currentTimeMillis() < lrclibUntil) throw java.io.IOException("asked to wait")
+        fun entry(o: JSONObject) = LrclibEntry(o.optDouble("duration", 0.0),
+            if (o.isNull("syncedLyrics")) "" else o.optString("syncedLyrics"), if (o.isNull("plainLyrics")) "" else o.optString("plainLyrics"))
         for ((t, a) in names) {
-            // The exact song first (name, artist and length together), then the closest of a search.
-            if (a.isNotBlank() && secs > 0) {
-                val (code, body) = get("https://lrclib.net/api/get?track_name=${enc(t)}&artist_name=${enc(a)}&duration=$secs")
-                if (code == 200) pick(JSONObject(body))?.let { return listOf(it) }
-            }
+            // A search first: every entry of the song, so that one can be judged by the others (lrclibChoice).
             val (code, body) = get("https://lrclib.net/api/search?track_name=${enc(t)}" + if (a.isNotBlank()) "&artist_name=${enc(a)}" else "")
-            if (code != 200) continue
-            val arr = JSONArray(body)
-            val all = (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }
-            // (Timed words before plain ones; among them the nearest in length, and never one far off: another
-            // recording of the song would run ahead or behind.)
-            fun near(o: JSONObject) = if (secs > 0) kotlin.math.abs(o.optDouble("duration", 0.0) - secs) else 0.0
-            val timed = all.filter { !it.isNull("syncedLyrics") && it.optString("syncedLyrics").isNotBlank() }.sortedBy { near(it) }
-            timed.firstOrNull { secs <= 0 || near(it) <= 4.0 }?.let { o -> pick(o)?.let { return listOf(it) } }
-            all.firstOrNull { !it.isNull("plainLyrics") && it.optString("plainLyrics").isNotBlank() && (secs <= 0 || near(it) <= 8.0) }?.let { o -> pick(o)?.let { return listOf(it) } }
+            val all = if (code != 200) emptyList() else JSONArray(body).let { arr -> (0 until arr.length()).mapNotNull { arr.optJSONObject(it)?.let(::entry) } }
+            lrclibChoice(all, secs)?.takeIf { it.kind == 'S' }?.let { return listOf(it) }
+            // LRCLIB's own match of name, artist and length (a search gives twenty at most), judged with the rest.
+            if (a.isNotBlank() && secs > 0) {
+                val (c2, b2) = get("https://lrclib.net/api/get?track_name=${enc(t)}&artist_name=${enc(a)}&duration=$secs")
+                if (c2 == 200) lrclibChoice(listOf(entry(JSONObject(b2))) + all, secs)?.let { return listOf(it) }
+            }
+            lrclibChoice(all, secs)?.let { return listOf(it) }
         }
         return emptyList()
     }
+
+    /**
+     * Which of LRCLIB's entries goes with a recording [secs] long (0: not known), kept apart for tests. Timed words
+     * before plain ones; among them the nearest in length, and never one far off (another recording of the song runs
+     * ahead or behind). Its entries are written by people, and one with the very times of an entry of a clearly other
+     * length is that recording's lines under a wrong length: when this length has an entry with times of its own, that
+     * one goes first. Seen: Tame Impala's "Loser", the video 268 s with 45 s before the singing; three entries of 268 s
+     * carried the album's times (223 s, singing at 0:12.56), one its own (0:57.86), and LRCLIB's exact match for the
+     * video was one of the three: the lines ran 45 s ahead of the song.
+     */
+    fun lrclibChoice(all: List<LrclibEntry>, secs: Long): Found? {
+        fun off(e: LrclibEntry) = if (secs > 0) kotlin.math.abs(e.duration - secs) else 0.0
+        val timed = all.filter { it.synced.isNotBlank() }
+        val near = timed.filter { secs <= 0 || off(it) <= 4.0 }.sortedBy { off(it) }
+        if (near.isNotEmpty()) {
+            // (Each entry's first times read once: up to twenty entries are compared with each other.)
+            val starts = HashMap<LrclibEntry, List<Long>>()
+            fun startsOf(e: LrclibEntry) = starts.getOrPut(e) { parse(e.synced).filter { it.text.isNotBlank() }.take(5).map { it.at } }
+            // (The same times: their first timed lines within 0.15 s of each other, one copied from the other.)
+            fun sameTimes(a: LrclibEntry, b: LrclibEntry): Boolean {
+                val x = startsOf(a); val y = startsOf(b); val n = minOf(x.size, y.size)
+                return n >= 3 && (0 until n).all { kotlin.math.abs(x[it] - y[it]) <= 150 }
+            }
+            // (Which of the two lengths those times are made for: the shortest that still holds their last line, the rest
+            // being the song's ending. The copy is the other one: an album's entry with the times its video's entries
+            // copied is the original, and was set aside for a worse one.)
+            val lasts = HashMap<LrclibEntry, Double>()
+            fun lastOf(e: LrclibEntry) = lasts.getOrPut(e) { (parse(e.synced).lastOrNull { it.text.isNotBlank() }?.at ?: 0L) / 1000.0 }
+            fun fitsBetter(times: LrclibEntry, a: Double, b: Double): Boolean {
+                val l = lastOf(times); val ga = a - l; val gb = b - l
+                return ga >= 0 && (gb < 0 || ga < gb)
+            }
+            val own = if (secs <= 0) near else near.filter { e ->
+                timed.none { o -> kotlin.math.abs(o.duration - e.duration) > 8.0 && sameTimes(o, e) && fitsBetter(e, o.duration, e.duration) }
+            }
+            if (own.isNotEmpty() && own.size < near.size)
+                Glog.i("Lyrics: LRCLIB's entries of about $secs s: ${near.size - own.size} with another length's times set aside, one with its own taken")
+            return Found("lrclib", 'S', (own.firstOrNull() ?: near.first()).synced)
+        }
+        return all.firstOrNull { it.plain.isNotBlank() && (secs <= 0 || off(it) <= 8.0) }?.let { Found("lrclib", 'P', it.plain) }
+    }
+
 
     /** Letters and digits only, lower case: how two spellings of a name are compared. */
     fun nameKey(s: String) = s.lowercase().filter { it.isLetterOrDigit() }
@@ -350,6 +414,8 @@ object Lyrics {
     /** LRC ("[mm:ss.xx] words", several stamps on a line allowed) into lines in order (kept apart for tests). */
     fun parse(lrc: String): List<Line> {
         val stamp = Regex("""\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\]""")
+        // "[offset:+500]": the whole file's correction in ms, as LRC has it (more: the words come sooner).
+        val off = Regex("""\[offset:\s*([+-]?\d{1,6})\s*\]""", RegexOption.IGNORE_CASE).find(lrc)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
         val out = ArrayList<Line>()
         for (raw in lrc.lineSequence()) {
             val stamps = stamp.findAll(raw).toList()
@@ -361,7 +427,7 @@ object Lyrics {
                 if (raw.substring(end, m.range.first).isNotBlank()) break
                 val frac = m.groupValues[3]
                 val ms = when (frac.length) { 0 -> 0L; 1 -> frac.toLong() * 100; 2 -> frac.toLong() * 10; else -> frac.take(3).toLong() }
-                times += m.groupValues[1].toLong() * 60_000 + m.groupValues[2].toLong() * 1000 + ms
+                times += (m.groupValues[1].toLong() * 60_000 + m.groupValues[2].toLong() * 1000 + ms - off).coerceAtLeast(0L)
                 end = m.range.last + 1
             }
             val text = raw.substring(end).trim()

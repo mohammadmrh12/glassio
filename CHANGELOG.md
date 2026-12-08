@@ -2,6 +2,33 @@
 
 What changed in each version of Glassio. Downloads: [Releases](https://github.com/mohammadmrh12/glassio/releases) · [العربية](docs/CHANGELOG.ar.md)
 
+## 5.8.0 — A mouse, Glassio's keyboard, trailers and songs
+
+- **A mouse or an air mouse** (#141): a click opens what is under the pointer, the right button is Back (also on the
+  screensaver, which a real move or a click ends), and the wheel moves like the remote's arrows. The pointer resting on an
+  app in the dock or on the carousel selects it. Pushed against the top of the screen the menu opens, against the bottom
+  the dock's other rows and the Library, and resting at the sides the dock moves. Each is its own switch
+  (Settings → System → Touch: *Pointer selects*, *Screen edges*, *Mouse wheel*); the remote works as before.
+- **Glassio's keyboard:** the TV's own keyboard takes only the remote. A click in the search, Ask Glassio (GitHub
+  version) or any place to type now opens Glassio's own keyboard, which takes the mouse's clicks and the remote's arrows:
+  English, Arabic, Persian and Russian letters, numbers and symbols. Its small keyboard key goes back to the TV's
+  (Settings → System → Touch → *Glassio's keyboard*).
+- **Hide everything during trailers** (#143): only the trailer stays on screen, any size; an arrow (or the mouse) brings
+  the rest back. Off, as before, nothing hides (Settings → Carousel → Trailers).
+- **YouTube songs by name** (#140): a song playing in SmartTube, YouTube or another YouTube app shows as the song and its
+  artist ("The Weeknd - Blinding Lights (Official Video)" → *Blinding Lights* by *The Weeknd*), only when the video says
+  it is music. Its lyrics are found by the video's own length, so a music video's long intro no longer puts them out of
+  time (Settings → Music & app rows).
+- **Home goes to the first slide** can be turned off: the Home button then leaves the carousel on the title it shows
+  (Settings → Carousel).
+- **Dock glass behind the floating icons:** the dock's glass, in its style and your colour, as a band behind the icons
+  (Settings → Dock & icons → Floating icons → Their look, and the menu's Themes page).
+- **Apple Music for TVs** (#145): the unofficial Apple Music client counts as a music app.
+- **Fixes:** a crash with a music app whose session had no name (#144); Gemini's long answers are larger and read with ▲ ▼
+  (#142); lyrics: a busy lyrics service no longer counts as "no lyrics" for a day; the carousel stood still while the
+  dock was selected on a TV that had once been on Performance or Lite and then on Quality or Balanced (its *Where* was
+  left on *Only on the carousel*): those modes now set it back, and the update puts it right once.
+
 ## 5.7.0 — Widgets one at a time, Wi-Fi for guests, Swedish
 
 - **Your own widget, one at a time** (GitHub version): a widget of photos, films or series shows one at a time on the

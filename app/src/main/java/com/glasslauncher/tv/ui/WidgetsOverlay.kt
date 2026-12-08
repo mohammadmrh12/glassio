@@ -109,10 +109,13 @@ object WidgetsOverlay : LifecycleOwner, SavedStateRegistryOwner {
         val cv = ComposeView(svc).apply {
             setViewTreeLifecycleOwner(this@WidgetsOverlay)
             setViewTreeSavedStateRegistryOwner(this@WidgetsOverlay)
-            setContent { GlassType { OverlayRow(app) { close() } } }
+            setContent { GlassType { MouseRoot(onUse = { touched() }) { OverlayRow(app) { close() } } } }
         }
         val v = object : android.widget.FrameLayout(svc) {
             override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+                // (A TV's own Back for the mouse's right button, beside mouseRoot's: one of the two only. Two closed the row
+                // and went on to the app behind it: a reviewer's find.)
+                if (Touch.mouseKey(event)) return true
                 // A game in play takes every key itself (Back leaves the game, back to the row).
                 if (playing.value != null) { touched(); WidgetsUi.gameKey?.let { return it(event) } }
                 if (event.keyCode == android.view.KeyEvent.KEYCODE_BACK && HueLight.editing.value == null) {

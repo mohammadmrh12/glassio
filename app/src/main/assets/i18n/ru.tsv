@@ -248,6 +248,7 @@ Glass like glass	Стекло как стекло
 UI hidden	Интерфейс скрыт
 When you leave	При уходе
 Glassio is the TV screensaver	Glassio — заставка ТВ
+Search	Поиск
 Screensaver on the home screen:	Заставка на главном экране:
 Can't reach Home Assistant	Нет связи с Home Assistant
 Connecting again…	Повторное подключение…
@@ -468,7 +469,6 @@ Trakt watchlist	Список Trakt
 Allow USB debugging?	Разрешить отладку по USB?
 Always allow	Всегда разрешать
 An open lyrics database. Line by line	Открытая база текстов песен. Построчно
-Artist - Song	Исполнитель - Песня
 Artist - Song (Official Video)	Исполнитель - Песня (Official Video)
 Name - Artist	Название - Исполнитель
 Plain words with no times: the last resort	Простой текст без таймингов: крайний вариант
@@ -717,6 +717,7 @@ Stable releases, or betas too	Стабильные версии или такж�
 Straight to the cameras page	Сразу на страницу камер
 The big glass clock over your own background	Большие стеклянные часы поверх вашего фона
 The carousel moves to the next title by itself	Карусель сама переходит к следующему фильму
+The Home button shows the carousel's first title again	Кнопка Home снова показывает первый фильм карусели
 The screensaver plays on the home screen itself: back at once	Заставка идёт на самом главном экране: возврат сразу
 This page's code where the search is empty	Код этой страницы, когда поиск пуст
 This page's QR code in the side menu	QR-код этой страницы в боковом меню
@@ -807,12 +808,12 @@ OK types	OK — ввод
 OK types  ·  hold the microphone key to speak	OK — ввод  ·  удерживайте кнопку микрофона, чтобы говорить
 Play in	Воспроизвести в
 Popular this week	Популярное на этой неделе
-Search	Поиск
 Searched before	Искали раньше
 Searching…	Поиск…
 Source	Источник
 The search didn't answer	Поиск не ответил
 any setting	любая настройка
+Artist - Song	Исполнитель - Песня
 back to default	вернуть по умолчанию
 display over other apps	отображение поверх других приложений
 Hello, …	Здравствуйте, …
@@ -849,6 +850,8 @@ A game chosen in the widgets over another app is played there, over it (the app 
 A list of the places it can be watched in, the first of them at once (services first, then Nuvio, then Stremio), or always one app: the list comes up when that app can't open the title	Список мест, где можно посмотреть, первое открывается сразу (сначала сервисы, потом Nuvio, потом Stremio), либо всегда одно приложение: список появляется, когда это приложение не может открыть фильм
 A list of your earlier searches under the bar while it is empty: OK on one searches it again	Список прежних запросов под строкой, пока она пуста: OK на одном ищет его снова
 A live camera in the corner, over any app	Живая камера в углу поверх любого приложения
+A mouse on the home screen: pushed up against the top the menu opens; pushed down against the bottom, the dock's other rows, then the Library; resting at the left or right end, the dock's apps go by	Мышь на главном экране: если упереть её в верх экрана, открывается меню; в низ — другие ряды дока, затем Библиотека; если задержать у левого или правого края, приложения дока прокручиваются
+A mouse's pointer resting on an app in the dock, or on the carousel, selects it; a click opens it	Указатель мыши, задержанный на приложении в доке или на карусели, выбирает его; щелчок открывает
 A music app selected in the dock with nothing playing: its icon and Play. Off: its rows, or the carousel (its player still comes while its song is on)	Музыкальное приложение выбрано в доке, но ничего не играет: его значок и кнопка воспроизведения. Выкл.: его ряды или карусель (плеер всё равно появится, пока играет песня)
 A Music icon (move, hide and change it like an app): opens the player	Значок «Музыка» (его можно двигать, скрывать и менять, как приложение): открывает плеер
 A paused song goes	Песня на паузе убирается
@@ -870,9 +873,10 @@ A soft ding-dong when it shows	Тихий звонок при появлении
 A soft light over the top of each icon's plate, like polished glass: how strong it is	Мягкий свет в верхней части подложки каждого значка, как у полированного стекла: его сила
 A soft light over the top of each plate, like polished glass: how strong it is	Мягкий свет по верху каждой подложки, как на полированном стекле: насколько он сильный
 A song name too long for the island scrolls by (off: shortened with …)	Слишком длинное название песни прокручивается в островке (выкл.: сокращается до …)
+A song playing in a YouTube app (SmartTube, YouTube…) shows as the song and its artist: "The Weeknd - Blinding Lights (Official Video)" on TheWeekndVEVO becomes Blinding Lights · The Weeknd. Off: the video's title and channel	Песня, играющая в приложении YouTube (SmartTube, YouTube…), показывается как песня и исполнитель: "The Weeknd - Blinding Lights (Official Video)" на TheWeekndVEVO становится Blinding Lights · The Weeknd. Выкл.: название видео и канал
 A song plays under the search	Песня играет под поиском
 A song's words beside the player, in time with it, lighting as they are sung. Found by the song's name and artist (only those are sent, to the sources below). The player's and the island's lyrics buttons do the same	Текст песни рядом с плеером, в такт музыке, подсвечивается по мере пения. Ищется по названию и исполнителю (отправляются только они, источникам ниже). Кнопки текста в плеере и на островке делают то же самое
-A tablet: a tap is OK, a long press holds OK, a swipe moves like the arrows (applies the next time Glassio starts)	Планшет: касание — это OK, долгое нажатие — удержание OK, свайп работает как стрелки (с следующего запуска Glassio)
+A tablet: a tap is OK, a long press holds OK, a swipe moves like the arrows (applies the next time Glassio starts). A mouse (an air mouse): its click is OK, also on a TV, unless this is Off	Планшет: касание — это OK, долгое нажатие — удержание OK, свайп работает как стрелки (с следующего запуска Glassio). Мышь (аэромышь): её щелчок — это OK, и на ТВ тоже, если здесь не выбрано «Выкл.»
 A tall poster or a wide card with the title's backdrop. The name, the year and the rating are inside the picture, like a Continue Watching card of the Library	Вертикальный постер или широкая карточка с фоном фильма. Название, год и рейтинг — внутри картинки, как на карточке «Продолжить просмотр» в Библиотеке
 A title here opens in its own app: Nuvio Legacy, Nuvio or Stremio (Trakt and Simkl titles: Open titles in)	Фильм отсюда открывается в своём приложении: Nuvio Legacy, Nuvio или Stremio (фильмы Trakt и Simkl: «Открывать фильмы в»)
 A title that is on Netflix, Apple TV, Prime Video or Disney+ opens on its own page in that app, if it is installed; a title from an app's catalogs, in that app. Any other title opens as before	Фильм из Netflix, Apple TV, Prime Video или Disney+ открывается на своей странице в этом приложении, если оно установлено; фильм из каталогов приложения — в этом приложении. Остальные открываются как раньше
@@ -1178,6 +1182,7 @@ Dock and app tiles (0 = square)	Док и плитки приложений (0 =
 Dock fits its apps	Док по размеру приложений
 Dock from edge to edge	Док от края до края
 Dock glass	Стекло дока
+Dock glass behind them	Стекло дока за ними
 Dock position	Положение дока
 Doesn't matter	Не важно
 Don't show this app's channels	Не показывать каналы этого приложения
@@ -1211,6 +1216,7 @@ Each input as an icon: move, hide and change its icon like an app	Каждый �
 Each light a different colour of the picture, or all of them its main colour	Каждая лампа — свой цвет картинки или все — её основной цвет
 Each light · the part of the screen it follows	Каждая лампа · часть экрана, за которой она следует
 Each music app selected in the dock: its player or its rows, and the player with nothing playing	Каждое музыкальное приложение, выбранное в доке: его плеер или ряды, и плеер, когда ничего не играет
+Each notch moves the selection like the remote's arrows: along the dock and the carousel, up and down everywhere else	Каждый щелчок колеса двигает выбор, как стрелки пульта: вдоль дока и карусели, вверх и вниз во всех остальных местах
 Each press the next time (15 min … 2 h), then off: the TV goes to sleep when it ends	Каждое нажатие — следующее время (15 мин … 2 ч), затем выкл.: по его окончании ТВ засыпает
 Each profile of your Nuvio account has its own Glassio: its look, dock, catalogs, Library and Continue Watching. Glassio starts again when you change it	У каждого профиля аккаунта Nuvio свой Glassio: внешний вид, док, каталоги, Библиотека и Продолжить просмотр. При смене Glassio запускается заново
 Each title's own picture, or yours: a picture, photos or videos	Собственная картинка каждого фильма или ваша: картинка, фото или видео
@@ -1337,6 +1343,7 @@ Glassio opens on its own after the TV turns on. The right to do so is given over
 Glassio opens when the TV starts	Glassio открывается при включении ТВ
 Glassio's buttons	Кнопки Glassio
 Glassio's home screen, from any app	Главный экран Glassio из любого приложения
+Glassio's keyboard	Клавиатура Glassio
 Glassio's language	Язык Glassio
 Glassio's remote buttons and Hold Home (for TVs with the same kind of remote)	Кнопки пульта Glassio и удержание Home (для ТВ с таким же пультом)
 Glassio's screens in this language, at once. Made by machine: tell us where the wording is wrong	Экраны Glassio на этом языке, сразу. Машинный перевод: сообщите, где формулировка неверна
@@ -1370,9 +1377,9 @@ Hidden titles	Скрытые фильмы
 Hidden titles · pick one to show it again	Скрытые фильмы · выберите, чтобы показать снова
 Hidden videos	Скрытые видео
 Hidden while you browse the apps	Скрыто, пока вы листаете приложения
+Hide everything during trailers	Скрывать всё во время трейлеров
 Hide from dock	Скрыть из дока
 Hide the dock	Скрыть док
-Hide the dock during trailers	Скрывать док во время трейлеров
 Hide when complete	Скрыть по завершении
 Hide:	Скрыть:
 High (1280 px)	Высокое (1280 px)
@@ -1400,6 +1407,7 @@ Home Assistant → your profile → Security → Long-lived access tokens. Easie
 Home button & recent apps	Кнопка Home и недавние приложения
 Home button & start	Кнопка Home и запуск
 Home button opens Glassio	Кнопка Home открывает Glassio
+Home goes to the first slide	Home ведёт к первому слайду
 How bright the blurred card is behind the rows	Яркость размытой карточки за рядами
 How bright the lights are with the app's colour	Яркость ламп с цветом приложения
 How bright the lights are with the poster's colour	Яркость ламп с цветом постера
@@ -1604,6 +1612,7 @@ Mixed with catalogs	Вперемешку с каталогами
 Mode	Режим
 More apps make the icons smaller	Чем больше приложений, тем меньше значки
 More results	Больше результатов
+Mouse wheel	Колесо мыши
 Move, hide and change it like an app	Двигайте, скрывайте и меняйте, как приложение
 Move, hide and change it like an app · OK opens the board	Перемещайте, скрывайте и меняйте его как приложение · OK открывает панель
 Moves each time	Каждый раз перемещается
@@ -1795,6 +1804,7 @@ Only on the carousel: slides change only while the carousel itself is selected (
 Only the look, nothing is uploaded. Type it on another TV (Use a theme code), scan it, or copy it from Manage from phone → Look, menu & widgets.	Только вид, ничего не загружается. Введите его на другом ТВ (Использовать код темы), отсканируйте или скопируйте из раздела «Управление с телефона → Вид, меню и виджеты».
 Only the selected one	Только у выбранного
 Only the song's name, artist and length are sent, and only to the sources that are on.	Отправляются только название, исполнитель и длительность песни, и только включённым источникам.
+Only the trailer stays: the top bar, the island, the title and its buttons, the dots, the dock and the small widgets step aside, with any size. An arrow brings them back. Off: everything stays, also with Cinematic and Original	Остаётся только трейлер: верхняя панель, островок, название с кнопками, точки, док и маленькие виджеты уходят при любом размере. Стрелка возвращает их. Выкл.: всё остаётся, также с «Кино» и «Оригинал»
 Only titles that a service's app on this TV has. Titles that are on none of them are left out, also when Nuvio or Stremio could open them	Только то, что есть в приложении сервиса на этом ТВ. Фильмы, которых нет ни в одном, пропускаются, даже если их мог бы открыть Nuvio или Stremio
 Only when selected	Только при выборе
 Open app	Открыть приложение
@@ -1883,6 +1893,7 @@ Plays just the videos you locked (when there are some). Also in the menu's Scree
 Plays just your favourite photos (Photos from → Favourite photos)	Показывает только ваши избранные фото (Фото из → Избранные фото)
 Plays the first that fits	Воспроизводит первый подходящий
 PlayStation gift card (PSN, USA)	Подарочная карта PlayStation (PSN, США)
+Pointer selects	Указатель выбирает
 Pop-up look	Вид окна
 Pop-up token (optional)	Токен окна (необязательно)
 Popular titles of each streaming service, under your lists	Популярные фильмы каждого стримингового сервиса, под вашими списками
@@ -1982,6 +1993,7 @@ Scan with your phone	Отсканируйте телефоном
 Scan with your phone and approve on nuvio.tv. This closes by itself once you approve.	Отсканируйте телефоном и подтвердите на nuvio.tv. Окно закроется само после подтверждения.
 Scan with your phone and press Upload a picture. This closes by itself when it arrives.	Отсканируйте телефоном и нажмите «Загрузить картинку». Окно закроется само, когда она придёт.
 Scan, then paste the Client ID from simkl.com/settings/developer under Accounts. Sign-in follows here.	Отсканируйте, затем вставьте Client ID с simkl.com/settings/developer в разделе Accounts. Вход продолжится здесь.
+Screen edges	Края экрана
 Screensaver	Заставка
 Screensaver · Also on it	Заставка · Также на ней
 Screensaver · When	Заставка · Когда
@@ -2203,12 +2215,13 @@ The code shown on {n}	Код, показанный на {n}
 The colour of the switches in Settings, and of a row while you change it	Цвет переключателей в Настройках и строки, пока вы её меняете
 The dark shade along the left side (it keeps the clock and text readable on bright pictures)	Тёмное затенение вдоль левого края (часы и текст остаются читаемыми на ярких картинках)
 The dark shades over the title's picture: on the left behind the logo, text and buttons, and at the bottom above the dock. Off: the picture as it is (the writing gets a soft shadow of its own)	Тёмные затенения поверх картинки фильма: слева за логотипом, текстом и кнопками и внизу над доком. Выкл.: картинка как есть (у текста появляется своя мягкая тень)
-The dock and the dots step aside while a trailer fills the page, and come back when it stops or ends (never with the window)	Док и точки уходят, пока трейлер занимает страницу, и возвращаются, когда он остановлен или закончился (не с окном)
+The dock's glass, in its style and the look's colour, as a band behind the icons in view	Стекло дока в его стиле и цвете вида — полосой за видимыми значками
 The dock's order, hidden apps, its size and place, and icons you made	Порядок дока, скрытые приложения, его размер и положение и созданные вами значки
 The dots bar (and the liquid glass drops)	Полоса точек (и капли жидкого стекла)
 The folder with all your apps, in the dock. Hidden apps stay listed in Arrange apps	Папка со всеми вашими приложениями в доке. Скрытые приложения остаются в списке «Расположить приложения»
 The game's story in one sentence on the full-time alert	История матча одной фразой в уведомлении о конце
 The grey page, Glassio's soft coloured lights, or the carousel's picture blurred. The Music and Inputs icons' page is the same one	Серая страница, мягкие цветные огни Glassio или размытая картинка карусели. Та же страница у значков «Музыка» и «Входы»
+The Home button shows the carousel's first title again (Continue Watching first). Off: the title it was on stays	Кнопка Home снова показывает первый фильм карусели (сначала «Продолжить просмотр»). Выкл.: остаётся фильм, на котором она была
 The home screen's widgets: two of the board's at random, others every few minutes, in place of the ones pinned	Виджеты главного экрана: два случайных с панели, каждые несколько минут другие, вместо закреплённых
 The Hue bridge Glassio is paired with (each TV keeps its own lights and room)	Мост Hue, с которым связан Glassio (у каждого ТВ свои лампы и комната)
 The icon shows	Значок показывает
@@ -2277,6 +2290,7 @@ The TV's app	Приложение ТВ
 The TV's Bluetooth: remotes, headphones, speakers and controllers	Bluetooth ТВ: пульты, наушники, колонки и контроллеры
 The TV's HDMI inputs and the devices plugged into them (found by themselves, by name over HDMI-CEC)	Входы HDMI ТВ и подключённые к ним устройства (находятся сами, по имени через HDMI-CEC)
 The TV's inputs over any app · press again to close	Входы телевизора поверх любого приложения · нажмите снова, чтобы закрыть
+The TV's keyboard takes only the remote: a click on the search or any place to type opens Glassio's keyboard, which takes the mouse's clicks (and the remote's arrows). Its small keyboard key goes back to the TV's	Клавиатура ТВ работает только с пультом: щелчок по поиску или любому полю ввода открывает клавиатуру Glassio, которая принимает щелчки мыши (и стрелки пульта). Её маленькая кнопка клавиатуры возвращает к клавиатуре ТВ
 The TV's own idle time, in any app (ADB)	Собственное время простоя ТВ в любом приложении (ADB)
 The TV's own music	Музыка самого ТВ
 The TV's screensaver app (	Приложение заставки ТВ (
@@ -2521,6 +2535,7 @@ Your YouTube videos and playlists: each one on or off	Ваши видео и п�
 YouTube lists	Списки YouTube
 YouTube opens in	YouTube открывается в
 YouTube playlist	Плейлист YouTube
+YouTube songs by name	Песни YouTube по названию
 YouTube video	Видео YouTube
 Zone	Зона
 {n} (not installed)	{n} (не установлено)
@@ -2630,6 +2645,7 @@ Glassio settings	Настройки Glassio
 Goal · Prayer	Гол · Намаз
 H {n}  L {n}	Макс. {n}  Мин. {n}
 Hello, name	Здравствуйте, name
+Hide everything	Скрывать всё
 Icon shape	Форма значков
 Icon zoom	Увеличение значка
 Icon's colour	Цвет значка
@@ -2761,32 +2777,34 @@ Snow	Снег
 Snow Showers	Снегопад
 Thunderstorm	Гроза
 A board of widgets over the home screen, or as the home screen itself: clock, weather with a moving sky, calendar, now playing, a live camera, Hue rooms, TV info, notes, games and more.	Панель виджетов поверх главного экрана или вместо него: часы, погода с движущимся небом, календарь, сейчас играет, камера в реальном времени, комнаты Hue, сведения о ТВ, заметки, игры и многое другое.
-A film or a series shows its wide picture with its name, year and rating; OK opens it in your app.	Фильм или сериал показывает широкую картинку с названием, годом и рейтингом; OK открывает его в вашем приложении.
-A remote's OK, arrows, Back and Home can no longer be given another job by mistake.	Кнопкам OK, стрелкам, «Назад» и «Домой» на пульте больше нельзя по ошибке назначить другое действие.
+A click opens what is under the pointer, the right button is Back, and the wheel moves like the arrows.	Щелчок открывает то, что под указателем, правая кнопка — «Назад», а колесо двигает, как стрелки.
+A mouse or an air mouse	Мышь или аэромышь
+A song playing in a YouTube app shows as the song and its artist, with lyrics found by its length.	Песня, играющая в приложении YouTube, показывается как песня и исполнитель, а текст подбирается по её длительности.
 A ⭐ on GitHub and sharing Glassio with friends keeps it going.	⭐ на GitHub и рассказ о Glassio друзьям помогают проекту жить.
 Also in Glassio 5	Также в Glassio 5
-Clean and speed up is in Recent apps too: ▼ under the apps.	Очистка и ускорение есть и в «Недавних приложениях»: ▼ под приложениями.
 Dock → Widgets · Settings → Dock & icons · Settings → Look, menu & widgets · Settings → System	Док → Виджеты · Настройки → Док и значки · Настройки → Вид, меню и виджеты · Настройки → Система
-Fourteen languages	Четырнадцать языков
+English, Arabic, Persian and Russian letters, numbers and symbols; its small keyboard key goes back to the TV's.	Английские, арабские, персидские и русские буквы, цифры и символы; маленькая кнопка клавиатуры возвращает к клавиатуре ТВ.
 Glassio is free and open source. Scan the code to see every version, report a problem or ask for a feature.	Glassio бесплатный и с открытым кодом. Отсканируйте код, чтобы увидеть все версии, сообщить о проблеме или предложить функцию.
 Glassio on GitHub	Glassio на GitHub
+Hide everything during trailers: only the trailer stays on screen, an arrow brings the rest back.	Скрывать всё во время трейлеров: на экране остаётся только трейлер, стрелка возвращает остальное.
 OK  Done	OK  Готово
 OK  Next  ▶	OK  Далее  ▶
-Photos and films now show one at a time on the whole widget, turning by themselves.	Фото и фильмы теперь показываются по одному на весь виджет и листаются сами.
-Photos from Bing, Pexels, Pixabay and Unsplash, with your own keys.	Фото из Bing, Pexels, Pixabay и Unsplash с вашими собственными ключами.
 Press ▶ to see what's new.	Нажмите ▶, чтобы увидеть, что нового.
+Pushed against the top of the screen the menu opens; against the bottom, the Library; at the sides the dock moves.	Если упереть её в верх экрана, открывается меню; в низ — Библиотека; у боковых краёв прокручивается док.
+Resting on an app in the dock or on the carousel selects it.	Если задержать указатель на приложении в доке или на карусели, оно выбирается.
 Settings → About → What's new	Настройки → О программе → Что нового
-Settings → Look, menu & widgets · hold OK on the Wi-Fi widget	Настройки → Вид, меню и виджеты · удерживайте OK на виджете Wi-Fi
-Settings → System → Language	Настройки → Система → Язык
+Settings → Carousel · Music & app rows · Dock & icons	Настройки → Карусель · Музыка и ряды приложений · Док и значки
+Settings → System → Touch	Настройки → Система → Касание
+Settings → System → Touch → Glassio's keyboard	Настройки → Система → Касание → Клавиатура Glassio
 Something wrong? Settings → About → Report a problem.	Что-то не так? Настройки → О программе → Сообщить о проблеме.
-Swedish is new.	Добавлен шведский.
 The dock as one row of icons standing on their own, with no dock behind them: square, round, wide, or the logo alone.	Док как один ряд значков, стоящих сами по себе, без дока позади: квадрат, круг, широкие или только логотип.
+The Home button can leave the carousel on the title it shows; the floating icons can have the dock's glass behind them.	Кнопка Home может оставлять карусель на показанном фильме; за парящими значками может быть стекло дока.
 The TV goes to sleep after 15 minutes to 2 hours, whatever is on screen, with a note a minute before.	ТВ засыпает через время от 15 минут до 2 часов, что бы ни было на экране, с уведомлением за минуту.
-The Wi-Fi widget shows a QR code your guests scan to join, once its password is saved.	Виджет Wi-Fi показывает QR-код, который гости сканируют для подключения, когда пароль сохранён.
+The TV's keyboard takes only the remote. A click where you type now opens Glassio's own keyboard, which takes the mouse.	Клавиатура ТВ работает только с пультом. Теперь щелчок там, где вы вводите текст, открывает собственную клавиатуру Glassio, которая принимает мышь.
+Trailers, songs and the dock	Трейлеры, песни и док
 Welcome to Glassio 5	Добро пожаловать в Glassio 5
 What's new in this version, page by page. Your setup stays as it is: each new thing is a choice.	Что нового в этой версии, страница за страницей. Ваши настройки остаются как есть: всё новое — это выбор.
 Your whole look as one short code: read it off the TV, scan it, or copy it from Manage from phone.	Весь ваш вид одним коротким кодом: прочитайте его с ТВ, отсканируйте или скопируйте из «Управления с телефона».
-◀ past the dock's first app or ▶ past its last can open the widgets, each its own switch.	◀ перед первым приложением в доке или ▶ после последнего может открывать виджеты, у каждого свой переключатель.
 (not there yet: a plain ground)	(ещё нет: простой фон)
 12 hours	12 часов
 24 hours	24 часа

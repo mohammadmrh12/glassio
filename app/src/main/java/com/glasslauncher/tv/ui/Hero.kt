@@ -79,6 +79,8 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.isPrimaryPressed
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -481,13 +483,14 @@ internal fun HeroSection(
         }
         GlassCache.keepOnly(keep)
     }
-    // Home pressed while on the home screen: back to the first slide (Continue Watching).
+    // Home pressed while on the home screen: back to the first slide (Continue Watching), unless *Home goes to the first
+    // slide* is off (then the title shown stays; the selection still comes to the carousel).
     val homeRev = app.homeRev.intValue
     var seenHome by remember { mutableIntStateOf(homeRev) }
     LaunchedEffect(homeRev) {
         if (homeRev != seenHome) {
             seenHome = homeRev
-            index = 0
+            if (settings.homeFirstSlide) index = 0
             // Your own background has no carousel: Home goes to the dock (the stand-in above it opened the menu).
             delay(120); runCatching { if (settings.bgMode != "carousel") firstTile.requestFocus() else heroFocus.requestFocus() }
         }
@@ -593,8 +596,11 @@ internal fun HeroSection(
     val alphaA by animateFloatAsState(if (hidden || waitPic) 0f else 1f, if (hidden && quickHide) androidx.compose.animation.core.snap() else tween(if (hidden) 120 else 150), label = "heroAlpha")
     // (Hidden for another page in the same frame its background comes: animated, the title stayed one frame more.)
     val alpha = if (hidden && quickHide) 0f else alphaA
-    // A trailer playing: the dots step aside with the dock (back when it stops or ends).
-    val dotsOn = items.size > 1 && settings.dotsMode != "hidden" && (!settings.dotsAutoHide || focused) && !(Trailers.started.value && settings.trailerHideDock && settings.trailerSize != "popup" && !Trailers.dockAsked.value)
+    // A trailer playing with *Hide everything*: the dots step aside with the dock (back when it stops or ends).
+    val hidesAll = Trailers.hidesAll(settings)
+    val dotsOn = items.size > 1 && settings.dotsMode != "hidden" && (!settings.dotsAutoHide || focused) && !hidesAll
+    // (*Hide everything*: the title, its details and buttons step aside with the rest while the trailer plays.)
+    val infoA by animateFloatAsState(if (hidesAll) 0f else 1f, tween(if (hidesAll) 420 else 220), label = "trailerInfo")
     val dotsAlpha by animateFloatAsState(if (dotsOn) 1f else 0f, tween(300), label = "dotsAlpha")
 
     // Your own picture / video / the screensaver behind: the page is just that, no title, details or buttons.
@@ -610,10 +616,45 @@ internal fun HeroSection(
     // While the music page fades (to or from the channels' rows): one off-screen pass, so its artwork's shadow fades
     // with it (faded piece by piece, the shadow isn't faded: a dark square stayed over the rows and came early).
     if (clockThrough) BigClock(settings, s)
+    // A mouse (his ask, with an air mouse): its pointer over the carousel selects it, and a click on its picture above the
+    // dock is OK there (Play, or the button lit), as on the title's own block. Only while the carousel itself is up and
+    // the home screen free; never on the dock's band below it (a click between the dock's icons fell through to here).
+    val heroHere = remember { booleanArrayOf(false) }
+    val heroView = androidx.compose.ui.platform.LocalView.current
+    val metricsNow by androidx.compose.runtime.rememberUpdatedState(metrics)
+    val heroMouse = if (!Touch.mouse.value) Modifier else Modifier.pointerInput(Unit) {
+        awaitPointerEventScope {
+            var down: androidx.compose.ui.geometry.Offset? = null
+            while (true) {
+                val e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Main)
+                val c = e.changes.firstOrNull() ?: continue
+                if (c.type != androidx.compose.ui.input.pointer.PointerType.Mouse) continue
+                val band = if (dockShown.value > 0.5f) (metricsNow.collapsedH + metricsNow.bottomMargin) * density else 0f
+                val over = heroHere[0] && c.position.y < size.height - band && Touch.homeFree()
+                when (e.type) {
+                    androidx.compose.ui.input.pointer.PointerEventType.Move, androidx.compose.ui.input.pointer.PointerEventType.Enter ->
+                        if (over && !c.pressed && !c.isConsumed && !DockFocus.hero && settings.mouseHover && Touch.pointerMoving()) {
+                            Touch.pointerFocusAt = android.os.SystemClock.uptimeMillis(); runCatching { heroFocus.requestFocus() } }
+                    androidx.compose.ui.input.pointer.PointerEventType.Press ->
+                        down = if (over && !c.isConsumed && e.buttons.isPrimaryPressed) c.position else null
+                    androidx.compose.ui.input.pointer.PointerEventType.Release -> {
+                        val d = down; down = null
+                        if (d != null && over && !c.isConsumed && (c.position - d).getDistance() < 30 * density) {
+                            c.consume()
+                            if (!DockFocus.hero) runCatching { heroFocus.requestFocus() }
+                            else TouchKeys.press(android.view.KeyEvent.KEYCODE_DPAD_CENTER, view = heroView)
+                        }
+                    }
+                    else -> {}
+                }
+            }
+        }
+    }
     Box(Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha
         compositingStrategy = if (alpha in 0.002f..0.998f && (MusicUi.stageCur.value != null || MusicUi.dockApp.value != null))
             androidx.compose.ui.graphics.CompositingStrategy.Offscreen else androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha }
-        .onFocusChanged { if (it.hasFocus) pageFocus[0] = true else if (pageFocus[0]) { pageFocus[0] = false; pageLostAt[0] = android.os.SystemClock.uptimeMillis() } }) {
+        .onFocusChanged { if (it.hasFocus) pageFocus[0] = true else if (pageFocus[0]) { pageFocus[0] = false; pageLostAt[0] = android.os.SystemClock.uptimeMillis() } }
+        .then(heroMouse)) {
         val shown = textItem
         // Music mode: while a song plays, the player is the background (whatever was chosen).
         val song = MusicUi.songFor(MusicUi.heldTrack())
@@ -628,6 +669,7 @@ internal fun HeroSection(
         // app's idle player never came back.)
         if (!keepHidden) { musicKept[0] = musicStageNow; idleKept.value = MusicUi.dockApp.value }
         val musicStage = if (keepHidden) musicKept[0] else musicStageNow
+        heroHere[0] = !hidden && !customBg && !musicStage && shown != null && HomePage.now == PageKind.Carousel
         // (Set before the player below is drawn: set after, another app's paused song showed for a frame or two.)
         MusicUi.idleKept = if (keepHidden) idleKept.value else null
         // Opened from the dock's Music icon: it stays until Back or the music stops.
@@ -750,7 +792,7 @@ internal fun HeroSection(
                         } else null,
                     ), PopAnchors.play, PopState.Side.Right))
                 },
-                modifier = Modifier.align(Alignment.TopStart),
+                modifier = Modifier.align(Alignment.TopStart).graphicsLayer { this.alpha = infoA },
                 onTrailer = { startTrailer(shown) },
             )
         } else {

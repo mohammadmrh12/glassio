@@ -273,6 +273,7 @@ object AiMore {
         Knob("weatherCity", "the weather's city (a city's name; empty = by the TV's time zone)", get = { it.weatherCity }, set = { st, v -> st.weatherCity = v.take(40) }, look = false, free = true),
         // The carousel.
         flag("the carousel's slides change by themselves", Settings::heroAutoplay),
+        flag("the Home button goes back to the carousel's first title", Settings::homeFirstSlide),
         pick("where they change by themselves", Settings::heroAutoplayWhere, c("always" to "always", "carousel" to "only while the carousel is selected")),
         whole("seconds a slide stays", Settings::heroIntervalSec, 4..60, "s"),
         whole("how long a slide's change takes", Settings::transitionMs, 100..2000, "ms", look = true, own = true),
