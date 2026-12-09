@@ -2,6 +2,19 @@
 
 What changed in each version of Glassio. Downloads: [Releases](https://github.com/mohammadmrh12/glassio/releases) · [العربية](docs/CHANGELOG.ar.md)
 
+## 5.9.0 — Prayer in the menu, All apps, widgets that open your apps
+
+- **Next prayer in the menu:** a line under the time and weather with the next prayer and the time left to it, for the
+  weather's city (the menu's *Add more* → *Next prayer*, or Settings → Look, menu & widgets → Menu items).
+- **All apps:** a menu row that opens the Apps folder with every app on the TV (*Add more* → *All apps*).
+- **A widget opens your app** (#115): the weather, prayer times, clock, date, calendar, stocks and TV info widgets can
+  open an app you choose when you press OK on them, a prayer app or a weather app for example (hold OK on the widget →
+  *Opens an app*). It works on the board, in the row above the dock and over other apps.
+- **Fixes:** the Prayer times widget cut off its last prayer in a smaller row or with larger writing; it now shrinks to
+  fit (#115). With the dock open on its second row, going left or right to the widgets showed them cut to the dock's
+  size; the dock now folds. After Home from an app in the dock's second row, Down from the carousel opened the dock; it
+  now goes to the first row.
+
 ## 5.8.0 — A mouse, Glassio's keyboard, trailers and songs
 
 - **A mouse or an air mouse** (#141): a click opens what is under the pointer, the right button is Back (also on the

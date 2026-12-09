@@ -829,6 +829,7 @@ A colour each	Une couleur chacune
 A direct .mp4 / .mov link (Manage from phone can also save it to the TV)	Un lien direct .mp4 / .mov (Gérer depuis le téléphone peut aussi l'enregistrer sur la TV)
 A direct .mp4 / .mov link, or a YouTube video's link (Manage from phone can also save it to the TV)	Un lien direct .mp4 / .mov, ou le lien d'une vidéo YouTube (Gérer depuis le téléphone peut aussi l'enregistrer sur la TV)
 A game chosen in the widgets over another app is played there, over it (the app goes on behind); off: Glassio opens on it	Un jeu choisi dans les widgets par-dessus une autre appli s'y joue, par-dessus elle (l'appli continue derrière) ; désactivé : Glassio s'ouvre dessus
+A line under the time and weather: the next prayer and the time left to it, for the weather's city (the method and Asr of your Prayer times widget, if you have one)	Une ligne sous l'heure et la météo : la prochaine prière et le temps restant, pour la ville de la météo (selon la méthode et l'Asr de votre widget Heures de prière, s'il y en a un)
 A list of the places it can be watched in, the first of them at once (services first, then Nuvio, then Stremio), or always one app: the list comes up when that app can't open the title	Une liste des endroits où le regarder, le premier s'ouvre aussitôt (d'abord les services, puis Nuvio, puis Stremio), ou toujours une seule appli : la liste s'affiche quand cette appli ne peut pas ouvrir le titre
 A list of your earlier searches under the bar while it is empty: OK on one searches it again	La liste de vos recherches précédentes sous la barre quand elle est vide : OK sur l'une la relance
 A live camera in the corner, over any app	Une caméra en direct dans un coin, par-dessus n'importe quelle appli
@@ -846,6 +847,7 @@ A room or a group of lights · press again: on	Une pièce ou un groupe de lampes
 A row above the dock	Une rangée au-dessus du dock
 A row in the side menu (a remote button can open it too: Remote buttons)	Une ligne dans le menu latéral (un bouton de la télécommande peut aussi l'ouvrir : Boutons de la télécommande)
 A row that empties every app's cache and closes the apps in the background	Une ligne qui vide le cache de toutes les applis et ferme les applis en arrière-plan
+A row that opens the Apps folder: every app on the TV	Une ligne qui ouvre le dossier Applis : toutes les applis de la TV
 A row that sets it: OK goes to the next time (15 min … 2 h), then off	Une ligne qui la règle : OK passe à la durée suivante (15 min … 2 h), puis désactivé
 A row that shows the VPN on or off with its country; OK switches it (System → VPN app)	Une ligne qui indique si le VPN est activé ou non, avec son pays ; OK le bascule (Système → Appli VPN)
 A Search row in the side menu; a remote button can open it too (System → Remote buttons)	Une ligne Recherche dans le menu latéral ; une touche de la télécommande peut aussi l'ouvrir (Système → Touches de la télécommande)
@@ -905,6 +907,7 @@ After {n} s	Après {n} s
 Agree and open the TV's Accessibility settings	Accepter et ouvrir les réglages d'accessibilité de la TV
 Alert sound	Son de l'alerte
 All	Tout
+All apps	Toutes les applis
 All of Glassio's writing a step bolder	Tout le texte de Glassio un cran plus gras
 All of them	Tous
 All of them are off	Toutes sont désactivées
@@ -1638,6 +1641,7 @@ New mix every	Nouveau mélange toutes les
 New PIN	Nouveau PIN
 New settings	Nouveaux réglages
 New titles first	Nouveaux titres en premier
+Next prayer	Prochaine prière
 Next to Play (Apple TV buttons). Hold OK on Play has Trailer too	À côté de Lecture (boutons Apple TV). OK long sur Lecture propose aussi Bande-annonce
 Next to the settings button	À côté du bouton des réglages
 Next video when one ends	Vidéo suivante à la fin
@@ -2853,6 +2857,7 @@ Ocean	Océan
 Off: the snake comes out on the other side	Désactivé : le serpent ressort de l'autre côté
 Offline	Hors ligne
 OK adds or takes away	OK ajoute ou retire
+OK on the widget opens this app: a prayer app, a weather app, a calendar …	OK sur le widget ouvre cette appli : une appli de prière, de météo, un calendrier …
 OK picks a widget up · Back ends	OK prend un widget · Retour termine
 OK plays again · Back leaves	OK pour rejouer · Retour pour quitter
 OK: choose its date	OK : choisir sa date
@@ -2863,6 +2868,7 @@ On the carousel · OK plays	Sur le carrousel · OK pour lire
 One job a tap away	Une action à portée de touche
 One job a tap away: the cameras, Hue lights off and on, the sleep timer, search, recent apps… (each its own widget)	Une action à portée de touche : les caméras, les lampes Hue éteintes et rallumées, la minuterie de veille, la recherche, les applis récentes… (chacune son propre widget)
 One of your cameras, live all the time · OK: the cameras on the whole screen	Une de vos caméras, en direct en permanence · OK : les caméras en plein écran
+Opens an app	Ouvre une appli
 Passed	Passé
 Photo frame	Cadre photo
 Picture behind the board	Image derrière le tableau
@@ -2894,6 +2900,7 @@ Sound when selected	Son quand sélectionnée
 Stocks	Bourse
 Sunday	Dimanche
 Sunset	Coucher de soleil
+That app isn't installed any more	Cette appli n'est plus installée
 The arrows move it · OK puts it down	Les flèches le déplacent · OK le pose
 The arrows move it, OK puts it down	Les flèches le déplacent, OK le pose
 The arrows play, OK chooses · Back leaves	Les flèches jouent, OK choisit · Retour pour quitter
@@ -3024,7 +3031,6 @@ My pictures	Mes images
 Needs an API-Football key	Demande une clé API-Football
 News · your own feed	Actualités · votre flux
 Next one every	La suivante toutes les
-Next prayer	Prochaine prière
 No favourite photos yet: ♡ a photo in the menu's Background page	Pas encore de photos favorites : ♡ une photo dans la page Arrière-plan du menu
 No headlines	Aucun gros titre
 No matches today or in the next days	Aucun match aujourd'hui ni les jours suivants
@@ -3047,7 +3053,6 @@ Stocks · symbols	Bourse · symboles
 Symbols	Symboles
 Take it out of the row	Retirer de la rangée
 Taken out of the row	Retiré de la rangée
-That app isn't installed any more	Cette appli n'est plus installée
 The market's symbols, with commas: AAPL, MSFT, ^GSPC, 2222.SR (the first is the graph's)	Les symboles boursiers, séparés par des virgules : AAPL, MSFT, ^GSPC, 2222.SR (le premier est celui du graphique)
 The weather's city (Look, menu & widgets → Weather)	La ville de la météo (Style, menu et widgets → Météo)
 Time for	C'est l'heure de

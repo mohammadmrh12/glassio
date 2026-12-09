@@ -67,6 +67,18 @@ internal fun prayerDay(lat: Double, lng: Double, w: Widget): PrayerDay {
     return PrayerDay(Prayer.today(lat, lng, m, h, today), Prayer.today(lat, lng, m, h, today.plusDays(1))[0])
 }
 
+/** The menu's line (st.menuPrayer): the next prayer, its time and the time left to it, by the first prayer widget's options (its method
+ *  and Asr), else the automatic ones; null while the city's place isn't known. */
+internal fun nextPrayerLine(st: Settings, lat: Double, lng: Double): String? {
+    val w = Widgets.list(st).firstOrNull { it.kind == "prayer" } ?: Widget("menu", "prayer", "m", emptyMap())
+    val day = prayerDay(lat, lng, w)
+    val nx = day.next(nowMinutes()) ?: return null
+    val h24 = when (w.o("h24", "")) { "1" -> true; "0" -> false; else -> st.clock24h }
+    val name = I18n.tr(Prayer.NAMES[if (nx.first == 6) 0 else nx.first])
+    val at = Prayer.clock(if (nx.first == 6) day.tomorrowFajr else day.times[nx.first], h24)
+    return "$name $at · ${left(nx.second)}"
+}
+
 private fun nowMinutes(): Double { val c = java.util.Calendar.getInstance(); return c.get(java.util.Calendar.HOUR_OF_DAY) * 60.0 + c.get(java.util.Calendar.MINUTE) + c.get(java.util.Calendar.SECOND) / 60.0 }
 
 // (The whole "in 1 h 20 min" goes through the translation as one sentence, numbers taken out: "in" alone was a word no
@@ -121,17 +133,19 @@ internal fun PrayerBody(app: GlassApp, w: Widget, s: Float, ink: Color, soft: Co
                     }
                 }
             }
+            // (Each half shrinks by itself when the card is shorter than it (a smaller row, larger writing, #115): the six
+            // times never cut, and the next prayer keeps its size when only the list is too tall.)
             if (w.size == "m") Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
+                Box(Modifier.weight(1f)) { FitDown { Column {
                     Head(city.ifBlank { I18n.tr("Prayer times") }, accent, s)
                     Spacer(Modifier.height((4 * s).dp))
                     Plain(nx?.let { name(it.first) } ?: "", color = ink, fontSize = (15 * s).sp, fontWeight = FontWeight.SemiBold)
                     Plain(nx?.let { time(it.first) } ?: "—", color = ink, fontSize = (28 * s).sp, fontWeight = FontWeight.Light, style = TextStyle(shadow = sh))
                     Plain(nx?.let { left(it.second) } ?: "", color = soft, fontSize = (10 * s).sp, fontWeight = FontWeight.SemiBold)
-                }
+                } } }
                 Spacer(Modifier.width((12 * s).dp))
-                Box(Modifier.weight(1f)) { list(1f) }
-            } else Column(Modifier.fillMaxSize()) {
+                Box(Modifier.weight(1f)) { FitDown { list(1f) } }
+            } else FitDown { Column(Modifier.fillMaxSize()) {
                 Head(city.ifBlank { I18n.tr("Prayer times") }, accent, s)
                 Spacer(Modifier.height((6 * s).dp))
                 Row(verticalAlignment = Alignment.Bottom) {
@@ -142,7 +156,7 @@ internal fun PrayerBody(app: GlassApp, w: Widget, s: Float, ink: Color, soft: Co
                 Plain(nx?.let { left(it.second) } ?: "", color = soft, fontSize = (11 * s).sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height((12 * s).dp))
                 list(1.35f)
-            }
+            } }
         }
     }
 }
@@ -808,7 +822,7 @@ internal fun WidgetsRowStage(app: GlassApp, s: Float, bottom: Float, sideMargin:
                             "camera" -> WidgetCell(st, ks, w, r, Modifier.matchParentSize(), onFocus = {}, onClick = { com.glasslauncher.tv.MultiHost.toggle(bottom = false, full = true) },
                                 onLong = held) { CameraBody(app, w, ks, liveOnlySelected = true) }
                             else -> WidgetCell(st, ks, w, r, Modifier.matchParentSize(), onFocus = {},
-                                onClick = { if (moving.value == null) { if (w0.kind in here) widgetOk(app, w0, { dialog = it }, {}) else open(w0) } },
+                                onClick = { if (moving.value == null) { if (w0.kind in here || Widgets.opensApp(w0)) widgetOk(app, w0, { dialog = it }, {}) else open(w0) } },
                                 onLong = held) { WidgetBody(app, w, ks) }
                         }
                         // Its ✕ above it while armed (▲ on a picked-up widget): OK takes it out.

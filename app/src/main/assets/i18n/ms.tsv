@@ -831,6 +831,7 @@ A colour each	Satu warna setiap satu
 A direct .mp4 / .mov link (Manage from phone can also save it to the TV)	Pautan terus .mp4 / .mov (Urus dari telefon juga boleh menyimpannya ke TV)
 A direct .mp4 / .mov link, or a YouTube video's link (Manage from phone can also save it to the TV)	Pautan terus .mp4 / .mov, atau pautan video YouTube (Urus dari telefon juga boleh menyimpannya ke TV)
 A game chosen in the widgets over another app is played there, over it (the app goes on behind); off: Glassio opens on it	Permainan yang dipilih dalam widget di atas apl lain dimainkan di situ, di atasnya (apl itu terus berjalan di belakang); mati: Glassio dibuka padanya
+A line under the time and weather: the next prayer and the time left to it, for the weather's city (the method and Asr of your Prayer times widget, if you have one)	Satu baris di bawah masa dan cuaca: solat seterusnya dan baki masanya, untuk bandar cuaca (mengikut kaedah dan Asar widget Waktu solat anda, jika ada)
 A list of the places it can be watched in, the first of them at once (services first, then Nuvio, then Stremio), or always one app: the list comes up when that app can't open the title	Senarai tempat ia boleh ditonton, yang pertama daripadanya dengan serta-merta (perkhidmatan dahulu, kemudian Nuvio, kemudian Stremio), atau sentiasa satu apl: senarai muncul apabila apl itu tidak dapat membuka tajuk tersebut
 A list of your earlier searches under the bar while it is empty: OK on one searches it again	Senarai carian terdahulu anda di bawah bar semasa ia kosong: OK pada satu mencarinya semula
 A live camera in the corner, over any app	Kamera langsung di sudut, di atas mana-mana apl
@@ -848,6 +849,7 @@ A room or a group of lights · press again: on	Bilik atau kumpulan lampu · teka
 A row above the dock	Satu baris di atas dok
 A row in the side menu (a remote button can open it too: Remote buttons)	Satu baris dalam menu sisi (butang alat kawalan juga boleh membukanya: Butang alat kawalan)
 A row that empties every app's cache and closes the apps in the background	Baris yang mengosongkan cache setiap apl dan menutup apl di latar belakang
+A row that opens the Apps folder: every app on the TV	Satu baris yang membuka Folder Apl: semua apl di TV
 A row that sets it: OK goes to the next time (15 min … 2 h), then off	Baris yang menetapkannya: OK pergi ke masa seterusnya (15 min … 2 j), kemudian mati
 A row that shows the VPN on or off with its country; OK switches it (System → VPN app)	Baris yang menunjukkan VPN hidup atau mati bersama negaranya; OK menukarnya (Sistem → Apl VPN)
 A Search row in the side menu; a remote button can open it too (System → Remote buttons)	Baris Cari dalam menu sisi; butang alat kawalan jauh juga boleh membukanya (Sistem → Butang alat kawalan jauh)
@@ -906,6 +908,7 @@ After {n} s	Selepas {n} s
 Agree and open the TV's Accessibility settings	Setuju dan buka tetapan Kebolehcapaian TV
 Alert sound	Bunyi makluman
 All	Semua
+All apps	Semua apl
 All of Glassio's writing a step bolder	Semua tulisan Glassio satu tahap lebih tebal
 All of them	Kesemuanya
 All of them are off	Kesemuanya dimatikan
@@ -1637,6 +1640,7 @@ New mix every	Campuran baharu setiap
 New PIN	PIN baharu
 New settings	Tetapan baharu
 New titles first	Tajuk baharu dahulu
+Next prayer	Solat seterusnya
 Next to Play (Apple TV buttons). Hold OK on Play has Trailer too	Di sebelah Main (butang Apple TV). Tekan lama OK pada Main juga ada Treler
 Next to the settings button	Di sebelah butang tetapan
 Next video when one ends	Video seterusnya apabila satu tamat
@@ -2857,6 +2861,7 @@ Ocean	Lautan
 Off: the snake comes out on the other side	Mati: ular keluar di sebelah yang bertentangan
 Offline	Luar talian
 OK adds or takes away	OK menambah atau membuang
+OK on the widget opens this app: a prayer app, a weather app, a calendar …	OK pada widget membuka apl ini: apl solat, cuaca, kalendar …
 OK picks a widget up · Back ends	OK mengangkat widget · Back menamatkan
 OK plays again · Back leaves	OK bermain semula · Back keluar
 OK: choose its date	OK: pilih tarikhnya
@@ -2867,6 +2872,7 @@ On the carousel · OK plays	Pada karusel · OK memainkan
 One job a tap away	Satu tugas dengan sekali tekan
 One job a tap away: the cameras, Hue lights off and on, the sleep timer, search, recent apps… (each its own widget)	Satu tugas dengan sekali tekan: kamera, lampu Hue mati dan hidup, pemasa tidur, carian, apl terbaharu… (setiap satu widget tersendiri)
 One of your cameras, live all the time · OK: the cameras on the whole screen	Salah satu kamera anda, langsung sepanjang masa · OK: kamera pada seluruh skrin
+Opens an app	Membuka apl
 Passed	Telah berlalu
 Photo frame	Bingkai foto
 Picture behind the board	Gambar di belakang papan
@@ -2899,6 +2905,7 @@ Sound when selected	Bunyi apabila dipilih
 Stocks	Saham
 Sunday	Ahad
 Sunset	Matahari terbenam
+That app isn't installed any more	Apl itu tidak lagi dipasang
 The arrows move it · OK puts it down	Anak panah mengalihkannya · OK meletakkannya
 The arrows move it, OK puts it down	Anak panah mengalihkannya, OK meletakkannya
 The arrows play, OK chooses · Back leaves	Anak panah bermain, OK memilih · Back keluar
@@ -3026,7 +3033,6 @@ My pictures	Gambar saya
 Needs an API-Football key	Memerlukan kunci API-Football
 News · your own feed	Berita · suapan anda sendiri
 Next one every	Yang seterusnya setiap
-Next prayer	Solat seterusnya
 No favourite photos yet: ♡ a photo in the menu's Background page	Belum ada foto kegemaran: ♡ satu foto dalam halaman Latar belakang menu
 No headlines	Tiada tajuk berita
 No matches today or in the next days	Tiada perlawanan hari ini atau pada hari-hari berikutnya
@@ -3050,7 +3056,6 @@ Stocks · symbols	Saham · simbol
 Symbols	Simbol
 Take it out of the row	Keluarkan dari baris
 Taken out of the row	Dikeluarkan dari baris
-That app isn't installed any more	Apl itu tidak lagi dipasang
 The market's symbols, with commas: AAPL, MSFT, ^GSPC, 2222.SR (the first is the graph's)	Simbol pasaran, dengan koma: AAPL, MSFT, ^GSPC, 2222.SR (yang pertama untuk graf)
 The weather's city (Look, menu & widgets → Weather)	Bandar cuaca (Rupa, menu & widget → Cuaca)
 Time for	Waktu

@@ -169,6 +169,16 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
     val time by produceState(clockText(st.clock24h), st.clock24h) { while (true) { value = clockText(st.clock24h); delay(5_000) } }
     val date by produceState(longDate(), Unit) { while (true) { value = longDate(); delay(60_000) } }
     val wx by app.weather.now.collectAsState()
+    // The next prayer (st.menuPrayer): the weather city's place found once (off the main thread), the line every 20 s.
+    val prayerLine by produceState<String?>(null, st.menuPrayer, st.weatherPlace, st.clock24h) {
+        if (!st.menuPrayer) { value = null; return@produceState }
+        var at: Pair<Double, Double>? = null
+        while (true) {
+            if (at == null) at = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { app.weather.coords() }.getOrNull() }
+            value = at?.let { (la, lo) -> runCatching { nextPrayerLine(st, la, lo) }.getOrNull() }
+            delay(if (at == null) 30_000 else 20_000)
+        }
+    }
     // The VPN (the menu's row and the TV info): on / off at once, its country through the network, again every 5 s.
     val vpnOn by com.glasslauncher.tv.data.Vpn.on.collectAsState()
     val vpnCountry by com.glasslauncher.tv.data.Vpn.country.collectAsState()
@@ -255,6 +265,9 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                     if (bits.isNotEmpty()) Text(bits.joinToString("  ·  "), color = soft, fontSize = (8.5f * s).sp, fontWeight = FontWeight.Medium,
                         modifier = Modifier.padding(start = (6 * s).dp, end = (6 * s).dp, top = (6 * s).dp), maxLines = 1)
                 } else if (st.menuCity && st.menuWeather) Text(st.weatherPlace, color = soft, fontSize = (8.5f * s).sp, modifier = Modifier.padding(start = (6 * s).dp, top = (6 * s).dp))
+                // (One line under the time and the weather: the name and time are the app's own words, the rest translated.)
+                prayerLine?.let { Plain(it, color = soft, fontSize = (8.5f * s).sp, fontWeight = FontWeight.Medium, maxLines = 1,
+                    modifier = Modifier.padding(start = (6 * s).dp, end = (6 * s).dp, top = (5 * s).dp)) }
                 sys?.let { y ->
                     val bits = buildList {
                         if (st.sysIp && y.ip.isNotBlank()) add("IP" to y.ip)
@@ -702,6 +715,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                         if (st.widgetsOn) add(sw("Widgets", st.menuWidgets) { st.menuWidgets = it })
                         add(sw("Manage from phone", st.menuPhone) { st.menuPhone = it })
                         add(sw("Sleep timer", st.menuSleep) { st.menuSleep = it })
+                        add(sw("All apps", st.menuApps) { st.menuApps = it })
                         add(sw("VPN", st.menuVpn) { st.menuVpn = it })
                         add(sw("Clean and speed up", st.menuClean) { st.menuClean = it })
                         if (AskUi.available(app)) add(sw("Ask Glassio", st.menuAsk) { st.menuAsk = it })
@@ -721,6 +735,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                         add(sw("Date", st.menuDate) { st.menuDate = it })
                         add(sw("Weather", st.menuWeather) { st.menuWeather = it })
                         if (st.menuWeather) add(sw("City", st.menuCity) { st.menuCity = it })
+                        add(sw("Next prayer", st.menuPrayer) { st.menuPrayer = it })
                         fun info(label: String, on: Boolean, set: (Boolean) -> Unit) = sw(label, st.menuSys && on) { v -> set(v); if (v) st.menuSys = true }
                         add(info("IP address", st.sysIp) { st.sysIp = it })
                         add(info("CPU", st.sysCpu) { st.sysCpu = it })
@@ -849,6 +864,8 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                     val rows = buildList<Triple<String, String, () -> Unit>> {
                         if (st.menuProfile && com.glasslauncher.tv.data.Profiles.known(ctx).size > 1) add(Triple("profile", "Profile") { onClose(); ProfilesUi.show(app) })
                         if (st.menuLibrary) add(Triple("library", "Library") { onLibrary() })
+                        // All apps: the Apps folder (every app on the TV), opened by the home screen, which closes the menu.
+                        if (st.menuApps) add(Triple("apps", "All apps") { app.requestFolder.value = true })
                         if (st.searchOn && st.menuSearch) add(Triple("search", "Search") { SearchUi.open(st); onClose() })
                         // Widgets (#56): a page of them here, with the board and the store.
                         if (st.widgetsOn && st.menuWidgets) add(Triple("widgets", "Widgets") { target = 0; widgetsPage = true })
@@ -1368,6 +1385,10 @@ private fun DrawScope.glyph(kind: String, c: Color) {
             fun star(cx: Float, cy: Float, r: Float) = drawPath(Path().apply {
                 moveTo(cx, cy - r); quadraticTo(cx, cy, cx + r, cy); quadraticTo(cx, cy, cx, cy + r); quadraticTo(cx, cy, cx - r, cy); quadraticTo(cx, cy, cx, cy - r); close() }, c, style = st)
             star(w * 0.44f, w * 0.54f, w * 0.38f); star(w * 0.82f, w * 0.18f, w * 0.15f)
+        }
+        "apps" -> {
+            // Nine small squares: every app.
+            for (i in 0..2) for (j in 0..2) drawRoundRect(c, Offset(w * (0.10f + i * 0.30f), w * (0.10f + j * 0.30f)), Size(w * 0.20f, w * 0.20f), CornerRadius(w * 0.05f))
         }
         "sleep" -> {
             // A crescent moon.

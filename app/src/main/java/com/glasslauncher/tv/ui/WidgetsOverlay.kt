@@ -242,7 +242,7 @@ private fun OverlayRow(app: GlassApp, close: () -> Unit) {
                             "camera" -> WidgetCell(st, ks, w, req(w0.id), size, onFocus = {}, onClick = { close(); com.glasslauncher.tv.MultiHost.toggle(bottom = true) },
                                 onLong = { inGlassio(w0) }) { CameraBody(app, w, ks, liveOnlySelected = true) }
                             else -> WidgetCell(st, ks, w, req(w0.id), size, onFocus = {},
-                                onClick = { if (w0.kind in here) widgetOk(app, w0, {}, close) else inGlassio(w0) },
+                                onClick = { if (w0.kind in here || Widgets.opensApp(w0)) widgetOk(app, w0, {}, close) else inGlassio(w0) },
                                 onLong = { inGlassio(w0) }) { WidgetBody(app, w, ks) }
                         }
                     }
@@ -290,7 +290,7 @@ object SaverWidgets {
         when {
             // (A room's lights: on and off straight, the adjusting needs the board's keys.)
             w.kind == "shortcut" && a.startsWith("hue:") -> com.glasslauncher.tv.data.RemoteMap.run(app, com.glasslauncher.tv.data.RemoteMap.Map(0, a, w.o("label", "")))
-            w.kind in setOf("shortcut", "music", "background", "matches", "daily", "news", "photos", "ai") || w.kind in NET_KINDS -> widgetOk(app, w, {}, { hide() })
+            w.kind in setOf("shortcut", "music", "background", "matches", "daily", "news", "photos", "ai") || w.kind in NET_KINDS || Widgets.opensApp(w) -> widgetOk(app, w, {}, { hide() })
             // The rest (a game, a note …) on the board in Glassio: the screensaver ends.
             else -> {
                 hide()

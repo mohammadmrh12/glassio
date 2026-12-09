@@ -824,6 +824,7 @@ A colour each	Je eine Farbe
 A direct .mp4 / .mov link (Manage from phone can also save it to the TV)	Ein direkter .mp4- / .mov-Link (Vom Handy verwalten kann ihn auch auf dem TV speichern)
 A direct .mp4 / .mov link, or a YouTube video's link (Manage from phone can also save it to the TV)	Ein direkter .mp4- / .mov-Link oder der Link eines YouTube-Videos (Vom Handy verwalten kann es auch auf dem TV speichern)
 A game chosen in the widgets over another app is played there, over it (the app goes on behind); off: Glassio opens on it	Ein Spiel, das in den Widgets über einer anderen App gewählt wird, läuft dort, über ihr (die App läuft dahinter weiter); aus: Glassio öffnet sich darauf
+A line under the time and weather: the next prayer and the time left to it, for the weather's city (the method and Asr of your Prayer times widget, if you have one)	Eine Zeile unter Uhrzeit und Wetter: das nächste Gebet und die verbleibende Zeit, für die Wetterstadt (mit Methode und Asr deines Gebetszeiten-Widgets, falls vorhanden)
 A list of the places it can be watched in, the first of them at once (services first, then Nuvio, then Stremio), or always one app: the list comes up when that app can't open the title	Eine Liste der Orte, an denen man es ansehen kann, der erste öffnet sich sofort (erst Dienste, dann Nuvio, dann Stremio), oder immer eine App: die Liste erscheint, wenn diese App den Titel nicht öffnen kann
 A list of your earlier searches under the bar while it is empty: OK on one searches it again	Eine Liste deiner früheren Suchen unter der Leiste, solange sie leer ist: OK auf einer sucht erneut
 A live camera in the corner, over any app	Eine Live-Kamera in der Ecke, über jeder App
@@ -841,6 +842,7 @@ A room or a group of lights · press again: on	Ein Raum oder eine Lichtgruppe ·
 A row above the dock	Eine Reihe über dem Dock
 A row in the side menu (a remote button can open it too: Remote buttons)	Eine Zeile im Seitenmenü (auch eine Fernbedienungstaste kann sie öffnen: Fernbedienungstasten)
 A row that empties every app's cache and closes the apps in the background	Eine Zeile, die den Cache aller Apps leert und die Apps im Hintergrund schließt
+A row that opens the Apps folder: every app on the TV	Eine Zeile, die den Apps-Ordner öffnet: alle Apps auf dem Fernseher
 A row that sets it: OK goes to the next time (15 min … 2 h), then off	Eine Zeile, die ihn stellt: OK geht zur nächsten Zeit (15 min … 2 h), dann aus
 A row that shows the VPN on or off with its country; OK switches it (System → VPN app)	Eine Zeile, die zeigt, ob das VPN an oder aus ist, mit seinem Land; OK schaltet es um (System → VPN-App)
 A Search row in the side menu; a remote button can open it too (System → Remote buttons)	Eine Zeile Suche im Seitenmenü; eine Fernbedienungstaste kann sie ebenfalls öffnen (System → Fernbedienungstasten)
@@ -898,6 +900,7 @@ After {n} s	Nach {n} s
 Agree and open the TV's Accessibility settings	Zustimmen und Bedienungshilfen des TVs öffnen
 Alert sound	Hinweiston
 All	Alle
+All apps	Alle Apps
 All of Glassio's writing a step bolder	Alle Schrift in Glassio eine Stufe fetter
 All of them	Alle
 All of them are off	Alle sind aus
@@ -1623,6 +1626,7 @@ New mix every	Neue Mischung alle
 New PIN	Neue PIN
 New settings	Neue Einstellungen
 New titles first	Neue Titel zuerst
+Next prayer	Nächstes Gebet
 Next to Play (Apple TV buttons). Hold OK on Play has Trailer too	Neben Abspielen (Apple-TV-Tasten). OK halten auf Abspielen hat auch Trailer
 Next to the settings button	Neben der Einstellungstaste
 Next video when one ends	Nächstes Video am Ende
@@ -2826,6 +2830,7 @@ Now, today's high and low, how it feels, wind and humidity · the next five days
 Ocean	Ozean
 Off: the snake comes out on the other side	Aus: Die Schlange kommt auf der anderen Seite wieder heraus
 OK adds or takes away	OK fügt hinzu oder entfernt
+OK on the widget opens this app: a prayer app, a weather app, a calendar …	OK auf dem Widget öffnet diese App: eine Gebets-, Wetter- oder Kalender-App …
 OK picks a widget up · Back ends	OK nimmt ein Widget auf · Zurück beendet
 OK plays again · Back leaves	OK spielt erneut · Zurück verlässt
 OK: choose its date	OK: Datum wählen
@@ -2836,6 +2841,7 @@ On the carousel · OK plays	Auf dem Karussell · OK spielt ab
 One job a tap away	Eine Aufgabe, nur einen Tastendruck entfernt
 One job a tap away: the cameras, Hue lights off and on, the sleep timer, search, recent apps… (each its own widget)	Eine Aufgabe, nur einen Tastendruck entfernt: die Kameras, Hue-Lichter aus und an, der Sleeptimer, die Suche, zuletzt genutzte Apps… (jede ein eigenes Widget)
 One of your cameras, live all the time · OK: the cameras on the whole screen	Eine deiner Kameras, immer live · OK: die Kameras im Vollbild
+Opens an app	Öffnet eine App
 Passed	Vorbei
 Photo frame	Bilderrahmen
 Picture behind the board	Bild hinter der Tafel
@@ -2870,6 +2876,7 @@ Stocks	Aktien
 Sunday	Sonntag
 Sunset	Sonnenuntergang
 Tehran	Teheran
+That app isn't installed any more	Diese App ist nicht mehr installiert
 The arrows move it · OK puts it down	Die Pfeile verschieben es · OK legt es ab
 The arrows move it, OK puts it down	Die Pfeile verschieben es, OK legt es ab
 The arrows play, OK chooses · Back leaves	Die Pfeile spielen, OK wählt · Zurück verlässt
@@ -3000,7 +3007,6 @@ My pictures	Meine Bilder
 Needs an API-Football key	Braucht einen API-Football-Schlüssel
 News · your own feed	Nachrichten · dein eigener Feed
 Next one every	Das nächste alle
-Next prayer	Nächstes Gebet
 No favourite photos yet: ♡ a photo in the menu's Background page	Noch keine Lieblingsfotos: markiere ein Foto mit ♡ auf der Hintergrund-Seite des Menüs
 No headlines	Keine Schlagzeilen
 No matches today or in the next days	Keine Partien heute oder in den nächsten Tagen
@@ -3024,7 +3030,6 @@ Stocks · symbols	Aktien · Kürzel
 Symbols	Kürzel
 Take it out of the row	Aus der Reihe nehmen
 Taken out of the row	Aus der Reihe genommen
-That app isn't installed any more	Diese App ist nicht mehr installiert
 The market's symbols, with commas: AAPL, MSFT, ^GSPC, 2222.SR (the first is the graph's)	Börsenkürzel, durch Kommas getrennt: AAPL, MSFT, ^GSPC, 2222.SR (das erste ist für das Diagramm)
 The weather's city (Look, menu & widgets → Weather)	Die Stadt fürs Wetter (Look, Menü & Widgets → Wetter)
 Time for	Zeit für

@@ -843,6 +843,7 @@ A colour each	हर एक का अपना रंग
 A direct .mp4 / .mov link (Manage from phone can also save it to the TV)	सीधा .mp4 / .mov लिंक (‘फ़ोन से मैनेज करें’ इसे टीवी पर सेव भी कर सकता है)
 A direct .mp4 / .mov link, or a YouTube video's link (Manage from phone can also save it to the TV)	सीधा .mp4 / .mov लिंक, या YouTube वीडियो का लिंक (‘फ़ोन से मैनेज करें’ इसे टीवी पर सेव भी कर सकता है)
 A game chosen in the widgets over another app is played there, over it (the app goes on behind); off: Glassio opens on it	दूसरे ऐप के ऊपर विजेट में चुना गया गेम वहीं, उसके ऊपर खेला जाता है (ऐप पीछे चलता रहता है); बंद: Glassio उस गेम पर खुलता है
+A line under the time and weather: the next prayer and the time left to it, for the weather's city (the method and Asr of your Prayer times widget, if you have one)	समय और मौसम के नीचे एक पंक्ति: अगली नमाज़ और उसमें बचा समय, मौसम वाले शहर के लिए (आपके नमाज़ के समय विजेट की गणना विधि और अस्र से, अगर हो)
 A list of the places it can be watched in, the first of them at once (services first, then Nuvio, then Stremio), or always one app: the list comes up when that app can't open the title	उन जगहों की सूची जहां यह देखा जा सकता है, उनमें से पहली जगह तुरंत (पहले सर्विस, फिर Nuvio, फिर Stremio), या हमेशा एक ही ऐप: जब वह ऐप टाइटल नहीं खोल पाता तब सूची आती है
 A list of your earlier searches under the bar while it is empty: OK on one searches it again	बार खाली होने पर उसके नीचे आपकी पिछली खोजों की सूची: किसी पर OK दबाने से वह दोबारा खोजी जाती है
 A live camera in the corner, over any app	कोने में लाइव कैमरा, किसी भी ऐप के ऊपर
@@ -860,6 +861,7 @@ A room or a group of lights · press again: on	कोई कमरा या ल
 A row above the dock	डॉक के ऊपर एक पंक्ति
 A row in the side menu (a remote button can open it too: Remote buttons)	साइड मेन्यू में एक पंक्ति (रिमोट का बटन भी इसे खोल सकता है: रिमोट बटन)
 A row that empties every app's cache and closes the apps in the background	एक पंक्ति जो हर ऐप का कैश खाली करती है और बैकग्राउंड के ऐप बंद करती है
+A row that opens the Apps folder: every app on the TV	एक पंक्ति जो ऐप फ़ोल्डर खोलती है: टीवी के सभी ऐप
 A row that sets it: OK goes to the next time (15 min … 2 h), then off	इसे सेट करने वाली पंक्ति: OK से अगला समय (15 मिनट … 2 घंटे), फिर बंद
 A row that shows the VPN on or off with its country; OK switches it (System → VPN app)	एक पंक्ति जो VPN चालू है या बंद, उसके देश के साथ दिखाती है; OK से बदलें (सिस्टम → VPN ऐप)
 A Search row in the side menu; a remote button can open it too (System → Remote buttons)	साइड मेन्यू में ‘खोजें’ पंक्ति; रिमोट का बटन भी इसे खोल सकता है (सिस्टम → रिमोट बटन)
@@ -918,6 +920,7 @@ After {n} s	{n} से. बाद
 Agree and open the TV's Accessibility settings	सहमत हों और टीवी की सुलभता सेटिंग खोलें
 Alert sound	अलर्ट की आवाज़
 All	सभी
+All apps	सभी ऐप
 All of Glassio's writing a step bolder	Glassio की पूरी लिखावट एक दर्जा ज़्यादा बोल्ड
 All of them	सभी
 All of them are off	सभी बंद हैं
@@ -1664,6 +1667,7 @@ New mix every	नया मिक्स हर
 New PIN	नया PIN
 New settings	नई सेटिंग
 New titles first	नए टाइटल पहले
+Next prayer	अगली नमाज़
 Next to Play (Apple TV buttons). Hold OK on Play has Trailer too	‘चलाएं’ के पास (Apple TV बटन)। ‘चलाएं’ पर OK दबाए रखने पर भी ‘ट्रेलर’ मिलता है
 Next to the settings button	सेटिंग बटन के पास
 Next video when one ends	एक खत्म होने पर अगला वीडियो
@@ -2905,6 +2909,7 @@ Ocean	समुद्र
 Off: the snake comes out on the other side	बंद: सांप दूसरी ओर से निकल आता है
 Offline	ऑफ़लाइन
 OK adds or takes away	OK से जोड़ें या हटाएं
+OK on the widget opens this app: a prayer app, a weather app, a calendar …	विजेट पर OK यह ऐप खोलता है: नमाज़, मौसम या कैलेंडर ऐप …
 OK picks a widget up · Back ends	OK विजेट उठाता है · Back से खत्म
 OK plays again · Back leaves	OK से दोबारा खेलें · Back से बाहर
 OK: choose its date	OK: इसकी तारीख चुनें
@@ -2915,6 +2920,7 @@ On the carousel · OK plays	कैरोसेल पर · OK से चला�
 One job a tap away	एक काम, बस एक प्रेस दूर
 One job a tap away: the cameras, Hue lights off and on, the sleep timer, search, recent apps… (each its own widget)	एक काम, बस एक प्रेस दूर: कैमरे, Hue लाइटें बंद और चालू, स्लीप टाइमर, खोज, हाल के ऐप… (हर एक अपना अलग विजेट)
 One of your cameras, live all the time · OK: the cameras on the whole screen	आपका कोई एक कैमरा, हर समय लाइव · OK: कैमरे पूरी स्क्रीन पर
+Opens an app	एक ऐप खोलता है
 Paris	पेरिस
 Passed	बीत गया
 Photo frame	फ़ोटो फ़्रेम
@@ -2953,6 +2959,7 @@ Sunset	सूर्यास्त
 Sydney	सिडनी
 São Paulo	साओ पाउलो
 Tehran	तेहरान
+That app isn't installed any more	वह ऐप अब इंस्टॉल नहीं है
 The arrows move it · OK puts it down	तीर इसे हिलाते हैं · OK इसे रख देता है
 The arrows move it, OK puts it down	तीर इसे हिलाते हैं, OK इसे रख देता है
 The arrows play, OK chooses · Back leaves	तीर से खेलें, OK से चुनें · Back से बाहर
@@ -3086,7 +3093,6 @@ My pictures	मेरी तस्वीरें
 Needs an API-Football key	API-Football कुंजी चाहिए
 News · your own feed	समाचार · आपकी अपनी फ़ीड
 Next one every	अगला हर
-Next prayer	अगली नमाज़
 No favourite photos yet: ♡ a photo in the menu's Background page	अभी कोई पसंदीदा फ़ोटो नहीं है: मेन्यू के बैकग्राउंड पेज में किसी फ़ोटो को ♡ करें
 No headlines	कोई सुर्खी नहीं
 No matches today or in the next days	आज या अगले दिनों में कोई मैच नहीं
@@ -3110,7 +3116,6 @@ Stocks · symbols	स्टॉक · सिंबल
 Symbols	सिंबल
 Take it out of the row	इसे पंक्ति से निकालें
 Taken out of the row	पंक्ति से निकाल दिया गया
-That app isn't installed any more	वह ऐप अब इंस्टॉल नहीं है
 The market's symbols, with commas: AAPL, MSFT, ^GSPC, 2222.SR (the first is the graph's)	बाज़ार के सिंबल, कॉमा के साथ: AAPL, MSFT, ^GSPC, 2222.SR (ग्राफ़ पहले वाले का है)
 The weather's city (Look, menu & widgets → Weather)	मौसम का शहर (लुक, मेन्यू और विजेट → मौसम)
 Time for	समय हो गया:

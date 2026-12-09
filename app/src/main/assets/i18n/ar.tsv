@@ -843,6 +843,7 @@ A colour each	لون لكلٍّ منها
 A direct .mp4 / .mov link (Manage from phone can also save it to the TV)	رابط مباشر بصيغة .mp4 / .mov (يمكن أيضًا حفظه على التلفاز من التحكم عبر الهاتف)
 A direct .mp4 / .mov link, or a YouTube video's link (Manage from phone can also save it to the TV)	رابط ‎.mp4 / .mov‎ مباشر، أو رابط فيديو YouTube (يمكن أيضًا حفظه على التلفاز من «التحكم عبر الهاتف»)
 A game chosen in the widgets over another app is played there, over it (the app goes on behind); off: Glassio opens on it	تُلعب اللعبة المختارة من الأدوات فوق تطبيق آخر في مكانها، فوقه (ويستمر التطبيق خلفها)؛ عند الإيقاف: يُفتح Glassio عليها
+A line under the time and weather: the next prayer and the time left to it, for the weather's city (the method and Asr of your Prayer times widget, if you have one)	سطر تحت الوقت والطقس: الصلاة التالية والوقت المتبقي لها، لمدينة الطقس (بطريقة الحساب والعصر في عنصر مواقيت الصلاة إن وُجد)
 A list of the places it can be watched in, the first of them at once (services first, then Nuvio, then Stremio), or always one app: the list comes up when that app can't open the title	قائمة بالأماكن التي يمكن المشاهدة فيها، ويُفتح أولها فورًا (الخدمات أولًا ثم Nuvio ثم Stremio)، أو تطبيق واحد دائمًا: تظهر القائمة عندما يتعذّر على ذلك التطبيق فتح العنوان
 A list of your earlier searches under the bar while it is empty: OK on one searches it again	قائمة بعمليات بحثك السابقة أسفل الشريط عندما يكون فارغًا: اضغط OK على إحداها للبحث عنها مجددًا
 A live camera in the corner, over any app	كاميرا مباشرة في الزاوية فوق أي تطبيق
@@ -860,6 +861,7 @@ A room or a group of lights · press again: on	غرفة أو مجموعة إضا
 A row above the dock	صف فوق شريط التطبيقات
 A row in the side menu (a remote button can open it too: Remote buttons)	صف في القائمة الجانبية (ويمكن فتحه بزر في جهاز التحكم أيضاً: أزرار جهاز التحكم)
 A row that empties every app's cache and closes the apps in the background	صف يُفرغ الذاكرة المؤقتة لكل التطبيقات ويُغلق التطبيقات العاملة في الخلفية
+A row that opens the Apps folder: every app on the TV	صف يفتح مجلد التطبيقات: كل تطبيقات التلفزيون
 A row that sets it: OK goes to the next time (15 min … 2 h), then off	صف يضبطه: OK ينتقل إلى المدة التالية (15 دقيقة … ساعتان)، ثم الإيقاف
 A row that shows the VPN on or off with its country; OK switches it (System → VPN app)	صف يعرض حالة VPN (مفعّل أو متوقف) مع بلده؛ يبدّله زر OK (النظام → تطبيق VPN)
 A Search row in the side menu; a remote button can open it too (System → Remote buttons)	صف «بحث» في القائمة الجانبية؛ ويمكن أيضًا فتحه بزر في جهاز التحكم (النظام ‹ أزرار جهاز التحكم)
@@ -919,6 +921,7 @@ After {n} s	بعد {n} ث
 Agree and open the TV's Accessibility settings	موافقة وفتح إعدادات إمكانية الوصول في التلفاز
 Alert sound	صوت التنبيه
 All	الكل
+All apps	كل التطبيقات
 All of Glassio's writing a step bolder	جميع نصوص Glassio بخط أغمق بدرجة
 All of them	جميعها
 All of them are off	جميعها متوقفة
@@ -1665,6 +1668,7 @@ New mix every	مزيج جديد كل
 New PIN	رمز PIN جديد
 New settings	إعدادات جديدة
 New titles first	العناوين الجديدة أولًا
+Next prayer	الصلاة التالية
 Next to Play (Apple TV buttons). Hold OK on Play has Trailer too	بجانب Play (أزرار Apple TV). والضغط المطول على OK على Play يتضمن الإعلان التشويقي أيضًا
 Next to the settings button	بجانب زر الإعدادات
 Next video when one ends	الفيديو التالي عند انتهاء الفيديو
@@ -2905,6 +2909,7 @@ Ocean	المحيط
 Off: the snake comes out on the other side	إيقاف: يخرج الثعبان من الجهة الأخرى
 Offline	غير متصل
 OK adds or takes away	OK للإضافة أو الإزالة
+OK on the widget opens this app: a prayer app, a weather app, a calendar …	زر OK على العنصر يفتح هذا التطبيق: تطبيق صلاة أو طقس أو تقويم …
 OK picks a widget up · Back ends	OK يلتقط الأداة · Back للإنهاء
 OK plays again · Back leaves	OK للعب مجددًا · Back للخروج
 OK: choose its date	OK: اختر تاريخه
@@ -2915,6 +2920,7 @@ On the carousel · OK plays	على العرض الدوّار · OK للتشغي�
 One job a tap away	وظيفة واحدة بضغطة زر
 One job a tap away: the cameras, Hue lights off and on, the sleep timer, search, recent apps… (each its own widget)	وظيفة واحدة بضغطة زر: الكاميرات، وإطفاء إضاءات Hue وإشعالها، ومؤقت النوم، والبحث، والتطبيقات الأخيرة… (لكل منها أداة خاصة)
 One of your cameras, live all the time · OK: the cameras on the whole screen	إحدى كاميراتك، مباشرة طوال الوقت · OK: الكاميرات على الشاشة كاملة
+Opens an app	يفتح تطبيقًا
 Paris	باريس
 Passed	انقضى
 Photo frame	إطار الصور
@@ -2952,6 +2958,7 @@ Sunset	الغروب
 Sydney	سيدني
 São Paulo	ساو باولو
 Tehran	طهران
+That app isn't installed any more	هذا التطبيق لم يعد مثبّتًا
 The arrows move it · OK puts it down	الأسهم تنقلها · OK يضعها
 The arrows move it, OK puts it down	الأسهم تنقلها، وOK يضعها
 The arrows play, OK chooses · Back leaves	الأسهم للعب، وOK للاختيار · Back للخروج
@@ -3087,7 +3094,6 @@ My pictures	صوري
 Needs an API-Football key	يتطلب مفتاح API-Football
 News · your own feed	الأخبار · موجزك الخاص
 Next one every	التالية كل
-Next prayer	الصلاة التالية
 No favourite photos yet: ♡ a photo in the menu's Background page	لا توجد صور مفضلة بعد: اضغط ♡ على صورة في صفحة الخلفية في القائمة
 No headlines	لا توجد عناوين
 No matches today or in the next days	لا مباريات اليوم أو في الأيام القادمة
@@ -3112,7 +3118,6 @@ Stocks · symbols	الأسهم · الرموز
 Symbols	الرموز
 Take it out of the row	إخراجها من الصف
 Taken out of the row	أُخرجت من الصف
-That app isn't installed any more	هذا التطبيق لم يعد مثبّتًا
 The market's symbols, with commas: AAPL, MSFT, ^GSPC, 2222.SR (the first is the graph's)	رموز السوق مفصولة بفواصل: AAPL, MSFT, ^GSPC, 2222.SR (الأول للرسم البياني)
 The weather's city (Look, menu & widgets → Weather)	مدينة الطقس (المظهر والقائمة والأدوات → الطقس)
 Time for	حان وقت

@@ -833,6 +833,7 @@ A colour each	Un color cada uno
 A direct .mp4 / .mov link (Manage from phone can also save it to the TV)	Un enlace directo .mp4 / .mov (Gestionar desde el teléfono también puede guardarlo en el televisor)
 A direct .mp4 / .mov link, or a YouTube video's link (Manage from phone can also save it to the TV)	Un enlace directo .mp4 / .mov, o el enlace de un vídeo de YouTube (Gestionar desde el teléfono también puede guardarlo en el televisor)
 A game chosen in the widgets over another app is played there, over it (the app goes on behind); off: Glassio opens on it	Un juego elegido en los widgets sobre otra app se juega allí, encima de ella (la app sigue detrás); desactivado: Glassio se abre en él
+A line under the time and weather: the next prayer and the time left to it, for the weather's city (the method and Asr of your Prayer times widget, if you have one)	Una línea bajo la hora y el clima: la próxima oración y el tiempo que falta, para la ciudad del clima (con el método y el Asr de tu widget Horarios de oración, si tienes uno)
 A list of the places it can be watched in, the first of them at once (services first, then Nuvio, then Stremio), or always one app: the list comes up when that app can't open the title	Una lista de los lugares donde verlo, el primero se abre al instante (primero los servicios, luego Nuvio, luego Stremio), o siempre una sola app: la lista aparece cuando esa app no puede abrir el título
 A list of your earlier searches under the bar while it is empty: OK on one searches it again	Una lista de tus búsquedas anteriores bajo la barra cuando está vacía: OK en una la busca de nuevo
 A live camera in the corner, over any app	Una cámara en directo en la esquina, sobre cualquier app
@@ -850,6 +851,7 @@ A room or a group of lights · press again: on	Una habitación o un grupo de luc
 A row above the dock	Una fila sobre el dock
 A row in the side menu (a remote button can open it too: Remote buttons)	Una fila en el menú lateral (también la abre un botón del mando: Botones del mando)
 A row that empties every app's cache and closes the apps in the background	Una fila que vacía la caché de todas las apps y cierra las apps en segundo plano
+A row that opens the Apps folder: every app on the TV	Una fila que abre la carpeta Apps: todas las apps de la TV
 A row that sets it: OK goes to the next time (15 min … 2 h), then off	Una fila que lo ajusta: OK pasa al siguiente tiempo (15 min … 2 h) y luego lo desactiva
 A row that shows the VPN on or off with its country; OK switches it (System → VPN app)	Una fila que muestra si la VPN está activada o no, con su país; OK la cambia (Sistema → App de VPN)
 A Search row in the side menu; a remote button can open it too (System → Remote buttons)	Una fila Buscar en el menú lateral; un botón del mando también puede abrirla (Sistema → Botones del mando)
@@ -909,6 +911,7 @@ After {n} s	Tras {n} s
 Agree and open the TV's Accessibility settings	Aceptar y abrir los ajustes de accesibilidad del televisor
 Alert sound	Sonido de la alerta
 All	Todo
+All apps	Todas las apps
 All of Glassio's writing a step bolder	Todo el texto de Glassio un paso más grueso
 All of them	Todos
 All of them are off	Todas están desactivadas
@@ -1644,6 +1647,7 @@ New mix every	Mezcla nueva cada
 New PIN	PIN nuevo
 New settings	Ajustes nuevos
 New titles first	Títulos nuevos primero
+Next prayer	Próxima oración
 Next to Play (Apple TV buttons). Hold OK on Play has Trailer too	Junto a Reproducir (botones de Apple TV). Mantener OK en Reproducir también tiene Tráiler
 Next to the settings button	Junto al botón de ajustes
 Next video when one ends	Siguiente vídeo al terminar uno
@@ -2867,6 +2871,7 @@ Ocean	Océano
 Off: the snake comes out on the other side	Desactivado: la serpiente sale por el otro lado
 Offline	Sin conexión
 OK adds or takes away	OK añade o quita
+OK on the widget opens this app: a prayer app, a weather app, a calendar …	OK en el widget abre esta app: una app de oración, de clima, un calendario …
 OK picks a widget up · Back ends	OK coge un widget · Atrás termina
 OK plays again · Back leaves	OK vuelve a jugar · Atrás para salir
 OK: choose its date	OK: elige su fecha
@@ -2877,6 +2882,7 @@ On the carousel · OK plays	En el carrusel · OK reproduce
 One job a tap away	Una función a un toque
 One job a tap away: the cameras, Hue lights off and on, the sleep timer, search, recent apps… (each its own widget)	Una función a un toque: las cámaras, apagar y encender las luces Hue, el temporizador de suspensión, la búsqueda, las apps recientes… (cada una su propio widget)
 One of your cameras, live all the time · OK: the cameras on the whole screen	Una de tus cámaras, en directo todo el tiempo · OK: las cámaras a pantalla completa
+Opens an app	Abre una app
 Passed	Pasado
 Photo frame	Marco de fotos
 Picture behind the board	Imagen detrás del panel
@@ -2908,6 +2914,7 @@ Sound when selected	Sonido al seleccionarla
 Stocks	Bolsa
 Sunday	Domingo
 Sunset	Atardecer
+That app isn't installed any more	Esa app ya no está instalada
 The arrows move it · OK puts it down	Las flechas lo mueven · OK lo suelta
 The arrows move it, OK puts it down	Las flechas lo mueven, OK lo suelta
 The arrows play, OK chooses · Back leaves	Las flechas juegan, OK elige · Atrás para salir
@@ -3039,7 +3046,6 @@ My pictures	Mis imágenes
 Needs an API-Football key	Necesita una clave de API-Football
 News · your own feed	Noticias · tu feed
 Next one every	La siguiente cada
-Next prayer	Próxima oración
 No favourite photos yet: ♡ a photo in the menu's Background page	Aún no hay fotos favoritas: marca ♡ una foto en la página Fondo del menú
 No headlines	No hay titulares
 No matches today or in the next days	No hay partidos hoy ni en los próximos días
@@ -3063,7 +3069,6 @@ Stocks · symbols	Bolsa · símbolos
 Symbols	Símbolos
 Take it out of the row	Quitar de la fila
 Taken out of the row	Quitado de la fila
-That app isn't installed any more	Esa app ya no está instalada
 The market's symbols, with commas: AAPL, MSFT, ^GSPC, 2222.SR (the first is the graph's)	Los símbolos del mercado, separados por comas: AAPL, MSFT, ^GSPC, 2222.SR (el primero es el del gráfico)
 The weather's city (Look, menu & widgets → Weather)	La ciudad del clima (Aspecto, menú y widgets → Clima)
 Time for	Es la hora de

@@ -136,6 +136,10 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
     // the dock folds, or the search's page can't show (#23: the icon in the second row, OK did nothing).
     val searchAsked = remember { intArrayOf(SearchUi.want.intValue) }
     LaunchedEffect(SearchUi.want.intValue) { if (SearchUi.want.intValue != searchAsked[0]) { searchAsked[0] = SearchUi.want.intValue; expanded = false } }
+    // The widgets' board over an open dock (◀ / ▶ at a lower row's end): the dock folds, else its veil stayed over the
+    // board everywhere but the dock's own place (a report on Reddit: the board cut to the size of the open dock).
+    val boardShown = WidgetsUi.showing(settings)
+    LaunchedEffect(boardShown) { if (boardShown) expanded = false }
     var movingPkg by remember { mutableStateOf<String?>(null) }
     var dialog by remember { mutableStateOf<DialogState?>(null) }
     // Ask Glassio's windows, asked for from the menu or a remote button: shown here (and handed back when closed).

@@ -844,6 +844,7 @@ A colour each	Her biri bir renk
 A direct .mp4 / .mov link (Manage from phone can also save it to the TV)	Doğrudan bir .mp4 / .mov bağlantısı (Telefondan yönet de TV'ye kaydedebilir)
 A direct .mp4 / .mov link, or a YouTube video's link (Manage from phone can also save it to the TV)	Doğrudan bir .mp4 / .mov bağlantısı ya da bir YouTube videosunun bağlantısı (Telefondan yönet ile TV'ye de kaydedilebilir)
 A game chosen in the widgets over another app is played there, over it (the app goes on behind); off: Glassio opens on it	Başka bir uygulamanın üzerindeki widget'lardan seçilen oyun orada, onun üzerinde oynanır (uygulama arkada devam eder); kapalı: Glassio onunla açılır
+A line under the time and weather: the next prayer and the time left to it, for the weather's city (the method and Asr of your Prayer times widget, if you have one)	Saat ve havanın altında bir satır: sonraki namaz ve kalan süre, hava durumu şehri için (varsa Namaz vakitleri widget'ınızın hesaplama yöntemi ve ikindisiyle)
 A list of the places it can be watched in, the first of them at once (services first, then Nuvio, then Stremio), or always one app: the list comes up when that app can't open the title	İzlenebilecek yerlerin listesi, ilki hemen açılır (önce servisler, sonra Nuvio, sonra Stremio) ya da her zaman tek bir uygulama: o uygulama yapımı açamazsa liste gelir
 A list of your earlier searches under the bar while it is empty: OK on one searches it again	Çubuk boşken altında önceki aramalarınızın listesi: birinde OK onu yeniden arar
 A live camera in the corner, over any app	Köşede, her uygulamanın üstünde canlı kamera
@@ -861,6 +862,7 @@ A room or a group of lights · press again: on	Bir oda ya da ışık grubu · te
 A row above the dock	Dock'un üstünde bir sıra
 A row in the side menu (a remote button can open it too: Remote buttons)	Yan menüde bir satır (kumanda tuşu da açabilir: Kumanda tuşları)
 A row that empties every app's cache and closes the apps in the background	Tüm uygulamaların önbelleğini boşaltan ve arka plandaki uygulamaları kapatan bir satır
+A row that opens the Apps folder: every app on the TV	Uygulamalar klasörünü açan bir satır: TV'deki tüm uygulamalar
 A row that sets it: OK goes to the next time (15 min … 2 h), then off	Bunu ayarlayan bir satır: OK sonraki süreye geçer (15 dk … 2 sa), sonra kapalı
 A row that shows the VPN on or off with its country; OK switches it (System → VPN app)	VPN'in açık mı kapalı mı olduğunu ülkesiyle gösteren bir satır; OK değiştirir (Sistem → VPN uygulaması)
 A Search row in the side menu; a remote button can open it too (System → Remote buttons)	Yan menüde bir Arama satırı; bir kumanda tuşu da açabilir (Sistem → Kumanda tuşları)
@@ -920,6 +922,7 @@ After {n} s	{n} sn sonra
 Agree and open the TV's Accessibility settings	Kabul et ve TV'nin Erişilebilirlik ayarlarını aç
 Alert sound	Uyarı sesi
 All	Tümü
+All apps	Tüm uygulamalar
 All of Glassio's writing a step bolder	Glassio'daki tüm yazılar bir kademe daha kalın
 All of them	Hepsi
 All of them are off	Hepsi kapalı
@@ -1659,6 +1662,7 @@ New mix every	Yeni karışım sıklığı
 New PIN	Yeni PIN
 New settings	Yeni ayarlar
 New titles first	Yeni yapımlar önce
+Next prayer	Sonraki namaz
 Next to Play (Apple TV buttons). Hold OK on Play has Trailer too	Oynat'ın yanında (Apple TV düğmeleri). Oynat'ta OK'a basılı tutmada da Fragman var
 Next to the settings button	Ayarlar düğmesinin yanında
 Next video when one ends	Biri bitince sonraki video
@@ -2889,6 +2893,7 @@ Ocean	Okyanus
 Off: the snake comes out on the other side	Kapalı: yılan diğer taraftan çıkar
 Offline	Çevrimdışı
 OK adds or takes away	OK ekler veya çıkarır
+OK on the widget opens this app: a prayer app, a weather app, a calendar …	Widget'ta OK bu uygulamayı açar: bir namaz, hava durumu ya da takvim uygulaması …
 OK picks a widget up · Back ends	OK bir widget'ı alır · Geri bitirir
 OK plays again · Back leaves	OK yeniden oynar · Geri çıkar
 OK: choose its date	OK: tarihini seç
@@ -2899,6 +2904,7 @@ On the carousel · OK plays	Karuselde · OK oynatır
 One job a tap away	Bir dokunuş uzağında bir iş
 One job a tap away: the cameras, Hue lights off and on, the sleep timer, search, recent apps… (each its own widget)	Bir dokunuş uzağında bir iş: kameralar, Hue ışıklarını kapatıp açma, uyku zamanlayıcısı, arama, son uygulamalar… (her biri ayrı bir widget)
 One of your cameras, live all the time · OK: the cameras on the whole screen	Kameralarından biri, her zaman canlı · OK: kameralar tam ekranda
+Opens an app	Bir uygulama açar
 Passed	Geçti
 Photo frame	Fotoğraf çerçevesi
 Picture behind the board	Panonun arkasındaki resim
@@ -2935,6 +2941,7 @@ Sunday	Pazar
 Sunset	Gün batımı
 Sydney	Sidney
 Tehran	Tahran
+That app isn't installed any more	O uygulama artık yüklü değil
 The arrows move it · OK puts it down	Oklar taşır · OK bırakır
 The arrows move it, OK puts it down	Oklar taşır, OK bırakır
 The arrows play, OK chooses · Back leaves	Oklar oynar, OK seçer · Geri çıkar
@@ -3068,7 +3075,6 @@ My pictures	Resimlerim
 Needs an API-Football key	API-Football anahtarı gerekir
 News · your own feed	Haberler · kendi akışın
 Next one every	Sonrakine geçiş sıklığı
-Next prayer	Sonraki namaz
 No favourite photos yet: ♡ a photo in the menu's Background page	Henüz favori fotoğraf yok: menünün Arka plan sayfasında bir fotoğrafa ♡ ver
 No headlines	Manşet yok
 No matches today or in the next days	Bugün ya da sonraki günlerde maç yok
@@ -3092,7 +3098,6 @@ Stocks · symbols	Borsa · semboller
 Symbols	Semboller
 Take it out of the row	Sıradan çıkar
 Taken out of the row	Sıradan çıkarıldı
-That app isn't installed any more	O uygulama artık yüklü değil
 The market's symbols, with commas: AAPL, MSFT, ^GSPC, 2222.SR (the first is the graph's)	Piyasa sembolleri, virgülle: AAPL, MSFT, ^GSPC, 2222.SR (ilki grafiğinki)
 The weather's city (Look, menu & widgets → Weather)	Hava durumu şehri (Görünüm, menü ve widget'lar → Hava durumu)
 Time for	Vakit:

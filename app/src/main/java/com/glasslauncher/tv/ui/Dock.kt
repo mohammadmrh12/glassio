@@ -489,7 +489,7 @@ internal fun Dock(
                                 FolderTile(
                                     app, s, radius, moving = movingPkg == FOLDER,
                                     modifier = base.focusRequester(folderFocus).onGloballyPositioned { PopAnchors.tiles[FOLDER] = it.boundsInRoot() },
-                                    onFocus = { f -> DockFocus.on(idx, f); if (f) { if (r > 0 || !Touch.byPointer()) onExpanded(r > 0); onMove(); ChannelsUi.lastPkg = FOLDER } },
+                                    onFocus = { f -> DockFocus.on(idx, f); if (f) { if (r > 0 || !Touch.byPointer()) onExpanded(r > 0); onMove(); ChannelsUi.chose(FOLDER, r) } },
                                     onMoveKey = onMoveKey, onClick = onFolder, onLong = onFolderMenu, edges = edges,
                                 )
                             }
@@ -504,7 +504,7 @@ internal fun Dock(
                                     // (The pointer on the first row of the open dock leaves it open: folded, the row went from under it.)
                                     DockFocus.on(idx, f); if (f) { if (r > 0 || !Touch.byPointer()) onExpanded(r > 0); onMove(); ChannelsUi.back = null }
                                     // Channels: the app selected in the first row (its rows take the carousel's place).
-                                    if (f) ChannelsUi.lastPkg = e.pkg
+                                    if (f) ChannelsUi.chose(e.pkg, r)
                                     if (f && r == 0) ChannelsUi.dockPkg.value = e.pkg else if (ChannelsUi.dockPkg.value == e.pkg) ChannelsUi.dockPkg.value = null
                                 },
                                 onMoveKey = onMoveKey,
@@ -710,7 +710,7 @@ private fun StripDock(
                                 .onGloballyPositioned { PopAnchors.tiles[e.pkg] = it.boundsInRoot() },
                             onFocus = { f ->
                                 DockFocus.on(i, f); if (f) { onSel(i); onExpanded(false); onMove(); ChannelsUi.back = null }
-                                if (f) ChannelsUi.lastPkg = e.pkg
+                                if (f) ChannelsUi.chose(e.pkg)
                                 if (f) ChannelsUi.dockPkg.value = e.pkg else if (ChannelsUi.dockPkg.value == e.pkg) ChannelsUi.dockPkg.value = null
                             },
                             onMoveKey = onMoveKey,
@@ -940,7 +940,7 @@ private fun TilesDock(
                     androidx.compose.runtime.CompositionLocalProvider(LocalEdge provides edge) {
                         if (e == null) key(FOLDER) {
                             FolderTile(app, s, radius, moving = movingPkg == FOLDER, modifier = base.focusRequester(folderFocus).onGloballyPositioned { PopAnchors.tiles[FOLDER] = it.boundsInRoot() },
-                                onFocus = { f -> DockFocus.on(i, f); if (f) { selKey = FOLDER; onExpanded(false); onMove(); ChannelsUi.lastPkg = FOLDER } }, onMoveKey = onMoveKey, onClick = onFolder, onLong = onFolderMenu, edges = edges)
+                                onFocus = { f -> DockFocus.on(i, f); if (f) { selKey = FOLDER; onExpanded(false); onMove(); ChannelsUi.chose(FOLDER) } }, onMoveKey = onMoveKey, onClick = onFolder, onLong = onFolderMenu, edges = edges)
                         } else key(e.pkg) {
                             androidx.compose.runtime.DisposableEffect(e.pkg) { onDispose { if (ChannelsUi.dockPkg.value == e.pkg) ChannelsUi.dockPkg.value = null } }
                             DockTile(entry = e, app = app, s = s, radius = radius, moving = movingPkg == e.pkg,
@@ -948,7 +948,7 @@ private fun TilesDock(
                                     .onGloballyPositioned { PopAnchors.tiles[e.pkg] = it.boundsInRoot() },
                                 onFocus = { f ->
                                     DockFocus.on(i, f); if (f) { selKey = e.pkg; onExpanded(false); onMove(); ChannelsUi.back = null }
-                                    if (f) ChannelsUi.lastPkg = e.pkg
+                                    if (f) ChannelsUi.chose(e.pkg)
                                     if (f) ChannelsUi.dockPkg.value = e.pkg else if (ChannelsUi.dockPkg.value == e.pkg) ChannelsUi.dockPkg.value = null
                                 },
                                 onMoveKey = onMoveKey,

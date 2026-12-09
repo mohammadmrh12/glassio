@@ -75,7 +75,21 @@ object ChannelsUi {
     @Volatile var lastPkg: String? = null
     /** Down back to the dock: to the app the selection came up from, else [first]. (It went to the first app, #… his
      *  report: Down from Stremio's cards landed on Nuvio.) */
-    fun dockTile(first: FocusRequester): FocusRequester = lastPkg?.let { MusicUi.tileFor(it) } ?: first
+    fun dockTile(first: FocusRequester): FocusRequester =
+        // (An app in a lower row of the regular dock: Down goes to the first row's app chosen last, so the dock doesn't
+        // open by itself on the way down (a report on Reddit: Home from a second-row app, then Down opened the dock).)
+        (if (lowerPkg != null && lastPkg == lowerPkg) topPkg else lastPkg)?.let { MusicUi.tileFor(it) } ?: first
+    /** The regular dock: the app last selected in its first row, and the one selected in a lower row (only while that was
+     *  the last selection: any other dock's selection clears it, or a stale one sent Down to another app after a change of
+     *  dock shape). */
+    @Volatile var topPkg: String? = null
+    @Volatile var lowerPkg: String? = null
+    /** A dock app selected: [row] its row in the regular dock (0 the first), null for the other docks. */
+    fun chose(pkg: String, row: Int? = null) {
+        lastPkg = pkg
+        lowerPkg = if (row != null && row > 0) pkg else null
+        if (row == 0) topPkg = pkg
+    }
     /** The rows are on screen (the glass then refracts the grey page, not the carousel's picture). */
     val shown = mutableStateOf(false)
     /** The page and the glass have switched to the rows' background (the music page waits for this to give way). */

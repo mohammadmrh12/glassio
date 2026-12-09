@@ -63,7 +63,7 @@
 - Kotlin + Jetpack Compose (TV). One activity (`MainActivity`) with screens Home / Settings / Library, an
   accessibility service for the Home key (`HomeKeyService`), and its own screensaver (`saver/`).
 - Version: see `app/build.gradle.kts` (`versionCode` / `versionName`).
-  - The last published version is **5.8.0 (code 107, stable, 2026-12-08, GitHub and Play's Alpha)**, public: see Open items; 5.7.0 (code 106), public `b5bfd8b`; 5.6.0 (code 105), public `afca4e3` (docs `e5f7690` on it); 5.5.0 (code 104, GitHub only), public `d999a62`; 5.4.0 (code 103), public `ef5e166`; 5.3.0 (code 102), public `e8d2b20`; 5.2.4 (code 101); 5.2.3 (code 100); 5.2.2 (code 99); 5.2.1 (code 98); 5.2.0 (code 97); 5.1.0 (code 96, 2026-11-30), public `7d44233`, sha256 `373a5991…47045421`; 5.0.0 (code 95, 2026-11-29); 4.8.1 (code 91, 2026-11-27), public `e5201db`, sha256 `d9827a34…d2431592`; 4.8.0 (code 89, `a8e063b`); 4.7.2 (code 87, `69142ca`); 4.7.1 (code 86, `b7c9f9e`); 4.7.0 (code 85, `d4db232`); 4.6.1 (code 84, `7c4dd9f`); 4.6.0 (code 83, `8b2c496`); 4.5.1 (code 82, `9fe45a7`); 4.5.0 (code 81, `2f851e8`); 4.4.2 (code 80, `c42674e`); 4.4.1 (code 79, `d81b8f9`); 4.4.0 (code 77, `4064a51`); 4.3.0 (code 76, stable, 2026-11-23): public `9af8b7c` on `origin/main`
+  - The last published version is **5.8.0 (code 107, stable, 2026-12-08, GitHub and Play's Alpha)**, public `e6b6a0f`; 5.7.0 (code 106), public `b5bfd8b`; 5.6.0 (code 105), public `afca4e3` (docs `e5f7690` on it); 5.5.0 (code 104, GitHub only), public `d999a62`; 5.4.0 (code 103), public `ef5e166`; 5.3.0 (code 102), public `e8d2b20`; 5.2.4 (code 101); 5.2.3 (code 100); 5.2.2 (code 99); 5.2.1 (code 98); 5.2.0 (code 97); 5.1.0 (code 96, 2026-11-30), public `7d44233`, sha256 `373a5991…47045421`; 5.0.0 (code 95, 2026-11-29); 4.8.1 (code 91, 2026-11-27), public `e5201db`, sha256 `d9827a34…d2431592`; 4.8.0 (code 89, `a8e063b`); 4.7.2 (code 87, `69142ca`); 4.7.1 (code 86, `b7c9f9e`); 4.7.0 (code 85, `d4db232`); 4.6.1 (code 84, `7c4dd9f`); 4.6.0 (code 83, `8b2c496`); 4.5.1 (code 82, `9fe45a7`); 4.5.0 (code 81, `2f851e8`); 4.4.2 (code 80, `c42674e`); 4.4.1 (code 79, `d81b8f9`); 4.4.0 (code 77, `4064a51`); 4.3.0 (code 76, stable, 2026-11-23): public `9af8b7c` on `origin/main`
     (parent ea23eb4, the privacy policy on 4.2.1), tag `v4.3.0`, *latest*, `Glassio.apk` and `Glassio-4.3.0.apk`
     (sha256 `5c97d378…e92f4241`, downloaded and compared, also through `releases/latest/download/Glassio.apk`; the
     same file is on the Streamer). 4.2.1 (code 74, `85cfac8`) before it.
@@ -4657,6 +4657,41 @@ Run `TV=<tv>:5555 tools/qa/glassqa.py <command>`; output goes to `build/qa/`.
   carousel moved on by itself (The Pitt → The West Wing; with his gallery of 3 shots × 9 s a title stays 27 s).
   Still left as before (from the code): Auto / Quality after Performance keep Performance's other values (pictures at
   1280 px, the screensaver's 1080p, slide animation…): Auto sets nothing on a TV that isn't weak.
+- **5.8.0 released as stable (2026-12-08 night, his "سوي ريليس … ورد ع المناقشات والمشاكل"):** everything since 5.7.0
+  (mouse and air mouse, Glassio's keyboard, hide everything during trailers, YouTube songs by name and lyrics by length,
+  Home goes to the first slide, the floating icons' dock glass, Apple Music for TVs, #140-#144, the reviews' and
+  research's fixes, the carousel's *Where* put back). Code 107. `NEW_IN` 5.8.0 (8 rows), the tour's middle pages replaced
+  with 5.8's (*A mouse or an air mouse*, *Glassio's keyboard*, *Trailers, songs and the dock*; `WhatsNew.ID` 81, his
+  `tourSeen` put back to 80). 45 new strings in the 13 languages (`build/i18n/<lang>.310/311.json`; merge 0 missing).
+  Mapping `build/mappings/5.8.0.txt`; Play notes `build/notes-5.8.0-play.txt` (391 chars). Public `e6b6a0f` (tree of
+  local `beta` at `80a1196`, parent b5bfd8b) on `origin/main`, tag `v5.8.0`, *latest*, `Glassio.apk` and
+  `Glassio-5.8.0.apk` (sha256 `db48e88a…7481150b`, downloaded and compared, also `releases/latest`; the Streamer's file).
+  Play: bundle 107 sent to Alpha (106 completed there), a copy in the Desktop folder; the Play dex and language files have
+  no GitHub-only words. Replied: #138 #140 #141 #142 #143 #144 (closed, completed), #145 (Apple Music: counts as a music
+  app, Background Playback, the controls refused by the app), and the 5.7.0 ones never told: #73 (Wi-Fi QR, both ends),
+  #120 (Clean in Recent apps), #137 (Portuguese and English), #136 (Swedish). #116 (full-screen hubs) not answered:
+  nothing built. Code 108+ next.
+- **A Reddit report (r/cleanyourtv, Fire Stick, 2026-12-09; local, not released):** (1) ◀ / ▶ from a lower row of the open
+  regular dock to the widgets' board: the board showed only inside the open dock's place (the dock's veil stayed over the
+  rest): the dock folds when the board shows (`boardShown` in `HomeScreen`). Seen: the whole board after ◀ from Play Store
+  in row 2. (2) Home from an app in row 2, then Down from the carousel opened the dock (it went back to that app): Down
+  goes to the first row's app chosen last when the last one was in a lower row (`ChannelsUi.topPkg` / `lowerPkg`). Seen:
+  Nuvio, and Stremio after Stremio → row 2 → Home → Down, the dock closed. (3) *Next prayer* (`menuPrayer`, off; the
+  menu's Add more and Settings → Menu items): "Dhuhr 11:52 AM · in 5 min" under the weather, by the first Prayer widget's
+  method and Asr (`nextPrayerLine`). Seen in the menu. English only; add to the next `NEW_IN`. His settings put back.
+- **All apps in the menu (2026-12-09, the Reddit report's last ask, "as in Projectivy"; local):** menu row `apps`
+  ("All apps", `menuApps`, off; key in `MENU_KEYS` / `MENU_DEFAULT` after Library, nine-squares glyph; Add more and
+  Settings → Menu items): OK opens the Apps folder (`app.requestFolder`, the home screen closes the menu). Seen on the
+  Streamer: the row at the end of his saved order, OK → the folder with every app (hidden ones marked). English only.
+- **Discussion #115's second comment (2026-12-09; local, not released, not answered):** (1) the Prayer times widget cut
+  its last prayer (Isha) in a smaller row / with larger writing: Medium and Large have fixed layouts (no `Fit`); now
+  `FitDown` (`ui/Widgets.kt`: shrinks a filling layout that is taller than its card, never grows it; heights through
+  intrinsics: **a Measurable measured twice closed Glassio**, seen on the Streamer and fixed before anything went out),
+  each half of Medium on its own. Seen at board size Smallest with writing Largest: all six times in both. (2) *Opens an
+  app* (option `app`; `Widgets.OPENS`: weather, prayer, clock, analog, date, calendar, stocks, TV info): OK opens the
+  chosen app from the board, the row and the widgets over apps (`Widgets.opensApp`). Seen: a prayer widget set to Play
+  Store opened it; the option in its list. English only. Add *Next prayer* and *Opens an app* nowhere in `NEW_IN` (widget
+  options aren't Settings rows); the changelog names them.
 - The next release with new rows adds its own `NEW_IN` entry; bump `WhatsNew.ID` only if the tour changes. Code 103+.
 - Title links, not done or not seen:
   - He must look at the TV: the apps block screenshots, so that Apple TV and Netflix land on the title's page (and

@@ -840,6 +840,7 @@ A colour each	それぞれに 1 色
 A direct .mp4 / .mov link (Manage from phone can also save it to the TV)	.mp4 / .mov への直接リンク(「スマートフォンから管理」でテレビに保存することもできます)
 A direct .mp4 / .mov link, or a YouTube video's link (Manage from phone can also save it to the TV)	.mp4 / .mov への直接リンク、または YouTube ビデオのリンク(「スマートフォンから管理」でテレビに保存することもできます)
 A game chosen in the widgets over another app is played there, over it (the app goes on behind); off: Glassio opens on it	他のアプリ上のウィジェットで選んだゲームを、そのままアプリの上でプレイします(アプリは背後で動作を続けます)。オフ: Glassio が開いてプレイします
+A line under the time and weather: the next prayer and the time left to it, for the weather's city (the method and Asr of your Prayer times widget, if you have one)	時刻と天気の下に1行:次の礼拝とそれまでの残り時間(天気の都市。礼拝時刻ウィジェットがあれば、その計算方法とアスルを使用)
 A list of the places it can be watched in, the first of them at once (services first, then Nuvio, then Stremio), or always one app: the list comes up when that app can't open the title	視聴できる場所のリストを表示、最初の場所ですぐに開く(サービス、Nuvio、Stremio の順)、または常に 1 つのアプリで開く: そのアプリで作品を開けないときはリストが表示されます
 A list of your earlier searches under the bar while it is empty: OK on one searches it again	バーが空のとき、その下に以前の検索のリストを表示: OK でもう一度検索します
 A live camera in the corner, over any app	どのアプリの上にも、コーナーにライブカメラを表示
@@ -857,6 +858,7 @@ A room or a group of lights · press again: on	部屋または照明のグルー
 A row above the dock	ドックの上の行
 A row in the side menu (a remote button can open it too: Remote buttons)	サイドメニューの項目（リモコンのボタンでも開けます：リモコンのボタン）
 A row that empties every app's cache and closes the apps in the background	すべてのアプリのキャッシュを空にし、バックグラウンドのアプリを閉じる行
+A row that opens the Apps folder: every app on the TV	アプリフォルダを開く行:テレビのすべてのアプリ
 A row that sets it: OK goes to the next time (15 min … 2 h), then off	設定用の行: OK で次の時間へ(15 分 … 2 時間)、その次はオフ
 A row that shows the VPN on or off with its country; OK switches it (System → VPN app)	VPN のオン／オフと国を表示する行。OK で切り替え（システム → VPN アプリ）
 A Search row in the side menu; a remote button can open it too (System → Remote buttons)	サイドメニューに「検索」行を表示。リモコンのボタンでも開けます(システム → リモコンのボタン)
@@ -916,6 +918,7 @@ After {n} s	{n} 秒後
 Agree and open the TV's Accessibility settings	同意してテレビのユーザー補助設定を開く
 Alert sound	通知音
 All	すべて
+All apps	すべてのアプリ
 All of Glassio's writing a step bolder	Glassio のすべての文字を一段階太くします
 All of them	すべて
 All of them are off	すべてオフです
@@ -1661,6 +1664,7 @@ New mix every	新しいミックスの間隔
 New PIN	新しい PIN
 New settings	新しい設定
 New titles first	新しい作品を先頭に
+Next prayer	次の礼拝
 Next to Play (Apple TV buttons). Hold OK on Play has Trailer too	「再生」の隣(Apple TV 風ボタン)。「再生」で OK を長押ししても予告編を選べます
 Next to the settings button	設定ボタンの隣
 Next video when one ends	終了したら次のビデオへ
@@ -2899,6 +2903,7 @@ Ocean	オーシャン
 Off: the snake comes out on the other side	オフ: ヘビは反対側から出てきます
 Offline	オフライン
 OK adds or takes away	OK で追加または削除
+OK on the widget opens this app: a prayer app, a weather app, a calendar …	ウィジェットでOKを押すとこのアプリが開きます:礼拝アプリ、天気アプリ、カレンダー …
 OK picks a widget up · Back ends	OK でウィジェットを持ち上げる · 戻るで終了
 OK plays again · Back leaves	OK でもう一度プレイ · 戻るで終了
 OK: choose its date	OK: 日付を選択
@@ -2909,6 +2914,7 @@ On the carousel · OK plays	カルーセルに表示中 · OK で再生
 One job a tap away	ワンタップで 1 つの操作
 One job a tap away: the cameras, Hue lights off and on, the sleep timer, search, recent apps… (each its own widget)	ワンタップで 1 つの操作: カメラ、Hue ライトのオフ / オン、スリープタイマー、検索、最近使ったアプリ…(それぞれ独立したウィジェット)
 One of your cameras, live all the time · OK: the cameras on the whole screen	カメラ 1 台を常時ライブ表示 · OK: カメラを全画面表示
+Opens an app	アプリを開く
 Paris	パリ
 Passed	経過
 Photo frame	フォトフレーム
@@ -2947,6 +2953,7 @@ Sunset	サンセット
 Sydney	シドニー
 São Paulo	サンパウロ
 Tehran	テヘラン
+That app isn't installed any more	そのアプリはもうインストールされていません
 The arrows move it · OK puts it down	矢印で移動 · OK で置く
 The arrows move it, OK puts it down	矢印で移動、OK で置く
 The arrows play, OK chooses · Back leaves	矢印でプレイ、OK で選択 · 戻るで終了
@@ -3082,7 +3089,6 @@ My pictures	マイピクチャ
 Needs an API-Football key	API-Football のキーが必要です
 News · your own feed	ニュース · 自分のフィード
 Next one every	次に切り替えるまで
-Next prayer	次の礼拝
 No favourite photos yet: ♡ a photo in the menu's Background page	お気に入りの写真がまだありません: メニューの背景ページで写真に ♡ を付けてください
 No headlines	見出しがありません
 No matches today or in the next days	今日と今後数日に試合はありません
@@ -3107,7 +3113,6 @@ Stocks · symbols	株価 · 銘柄
 Symbols	銘柄
 Take it out of the row	行から取り除く
 Taken out of the row	行から取り除きました
-That app isn't installed any more	そのアプリはもうインストールされていません
 The market's symbols, with commas: AAPL, MSFT, ^GSPC, 2222.SR (the first is the graph's)	市場の銘柄コードをカンマ区切りで入力: AAPL, MSFT, ^GSPC, 2222.SR(最初の銘柄がグラフになります)
 The weather's city (Look, menu & widgets → Weather)	天気の都市(外観、メニュー、ウィジェット → 天気)
 Time for	時刻です:

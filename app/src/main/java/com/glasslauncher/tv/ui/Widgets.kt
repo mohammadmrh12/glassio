@@ -345,6 +345,10 @@ object Widgets {
         Kind("ai", "Your own widget", "Describe it in a few words and Gemini designs it, with your own Gemini key · OK reads it again", listOf("s", "m", "l"), "m"),
     )
     val GAMES = setOf("snake", "2048", "tictactoe", "memory", "breakout", "pong", "tetris")
+    /** Widgets whose OK has nothing of its own to do: they can open an app the person chooses (#115: a prayer app, a weather
+     *  app), from the board, the row above the dock and the widgets over apps alike. */
+    val OPENS = setOf("weather", "prayer", "clock", "analog", "date", "calendar", "stocks", "system")
+    fun opensApp(w: Widget) = w.kind in OPENS && w.o("app", "").isNotBlank()
     val LEVELS = linkedMapOf("e" to "Easy", "n" to "Normal", "h" to "Hard", "x" to "Expert")
     /** A game's level (the older Speed setting read as one). */
     fun level(w: Widget): String = w.opts["level"] ?: when (w.o("speed", "m")) { "s" -> "e"; "f" -> "h"; else -> "n" }
@@ -1059,6 +1063,36 @@ internal fun Fit(max: Float = 2.4f, min: Float = 0.75f, content: @Composable () 
 }
 
 /**
+ * Shrinks what it holds when it is taller than the card (a smaller row, larger writing), never grows it: laid out at the
+ * card's width (made wider by as much as it is shrunk, so it still fills the card across), scaled from the top left.
+ * For layouts that fill their card ([Fit] measures at the content's own size). #115: the last prayer (Isha) was cut off
+ * in a smaller row.
+ */
+@Composable
+internal fun FitDown(content: @Composable () -> Unit) {
+    Layout(content, Modifier.fillMaxSize()) { ms, c ->
+        val m = ms.first()
+        val w = c.maxWidth; val h = c.maxHeight
+        // (Nothing to fit into without a height (a scroll, a wrap): laid out as it is.)
+        if (!c.hasBoundedHeight || !c.hasBoundedWidth) { val p = m.measure(c); return@Layout layout(p.width, p.height) { p.place(0, 0) } }
+        // (Heights asked as intrinsics: a Measurable may be measured once only, two measures closed Glassio.)
+        val natural = m.maxIntrinsicHeight(w)
+        if (natural <= h || natural == 0) {
+            // (Up to the card's height, centred: a list shorter than its card sits in its middle, as in a centred row.)
+            val p = m.measure(Constraints(minWidth = w, maxWidth = w, maxHeight = h))
+            layout(w, h) { p.place(0, (h - p.height) / 2) }
+        } else {
+            var k = h.toFloat() / natural
+            // (Wider, the rows may wrap less: the height at the scaled width settles it.)
+            val h2 = m.maxIntrinsicHeight((w / k).toInt())
+            k = minOf(k, h.toFloat() / h2.coerceAtLeast(1))
+            val p = m.measure(Constraints(minWidth = (w / k).toInt(), maxWidth = (w / k).toInt(), maxHeight = (h / k).toInt()))
+            layout(w, h) { p.placeWithLayer(0, ((h - p.height * k) / 2).toInt().coerceAtLeast(0)) { scaleX = k; scaleY = k; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f) } }
+        }
+    }
+}
+
+/**
  * The widgets' writing (his ask): Inter's spacing by size ([tracked]) and figures of one width (a clock, a score or a
  * price never shifts as its digits change). *Widget lettering* → Plain gives the old look.
  */
@@ -1087,6 +1121,11 @@ internal fun Head(text: String, accent: Color, s: Float) =
 /** OK on a widget: its own thing. */
 internal fun widgetOk(app: GlassApp, w: Widget, onEdit: (DialogState) -> Unit, close: () -> Unit) {
     val st = app.settings
+    if (Widgets.opensApp(w)) {
+        close()
+        if (!com.glasslauncher.tv.data.NuvioLaunch.openApp(app, w.o("app", ""))) toast(app, "That app isn't installed any more")
+        return
+    }
     when (w.kind) {
         "shortcut" -> {
             val a = w.o("act", "")
@@ -1248,6 +1287,12 @@ internal fun widgetOptions(app: GlassApp, w0: Widget, show: (DialogState?) -> Un
             "snake" -> add(PickRow("Walls", "Off: the snake comes out on the other side", yes("walls", false)) { flip("walls", false) })
         }
         addAll(moreOptions(app, w0, { cur() }, { k, v -> set(k, v) }, show))
+        if (w0.kind in Widgets.OPENS) add(PickRow("Opens an app", "OK on the widget opens this app: a prayer app, a weather app, a calendar …", {
+            cur().o("app", "").let { p -> if (p.isBlank()) "None" else app.apps.ordered().firstOrNull { it.pkg == p }?.label ?: p } }) {
+            val all = app.apps.ordered().filter { it.pkg.contains('.') && !com.glasslauncher.tv.data.Inputs.isInput(it.pkg) }
+            show(PickDialog("Opens an app", "", listOf(PickRow("None", "", { if (cur().o("app", "").isBlank()) "✓" else "" }) { set("app", ""); show(null) }) +
+                all.map { e -> PickRow(e.label, "", { if (cur().o("app", "") == e.pkg) "✓" else "" }) { set("app", e.pkg); show(null) } }, st.menuStyle))
+        })
         if (w0.kind == "ai") addAll(aiOptions(app, w0, { cur() }, show))
         // Every game's difficulty (his ask): four levels.
         if (w0.kind in Widgets.GAMES) add(PickRow("Level", Widgets.levelWhat(w0.kind), { Widgets.LEVELS.getValue(Widgets.level(cur())) }) {

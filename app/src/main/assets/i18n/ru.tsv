@@ -847,6 +847,7 @@ A colour each	Свой цвет для каждого
 A direct .mp4 / .mov link (Manage from phone can also save it to the TV)	Прямая ссылка на .mp4 / .mov (через «Управление с телефона» её тоже можно сохранить на ТВ)
 A direct .mp4 / .mov link, or a YouTube video's link (Manage from phone can also save it to the TV)	Прямая ссылка .mp4 / .mov или ссылка на видео YouTube (через «Управление с телефона» его тоже можно сохранить на ТВ)
 A game chosen in the widgets over another app is played there, over it (the app goes on behind); off: Glassio opens on it	Игра, выбранная в виджетах поверх другого приложения, идёт прямо там, поверх него (приложение работает дальше позади); выкл.: Glassio открывается на ней
+A line under the time and weather: the next prayer and the time left to it, for the weather's city (the method and Asr of your Prayer times widget, if you have one)	Строка под временем и погодой: следующий намаз и сколько до него осталось, для города погоды (по методу и асру вашего виджета «Время намаза», если он есть)
 A list of the places it can be watched in, the first of them at once (services first, then Nuvio, then Stremio), or always one app: the list comes up when that app can't open the title	Список мест, где можно посмотреть, первое открывается сразу (сначала сервисы, потом Nuvio, потом Stremio), либо всегда одно приложение: список появляется, когда это приложение не может открыть фильм
 A list of your earlier searches under the bar while it is empty: OK on one searches it again	Список прежних запросов под строкой, пока она пуста: OK на одном ищет его снова
 A live camera in the corner, over any app	Живая камера в углу поверх любого приложения
@@ -864,6 +865,7 @@ A room or a group of lights · press again: on	Комната или групп�
 A row above the dock	Ряд над доком
 A row in the side menu (a remote button can open it too: Remote buttons)	Строка в боковом меню (её откроет и кнопка пульта: Кнопки пульта)
 A row that empties every app's cache and closes the apps in the background	Строка, которая очищает кэш всех приложений и закрывает фоновые приложения
+A row that opens the Apps folder: every app on the TV	Строка, которая открывает папку приложений: все приложения телевизора
 A row that sets it: OK goes to the next time (15 min … 2 h), then off	Строка для его установки: OK переходит к следующему времени (15 мин … 2 ч), затем выкл.
 A row that shows the VPN on or off with its country; OK switches it (System → VPN app)	Строка, показывающая, включён ли VPN, и его страну; OK переключает (Система → Приложение VPN)
 A Search row in the side menu; a remote button can open it too (System → Remote buttons)	Строка «Поиск» в боковом меню; её может открыть и кнопка пульта (Система → Кнопки пульта)
@@ -923,6 +925,7 @@ After {n} s	Через {n} с
 Agree and open the TV's Accessibility settings	Согласиться и открыть настройки специальных возможностей ТВ
 Alert sound	Звук оповещения
 All	Все
+All apps	Все приложения
 All of Glassio's writing a step bolder	Весь текст Glassio на ступень жирнее
 All of them	Все
 All of them are off	Все они выключены
@@ -1669,6 +1672,7 @@ New mix every	Новая подборка каждые
 New PIN	Новый PIN
 New settings	Новые настройки
 New titles first	Сначала новинки
+Next prayer	Следующий намаз
 Next to Play (Apple TV buttons). Hold OK on Play has Trailer too	Рядом со «Смотреть» (кнопки как в Apple TV). Удержание OK на «Смотреть» тоже даёт «Трейлер»
 Next to the settings button	Рядом с кнопкой настроек
 Next video when one ends	Следующее видео по окончании
@@ -2912,6 +2916,7 @@ Ocean	Океан
 Off: the snake comes out on the other side	Выкл.: змейка выходит с другой стороны
 Offline	Не в сети
 OK adds or takes away	OK добавляет или убирает
+OK on the widget opens this app: a prayer app, a weather app, a calendar …	OK на виджете открывает это приложение: для намаза, погоды, календарь …
 OK picks a widget up · Back ends	OK берёт виджет · «Назад» завершает
 OK plays again · Back leaves	OK — играть снова · «Назад» — выйти
 OK: choose its date	OK: выбрать дату
@@ -2922,6 +2927,7 @@ On the carousel · OK plays	В карусели · OK — смотреть
 One job a tap away	Одно действие в одно нажатие
 One job a tap away: the cameras, Hue lights off and on, the sleep timer, search, recent apps… (each its own widget)	Одно действие в одно нажатие: камеры, выключение и включение ламп Hue, таймер сна, поиск, недавние приложения… (каждое — отдельный виджет)
 One of your cameras, live all the time · OK: the cameras on the whole screen	Одна из ваших камер, всегда в прямом эфире · OK: камеры на весь экран
+Opens an app	Открывает приложение
 Paris	Париж
 Passed	Прошло
 Photo frame	Фоторамка
@@ -2960,6 +2966,7 @@ Sunset	Закат
 Sydney	Сидней
 São Paulo	Сан-Паулу
 Tehran	Тегеран
+That app isn't installed any more	Это приложение больше не установлено
 The arrows move it · OK puts it down	Стрелки двигают · OK ставит
 The arrows move it, OK puts it down	Стрелки двигают, OK ставит
 The arrows play, OK chooses · Back leaves	Стрелки — играть, OK — выбрать · «Назад» — выйти
@@ -3095,7 +3102,6 @@ My pictures	Мои картинки
 Needs an API-Football key	Нужен ключ API-Football
 News · your own feed	Новости · ваша лента
 Next one every	Следующая каждые
-Next prayer	Следующий намаз
 No favourite photos yet: ♡ a photo in the menu's Background page	Избранных фото пока нет: отметьте ♡ фото на странице «Фон» в меню
 No headlines	Нет заголовков
 No matches today or in the next days	Нет матчей сегодня и в ближайшие дни
@@ -3119,7 +3125,6 @@ Stocks · symbols	Акции · тикеры
 Symbols	Тикеры
 Take it out of the row	Убрать из ряда
 Taken out of the row	Убран из ряда
-That app isn't installed any more	Это приложение больше не установлено
 The market's symbols, with commas: AAPL, MSFT, ^GSPC, 2222.SR (the first is the graph's)	Биржевые тикеры через запятую: AAPL, MSFT, ^GSPC, 2222.SR (первый — для графика)
 The weather's city (Look, menu & widgets → Weather)	Город из погоды (Вид, меню и виджеты → Погода)
 Time for	Время:

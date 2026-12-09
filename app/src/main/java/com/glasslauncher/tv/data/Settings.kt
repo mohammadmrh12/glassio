@@ -7,11 +7,11 @@ import androidx.compose.runtime.mutableIntStateOf
  * Every launcher option lives here. Reads touch a Compose state counter, so any composable that
  * reads a property recomposes automatically when a setter bumps it.
  */
-val MENU_KEYS = listOf("library", "search", "sliders", "phone", "gear", "wifi", "bluetooth", "theme", "camera", "saver", "background", "recents", "inputs", "trailer", "profile", "sleep", "widgets", "vpn", "clean", "ask")
+val MENU_KEYS = listOf("library", "search", "sliders", "phone", "gear", "wifi", "bluetooth", "theme", "camera", "saver", "background", "recents", "inputs", "trailer", "profile", "sleep", "widgets", "vpn", "clean", "ask", "apps")
 /** The menu's order on a new TV. */
-val MENU_DEFAULT = listOf("profile", "inputs", "library", "search", "widgets", "camera", "sliders", "phone", "sleep", "recents", "gear", "wifi", "bluetooth", "saver", "trailer", "theme", "background", "vpn", "clean", "ask")
+val MENU_DEFAULT = listOf("profile", "inputs", "library", "apps", "search", "widgets", "camera", "sliders", "phone", "sleep", "recents", "gear", "wifi", "bluetooth", "saver", "trailer", "theme", "background", "vpn", "clean", "ask")
 val MENU_NAMES = mapOf("library" to "Library", "sliders" to "Glassio settings", "gear" to "Android settings", "wifi" to "Wi-Fi", "bluetooth" to "Bluetooth",
-    "theme" to "Themes", "camera" to "Camera", "saver" to "Screensaver", "background" to "Background", "recents" to "Recent apps", "inputs" to "Inputs", "trailer" to "Trailer", "search" to "Search", "profile" to "Profile", "phone" to "Manage from phone", "sleep" to "Sleep timer", "widgets" to "Widgets", "vpn" to "VPN", "clean" to "Clean and speed up") +
+    "theme" to "Themes", "camera" to "Camera", "saver" to "Screensaver", "background" to "Background", "recents" to "Recent apps", "inputs" to "Inputs", "trailer" to "Trailer", "search" to "Search", "profile" to "Profile", "phone" to "Manage from phone", "sleep" to "Sleep timer", "widgets" to "Widgets", "vpn" to "VPN", "clean" to "Clean and speed up", "apps" to "All apps") +
     (if (Store.PLAY) emptyMap() else mapOf("ask" to "Ask Glassio"))
 
 class Settings(private val ctx: Context) {
@@ -356,6 +356,8 @@ class Settings(private val ctx: Context) {
     var menuDate: Boolean get() = b("menuDate", true); set(v) = putB("menuDate", v)
     var menuWeather: Boolean get() = b("menuWeather", true); set(v) = putB("menuWeather", v)
     var menuCity: Boolean get() = b("menuCity", true); set(v) = putB("menuCity", v)
+    /** A line at the top of the menu: the next prayer and the time to it (a Reddit ask), by the prayer widget's options. */
+    var menuPrayer: Boolean get() = b("menuPrayer", false); set(v) = putB("menuPrayer", v)
     var menuLibrary: Boolean get() = b("menuLibrary", false); set(v) = putB("menuLibrary", v)
     /** The menu's rows in your order (keys: library, sliders, gear, wifi, theme, camera, saver, background). */
     var menuOrder: List<String>
@@ -1249,6 +1251,8 @@ class Settings(private val ctx: Context) {
     var menuPhone: Boolean get() = b("menuPhone", true); set(v) = putB("menuPhone", v)
     /** *Sleep timer* in the side menu: OK goes to the next time (15 min … 2 h, then off). */
     var menuSleep: Boolean get() = b("menuSleep", false); set(v) = putB("menuSleep", v)
+    /** The menu's *All apps* row: the Apps folder, every app on the TV (a Reddit ask, as in Projectivy). */
+    var menuApps: Boolean get() = b("menuApps", false); set(v) = putB("menuApps", v)
     /** The menu's *VPN* row (on / off and its country) and *Clean and speed up* row. */
     var menuVpn: Boolean get() = b("menuVpn", false); set(v) = putB("menuVpn", v)
     var menuClean: Boolean get() = b("menuClean", false); set(v) = putB("menuClean", v)

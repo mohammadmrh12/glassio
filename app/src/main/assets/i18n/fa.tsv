@@ -845,6 +845,7 @@ A colour each	برای هرکدام یک رنگ
 A direct .mp4 / .mov link (Manage from phone can also save it to the TV)	لینک مستقیم .mp4 / .mov (مدیریت از گوشی هم می‌تواند آن را روی تلویزیون ذخیره کند)
 A direct .mp4 / .mov link, or a YouTube video's link (Manage from phone can also save it to the TV)	لینک مستقیم ‎.mp4 / .mov‎ یا لینک یک ویدیوی YouTube (از «مدیریت از گوشی» هم می‌توان روی تلویزیون ذخیره‌اش کرد)
 A game chosen in the widgets over another app is played there, over it (the app goes on behind); off: Glassio opens on it	بازی‌ای که از ابزارک‌ها روی برنامه‌ی دیگری انتخاب شود همان‌جا، روی آن بازی می‌شود (برنامه پشت آن ادامه می‌دهد)؛ خاموش: Glassio روی آن باز می‌شود
+A line under the time and weather: the next prayer and the time left to it, for the weather's city (the method and Asr of your Prayer times widget, if you have one)	یک خط زیر ساعت و آب‌وهوا: نماز بعدی و زمان باقی‌مانده تا آن، برای شهر آب‌وهوا (با روش محاسبه و عصرِ ابزارک اوقات شرعی، اگر داشته باشید)
 A list of the places it can be watched in, the first of them at once (services first, then Nuvio, then Stremio), or always one app: the list comes up when that app can't open the title	فهرستی از جاهایی که می‌شود تماشا کرد و اولی بلافاصله باز می‌شود (اول سرویس‌ها، بعد Nuvio، بعد Stremio)، یا همیشه یک برنامه: فهرست وقتی نشان داده می‌شود که آن برنامه نتواند عنوان را باز کند
 A list of your earlier searches under the bar while it is empty: OK on one searches it again	فهرست جستجوهای قبلی زیر نوار وقتی خالی است: با OK روی هر کدام دوباره جستجو می‌شود
 A live camera in the corner, over any app	دوربین زنده در گوشه، روی هر برنامه‌ای
@@ -862,6 +863,7 @@ A room or a group of lights · press again: on	یک اتاق یا گروهی ا�
 A row above the dock	ردیفی بالای داک
 A row in the side menu (a remote button can open it too: Remote buttons)	یک ردیف در منوی کناری (دکمهٔ کنترل هم می‌تواند بازش کند: دکمه‌های کنترل)
 A row that empties every app's cache and closes the apps in the background	ردیفی که حافظهٔ نهان همهٔ برنامه‌ها را خالی می‌کند و برنامه‌های پس‌زمینه را می‌بندد
+A row that opens the Apps folder: every app on the TV	ردیفی که پوشه‌ی برنامه‌ها را باز می‌کند: همه‌ی برنامه‌های تلویزیون
 A row that sets it: OK goes to the next time (15 min … 2 h), then off	ردیفی برای تنظیم آن: OK به زمان بعدی می‌رود (15 دقیقه … 2 ساعت)، سپس خاموش
 A row that shows the VPN on or off with its country; OK switches it (System → VPN app)	ردیفی که روشن یا خاموش بودن VPN را با کشورش نشان می‌دهد؛ OK آن را تغییر می‌دهد (سیستم → برنامهٔ VPN)
 A Search row in the side menu; a remote button can open it too (System → Remote buttons)	ردیف جستجو در منوی کناری؛ یک دکمه‌ی ریموت هم می‌تواند آن را باز کند (سیستم ← دکمه‌های ریموت)
@@ -921,6 +923,7 @@ After {n} s	پس از {n} ثانیه
 Agree and open the TV's Accessibility settings	موافقم و باز کردن تنظیمات دسترس‌پذیری تلویزیون
 Alert sound	صدای هشدار
 All	همه
+All apps	همه‌ی برنامه‌ها
 All of Glassio's writing a step bolder	همه‌ی نوشته‌های Glassio یک پله ضخیم‌تر
 All of them	همه‌ی آن‌ها
 All of them are off	همه‌ی آن‌ها خاموش‌اند
@@ -1665,6 +1668,7 @@ New mix every	ترکیب جدید هر
 New PIN	PIN جدید
 New settings	تنظیمات جدید
 New titles first	عنوان‌های جدید اول
+Next prayer	نماز بعدی
 Next to Play (Apple TV buttons). Hold OK on Play has Trailer too	کنار پخش (دکمه‌های Apple TV). نگه داشتن OK روی پخش هم تریلر دارد
 Next to the settings button	کنار دکمه‌ی تنظیمات
 Next video when one ends	ویدیوی بعدی وقتی یکی تمام شد
@@ -2907,6 +2911,7 @@ Ocean	اقیانوس
 Off: the snake comes out on the other side	خاموش: مار از طرف دیگر بیرون می‌آید
 Offline	آفلاین
 OK adds or takes away	OK اضافه یا حذف می‌کند
+OK on the widget opens this app: a prayer app, a weather app, a calendar …	OK روی ابزارک این برنامه را باز می‌کند: برنامه‌ی نماز، آب‌وهوا، تقویم …
 OK picks a widget up · Back ends	OK ابزارک را برمی‌دارد · Back پایان
 OK plays again · Back leaves	OK دوباره بازی · Back خروج
 OK: choose its date	OK: تاریخش را انتخاب کنید
@@ -2917,6 +2922,7 @@ On the carousel · OK plays	روی کاروسل · OK برای پخش
 One job a tap away	یک کار با یک ضربه
 One job a tap away: the cameras, Hue lights off and on, the sleep timer, search, recent apps… (each its own widget)	یک کار با یک ضربه: دوربین‌ها، خاموش و روشن کردن چراغ‌های Hue، تایمر خواب، جستجو، برنامه‌های اخیر… (هرکدام ابزارک خودش)
 One of your cameras, live all the time · OK: the cameras on the whole screen	یکی از دوربین‌های شما، همیشه زنده · OK: دوربین‌ها روی تمام صفحه
+Opens an app	باز کردن یک برنامه
 Paris	پاریس
 Passed	گذشته
 Photo frame	قاب عکس
@@ -2954,6 +2960,7 @@ Sunset	غروب
 Sydney	سیدنی
 São Paulo	سائوپائولو
 Tehran	تهران
+That app isn't installed any more	آن برنامه دیگر نصب نیست
 The arrows move it · OK puts it down	کلیدهای جهت جابه‌جایش می‌کنند · OK آن را می‌گذارد
 The arrows move it, OK puts it down	کلیدهای جهت جابه‌جایش می‌کنند، OK آن را می‌گذارد
 The arrows play, OK chooses · Back leaves	کلیدهای جهت بازی می‌کنند، OK انتخاب می‌کند · Back خروج
@@ -3089,7 +3096,6 @@ My pictures	عکس‌های من
 Needs an API-Football key	به کلید API-Football نیاز دارد
 News · your own feed	اخبار · خوراک شما
 Next one every	بعدی هر
-Next prayer	نماز بعدی
 No favourite photos yet: ♡ a photo in the menu's Background page	هنوز عکس موردعلاقه‌ای نیست: در صفحه‌ی پس‌زمینه‌ی منو روی یک عکس ♡ بزنید
 No headlines	سرتیتری نیست
 No matches today or in the next days	امروز و روزهای بعد مسابقه‌ای نیست
@@ -3114,7 +3120,6 @@ Stocks · symbols	سهام · نمادها
 Symbols	نمادها
 Take it out of the row	خارج کردن از ردیف
 Taken out of the row	از ردیف خارج شد
-That app isn't installed any more	آن برنامه دیگر نصب نیست
 The market's symbols, with commas: AAPL, MSFT, ^GSPC, 2222.SR (the first is the graph's)	نمادهای بازار، با ویرگول: AAPL, MSFT, ^GSPC, 2222.SR (اولی برای نمودار)
 The weather's city (Look, menu & widgets → Weather)	شهرِ آب‌وهوا (ظاهر، منو و ابزارک‌ها → آب‌وهوا)
 Time for	وقت

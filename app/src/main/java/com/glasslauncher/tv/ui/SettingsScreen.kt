@@ -103,6 +103,7 @@ private fun norm(t: String) = t.trim().removePrefix("→").trim().trimStart('·'
  * A new version's list replaces the last one's.
  */
 private val NEW_IN = mapOf(
+    "5.9.0" to listOf("Next prayer", "All apps"),
     "5.8.0" to listOf("Pointer selects", "Screen edges", "Mouse wheel", "Glassio's keyboard", "Hide everything during trailers",
         "YouTube songs by name", "Home goes to the first slide", "Dock glass behind them"),
     "5.7.0" to listOf("  · ◀ at the dock's start opens the board"),
@@ -1394,7 +1395,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     })
                     add(Toggle("Greeting", "Hello and the profile's name at the top of the menu, with its picture (the name alone under a Hello button, no picture under a picture button)",
                         { st.menuHello }, { st.menuHello = it }))
-                    val items = listOf(st.menuClock, st.menuDate, st.menuWeather, st.menuCity, st.menuLibrary, st.menuThemes, st.menuProfile, st.menuBackground,
+                    val items = listOf(st.menuClock, st.menuDate, st.menuWeather, st.menuCity, st.menuPrayer, st.menuLibrary, st.menuThemes, st.menuProfile, st.menuBackground,
                         st.menuTrailer, st.menuSaver, st.menuInputs, st.menuRecents, st.menuWifi, st.menuBluetooth, st.menuAndroid)
                     add(pageRow("Menu items", "What the menu shows: the clock, the weather, the Library, themes, the profile, the background and more", more("${items.count { it }} / ${items.size}"), sp = SubPage("Menu items") {
                             buildList {
@@ -1402,6 +1403,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                 add(Toggle("Date", "", { st.menuDate }, { st.menuDate = it }))
                                 add(Toggle("Weather", "Temperature, conditions, high / low, humidity and wind (the city: Clock & weather)", { st.menuWeather }, { st.menuWeather = it; app.weather.reload() }))
                                 add(Toggle("City", "", { st.menuCity }, { st.menuCity = it }))
+                                add(Toggle("Next prayer", "A line under the time and weather: the next prayer and the time left to it, for the weather's city (the method and Asr of your Prayer times widget, if you have one)", { st.menuPrayer }, { st.menuPrayer = it }))
                                 add(Toggle("Library", "", { st.menuLibrary }, { st.menuLibrary = it }))
                                 add(Toggle("Themes", "", { st.menuThemes }, { st.menuThemes = it }))
                                 add(Toggle("Profile", "Change who is watching (shown when your Nuvio account has more than one profile)", { st.menuProfile }, { st.menuProfile = it }))
@@ -1414,6 +1416,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                     { st.menuInputs }, { st.menuInputs = it; if (it) scope.launch(Dispatchers.IO) { com.glasslauncher.tv.data.Inputs.refresh(ctx) } }))
                                 add(Toggle("Recent apps", "Opens the app switcher (like holding Home)", { st.menuRecents }, { st.menuRecents = it }))
                                 add(Toggle("Manage from phone", "The phone page's QR code: change settings from your phone", { st.menuPhone }, { st.menuPhone = it }))
+                                add(Toggle("All apps", "A row that opens the Apps folder: every app on the TV", { st.menuApps }, { st.menuApps = it }))
                                 add(Toggle("Sleep timer", "A row that sets it: OK goes to the next time (15 min … 2 h), then off", { st.menuSleep }, { st.menuSleep = it }))
                                 add(Toggle("VPN", "A row that shows the VPN on or off with its country; OK switches it (System → VPN app)", { st.menuVpn }, { st.menuVpn = it }))
                                 add(Toggle("Clean and speed up", "A row that empties every app's cache and closes the apps in the background", { st.menuClean }, { st.menuClean = it }))
