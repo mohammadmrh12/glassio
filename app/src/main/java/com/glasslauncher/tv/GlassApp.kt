@@ -236,6 +236,7 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
                     // (A sleep timer still running has nothing left to do, and must not go off at the next wake.)
                     if (i.action == android.content.Intent.ACTION_SCREEN_OFF) android.os.Handler(android.os.Looper.getMainLooper()).post { com.glasslauncher.tv.ui.WidgetsOverlay.close() }
                     if (i.action == android.content.Intent.ACTION_SCREEN_OFF) com.glasslauncher.tv.data.SleepTimer.screenOff()
+                    if (i.action == android.content.Intent.ACTION_SCREEN_OFF) com.glasslauncher.tv.net.HaDevice.screenOff(this@GlassApp)
                     if (i.action == android.content.Intent.ACTION_SCREEN_ON) {
                         val slept = if (offSince > 0L) android.os.SystemClock.elapsedRealtime() - offSince else 0L
                         offSince = 0L
@@ -250,6 +251,13 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
             }
             if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(r, f, android.content.Context.RECEIVER_EXPORTED)
             else @Suppress("UnspecifiedRegisterReceiverFlag") registerReceiver(r, f)
+            // Wallpaper plugins: one says its wallpapers changed (sent by another app, so exported).
+            val pr = object : android.content.BroadcastReceiver() {
+                override fun onReceive(c: android.content.Context?, i: android.content.Intent?) { if (i != null) runCatching { com.glasslauncher.tv.data.PjPlugins.updated(this@GlassApp, i) } }
+            }
+            val pf = android.content.IntentFilter(com.glasslauncher.tv.data.PjPlugins.UPDATED)
+            if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(pr, pf, android.content.Context.RECEIVER_EXPORTED)
+            else @Suppress("UnspecifiedRegisterReceiverFlag") registerReceiver(pr, pf)
         }
         Bg.io("glass-start") { runCatching { DevHooks.key(this) } }
         // QA broadcasts (dev key checked inside): hooks that keep the screensaver up.
@@ -299,6 +307,7 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
         sync = com.glasslauncher.tv.data.Sync(this, settings, library, cw, scope).also { it.start() }
         com.glasslauncher.tv.net.NotifyServer.start(this)
         com.glasslauncher.tv.net.HaWatch.start(this)
+        com.glasslauncher.tv.net.HaHome.start(this)
         com.glasslauncher.tv.data.Photos.start(this)
         // Music: follows what any music app plays (its listener is switched on when Music is turned on).
         if (settings.channelsOn) com.glasslauncher.tv.data.Channels.start(this)

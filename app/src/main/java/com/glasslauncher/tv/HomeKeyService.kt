@@ -204,6 +204,9 @@ class HomeKeyService : AccessibilityService() {
         if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || !agreed()) return
         // The window on screen, for Nuvio's playback sent to Home Assistant.
         event.packageName?.toString()?.let { p ->
+            // (Not the TV's own panels and keyboards: they come and go over the app.)
+            // (Nor Glassio's own windows over an app: its alert card, the widgets and the cameras over apps.)
+            if (p != packageName && p != "com.android.systemui" && !p.contains("inputmethod") && !p.contains("katniss")) KeyHub.frontPackage = p
             com.glasslauncher.tv.data.NuvioWatch.onWindow(p, event.className?.toString().orEmpty())
             // Recent apps without ADB: the app now on screen.
             (application as? GlassApp)?.let { a -> com.glasslauncher.tv.data.AppHistory.onFront(this, p) { k -> a.apps.apps.value.any { it.pkg == k } } }

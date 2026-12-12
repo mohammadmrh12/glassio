@@ -546,7 +546,7 @@ private val NO_TIME: androidx.compose.runtime.State<Float> = androidx.compose.ru
 @Composable
 private fun boardTime(still: Boolean): androidx.compose.runtime.State<Float> = if (still) NO_TIME else LocalBoardClock.current ?: NO_TIME
 /** Its card is selected (a camera's sound comes on then). */
-private val LocalWidgetFocused = androidx.compose.runtime.compositionLocalOf { false }
+internal val LocalWidgetFocused = androidx.compose.runtime.compositionLocalOf { false }
 /** The look's ink for a widget's writing, given by its card. */
 private val LocalWidgetInk = androidx.compose.runtime.compositionLocalOf { Color.White }
 
@@ -646,7 +646,8 @@ internal fun WidgetBoard(app: GlassApp, s: Float, onClose: () -> Unit) {
     // and the adjusting never outlives the board.)
     val hueOnBoard = list.filter { it.id in ids && it.kind == "shortcut" }.map { it.o("act", "") }
     androidx.compose.runtime.SideEffect { HueLight.editing.value?.let { g -> if ("hue:$g" !in hueOnBoard) HueLight.editing.value = null } }
-    DisposableEffect(Unit) { onDispose { HueLight.editing.value = null } }
+    androidx.compose.runtime.SideEffect { HaCard.editing.value?.let { g -> if ("ha:$g" !in hueOnBoard) HaCard.editing.value = null } }
+    DisposableEffect(Unit) { onDispose { HueLight.editing.value = null; HaCard.editing.value = null } }
     // Where the head's icons are across the screen: ▲ from a top-row card goes to the icon above it.
     val nav = remember { HeadNav() }
     // The head's buttons in the board's own look and colour (his ask).
@@ -669,7 +670,7 @@ internal fun WidgetBoard(app: GlassApp, s: Float, onClose: () -> Unit) {
             Widgets.KINDS.map { k -> PickRow(k.name, k.what, { if (k.key == "shortcut") "›" else "＋" }) {
                 // A shortcut: which job (each is its own widget).
                 if (k.key == "shortcut") {
-                    shortcutPicker(app) { a, name -> added(Widgets.add(st, "shortcut", mapOf("act" to a, "label" to name)), name) }.let { dialog = it }
+                    shortcutPicker(app, { dialog = it }) { a, name -> added(Widgets.add(st, "shortcut", mapOf("act" to a, "label" to name)), name) }.let { dialog = it }
                 // Your own widget: its words first (and the Gemini key), then Gemini designs it on the board.
                 } else if (k.key == "ai") aiStudio()
                 else added(Widgets.add(st, k.key), k.name)
@@ -738,7 +739,7 @@ internal fun WidgetBoard(app: GlassApp, s: Float, onClose: () -> Unit) {
         // here kept the side menu from ever being selected, his report.)
         .focusProperties { exit = { d -> if (d == androidx.compose.ui.focus.FocusDirection.Left || d == androidx.compose.ui.focus.FocusDirection.Right
             || d == androidx.compose.ui.focus.FocusDirection.Up || d == androidx.compose.ui.focus.FocusDirection.Down) FocusRequester.Cancel else FocusRequester.Default } }.focusGroup()
-        .onPreviewKeyEvent { e -> HueLight.key(app, e) || arrangeKey(e) }
+        .onPreviewKeyEvent { e -> HueLight.key(app, e) || HaCard.key(app, e) || arrangeKey(e) }
         .onFocusChanged { inBoard = it.hasFocus }) {
         Column(Modifier.fillMaxSize().padding(top = (24 * s).dp)) {
             // The head: the day like Apple's home view, how to use it, the store and Settings.
@@ -812,7 +813,7 @@ internal fun WidgetBoard(app: GlassApp, s: Float, onClose: () -> Unit) {
                     // (Opened with ▶ from the dock's end it is a page to the right: ◀ at its left edge goes back too.)
                     .onKeyEvent { e -> val back = e.key == Key.DirectionLeft && WidgetsUi.side == "right"
                         if ((e.key == Key.DirectionRight || back) && e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0 && st.widgetsEdgeExit && !homeMode
-                        && WidgetsUi.moving.value == null && !WidgetsUi.arranging.value && HueLight.editing.value == null) {
+                        && WidgetsUi.moving.value == null && !WidgetsUi.arranging.value && HueLight.editing.value == null && HaCard.editing.value == null) {
                             // (Only where the arrow can't go on: tried first; at the edge the move is refused (Cancel above).)
                             if (!focusMgr.moveFocus(if (back) androidx.compose.ui.focus.FocusDirection.Left else androidx.compose.ui.focus.FocusDirection.Right)) onClose(); true } else false }) {
                   // (The clock stops while a game is open; nothing reads it then.)
@@ -1130,7 +1131,9 @@ internal fun widgetOk(app: GlassApp, w: Widget, onEdit: (DialogState) -> Unit, c
         "shortcut" -> {
             val a = w.o("act", "")
             // (Those that open something over Glassio first close the board; the lights, the timer and the shuffle stay.)
-            if (!a.startsWith("hue:") && a != "sleep" && a != "shuffle") close()
+            if (!a.startsWith("hue:") && !a.startsWith("ha:") && a != "sleep" && a != "shuffle") close()
+            // A Home Assistant device: its own main thing, or the adjusting where ▲ ▼ change something.
+            if (a.startsWith("ha:")) { HaCard.ok(app, HaCard.idOf(a)); return }
             // Hue lights: on and off straight with the bridge, the card shows which (the remote's toggle guessed).
             // (OK selects the card for adjusting: ▲ ▼ the brightness, OK on and off, ◀ ▶ or Back leave, his ask.)
             if (a.startsWith("hue:")) HueLight.editing.value = if (HueLight.editing.value == a.removePrefix("hue:")) null else a.removePrefix("hue:")
@@ -1218,7 +1221,14 @@ internal fun widgetOptions(app: GlassApp, w0: Widget, show: (DialogState?) -> Un
             }
             "date" -> add(PickRow("Week number", "", yes("week", true)) { flip("week", true) })
             // A Hue room: how bright, off, or one of its scenes (his ask), straight to the lights.
-            "shortcut" -> if (w0.o("act", "").startsWith("hue:")) {
+            "shortcut" -> if (w0.o("act", "").startsWith("ha:")) {
+                // A Home Assistant device: everything it can do, and the name on its card.
+                val id = HaCard.idOf(w0.o("act", ""))
+                add(PickRow("Controls", "On and off, levels, modes: what this device can do", { com.glasslauncher.tv.net.HaHome.words(com.glasslauncher.tv.net.HaHome.state(id).value) + "  ›" }) { haControls(app, id, show) })
+                add(PickRow("Name", "The name on its card", { cur().o("label", "") }) {
+                    show(TextEntry("Name", cur().o("label", ""), "A few words") { t -> if (t.isNotBlank()) set("label", t.take(40)) }) })
+                add(PickRow("Another device", "", { "›" }) { haPicker(app, "Home Assistant", show) { e -> show(null); Widgets.update(st, cur().with("act", "ha:" + e.id).with("label", e.name)) } })
+            } else if (w0.o("act", "").startsWith("hue:")) {
                 val g = w0.o("act", "").removePrefix("hue:")
                 add(PickRow("Brightness", "The room's lights at this level", { HueLight.state(g).value?.takeIf { it.on }?.let { "${(it.bri * 100f / 254).roundToInt().coerceAtLeast(1)}%" } ?: "Off" }) {
                     val now = HueLight.state(g).value?.takeIf { it.on }?.let { (it.bri * 100f / 254).roundToInt() } ?: 0
@@ -1268,7 +1278,7 @@ internal fun widgetOptions(app: GlassApp, w0: Widget, show: (DialogState?) -> Un
                 } }, st.menuStyle))
             })
             "shortcut" -> add(PickRow("Its job", "", { cur().o("label", "—") }) {
-                show(shortcutPicker(app) { a, name -> Widgets.update(st, cur().with("act", a).with("label", name)) })
+                show(shortcutPicker(app, show) { a, name -> Widgets.update(st, cur().with("act", a).with("label", name)) })
             })
             "countdown" -> {
                 add(PickRow("Name", "", { cur().o("title", "").ifBlank { "—" } }) { show(TextEntry("Countdown · its name", cur().o("title", ""), "New Year") { t -> set("title", t.take(40)) }) })
@@ -1316,9 +1326,12 @@ internal fun widgetOptions(app: GlassApp, w0: Widget, show: (DialogState?) -> Un
  * The list of jobs a shortcut widget can have (the remote buttons' jobs, and Hue's rooms off and on); [pick] gets the
  * chosen job and its name. Hue's rooms are read from the bridge first.
  */
-internal fun shortcutPicker(app: GlassApp, pick: (String, String) -> Unit): DialogState {
+internal fun shortcutPicker(app: GlassApp, show: ((DialogState?) -> Unit)? = null, pick: (String, String) -> Unit): DialogState {
     val st = app.settings
-    val holder = PickDialog("Shortcut", "One job a tap away", shortcutChoices(app).map { (a, name, _) -> PickRow(name, "", { "＋" }) { pick(a, name) } } +
+    // (Home Assistant's devices: asked of it when the row is pressed, then by kind.)
+    val ha = if (show != null && com.glasslauncher.tv.net.HaHome.ready(app)) listOf(PickRow("Home Assistant device", "A light, a switch, the thermostat, a sensor… live on its card", { "›" }) {
+        haPicker(app, "Home Assistant", show) { e -> show(null); pick("ha:" + e.id, e.name) } }) else emptyList()
+    val holder = PickDialog("Shortcut", "One job a tap away", ha + shortcutChoices(app).map { (a, name, _) -> PickRow(name, "", { "＋" }) { pick(a, name) } } +
         (if (st.hueIp.isNotBlank() && st.hueUser.isNotBlank()) listOf(PickRow("Hue lights", "All the lights off, again on", { "＋" }) { pick("hue:0", "All the lights") }) +
             HueRooms.list.map { (id, name) -> PickRow(name, "Hue: off, again on", { "＋" }) { pick("hue:$id", name) } } else emptyList()), st.menuStyle)
     // (Hue's rooms for next time: the list is read once, off the main thread.)
@@ -1670,7 +1683,7 @@ internal fun WidgetBody(app: GlassApp, w0: Widget, s: Float) {
                 overflow = TextOverflow.Ellipsis, style = TextStyle(shadow = sh))
         }
         "background" -> BackgroundBody(app, w, s)
-        "shortcut" -> if (w.o("act", "").startsWith("hue:")) HueBody(app, w, s, ink, soft) else Fit(max = 1.6f) {
+        "shortcut" -> if (w.o("act", "").startsWith("ha:")) HaBody(app, w, s, ink, soft) else if (w.o("act", "").startsWith("hue:")) HueBody(app, w, s, ink, soft) else Fit(max = 1.6f) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 // (The menu's line icons where there is one: the remote buttons' pictures stand on a dark box.)
                 val a = w.o("act", "")

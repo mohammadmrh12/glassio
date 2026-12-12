@@ -42,7 +42,7 @@ import com.glasslauncher.tv.GlassApp
  */
 object WhatsNew {
     /** Bumped when the tour has new pages: everyone who updates sees it once. */
-    const val ID = 81
+    const val ID = 82
 
     class Page(val title: String, val points: List<String>, val where: String, val qr: String? = null)
 
@@ -57,26 +57,26 @@ object WhatsNew {
     // Short (his ask): a welcome, what this version brought, one page of what else is in Glassio 5, then GitHub.
     // No support page and no pages of older versions: a new release replaces the middle pages with its own.
     val PAGES = listOfNotNull(
-        Page("Welcome to Glassio 5", listOf(
+        Page("Welcome to Glassio 6", listOf(
             "What's new in this version, page by page. Your setup stays as it is: each new thing is a choice.",
             "Something wrong? Settings → About → Report a problem.",
             "Press ▶ to see what's new.",
         ), "Settings → About → What's new"),
-        Page("A mouse or an air mouse", listOf(
-            "A click opens what is under the pointer, the right button is Back, and the wheel moves like the arrows.",
-            "Resting on an app in the dock or on the carousel selects it.",
-            "Pushed against the top of the screen the menu opens; against the bottom, the Library; at the sides the dock moves.",
-        ), "Settings → System → Touch"),
-        Page("Glassio's keyboard", listOf(
-            "The TV's keyboard takes only the remote. A click where you type now opens Glassio's own keyboard, which takes the mouse.",
-            "English, Arabic, Persian and Russian letters, numbers and symbols; its small keyboard key goes back to the TV's.",
-        ), "Settings → System → Touch → Glassio's keyboard"),
-        Page("Trailers, songs and the dock", listOf(
-            "Hide everything during trailers: only the trailer stays on screen, an arrow brings the rest back.",
-            "A song playing in a YouTube app shows as the song and its artist, with lyrics found by its length.",
-            "The Home button can leave the carousel on the title it shows; the floating icons can have the dock's glass behind them.",
-        ), "Settings → Carousel · Music & app rows · Dock & icons"),
-        Page("Also in Glassio 5", listOf(
+        Page("Home Assistant", listOf(
+            "Link it by scanning a code with your phone: nothing to type. Your lights, switches, thermostat, blinds and sensors become widgets, remote buttons and a Home page in the menu.",
+            "A card on the TV when a door opens or someone is at home, and cards your automations send.",
+            "The TV shows up in Home Assistant as a device, with a remote for it there, and what plays appears on your phone with Play, Pause and TV off.",
+        ), "Settings → Smart home → Link Home Assistant"),
+        Page("A remote on your phone", listOf(
+            "A page from the TV itself: swipe to move, tap to select, volume, Play, Back, Home and power, for the whole TV.",
+            "Tap the TV's name at the top to type on the TV with your phone's keyboard.",
+        ), "Settings → Smart home → This TV in Home Assistant → Remote on your phone"),
+        Page("The carousel, comfortable", listOf(
+            "A second layout for the carousel: a larger logo, one line with the rating, year, age rating and length, the synopsis, the cast with their pictures and where to watch.",
+            "Choose what it shows and where it stands, how dark the shades are, and find the carousel's choices in the menu's Background page.",
+            "Wallpaper plugins made for Projectivy work here too, with Play, Library and Trailer buttons over a title's picture.",
+        ), "Settings → Carousel → Layout · Settings → Background & screensaver → Wallpaper plugins"),
+        Page("Also in Glassio 6", listOf(
             "A board of widgets over the home screen, or as the home screen itself: clock, weather with a moving sky, calendar, now playing, a live camera, Hue rooms, TV info, notes, games and more.",
             "The dock as one row of icons standing on their own, with no dock behind them: square, round, wide, or the logo alone.",
             "Your whole look as one short code: read it off the TV, scan it, or copy it from Manage from phone.",

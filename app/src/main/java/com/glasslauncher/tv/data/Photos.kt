@@ -21,7 +21,9 @@ import java.net.URLEncoder
  * the TV up to a size you choose, so it changes at once and comes back without downloading.
  */
 object Photos {
-    data class Photo(val url: String, val title: String, val credit: String)
+    /** [action] and [link]: from a wallpaper plugin: what it opens for this picture, and the title's page (TMDB). */
+    data class Photo(val url: String, val title: String, val credit: String, val action: String = "", val link: String = "")
+    private fun line(p: Photo) = listOf(p.url, p.title, p.credit, p.action, p.link).joinToString("\t") { it.replace('\t', ' ') }
 
     val SOURCES = listOf("bing" to "Bing photo of the day", "spotlight" to "Windows Spotlight (4K)", "commons" to "Wikimedia (featured, 4K)",
         "art" to "Paintings (museum)", "unsplash" to "Unsplash", "pexels" to "Pexels", "pixabay" to "Pixabay", "mine" to "My pictures", "favs" to "Favourite photos")
@@ -29,6 +31,9 @@ object Photos {
         "aerial", "animals", "flowers", "cars", "gaming", "technology", "neon", "abstract", "minimal")
     /** The subjects Wikimedia has a set of featured pictures for (any other word gave its landscapes): the only ones offered with it. */
     val COMMONS_TOPICS = listOf("nature", "mountains", "forest", "waterfalls", "city", "architecture", "space")
+    /** The sources there are on this TV: the fixed ones and each installed Projectivy wallpaper plugin ([PjPlugins]). */
+    fun sources(ctx: android.content.Context): List<Pair<String, String>> = SOURCES.dropLast(2) + PjPlugins.list(ctx).map { it.key to it.name + " (plugin)" } + SOURCES.takeLast(2)
+    fun nameOf(ctx: android.content.Context, key: String): String = SOURCES.firstOrNull { it.first == key }?.second ?: PjPlugins.nameOf(ctx, key) ?: key
     fun topicsFor(source: String) = if (source == "commons") COMMONS_TOPICS else TOPICS
     /** The source needs a key that isn't set (its name, to say so), or null. */
     fun missingKey(st: com.glasslauncher.tv.data.Settings, source: String): String? = when (source) {
@@ -43,6 +48,9 @@ object Photos {
 
     /** ▶: the next photo now. */
     fun next() { skip = true }
+    /** ◀: the photo before, now. */
+    fun back() { goBack = true; skip = true }
+    @Volatile private var goBack = false
 
     private fun dir(ctx: android.content.Context) = File(ctx.filesDir, "photo-cache").apply { mkdirs() }
 
@@ -61,7 +69,8 @@ object Photos {
     }
     /** The favourites there really are (their files on the TV). */
     fun favCount(app: GlassApp): Int = favourites(app).size
-    private fun favName(file: File) = file.name.substringBeforeLast('.') + ".jpg"
+    // (A plugin's picture is copied anew under "<address>-<when>": its favourite is known by the address alone.)
+    private fun favName(file: File) = file.name.substringBeforeLast('.').replace(Regex("^([0-9a-f]{40})-\\d+$"), "$1") + ".jpg"
     /** [p] (a photo on the TV, file://) is a favourite: one from the cache by its file name, one of the favourites itself. */
     fun isFav(app: GlassApp, p: Photo?): Boolean {
         val f = p?.url?.removePrefix("file://")?.let { File(it) } ?: return false
@@ -101,7 +110,7 @@ object Photos {
     /** Shows [p] now (a favourite picked from the list). */
     fun showNow(app: GlassApp, p: Photo) {
         current.value = p
-        app.settings.photoLast = listOf(p.url, p.title, p.credit).joinToString("\t") { it.replace('\t', ' ') }
+        app.settings.photoLast = line(p)
     }
     /** *Only favourites*: the source becomes Favourite photos (on), or the one before it (off). */
     fun onlyFavs(st: Settings, on: Boolean) {
@@ -114,8 +123,8 @@ object Photos {
         if (started) return
         started = true
         // The last photo comes back straight away after a restart (the list is fetched again behind it).
-        app.settings.photoLast.split('\t').takeIf { it.size == 3 && it[0].isNotBlank() }?.let { p ->
-            if (!p[0].startsWith("file://") || File(p[0].removePrefix("file://")).isFile) current.value = Photo(p[0], p[1], p[2])
+        app.settings.photoLast.split('\t').takeIf { it.size >= 3 && it[0].isNotBlank() }?.let { p ->
+            if (!p[0].startsWith("file://") || File(p[0].removePrefix("file://")).isFile) current.value = Photo(p[0], p[1], p[2], p.getOrElse(3) { "" }, p.getOrElse(4) { "" })
         }
         Bg.io("glass-photos") { loop(app) }
     }
@@ -162,16 +171,18 @@ object Photos {
             val due = st.photoEvery > 0 && now - changedAt >= st.photoEvery * 1000L
             if (due || skip || changed || current.value == null) {
                 skip = false
+                val backwards = goBack; goBack = false
                 // The next one that is on the TV already, or downloads (a broken link is skipped).
                 var shown = false
                 for (attempt in 0 until 4) {
-                    pos++
-                    if (pos >= order.size) { pos = 0; if (st.photoShuffle) order = list.indices.shuffled() }
+                    if (backwards) pos = (pos - 1).mod(order.size.coerceAtLeast(1))
+                    else { pos++
+                    if (pos >= order.size) { pos = 0; if (st.photoShuffle) order = list.indices.shuffled() } }
                     val p = list[order[pos]]
                     val f = runCatching { local(app, p.url) }.onFailure { Glog.w("Photo download ${p.url}", it) }.getOrNull() ?: continue
                     val onTv = p.copy(url = "file://" + f.absolutePath)
                     current.value = onTv
-                    st.photoLast = listOf(onTv.url, onTv.title, onTv.credit).joinToString("\t") { it.replace('\t', ' ') }
+                    st.photoLast = line(onTv)
                     Glog.i("Photos: ${p.title.ifBlank { p.url }}")
                     shown = true
                     break
@@ -190,15 +201,50 @@ object Photos {
 
     /** What the list is made from: a change asks for it again (the favourites' count too, while they are the source). */
     private fun keyOf(st: Settings) = listOf(st.photoSource, st.photoTopic, st.unsplashKey.isNotBlank(), st.photoShuffle, st.pexelsKey.isNotBlank(), st.pixabayKey.isNotBlank(),
-        if (st.photoSource == "favs") st.photoFavs.size else 0).joinToString("|")
+        if (st.photoSource == "favs") st.photoFavs.size else 0, if (st.photoSource.startsWith(PjPlugins.PREFIX)) PjPlugins.rev.get() else 0).joinToString("|")
 
     /** The photo as a file on the TV: kept ones at once, others downloaded first (whole, then shown). */
     private fun local(app: GlassApp, url: String): File {
         if (url.startsWith("file://")) return File(url.removePrefix("file://")).also { check(it.isFile) { "missing" } }
         val name = java.security.MessageDigest.getInstance("SHA-1").digest(url.toByteArray()).joinToString("") { "%02x".format(it) } + ".jpg"
-        val f = File(dir(app), name)
-        if (f.length() > 0) { f.setLastModified(System.currentTimeMillis()); return f }
+        val http = File(dir(app), name)
+        // (A plugin's own address may stand for another picture later, "the current one": its copy is used for ten minutes.)
+        // (A plugin's plain colour: a small picture of it, made once.)
+        if (url.startsWith("color:")) {
+            if (http.length() > 0) return http
+            val c = runCatching { android.graphics.Color.parseColor(url.removePrefix("color:").let { t -> if (t.matches(Regex("[0-9a-fA-F]{6,8}"))) "#$t" else t }) }
+                .getOrElse { url.removePrefix("color:").toLongOrNull()?.toInt() ?: error("not a colour") }
+            val b = android.graphics.Bitmap.createBitmap(64, 36, android.graphics.Bitmap.Config.ARGB_8888)
+            try { b.eraseColor(c or 0xFF000000.toInt()); http.outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) } } finally { b.recycle() }
+            return http
+        }
+        val plugin = !url.startsWith("http")
+        if (!plugin && http.length() > 0) { http.setLastModified(System.currentTimeMillis()); return http }
+        // (Each copy of a plugin's picture has a name of its own, "<address>-<when>": the same name with another picture in
+        // it would never show, the page and its glass are kept by the file's name.)
+        val stem = name.removeSuffix(".jpg")
+        val copies = if (!plugin) emptyList() else dir(app).listFiles { x -> x.name.startsWith("$stem-") && x.name.endsWith(".jpg") }?.sortedByDescending { it.lastModified() }.orEmpty()
+        if (plugin) copies.firstOrNull()?.let { if (it.length() > 0 && System.currentTimeMillis() - it.lastModified() < 600_000) return it }
+        val f = if (plugin) File(dir(app), "$stem-${System.currentTimeMillis() / 1000}.jpg") else http
         val part = File(f.path + ".part")
+        // (A plugin's picture: a file it serves itself, or one of its own drawables. Another app's file: 40 MB and 30
+        // seconds at most, so one that never ends can't fill the TV or hold the photos up.)
+        if (plugin) {
+            try {
+                PjPlugins.timed(30) {
+                    val inp = app.contentResolver.openInputStream(android.net.Uri.parse(url)) ?: error("the plugin gave no file")
+                    inp.use { i -> part.outputStream().use { o ->
+                        val buf = ByteArray(1 shl 16); var all = 0L
+                        while (true) { val n = i.read(buf); if (n < 0) break; all += n; check(all <= 40L * 1024 * 1024) { "too large" }; o.write(buf, 0, n); if (Thread.interrupted()) error("stopped") }
+                    } }
+                }
+            } catch (e: Throwable) { part.delete(); copies.firstOrNull()?.let { if (it.length() > 0) return it }; throw e }
+            check(part.length() > 2_000) { part.delete(); "not a picture" }
+            // (The copies before this one go, but for the newest: it may be the picture on screen now.)
+            copies.drop(1).forEach { it.delete() }
+            check(part.renameTo(f)) { "couldn't save it" }
+            return f
+        }
         var u = URL(url)
         repeat(5) {
             val c = u.openConnection() as HttpURLConnection
@@ -255,7 +301,8 @@ object Photos {
             "art" -> paintings(app)
             "pexels" -> pexels(app, st.photoTopic, st.pexelsKey)
             "pixabay" -> pixabay(app, st.photoTopic, st.pixabayKey)
-            else -> bing(app)
+            // (A plugin that isn't on this TV, its key come by a sync or a backup: Bing's pictures, the setting left as it is.)
+            else -> if (st.photoSource.startsWith(PjPlugins.PREFIX) && PjPlugins.byKey(app, st.photoSource) != null) PjPlugins.photos(app, st.photoSource) else bing(app)
         }
     }
 

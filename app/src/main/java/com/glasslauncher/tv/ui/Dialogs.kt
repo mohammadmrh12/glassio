@@ -80,7 +80,11 @@ class ThumbItem(val label: String, val sub: String, val thumb: Any?, val checked
 class ReorderDialog(val title: String, val items: List<Pair<String, String>>, val onDone: (List<String>) -> Unit) : DialogState
 class QrCodeDialog(val title: String, val url: String, val code: kotlinx.coroutines.flow.StateFlow<String?>, val note: String,
     /** Only the code as a picture, large (a long text such as a theme code: nothing to open, nothing to type). */
-    val alone: Boolean = false) : DialogState
+    val alone: Boolean = false,
+    /** [code] is no code to type but what is happening now, in words (linking Home Assistant): shown as a line; the address isn't written out. */
+    val progress: Boolean = false,
+    /** Called when the window goes (closed by hand or by itself). */
+    val onGone: (() -> Unit)? = null) : DialogState
 /** The Wi-Fi widget's code for guests, large (OK on the widget): [text] is what a phone's camera reads; only the name is written out. */
 class WifiQrDialog(val name: String, val text: String) : DialogState
 /**
@@ -444,6 +448,7 @@ private fun QrCodeDialogView(d: QrCodeDialog, onDismiss: () -> Unit) {
     var seen by remember { mutableStateOf(false) }
     LaunchedEffect(code) { if (code != null) seen = true else if (seen) onDismiss() }
     val qr = remember(d.url) { com.glasslauncher.tv.net.Net.qr(d.url, if (d.alone) 900 else 360).asImageBitmap() }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { d.onGone?.invoke() } }
     val fr = remember { FocusRequester() }
     GlassDialog(onDismissRequest = onDismiss) {
         DialogSurface(width = 460) {
@@ -466,12 +471,18 @@ private fun QrCodeDialogView(d: QrCodeDialog, onDismiss: () -> Unit) {
                 androidx.compose.foundation.Image(qr, null, Modifier.width(150.dp).height(150.dp).clip(RoundedCornerShape(10.dp)))
                 Spacer(Modifier.width(16.dp))
                 Column {
+                    if (d.progress) {
+                        Text("Scan with your phone", color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
+                        Spacer(Modifier.height(6.dp))
+                        Text(code.orEmpty(), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                    } else {
                     Text("Scan with your phone, or open", color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
                     // (long links wrap)
                     Text(d.url.removePrefix("https://"), color = Color.White, fontSize = 13.sp)
+                    }
                     Spacer(Modifier.height(10.dp))
                     // An empty code: the link itself signs in (Nuvio), nothing to type.
-                    if (code != "") {
+                    if (code != "" && !d.progress) {
                         Text("and enter", color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
                         Text(code ?: "…", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 2.sp)
                     }

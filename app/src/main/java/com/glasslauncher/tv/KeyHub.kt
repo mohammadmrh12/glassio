@@ -9,6 +9,8 @@ object KeyHub {
     @Volatile var homeInFront = false
     /** Any of Glassio's own screens is in front (Settings, the Library too): the Widgets button opens the board there, not the window over apps. */
     @Volatile var glassioInFront = false
+    /** The app whose window came to the front last (from the Home button service; null without it). */
+    @Volatile var frontPackage: String? = null
     /** Settings is waiting for "press the button you want". */
     @Volatile var capture: ((Int) -> Unit)? = null
         set(v) { field = v; if (v != null) captureSince = android.os.SystemClock.uptimeMillis() }

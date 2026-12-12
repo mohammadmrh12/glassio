@@ -30,7 +30,7 @@ object AerialSource {
     data class Video(val id: String, val title: String, val source: String, val urls: Map<String, String>, val preview: String) {
         fun url(quality: String): String? {
             // HEVC doesn't play on this TV (#53): its H.264 file or nothing (My videos are kept: their codec isn't known).
-            if (h264Only && source != "mine") return urls["1080-H264"]
+            if (h264Only && source != "mine" && source != "plugin") return urls["1080-H264"]
             val order = listOf(quality) + when {
                 quality.startsWith("4K") -> listOf("4K-SDR", "1080-SDR", "1080-H264")
                 else -> listOf("1080-H264", "1080-SDR", "4K-SDR")
@@ -109,6 +109,8 @@ object AerialSource {
         SOURCES.filter { it.key in st.saverSources }.forEach { addAll(videos(app, it)) }
         if (PEXELS in st.saverSources) addAll(pexels(app))
         if (PIXABAY in st.saverSources) addAll(pixabay(app))
+        // (Videos of Projectivy wallpaper plugins that are turned on: their keys sit among the collections'.)
+        addAll(com.glasslauncher.tv.data.PjPlugins.videos(app))
     }
 
     /** Words for the videos Pexels and Pixabay search for (the menu and Settings offer them; any others can be typed). */

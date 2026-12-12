@@ -44,13 +44,13 @@ object VideoThumbs {
 
     // One at a time, and never while a player is opening its decoder (DecodeGate): each picture in a list started
     // its own decode, several at once beside the playing background video (#31: two hardware decoders at once).
-    private fun make(ctx: Context, url: String, out: File) = synchronized(oneAtATime) { makeNow(url, out) }
+    private fun make(ctx: Context, url: String, out: File) = synchronized(oneAtATime) { makeNow(ctx, url, out) }
 
-    private fun makeNow(url: String, out: File) = runCatching {
+    private fun makeNow(ctx: Context, url: String, out: File) = runCatching {
         com.glasslauncher.tv.ui.DecodeGate.waitClear()
         val r = MediaMetadataRetriever()
         try {
-            if (url.startsWith("http")) r.setDataSource(url, HashMap()) else r.setDataSource(url.removePrefix("file://"))
+            if (url.startsWith("http")) r.setDataSource(url, HashMap()) else if ("://" in url && !url.startsWith("file://")) r.setDataSource(ctx, android.net.Uri.parse(url)) else r.setDataSource(url.removePrefix("file://"))
             val b = (if (android.os.Build.VERSION.SDK_INT >= 27) r.getScaledFrameAtTime(4_000_000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, 320, 180) else null)
                 ?: r.getFrameAtTime(4_000_000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC) ?: return@runCatching
             val small = if (b.width > 360) Bitmap.createScaledBitmap(b, 320, (320f * b.height / b.width).toInt().coerceAtLeast(1), true) else b

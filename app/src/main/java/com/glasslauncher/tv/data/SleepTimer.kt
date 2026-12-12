@@ -79,6 +79,8 @@ object SleepTimer {
     // "Allow USB debugging?" window with nobody there.)
     private fun canSleep(a: GlassApp) = service(a) != null || LocalShell.worked(a)
 
+    /** The TV to sleep now (Home Assistant's "TV off"). */
+    fun sleepNow(a: GlassApp) = main.post { sleep(a) }
     private fun sleep(a: GlassApp) {
         Glog.i("Sleep timer: the TV goes to sleep")
         val done = service(a)?.let { svc -> runCatching { svc.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN) }.getOrDefault(false) } ?: false

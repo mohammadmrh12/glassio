@@ -6,6 +6,7 @@ local.properties, never in git).
 
   tools/play/publish.py status                      # the tracks and their releases
   tools/play/publish.py upload [--track alpha] [--notes "text"] [--aab path]
+  tools/play/publish.py promote --track production --code 108 [--notes "text"]   # a bundle already uploaded
 
 The bundle defaults to app/build/outputs/bundle/playRelease/app-play-release.aab (build it first with
 ./gradlew :app:bundlePlayRelease). Release notes default to the newest section of CHANGELOG.md, cut to 500 characters.
@@ -95,12 +96,32 @@ def upload(s, track, notes, aab):
     print("notes:\n" + notes)
 
 
+def promote(s, track, code, notes):
+    """Puts a bundle already uploaded (its version code) on another track, e.g. production, and sends it for review."""
+    e = ok(s.post(API + "/edits"))["id"]
+    try:
+        names = {c: r.get("name", "") for t in ok(s.get(f"{API}/edits/{e}/tracks")).get("tracks", [])
+                 for r in t.get("releases", []) for c in r.get("versionCodes", [])}
+        name = names.get(code) or code
+        body = {"track": track, "releases": [{"name": name, "versionCodes": [code], "status": "completed",
+                                               "releaseNotes": [{"language": "en-US", "text": notes}]}]}
+        ok(s.put(f"{API}/edits/{e}/tracks/{track}", json=body))
+        ok(s.post(f"{API}/edits/{e}:commit"))
+        e = None
+        print(f"{track}: {name} committed and sent for review")
+    finally:
+        if e: s.delete(f"{API}/edits/{e}")
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("what", choices=["status", "upload"])
+    p.add_argument("what", choices=["status", "upload", "promote"])
+    p.add_argument("--code", help="promote: the version code already uploaded")
     p.add_argument("--track", default="alpha")
     p.add_argument("--notes")
     p.add_argument("--aab", default=os.path.join(ROOT, "app/build/outputs/bundle/playRelease/app-play-release.aab"))
     a = p.parse_args()
     s = session()
-    status(s) if a.what == "status" else upload(s, a.track, a.notes, a.aab)
+    if a.what == "status": status(s)
+    elif a.what == "promote": promote(s, a.track, a.code, a.notes or notes_from_changelog(version_of(a.aab)[1]))
+    else: upload(s, a.track, a.notes, a.aab)

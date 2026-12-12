@@ -44,6 +44,16 @@ object PhoneHost {
     }
 
     @Volatile private var port = 0
+    /**
+     * "http://<the TV's address now>:<port>" for a page of the TV's own (the phone's remote): the running server's, without
+     * touching "Keep the page on"; started when it isn't running. (Asked every second by the phones' notification: through
+     * [start] it kept the page on for ever and gave the address the server started with after the router gave another.)
+     */
+    fun base(app: GlassApp): String? {
+        if (server == null || port == 0) start(app) ?: return null
+        val ip = Net.localIp() ?: return null
+        return "http://$ip:$port"
+    }
     /** The address by name (it stays when the TV's IP changes), while the page runs. */
     fun byName(app: GlassApp): String? = token?.let { t -> if (port == 0) null else "http://${LocalName.host(app)}.local:$port/?t=$t" }
 

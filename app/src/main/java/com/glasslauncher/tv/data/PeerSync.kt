@@ -55,7 +55,10 @@ object PeerSync {
 
     // ---- What belongs to each TV (never synced)
     // (geminiKey: one person's key for Your own widget, kept on the TV it was typed on.)
-    private val NEVER = setOf("usageCount", "geminiKey", "mouseKeyboardLayout", "touchMode", "mouseHover", "mouseEdges", "mouseWheel", "mouseKeyboard",
+    private val NEVER = setOf("usageCount",
+        // (Home Assistant's devices: each TV's own Home page, alerts and what Home Assistant may do on it. Only the
+        // link and token travel with the keys.)
+        "haFavs", "haAlerts", "haAlertsOn", "haAlertSec", "haAlertChime", "haCommands", "haNotify", "haDevice", "haPhones", "haLive", "haLiveWhat", "haLiveArt", "haLiveRemote", "haLiveColor", "haDash", "haRemoteView", "geminiKey", "mouseKeyboardLayout", "touchMode", "mouseHover", "mouseEdges", "mouseWheel", "mouseKeyboard",
         // (The Wi-Fi widget's code for guests: the network of the home this TV is in.)
         "wifiQrName", "wifiQrPass", "wifiQrSec",
         "interceptHome", "a11yConsent", "inputs", "inputPlayer", "setupDone", "tourSeen", "musicLastPkg", "bootStart", "recentsAdb",
@@ -84,7 +87,7 @@ object PeerSync {
     )
     private val LOOK = setOf(
         "theme", "glass", "glassColor", "glassColorAmount", "glassTint", "blurRadius", "refraction", "waterBlur", "iconRefract", "glassSheen", "tileStyle", "tileBacking", "tileLift",
-        "tileZoom", "dockStyle", "menuStyle", "panelStyle", "focusColor", "focusPlate", "focusLook", "focusInk", "skinColor", "skinAlpha", "skinPlain", "heroButtonLook", "carouselShade", "stagePageBg", "glow", "glowSize", "cornerRadius", "squareCorners",
+        "tileZoom", "dockStyle", "menuStyle", "panelStyle", "focusColor", "focusPlate", "focusLook", "focusInk", "skinColor", "skinAlpha", "skinPlain", "heroButtonLook", "carouselShade", "shadeStrength", "shadeTint", "heroLayout", "comfyStyle", "comfyPos", "comfySynopsis", "heroCast", "heroCastPhotos", "heroServices", "stagePageBg", "glow", "glowSize", "cornerRadius", "squareCorners",
         "boldText", "settingsAccent", "settingsIcon", "settingsFrame", "logoWhite", "edgeBounce", "transitionMs", "slideAnim", "iconPack", "lang",
     )
     private val LISTS = setOf("library", "likes", "artPicks", "artChoice")
@@ -398,7 +401,9 @@ object PeerSync {
                     override fun onResolveFailed(i: android.net.nsd.NsdServiceInfo, e: Int) {}
                     override fun onServiceResolved(r: android.net.nsd.NsdServiceInfo) {
                         val h = r.host?.hostAddress ?: return
-                        pool.execute { check(h, r.port) }
+                        // (An answer can come after the search ended and its pool was shut: the task was refused and
+                        // Glassio closed, #148.)
+                        runCatching { pool.execute { check(h, r.port) } }
                     }
                 }) }
             }

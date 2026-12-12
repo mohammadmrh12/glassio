@@ -103,6 +103,8 @@ private fun norm(t: String) = t.trim().removePrefix("→").trim().trimStart('·'
  * A new version's list replaces the last one's.
  */
 private val NEW_IN = mapOf(
+    "6.0.0" to listOf("Link Home Assistant", "Devices", "Alerts and cards", "This TV in Home Assistant", "What plays, on your phone", "Layout", "Comfortable's look",
+        "  · Shade strength", "  · Shade colour", "Wallpaper plugins"),
     "5.9.0" to listOf("Next prayer", "All apps"),
     "5.8.0" to listOf("Pointer selects", "Screen edges", "Mouse wheel", "Glassio's keyboard", "Hide everything during trailers",
         "YouTube songs by name", "Home goes to the first slide", "Dock glass behind them"),
@@ -1065,25 +1067,58 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 add(Act("Reload carousel now", "") { io { app.catalogs.refresh(); app.catalogs.status.value } })
 
                 add(Note("Title & info"))
+                add(Adjust("Layout", "Compact: as it always was. Comfortable: a larger logo, one line of facts with the age rating and the seasons or running time, the synopsis, the cast with their pictures and the services the title is on (those need the TMDB key)",
+                    { if (st.heroLayout == "comfortable") "Comfortable" else "Compact" }, { st.heroLayout = cycle(listOf("compact", "comfortable"), st.heroLayout, it) }))
+                if (st.heroLayout == "comfortable") add(pageRow("Comfortable's look", "What stands over the picture and where: style, position, the line under the logo, synopsis, cast, streaming services", more(if (com.glasslauncher.tv.data.Store.PLAY) 15 else 16),
+                    sp = SubPage("Comfortable's look") { buildList {
+                        val posNames = mapOf("tl" to "Top left", "cl" to "Centre left", "bl" to "Bottom left", "tr" to "Top right", "cr" to "Centre right", "br" to "Bottom right", "rotate" to "Rotating")
+                        add(Note("Style and position"))
+                        add(Adjust("Style", "Complete: logo, the line under it, synopsis, cast and services. Logo only: the logo (or the title), nothing else. Backdrop only: no logo or text",
+                            { when (st.comfyStyle) { "logo" -> "Logo only"; "backdrop" -> "Backdrop only"; else -> "Complete" } }, { st.comfyStyle = cycle(listOf("full", "logo", "backdrop"), st.comfyStyle, it) }))
+                        add(Adjust("Position", "Where the logo and its text go. Rotating puts each title in a different place", { posNames[st.comfyPos] ?: "Centre left" }, { st.comfyPos = cycle(posNames.keys.toList(), st.comfyPos, it) }))
+                        val full = st.comfyStyle == "full"
+                        if (full && st.tmdbToken.isBlank()) add(Note("The age rating, runtime, cast and services need the TMDB key (Catalogs & add-ons)"))
+                        if (full) add(Note("Line under the logo, in this order"))
+                        if (full) add(Toggle("TMDB rating", "TMDB's score", { st.comfyRating }, { st.comfyRating = it }))
+                        if (full && !com.glasslauncher.tv.data.Store.PLAY) add(Toggle("IMDb rating", "IMDb's score beside it", { st.comfyImdb }, { st.comfyImdb = it }))
+                        if (full) add(Toggle("Trakt rating", "Trakt's score beside it", { st.comfyTrakt }, { st.comfyTrakt = it }))
+                        if (full) add(Toggle("Year", "", { st.comfyYear }, { st.comfyYear = it }))
+                        if (full) add(Toggle("Age rating", "The one for your country; not shown when it has none (needs the TMDB key)", { st.comfyCert }, { st.comfyCert = it }))
+                        if (full) add(Toggle("Release date", "Upcoming titles and next episodes (needs the TMDB key)", { st.comfyRelease }, { st.comfyRelease = it }))
+                        if (full) add(Toggle("Runtime or seasons", "Needs the TMDB key", { st.comfyRuntime }, { st.comfyRuntime = it }))
+                        if (full) add(Toggle("Genres", "", { st.comfyGenres }, { st.comfyGenres = it }))
+                        if (full) add(Toggle("Watched badge", "Marks the titles you are watching or have watched (from Continue Watching)", { st.comfyWatched }, { st.comfyWatched = it }))
+                        if (full) add(Note("Synopsis and cast"))
+                        if (full) add(Adjust("Synopsis", "The text under that line", { when (st.comfySynopsis) { "2" -> "Short (2 lines)"; "8" -> "Long (as many as fit)"; "off" -> "Hidden"; else -> "Normal (4 lines)" } },
+                            { st.comfySynopsis = cycle(listOf("4", "2", "8", "off"), st.comfySynopsis, it) }))
+                        if (full) add(Toggle("Cast", "The main actors under the synopsis, on one line (needs the TMDB key)", { st.heroCast }, { st.heroCast = it }))
+                        if (full && st.heroCast) add(Adjust("Cast photos", "The faces of the actors in the cast line. Those without a photo get their initials",
+                            { when (st.heroCastPhotos) { "each" -> "Each one next to its name"; "none" -> "Names only"; else -> "Together, before the names" } }, { st.heroCastPhotos = cycle(listOf("grouped", "each", "none"), st.heroCastPhotos, it) }))
+                        if (full) add(Note("Footer"))
+                        if (full) add(Toggle("Streaming services", "The services that have each title in your country, with their logos (needs the TMDB key). Where to watch: data from JustWatch, through TMDB", { st.heroServices }, { st.heroServices = it }))
+                        if (full && st.heroServices) add(Toggle("Only my platforms", "Only the services whose app is on this TV", { st.heroServicesMine }, { st.heroServicesMine = it }))
+                    } }))
                 add(Adjust("Title style", "Logo image, plain text, or nothing", {
                     when (st.titleMode) { "logo" -> "Logo"; "text" -> "Text"; else -> "Hidden" }
                 }, { st.titleMode = cycle(listOf("logo", "text", "hidden"), st.titleMode, it) }))
                 add(Toggle("  · White logo", "Apple style: the logo all in white", { st.logoWhite }, { st.logoWhite = it }))
                 add(Adjust("  · Logo size", "Logos are evened out so wide and tall ones look the same size", { pct(st.titleScale) }, { st.titleScale = tenth(st.titleScale, it) }))
-                add(Toggle("Rating, year, platform", "The chips under the title", { st.showMeta }, { st.showMeta = it }))
-                add(Adjust("  · Size", "", { pct(st.metaScale) }, { st.metaScale = tenth(st.metaScale, it) }))
-                add(Toggle("Genres line", "", { st.showGenres }, { st.showGenres = it }))
-                add(Adjust("  · Size", "", { pct(st.genresScale) }, { st.genresScale = tenth(st.genresScale, it) }))
-                add(Toggle("Synopsis", "", { st.showSynopsis }, { st.showSynopsis = it }))
-                add(Toggle("  · Only when selected", "Hidden while you browse the apps", { st.synopsisOnFocus }, { st.synopsisOnFocus = it }))
-                add(Adjust("  · Size", "", { pct(st.synopsisScale) }, { st.synopsisScale = tenth(st.synopsisScale, it) }))
-                add(Adjust("  · Lines", "", { "${st.synopsisLines}" }, { st.synopsisLines += it }))
+                // (The rows from here to the synopsis' lines are the Compact layout's: Comfortable has its own page above.)
+                val compact = st.heroLayout != "comfortable"
+                if (compact) add(Toggle("Rating, year, platform", "The chips under the title", { st.showMeta }, { st.showMeta = it }))
+                if (compact) add(Adjust("  · Size", "", { pct(st.metaScale) }, { st.metaScale = tenth(st.metaScale, it) }))
+                if (compact) add(Toggle("Genres line", "", { st.showGenres }, { st.showGenres = it }))
+                if (compact) add(Adjust("  · Size", "", { pct(st.genresScale) }, { st.genresScale = tenth(st.genresScale, it) }))
+                if (compact) add(Toggle("Synopsis", "", { st.showSynopsis }, { st.showSynopsis = it }))
+                if (compact) add(Toggle("  · Only when selected", "Hidden while you browse the apps", { st.synopsisOnFocus }, { st.synopsisOnFocus = it }))
+                add(Adjust(if (compact) "  · Size" else "Text size", "", { pct(st.synopsisScale) }, { st.synopsisScale = tenth(st.synopsisScale, it) }))
+                if (compact) add(Adjust("  · Lines", "", { "${st.synopsisLines}" }, { st.synopsisLines += it }))
                 add(Adjust("Synopsis language", "Needs a TMDB token. English is used when a title has no text in this language", { com.glasslauncher.tv.data.LANG_NAMES[st.descLang] ?: "English" }, {
                     st.descLang = cycle(com.glasslauncher.tv.data.TMDB_LANGS.keys.toList(), st.descLang, it); app.catalogs.clearEnrichment()
                 }))
 
                 add(Note("Buttons"))
-                add(Adjust("Buttons", "Play + Next: like Apple TV, Right or OK on the round button shows the next title, Left on Play the previous one",
+                if (compact) add(Adjust("Buttons", "Play + Next: like Apple TV, Right or OK on the round button shows the next title, Left on Play the previous one",
                     { when (st.heroButtons) { "apple" -> "Play + Next"; "play" -> "Play only"; else -> "Hidden" } },
                     { st.heroButtons = cycle(listOf("apple", "play", "hidden"), st.heroButtons, it) }))
                 add(Adjust("  · Button look", "Dark: as in the Apple TV app · Follow the theme: the plates of your theme (glass, Black AMOLED, Black on white), the selected one as Selected icon plate says",
@@ -1106,6 +1141,10 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 add(Adjust("  · Pictures per title", "", { "${st.galleryShots}" }, { st.galleryShots = (st.galleryShots + it).coerceIn(2, 6) }))
                 add(Toggle("Carousel shade", "The dark shades over the title's picture: on the left behind the logo, text and buttons, and at the bottom above the dock. Off: the picture as it is (the writing gets a soft shadow of its own)",
                     { st.carouselShade != "off" }, { st.carouselShade = if (it) "on" else "off" }))
+                if (st.carouselShade != "off") {
+                    add(Adjust("  · Shade strength", "How dark the shades are", { "${st.shadeStrength}%" }, { st.shadeStrength = (st.shadeStrength + it * 25).coerceIn(50, 150) }))
+                    add(Adjust("  · Shade colour", "Black, or each picture's own dark colour. In the page's own shades: the glass while a slide moves, and the Slide animation, stay black", { if (st.shadeTint) "The picture's colour" else "Black" }, { st.shadeTint = !st.shadeTint }))
+                }
                 add(Act("Reset pictures picked per title", "", "") { st.clearArtPicks(); toast(ctx, "Every title is back to the Artwork setting") })
                 // Hold OK on Play → Hide this title. OK here lists them: picking one brings it back.
                 add(st.hiddenTitles().let { hid ->
@@ -1593,13 +1632,13 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                         }
                     }))
                 if (st.bgMode == "photos") add(pageRow("Photos", "Where the photos come from, how often they change, and your favourite photos",
-                    more(com.glasslauncher.tv.data.Photos.SOURCES.firstOrNull { it.first == st.photoSource }?.second?.substringBefore(" (") ?: st.photoSource), sp = SubPage("Photos") {
+                    more(com.glasslauncher.tv.data.Photos.nameOf(app, st.photoSource).substringBefore(" (")), sp = SubPage("Photos") {
                         buildList {
                             add(Adjust("Photos from", "Bing, Windows Spotlight, Wikimedia and the paintings need no account; Unsplash, Pexels and Pixabay each need a free key (Pixabay's pictures are 1280 px: softer on a 4K screen)", {
-                                com.glasslauncher.tv.data.Photos.SOURCES.firstOrNull { it.first == st.photoSource }?.second ?: st.photoSource
+                                com.glasslauncher.tv.data.Photos.nameOf(app, st.photoSource)
                             }, {
                                 // (Favourite photos only when there are some, and the source before is kept for *Only favourites* off.)
-                                val srcs = com.glasslauncher.tv.data.Photos.SOURCES.map { s -> s.first }.filter { s -> s != "favs" || com.glasslauncher.tv.data.Photos.favCount(app) > 0 }
+                                val srcs = com.glasslauncher.tv.data.Photos.sources(app).map { s -> s.first }.filter { s -> s != "favs" || com.glasslauncher.tv.data.Photos.favCount(app) > 0 }
                                 val to = cycle(srcs, st.photoSource, it)
                                 if (to == "favs" && st.photoSource != "favs") st.photoSourceWas = st.photoSource
                                 st.photoSource = to; st.bgMode = "photos" }))
@@ -1653,6 +1692,32 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     if (st.bgImageShuffle) add(changeEvery())
                 }
                 add(Note("Your pictures & videos"))
+                // Wallpaper plugins made for Projectivy Launcher (data/PjPlugins.kt): each one a source of photos or of videos.
+                run {
+                    val PJ = com.glasslauncher.tv.data.PjPlugins
+                    val plugins = PJ.list(app)
+                    add(pageRow("Wallpaper plugins", "Wallpaper plugins made for Projectivy Launcher work here too: install one (its APK), and its pictures become a source of Photos, its videos a collection of Videos",
+                        more(plugins.size), sp = SubPage("Wallpaper plugins") {
+                            buildList {
+                                val l = PJ.list(app)
+                                if (l.isNotEmpty()) add(Toggle("Buttons over its pictures", "Over a plugin's picture: Play, the Library, the trailer, its settings and the next picture, as the carousel's buttons",
+                                    { st.pluginButtons }, { st.pluginButtons = it }))
+                                if (l.isEmpty()) add(Note("No plugin is installed. They are separate apps: look for Projectivy wallpaper plugins (Overflight, Daily Photos, Aerial Views…) and install one on this TV"))
+                                l.forEach { p ->
+                                    add(Note(com.glasslauncher.tv.net.HaHome.raw(p.name)))
+                                    add(Toggle("  · Its pictures as the background", "Photos come from this plugin (Background becomes Photos)",
+                                        { st.bgMode == "photos" && st.photoSource == p.key }, { on ->
+                                            if (on) { PJ.forget(p.key); st.photoSource = p.key; st.bgMode = "photos" } else if (st.photoSource == p.key) st.photoSource = "bing" }))
+                                    add(Toggle("  · Its videos among the videos", "A collection of the video library, for the screensaver and the Videos background",
+                                        { p.key in st.saverSources }, { on -> PJ.forget(p.key); st.saverSources = if (on) (st.saverSources + p.key).distinct() else st.saverSources - p.key; st.saverPick = "" }))
+                                    add(Act("  · Its settings", "Opens the plugin's own settings", "") { PJ.settingsOpened(p.key); if (!PJ.openSettings(ctx, p)) toast(ctx, "This plugin has no settings screen") })
+                                    add(Act("  · Try it", "Asks the plugin now and says what it gave", "") { io {
+                                        PJ.forget(p.key)
+                                        runCatching { PJ.wallpapers(app, p) }.fold({ w -> "${w.count { it.type == 0 || it.type == 1 }} pictures, ${w.count { it.type == 4 }} videos" }, { it.message ?: "The plugin failed" }) } })
+                                }
+                            }
+                        }))
+                }
                 add(pageRow("My pictures & videos", "A picture or a video of your own as the background, from a link or the folder", more(4), sp = SubPage("My pictures & videos") {
                         buildList {
                             add(Act("Picture from a link", st.bgImage.ifBlank { "https://… (jpg, png, webp)" }, "") {
@@ -1756,7 +1821,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 }))
                 add(Toggle("Back on the home screen starts it", "Like Apple TV", { st.backSaver }, { st.backSaver = it }))
                 if (st.saverMode == "aerial" || st.bgMode == "aerial") add(pageRow("Videos", "One library for the screensaver and the background: collections, your videos, quality, shuffle, locked and hidden videos",
-                    more(if (st.saverPick.isNotBlank()) "One video" else "${AerialSource.SOURCES.count { it.key in st.saverSources } + listOf(AerialSource.PEXELS, AerialSource.PIXABAY).count { it in st.saverSources } + (if (st.saverMine) 1 else 0)} sources"), sp = SubPage("Videos") {
+                    more(if (st.saverPick.isNotBlank()) "One video" else "${AerialSource.SOURCES.count { it.key in st.saverSources } + listOf(AerialSource.PEXELS, AerialSource.PIXABAY).count { it in st.saverSources } + st.saverSources.count { it.startsWith("pj:") } + (if (st.saverMine) 1 else 0)} sources"), sp = SubPage("Videos") {
                         buildList {
                             add(pageRow("Collections", "Videos from aerial-videos.netlify.app", more((listOf(AerialSource.PEXELS to st.pexelsKey, AerialSource.PIXABAY to st.pixabayKey).filter { it.second.isNotBlank() }.map { it.first }).let { keyed ->
                                 "${AerialSource.SOURCES.count { it.key in st.saverSources } + keyed.count { it in st.saverSources }} / ${AerialSource.SOURCES.size + keyed.size}" }), sp = SubPage("Collections") {
@@ -2453,12 +2518,114 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 }
 
                 add(Note("Home Assistant"))
+                // Home Assistant's devices in Glassio: widgets, the menu's Home page, remote buttons, alerts.
+                run {
+                    val net = com.glasslauncher.tv.net.HaHome
+                    val set = net.ready(app)
+                    add(Act("Link Home Assistant", "Scan a code with your phone and sign in to Home Assistant: no address or token to type. The TV finds Home Assistant on your network by itself",
+                        if (set) "Linked" else "Not linked", ok = if (set) true else null) {
+                        val link = com.glasslauncher.tv.net.HaLink
+                        val u = link.begin(app)
+                        if (u == null) toast(ctx, "The TV has no network address") else {
+                            val was = st.haToken
+                            dialog = QrCodeDialog("Link Home Assistant", u, link.status, "Your phone opens Home Assistant's own sign-in page. This closes by itself.", progress = true,
+                                onGone = { link.end(app); if (st.haToken != was) toast(ctx, "Home Assistant is linked"); tvRev.intValue++ })
+                        }
+                    })
+                    add(pageRow("Devices", "Your home's devices as widgets, in the menu's Home page and on remote buttons", more(3), sp = SubPage("Devices") {
+                        buildList {
+                            val set = net.ready(app)
+                            add(Act("Devices", if (!set) "Needs Home Assistant linked first (Link Home Assistant)"
+                                else "Lights, switches, the thermostat, blinds, locks, sensors… as widgets (Widget store → Shortcut → Home Assistant device), as a remote button's job, and on the menu's Home page. Now: ${net.status}",
+                                if (set) "Ready" else "Not set", ok = if (set) true else null) {
+                                if (!set) toast(ctx, net.NOT_SET) else io { runCatching { net.all(app, fresh = true) }.fold({ "Home Assistant answered: ${it.size} devices" }, { it.message ?: "Can't reach Home Assistant" }) }
+                            })
+                            add(Toggle("Home in the menu", "A Home row in the side menu: your devices, what each does now, OK turns one on or off", { st.menuHa }, { st.menuHa = it }))
+                            add(Act("On the Home page", "Which devices the menu's Home page shows", "${st.haFavs.size}") {
+                                haPicker(app, "On the Home page", { dialog = it }, ticked = { st.haFavs.toSet() }) { e -> val l = st.haFavs; st.haFavs = if (e.id in l) l - e.id else l + e.id; tvRev.intValue++ }
+                            })
+                        }
+                    }))
+                    add(pageRow("Alerts and cards", "A card on the TV when a device changes, or when Home Assistant sends one", more(if (st.haAlertsOn) 6 else 2), sp = SubPage("Alerts and cards") {
+                        buildList {
+                            val set = net.ready(app)
+                            add(Toggle("Alerts", "A card over any app when a device you choose changes: a door opens, motion, a leak, someone comes home", { st.haAlertsOn }, { st.haAlertsOn = it; net.restart() }))
+                            if (st.haAlertsOn) {
+                                add(Act("  · Which devices", "OK adds one or takes it away", "${st.haAlerts.size}") {
+                                    haPicker(app, "Alerts for", { dialog = it }, ticked = { net.alerts(app).map { it.id }.toSet() }) { e ->
+                                        val l = st.haAlerts
+                                        st.haAlerts = if (l.any { it.substringBefore('\t') == e.id }) l.filter { it.substringBefore('\t') != e.id } else l + (e.id + "\t" + e.name)
+                                        net.restart(); net.start(app); tvRev.intValue++
+                                    }
+                                })
+                                add(Adjust("  · On screen for", "", { "${st.haAlertSec} s" }, { st.haAlertSec = st.haAlertSec + it * 5 }))
+                                add(Toggle("  · Sound", "A short chime with the card", { st.haAlertChime }, { st.haAlertChime = it }))
+                                add(Act("  · Test an alert", "") { net.testAlert(app) })
+                            }
+                            add(Toggle("Cards from Home Assistant", "An automation fires the event glassio_notify with a title and a message (seconds, camera and tv are optional): the card shows over any app",
+                                { st.haNotify }, { st.haNotify = it; net.restart(); net.start(app) }))
+                        }
+                    }))
+                    add(pageRow("This TV in Home Assistant", "The TV as a device there, commands from Home Assistant, and its remote", more(if (st.haDash) 6 else 5), sp = SubPage("This TV in Home Assistant") {
+                        buildList {
+                            val set = net.ready(app)
+                            add(Toggle("Glassio in Home Assistant", "This TV as a device in Home Assistant, nothing to install there: sensors for what it shows (home, the app, the screensaver), what plays and whether it plays, and notify.mobile_app_… to send it a card. Now: ${com.glasslauncher.tv.net.HaDevice.status}",
+                                { st.haDevice }, { st.haDevice = it; if (!it) com.glasslauncher.tv.net.HaDevice.forget(app); net.restart(); net.start(app) }))
+                            add(Toggle("Home Assistant runs Glassio", "The event glassio_command with job: app:<package>, sleep, cameras, widgets, search, recents, closeapp, screensaver… (the remote buttons' jobs). Anyone who can use your Home Assistant can then do these on this TV",
+                                { st.haCommands }, { st.haCommands = it; net.restart(); net.start(app) }))
+                            add(Toggle("Remote inside Home Assistant", "Glassio adds a dashboard with this TV's remote to Home Assistant (the sidebar, under the TV's name): a touch pad, and a page of buttons that also works away from home. It needs an administrator's link (the QR linking gives one) and Home Assistant runs Glassio. Now: ${com.glasslauncher.tv.net.HaDash.status.ifBlank { if (com.glasslauncher.tv.net.HaDash.ready(app)) "In Home Assistant" else "Not there yet" }}",
+                                { st.haDash }, { on -> st.haDash = on; io { if (on) { if (!st.haCommands) st.haCommands = true; if (!st.haDevice) st.haDevice = true; net.restart(); net.start(app); com.glasslauncher.tv.net.HaDevice.register(app); com.glasslauncher.tv.net.HaDash.ensure(app, force = true) } else com.glasslauncher.tv.net.HaDash.remove(app); tvRev.intValue++; if (!on) "The remote was taken out of Home Assistant" else com.glasslauncher.tv.net.HaDash.status.ifBlank { "Home Assistant didn't answer" } } }))
+                            if (st.haDash) add(Adjust("  · A tap opens", "The touch pad is the TV's own page inside Home Assistant: it shows when the phone reaches Home Assistant by http, at home. The buttons work everywhere",
+                                { when (st.haRemoteView) { "touch" -> "Touch pad"; "buttons" -> "Buttons"; "page" -> "Whole screen (the TV's own page)"; else -> "Automatic" } },
+                                { st.haRemoteView = when (st.haRemoteView) { "auto" -> "touch"; "touch" -> "buttons"; "buttons" -> "page"; else -> "auto" } }))
+                            add(Act("Remote on your phone", "A remote for the whole TV in the phone's browser: swipe to move, tap to select, volume, play, Back, Home and power. Scan the code, then add the page to the phone's home screen", "") {
+                                val u = com.glasslauncher.tv.net.TvRemote.address(app)
+                                if (u == null) toast(ctx, "The TV has no network address")
+                                else dialog = QrCodeDialog("Remote on your phone", u, kotlinx.coroutines.flow.MutableStateFlow("Scan the code with your phone"), "The phone must be on the same network as the TV.", progress = true)
+                            })
+                            add(Act("New remote code", "The remote's saved pages and codes stop working, the page inside Home Assistant gets the new one. For when someone who shouldn't have it has the remote's address", "") {
+                                com.glasslauncher.tv.net.TvRemote.newCode(app); toast(ctx, "The remote has a new code") })
+                        }
+                    }))
+                    add(pageRow("What plays, on your phone", "A live notification on your phone with the title, its progress and buttons", more(if (st.haLive) 6 else 1), sp = SubPage("What plays, on your phone") {
+                        buildList {
+                            val set = net.ready(app)
+                            add(Toggle("What plays, on your phone", "A live notification on your phone (Home Assistant's app) with the title, its progress and Play / Pause, Next and TV off. Live Activities on iPhone and Live Updates on Android need Home Assistant 2026.7 or newer",
+                                { st.haLive }, { st.haLive = it; if (!it) com.glasslauncher.tv.net.HaDevice.clearLive(app); net.restart(); net.start(app) }))
+                            if (st.haLive) {
+                                add(Toggle("  · A tap opens the remote", "A tap on the notification opens the TV's remote: inside Home Assistant's app when the remote is there (the row under these), else in the phone's browser",
+                                    { st.haLiveRemote }, { st.haLiveRemote = it }))
+                                add(Toggle("  · Colours from its picture", "The notification takes the colour of the film's poster or the song's artwork. An iPhone's Live Activity draws no picture, only an icon and colours",
+                                    { st.haLiveColor }, { st.haLiveColor = it }))
+                                add(Toggle("  · Its picture", "The film's poster or the song's artwork with the notification, where the phone draws one (Android, and an iPhone's ordinary notification)",
+                                    { st.haLiveArt }, { st.haLiveArt = it }))
+                                add(Act("  · Which phones", "Every phone with Home Assistant's app, until some are chosen · OK adds one or takes it away", if (st.haPhones.isEmpty()) "All" else "${st.haPhones.size}") {
+                                    if (!set) toast(ctx, net.NOT_SET) else scope.launch(Dispatchers.IO) {
+                                        val res = runCatching { com.glasslauncher.tv.net.HaDevice.phones(app) }
+                                        kotlinx.coroutines.withContext(Dispatchers.Main) {
+                                            val l = res.getOrElse { toast(ctx, it.message ?: "Can't reach Home Assistant"); return@withContext }
+                                            if (l.isEmpty()) toast(ctx, "No phone with Home Assistant's app was found")
+                                            else dialog = PickDialog("Which phones", "Home Assistant", l.map { (svc, name) -> PickRow(net.raw(name), "", { if (st.haPhones.isEmpty() || svc in st.haPhones) "✓" else "" }) {
+                                                // (None chosen = all of them: taking one away chooses the others.)
+                                                val cur = st.haPhones.ifEmpty { l.map { it.first } }
+                                                if (svc in cur) { com.glasslauncher.tv.net.HaDevice.clearLive(app, listOf(svc)); st.haPhones = cur - svc } else st.haPhones = (cur + svc).let { n -> if (n.size >= l.size) emptyList() else n }
+                                                tvRev.intValue++ } }, st.menuStyle)
+                                        }
+                                    }
+                                })
+                                add(Adjust("  · For", "Songs, films, episodes and videos; or whatever any app reports as playing", { if (st.haLiveWhat == "all") "Everything that plays" else "Songs and videos" },
+                                    { st.haLiveWhat = if (st.haLiveWhat == "all") "media" else "all" }))
+                            }
+                        }
+                    }))
+                }
+                add(Note("Tell Home Assistant"))
                 add(Act("Home Assistant webhook", "Full webhook URL from your Home Assistant", if (st.haWebhook.isBlank()) "Not set" else "Set",
                     ok = if (st.haWebhook.startsWith("http")) true else null) {
                     dialog = TextEntry("Home Assistant webhook", st.haWebhook, "http://homeassistant.local:8123/api/webhook/…") { st.haWebhook = it }
                 })
                 add(Toggle("  · Tell it when a title opens", "Sends title, type and id as JSON", { st.haOnLaunch }, { st.haOnLaunch = it }))
-                add(Toggle("  · Send Nuvio playback", if (st.haUrl.isBlank() || st.haToken.isBlank()) "Needs the Home Assistant link and token (Doorbell → Home Assistant link)"
+                add(Toggle("  · Send Nuvio playback", if (st.haUrl.isBlank() || st.haToken.isBlank()) "Needs Home Assistant linked first (Link Home Assistant)"
                     else "Nuvio Legacy's title, play / pause and position, as it happens (event glassio_nuvio): Home Assistant no longer needs to ask the TV over ADB",
                     { st.nuvioPush }, { on -> st.nuvioPush = on; if (on) com.glasslauncher.tv.data.NuvioWatch.start(ctx) else com.glasslauncher.tv.data.NuvioWatch.stop() }))
                 add(Act("  · Send a test event", "") { io { NuvioLaunch.testWebhook(st, app.http) } })
@@ -2499,6 +2666,11 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                 gs.map { g -> ThumbItem(g.name, (if (g.type == "Room") "Room" else "Zone") + " · ${g.lights.size} lights", HueArt.bulbOff()) { mapTo(code, "hue:" + g.id, g.name) } }
                             kotlinx.coroutines.withContext(Dispatchers.Main) { dialog = ThumbDialog("${keyName(code)} turns off…", items) }
                         }
+                    }
+                if (com.glasslauncher.tv.net.HaHome.ready(app))
+                    opts += ThumbItem("Home Assistant device", "A light or switch on and off, a scene or script run, a blind opened and closed", HueArt.home()) {
+                        dialog = null
+                        haPicker(app, "${keyName(code)}: Home Assistant", { dialog = it }, only = true) { e -> dialog = null; mapTo(code, "ha:" + e.id, e.name) }
                     }
                 opts += ThumbItem("Recent apps", "The open apps, like holding Home", HueArt.recents()) { mapTo(code, "recents", "Recent apps") }
                 if (com.glasslauncher.tv.data.Inputs.list.value.isNotEmpty())
@@ -3878,7 +4050,7 @@ private fun AboutPane(app: GlassApp, s: Float, onApp: (com.glasslauncher.tv.data
                 dlg = SupportDialog({ com.glasslauncher.tv.data.Support.clean(it) }) { c, n -> com.glasslauncher.tv.data.Support.send(c, n, app.updater.current) }
             })
             if (com.glasslauncher.tv.data.Store.PLAY) add(Note("Privacy: github.com/" + com.glasslauncher.tv.data.Updater.REPO + "/blob/main/docs/PRIVACY.md"))
-            add(Note("Fonts: Inter (SIL OFL) · Weather: Open-Meteo · This product uses the TMDB API but is not endorsed or certified by TMDB."))
+            add(Note("Fonts: Inter (SIL OFL) · Weather: Open-Meteo · This product uses the TMDB API but is not endorsed or certified by TMDB. · Where to watch: JustWatch"))
             if (crash.isNotBlank()) add(Act("Last crash", crash.take(120), "Clear") { java.io.File(ctx.filesDir, "last-crash.txt").delete(); toast(ctx, "Cleared") })
         }
         LazyColumn(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy((4 * s).dp)) {

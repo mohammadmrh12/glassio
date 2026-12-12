@@ -84,6 +84,24 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
             if (idx > 0 && line.substring(0, idx).trim().equals("content-length", true)) len = line.substring(idx + 1).trim().toIntOrNull() ?: 0
         }
         val path = target.substringBefore('?'); val q = target.substringAfter('?', "")
+        // Linking Home Assistant by the phone's sign-in ([HaLink]): these two carry their own one-time secret.
+        if (method == "GET" && (path == "/ha/link" || path == "/ha/callback")) {
+            val r = if (path == "/ha/link") HaLink.link(app, query(q, "s"), query(q, "u")) else HaLink.callback(app, query(q, "state"), query(q, "code"))
+            respond(c, r.code, r.type, r.body, r.extra); return
+        }
+        // The phone's remote for the whole TV ([TvRemote]): its own code, which opens nothing else.
+        if (method == "GET" && (path == "/remote" || path == "/api/remote")) {
+            if (!MessageDigest.isEqual(query(q, "k").toByteArray(), TvRemote.code(app).toByteArray())) { respond(c, 403, "text/plain", "Forbidden"); return }
+            if (path == "/remote") respond(c, 200, "text/html", TvRemote.page(app), "Cache-Control: no-store\r\n")
+            else respond(c, 200, "application/json", TvRemote.key(app, query(q, "key"), query(q, "t")).toString(), "Cache-Control: no-store\r\n")
+            return
+        }
+        // The picture of what plays, for a phone's live notification: one unguessable name at a time ([HaDevice.artFor]).
+        if (method == "GET" && path.startsWith("/ha/art/")) {
+            val b = HaDevice.artFor(path.removePrefix("/ha/art/"))
+            if (b == null) respond(c, 404, "text/plain", "Not found") else respond(c, 200, "image/jpeg", b, "Cache-Control: max-age=3600\r\n")
+            return
+        }
         if (!MessageDigest.isEqual(query(q, "t").toByteArray(), token.toByteArray())) { respond(c, 403, "text/plain", "Forbidden"); return }
         // The page opened by IP checks that the phone finds the TV by its name before moving there.
         if (method == "GET" && path == "/api/ping") { respond(c, 200, "application/json", "{\"ok\":true}", "Access-Control-Allow-Origin: *\r\n"); return }
@@ -438,11 +456,11 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
             if (pkg in app.settings.hiddenApps) "Hidden from the dock" else "Back in the dock"
         }
         "/api/photos/source" -> {
-            val src = j.optString("source"); require(com.glasslauncher.tv.data.Photos.SOURCES.any { it.first == src }) { "Unknown source" }
+            val src = j.optString("source"); require(com.glasslauncher.tv.data.Photos.sources(app).any { it.first == src }) { "Unknown source" }
             require(src != "favs" || com.glasslauncher.tv.data.Photos.favCount(app) > 0) { "No favourite photos on the TV yet" }
             if (src == "favs" && app.settings.photoSource != "favs") app.settings.photoSourceWas = app.settings.photoSource
             app.settings.photoSource = src; app.settings.bgMode = "photos"
-            "The background now shows: " + com.glasslauncher.tv.data.Photos.SOURCES.first { it.first == src }.second
+            "The background now shows: " + com.glasslauncher.tv.data.Photos.sources(app).first { it.first == src }.second
         }
         "/api/doorbell/text" -> {
             j.optString("title").trim().takeIf { it.isNotBlank() }?.let { app.settings.doorbellTitle = it }
@@ -509,6 +527,12 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
             Pref("saverShuffle", "bg", "Shuffle the screensaver", "", onOff),
             Pref("bgClock", "bg", "Large clock", "The big glass clock over your own background", onOff),
             // (Since 4.4: the cameras' layout and page, and the Performance mode with Lite.)
+            Pref("menuHa", "home", "Home in the menu", "Home Assistant's devices in the TV's side menu", onOff),
+            Pref("haAlertsOn", "home", "Home Assistant alerts", "A card on the TV when a chosen device changes (chosen on the TV)", onOff),
+            Pref("haNotify", "home", "Cards from Home Assistant", "The event glassio_notify shows a card on the TV", onOff),
+            Pref("haCommands", "home", "Home Assistant runs Glassio", "The event glassio_command runs one of the remote buttons' jobs", onOff),
+            Pref("haDevice", "home", "Glassio in Home Assistant", "This TV as a device there: what it shows and plays, and notifications to it", onOff),
+            Pref("haLive", "home", "What plays, on your phone", "A live notification on the phones chosen on the TV, with Play / Pause and TV off", onOff),
             Pref("multiLayout", "home", "Multi-view layout", "One row when the cameras fit, else a grid", listOf("auto" to "Automatic", "row" to "One row", "grid" to "Grid")),
             Pref("cameraMenuFull", "home", "Menu's Camera opens the whole screen", "Straight to the cameras page", onOff),
             Pref("cameraSoundFollows", "home", "Sound follows the selection", "On the whole screen, the selected camera is heard", onOff),
@@ -525,6 +549,7 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
         "menuPhone" -> st.menuPhone.toString(); "heroAutoplay" -> st.heroAutoplay.toString(); "homeFirstSlide" -> st.homeFirstSlide.toString(); "saverMode" -> st.saverMode
         "idleSeconds" -> st.idleSeconds.toString(); "saverInHome" -> (st.saverInHome && st.saverMode != "system").toString(); "saverShuffle" -> st.saverShuffle.toString()
         "bgClock" -> st.bgClock.toString(); "searchPhoneQr" -> st.searchPhoneQr.toString(); "updateChannel" -> st.updateChannel
+        "menuHa" -> st.menuHa.toString(); "haAlertsOn" -> st.haAlertsOn.toString(); "haNotify" -> st.haNotify.toString(); "haCommands" -> st.haCommands.toString(); "haDevice" -> st.haDevice.toString(); "haLive" -> st.haLive.toString()
         "multiLayout" -> st.multiLayout; "cameraMenuFull" -> st.cameraMenuFull.toString(); "cameraSoundFollows" -> st.cameraSoundFollows.toString()
         "perfMode" -> st.perfMode
         else -> "" } }
@@ -539,6 +564,10 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
             "theme" -> st.applyTheme(v); "glassColor" -> { st.skinColor = v; com.glasslauncher.tv.ui.GlassTint.apply(st) }; "lang" -> st.lang = v
             "showClock" -> st.showClock = b; "menuPhone" -> st.menuPhone = b; "heroAutoplay" -> st.heroAutoplay = b; "homeFirstSlide" -> st.homeFirstSlide = b; "saverMode" -> st.saverMode = v
             "idleSeconds" -> { st.idleSeconds = v.toInt(); com.glasslauncher.tv.data.SystemSetup.matchTvSaver(app) }; "saverInHome" -> st.saverInHome = b; "saverShuffle" -> st.saverShuffle = b
+            "menuHa" -> st.menuHa = b
+            "haAlertsOn" -> { st.haAlertsOn = b; HaHome.restart() }; "haNotify" -> { st.haNotify = b; HaHome.restart(); HaHome.start(app) }
+            "haCommands" -> { st.haCommands = b; HaHome.restart(); HaHome.start(app) }; "haDevice" -> { st.haDevice = b; HaHome.restart(); HaHome.start(app) }
+            "haLive" -> { st.haLive = b; if (!b) HaDevice.clearLive(app); HaHome.restart(); HaHome.start(app) }
             "bgClock" -> st.bgClock = b; "searchPhoneQr" -> st.searchPhoneQr = b; "updateChannel" -> st.updateChannel = v
             "multiLayout" -> st.multiLayout = v; "cameraMenuFull" -> st.cameraMenuFull = b; "cameraSoundFollows" -> st.cameraSoundFollows = b
             // (A mode sets its values, as the TV's own Mode row does; your own changes stay.)
@@ -592,7 +621,7 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
             .put("profile", JSONObject().put("name", com.glasslauncher.tv.data.Profiles.nameOverride(app, com.glasslauncher.tv.data.Profiles.active(app))))
             // (Keys are write-only: only whether one is set.)
             .put("photos", JSONObject().put("source", st.photoSource).put("unsplash", st.unsplashKey.isNotBlank())
-                .put("sources", JSONArray().apply { com.glasslauncher.tv.data.Photos.SOURCES.forEach { put(JSONObject().put("id", it.first).put("name", tr(it.second))) } }))
+                .put("sources", JSONArray().apply { com.glasslauncher.tv.data.Photos.sources(app).forEach { put(JSONObject().put("id", it.first).put("name", tr(it.second))) } }))
             .put("home", JSONObject().put("url", st.haUrl).put("title", st.doorbellTitle).put("message", st.doorbellMessage).put("hue", st.hueIp))
             .put("backup", JSONObject().put("moves", tr(com.glasslauncher.tv.data.Backup.MOVES)).put("stays", tr(com.glasslauncher.tv.data.Backup.STAYS)))
             .put("version", app.updater.current).put("tv", android.os.Build.MODEL.let { m -> if (m.startsWith(android.os.Build.MANUFACTURER, ignoreCase = true)) m else android.os.Build.MANUFACTURER + " " + m })
@@ -645,7 +674,7 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
     private fun respond(c: Socket, code: Int, type: String, body: String, extra: String = "") = respond(c, code, type, body.toByteArray(Charsets.UTF_8), extra)
 
     private fun respond(c: Socket, code: Int, type: String, bytes: ByteArray, extra: String = "") {
-        val reason = when (code) { 200 -> "OK"; 400 -> "Bad Request"; 403 -> "Forbidden"; else -> "Not Found" }
+        val reason = when (code) { 200 -> "OK"; 302 -> "Found"; 400 -> "Bad Request"; 403 -> "Forbidden"; else -> "Not Found" }
         val head = "HTTP/1.1 $code $reason\r\nContent-Type: $type${if (type.startsWith("image/")) "" else "; charset=utf-8"}\r\nContent-Length: ${bytes.size}\r\n" +
             (if (extra.contains("Cache-Control")) "" else "Cache-Control: no-store\r\n") + "Referrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\n" + extra + "Connection: close\r\n\r\n"
         val out = c.getOutputStream()

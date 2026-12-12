@@ -53,6 +53,7 @@ object RemoteMap {
     fun describe(m: Map): String = when {
         m.action.startsWith("app:") -> "Opens " + m.label.ifBlank { m.action.removePrefix("app:") }
         m.action == "glassio" -> "Opens Glassio"
+        m.action.startsWith("ha:") -> "Home Assistant: " + m.label.ifBlank { m.action.removePrefix("ha:") }
         m.action.startsWith("hue:") -> "Turns the ${m.label.ifBlank { "Hue" }} lights off and on"
         m.action == "folder" -> "Opens the Apps folder"
         m.action == "recents" -> "Opens the recent apps"
@@ -100,6 +101,15 @@ object RemoteMap {
                 // Glassio's own home screen (for a remote whose Home button doesn't work, #13).
                 a == "glassio" -> glass(app) {}
                 a.startsWith("hue:") -> hueToggle(app, a.removePrefix("hue:"), m.label)
+                // A Home Assistant device: its main thing (on / off, run, open / close, play / pause), said in a toast.
+                a.startsWith("ha:") -> Bg.io("glass-ha-key") {
+                    val id = a.removePrefix("ha:")
+                    val net = com.glasslauncher.tv.net.HaHome
+                    // (As it is now: a toggle from an old state would go the wrong way.)
+                    if (net.ready(app) && net.readNow(app, id) == null) toastMain(app, "Home Assistant didn't answer")
+                    // (Shown as it is: a device's name isn't Glassio's own word.)
+                    else android.os.Handler(android.os.Looper.getMainLooper()).post { net.primary(app, id)?.let { android.widget.Toast.makeText(app, it, android.widget.Toast.LENGTH_SHORT).show() } }
+                }
                 a == "recents" && com.glasslauncher.tv.RecentsActivity.showing?.isFinishing == false ->
                     com.glasslauncher.tv.RecentsActivity.showing?.let { r -> r.runOnUiThread { r.close() } }
                 a == "recents" -> app.startActivity(Intent(app, com.glasslauncher.tv.RecentsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

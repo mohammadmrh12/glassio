@@ -111,6 +111,8 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
     var trailerRow by remember { mutableIntStateOf(0) }
     var inputsPage by remember { mutableStateOf(false) }
     var btPage by remember { mutableStateOf(false) }
+    var haPage by remember { mutableStateOf(false) }
+    var haRow by remember { mutableIntStateOf(0) }
     // (Opened on a page from outside: the Bluetooth widget's OK.)
     LaunchedEffect(MenuAsk.page.value) { if (MenuAsk.page.value == "bluetooth") { btPage = true; MenuAsk.page.value = null } }
     var widgetsPage by remember { mutableStateOf(false) }
@@ -134,7 +136,8 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
     val cams = remember(st.cameras) { st.cameras.mapNotNull { Cam.parse(it) } }
     var camIndex by remember { mutableIntStateOf(0) }
     // One requester per row: after a choice (the menu redraws in the new theme) focus comes back to the same row.
-    val reqs = remember { List(40) { FocusRequester() } }
+    // (As many as the longest page has rows: the Background page with Title backdrops and the Comfortable layout has 42.)
+    val reqs = remember { List(56) { FocusRequester() } }
     var target by remember { mutableIntStateOf(0) }
     var current by remember { mutableIntStateOf(0) }
     // A row being moved (OK held on it): "page<TAB>row". ▲ ▼ move it there and then, saved at once (his ask: like
@@ -160,11 +163,11 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
     // Take focus from the settings button (or wherever it is): retry until a row has it.
     // (The row asked for, else the page's first row: a page that uses fewer rows than the one before left the row
     // number pointing at nothing (Music after Themes or Background: nothing selected, his report).)
-    LaunchedEffect(themes, bgPage, camPage, saverPage, saverSub, libPage, trailerPage, inputsPage, btPage, musicPage, phonePage, widgetsPage, morePage, style, st.dockTiles) { inside = false; moving = null; repeat(16) { delay(25); if (inside) return@LaunchedEffect
+    LaunchedEffect(themes, bgPage, camPage, saverPage, saverSub, libPage, trailerPage, inputsPage, btPage, haPage, musicPage, phonePage, widgetsPage, morePage, style, st.dockTiles) { inside = false; moving = null; repeat(16) { delay(25); if (inside) return@LaunchedEffect
         if (!runCatching { reqs[target.coerceIn(0, reqs.lastIndex)].requestFocus() }.getOrDefault(false)) runCatching { reqs[0].requestFocus() } } }
     var themesRow by remember { mutableIntStateOf(0) }
     var bgRow by remember { mutableIntStateOf(0) }
-    BackHandler { if (moving != null) moving = null else if (libPage) { target = libRow; libPage = false } else if (themes) { target = themesRow; themes = false } else if (bgPage) { target = bgRow; bgPage = false } else if (camPage) { target = camRow; camPage = false } else if (saverPage && saverSub != "") { target = saverSubRow; saverSub = "" } else if (saverPage) { target = saverRow; saverPage = false } else if (trailerPage) { target = trailerRow; trailerPage = false } else if (morePage) { backFromMore = true; morePage = false } else if (inputsPage) { target = inputsRow; inputsPage = false } else if (btPage) { target = btRow; btPage = false } else if (phonePage) { target = phoneRow; phonePage = false } else if (widgetsPage) { target = widgetsRow; widgetsPage = false } else if (musicPage) { musicPage = false } else onClose() }
+    BackHandler { if (moving != null) moving = null else if (libPage) { target = libRow; libPage = false } else if (themes) { target = themesRow; themes = false } else if (bgPage) { target = bgRow; bgPage = false } else if (camPage) { target = camRow; camPage = false } else if (saverPage && saverSub != "") { target = saverSubRow; saverSub = "" } else if (saverPage) { target = saverRow; saverPage = false } else if (trailerPage) { target = trailerRow; trailerPage = false } else if (morePage) { backFromMore = true; morePage = false } else if (inputsPage) { target = inputsRow; inputsPage = false } else if (btPage) { target = btRow; btPage = false } else if (haPage) { target = haRow; haPage = false } else if (phonePage) { target = phoneRow; phonePage = false } else if (widgetsPage) { target = widgetsRow; widgetsPage = false } else if (musicPage) { musicPage = false } else onClose() }
 
     val time by produceState(clockText(st.clock24h), st.clock24h) { while (true) { value = clockText(st.clock24h); delay(5_000) } }
     val date by produceState(longDate(), Unit) { while (true) { value = longDate(); delay(60_000) } }
@@ -304,7 +307,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                 // (Only the page's rows scroll: the clock, the weather and the TV's numbers stay at the top. With the whole
                 // menu scrolling, going down and back up left the clock cut off at the top, his photo. Each page starts
                 // at its top.)
-                val pageScroll = remember(themes, bgPage, camPage, saverPage, saverSub, libPage, trailerPage, inputsPage, btPage, musicPage, phonePage, widgetsPage, morePage) { androidx.compose.foundation.ScrollState(0) }
+                val pageScroll = remember(themes, bgPage, camPage, saverPage, saverSub, libPage, trailerPage, inputsPage, btPage, haPage, musicPage, phonePage, widgetsPage, morePage) { androidx.compose.foundation.ScrollState(0) }
                 // (Never a row cut in half at the bottom, his photo: the rows' part is as tall as the whole rows that fit,
                 // the bottom of each row known from where it was placed (MenuEdges); the rest scrolls.)
                 val edges = remember(pageScroll) { androidx.compose.runtime.mutableStateMapOf<String, Float>() }
@@ -369,6 +372,42 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                             glyph = { c -> glyph(if (i == opts.lastIndex) "bluetooth" else if (value.startsWith("Connected")) "dotOn" else "dotOff", c) },
                             onClick = { target = i; act() })
                     }
+                } else if (haPage) {
+                    // Home Assistant's devices chosen for this page: what each does now, OK does its main thing (a list of
+                    // its controls where it has more than one).
+                    val net = com.glasslauncher.tv.net.HaHome
+                    val favs = st.haFavs.take(34)
+                    androidx.compose.runtime.DisposableEffect(favs) { favs.forEach { net.watch(app, it, true); net.refresh(app, it) }; onDispose { favs.forEach { net.watch(app, it, false) } } }
+                    Text("Home", color = soft, fontSize = (9 * s).sp, fontWeight = FontWeight.SemiBold, letterSpacing = (0.8f * s).sp,
+                        modifier = Modifier.padding(start = (10 * s).dp, bottom = (4 * s).dp))
+                    val back = { target = haRow; haPage = false }
+                    if (!net.ready(app)) Text("Not linked yet: OK below shows a code to scan with your phone", color = soft, fontSize = (8.5f * s).sp, modifier = Modifier.padding(horizontal = (10 * s).dp, vertical = (4 * s).dp))
+                    else if (favs.isEmpty()) Text("No devices here yet: choose some below", color = soft, fontSize = (8.5f * s).sp, modifier = Modifier.padding(horizontal = (10 * s).dp, vertical = (4 * s).dp))
+                    val n = favs.size
+                    favs.forEachIndexed { i, id -> androidx.compose.runtime.key(id) {
+                        val e = net.state(id).value
+                        val dom = id.substringBefore('.')
+                        // (OK: its main thing; ▶: everything it can do. A lock's OK opens the list: unlocking is a choice there.)
+                        val many = net.adjusts(e) || dom == "lock" || dom == "cover" || dom == "media_player" || dom == "climate"
+                        val controls = { target = i; haControls(app, id) { pickList = it } }
+                        MenuRow(s, light, net.raw(e?.name ?: net.nameOf(id)), net.words(e), chevron = many, modifier = Modifier.focusRequester(reqs[i]), onFocused = { current = i },
+                            first = i == 0, last = false, onLeft = back,
+                            glyph = { c -> glyph(if (e?.on == true && !e.gone) "dotOn" else "dotOff", c) },
+                            onClick = { target = i; if (dom == "lock") controls() else if (net.acts(id)) net.primary(app, id) },
+                            onRight = if (many) controls else null)
+                    } }
+                    // (Not linked: the same row links it, by the phone's sign-in.)
+                    if (!net.ready(app)) MenuRow(s, light, "Link Home Assistant", "", chevron = true, modifier = Modifier.focusRequester(reqs[0]), onFocused = { current = 0 },
+                        first = true, last = true, onLeft = back, glyph = { c -> glyph("ha", c) },
+                        onClick = { target = 0
+                            val link = com.glasslauncher.tv.net.HaLink
+                            val u = link.begin(app)
+                            if (u == null) toast(ctx, "The TV has no network address")
+                            else pickList = QrCodeDialog("Link Home Assistant", u, link.status, "Your phone opens Home Assistant's own sign-in page. This closes by itself.", progress = true, onGone = { link.end(app) }) })
+                    else MenuRow(s, light, "Choose devices", "$n", chevron = true, modifier = Modifier.focusRequester(reqs[n]), onFocused = { current = n },
+                        first = n == 0, last = true, onLeft = back, glyph = { c -> glyph("plus", c) },
+                        onClick = { target = n; haPicker(app, "On the Home page", { pickList = it }, ticked = { st.haFavs.toSet() }) { e ->
+                            val l = st.haFavs; st.haFavs = if (e.id in l) l - e.id else l + e.id } })
                 } else if (inputsPage) {
                     // The TV's inputs as tiles like the dock's icons (their dock icon when one was chosen).
                     val inputs by com.glasslauncher.tv.data.Inputs.list.collectAsState()
@@ -578,12 +617,14 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                     val plays = st.bgMode == "aerial" || st.bgMode == "video"
                     val infoBg = st.bgMode == "photos" || st.bgMode == "aerial"
                     val small = infoBg && st.bgInfoClock
-                    val rows = (if (st.bgMode == "carousel") emptyList() else buildList<Triple<String, String, () -> Unit>> {
+                    // Title backdrops: the carousel's own choices (his ask: its settings here, where it is chosen).
+                    val titleRows = carouselMenuRows(app)
+                    val rows = (if (st.bgMode == "carousel") titleRows else buildList<Triple<String, String, () -> Unit>> {
                         // ── Where it comes from.
                         when (st.bgMode) {
                             "photos" -> {
-                                add(Triple("Photos from", (P.SOURCES.firstOrNull { it.first == st.photoSource }?.second ?: st.photoSource).substringBefore(" (") + " ›") {
-                                    pickList = PickDialog("Photos from", "", P.SOURCES.map { (k, name) -> PickRow(name, when (k) { "unsplash" -> if (st.unsplashKey.isBlank()) "Needs its key (Settings)" else ""; "pexels" -> if (st.pexelsKey.isBlank()) "Needs its key (Settings)" else ""; "pixabay" -> if (st.pixabayKey.isBlank()) "Needs its key (Settings)" else "1280 px pictures"; "favs" -> "${st.photoFavs.size}"; else -> "" },
+                                add(Triple("Photos from", P.nameOf(app, st.photoSource).substringBefore(" (") + " ›") {
+                                    pickList = PickDialog("Photos from", "", P.sources(app).map { (k, name) -> PickRow(name, when (k) { "unsplash" -> if (st.unsplashKey.isBlank()) "Needs its key (Settings)" else ""; "pexels" -> if (st.pexelsKey.isBlank()) "Needs its key (Settings)" else ""; "pixabay" -> if (st.pixabayKey.isBlank()) "Needs its key (Settings)" else "1280 px pictures"; "favs" -> "${st.photoFavs.size}"; else -> "" },
                                         { if (st.photoSource == k) "✓" else "" }) {
                                             // (A source without its key showed nothing new and said nothing: not taken, with the reason.)
                                             val need = P.missingKey(st, k)
@@ -722,6 +763,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                         add(sw("Android settings", st.menuAndroid) { st.menuAndroid = it })
                         add(sw("Wi-Fi", st.menuWifi) { st.menuWifi = it })
                         add(sw("Bluetooth", st.menuBluetooth) { st.menuBluetooth = it })
+                        add(sw("Home", st.menuHa) { st.menuHa = it })
                         add(sw("Inputs", st.menuInputs) { st.menuInputs = it })
                         add(sw("Recent apps", st.menuRecents) { st.menuRecents = it })
                         add(sw("Themes", st.menuThemes) { st.menuThemes = it })
@@ -881,6 +923,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                         if (st.menuAndroid) add(Triple("gear", "Android settings") { open(ctx, android.provider.Settings.ACTION_SETTINGS) })
                         if (st.menuWifi) add(Triple("wifi", "Wi-Fi") { open(ctx, android.provider.Settings.ACTION_WIFI_SETTINGS) })
                         if (st.menuBluetooth) add(Triple("bluetooth", "Bluetooth") { target = 0; btPage = true })
+                        if (st.menuHa) add(Triple("ha", "Home") { target = 0; haPage = true })
                         if (st.menuInputs) add(Triple("inputs", "Inputs") { target = 0; inputsPage = true })
                         if (st.menuRecents) add(Triple("recents", "Recent apps") { onClose(); runCatching { ctx.startActivity(Intent(ctx, com.glasslauncher.tv.RecentsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } })
                         if (st.menuThemes) add(Triple("theme", "Themes") { target = 0; themes = true })
@@ -901,6 +944,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                     camRow = rows.indexOfFirst { it.first == "camera" }.coerceAtLeast(0)
                     saverRow = rows.indexOfFirst { it.first == "saver" }.coerceAtLeast(0)
                     btRow = rows.indexOfFirst { it.first == "bluetooth" }.coerceAtLeast(0)
+                    haRow = rows.indexOfFirst { it.first == "ha" }.coerceAtLeast(0)
                     trailerRow = rows.indexOfFirst { it.first == "trailer" }.coerceAtLeast(0)
                     themesRow = rows.indexOfFirst { it.first == "theme" }.coerceAtLeast(0)
                     moreRow = rows.lastIndex
@@ -912,7 +956,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                             "sleep" -> com.glasslauncher.tv.data.SleepTimer.label()
                             "vpn" -> if (vpnBusy) "…" else vpnText(vpnOn, vpnCountry)
                             else -> "" },
-                            chevron = icon == "theme" || icon == "background" || icon == "saver",
+                            chevron = icon == "theme" || icon == "background" || icon == "saver" || icon == "ha",
                             modifier = Modifier.focusRequester(reqs[i]), onFocused = { current = i },
                             first = i == 0, last = i == rows.lastIndex, onLeft = onClose, glyph = { c -> glyph(icon, c) }, onClick = act,
                             // ▶: the menu turns into the music player.
@@ -1314,6 +1358,12 @@ private fun DrawScope.glyph(kind: String, c: Color) {
             for (r in listOf(0.30f, 0.56f, 0.82f)) drawArc(c, -135f, 90f, false, Offset(o.x - w * r, o.y - w * r), Size(w * r * 2, w * r * 2), style = st)
             drawCircle(c, w * 0.07f, o)
         }
+        "ha" -> {
+            // A house.
+            val p = Path().apply { moveTo(w * 0.14f, w * 0.5f); lineTo(w * 0.5f, w * 0.16f); lineTo(w * 0.86f, w * 0.5f) }
+            drawPath(p, c, style = st)
+            drawRoundRect(c, Offset(w * 0.24f, w * 0.46f), Size(w * 0.52f, w * 0.38f), androidx.compose.ui.geometry.CornerRadius(w * 0.04f), style = st)
+        }
         "bluetooth" -> {
             // The Bluetooth rune.
             val p = Path().apply { moveTo(w * 0.28f, w * 0.32f); lineTo(w * 0.70f, w * 0.68f); lineTo(w * 0.50f, w * 0.88f); lineTo(w * 0.50f, w * 0.12f)
@@ -1500,3 +1550,71 @@ private fun InputTile(app: GlassApp, input: com.glasslauncher.tv.data.Inputs.Inp
         art?.let { androidx.compose.foundation.Image(it.bmp, input.label, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop) }
     }
 }
+
+/** The menu's Background page with Title backdrops chosen: the carousel's own choices (out of the menu itself: it had grown past what one function may hold). */
+private fun carouselMenuRows(app: com.glasslauncher.tv.GlassApp): List<Triple<String, String, () -> Unit>> = buildList {
+    val st = app.settings
+    add(Triple("Next slide", "") { HeroSwipe.step(1) })
+                        fun onOff(b: Boolean) = if (b) "On" else "Off"
+                        add(Triple("Layout", if (st.heroLayout == "comfortable") "Comfortable" else "Compact") { st.heroLayout = if (st.heroLayout == "comfortable") "compact" else "comfortable" })
+                        if (st.heroLayout != "comfortable") add(Triple("Buttons", when (st.heroButtons) { "apple" -> "Play + Next"; "play" -> "Play only"; else -> "Hidden" }) {
+                            val o = listOf("apple", "play", "hidden"); st.heroButtons = o[(o.indexOf(st.heroButtons).coerceAtLeast(0) + 1).mod(o.size)] })
+                        add(Triple("+ button", onOff(st.heroPlus)) { st.heroPlus = !st.heroPlus })
+                        if (!com.glasslauncher.tv.data.Store.PLAY) add(Triple("Trailer button", onOff(st.trailerButton)) { st.trailerButton = !st.trailerButton })
+                        add(Triple("Button look", if (st.heroButtonLook == "theme") "With the theme" else "Dark") { st.heroButtonLook = if (st.heroButtonLook == "theme") "dark" else "theme" })
+                        add(Triple("Carousel shade", if (st.carouselShade == "off") "Off" else "On") { st.carouselShade = if (st.carouselShade == "off") "on" else "off" })
+                        if (st.carouselShade != "off") {
+                            add(Triple("Shade strength", "${st.shadeStrength}%") { val o = listOf(50, 75, 100, 125, 150); st.shadeStrength = o[(o.indexOf(st.shadeStrength).coerceAtLeast(0) + 1).mod(o.size)] })
+                            add(Triple("Shade colour", if (st.shadeTint) "The picture's colour" else "Black") { st.shadeTint = !st.shadeTint })
+                        }
+                        add(Triple("Animation", when (st.slideAnim) { "apple" -> "Apple TV"; "slide" -> "Slide"; else -> "Fade" }) { val o = listOf("apple", "slide", "fade"); st.slideAnim = o[(o.indexOf(st.slideAnim).coerceAtLeast(0) + 1).mod(o.size)]; st.ownPerf("slideAnim") })
+                        add(Triple("Dots", when (st.dotsMode) { "window" -> "Dots"; "liquid" -> "Liquid glass dots"; "progress" -> "Progress bar"; else -> "Hidden" }) {
+                            val o = listOf("window", "liquid", "progress", "hidden"); st.dotsMode = o[(o.indexOf(st.dotsMode).coerceAtLeast(0) + 1).mod(o.size)] })
+                        add(Triple("Picture quality", when (st.imageQuality) { "high" -> "High (1280 px)"; "hd" -> "1280 enhanced"; else -> "Maximum (original)" }) {
+                            val o = listOf("high", "hd", "max"); st.imageQuality = o[(o.indexOf(st.imageQuality).coerceAtLeast(0) + 1).mod(o.size)]; st.ownPerf("imageQuality") })
+                        add(Triple("Details and synopsis language", com.glasslauncher.tv.data.LANG_NAMES[st.descLang] ?: "English") {
+                            val o = com.glasslauncher.tv.data.TMDB_LANGS.keys.toList(); st.descLang = o[(o.indexOf(st.descLang).coerceAtLeast(0) + 1).mod(o.size)]; app.catalogs.clearEnrichment() })
+                        add(Triple("Slides change on their own", onOff(st.heroAutoplay)) { st.heroAutoplay = !st.heroAutoplay })
+                        if (st.heroAutoplay) add(Triple("Every", "${st.heroIntervalSec} s") { val o = listOf(5, 7, 9, 12, 15, 20, 30); st.heroIntervalSec = o[(o.indexOf(st.heroIntervalSec).coerceAtLeast(0) + 1).mod(o.size)] })
+                        add(Triple("Backdrop gallery", if (st.heroGallery) "${st.galleryShots} pictures" else "Off") {
+                            if (!st.heroGallery) { st.heroGallery = true; st.galleryShots = 2 } else if (st.galleryShots >= 6) st.heroGallery = false else st.galleryShots = st.galleryShots + 1
+                            st.ownPerf("heroGallery"); st.ownPerf("galleryShots") })
+                        fun <T> next(o: List<T>, v: T) = o[(o.indexOf(v).coerceAtLeast(0) + 1).mod(o.size)]
+                        if (st.heroLayout == "comfortable") {
+                            // Comfortable's own choices, in the order they stand on screen.
+                            val posNames = mapOf("tl" to "Top left", "cl" to "Centre left", "bl" to "Bottom left", "tr" to "Top right", "cr" to "Centre right", "br" to "Bottom right", "rotate" to "Rotating")
+                            add(Triple("Style", when (st.comfyStyle) { "logo" -> "Logo only"; "backdrop" -> "Backdrop only"; else -> "Complete" }) { st.comfyStyle = next(listOf("full", "logo", "backdrop"), st.comfyStyle) })
+                            add(Triple("Position", posNames[st.comfyPos] ?: "Centre left") { st.comfyPos = next(posNames.keys.toList(), st.comfyPos) })
+                            if (st.comfyStyle == "full") {
+                                add(Triple("TMDB rating", onOff(st.comfyRating)) { st.comfyRating = !st.comfyRating })
+                                if (!com.glasslauncher.tv.data.Store.PLAY) add(Triple("IMDb rating", onOff(st.comfyImdb)) { st.comfyImdb = !st.comfyImdb })
+                                add(Triple("Trakt rating", onOff(st.comfyTrakt)) { st.comfyTrakt = !st.comfyTrakt })
+                                add(Triple("Year", onOff(st.comfyYear)) { st.comfyYear = !st.comfyYear })
+                                add(Triple("Age rating", onOff(st.comfyCert)) { st.comfyCert = !st.comfyCert })
+                                add(Triple("Release date", onOff(st.comfyRelease)) { st.comfyRelease = !st.comfyRelease })
+                                add(Triple("Runtime or seasons", onOff(st.comfyRuntime)) { st.comfyRuntime = !st.comfyRuntime })
+                                add(Triple("Genres", onOff(st.comfyGenres)) { st.comfyGenres = !st.comfyGenres })
+                                add(Triple("Watched badge", onOff(st.comfyWatched)) { st.comfyWatched = !st.comfyWatched })
+                                add(Triple("Synopsis", when (st.comfySynopsis) { "2" -> "Short (2 lines)"; "8" -> "Long (as many as fit)"; "off" -> "Hidden"; else -> "Normal (4 lines)" }) { st.comfySynopsis = next(listOf("4", "2", "8", "off"), st.comfySynopsis) })
+                                add(Triple("Cast", onOff(st.heroCast)) { st.heroCast = !st.heroCast })
+                                if (st.heroCast) add(Triple("Cast photos", when (st.heroCastPhotos) { "each" -> "Each one next to its name"; "none" -> "Names only"; else -> "Together, before the names" }) {
+                                    st.heroCastPhotos = next(listOf("grouped", "each", "none"), st.heroCastPhotos) })
+                                add(Triple("Streaming services", onOff(st.heroServices)) { st.heroServices = !st.heroServices })
+                                if (st.heroServices) add(Triple("Only my platforms", onOff(st.heroServicesMine)) { st.heroServicesMine = !st.heroServicesMine })
+                            }
+                            add(Triple("Text size", "${(st.synopsisScale * 100).toInt()}%") { st.synopsisScale = next(listOf(0.8f, 0.9f, 1.0f, 1.1f, 1.25f), listOf(0.8f, 0.9f, 1.0f, 1.1f, 1.25f).minByOrNull { kotlin.math.abs(it - st.synopsisScale) }!!) })
+                        } else {
+                        add(Triple("Synopsis", if (st.showSynopsis) "${st.synopsisLines} lines" else "Off") {
+                            if (!st.showSynopsis) { st.showSynopsis = true; st.synopsisLines = 2 } else if (st.synopsisLines >= 6) st.showSynopsis = false else st.synopsisLines = st.synopsisLines + 1 })
+                        if (st.showSynopsis) add(Triple("Synopsis only when selected", onOff(st.synopsisOnFocus)) { st.synopsisOnFocus = !st.synopsisOnFocus })
+                        add(Triple("Rating and year", onOff(st.showMeta)) { st.showMeta = !st.showMeta })
+                        add(Triple("Genres", onOff(st.showGenres)) { st.showGenres = !st.showGenres })
+                        }
+                        add(Triple("Title as", when (st.titleMode) { "text" -> "Text"; "hidden" -> "Hidden"; else -> "Logo" }) { st.titleMode = next(listOf("logo", "text", "hidden"), st.titleMode) })
+                        add(Triple("Where slides change", if (st.heroAutoplayWhere == "carousel") "Only on the carousel" else "Always") { st.heroAutoplayWhere = if (st.heroAutoplayWhere == "carousel") "always" else "carousel"; st.ownPerf("heroAutoplayWhere") })
+                        add(Triple("Transition", "${st.transitionMs} ms") { st.transitionMs = next(listOf(300, 500, 700, 900, 1200, 1500), listOf(300, 500, 700, 900, 1200, 1500).minByOrNull { kotlin.math.abs(it - st.transitionMs) }!!); st.ownPerf("transitionMs") })
+                        if (!com.glasslauncher.tv.data.Store.PLAY) add(Triple("Hide everything during trailers", onOff(st.trailerHideAll)) { st.trailerHideAll = !st.trailerHideAll })
+                        val comfy = st.heroLayout == "comfortable"
+                        add(Triple("Logo size", "${(st.titleScale * 100).toInt()}%") { val o = listOf(0.5f, 0.6f, 0.7f, 0.8f, 1.0f, 1.2f); st.titleScale = o[(o.indexOfFirst { kotlin.math.abs(it - st.titleScale) < 0.03f }.coerceAtLeast(0) + 1).mod(o.size)] })
+                        add(Triple("Home goes to the first slide", onOff(st.homeFirstSlide)) { st.homeFirstSlide = !st.homeFirstSlide })
+                    }

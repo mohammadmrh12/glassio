@@ -118,7 +118,7 @@ object WidgetsOverlay : LifecycleOwner, SavedStateRegistryOwner {
                 if (Touch.mouseKey(event)) return true
                 // A game in play takes every key itself (Back leaves the game, back to the row).
                 if (playing.value != null) { touched(); WidgetsUi.gameKey?.let { return it(event) } }
-                if (event.keyCode == android.view.KeyEvent.KEYCODE_BACK && HueLight.editing.value == null) {
+                if (event.keyCode == android.view.KeyEvent.KEYCODE_BACK && HueLight.editing.value == null && HaCard.editing.value == null) {
                     if (event.action == android.view.KeyEvent.ACTION_UP) close(); return true }
                 return super.dispatchKeyEvent(event)
             }
@@ -147,7 +147,7 @@ object WidgetsOverlay : LifecycleOwner, SavedStateRegistryOwner {
         h.removeCallbacks(idle); h.removeCallbacks(idleAgain)
         val v = view ?: return
         view = null; up.value = false; playing.value = null
-        HueLight.editing.value = null
+        HueLight.editing.value = null; HaCard.editing.value = null
         runCatching { v.context.getSystemService(WindowManager::class.java)?.removeView(v) }
         // (Its lifecycle object lives on for the next time, so the composition is let go here, not by the lifecycle.)
         runCatching { compose?.disposeComposition() }; compose = null
@@ -200,6 +200,7 @@ private fun OverlayRow(app: GlassApp, close: () -> Unit) {
                 WidgetsOverlay.touched()
                 when {
                     HueLight.key(app, e) -> true
+                    HaCard.key(app, e) -> true
                     e.key == Key.Back -> { if (e.type == KeyEventType.KeyUp) close(); true }
                     // (Up and down have nowhere to go: kept here, never the app's.)
                     e.key == Key.DirectionUp || e.key == Key.DirectionDown -> true

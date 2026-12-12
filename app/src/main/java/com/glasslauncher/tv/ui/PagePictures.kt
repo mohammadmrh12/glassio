@@ -237,9 +237,11 @@ private fun bakeBackdropAt(src: ImageBitmap, w: Int, h: Int, hScrim: Boolean, sm
     c.drawBitmap(bmp, null, dst, android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG or android.graphics.Paint.DITHER_FLAG))
     if (backdropSharpen && bmp.width < w * 0.9f) runCatching { sharpen(out) }
     val p = android.graphics.Paint(android.graphics.Paint.DITHER_FLAG)
-    p.shader = android.graphics.LinearGradient(0f, 0f, w * 0.62f, 0f, 0xE0000000.toInt(), 0x00000000, android.graphics.Shader.TileMode.CLAMP)
+    // (The shades: black, or in the picture's own dark colour; as dark as *Shade strength* says.)
+    val ink = if (Scrims.tint) Scrims.tintOf(bmp) else 0
+    p.shader = android.graphics.LinearGradient(0f, 0f, w * 0.62f, 0f, Scrims.black(0xE0, ink), ink and 0xFFFFFF, android.graphics.Shader.TileMode.CLAMP)
     if (hScrim && !Scrims.sideOff) c.drawRect(0f, 0f, w * 0.62f, h.toFloat(), p)
-    p.shader = android.graphics.LinearGradient(0f, h * 0.58f, 0f, h.toFloat(), 0x00000000, 0xCC000000.toInt(), android.graphics.Shader.TileMode.CLAMP)
+    p.shader = android.graphics.LinearGradient(0f, h * 0.58f, 0f, h.toFloat(), ink and 0xFFFFFF, Scrims.black(0xCC, ink), android.graphics.Shader.TileMode.CLAMP)
     if (!Scrims.bottomOff) c.drawRect(0f, h * 0.58f, w.toFloat(), h.toFloat(), p)
     // Fully covered: marked opaque, so it is drawn without blending.
     out.setHasAlpha(false)

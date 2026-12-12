@@ -330,15 +330,36 @@ object Scrims {
         val p = android.graphics.Paint(android.graphics.Paint.DITHER_FLAG)
         val c = android.graphics.Canvas(b)
         if (side) {
-            p.shader = android.graphics.LinearGradient(0f, 0f, w * 0.62f, 0f, 0xE0000000.toInt(), 0, android.graphics.Shader.TileMode.CLAMP)
+            p.shader = android.graphics.LinearGradient(0f, 0f, w * 0.62f, 0f, black(0xE0), 0, android.graphics.Shader.TileMode.CLAMP)
             c.drawRect(0f, 0f, w * 0.62f, h.toFloat(), p)
         } else {
-            p.shader = android.graphics.LinearGradient(0f, h * 0.58f, 0f, h.toFloat(), 0, 0xCC000000.toInt(), android.graphics.Shader.TileMode.CLAMP)
+            p.shader = android.graphics.LinearGradient(0f, h * 0.58f, 0f, h.toFloat(), 0, black(0xCC), android.graphics.Shader.TileMode.CLAMP)
             c.drawRect(0f, h * 0.58f, w.toFloat(), h.toFloat(), p)
         }
         return b.copy(Bitmap.Config.ARGB_8888, false).also { b.recycle(); it.prepareToDraw() }.asImageBitmap()
     }
-    private val sideImg: ImageBitmap by lazy { paint(true) }
+    /** How dark the shades are (1 = as always; Settings → Carousel → *Shade strength*), and whether a page's shades take its picture's own dark colour. Both state, both in [key]. */
+    var strength by androidx.compose.runtime.mutableStateOf(1f)
+    var tint by androidx.compose.runtime.mutableStateOf(false)
+    /** Black at [alpha] (0-255) times the strength. */
+    fun black(alpha: Int, rgb: Int = 0): Int = ((alpha * strength).toInt().coerceIn(0, 255) shl 24) or (rgb and 0xFFFFFF)
+    /** A picture's own dark colour for its shades: its left half's average, kept dark. */
+    fun tintOf(b: Bitmap): Int = runCatching {
+        var r = 0L; var g = 0L; var bl = 0L; var n = 0
+        for (y in 1..8) for (x in 1..8) { val c = b.getPixel((b.width * 0.5f * x / 9f).toInt().coerceIn(0, b.width - 1), (b.height * y / 9f).toInt().coerceIn(0, b.height - 1)); r += (c shr 16) and 255; g += (c shr 8) and 255; bl += c and 255; n++ }
+        val hsv = FloatArray(3); android.graphics.Color.RGBToHSV((r / n).toInt(), (g / n).toInt(), (bl / n).toInt(), hsv)
+        hsv[1] = hsv[1].coerceAtMost(0.75f); hsv[2] = 0.085f
+        android.graphics.Color.HSVToColor(hsv)
+    }.getOrDefault(0)
+    // (Read in draw lambdas, every frame: the last one painted for each side is kept beside the strength it was painted at.)
+    @Volatile private var sideAt: Pair<Float, ImageBitmap>? = null
+    @Volatile private var bottomAt: Pair<Float, ImageBitmap>? = null
+    private fun kept(side: Boolean): ImageBitmap {
+        val k = strength
+        (if (side) sideAt else bottomAt)?.let { if (it.first == k) return it.second }
+        return paint(side).also { if (side) sideAt = k to it else bottomAt = k to it }
+    }
+    private val sideImg: ImageBitmap get() = kept(true)
     private val none: ImageBitmap by lazy { ImageBitmap(4, 4) }
     /**
      * Settings → Background & glass → Left shade, off (with your own background): no side shade anywhere.
@@ -349,10 +370,10 @@ object Scrims {
     val side: ImageBitmap get() = if (sideOff) none else sideImg
     /** Settings → Carousel → Carousel shade, off: no bottom shade either (state, for the same reason). */
     var bottomOff by androidx.compose.runtime.mutableStateOf(false)
-    private val bottomImg: ImageBitmap by lazy { paint(false) }
+    private val bottomImg: ImageBitmap get() = kept(false)
     val bottom: ImageBitmap get() = if (bottomOff) none else bottomImg
     /** What the pictures made with the shades are kept under: a picture baked with a shade is never shown without it. */
-    val key: String get() = "$sideOff$bottomOff"
+    val key: String get() = "$sideOff$bottomOff$strength$tint"
 }
 
 /** A liquid-glass surface: blurred backdrop + rim refraction ([refraction] dp, 0 = flat frosted glass). */
@@ -590,8 +611,8 @@ fun LiquidSurface(
                 sh.setFloatUniform("curRight", if (f.curRight) 1f else 0f)
                 sh.setFloatUniform("dim", f.dim)
                 val page = n.isPage(b)
-                sh.setFloatUniform("side", if ((!page || env.pageNoSideShade) && !Scrims.sideOff) 1f else 0f)
-                sh.setFloatUniform("bottom", if (!page && !Scrims.bottomOff) 1f else 0f)
+                sh.setFloatUniform("side", if ((!page || env.pageNoSideShade) && !Scrims.sideOff) Scrims.strength else 0f)
+                sh.setFloatUniform("bottom", if (!page && !Scrims.bottomOff) Scrims.strength else 0f)
                 val brush = androidx.compose.ui.graphics.ShaderBrush(sh)
                 val bb = max(1f, bPx); val w = size.width; val h = size.height
                 // (Bands only where the ring's inner corners are square anyway: the rim at least as wide as the corner.)
@@ -809,8 +830,8 @@ half4 page(float2 q) {
     half4 c;
     if (inCur) c = cur.eval(q - float2(shc, 0.0));
     else { c = prev.eval(q - float2(shp, 0.0)); c.rgb *= half(1.0 - dim); }
-    if (side > 0.5) c.rgb *= half(1.0 - 0.88 * clamp(1.0 - (s.x / root.x) / 0.62, 0.0, 1.0));
-    if (bottom > 0.5) c.rgb *= half(1.0 - 0.80 * clamp((s.y / root.y - 0.58) / 0.42, 0.0, 1.0));
+    if (side > 0.01) c.rgb *= half(1.0 - min(1.0, 0.88 * side) * clamp(1.0 - (s.x / root.x) / 0.62, 0.0, 1.0));
+    if (bottom > 0.01) c.rgb *= half(1.0 - min(1.0, 0.80 * bottom) * clamp((s.y / root.y - 0.58) / 0.42, 0.0, 1.0));
     return c;
 }
 float sdRound(float2 p, float2 b, float r) {

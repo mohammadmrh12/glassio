@@ -102,6 +102,9 @@ object CustomBackground {
     /** First video of [list] that answers (Apple's feed still lists videos it has taken down). Blocking. */
     fun firstLive(list: List<String>): String? = list.take(12).firstOrNull { u ->
         if (u.startsWith("file://")) return@firstOrNull java.io.File(u.removePrefix("file://")).isFile
+        // (A wallpaper plugin's own file, content://: nothing to ask over the network. Taken for a web address it failed,
+        // and the plugin's videos never started.)
+        if (!u.startsWith("http")) return@firstOrNull true
         runCatching {
             val c = java.net.URL(u).openConnection() as java.net.HttpURLConnection
             c.requestMethod = "HEAD"; c.connectTimeout = 4000; c.readTimeout = 4000
@@ -124,7 +127,8 @@ object CustomBackground {
         folder(ctx).listFiles().orEmpty().filter { it.isFile && it.extension.lowercase() in (if (video) videoExts else exts) }.sortedBy { it.name.lowercase() }
 
     /** What the player / image loader gets: links unchanged, files as file:// URIs. */
-    fun uri(src: String): String = if (src.startsWith("http") || src.startsWith("file://")) src else "file://" + src
+    // (Any address with a scheme stays as it is: a wallpaper plugin's content:// file was turned into a file path.)
+    fun uri(src: String): String = if (src.startsWith("http") || src.startsWith("file://") || src.startsWith("content://") || src.startsWith("android.resource://")) src else "file://" + src
 
     /** Bumped when a video frame becomes ready (taking it from a link can take a while). */
     val frameRev = androidx.compose.runtime.mutableIntStateOf(0)
@@ -188,7 +192,7 @@ object CustomBackground {
         return runCatching {
             val r = android.media.MediaMetadataRetriever()
             try {
-                if (src.startsWith("http")) r.setDataSource(src, HashMap()) else r.setDataSource(src.removePrefix("file://"))
+                if (src.startsWith("http")) r.setDataSource(src, HashMap()) else if ("://" in src && !src.startsWith("file://")) r.setDataSource(ctx, android.net.Uri.parse(src)) else r.setDataSource(src.removePrefix("file://"))
                 val b = r.getFrameAtTime(1_500_000, android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC) ?: r.frameAtTime ?: return null
                 out.outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it) }
                 b.recycle()

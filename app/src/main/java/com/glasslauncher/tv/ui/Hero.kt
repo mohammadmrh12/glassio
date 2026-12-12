@@ -560,7 +560,9 @@ internal fun HeroSection(
         }
     }
     // A new title, or leaving the home screen: the trailer stops.
-    LaunchedEffect(item?.key, hidden, resumed) { if (Trailers.playing.value?.overlay != true && (Trailers.playing.value?.key != item?.key || hidden || !resumed)) Trailers.stop() }
+    // (A wallpaper plugin's title isn't the carousel's: its trailer stops with its picture, in its buttons.)
+    LaunchedEffect(item?.key, hidden, resumed) { val pk = Trailers.playing.value?.key?.startsWith("plugin:") == true
+        if (Trailers.playing.value?.overlay != true && ((!pk && Trailers.playing.value?.key != item?.key) || hidden || !resumed)) Trailers.stop() }
     // Hue Sync: the lights follow the screen while the home screen shows.
     HueDriver(app, item, on = !hidden && resumed && !saverUp)
     // When a trailer ends, the next title comes (like the Apple TV app).
@@ -709,7 +711,8 @@ internal fun HeroSection(
         // The trailer in place of the picture (under the text), or in its window.
         // The subtitles sit above the dock while it shows.
         val dockUp by animateFloatAsState(if (dockShown.value > 0.5f) metrics.collapsedH + metrics.bottomMargin else 0f, tween(300), label = "subsUp")
-        if (!customBg && !musicStage && settings.trailerSize != "popup") TrailerLayer(app, s, dockUp)
+        // (Over your own background only for the title of a wallpaper plugin's picture, started from its buttons.)
+        if ((!customBg || Trailers.playing.value?.key?.startsWith("plugin:") == true) && !musicStage && settings.trailerSize != "popup") TrailerLayer(app, s, dockUp)
         // (While it fades out over your own background the page keeps a requester of its own: with the carousel's,
         // Up from the dock in those 220 ms could select its fading button instead of the box that opens the menu.)
         val fadingFocus = remember { FocusRequester() }
@@ -735,7 +738,9 @@ internal fun HeroSection(
             val info = CustomBackground.info(settings)
             val infoChange = remember(info) { (info?.first ?: "").hashCode() }
             if (info != null) com.glasslauncher.tv.saver.SaverInfo(app, info.first, infoChange, com.glasslauncher.tv.saver.InfoLook.background(settings), credit = info.second,
-                padTop = 30 * s, padBottom = if (settings.dockPos == "bottom") metrics.collapsedH + metrics.bottomMargin - 30 * s else 0f)
+                padTop = 30 * s, padBottom = if (settings.dockPos == "bottom") metrics.collapsedH + metrics.bottomMargin - 30 * s else 0f,
+                // (A wallpaper plugin's buttons stand at the bottom left.)
+                avoid = if (pluginButtonsOn(app)) "bl" else null)
             // Continue Watching as small cards above the dock (*Continue Watching cards*): the dock's Up goes to them.
             // (Not while another page stands above the dock (the widgets' row, the inputs, the music apps, an app's
             // rows, the search): gone at once, never fading under it in the same place, his slow-motion video.)
@@ -743,8 +748,16 @@ internal fun HeroSection(
             // (And back only once that page has faded out (240 ms): coming at once, they showed under it.)
             val held by androidx.compose.runtime.produceState(pageAbove, pageAbove) { if (pageAbove) value = true else { kotlinx.coroutines.delay(260); value = false } }
             val cards = if (settings.bgContinue && settings.dockPos == "bottom" && !pageAbove && !held) continueCards(app) else emptyList()
+            // A wallpaper plugin's picture of a film or series: Play, its trailer, the plugin's settings (above the cards
+            // when there are cards: their Up goes to the buttons, the buttons' Up on to the menu).
+            val plugin = settings.dockPos == "bottom" && !pageAbove && !held && pluginButtonsOn(app)
+            val pluginFocus = remember { FocusRequester() }
+            if (plugin) PluginHeroButtons(app, s, metrics.collapsedH + metrics.bottomMargin + (if (cards.isNotEmpty()) 62 * s else 0f), metrics.cardsSide,
+                if (cards.isNotEmpty()) pluginFocus else heroFocus, firstTile, onCustomUp, below = if (cards.isNotEmpty()) heroFocus else null)
             if (cards.isNotEmpty())
-                ContinueCards(app, s, metrics.collapsedH + metrics.bottomMargin, metrics.cardsSide, cards, heroFocus, firstTile, onCustomUp)
+                ContinueCards(app, s, metrics.collapsedH + metrics.bottomMargin, metrics.cardsSide, cards, heroFocus, firstTile,
+                    if (plugin) { { if (!runCatching { pluginFocus.requestFocus() }.getOrDefault(false)) onCustomUp() } } else onCustomUp)
+            else if (plugin) Unit
             // Holds the dock's Up: opens the menu (or selects the settings button) straight away.
             else Box(Modifier.align(Alignment.TopStart).padding(start = (48 * s).dp, top = (300 * s).dp).size(1.dp)
                 .focusRequester(heroFocus)
@@ -859,7 +872,12 @@ private fun HeroInfo(
     var heroLong by remember { mutableStateOf(false) }
     // Apple TV buttons: 0 = Play, 1 = the round Next button. The block stays one focus target; Left/Right
     // move between the two and past them change the title, so holding a direction keeps browsing.
-    val nextBtn = settings.heroButtons == "apple"
+    val comfy = settings.heroLayout == "comfortable"
+    val nextBtn = settings.heroButtons == "apple" || comfy
+    // Comfortable: where the writing stands (top / centre / bottom, left / right; "rotate": each title in another place).
+    val pos = if (!comfy) "cl" else settings.comfyPos.let { p -> if (p == "rotate") listOf("cl", "tr", "bl", "cr", "tl", "br")[(item.key.hashCode() and 0x7fffffff) % 6] else p }
+    val right = pos.endsWith("r")
+    val vert = pos.firstOrNull() ?: 'c' 
     // 0 = Play, 1 = + (save to Library), 2 = Next.
     // 3 = Trailer (before Next).
     val order = (if (settings.heroPlus) listOf(0, 1) else listOf(0)) + (if (settings.trailerButton) listOf(3) else emptyList()) + listOf(2)
@@ -871,8 +889,8 @@ private fun HeroInfo(
     // The block itself is the focus target (invisible): Left/Right change slide, OK opens the title.
     Box(
         modifier
-            .padding(start = (48 * s).dp, top = ((if (settings.heroButtons == "apple") 78 else 96) * s).dp)
-            .width((440 * s).dp)
+            .padding(start = ((if (right) 432 else 48) * s).dp, top = ((if (comfy) (if (vert == 't') 46 else 58) else if (settings.heroButtons == "apple") 78 else 96) * s).dp)
+            .width(((if (comfy) 480 else 440) * s).dp)
             .focusRequester(heroFocus)
             // Down: back to the app whose channels Up came from (the first app otherwise).
             .focusProperties { down = ChannelsUi.back ?: ChannelsUi.dockTile(firstTile) }
@@ -917,15 +935,17 @@ private fun HeroInfo(
       // shadow of its own so it reads over a bright picture. Not the buttons: they have plates.
       val plainText = androidx.compose.material3.LocalTextStyle.current
       val shadowPx = with(LocalDensity.current) { (3.2f * s).dp.toPx() }
-      val textStyle = if (Scrims.sideOff) plainText.copy(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, androidx.compose.ui.geometry.Offset(0f, shadowPx * 0.25f), shadowPx)) else plainText
+      val textStyle = if (Scrims.sideOff || right) plainText.copy(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, androidx.compose.ui.geometry.Offset(0f, shadowPx * 0.25f), shadowPx)) else plainText
       androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides textStyle, LocalPlainText provides plainText) {
       Column {
         // With the Apple TV buttons the text sits in a fixed-height area: logo and details stay where they always
         // were (top), the synopsis takes what is left (its own line setting), and the buttons below never move.
         val fixed = nextBtn
-        Box(if (fixed) Modifier.height((240 * s).dp).clipToBounds() else Modifier, contentAlignment = Alignment.TopStart) {
+        // (Top: the box is taller by what it moved up, so the buttons under it stay where they are.)
+        val place = when (vert) { 'b' -> Alignment.BottomStart; else -> Alignment.TopStart }
+        Box(if (fixed) Modifier.height(((if (comfy) (if (vert == 't') 272 else 260) else 240) * s).dp).clipToBounds() else Modifier, contentAlignment = place) {
         AnimatedContent(
-            targetState = item,
+            targetState = item, contentAlignment = place,
             transitionSpec = { fadeIn(tween(ms)) togetherWith fadeOut(tween((ms * 0.4f).toInt())) },
             contentKey = { it.key },
             label = "hero",
@@ -933,7 +953,8 @@ private fun HeroInfo(
             val m = settings.metaScale
             var headW by remember { mutableIntStateOf(0) }
             val density = LocalDensity.current
-            Column {
+            // (The synopsis takes the lines the box has left: more of it would cut the cast and the services under it.)
+            if (comfy) ComfortInfo(app, it, s, if (vert == 't') 5 else 4) else Column {
               Column(Modifier.onSizeChanged { sz -> headW = sz.width }) {
                 Title(it, settings.titleMode, settings.titleScale, s)
                 if (settings.showMeta) {
@@ -1017,6 +1038,150 @@ private fun HeroInfo(
         }
       }
       }
+    }
+}
+
+/**
+ * The carousel's *Comfortable* writing (his ask, after a wallpaper plugin's pictures): the logo large, one line of facts
+ * (TMDB's rating, the year, the age rating in a box, seasons or running time, genres), the synopsis, the first of the cast
+ * with their pictures, and the services the title is on. The cast and the services need the TMDB token; without them, and
+ * until they arrive, their lines are simply not there.
+ */
+@Composable
+private fun ComfortInfo(app: GlassApp, it: HeroItem, s: Float, room: Int = 5) {
+    val settings = app.settings
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val TX = com.glasslauncher.tv.data.TitleExtras
+    val extra by androidx.compose.runtime.produceState(TX.of(it), it.key, settings.tmdbToken.isNotBlank()) {
+        if (value == null) value = withContext(Dispatchers.IO) { runCatching { TX.load(app, it) }.getOrNull() }
+    }
+    val more by androidx.compose.runtime.produceState(TX.scoresOf(it), it.key, settings.comfyImdb, settings.comfyTrakt, extra != null) {
+        if (settings.comfyImdb || settings.comfyTrakt) value = withContext(Dispatchers.IO) { runCatching { TX.loadScores(app, it, settings.comfyImdb, settings.comfyTrakt) }.getOrNull() } ?: value
+    }
+    val ink = Color(0xFFF4F4F6)
+    val style = settings.comfyStyle
+    if (style == "backdrop") { Spacer(Modifier.height(1.dp)) } else Column {
+        Box(Modifier.height((78 * s).dp), contentAlignment = Alignment.BottomStart) { Title(it, settings.titleMode, (settings.titleScale * 1.5f).coerceAtMost(1.15f), s) }
+        if (style == "full") {
+        // The line under the logo, in this order: rating, year, age rating, release date, runtime or seasons, genres, watched.
+        val f = (11.5f * s).sp
+        val score = extra?.score?.takeIf { x -> x.isNotBlank() } ?: it.rating
+        val cert = extra?.cert.orEmpty()
+        val today = remember { java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date()) }
+        val release = extra?.release?.takeIf { d -> d >= today }?.let { d ->
+            runCatching { java.text.SimpleDateFormat("d MMM", com.glasslauncher.tv.data.I18n.dateLocale).format(java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).parse(d)!!) }.getOrNull() }.orEmpty()
+        val length = extra?.let { e -> when { e.seasons == 1 -> com.glasslauncher.tv.data.I18n.tr("1 Season"); e.seasons > 1 -> com.glasslauncher.tv.data.I18n.tr("{n} Seasons").replace("{n}", e.seasons.toString())
+            e.minutes >= 60 -> "${e.minutes / 60}h ${e.minutes % 60}min"; e.minutes > 0 -> "${e.minutes}min"; else -> "" } }.orEmpty()
+        val watched = when { !settings.comfyWatched -> ""; it.nextUp -> "Next up"; it.progress >= 0.9f -> "Watched"; it.progress >= 0f -> "Watching"; else -> "" }
+        val words = listOf(if (settings.comfyRelease) release else "", if (settings.comfyRuntime) length else "", if (settings.comfyGenres) it.genres.take(2).joinToString(", ") else "").filter { x -> x.isNotBlank() }
+        val imdb = if (settings.comfyImdb && !com.glasslauncher.tv.data.Store.PLAY) more?.imdb.orEmpty() else ""
+        val trakt = if (settings.comfyTrakt) more?.trakt.orEmpty() else ""
+        val lead = imdb.isNotBlank() || trakt.isNotBlank() || (settings.comfyRating && score.isNotBlank()) || (settings.comfyYear && it.year.isNotBlank()) || (settings.comfyCert && cert.isNotBlank())
+        if (lead || words.isNotEmpty() || watched.isNotBlank()) {
+            Spacer(Modifier.height((14 * s).dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (settings.comfyRating && score.isNotBlank()) {
+                    // (TMDB's mark, as its own badge is: stacked letters in its green to blue. Only beside TMDB's own score:
+                    // without the key the score is the catalog's.)
+                    if (extra?.score?.isNotBlank() == true) Plain("TM\nDB", fontSize = (6.2f * s).sp, lineHeight = (6.4f * s).sp, fontWeight = FontWeight.Black, letterSpacing = (0.4f * s).sp,
+                        style = plainText().copy(brush = androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color(0xFF90CEA1), Color(0xFF01B4E4)))))
+                    Spacer(Modifier.width((4 * s).dp))
+                    Plain(score, color = Color.White, fontSize = f, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.width(((if (imdb.isNotBlank() || trakt.isNotBlank()) 9 else 14) * s).dp))
+                }
+                if (imdb.isNotBlank()) {
+                    Plain("IMDb", color = Color(0xFF111114), fontSize = (9 * s).sp, fontWeight = FontWeight.Black, style = plainText(),
+                        modifier = Modifier.clipR((2.5f * s).dp).background(Color(0xFFF5C518)).padding(horizontal = (3 * s).dp))
+                    Spacer(Modifier.width((4 * s).dp))
+                    Plain(imdb, color = Color.White, fontSize = f, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.width(((if (trakt.isNotBlank()) 9 else 14) * s).dp))
+                }
+                if (trakt.isNotBlank()) {
+                    Plain("trakt", color = Color.White, fontSize = (9 * s).sp, fontWeight = FontWeight.Black, style = plainText(),
+                        modifier = Modifier.clipR((2.5f * s).dp).background(Color(0xFFED1C24)).padding(horizontal = (3 * s).dp))
+                    Spacer(Modifier.width((4 * s).dp))
+                    Plain(trakt, color = Color.White, fontSize = f, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.width((14 * s).dp))
+                }
+                if (settings.comfyYear && it.year.isNotBlank()) { Plain(it.year, color = Color.White, fontSize = f, fontWeight = FontWeight.Bold); Spacer(Modifier.width((6 * s).dp)) }
+                if (settings.comfyCert && cert.isNotBlank()) {
+                    Plain(cert, color = Color.White, fontSize = (9.5f * s).sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.border((1 * s).dp.coerceAtLeast(1.dp), Color.White.copy(alpha = 0.85f), RoundedCornerShape((3 * s).dp)).padding(horizontal = (4 * s).dp, vertical = (0.5f * s).dp))
+                    Spacer(Modifier.width((6 * s).dp))
+                }
+                if (words.isNotEmpty()) Plain(words.joinToString("  ·  ", prefix = if ((settings.comfyYear && it.year.isNotBlank()) || (settings.comfyCert && cert.isNotBlank())) "·  " else ""),
+                    color = Color.White, fontSize = f, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                if (watched.isNotBlank()) {
+                    Spacer(Modifier.width((8 * s).dp))
+                    Text(watched, color = Color(0xFF111114), fontSize = (9 * s).sp, fontWeight = FontWeight.Bold, style = plainText(),
+                        modifier = Modifier.clipR((8 * s).dp).background(Color.White.copy(alpha = 0.92f)).padding(horizontal = (6 * s).dp, vertical = (1 * s).dp))
+                }
+            }
+        }
+        // (A title in progress: its episode and how far, with the bar, as the compact layout has; a film has only the percent.)
+        if ((it.nextUp && it.sub.isNotBlank() || it.progress >= 0f) && settings.cwProgress) {
+            Spacer(Modifier.height((8 * s).dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(if (it.nextUp) it.sub else listOfNotNull(it.sub.takeIf { x -> x.isNotBlank() }, "${(it.progress * 100).toInt()}%").joinToString("  ·  "), color = Color.White, fontSize = (10.5f * s).sp, fontWeight = FontWeight.Medium)
+                if (!it.nextUp) {
+                    Spacer(Modifier.width((8 * s).dp))
+                    Box(Modifier.width((90 * s).dp).height((3 * s).dp).clipR((2 * s).dp).background(Color.White.copy(alpha = 0.25f))) {
+                        Box(Modifier.fillMaxWidth(it.progress.coerceIn(0f, 1f)).height((3 * s).dp).background(Color.White)) }
+                }
+            }
+        }
+        val lines = (settings.comfySynopsis.toIntOrNull() ?: 0).coerceAtMost((room - (if (settings.synopsisScale > 1.12f) 1 else 0) - (if ((it.nextUp && it.sub.isNotBlank() || it.progress >= 0f) && settings.cwProgress) 1 else 0)).coerceAtLeast(2))
+        if (lines > 0 && it.overview.isNotBlank()) {
+            Spacer(Modifier.height((12 * s).dp))
+            Plain(it.overview, color = ink, fontWeight = FontWeight.Medium, fontSize = (12 * s * settings.synopsisScale).sp, lineHeight = (16.5f * s * settings.synopsisScale).sp,
+                maxLines = lines, overflow = TextOverflow.Ellipsis, modifier = Modifier.width((400 * s).dp))
+        }
+        val cast = extra?.cast.orEmpty()
+        if (settings.heroCast && cast.isNotEmpty()) {
+            Spacer(Modifier.height((10 * s).dp))
+            val photos = settings.heroCastPhotos
+            @Composable fun face(c: com.glasslauncher.tv.data.TitleExtras.Person, m: Modifier) {
+                val ring = Modifier.size((24 * s).dp).clip(androidx.compose.foundation.shape.CircleShape).border((1 * s).dp.coerceAtLeast(1.dp), Color.White.copy(alpha = 0.8f), androidx.compose.foundation.shape.CircleShape)
+                // (No photo: the initials.)
+                if (c.photo.isNotBlank()) AsyncImage(model = imgReq(ctx, c.photo, 96, 96), contentDescription = null, contentScale = ContentScale.Crop, alignment = Alignment.TopCenter, modifier = m.then(ring))
+                else Box(m.then(ring).background(Color(0xFF3A3A40)), contentAlignment = Alignment.Center) {
+                    Plain(c.name.split(' ').filter { w -> w.isNotBlank() }.take(2).joinToString("") { w -> w.take(1).uppercase() }, color = Color.White, fontSize = (9 * s).sp, fontWeight = FontWeight.Bold) }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (photos == "each") cast.take(3).forEachIndexed { i, c ->
+                    if (i > 0) Spacer(Modifier.width((10 * s).dp))
+                    face(c, Modifier); Spacer(Modifier.width((5 * s).dp))
+                    Plain(c.name, color = ink.copy(alpha = 0.92f), fontSize = (11 * s).sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                } else {
+                    if (photos != "none") {
+                        Box(Modifier.width((((cast.size - 1) * 16 + 24) * s).dp).height((24 * s).dp)) { cast.forEachIndexed { i, c -> face(c, Modifier.offset(x = (i * 16 * s).dp)) } }
+                        Spacer(Modifier.width((7 * s).dp))
+                    }
+                    Plain(cast.joinToString("  ·  ") { c -> c.name }, color = ink.copy(alpha = 0.92f), fontSize = (11 * s).sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+        // The footer: the services the title is on in the country (only the ones whose app is here, when asked).
+        val apps by app.apps.apps.collectAsState()
+        val all = extra?.services.orEmpty()
+        val services = remember(all, settings.heroServicesMine, apps.size) {
+            fun bare(x: String) = x.lowercase().replace("amazon", "").replace("plus", "").replace(Regex("[^a-z0-9]"), "")
+            if (!settings.heroServicesMine) all.take(4) else { val here = apps.map { a -> bare(a.label) }.filter { a -> a.length >= 3 }
+                all.filter { v -> val n = bare(v.name); n.length >= 3 && here.any { a -> a in n || n in a } }.take(4) }
+        }
+        if (settings.heroServices && services.isNotEmpty()) {
+            Spacer(Modifier.height((10 * s).dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Available on", color = ink.copy(alpha = 0.92f), fontSize = (10.5f * s).sp, fontWeight = FontWeight.Medium)
+                Spacer(Modifier.width((8 * s).dp))
+                services.forEach { v ->
+                    AsyncImage(model = imgReq(ctx, v.logo, 92, 92), contentDescription = null, contentScale = ContentScale.Crop,
+                        modifier = Modifier.size((20 * s).dp).clip(RoundedCornerShape((5 * s).dp)))
+                    Spacer(Modifier.width((6 * s).dp))
+                }
+            }
+        }
+        }
     }
 }
 
@@ -1186,11 +1351,12 @@ private fun LiquidDots(total: Int, current: Int, max: Int, s: Float, modifier: M
  */
 @Composable
 private fun HeroButtons(focused: Boolean, btn: Int, s: Float, corner: Int, plus: Boolean = false, saved: Boolean = false,
-                        trailer: Boolean = false, trailerOn: Boolean = false, look: HeroLook? = null) {
+                        trailer: Boolean = false, trailerOn: Boolean = false, look: HeroLook? = null, gear: Boolean = false, play: Boolean = true) {
     val h = (30 * s).dp
     Column {
         Spacer(Modifier.height((14 * s).dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
+            if (play) {
             HeroPlate(focused && btn == 0, 1.06f, Modifier.height(h), (corner * 0.7f * s).dp.coerceAtLeast(h / 2), s, look) { fg ->
                 Row(Modifier.padding(horizontal = (16 * s).dp), verticalAlignment = Alignment.CenterVertically) {
                     PlayGlyph(Modifier.size((10 * s).dp), fg)
@@ -1199,6 +1365,7 @@ private fun HeroButtons(focused: Boolean, btn: Int, s: Float, corner: Int, plus:
                 }
             }
             Spacer(Modifier.width((10 * s).dp))
+            }
             if (plus) {
                 HeroPlate(focused && btn == 1, 1.12f, Modifier.size(h), h / 2, s, look) { fg ->
                     Canvas(Modifier.size((11 * s).dp)) {
@@ -1226,6 +1393,19 @@ private fun HeroButtons(focused: Boolean, btn: Int, s: Float, corner: Int, plus:
                 }
                 Spacer(Modifier.width((10 * s).dp))
             }
+            if (gear) {
+                // (Over a wallpaper plugin's picture: the plugin's own settings. Two sliders.)
+                HeroPlate(focused && btn == 4, 1.12f, Modifier.size(h), h / 2, s, look) { fg ->
+                    Canvas(Modifier.size((12 * s).dp)) {
+                        val w = size.width; val hh = size.height; val sw = w * 0.12f
+                        drawLine(fg, androidx.compose.ui.geometry.Offset(w * 0.06f, hh * 0.32f), androidx.compose.ui.geometry.Offset(w * 0.94f, hh * 0.32f), sw, androidx.compose.ui.graphics.StrokeCap.Round)
+                        drawLine(fg, androidx.compose.ui.geometry.Offset(w * 0.06f, hh * 0.68f), androidx.compose.ui.geometry.Offset(w * 0.94f, hh * 0.68f), sw, androidx.compose.ui.graphics.StrokeCap.Round)
+                        drawCircle(fg, w * 0.15f, androidx.compose.ui.geometry.Offset(w * 0.66f, hh * 0.32f))
+                        drawCircle(fg, w * 0.15f, androidx.compose.ui.geometry.Offset(w * 0.34f, hh * 0.68f))
+                    }
+                }
+                Spacer(Modifier.width((10 * s).dp))
+            }
             HeroPlate(focused && btn == 2, 1.12f, Modifier.size(h), h / 2, s, look) { fg ->
                 Canvas(Modifier.size((11 * s).dp)) {
                     val w = size.width; val hh = size.height
@@ -1235,6 +1415,100 @@ private fun HeroButtons(focused: Boolean, btn: Int, s: Float, corner: Int, plus:
                     drawPath(path, fg, style = androidx.compose.ui.graphics.drawscope.Stroke(
                         width = w * 0.17f, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
                 }
+            }
+        }
+    }
+}
+
+/**
+ * The carousel's own buttons over a wallpaper plugin's picture of a film or series (his ask: Sofadrop's pictures, "like
+ * our own in the title's place: Play, the Library's +, Trailer, the arrow"). One focus target above the dock on the left,
+ * as the carousel's block is: ◀ ▶ go along the buttons, OK does the one lit:
+ *  - Play: the title as Glassio opens any title (the app chosen for titles); without a title, what the plugin opens;
+ *  - +: saved to the Library / taken out;
+ *  - Trailer: in Glassio's own player over the whole screen, as the Library's (not in the Play build: there, and when
+ *    none is found, what the plugin itself opens);
+ *  - the arrow: the next picture; the sliders: the plugin's settings.
+ * Up is [onUp] (the menu), Down the dock.
+ */
+@Composable
+internal fun PluginHeroButtons(app: GlassApp, s: Float, bottom: Float, side: Float, entry: FocusRequester, firstTile: FocusRequester, onUp: () -> Unit, below: FocusRequester? = null) {
+    val settings = app.settings
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val backOwner = androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current
+    val PJ = com.glasslauncher.tv.data.PjPlugins
+    val photo = com.glasslauncher.tv.data.Photos.current.value
+    val link = photo?.link.orEmpty()
+    // The title itself (name, poster, IMDb id), worked out once a picture: Play, + and the trailer need it.
+    // (Kept with the picture it is of: until the new picture's title is known there is none, never the one before.)
+    val got by androidx.compose.runtime.produceState(link to PJ.itemOf(link), link, settings.tmdbToken.isNotBlank()) {
+        value = link to PJ.itemOf(link)
+        if (value.second == null && link.isNotBlank()) value = link to withContext(Dispatchers.IO) { runCatching { PJ.item(app, link, photo?.title.orEmpty()) }.getOrNull() }
+    }
+    val item = got.second.takeIf { got.first == link }
+    val action = photo?.action.orEmpty()
+    // (The buttons a picture of a title will have stand there from the start, before its details are back: appearing one
+    // by one they moved under the selection, and OK landed on the plugin's settings instead of Play.)
+    val titled = PJ.tmdbOf(link) != null && settings.tmdbToken.isNotBlank()
+    val canPlay = titled || action.isNotBlank()
+    val canTrailer = (titled && !com.glasslauncher.tv.data.Store.PLAY) || "youtu" in action
+    val order = (if (canPlay) listOf(0) else emptyList()) + (if (titled) listOf(1) else emptyList()) + (if (canTrailer) listOf(3) else emptyList()) + listOf(4, 2)
+    var btn by remember { mutableIntStateOf(order.first()) }
+    val trailerKey = item?.let { "plugin:" + it.key }
+    // (Another picture, or the buttons gone: its trailer stops.)
+    LaunchedEffect(photo?.url) { if (Trailers.playing.value?.key?.startsWith("plugin:") == true) Trailers.stop() }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { if (Trailers.playing.value?.key?.startsWith("plugin:") == true) Trailers.stop() } }
+    if (btn !in order) btn = order.first()
+    var focused by remember { mutableStateOf(false) }
+    val savedList by app.library.saved.collectAsState()
+    val isSaved = item?.let { i -> savedList.any { it.id == i.id } } == true
+    fun act(b: Int) {
+        val it = item
+        when (b) {
+            0 -> if (it != null) com.glasslauncher.tv.data.NuvioLaunch.open(app, settings, app.http, it) else if (action.isNotBlank()) PJ.open(app, action)
+                else toast(ctx, "One moment: the title is still being looked up")
+            1 -> if (it == null) toast(ctx, "One moment: the title is still being looked up") else { val now = app.library.toggle(it); toast(ctx, if (now) "Saved to Library · ${it.name}" else "Removed from Library · ${it.name}") }
+            // (The home screen's own trailer player, as the carousel's Trailer button: in the picture's place, in the size
+            // and with the sound and subtitles chosen for trailers. Pressed again, it stops.)
+            3 -> if (it != null && Trailers.isPlaying("plugin:" + it.key)) Trailers.stop()
+            else if (it != null && !com.glasslauncher.tv.data.Store.PLAY) scope.launch {
+                val got = withContext(Trailers.background) { runCatching { Trailers.prepare(app, it.type, it.id, it.name, it.year) }.getOrNull() }
+                // (Only for the picture still on screen: it may have changed meanwhile.)
+                if (com.glasslauncher.tv.data.Photos.current.value?.link != link) Unit
+                else if (got != null) Trailers.play("plugin:" + it.key, got.first, got.second)
+                else if (action.isNotBlank()) PJ.open(app, action) else toast(ctx, "No trailer for ${it.name}")
+            } else PJ.open(app, action)
+            2 -> com.glasslauncher.tv.data.Photos.next()
+            4 -> PJ.byKey(app, settings.photoSource)?.let { pl -> PJ.settingsOpened(pl.key); if (!PJ.openSettings(app, pl)) toast(ctx, "This plugin has no settings screen") }
+        }
+    }
+    // (A little above the dock, its left edge on the line the picture's own writing starts at: his photo.)
+    Box(Modifier.fillMaxSize().padding(bottom = (bottom + 22 * s).dp), contentAlignment = Alignment.BottomStart) {
+        Box(Modifier.padding(start = (52 * s).dp)
+            .focusRequester(entry)
+            .onKeyEvent { ev ->
+                when {
+                    // (As the carousel's block: past the row's ends the picture changes, so ▶ on the arrow is the next one and
+                    // ◀ on the first button the one before.)
+                    ev.key == Key.DirectionRight -> { if (ev.type == KeyEventType.KeyDown) { val i = order.indexOf(btn); if (i in 0 until order.size - 1) btn = order[i + 1] else com.glasslauncher.tv.data.Photos.next() }; true }
+                    ev.key == Key.DirectionLeft -> { if (ev.type == KeyEventType.KeyDown) { val i = order.indexOf(btn); if (i > 0) btn = order[i - 1] else com.glasslauncher.tv.data.Photos.back() }; true }
+                    ev.key == Key.DirectionUp -> { if (ev.type == KeyEventType.KeyDown) onUp(); true }
+                    // (Down: the Continue Watching cards when they stand under the buttons, else the dock.)
+                    ev.key == Key.DirectionDown -> { if (ev.type == KeyEventType.KeyDown && !(below != null && runCatching { below.requestFocus() }.getOrDefault(false)) &&
+                        !runCatching { ChannelsUi.dockTile(firstTile).requestFocus() }.getOrDefault(false)) runCatching { firstTile.requestFocus() }; true }
+                    ev.isSelect -> { if (ev.type == KeyEventType.KeyDown && ev.nativeKeyEvent.repeatCount == 0) act(btn); true }
+                    // (Back as on the carousel's block: left to Compose it cleared the selection.)
+                    ev.key == Key.Back && Trailers.playing.value != null -> { if (ev.type == KeyEventType.KeyUp) Trailers.stop(); true }
+                    ev.key == Key.Back -> { if (ev.type == KeyEventType.KeyUp) backOwner?.onBackPressedDispatcher?.onBackPressed(); true }
+                    else -> false
+                }
+            }
+            .onFocusChanged { if (it.isFocused && !focused) btn = order.first(); focused = it.isFocused }
+            .tapFocusable()) {
+            androidx.compose.runtime.CompositionLocalProvider(LocalPlainText provides androidx.compose.material3.LocalTextStyle.current) {
+                HeroButtons(focused, btn, s, settings.cornerRadius, plus = titled, saved = isSaved, trailer = canTrailer, trailerOn = trailerKey != null && Trailers.isPlaying(trailerKey),
+                    look = HeroLook.of(settings), gear = true, play = canPlay)
             }
         }
     }

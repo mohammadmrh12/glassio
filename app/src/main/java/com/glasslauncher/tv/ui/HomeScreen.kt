@@ -411,6 +411,9 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
     // Left shade switch and its bottom shade.)
     (if (settings.bgMode != "carousel") settings.sideShadeOff else settings.carouselShade == "off").let { if (Scrims.sideOff != it) Scrims.sideOff = it }
     (settings.bgMode == "carousel" && settings.carouselShade == "off").let { if (Scrims.bottomOff != it) Scrims.bottomOff = it }
+    // (The carousel's own: with a background of your own the shades are as they always were, its own shades don't follow these.)
+    (if (settings.bgMode == "carousel") settings.shadeStrength / 100f else 1f).let { if (Scrims.strength != it) Scrims.strength = it }
+    (settings.bgMode == "carousel" && settings.shadeTint).let { if (Scrims.tint != it) Scrims.tint = it }
     // The backdrop whose picture couldn't be had (see NetState).
     val backFailed = remember { mutableStateOf<String?>(null) }
     LaunchedEffect(backdrop, Scrims.key, settings.blurRadius, settings.glassRes, settings.slideAnim, settings.pageScale, settings.memTier, settings.bgMode, settings.bgImage, settings.bgVideo, CustomBackground.aerial.value, CustomBackground.frameRev.intValue, com.glasslauncher.tv.data.Photos.current.value, ChannelsUi.shown.value || MusicUi.idleOn.value || InputsUi.page.value || SearchUi.page.value, settings.stagePageBg, if (ChannelsUi.shown.value && settings.channelsBg == "blur") ChannelsUi.art.value?.let { it.first + (if (it.second != null) "#" else "") } else null,

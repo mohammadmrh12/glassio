@@ -440,7 +440,13 @@ internal object LiveAlerts {
     private fun ensure(app: GlassApp, kind: String): Widget? = first(app.settings, kind) ?: Widgets.add(app.settings, kind).also {
         toast(app, if (it != null) I18n.tr(Widgets.kind(kind).name) + " · " + I18n.tr("added") else "The board is full: remove one or make one smaller") }
     fun get(st: Settings, kind: String, k: String, def: String) = first(st, kind)?.o(k, def) ?: def
-    fun set(app: GlassApp, kind: String, k: String, v: String) { ensure(app, kind)?.let { Widgets.update(app.settings, (first(app.settings, kind) ?: it).with(k, v)) }; WidgetWatch.again() }
+    // (Every widget of the kind, not the first alone: with a second Matches widget (the board's and the row's) Off
+    // left the other one's alerts on, #146.)
+    fun set(app: GlassApp, kind: String, k: String, v: String) {
+        ensure(app, kind)
+        Widgets.list(app.settings).filter { it.kind == kind }.forEach { w -> Widgets.update(app.settings, w.with(k, v)) }
+        WidgetWatch.again()
+    }
     val MATCH_MODES = listOf("off" to "Off", "teams" to "Favourite teams", "all" to "Every match shown")
     val PRAYER_MODES = listOf("off" to "Off", "at" to "At the time", "5" to "5 min before", "10" to "10 min before", "15" to "15 min before")
     fun matchMode(st: Settings) = get(st, "matches", "alerts", "off")
@@ -715,7 +721,7 @@ internal fun WidgetsRowStage(app: GlassApp, s: Float, bottom: Float, sideMargin:
         // (A shortcut asks for its job first: added bare it was a dead tile, the review.)
         if (k.key == "ai") { dialog = AiMaking.studio(app, { dialog = it }) { t -> dialog = null
             Widgets.add(st, "ai", mapOf("board" to "0", "row" to "1", "ask" to t))?.let { focusNext.value = it.id; AiMaking.make(app, it.id, t) } }; return@PickRow }
-        if (k.key == "shortcut") { dialog = shortcutPicker(app) { a, name -> dialog = null; Widgets.add(st, "shortcut", mapOf("board" to "0", "row" to "1", "act" to a, "label" to name))?.let { focusNext.value = it.id } }; return@PickRow }
+        if (k.key == "shortcut") { dialog = shortcutPicker(app, { dialog = it }) { a, name -> dialog = null; Widgets.add(st, "shortcut", mapOf("board" to "0", "row" to "1", "act" to a, "label" to name))?.let { focusNext.value = it.id } }; return@PickRow }
         Widgets.add(st, k.key, mapOf("board" to "0", "row" to "1"))?.let { focusNext.value = it.id }; dialog = null
         toast(ctx, I18n.tr(k.name) + " · " + I18n.tr("added")) } }, st.menuStyle) }
     // (The entry: the first widget that takes the selection itself; Apps and Now playing have theirs inside.)
@@ -734,7 +740,7 @@ internal fun WidgetsRowStage(app: GlassApp, s: Float, bottom: Float, sideMargin:
     val rowLook = TileSkin.forPanels()?.let { if (TileSkin.light(TileSkin.panel(it, false))) "clearDark" else "clear" } ?: if (look == "bow") "clearDark" else "clear"
     val radius = (10 * s).dp
     // (A room being adjusted never outlives the row.)
-    DisposableEffect(Unit) { onDispose { HueLight.editing.value = null } }
+    DisposableEffect(Unit) { onDispose { HueLight.editing.value = null; HaCard.editing.value = null } }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomStart) {
       androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides androidx.compose.runtime.remember(marginPx) { RowScroll(marginPx, glide) },
           LocalBoardClock provides clock) {
@@ -752,6 +758,7 @@ internal fun WidgetsRowStage(app: GlassApp, s: Float, bottom: Float, sideMargin:
                 when {
                     // A Hue room being adjusted takes the arrows and OK first.
                     HueLight.key(app, e) -> true
+                    HaCard.key(app, e) -> true
                     mv != null && isOk -> {
                         if (down) { if (!okFlags[0]) okFlags[1] = true }
                         else if (okFlags[0]) okFlags[0] = false

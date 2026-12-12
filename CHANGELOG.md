@@ -2,6 +2,35 @@
 
 What changed in each version of Glassio. Downloads: [Releases](https://github.com/mohammadmrh12/glassio/releases) · [العربية](docs/CHANGELOG.ar.md)
 
+## 6.0.0 — Home Assistant, a remote on your phone, a comfortable carousel, wallpaper plugins
+
+- **Home Assistant, linked by a code:** Settings → Smart home → *Link Home Assistant* shows a QR code; scan it, sign in on
+  Home Assistant's own page, and it is linked: nothing to type. (The setup's keys page has it too.)
+  - **Your devices:** lights, switches, the thermostat, blinds, locks, sensors, scenes and scripts as widgets (Widget store →
+    Shortcut → *Home Assistant device*), as remote buttons, and on a *Home* page in the menu. OK does a device's main thing,
+    ▲ ▼ change a light's level, a temperature or a blind; a lock never unlocks by OK alone.
+  - **Alerts and cards:** a card over any app when a device you choose changes (a door opens, motion, someone comes home),
+    and cards your own automations send to the TV.
+  - **The TV in Home Assistant:** it appears as a device with what it shows and what plays, takes commands (play, pause,
+    open an app, the screensaver, TV off) when you allow it, and gets a page with its remote in Home Assistant's sidebar.
+  - **What plays, on your phone:** a live notification through Home Assistant's app with the title, its progress and Play /
+    Pause, Next and TV off; a tap opens the TV's remote.
+- **A remote on your phone:** a page the TV itself serves on your home network: a touch pad (swipe to move, tap to select),
+  volume, Play, Back, Home and power for the whole TV, and typing on the TV with the phone's keyboard (tap the TV's name).
+  Settings → Smart home → *This TV in Home Assistant* → *Remote on your phone*.
+- **The carousel's Comfortable layout:** a larger logo, one line with the rating, year, age rating, release date and runtime
+  or seasons, the synopsis, the cast with their pictures and the services a title is on. Choose its style, one of six places
+  or a rotating one, each part of the line, the synopsis' length, the cast's pictures and only your own platforms
+  (Settings → Carousel → *Layout* → *Comfortable's look*). Trakt's score can stand beside TMDB's (and IMDb's in the GitHub
+  version). Compact is the carousel as it was, and stays the default.
+- **Shades:** how dark the carousel's shades are, and black or each picture's own dark colour (Settings → Carousel).
+- **The carousel's choices in the menu:** with Title backdrops chosen, the menu's Background page lists them.
+- **Wallpaper plugins:** plugins made for Projectivy Launcher work in Glassio: a plugin's pictures are a source of Photos,
+  its videos a collection of Videos (Settings → Background & screensaver → *Wallpaper plugins*). Over a picture of a film or
+  series: Play, the Library's +, Trailer, the plugin's settings and the next picture, as the carousel's buttons.
+- **Fixes:** restoring the GitHub version's settings into the Google Play version failed for a store install; a crash in the
+  search for other TVs (#148); match alerts set to Off kept coming with two Matches widgets (#146).
+
 ## 5.9.0 — Prayer in the menu, All apps, widgets that open your apps
 
 - **Next prayer in the menu:** a line under the time and weather with the next prayer and the time left to it, for the

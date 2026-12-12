@@ -11,9 +11,13 @@ import android.os.Build
 object Certs {
     /** The GitHub build: the debug key every GitHub release is signed with. */
     const val GITHUB = "0c5478f78b582f9719aa7ec69fc6a007878dcf3d5205e67bd83349a88d8f3a1b"
-    /** The Play build: Google Play's app signing key (installs from the store) and the upload key (sideloaded builds). */
+    /**
+     * The Play build: Google Play's app signing key (installs from the store) and the upload key (sideloaded builds).
+     * The first is the certificate of the APKs Play itself hands out (read from one of them with apksigner): the value
+     * written here before was not that certificate, so an install from the store was refused.
+     */
     val PLAY = setOf(
-        "ae5fe0ca1a7f49815c22df41a7da1a2d621e44b56cd0eed2e61bd7e330ecc5e7",
+        "29e655fe5de5ee12291ca0b05122cf6722ebeb8a34a1740a69a71147b058155c",
         "d1d9d86bc5ee756762629e497d0a2f419b06136fe4a8c49f25524149ae8d5434",
     )
     const val GITHUB_PKG = "com.glasslauncher.tv"

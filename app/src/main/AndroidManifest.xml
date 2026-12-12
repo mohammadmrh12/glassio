@@ -31,6 +31,10 @@
     <uses-feature android:name="android.hardware.wifi" android:required="false"/>
 
     <queries>
+        <!-- Wallpaper plugins made for Projectivy Launcher (data/PjPlugins.kt). -->
+        <intent>
+            <action android:name="tv.projectivy.plugin.WALLPAPER_PROVIDER" />
+        </intent>
         <!-- The VPN apps (the menu's VPN row switches the chosen one). -->
         <intent>
             <action android:name="android.net.VpnService" />

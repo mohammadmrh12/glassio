@@ -369,7 +369,7 @@ object AiMore {
     class Plan(val say: String, val settings: List<Pair<Knob, String>>, val lights: List<JSONObject>, val search: String, val acts: List<Act>, val dropped: List<String>)
 
     private val ACTS = listOf("open_app", "open", "find_setting", "music", "music_app", "sleep_timer", "clean", "vpn", "next_background", "next_slide",
-        "shuffle_carousel", "continue", "input", "widget", "undo")
+        "shuffle_carousel", "continue", "input", "widget", "home", "undo")
     private val SCREENS = listOf("library", "menu", "widgets", "search", "apps folder", "recent apps", "inputs", "cameras", "multi-view", "corner camera", "screensaver",
         "profiles", "what's new")
 
@@ -431,6 +431,9 @@ object AiMore {
             com.glasslauncher.tv.ui.HeroNow.item.value?.let { add("The title on the carousel now", it.name + (if (it.year.isNotBlank()) " (" + it.year + ")" else "")) }
             add("Continue Watching (continue takes one of these names)", app.cw.items.value.take(12).joinToString("; ") { it.name + (if (it.sub.isNotBlank()) " " + it.sub else "") })
             add("TV inputs (input)", Inputs.list.value.joinToString(", ") { it.label })
+            // (Only the Home Assistant devices chosen in Glassio: the Home page's, the widgets', the alerts'.)
+            if (com.glasslauncher.tv.net.HaHome.ready(app)) add("Home Assistant devices (home takes one of these names)",
+                com.glasslauncher.tv.net.HaHome.known(app).take(40).joinToString("; ") { (id, n) -> n + " [" + id.substringBefore('.') + ", " + (com.glasslauncher.tv.net.HaHome.state(id).value?.state ?: "?") + "]" })
             add("Widgets on the board", com.glasslauncher.tv.ui.Widgets.list(st).map { it.kind }.distinct().joinToString(", "))
             add("Signed in", listOfNotNull("Nuvio".takeIf { app.library.nuvio.connected }, "Trakt".takeIf { app.cw.trakt.connected }, "Stremio".takeIf { app.cw.stremio.connected },
                 "Simkl".takeIf { app.cw.simkl.connected }).joinToString(", ").ifBlank { "nothing" })
@@ -530,7 +533,10 @@ object AiMore {
                it off), clean (clears apps' caches and closes background apps), vpn (arg: on or off),
                next_background (the next photo or video behind), next_slide (the carousel's next title),
                shuffle_carousel, continue (arg: a name from Continue Watching: opens it where it was left),
-               input (arg: a TV input's name), widget (arg: what a new widget should show, in a few words: Glassio
+               input (arg: a TV input's name), home (arg: "<a Home Assistant device's name from the list above>: <what>",
+               what being on, off, toggle, run (a scene or script), open, close, stop, lock, a level like 40% (a
+               light's brightness, a blind's place, a volume) or degrees like 22 (a thermostat); one action a
+               device; a lock is never unlocked from here: say so), widget (arg: what a new widget should show, in a few words: Glassio
                makes it and puts it on the board), undo (puts back the settings your last answer changed: for "undo",
                "put it back", "I liked it before"; never set them back by hand).
             5. "say", in $talk:
@@ -653,6 +659,11 @@ object AiMore {
                     w == "what's new" -> { leaves(); com.glasslauncher.tv.ui.WhatsNew.show(); "Opened What's new" }
                     else -> null
                 }
+            }
+            "home" -> {
+                val net = com.glasslauncher.tv.net.HaHome
+                val name = a.arg.substringBeforeLast(':').trim(); val what = a.arg.substringAfterLast(':', "toggle").trim()
+                named(net.known(app), name) { it.second }?.let { (id, _) -> net.tell(app, id, what) }
             }
             "find_setting" -> a.arg.takeIf { it.isNotBlank() }?.let { q ->
                 leaves(); com.glasslauncher.tv.ui.SettingsAskSearch.value = q.take(40); settingsAt(0); "Opened Glassio settings on \"$q\"" }

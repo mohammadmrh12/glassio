@@ -63,7 +63,7 @@
 - Kotlin + Jetpack Compose (TV). One activity (`MainActivity`) with screens Home / Settings / Library, an
   accessibility service for the Home key (`HomeKeyService`), and its own screensaver (`saver/`).
 - Version: see `app/build.gradle.kts` (`versionCode` / `versionName`).
-  - The last published version is **5.8.0 (code 107, stable, 2026-12-08, GitHub and Play's Alpha)**, public `e6b6a0f`; 5.7.0 (code 106), public `b5bfd8b`; 5.6.0 (code 105), public `afca4e3` (docs `e5f7690` on it); 5.5.0 (code 104, GitHub only), public `d999a62`; 5.4.0 (code 103), public `ef5e166`; 5.3.0 (code 102), public `e8d2b20`; 5.2.4 (code 101); 5.2.3 (code 100); 5.2.2 (code 99); 5.2.1 (code 98); 5.2.0 (code 97); 5.1.0 (code 96, 2026-11-30), public `7d44233`, sha256 `373a5991…47045421`; 5.0.0 (code 95, 2026-11-29); 4.8.1 (code 91, 2026-11-27), public `e5201db`, sha256 `d9827a34…d2431592`; 4.8.0 (code 89, `a8e063b`); 4.7.2 (code 87, `69142ca`); 4.7.1 (code 86, `b7c9f9e`); 4.7.0 (code 85, `d4db232`); 4.6.1 (code 84, `7c4dd9f`); 4.6.0 (code 83, `8b2c496`); 4.5.1 (code 82, `9fe45a7`); 4.5.0 (code 81, `2f851e8`); 4.4.2 (code 80, `c42674e`); 4.4.1 (code 79, `d81b8f9`); 4.4.0 (code 77, `4064a51`); 4.3.0 (code 76, stable, 2026-11-23): public `9af8b7c` on `origin/main`
+  - The last published version is **6.0.0 (code 109, stable, 2026-12-13)**; 5.9.0 (code 108, 2026-12-09), public `3596ff7`; 5.8.0 (code 107), public `e6b6a0f`; 5.7.0 (code 106), public `b5bfd8b`; 5.6.0 (code 105), public `afca4e3` (docs `e5f7690` on it); 5.5.0 (code 104, GitHub only), public `d999a62`; 5.4.0 (code 103), public `ef5e166`; 5.3.0 (code 102), public `e8d2b20`; 5.2.4 (code 101); 5.2.3 (code 100); 5.2.2 (code 99); 5.2.1 (code 98); 5.2.0 (code 97); 5.1.0 (code 96, 2026-11-30), public `7d44233`, sha256 `373a5991…47045421`; 5.0.0 (code 95, 2026-11-29); 4.8.1 (code 91, 2026-11-27), public `e5201db`, sha256 `d9827a34…d2431592`; 4.8.0 (code 89, `a8e063b`); 4.7.2 (code 87, `69142ca`); 4.7.1 (code 86, `b7c9f9e`); 4.7.0 (code 85, `d4db232`); 4.6.1 (code 84, `7c4dd9f`); 4.6.0 (code 83, `8b2c496`); 4.5.1 (code 82, `9fe45a7`); 4.5.0 (code 81, `2f851e8`); 4.4.2 (code 80, `c42674e`); 4.4.1 (code 79, `d81b8f9`); 4.4.0 (code 77, `4064a51`); 4.3.0 (code 76, stable, 2026-11-23): public `9af8b7c` on `origin/main`
     (parent ea23eb4, the privacy policy on 4.2.1), tag `v4.3.0`, *latest*, `Glassio.apk` and `Glassio-4.3.0.apk`
     (sha256 `5c97d378…e92f4241`, downloaded and compared, also through `releases/latest/download/Glassio.apk`; the
     same file is on the Streamer). 4.2.1 (code 74, `85cfac8`) before it.
@@ -2261,7 +2261,7 @@ Run `TV=<tv>:5555 tools/qa/glassqa.py <command>`; output goes to `build/qa/`.
   TV access: a dismissed USB debugging window isn't asked again without the Home button service, the Play build asks
   only when the person does until it worked once (`tv_access` file). **Backups between the two builds**
   (`data/BackupProvider.kt`, `data/Certs.kt`): each build answers at `<package>.backup` only to the other build,
-  checked by package and SHA-256 signing certificate (GitHub debug key `0c5478f7…`, Play's app signing key `ae5fe0ca…`
+  checked by package and SHA-256 signing certificate (GitHub debug key `0c5478f7…`, Play's app signing key `29e655fe…` (read from an APK Play generated: `generatedApks` API + apksigner; `ae5fe0ca…`, written first, was wrong, so a store install was refused until fixed 2026-12-12)
   from the Console and the upload key `d1d9d86b…`); the Play build's *Restore backup* takes the GitHub build's
   settings first, the GitHub build asks the Play build last. Seen: 336 of 336 settings restored from the setup's
   *Restore a backup*; the shell refused by both; QA `--ez backup_other true` (dev key) logs the other build's backup
@@ -4692,7 +4692,297 @@ Run `TV=<tv>:5555 tools/qa/glassqa.py <command>`; output goes to `build/qa/`.
   chosen app from the board, the row and the widgets over apps (`Widgets.opensApp`). Seen: a prayer widget set to Play
   Store opened it; the option in its list. English only. Add *Next prayer* and *Opens an app* nowhere in `NEW_IN` (widget
   options aren't Settings rows); the changelog names them.
-- The next release with new rows adds its own `NEW_IN` entry; bump `WhatsNew.ID` only if the tour changes. Code 103+.
+- **5.9.0 released as stable (2026-12-09, his "سوي ريليس … ورد ع المناقشه … تعليق للريدت"):** the Reddit report's fixes
+  (dock folds for the board, Down stays in the first row), *Next prayer* and *All apps* in the menu, #115's prayer
+  widget fit and *Opens an app*. Code 108. `NEW_IN` 5.9.0 (Next prayer, All apps); tour unchanged (`WhatsNew.ID` 81).
+  5 new strings in the 13 languages (`build/i18n/<lang>.320.json`, written by hand; merge 0 missing). Tests 112, lint
+  both builds, Play scan clean (only `geminiKey`). Public `3596ff7` (tree of local `beta` at `9f63472`, parent e6b6a0f),
+  tag `v5.9.0`, *latest*, both APKs (sha256 `d44bebe8…ae1376d42`, downloaded and compared, also `releases/latest`; the
+  Streamer's file). Mapping `build/mappings/5.9.0.txt`. Play: 108 sent to Alpha's review (`build/notes-5.9.0-play.txt`),
+  a copy in the Desktop folder; **managed publishing: 107 and then 108 wait for his Publish**. Replied on #115 (Rami);
+  a Reddit reply drafted for him (TheBM4N, r/cleanyourtv). Code 109+ next.
+- **Restore from the GitHub build into a Play Store install failed (2026-12-12, his report; local, not released):**
+  `Certs.PLAY` held a wrong SHA-256 for Play's app signing key, so the GitHub build refused the store-signed Play build
+  ("Backup asked by … refused" → "No backup on the TV"). The 2026-11-24 test passed only because that Play build was
+  sideloaded with the upload key. Right value read from Play's own generated APK for 108. **The check that refuses is
+  in the GitHub build**: it works once the GitHub build on the TV has the fix (next GitHub release); the Play build's
+  own copy matters only for GitHub ← Play. **Not seen on a TV** (the Streamer refused the Mac's adb key that day).
+- **Home Assistant's devices (2026-12-12, his "الدعم والتكامل الكامل مع الهوم اسست"; local, not released).** `net/HaHome.kt`
+  (the list by `/api/states`, rooms by one `/api/template`, commands by `/api/services/…`, one WebSocket that follows
+  only the entities in use with `subscribe_entities`; a command shows on the card at once, a newer one within 300 ms
+  replaces it), `ui/WidgetsHa.kt` (`HaCard`, `HaBody`, `haPicker` by kind then device, `haActions`). The link and token
+  are the doorbell's (`haUrl`, `haToken`); `CamPlayer.haTestUrl` points all of it at a test server.
+  - *Widget:* a shortcut whose job is `ha:<entity id>` (Widget store → Shortcut → *Home Assistant device*): a picture
+    per kind, name, what it does now, live. OK = its main thing (`HaHome.primary`: on / off, run a scene / script /
+    button, open / close, play / pause, lock; **never unlocks on OK**: Controls → Unlock); where ▲ ▼ change something
+    (`adjusts`: a dimmable light, a thermostat, a blind, a fan, a player's volume, a number) OK selects the card for
+    adjusting like a Hue room. Options: *Controls* (the list of everything it can do), *Name*, *Another device*.
+    Board, row, window over apps (keys wired beside `HueLight.key`).
+  - *Remote button:* job `ha:<entity id>` (Remote buttons → *Home Assistant device*; the entity is read first, so a
+    toggle goes the right way), a toast says what was done.
+  - *Menu:* row `ha` "Home" (`menuHa`, off; Add more / Smart home), a page of `haFavs`: OK the main thing, ▶ the
+    controls list, *Choose devices*.
+  - *Alerts* (`haAlerts` "id<TAB>name", `haAlertsOn`, `haAlertSec`, `haAlertChime`): a `Notice` card when a chosen
+    entity turns on in its own sense (opens, unlocks, motion, comes home; any change for sensors and event entities),
+    20 s apart at least.
+  - *From Home Assistant:* event `glassio_notify` {title, message, seconds, camera, tv} → a card (with a camera: the
+    doorbell pop-up) (`haNotify`, on); event `glassio_command` {job, tv} → one of the remote buttons' jobs or
+    "screensaver" (`haCommands`, **off**; only `JOBS`, `app:`, `input:`, `hue:`). *To it:* `sensor.glassio_<device
+    name>` posted to `/api/states` on change and every 5 min (`haTell`, off; the Play build never names the app in
+    front). The socket runs only while something needs it (`needed`).
+  - *Ask Glassio* (GitHub): action `home` ("name: on / off / 40% / 22 / open / lock…", `HaHome.tell`), told only the
+    devices chosen in Glassio (`known`: Home page, widgets, alerts). Phone page: five switches under Smart home.
+  - QA (dev key, by the QA broadcast): `--es ha_test "http://host:port|token"` (`-` ends), `--es ha_add "entity|name|size"`,
+    `--ez ha_dump true` (logs every device's name: his real ones too), `--ez widget_clear true`. Test server:
+    `build/qa/ha/fakeha.py` (aiohttp, port 8791; `/ctl?set=<id>&to=<state>`, `/ctl?fire=<event>&data=<json>`).
+  - Seen on the Streamer against the test server: seven cards on the board live; OK on a switch; a blind and a light
+    adjusted with ▲ ▼ and OK; a locked lock refusing OK; an alert card for a door; a `glassio_notify` card; a
+    `glassio_command` (recents); the sensor's states; the remote job on a switch and a scene; the menu's Home page (a
+    switch, the thermostat's list); Ask Glassio turning a switch off and a thermostat to 21. Tests and lint, both builds.
+    **Not seen: his real Home Assistant** (Glassio connects to it: the log says so; no device of his was touched), the
+    pickers on the TV, the widget's options, the row and the window over apps, the Settings rows, the phone page's
+    switches, a media player, the Play build on a TV. Not built: the lights following the screen through Home
+    Assistant, a real Home Assistant integration (HACS). New words English only; next `NEW_IN`: *Devices*, *Home in
+    the menu*, *Alerts*, *Cards from Home Assistant*, *Home Assistant runs Glassio*, *Tell Home Assistant what the TV shows*.
+- **Home Assistant, second round (2026-12-12 night, his asks: easier linking by QR, Glassio inside Home Assistant, the
+  playing notification on the phone with play / pause / off; no light sync; local, not released).**
+  - *Link by QR* (`net/HaLink.kt`; Settings → Smart home → *Link Home Assistant*, and the menu's Home page while not
+    linked): the TV finds Home Assistant by zeroconf (`_home-assistant._tcp`), shows a QR to its own phone server
+    (`/ha/link`, `/ha/callback`, answered before the page's code check, guarded by a one-time state), the phone signs in
+    on Home Assistant's own page (IndieAuth: `client_id` = the TV's address), the TV swaps the code for a token and asks
+    for a long-lived one over the WebSocket ("Glassio · <tv>", 10 years). Not found: the phone's page asks the address.
+  - *Glassio in Home Assistant* (`net/HaDevice.kt`, `haDevice`, on once linked by QR): registered through Home
+    Assistant's own `mobile_app` integration (`/api/mobile_app/registrations`, the webhook kept in `ha_device`, not a
+    `glass…` file), sensors `screen` (home / app / screensaver / off), `app`, `media` (artist, app, duration),
+    binary `playing`, sent on change and every 5 min; a 410 registers again. `notify.mobile_app_<tv>` arrives on the same
+    WebSocket (`mobile_app/push_notification_channel`, each confirmed): a card (first of `data.actions` on OK goes back
+    as `mobile_app_notification_action`), a camera pop-up, `clear_notification`, or a command when *Home Assistant runs
+    Glassio* is on: `command_media` (`media_command` play / pause / play_pause / next / previous / stop),
+    `command_launch_app`, `command_tv_off`, `command_tv_on` (TV access), `command_screensaver`, `command_job`. The event
+    `glassio_command` takes the same jobs (`tv_off`, `play`, `pause`…). The old `/api/states` sensor (`haTell`) is gone.
+    A true `media_player` entity needs a custom integration in Home Assistant (HACS): not built; told him.
+  - *What plays, on your phone* (`haLive`, `haPhones`, `haLiveWhat`): `notify.mobile_app_<phone>` with `live_update`,
+    `tag`, progress, chronometer and buttons Play / Pause, Next, TV off (actions `GLASSIO_<TV>_…`, back through the
+    event). Sent on a change of title / playing only, cleared 30 s after nothing plays. Live Activities / Live Updates
+    need Home Assistant 2026.7+, iOS 17.2+ / Android 16+ (from the research; older ones show a plain notification).
+  - *Review's 15 points fixed:* the new `ha*` choices never sync (only link and token); a parked echo no longer paints
+    over a newer state; alarm `triggered` alerts; Glassio's own windows never count as the app in front; `tell` uses the
+    right services (vacuum, lawn mower, valve) and a domain toggle for a device not followed; commands of another kind
+    for one device both go; one thread asks what to follow; a wrong token is retried when changed; the controls list is
+    built after a fresh read (`haControls`); device names never translated (`HaHome.raw`); the alert's log names only
+    the kind; a card being adjusted lets go when it leaves.
+  - QA: `build/qa/ha/fakeha.py` now also plays the sign-in, the registration, the webhook and the push channel
+    (`/ctl?push=<json>`); dev hook `--ez ha_link true` logs the link's address.
+  - Seen on the Streamer against the test server: the link from a phone's side (curl following the redirects: sign-in
+    → "Glassio is linked" → a 10-year token asked → registered), the Settings rows and the QR window on the TV (his Home Assistant found by itself; not scanned), the four sensors (screensaver / app with Electric Eel
+    / a song's title, artist, app), a pushed notification's card and its OK sending the action back, `command_job`
+    recents, the live notification's payload for a pretend song, the phone's Play / Pause button event. Tests and lint.
+    **Not seen: his real Home Assistant and a real phone** (the sign-in page, the device page there, the Live
+    Activity itself), `command_tv_off` / `tv_on`, the play build on a TV.
+    134 + 3 new strings translated into the 13 languages (`build/i18n/<lang>.330/331.json`).
+    Next `NEW_IN`: *Link Home Assistant*, *Glassio in Home Assistant*, *What plays, on your phone* (instead of *Tell Home
+    Assistant what the TV shows*).
+- **The phone's remote and the playing title's picture (2026-12-12 night, his asks; local, not released).**
+  - *Remote* (`net/TvRemote.kt`): a page the TV's own page server gives at `/remote?k=<its own code>` (kept in `ha_device`;
+    the code opens the remote and nothing else), laid out as the remote he uses in Home Assistant (his screenshot): Back
+    chevron, the TV's name, power; a touch pad (a swipe = arrows, one per 46 px of the finger's way, a tap = OK); volume
+    down / mute / up; play-pause, Back (large), Home. Buttons come back as `/api/remote?k=…&key=…` (`TvRemote.key`):
+    arrows and OK by the Home button service's D-pad actions (Android 13+; else TV access where it worked), Back by the
+    service, Home = Glassio, play as the TV's media key, volume as the remote's own keys through TV access (else the TV's
+    own volume), power: awake → sleep, asleep → wake (TV access). Ways in: a tap on the phones' live notification
+    (`haLiveRemote`, on: `url` + `clickAction`), Settings → Smart home → *Remote on your phone* (QR). QA: `--ez remote_url
+    true` logs its address; the QA broadcast takes `pref_unset` now.
+  - *Picture* (`haLiveArt`, on): the notification's `image` / `icon_url` = the session's own https artwork address, else
+    the artwork bitmap served by the TV at `/ha/art/<random>.jpg` (one at a time, home network only).
+  - Seen on the Streamer (test HA server): the notification for his playing Electric Eel video carried YouTube's still
+    and the remote's link; the page at a phone's size beside his screenshot; Down / Right / Left moved Glassio's
+    selection (carousel → dock → next app → back); a wrong code 403. **Not seen:** a real phone (touch pad by finger,
+    whether Home Assistant's app shows the picture inside the Live Activity itself or only in the notification, iOS
+    opening an http link), the bitmap path (`/ha/art`), arrows inside another app, OK, Back, Home, play, power; volume
+    answered ok but the Streamer's own volume number never changes (the TV set's volume: not measurable here).
+    12 new strings in the 13 languages (`<lang>.332/333.json`). Next `NEW_IN`: *Remote on your phone*.
+- **Home Assistant, third round, and Projectivy plugins (2026-12-12 evening, his asks from his own phone; local, not released).**
+  - *What his iPhone showed and why* (Home Assistant's documents, read by an agent): a Live Activity's title is fixed when it
+    starts, a running timer takes the message's line, and it draws no picture (an icon and colours only); a tap opens `url`: a
+    path inside Home Assistant opens in its app, a web address in the browser. So `HaDevice.live`: the title is the film's /
+    song's own name (another title ends the activity and starts one), paused = no timer + "Paused", the timer counts to a
+    fixed moment (`when` absolute), colours from the artwork (`haLiveColor`: `background_color`, `progress_bar_color`), an icon
+    by app, sent again 8 s after a change and every minute while playing, ended when nothing plays (6 s), after 5 min paused,
+    at screen off, and once at start when a notification was left up. Empty `haPhones` = every phone.
+  - **Message ids on Home Assistant's socket must rise.** The push channel and the phone-button subscription used fixed ids 4
+    and 5 after the entities' id 10: a real Home Assistant refused both ("id_reuse"), so no notification, command or phone
+    button reached the TV once any device was followed (the pretend server never checked). Now `nextId` under one lock
+    (`sendNew`), and a refused request is logged.
+  - *The remote inside Home Assistant* (`net/HaDash.kt`, `haDash` on, `haRemoteView` auto / touch / buttons): Glassio writes a
+    dashboard "<TV's name>" (`/glassio-<slug>`) over the WebSocket (`lovelace/dashboards/create`, `lovelace/config/save`; an
+    admin's token): view `touch` = the TV's remote page in a Webpage card (http only: a browser refuses it inside an https
+    Home Assistant), view `buttons` = 15 buttons that call `notify.mobile_app_<tv>` with `command_key` (works over https and
+    away). Only with `haDevice` + `haCommands`; a refusal rests 6 h. Linking by QR turns on `haDevice`, `haLive`, `haCommands`.
+    The page inside a frame drops the safe-area insets (an iPhone gives a frame the whole screen's: wide empty bands, his photo).
+  - *Review's nine points fixed* (a second reader): artwork kept by title (a session gives a new bitmap each reading: the
+    notification went out every 2 s), other Glassio TVs' live notifications ignored, the name registered with (`ha_device`
+    `name`, ASCII) used for the notify action and the dashboard, `PhoneHost.base` (no timer reset, the TV's address of now),
+    Play: the accessibility service presses nothing for the remote (TV access only).
+  - Tested against a **real Home Assistant 2026.12.2 run on the Mac** (pip, scratchpad; stopped after): registration, the four
+    sensors, the dashboard written and both views seen in a browser at a phone's size, a button's notify call reaching the TV
+    ("command key"), and against the pretend server the notification's fields playing and paused. **On his own Home Assistant
+    the dashboard was written during these tests** (the default; he saw it on his phone). Not seen: his phone after the fixes
+    (he was told to try), colours' format on a real phone, Android.
+    **While his phone test ran, Glassio pointed at my test server for some minutes** (`ha_test` is in memory): his "it doesn't
+    go back to playing" may have been that. Don't use `ha_test` while he is trying things himself.
+  - #148 (a TCL, 5.9.0: `RejectedExecutionException` in sync's discovery after its pool was shut): `runCatching` round
+    `pool.execute` in `PeerSync`. #146 (match alerts Off kept sounding with a second Matches widget): `LiveAlerts.set` writes
+    every widget of the kind. Neither seen on a TV; nothing posted.
+  - **Projectivy wallpaper plugins** (`data/PjPlugins.kt`): Glassio hosts them (service action
+    `tv.projectivy.plugin.WALLPAPER_PROVIDER`, the call written by hand on the binder, none of Projectivy's classes compiled
+    in; `<queries>` for the action). A plugin's pictures are a Photos source (`photoSource` "pj:<uuid>", listed by
+    `Photos.sources`), its videos a collection (`saverSources` holds the same key); Settings → Background & screensaver →
+    *Wallpaper plugins* (per plugin: pictures as the background, videos among the videos, its settings, Try it). Only the timed
+    event is sent; Lottie / animated drawables / colours left out; a plugin that answers Projectivy alone, or grants its files
+    to Projectivy's package, can't work. Addresses with a scheme (`content://`) stay as they are (`CustomBackground.uri`,
+    `firstLive`). QA: `--ez pj_test true`. Seen on the Streamer with the author's two plugins (installed for the test and left
+    there): Daily Photos' picture as the background, an Overflight video playing as the background (100 videos listed). Not
+    seen: the Settings page's rows on the TV, the screensaver with a plugin's videos, other plugins, the play build.
+  - **A restore that failed, and a backup deleted by my own command** (`full_backup` ran twice at once: a broken zip; the `rm`
+    was chained after the restore without checking it). Put back by hand: `saverSources` from the 2026-11-30 copy (pixabay,
+    apple, amazon, jetson, robin: **12 days old**, he was told), `photoSource` favs, `idleSeconds` 30; `bgMode` / `bgVideos` he
+    was changing himself at that minute (left alone). Never delete a copy before the restore's own log line says it worked;
+    one `full_backup` at a time. And a `dump_prefs` grep printed his whole settings into my output once (a regex that didn't
+    stop): read one key with `grep -o "key=[^,}]*"` only.
+- **Sofadrop and buttons over a plugin's picture (2026-12-12 evening, his ask; local).** Sofadrop (`com.rfmarcos.sofadrop`,
+  closed source, installed on the Streamer at his ask) gives 40 film / series wallpapers with the logo and details drawn in,
+  each with `source` = the title's TMDB page and often `actionUri` = an `intent:` to its trailer in a YouTube app; its first
+  answer after an install is empty (it is still making them). `PluginHeroButtons` in `ui/Hero.kt` (`pluginButtons`, on; his second ask: "like our own"): over a plugin's
+  picture, above the dock on the left (above the Continue Watching cards when there are some), **the carousel's own buttons**
+  (`HeroButtons`, one focus target, ◀ ▶ along them): *Play* (the title opened as Glassio opens titles: TMDB page → details
+  and IMDb id by `PjPlugins.item` → `NuvioLaunch.open`; needs the TMDB token; else the plugin's action), *+* (the Library),
+  *Trailer* (Glassio's own player over the whole screen as the Library's; in the Play build or with none found, the
+  plugin's action), the sliders (the plugin's settings), the arrow last (next picture). Past the row's ends the picture changes, as the
+  carousel's block: ▶ on the arrow the next, ◀ on the first button the one before (`Photos.back`). The trailer plays in the
+  home screen's own trailer player (`TrailerLayer` is composed over your own background while a "plugin:" trailer plays; key
+  "plugin:<title>"; it stops with its picture): the Library's overlay player isn't drawn on the home screen (black, sound
+  only: his report). Seen on the Streamer: the row at the picture's writing line, the arrow last, a trailer started by him
+  playing in its window with Arabic subtitles. They take the dock's Up; Up from them is the menu. `Photos.Photo`
+  carries `action` and `link` (`photoLast` has five fields now). Seen on the Streamer: the three buttons over a Sofadrop
+  picture; he pressed Trailer himself (Electric Eel opened it). Not pressed by me: Play, ⚙. Not built: the plugin's refresh
+  broadcast (plugins send it to Projectivy's package), card-focused events (a wallpaper for the selected title), buttons over a
+  plugin's video. No Settings row for `pluginButtons` yet.
+- **Plugin review's fixes, the remote's ticks, the carousel's Comfortable layout, Home Assistant in the setup (2026-12-12 night; local, not released).**
+  - *Review of the plugin host (a second reader), fixed:* the buttons' title is kept with its picture (never the one before: Play
+    and + acted on the old film until TMDB answered) and a plugin trailer stops with its picture; `PjPlugins.open` drops a
+    selector, refuses file / content / installer intents and anything that isn't another app's exported screen; a plugin's
+    file is copied with 40 MB and 30 s at most (`PjPlugins.timed`), its copy used ten minutes; a plugin that failed isn't asked
+    for three minutes and its last answer is used; `list()` asks the system every five seconds at most; a plugin's settings
+    opened from Glassio ask its pictures anew when Glassio is back (`settingsOpened`, `resumed`, `rev` in Photos' key); content
+    videos get thumbnails; Collections counts plugins; Down from the buttons goes to the Continue Watching cards; the buttons
+    stay (arrow, settings) over a picture with no title; *Buttons over its pictures* row in Wallpaper plugins.
+  - *Phone remote:* a tick under the finger (`navigator.vibrate`; on an iPhone the tick of a hidden switch control, iOS 18+),
+    a ring where OK was tapped, an arrow for each step, a finger left down after a swipe repeats that arrow, volume repeats tick.
+    The page's script checked with `node --check`. **Not tried on a phone.**
+  - *Carousel → Layout* (`heroLayout` compact / comfortable; Settings → Carousel, the menu's Background page): Comfortable =
+    `ComfortInfo` in `ui/Hero.kt`: the logo larger, one line (TMDB mark + score, year, age rating in a box, release date of an
+    upcoming title, runtime or seasons, genres, a Watching / Watched / Next up badge), the synopsis, the cast with pictures,
+    *Available on* with the services' logos. `data/TitleExtras.kt`: one TMDB request a title (credits, age ratings, watch
+    providers; the person's token; a week). Its options are the ones a wallpaper plugin he uses has, in its order (read from
+    that app's own resource names, none of its code): `comfyStyle` (Complete / Logo only / Backdrop only), `comfyPos` (six
+    places and Rotating: by the title's key), `comfyRating/Year/Cert/Release/Runtime/Genres/Watched`, `comfySynopsis` (4 / 2 /
+    8 / off), `heroCast`, `heroCastPhotos` (together / each / names only; initials without a photo), `heroServices`,
+    `heroServicesMine` (only apps on this TV, matched by name). Comfortable always has the Play + Next buttons. Not done from
+    that list: shading in the picture's colour, several rating sources (IMDb, Trakt…), logo and synopsis language, a custom
+    position, the list a title came from.
+  - *The menu's Background page with Titles chosen* now has the carousel's rows (`carouselMenuRows` in SideMenu.kt, a function
+    of its own: the menu's composable was past the JVM's method size): Layout, Comfortable's rows or the compact ones, buttons,
+    +, Trailer, look, shade, autoplay, every, gallery, title as, where, transition, hide during trailers, Next slide, logo
+    size, Home goes to the first slide.
+  - *Setup's Keys page:* a *Home Assistant* pill (✓ when linked) opens the QR link window.
+  - Seen on the Streamer: Comfortable on two titles (logo, score with TMDB's mark, year, age rating, runtime / seasons, genres,
+    synopsis, four faces and names, services' logos), the menu's page with the new rows (he was in it himself; he had set
+    Comfortable on). Tests, lint (github), both flavors build. **Not seen:** the positions, styles, cast photo modes, Only my
+    platforms, the Settings sub-page, the setup's pill, the plugin fixes on the TV, the remote on a phone. New words English
+    only. Next `NEW_IN`: *Layout*, *Comfortable's look*, *Buttons over its pictures*.
+- **Comfortable, his next list (2026-12-12 night, local):** the cast is three at most with larger faces (24); services listed
+  once (TMDB lists a service per plan and per reseller: "… with Ads" folded into its service, "… Channel" entries left out);
+  *IMDb rating* (`comfyImdb`, from Cinemeta, no key) and *Trakt rating* (`comfyTrakt`, Glassio's own Trakt app id) beside
+  TMDB's (`TitleExtras.loadScores`); *Shade strength* (`shadeStrength` 50-150 %) and *Shade colour* (`shadeTint`: each
+  picture's own dark colour, in the baked page only: Apple TV and Fade animations; the Slide animation's overlay and the
+  glass during a slide stay black) through `Scrims.strength` / `tint` / `black()` (both in `Scrims.key`; the slide shaders'
+  `side` / `bottom` uniforms are the strength now). The menu's Titles page also has Animation, Dots, Picture quality and
+  *Details and synopsis language*. Seen on the Streamer: three faces, one Netflix logo, Trakt's score beside TMDB's (IMDb's
+  was empty for both 2026 titles on screen; Cinemeta answers 8.4 for an older film), a stronger tinted shade. A slide's frames
+  with the tinted shade were not measured (the tint is worked out once per baked page).
+- **The day's code reviewed again and the web searched (2026-12-12 night; two read-only readers, one researcher; local).** Fixed:
+  - *Remote:* keys through TV access run on one thread in order, nothing more taken while three wait; the page gives a request
+    up after 3 s and drops a key that waited 1.5 s (a TV away for a minute got every key at once, power too); everything held
+    is let go on a second press, when the page is hidden or loses focus; *New remote code* (Smart home; `TvRemote.newCode`).
+  - *Home Assistant:* a refused registration is asked again after 30 s doubling to 30 min (it was every second and filled
+    the log); a notification only starts with something playing (a song left paused put "Paused" on every phone at each
+    start); a clear that reached no phone is tried again (five times); the artwork's address no longer holds the phone page's
+    closing time off; the dashboard is taken out when its switches go off; a typed address with control characters refused.
+  - *Carousel:* Comfortable's synopsis takes the lines its box has left (5, 6 at the top; one fewer with large text) — *Full* is
+    *Long (as many as fit)*; top positions start at 50 (clear of the top bar and island); the menu's Animation, gallery,
+    where and transition rows call `ownPerf`; `TitleExtras` kept by country, `external_ids` for a series' IMDb id, a missing
+    score not asked again for an hour; the shades' pictures kept per strength without a lock; a plugin's picture is copied to
+    a name of its own each time ("<address>-<when>": the same name with another picture never showed).
+  - *From the research:* IMDb's score is left out of the Play build (IMDb's data is for non-commercial use); "Where to watch:
+    JustWatch" beside TMDB's notice in About and on the services' row (TMDB requires the credit).
+  - **Known and left** (told him): the iPhone's tick is the switch trick, which Apple closed in iOS 26.5; a Live Activity
+    shows no picture or buttons and ends after 8 hours (Home Assistant's documents); an http page can't be framed in an https
+    Home Assistant and Chrome 142+ asks for local-network permission (the buttons view is the default there); the remote's
+    code is in the dashboard's page (any Home Assistant user can read it) and the phone page stays on while the remote is in
+    use; two TVs with one name share a notify name; *Shade colour* is only in the baked page (the glass during a slide and
+    the Slide animation stay black), the dots' glass ignores the strength; Rotating moves the block when the title changes,
+    before the fade; plugins' refresh broadcast, the colour wallpaper type and card events are not hosted.
+  - Tests really ran (56, 0 failures), lint, both flavors. Seen on the Streamer: the final build's carousel (release date,
+    initials for a face with no photo), the remote's page (200) and a wrong code (403). Not seen: every other fix (from the code).
+- **His two answers (2026-12-12 night, local):** IMDb's score is the GitHub build's only (`comfyImdb` reads off in the Play
+  build, so nothing is asked of Cinemeta there). Wallpaper plugins: the refresh broadcast is taken (`PjPlugins.UPDATED`, a
+  receiver registered in `GlassApp`, exported: for a plugin in use its list is asked anew, at most every ten seconds; a plugin
+  that sends it to Projectivy's package alone never reaches Glassio) and a plain colour (type 5) shows as a picture of that
+  colour ("color:<text>" → a small file in `Photos.local`). Seen on the Streamer: three broadcasts sent by adb (two for
+  Sofadrop's id, one for an unknown id) → one "asked anew" line. Not seen: a real plugin's own broadcast, a colour wallpaper
+  (no plugin here gives one).
+- **Phone remote, his photos (2026-12-12 night, local):** the TV's name at the top is where words are typed (a tap opens the
+  phone's keyboard; added letters go as `key=text&t=…`, removed ones as `del`, the keyboard's key as `enter`; `TvRemote.type`:
+  plain Latin through the shell's `input text`, anything else by the TV's clipboard and the paste key; needs TV access; never
+  logged; typed keys are never dropped from the page's queue); the direction marks and the tap's ring are red; an iPhone's
+  tick on the pad comes from `touchend` / `click` on the pad (he had it on the buttons only); *A tap opens* has *Whole screen
+  (the TV's own page)* (`haRemoteView` "page": the notification opens the TV's page, nothing of Home Assistant's round it; at
+  home only). **His `haRemoteView` was set to "page" at his ask.** The page's script passes `node --check`; the page answers
+  with its field; the typing route answered for empty words. **Not tried: typing into a field on the TV, a phone.**
+  **The install for this was done while Electric Eel was in front (he was watching): Glassio came over it. The check printed
+  the app in front and the script went on: a script that installs must stop when Glassio isn't in front.**
+- **Interactions and UI review of the day (2026-12-13, two read-only readers; local; built, NOT installed: he was watching
+  Electric Eel).** Fixed:
+  - *Menu:* 56 requesters (the Titles page with Comfortable has 42 rows; past 40 the last rows shared one); *Next slide* first.
+  - *Settings:* Carousel → *Layout* first in Title & info, the Compact-only rows (chips, genres, synopsis rows, Buttons) hidden
+    in Comfortable; Comfortable's page hides what doesn't count (other styles, cast photos without cast, my platforms without
+    services) and says once when the TMDB key is missing; *Cast* a switch, *TMDB rating*. Smart home's Home Assistant rows are
+    *Link Home Assistant* and four pages (*Devices*, *Alerts and cards*, *This TV in Home Assistant*, *What plays, on your
+    phone*), the webhook rows under *Tell Home Assistant* (it was one list of 17-27 rows).
+  - *Comfortable:* its block starts at 58 with a 260 box (its buttons stood 24 lower than Compact's, into the dots with a tall
+    dock); a film in progress shows its percent and bar; TMDB's mark only beside TMDB's own score; larger IMDb / Trakt marks.
+  - *Plugins:* the buttons of a title's picture stand there before its details are back (they came one by one under the
+    selection: OK hit the plugin's settings); a favourite of a plugin's picture is known by its address (the copy's name has a
+    time in it); a plugin key on a TV without the plugin shows Bing's pictures; the place line keeps out of the buttons' corner.
+  - *Shades:* strength and colour count only with Title backdrops (your own background's shades are as before).
+  - *Sync and theme codes:* `shadeStrength`, `shadeTint`, `heroLayout`, `comfyStyle`, `comfyPos`, `comfySynopsis`, `heroCast`,
+    `heroCastPhotos`, `heroServices` are look keys, appended at the end of `ThemeCode.TABLE` (words at the end of `WORDS`).
+  - *Home Assistant:* *Cards from Home Assistant* alone no longer keeps a connection open (doorbell-only users got a second one).
+  - *Remote:* a touch on the pad closes the keyboard; "The TV doesn't answer" when it doesn't.
+  - Left: Rotating / right positions (no shade on the right, the block moves before the fade), the top-left position under
+    pinned widgets, the window-size trailer's place over a plugin picture, the phone page revived by the remote's address,
+    the Titles page's length (he asked for more rows there), HaLink's phone pages in English, landscape on the remote.
+  - Tests ran (0 failures), lint, both flavors. Not seen on the TV.
+- **6.0.0 (code 109), stable (2026-12-13, his "سوي ريليس", "الرقم يصير 6.0.0"):** everything since 5.9.0 (Home Assistant: QR
+  link, devices, alerts, the TV as a device, the live notification, the dashboard; the phone remote with typing; Comfortable
+  layout, shades, the menu's carousel rows; Projectivy wallpaper plugins and their buttons; the backup certificate; #146 #148).
+  `NEW_IN` 6.0.0 (10 rows), the tour's middle pages replaced (*Home Assistant*, *A remote on your phone*, *The carousel,
+  comfortable*; "Welcome to Glassio 6"; `WhatsNew.ID` 82). 106 new strings in the 13 languages by four agents
+  (`build/i18n/<lang>.340.json`, 0 missing). Tests (both builds, forced run), lint (both), Play scan clean (the Play dex still
+  holds the IMDb request's code, never run there: `comfyImdb` reads off). Mapping `build/mappings/6.0.0.txt`. The release file
+  was installed on the Streamer under his Electric Eel video (not opened): version 6.0.0, service bound, no crash. **Not seen on
+  screen: the new tour pages, the languages.** Code 110+ next.
+- The next release with new rows adds its own `NEW_IN` entry; bump `WhatsNew.ID` only if the tour changes.
 - Title links, not done or not seen:
   - He must look at the TV: the apps block screenshots, so that Apple TV and Netflix land on the title's page (and
     not their home or a profile picker) is only known from the intent in front.

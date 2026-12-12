@@ -494,7 +494,7 @@ private fun KeysPage(app: GlassApp, onNext: () -> Unit) {
     // (Lower than the other pages' titles: the page holds a code, five keys and their words, and must fit a 1080p screen.)
     Text(com.glasslauncher.tv.data.I18n.tr("Keys"), color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.Light)
     Spacer(Modifier.height(4.dp))
-    Text("Free keys for more of Glassio. All optional: you can add them later in Settings", color = Color.White.copy(alpha = 0.6f), fontSize = 14.sp, textAlign = TextAlign.Center)
+    Text("Free keys for more of Glassio, and your smart home. All optional: you can add them later in Settings", color = Color.White.copy(alpha = 0.6f), fontSize = 14.sp, textAlign = TextAlign.Center)
     Spacer(Modifier.height(20.dp))
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(36.dp)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(160.dp)) {
@@ -516,6 +516,14 @@ private fun KeysPage(app: GlassApp, onNext: () -> Unit) {
                         dialog = TextEntry("${k.name} key", k.get(), k.hint, getUrl = k.url) { v -> k.set(v.trim()); rev++ }
                     }
                 }
+                // Home Assistant, linked as in Settings → Smart home: a code for the phone, its own sign-in page, no typing.
+                Pill((if (com.glasslauncher.tv.net.HaHome.ready(app)) "✓ " else "") + "Home Assistant", primary = false, modifier = Modifier, plain = true, small = true, onFocus = { focus = keys.size }) {
+                    val link = com.glasslauncher.tv.net.HaLink
+                    val u = link.begin(app)
+                    if (u == null) toast(app, "The TV has no network address")
+                    else dialog = QrCodeDialog("Link Home Assistant", u, link.status, "Your phone opens Home Assistant's own sign-in page. This closes by itself.", progress = true,
+                        onGone = { link.end(app); rev++ })
+                }
             }
             Spacer(Modifier.height(12.dp))
             val k = keys.getOrNull(focus)
@@ -523,6 +531,10 @@ private fun KeysPage(app: GlassApp, onNext: () -> Unit) {
                 Text(k.what, color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, lineHeight = 16.sp)
                 Spacer(Modifier.height(3.dp))
                 Text(if (k.get().isNotBlank()) "Saved on this TV" else "OK: where to get it (a QR code) and where to type it", color = Color.White.copy(alpha = 0.45f), fontSize = 11.sp)
+            } else if (focus == keys.size) {
+                Text("Your home's devices as widgets and remote buttons, alerts, this TV inside Home Assistant, and what plays on your phone with a remote", color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, lineHeight = 16.sp)
+                Spacer(Modifier.height(3.dp))
+                Text(if (com.glasslauncher.tv.net.HaHome.ready(app)) "Linked" else "OK: scan a code with your phone and sign in. Nothing to type", color = Color.White.copy(alpha = 0.45f), fontSize = 11.sp)
             }
         }
     }

@@ -7,10 +7,10 @@ import androidx.compose.runtime.mutableIntStateOf
  * Every launcher option lives here. Reads touch a Compose state counter, so any composable that
  * reads a property recomposes automatically when a setter bumps it.
  */
-val MENU_KEYS = listOf("library", "search", "sliders", "phone", "gear", "wifi", "bluetooth", "theme", "camera", "saver", "background", "recents", "inputs", "trailer", "profile", "sleep", "widgets", "vpn", "clean", "ask", "apps")
+val MENU_KEYS = listOf("library", "search", "sliders", "phone", "gear", "wifi", "bluetooth", "theme", "camera", "saver", "background", "recents", "inputs", "trailer", "profile", "sleep", "widgets", "vpn", "clean", "ask", "apps", "ha")
 /** The menu's order on a new TV. */
 val MENU_DEFAULT = listOf("profile", "inputs", "library", "apps", "search", "widgets", "camera", "sliders", "phone", "sleep", "recents", "gear", "wifi", "bluetooth", "saver", "trailer", "theme", "background", "vpn", "clean", "ask")
-val MENU_NAMES = mapOf("library" to "Library", "sliders" to "Glassio settings", "gear" to "Android settings", "wifi" to "Wi-Fi", "bluetooth" to "Bluetooth",
+val MENU_NAMES = mapOf("library" to "Library", "ha" to "Home", "sliders" to "Glassio settings", "gear" to "Android settings", "wifi" to "Wi-Fi", "bluetooth" to "Bluetooth",
     "theme" to "Themes", "camera" to "Camera", "saver" to "Screensaver", "background" to "Background", "recents" to "Recent apps", "inputs" to "Inputs", "trailer" to "Trailer", "search" to "Search", "profile" to "Profile", "phone" to "Manage from phone", "sleep" to "Sleep timer", "widgets" to "Widgets", "vpn" to "VPN", "clean" to "Clean and speed up", "apps" to "All apps") +
     (if (Store.PLAY) emptyMap() else mapOf("ask" to "Ask Glassio"))
 
@@ -558,6 +558,35 @@ class Settings(private val ctx: Context) {
 
     /** Buttons under the title: apple (Play + round Next, like Apple TV) | play (Play only, when selected) | hidden */
     var heroButtons: String get() = s("heroButtons", "apple"); set(v) = putS("heroButtons", v)
+    /** The carousel's writing: "compact" (as it always was) or "comfortable" (a larger logo, one line of facts, the synopsis, the cast with their pictures, the services it is on). */
+    var heroLayout: String get() = s("heroLayout", "compact"); set(v) = putS("heroLayout", v)
+    var heroCast: Boolean get() = b("heroCast", true); set(v) = putB("heroCast", v)
+    var heroServices: Boolean get() = b("heroServices", true); set(v) = putB("heroServices", v)
+    // The Comfortable layout's own choices, in the order they stand on screen (as the wallpaper plugin he showed has them).
+    /** What stands over the picture: "full" (logo, facts, synopsis, cast, services), "logo" (the logo alone), "backdrop" (nothing but the buttons). */
+    var comfyStyle: String get() = s("comfyStyle", "full"); set(v) = putS("comfyStyle", v)
+    /** Where the writing stands: tl / cl / bl / tr / cr / br, or "rotate" (each title in another of them). */
+    var comfyPos: String get() = s("comfyPos", "cl"); set(v) = putS("comfyPos", v)
+    var comfyRating: Boolean get() = b("comfyRating", true); set(v) = putB("comfyRating", v)
+    /** More scores beside TMDB's: IMDb's (from Cinemeta, no key) and Trakt's. */
+    /** (Not in the Play build, his decision 2026-12-12: IMDb's data is for non-commercial use.) */
+    var comfyImdb: Boolean get() = !Store.PLAY && b("comfyImdb", false); set(v) = putB("comfyImdb", v)
+    var comfyTrakt: Boolean get() = b("comfyTrakt", false); set(v) = putB("comfyTrakt", v)
+    /** The carousel's shades: how dark (50-150 %), and black or in each picture's own dark colour. */
+    var shadeStrength: Int get() = i("shadeStrength", 100); set(v) = putI("shadeStrength", v.coerceIn(40, 150))
+    var shadeTint: Boolean get() = b("shadeTint", false); set(v) = putB("shadeTint", v)
+    var comfyYear: Boolean get() = b("comfyYear", true); set(v) = putB("comfyYear", v)
+    var comfyCert: Boolean get() = b("comfyCert", true); set(v) = putB("comfyCert", v)
+    var comfyRelease: Boolean get() = b("comfyRelease", true); set(v) = putB("comfyRelease", v)
+    var comfyRuntime: Boolean get() = b("comfyRuntime", true); set(v) = putB("comfyRuntime", v)
+    var comfyGenres: Boolean get() = b("comfyGenres", true); set(v) = putB("comfyGenres", v)
+    var comfyWatched: Boolean get() = b("comfyWatched", true); set(v) = putB("comfyWatched", v)
+    /** "4" (normal), "2" (short), "8" (full), "off". */
+    var comfySynopsis: String get() = s("comfySynopsis", "4"); set(v) = putS("comfySynopsis", v)
+    /** The cast's pictures: "grouped" (together before the names), "each" (each before its name), "none" (names only). */
+    var heroCastPhotos: String get() = s("heroCastPhotos", "grouped"); set(v) = putS("heroCastPhotos", v)
+    /** Only the services whose app is on this TV. */
+    var heroServicesMine: Boolean get() = b("heroServicesMine", false); set(v) = putB("heroServicesMine", v)
     var dotsMax: Int get() = i("dotsMax", 7); set(v) = putI("dotsMax", v.coerceIn(3, 20))
     /** Trailers: a Trailer button next to Play (Apple TV buttons). */
     var trailerButton: Boolean get() = !Store.PLAY && b("trailerButton", true); set(v) = putB("trailerButton", v)
@@ -986,6 +1015,38 @@ class Settings(private val ctx: Context) {
     var nuvioPush: Boolean get() = b("nuvioPush", false); set(v) = putB("nuvioPush", v)
     /** The key Home Assistant sends with Nuvio's controls (X-Relay-Token), port 9091. */
     var nuvioToken: String get() = s("nuvioToken", ""); set(v) = putS("nuvioToken", v.trim())
+    /** Home Assistant's devices ([com.glasslauncher.tv.net.HaHome]): the ones on the menu's Home page (entity ids, in order). */
+    var haFavs: List<String> get() = list("haFavs"); set(v) = putList("haFavs", v)
+    /** The menu's Home row. */
+    var menuHa: Boolean get() = b("menuHa", false); set(v) = putB("menuHa", v)
+    /** A card when one of these changes: "entity id<TAB>name to show" lines. */
+    var haAlerts: List<String> get() = list("haAlerts"); set(v) = putList("haAlerts", v)
+    var haAlertsOn: Boolean get() = b("haAlertsOn", true); set(v) = putB("haAlertsOn", v)
+    var haAlertSec: Int get() = i("haAlertSec", 10); set(v) = putI("haAlertSec", v.coerceIn(5, 60))
+    var haAlertChime: Boolean get() = b("haAlertChime", true); set(v) = putB("haAlertChime", v)
+    /** Home Assistant's event glassio_notify shows a card on this TV. */
+    var haNotify: Boolean get() = b("haNotify", true); set(v) = putB("haNotify", v)
+    /** Home Assistant's event glassio_command runs one of the remote buttons' jobs on this TV. */
+    var haCommands: Boolean get() = b("haCommands", false); set(v) = putB("haCommands", v)
+    /** This TV is a device in Home Assistant (its Mobile App integration): sensors of what it shows and plays, and notify.mobile_app_<tv>. Turned on by linking with the QR code. */
+    var haDevice: Boolean get() = b("haDevice", false); set(v) = putB("haDevice", v)
+    /** What plays on the TV as a live notification on the phones chosen ([haPhones]: Home Assistant's notify.mobile_app_… names). */
+    var haLive: Boolean get() = b("haLive", false); set(v) = putB("haLive", v)
+    var haPhones: List<String> get() = list("haPhones"); set(v) = putList("haPhones", v)
+    /** "media": songs and anything with a length (films, episodes, videos); "all": whatever an app reports as playing. */
+    var haLiveWhat: String get() = s("haLiveWhat", "media"); set(v) = putS("haLiveWhat", v)
+    /** The picture of what plays (a film's poster, a song's artwork) goes with the phones' notification. */
+    /** A tap on the phones' notification opens the TV's remote ([com.glasslauncher.tv.net.TvRemote]). */
+    var haLiveRemote: Boolean get() = b("haLiveRemote", true); set(v) = putB("haLiveRemote", v)
+    /** The live notification takes the picture's own colour (an iPhone draws no picture in it). */
+    var haLiveColor: Boolean get() = b("haLiveColor", true); set(v) = putB("haLiveColor", v)
+    /** The TV's remote as a dashboard inside Home Assistant ([com.glasslauncher.tv.net.HaDash]). */
+    var haDash: Boolean get() = b("haDash", true); set(v) = putB("haDash", v)
+    /** Which of the dashboard's views a tap opens: "auto" (the touch pad by http, the buttons by https), "touch", "buttons". */
+    var haRemoteView: String get() = s("haRemoteView", "auto"); set(v) = putS("haRemoteView", v)
+    /** Play / Trailer / settings buttons over a wallpaper plugin's picture of a film or series ([com.glasslauncher.tv.ui.PluginButtons]). */
+    var pluginButtons: Boolean get() = b("pluginButtons", true); set(v) = putB("pluginButtons", v)
+    var haLiveArt: Boolean get() = b("haLiveArt", true); set(v) = putB("haLiveArt", v)
     var haDoorbellEntity: String get() = s("haDoorbellEntity", ""); set(v) = putS("haDoorbellEntity", v.trim())
     var doorbellSec: Int get() = i("doorbellSec", 20); set(v) = putI("doorbellSec", v.coerceIn(5, 300))
     var cameraCornerSec: Int get() = i("cameraCornerSec", 30); set(v) = putI("cameraCornerSec", v.coerceIn(0, 600))
