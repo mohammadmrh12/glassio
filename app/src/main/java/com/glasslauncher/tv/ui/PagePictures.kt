@@ -243,6 +243,7 @@ private fun bakeBackdropAt(src: ImageBitmap, w: Int, h: Int, hScrim: Boolean, sm
     if (hScrim && !Scrims.sideOff) c.drawRect(0f, 0f, w * 0.62f, h.toFloat(), p)
     p.shader = android.graphics.LinearGradient(0f, h * 0.58f, 0f, h.toFloat(), ink and 0xFFFFFF, Scrims.black(0xCC, ink), android.graphics.Shader.TileMode.CLAMP)
     if (!Scrims.bottomOff) c.drawRect(0f, h * 0.58f, w.toFloat(), h.toFloat(), p)
+    Scrims.over(c, w, h, ink, corner = hScrim, low = true)
     // Fully covered: marked opaque, so it is drawn without blending.
     out.setHasAlpha(false)
     return immutable(out).asImageBitmap()
@@ -264,7 +265,9 @@ internal fun withSideShade(page: ImageBitmap): ImageBitmap {
     val src = page.asAndroidBitmap()
     val out = src.copy(android.graphics.Bitmap.Config.ARGB_8888, true)
     android.graphics.Canvas(out).drawBitmap(Scrims.side.asAndroidBitmap(), null, android.graphics.RectF(0f, 0f, out.width.toFloat(), out.height.toFloat()),
-        android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG or android.graphics.Paint.DITHER_FLAG))
+        android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG or android.graphics.Paint.DITHER_FLAG).apply {
+            // (In the picture's own colour with *Shade colour*, as the baked shades.)
+            if (Scrims.tint) Scrims.inkOf(page).takeIf { it and 0xFFFFFF != 0 }?.let { k -> colorFilter = android.graphics.PorterDuffColorFilter(k or 0xFF000000.toInt(), android.graphics.PorterDuff.Mode.SRC_IN) } })
     return out.asImageBitmap().also { GlassHalf.of(it) }
 }
 

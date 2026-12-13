@@ -114,7 +114,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
     var haPage by remember { mutableStateOf(false) }
     var haRow by remember { mutableIntStateOf(0) }
     // (Opened on a page from outside: the Bluetooth widget's OK.)
-    LaunchedEffect(MenuAsk.page.value) { if (MenuAsk.page.value == "bluetooth") { btPage = true; MenuAsk.page.value = null } }
+    LaunchedEffect(MenuAsk.page.value) { when (MenuAsk.page.value) { "bluetooth" -> { btPage = true; MenuAsk.page.value = null }; "background" -> { bgPage = true; MenuAsk.page.value = null } } }
     var widgetsPage by remember { mutableStateOf(false) }
     var widgetsRow by remember { mutableIntStateOf(0) }
     // Manage from phone: its QR code right in the menu, with how long the page stays on.
@@ -555,13 +555,14 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                     // either page; Back goes back to it.
                     // (A row's height: scrolled to the bottom, a shorter heading left the top row cut in half.)
                     Box(Modifier.height((34 * s).dp), contentAlignment = Alignment.BottomStart) {
-                        Text("Videos", color = soft, fontSize = (9 * s).sp, fontWeight = FontWeight.SemiBold, letterSpacing = (0.8f * s).sp,
+                        Text("Sources", color = soft, fontSize = (9 * s).sp, fontWeight = FontWeight.SemiBold, letterSpacing = (0.8f * s).sp,
                             modifier = Modifier.padding(start = (10 * s).dp, bottom = (4 * s).dp))
                     }
                     val back = { target = libRow; libPage = false }
                     val VS = com.glasslauncher.tv.saver.AerialSource
                     val keyed = listOfNotNull((VS.PEXELS to "Pexels").takeIf { st.pexelsKey.isNotBlank() }, (VS.PIXABAY to "Pixabay").takeIf { st.pixabayKey.isNotBlank() })
-                    val all = VS.SOURCES.map { it.key to it.name } + keyed
+                    val all = VS.SOURCES.map { it.key to it.name } + keyed +
+                        com.glasslauncher.tv.data.PjPlugins.let { PJ -> PJ.list(app).filter { PJ.givesVideos(app, it.key) }.map { it.key to it.name } }
                     val yts = st.aerialUrls.filter { VS.isYoutube(it) }
                     val lib = buildList<Triple<String, String, () -> Unit>> {
                         // Where they come from.
@@ -634,6 +635,17 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                                 if (st.photoSource in setOf("commons", "unsplash", "pexels", "pixabay")) add(Triple("Subject", st.photoTopic.replaceFirstChar { it.uppercase() } + " ›") {
                                     pickList = PickDialog("Subject", "", P.topicsFor(st.photoSource).map { w -> PickRow(w.replaceFirstChar { it.uppercase() }, "", { if (st.photoTopic == w) "✓" else "" }) { st.photoTopic = w } }, st.menuStyle) })
                                 add(Triple("Next photo", "") { CustomBackground.nextNow(st) })
+                                // A wallpaper plugin's pictures: the buttons over them, and two of them each on or off (his ask).
+                                // (Any other source has the last two, with a switch of its own that starts off.)
+                                run {
+                                    val pj = st.photoSource.startsWith(com.glasslauncher.tv.data.PjPlugins.PREFIX)
+                                    val on = if (pj) st.pluginButtons else st.bgButtons
+                                    add(Triple("Buttons over the picture", if (on) "On" else "Off") { if (pj) st.pluginButtons = !st.pluginButtons else st.bgButtons = !st.bgButtons })
+                                    if (on) {
+                                        add(Triple(if (pj) "Plugin's settings button" else "Settings button", if (st.pluginSettingsBtn) "On" else "Off") { st.pluginSettingsBtn = !st.pluginSettingsBtn })
+                                        add(Triple("Next picture arrow", if (st.pluginNextBtn) "On" else "Off") { st.pluginNextBtn = !st.pluginNextBtn })
+                                    }
+                                }
                                 // Favourite photos: ♥ the one on screen; *Only favourites* plays just them.
                                 add(Triple("Favourite this photo", if (P.isFav(app, P.current.value)) "♥" else "♡") {
                                     P.toggleFavAsync(app) { r -> when (r) { true -> toast(ctx, "Added to your favourite photos (${st.photoFavs.size})"); false -> toast(ctx, "Taken out of your favourite photos"); null -> toast(ctx, "No photo on screen yet") } }
@@ -651,6 +663,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                             }
                             else -> {
                                 // Videos: what it plays (all, mine, one) in turn, the next one now, the library.
+                                if (st.bgMode != "video") add(Triple("Sources", "›") { libFrom = "bg"; libRow = current; target = 0; libPage = true })
                                 add(Triple("Plays", if (st.bgMode == "video") "One video" else if (st.saverPick.isNotBlank()) "The chosen video" else if (st.bgVideos == "mine") "My videos" else "All the videos") {
                                     // A video chosen with *Play one video only* made every choice here play that one (#55): the
                                     // first press only lets it go.
@@ -663,6 +676,14 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                                     }
                                 })
                                 add(Triple("Next video", "") { CustomBackground.nextNow(st) })
+                                // (The settings button and the arrow over the video, above the dock: off until switched on.)
+                                if (st.bgMode != "video") {
+                                    add(Triple("Buttons over the video", if (st.bgButtons) "On" else "Off") { st.bgButtons = !st.bgButtons })
+                                    if (st.bgButtons) {
+                                        add(Triple("Settings button", if (st.pluginSettingsBtn) "On" else "Off") { st.pluginSettingsBtn = !st.pluginSettingsBtn })
+                                        add(Triple("Next arrow", if (st.pluginNextBtn) "On" else "Off") { st.pluginNextBtn = !st.pluginNextBtn })
+                                    }
+                                }
                                 if (st.bgMode == "aerial") {
                                     // (Right under Next video: it sat far down the page, and EB didn't find it, #55. Off, the
                                     // video on screen plays again and again.)
@@ -671,7 +692,6 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                                     // held-OK menu, and it goes on after the screensaver, #55).
                                     add(Triple("Loop this video", if (CustomBackground.looping(st)) "On" else "Off") {
                                         if (CustomBackground.nowItem == null) toast(ctx, "No video on screen yet") else CustomBackground.toggleLoop(st) })
-                                    add(Triple("Videos", "›") { libFrom = "bg"; libRow = current; target = 0; libPage = true })
                                     // The video behind the menu now: kept (locked), or never again. (Always listed: while the list
                                     // is made again there is no video for a moment, and the rows went from under the selection,
                                     // which jumped to the kinds at the top.)
@@ -837,7 +857,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                     val back = { target = saverRow; saverPage = false }
                     // The screensaver's own things; the video library (shared with a video background) is its own page.
                     val opts = buildList<Triple<String, String, () -> Unit>> {
-                        if (st.saverMode == "aerial") add(Triple("Videos", "›") { libFrom = "saver"; libRow = current; target = 0; libPage = true })
+                        if (st.saverMode == "aerial") add(Triple("Sources", "›") { libFrom = "saver"; libRow = current; target = 0; libPage = true })
                         // The screensaver on the home screen itself (one player, back at once).
                         // (Always here: with the TV's screensaver app as the type it reads Off, and On makes the type Videos, #40.)
                         add(Triple("One player", if (st.saverInHome && st.saverMode != "system") "On" else "Off") { st.saverInHome = !(st.saverInHome && st.saverMode != "system") })

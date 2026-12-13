@@ -317,7 +317,7 @@ private fun DrawScope.drawScrims(rootW: Int, rootH: Int, pos: Offset, bottom: Bo
     // many times more than drawing a small picture scaled up.
     val full = androidx.compose.ui.unit.IntSize(rootW, rootH)
     translate(-pos.x, -pos.y) {
-        drawImage(Scrims.side, dstSize = full, filterQuality = androidx.compose.ui.graphics.FilterQuality.Low)
+        drawImage(Scrims.side, dstSize = full, filterQuality = androidx.compose.ui.graphics.FilterQuality.Low, colorFilter = Scrims.sideFilter())
         if (bottom) drawImage(Scrims.bottom, dstSize = full, filterQuality = androidx.compose.ui.graphics.FilterQuality.Low)
     }
 }
@@ -332,15 +332,80 @@ object Scrims {
         if (side) {
             p.shader = android.graphics.LinearGradient(0f, 0f, w * 0.62f, 0f, black(0xE0), 0, android.graphics.Shader.TileMode.CLAMP)
             c.drawRect(0f, 0f, w * 0.62f, h.toFloat(), p)
+            over(c, w, h, 0, corner = true, low = false)
         } else {
             p.shader = android.graphics.LinearGradient(0f, h * 0.58f, 0f, h.toFloat(), 0, black(0xCC), android.graphics.Shader.TileMode.CLAMP)
             c.drawRect(0f, h * 0.58f, w.toFloat(), h.toFloat(), p)
+            over(c, w, h, 0, corner = false, low = true)
         }
         return b.copy(Bitmap.Config.ARGB_8888, false).also { b.recycle(); it.prepareToDraw() }.asImageBitmap()
     }
     /** How dark the shades are (1 = as always; Settings → Carousel → *Shade strength*), and whether a page's shades take its picture's own dark colour. Both state, both in [key]. */
     var strength by androidx.compose.runtime.mutableStateOf(1f)
     var tint by androidx.compose.runtime.mutableStateOf(false)
+    /**
+     * Where the carousel's writing stands ("tl", "cl", "bl", "tr", "cr", "br"): above 100 % the extra shade gathers there.
+     * State, in [key]. (Above 100 % the plain shades had nothing left to give: their darkest point was already 88 % black,
+     * so 125 and 150 looked the same as 100: his report.)
+     */
+    var focus by androidx.compose.runtime.mutableStateOf("cl")
+    /**
+     * What a strength above 100 % adds, over the plain shades: a soft pool of shade under the writing's corner
+     * ([corner]) and a little more along the bottom, under the dock ([low]). In [ink] (0 = black).
+     */
+    /** [over]'s shapes for a shader, in a [w] × [h] page: (centre x, centre y, radius x, radius y) and (the pool's alpha, the band's). */
+    // (Kept between frames: asked by every glass surface in every frame of a slide.)
+    private class PoolKept(val w: Float, val h: Float, val s: Float, val f: String, val v: Pair<FloatArray, FloatArray>)
+    @Volatile private var poolKept: PoolKept? = null
+    fun pool(w: Float, h: Float): Pair<FloatArray, FloatArray> {
+        val st = strength; val fo = focus
+        poolKept?.let { if (it.w == w && it.h == h && it.s == st && it.f == fo) return it.v }
+        return poolNow(w, h).also { poolKept = PoolKept(w, h, st, fo, it) }
+    }
+    private fun poolNow(w: Float, h: Float): Pair<FloatArray, FloatArray> {
+        val e = ((strength - 1f) * 2f).coerceIn(0f, 1f)
+        val cx = if (focus.endsWith("r")) w else 0f
+        val cy = when (focus.first()) { 't' -> 0f; 'b' -> h; else -> h * 0.5f }
+        return floatArrayOf(cx, cy, w * 0.60f, h * (if (focus.first() == 'c') 0.62f else 0.78f)) to floatArrayOf(0xD8 / 255f * e, 0x50 / 255f * e)
+    }
+    fun over(c: android.graphics.Canvas, w: Int, h: Int, ink: Int, corner: Boolean, low: Boolean) {
+        val e = ((strength - 1f) * 2f).coerceIn(0f, 1f); if (e <= 0f) return
+        val rgb = ink and 0xFFFFFF
+        val p = android.graphics.Paint(android.graphics.Paint.DITHER_FLAG)
+        if (corner && !sideOff) {
+            val right = focus.endsWith("r")
+            val cx = if (right) w.toFloat() else 0f
+            val cy = when (focus.first()) { 't' -> 0f; 'b' -> h.toFloat(); else -> h * 0.5f }
+            val a = (0xD8 * e).toInt()
+            // (Wider than tall: the writing is a block of lines. Drawn as a circle on a canvas squeezed to that shape.)
+            val rx = w * 0.60f; val ry = h * (if (focus.first() == 'c') 0.62f else 0.78f)
+            p.shader = android.graphics.RadialGradient(0f, 0f, 1f, intArrayOf((a shl 24) or rgb, ((a * 0.62f).toInt() shl 24) or rgb, rgb), floatArrayOf(0f, 0.5f, 1f), android.graphics.Shader.TileMode.CLAMP)
+            c.save(); c.translate(cx, cy); c.scale(rx, ry); c.drawRect(-1f, -1f, 1f, 1f, p); c.restore()
+        }
+        if (low && !bottomOff) {
+            p.shader = android.graphics.LinearGradient(0f, h * 0.70f, 0f, h.toFloat(), rgb, ((0x50 * e).toInt() shl 24) or rgb, android.graphics.Shader.TileMode.CLAMP)
+            c.drawRect(0f, h * 0.70f, w.toFloat(), h.toFloat(), p)
+        }
+    }
+    // The side shade drawn live over the page (the Apple TV and Slide animations: it stays still while the pictures move)
+    // in the picture's colour too. It was only in the baked shades, so with those animations the left side stayed
+    // black and *Shade colour* seemed to do nothing (his report). The carousel says the colour of what it shows, in
+    // each frame it draws (a plain field: read while drawing, by the carousel and by the glass over it).
+    @Volatile var inkNow = 0
+    private val inks = java.util.Collections.synchronizedMap(java.util.WeakHashMap<Bitmap, Int>())
+    /** A page picture's shade colour, worked out once a picture. */
+    fun inkOf(b: ImageBitmap?): Int { val bm = b?.asAndroidBitmap() ?: return 0; return inks.getOrPut(bm) { tintOf(bm) } }
+    fun mixInk(a: Int, b: Int, t: Float): Int {
+        fun ch(s: Int) = (((a shr s) and 255) + ((((b shr s) and 255) - ((a shr s) and 255)) * t)).toInt().coerceIn(0, 255)
+        return (ch(16) shl 16) or (ch(8) shl 8) or ch(0)
+    }
+    /** The live side shade's colour filter: none while the shades are black. */
+    @Volatile private var filterKept: Pair<Int, androidx.compose.ui.graphics.ColorFilter>? = null
+    fun sideFilter(): androidx.compose.ui.graphics.ColorFilter? {
+        if (!tint || (inkNow and 0xFFFFFF) == 0) return null
+        val k = inkNow; filterKept?.let { if (it.first == k) return it.second }
+        return androidx.compose.ui.graphics.ColorFilter.tint(Color(0xFF000000.toInt() or k), androidx.compose.ui.graphics.BlendMode.SrcIn).also { filterKept = k to it }
+    }
     /** Black at [alpha] (0-255) times the strength. */
     fun black(alpha: Int, rgb: Int = 0): Int = ((alpha * strength).toInt().coerceIn(0, 255) shl 24) or (rgb and 0xFFFFFF)
     /** A picture's own dark colour for its shades: its left half's average, kept dark. */
@@ -348,14 +413,15 @@ object Scrims {
         var r = 0L; var g = 0L; var bl = 0L; var n = 0
         for (y in 1..8) for (x in 1..8) { val c = b.getPixel((b.width * 0.5f * x / 9f).toInt().coerceIn(0, b.width - 1), (b.height * y / 9f).toInt().coerceIn(0, b.height - 1)); r += (c shr 16) and 255; g += (c shr 8) and 255; bl += c and 255; n++ }
         val hsv = FloatArray(3); android.graphics.Color.RGBToHSV((r / n).toInt(), (g / n).toInt(), (bl / n).toInt(), hsv)
-        hsv[1] = hsv[1].coerceAtMost(0.75f); hsv[2] = 0.085f
+        // (Dark enough for white writing, light enough to be seen as the picture's colour: at 8 % it read as black, his report.)
+        hsv[1] = (hsv[1] * 1.35f).coerceIn(0f, 0.85f); hsv[2] = 0.17f
         android.graphics.Color.HSVToColor(hsv)
     }.getOrDefault(0)
     // (Read in draw lambdas, every frame: the last one painted for each side is kept beside the strength it was painted at.)
     @Volatile private var sideAt: Pair<Float, ImageBitmap>? = null
     @Volatile private var bottomAt: Pair<Float, ImageBitmap>? = null
     private fun kept(side: Boolean): ImageBitmap {
-        val k = strength
+        val k = strength + (if (strength > 1f) focus.hashCode() % 97 * 10f else 0f)
         (if (side) sideAt else bottomAt)?.let { if (it.first == k) return it.second }
         return paint(side).also { if (side) sideAt = k to it else bottomAt = k to it }
     }
@@ -373,7 +439,7 @@ object Scrims {
     private val bottomImg: ImageBitmap get() = kept(false)
     val bottom: ImageBitmap get() = if (bottomOff) none else bottomImg
     /** What the pictures made with the shades are kept under: a picture baked with a shade is never shown without it. */
-    val key: String get() = "$sideOff$bottomOff$strength$tint"
+    val key: String get() = "$sideOff$bottomOff$strength$tint${if (strength > 1f) focus else ""}"
 }
 
 /** A liquid-glass surface: blurred backdrop + rim refraction ([refraction] dp, 0 = flat frosted glass). */
@@ -613,6 +679,11 @@ fun LiquidSurface(
                 val page = n.isPage(b)
                 sh.setFloatUniform("side", if ((!page || env.pageNoSideShade) && !Scrims.sideOff) Scrims.strength else 0f)
                 sh.setFloatUniform("bottom", if (!page && !Scrims.bottomOff) Scrims.strength else 0f)
+                (if (Scrims.tint) Scrims.inkNow else 0).let { k -> sh.setFloatUniform("ink", ((k shr 16) and 255) / 255f, ((k shr 8) and 255) / 255f, (k and 255) / 255f) }
+                Scrims.pool(env.rootW.toFloat(), env.rootH.toFloat()).let { (geo, a) ->
+                    sh.setFloatUniform("pool", geo[0], geo[1], geo[2], geo[3])
+                    sh.setFloatUniform("poolA", if ((!page || env.pageNoSideShade) && !Scrims.sideOff) a[0] else 0f, if (!page && !Scrims.bottomOff) a[1] else 0f)
+                }
                 val brush = androidx.compose.ui.graphics.ShaderBrush(sh)
                 val bb = max(1f, bPx); val w = size.width; val h = size.height
                 // (Bands only where the ring's inner corners are square anyway: the rim at least as wide as the corner.)
@@ -823,6 +894,9 @@ uniform float curRight;
 uniform float dim;
 uniform float side;
 uniform float bottom;
+uniform half3 ink;
+uniform float4 pool;
+uniform float2 poolA;
 
 half4 page(float2 q) {
     float2 s = q + pos;
@@ -830,9 +904,23 @@ half4 page(float2 q) {
     half4 c;
     if (inCur) c = cur.eval(q - float2(shc, 0.0));
     else { c = prev.eval(q - float2(shp, 0.0)); c.rgb *= half(1.0 - dim); }
-    if (side > 0.01) c.rgb *= half(1.0 - min(1.0, 0.88 * side) * clamp(1.0 - (s.x / root.x) / 0.62, 0.0, 1.0));
-    if (bottom > 0.01) c.rgb *= half(1.0 - min(1.0, 0.80 * bottom) * clamp((s.y / root.y - 0.58) / 0.42, 0.0, 1.0));
     return c;
+}
+// How much of the shade's colour a point of the page takes: the side and bottom shades and, above 100 % strength, the pool
+// under the writing and the band under the dock (as Scrims.over paints them). Worked out once a pixel in main(), not in
+// each of page()'s two or three reads: the shades are smooth, the few pixels the rim moves a read by change nothing seen,
+// and done per read (with the pool) a slide cost the TV's GPU about 6 ms more a frame (measured, his settings).
+half shadeAt(float2 s) {
+    half keep = 1.0;
+    if (side > 0.01) keep *= half(1.0 - min(1.0, 0.88 * side) * clamp(1.0 - (s.x / root.x) / 0.62, 0.0, 1.0));
+    if (bottom > 0.01) keep *= half(1.0 - min(1.0, 0.80 * bottom) * clamp((s.y / root.y - 0.58) / 0.42, 0.0, 1.0));
+    if (poolA.x > 0.001) {
+        half r = half(length((s - pool.xy) / pool.zw));
+        half a = r < 0.5 ? mix(1.0, 0.62, r / 0.5) : mix(0.62, 0.0, clamp((r - 0.5) / 0.5, 0.0, 1.0));
+        keep *= 1.0 - half(poolA.x) * a;
+    }
+    if (poolA.y > 0.001) keep *= half(1.0 - poolA.y * clamp((s.y / root.y - 0.70) / 0.30, 0.0, 1.0));
+    return 1.0 - keep;
 }
 float sdRound(float2 p, float2 b, float r) {
     float2 q = abs(p) - b + r;
@@ -845,14 +933,19 @@ half4 main(float2 fc) {
     float t = clamp(1.0 + d / bezel, 0.0, 1.0);
     float prof = 1.0 - sqrt(max(0.0, 1.0 - t * t));
     float disp = strength * prof;
-    if (disp < 0.35) return half4(page(fc).rgb, 1.0);
-    float2 n = float2(sdRound(p + float2(1.0, 0.0), c, radius) - sdRound(p - float2(1.0, 0.0), c, radius),
-                      sdRound(p + float2(0.0, 1.0), c, radius) - sdRound(p - float2(0.0, 1.0), c, radius));
-    float nl = length(n);
-    n = nl > 0.0001 ? n / nl : float2(0.0, 0.0);
+    // (Towards the shade's colour: black, or the picture's own with *Shade colour*. Black here while the page's shades
+    // were coloured turned the dock's glass dark for the length of every slide: his report.)
+    half sh = shadeAt(fc + pos);
+    if (disp < 0.35) return half4(mix(page(fc).rgb, ink, sh), 1.0);
+    // (The rim's direction worked out from the shape itself, not from four more distances a pixel: the same direction,
+    // a fraction of the GPU's work on every glass surface during a slide.)
+    float2 qq = abs(p) - c + radius;
+    float2 g = max(qq.x, qq.y) > 0.0 ? max(qq, 0.0) : (qq.x > qq.y ? float2(1.0, 0.0) : float2(0.0, 1.0));
+    float gl = length(g);
+    float2 n = gl > 0.0001 ? (g / gl) * float2(p.x < 0.0 ? -1.0 : 1.0, p.y < 0.0 ? -1.0 : 1.0) : float2(0.0, 0.0);
     half4 cg = page(fc - n * disp * 1.06);
     half r = page(fc - n * disp).r;
-    return half4(r, cg.g, cg.b, 1.0);
+    return half4(mix(half3(r, cg.g, cg.b), ink, sh), 1.0);
 }
 """
 
@@ -881,6 +974,7 @@ uniform float wp;
 uniform float shc;
 uniform float shp;
 uniform float side;
+uniform half3 ink;
 uniform float edgeMode;
 uniform float edge;
 uniform float curRight;
@@ -909,7 +1003,7 @@ half4 page(float2 q) {
     }
     if (side > 0.5) {
         float a = 0.88 * clamp(1.0 - ((q.x + posX) / rootW) / 0.62, 0.0, 1.0);
-        c.rgb *= half(1.0 - a);
+        c.rgb = mix(c.rgb, ink, half(a));
     }
     return c;
 }
@@ -1023,6 +1117,7 @@ fun GlassDots(count: Int, head: () -> Float, tail: () -> Float, s: Float, modifi
             sh.setFloatUniform("curRight", if (f?.curRight == true) 1f else 0f)
             sh.setFloatUniform("dim", f?.dim ?: 0f)
             sh.setFloatUniform("side", if (env.pageNoSideShade && !Scrims.sideOff) 1f else 0f)
+            (if (Scrims.tint) Scrims.inkNow else 0).let { k -> sh.setFloatUniform("ink", ((k shr 16) and 255) / 255f, ((k shr 8) and 255) / 255f, (k and 255) / 255f) }
             sh.setFloatUniform("posX", p.x)
             sh.setFloatUniform("rootW", W)
             sh.setFloatUniform("count", count.toFloat())

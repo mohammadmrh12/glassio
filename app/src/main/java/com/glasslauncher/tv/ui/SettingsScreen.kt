@@ -103,6 +103,7 @@ private fun norm(t: String) = t.trim().removePrefix("→").trim().trimStart('·'
  * A new version's list replaces the last one's.
  */
 private val NEW_IN = mapOf(
+    "6.1.0" to listOf("Network folders", "Buttons over the background", "  · Settings button", "  · Next arrow", "  · The plugin's settings button", "  · The next picture arrow"),
     "6.0.0" to listOf("Link Home Assistant", "Devices", "Alerts and cards", "This TV in Home Assistant", "What plays, on your phone", "Layout", "Comfortable's look",
         "  · Shade strength", "  · Shade colour", "Wallpaper plugins"),
     "5.9.0" to listOf("Next prayer", "All apps"),
@@ -595,15 +596,18 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                         }
                     }
                 })
-                add(Adjust("Open titles in", "Auto uses the first installed: Nuvio Legacy, Nuvio (official), Nuvio Arc, Nuvio Re-Shaped", {
-                    val n = NuvioLaunch.NAMES[st.nuvioTarget] ?: "Auto"
+                add(Adjust("Open titles in", "Auto uses the first installed: Nuvio Legacy, Nuvio (official), Nuvio Arc, Nuvio Re-Shaped, then any other Nuvio fork", {
+                    // (A fork with no name of its own here shows under the app's own name.)
+                    fun nameOf(t: String) = if (t == "fork") NuvioLaunch.forkName(ctx) else NuvioLaunch.NAMES[t] ?: "Auto"
                     val r = NuvioLaunch.resolve(ctx, st)
+                    val here = if (r == "fork") NuvioLaunch.forkPkg(ctx) != null else NuvioLaunch.has(ctx, r)
                     when {
-                        st.nuvioTarget == "auto" -> "Auto · " + (if (NuvioLaunch.TARGETS.keys.any { NuvioLaunch.has(ctx, it) }) NuvioLaunch.NAMES[r] else "none installed")
-                        !NuvioLaunch.has(ctx, r) -> "$n (not installed)"
-                        else -> n
+                        st.nuvioTarget == "auto" -> "Auto · " + (if (here) nameOf(r) else "none installed")
+                        st.nuvioTarget != r -> nameOf(st.nuvioTarget) + " (not installed) · " + nameOf(r)
+                        !here -> nameOf(r) + " (not installed)"
+                        else -> nameOf(r)
                     }
-                }, { st.nuvioTarget = cycle(listOf("auto") + NuvioLaunch.TARGETS.keys, st.nuvioTarget, it) }))
+                }, { st.nuvioTarget = cycle(listOf("auto") + NuvioLaunch.TARGETS.keys + (if (NuvioLaunch.forkPkg(ctx) != null) listOf("fork") else emptyList()), st.nuvioTarget, it) }))
 
                 add(Note("Other accounts"))
                 val sm = app.cw.stremio
@@ -1692,28 +1696,81 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     if (st.bgImageShuffle) add(changeEvery())
                 }
                 add(Note("Your pictures & videos"))
+                // (Only where they show: your own photos or videos with the dock at the bottom; a plugin's pictures have their own rows.)
+                if (st.dockPos == "bottom" && (st.bgMode == "aerial" || (st.bgMode == "photos" && !st.photoSource.startsWith(com.glasslauncher.tv.data.PjPlugins.PREFIX)))) {
+                    add(Toggle("Buttons over the background", "Above the dock, over your photos or videos: a button to the menu's Background page and an arrow to the next one. Hold OK on them to make the photo a favourite",
+                        { st.bgButtons }, { st.bgButtons = it }))
+                    if (st.bgButtons) {
+                        add(Toggle("  · Settings button", "Opens the menu's Background page", { st.pluginSettingsBtn }, { st.pluginSettingsBtn = it }))
+                        add(Toggle("  · Next arrow", "The next photo or video", { st.pluginNextBtn }, { st.pluginNextBtn = it }))
+                    }
+                }
                 // Wallpaper plugins made for Projectivy Launcher (data/PjPlugins.kt): each one a source of photos or of videos.
                 run {
                     val PJ = com.glasslauncher.tv.data.PjPlugins
                     val plugins = PJ.list(app)
+                    PJ.learn(app)   // (cheap: the list is kept five seconds, and each plugin is asked once a run)
                     add(pageRow("Wallpaper plugins", "Wallpaper plugins made for Projectivy Launcher work here too: install one (its APK), and its pictures become a source of Photos, its videos a collection of Videos",
                         more(plugins.size), sp = SubPage("Wallpaper plugins") {
                             buildList {
                                 val l = PJ.list(app)
                                 if (l.isNotEmpty()) add(Toggle("Buttons over its pictures", "Over a plugin's picture: Play, the Library, the trailer, its settings and the next picture, as the carousel's buttons",
                                     { st.pluginButtons }, { st.pluginButtons = it }))
+                                if (l.isNotEmpty() && st.pluginButtons) {
+                                    add(Toggle("  · The plugin's settings button", "The button that opens the plugin's own settings", { st.pluginSettingsBtn }, { st.pluginSettingsBtn = it }))
+                                    add(Toggle("  · The next picture arrow", "The arrow at the end of the buttons", { st.pluginNextBtn }, { st.pluginNextBtn = it }))
+                                }
                                 if (l.isEmpty()) add(Note("No plugin is installed. They are separate apps: look for Projectivy wallpaper plugins (Overflight, Daily Photos, Aerial Views…) and install one on this TV"))
                                 l.forEach { p ->
                                     add(Note(com.glasslauncher.tv.net.HaHome.raw(p.name)))
-                                    add(Toggle("  · Its pictures as the background", "Photos come from this plugin (Background becomes Photos)",
+                                    val kind = PJ.kind(app, p.key)
+                                    if (kind.isNotEmpty()) add(Note(when (kind) { "v" -> "Gives videos"; "p" -> "Gives pictures"; else -> "Gives pictures and videos" }))
+                                    if (PJ.givesPhotos(app, p.key)) add(Toggle("  · Its pictures as the background", "Photos come from this plugin (Background becomes Photos)",
                                         { st.bgMode == "photos" && st.photoSource == p.key }, { on ->
                                             if (on) { PJ.forget(p.key); st.photoSource = p.key; st.bgMode = "photos" } else if (st.photoSource == p.key) st.photoSource = "bing" }))
-                                    add(Toggle("  · Its videos among the videos", "A collection of the video library, for the screensaver and the Videos background",
+                                    if (PJ.givesVideos(app, p.key)) add(Toggle("  · Its videos among the videos", "A collection of the video library, for the screensaver and the Videos background",
                                         { p.key in st.saverSources }, { on -> PJ.forget(p.key); st.saverSources = if (on) (st.saverSources + p.key).distinct() else st.saverSources - p.key; st.saverPick = "" }))
                                     add(Act("  · Its settings", "Opens the plugin's own settings", "") { PJ.settingsOpened(p.key); if (!PJ.openSettings(ctx, p)) toast(ctx, "This plugin has no settings screen") })
                                     add(Act("  · Try it", "Asks the plugin now and says what it gave", "") { io {
                                         PJ.forget(p.key)
                                         runCatching { PJ.wallpapers(app, p) }.fold({ w -> "${w.count { it.type == 0 || it.type == 1 }} pictures, ${w.count { it.type == 4 }} videos" }, { it.message ?: "The plugin failed" }) } })
+                                }
+                            }
+                        }))
+                }
+                // Folders on another machine of the home network (net/NetFolders.kt): a NAS over WebDAV, Home Assistant's media.
+                run {
+                    val NF = com.glasslauncher.tv.net.NetFolders
+                    add(pageRow("Network folders", "Pictures and videos from a folder on your NAS, PC or home server (WebDAV), or from Home Assistant's media: nothing is copied to the TV",
+                        more(st.netFolders.size), sp = SubPage("Network folders") {
+                            buildList {
+                                val fs = NF.folders(st)
+                                fun save(l: List<com.glasslauncher.tv.net.NetFolders.Folder>) { st.netFolders = l.map { it.line() }; NF.forget(); st.saverPick = "" }
+                                fun tryIt(f: com.glasslauncher.tv.net.NetFolders.Folder) = io {
+                                    NF.forget()
+                                    runCatching { NF.entries(app, f) }.fold({ e -> "${e.count { !it.video }} pictures, ${e.count { it.video }} videos" }, { it.message ?: "The folder can't be read" }) }
+                                if (fs.isEmpty()) add(Note("No folder yet. A NAS has WebDAV among its file services (Synology, QNAP, TrueNAS, Nextcloud): turn it on there and give its folder's address here"))
+                                fs.forEachIndexed { i, f ->
+                                    add(Act(com.glasslauncher.tv.net.HaHome.raw(f.label), if (f.kind == "ha") "Home Assistant's media" else if (f.user.isNotBlank()) "WebDAV · with a name and password" else "WebDAV", "Try it", ok = true) {
+                                        dialog = MenuDialog(f.label, listOf("Try it" to { tryIt(f); Unit }, "Remove it" to { save(fs.filterIndexed { j, _ -> j != i }); keepRowAt(i); Unit }, "Cancel" to { }))
+                                    })
+                                }
+                                add(Act("Add a WebDAV folder", "Its address (http://nas:5005/photos), then a name and password if it asks for them", "") {
+                                    dialog = TextEntry("Folder address", "", "http://…/folder") { u ->
+                                        if (!u.trim().startsWith("http")) toast(ctx, "The address must start with http")
+                                        else dialog = TextEntry("Name (empty: none)", "", "") { user ->
+                                            fun done(pass: String) { val f = com.glasslauncher.tv.net.NetFolders.Folder("webdav", u.trim(), user.trim(), pass); save(fs + f); tryIt(f) }
+                                            if (user.isBlank()) done("") else dialog = TextEntry("Password", "", "") { pw -> done(pw) }
+                                        }
+                                    }
+                                })
+                                if (st.haUrl.startsWith("http") && st.haToken.isNotBlank()) add(Act("Add a Home Assistant media folder", "A folder of its Media library (empty: all of My media)", "") {
+                                    dialog = TextEntry("Media folder (empty: all)", "", "Wallpapers") { sub -> val f = com.glasslauncher.tv.net.NetFolders.Folder("ha", sub.trim().trim('/'), "", ""); save(fs + f); tryIt(f) }
+                                })
+                                if (fs.isNotEmpty()) {
+                                    add(Toggle("Their pictures as the background", "Photos come from these folders (Background becomes Photos)",
+                                        { st.bgMode == "photos" && st.photoSource == "net" }, { on -> if (on) { NF.forget(); st.photoSource = "net"; st.bgMode = "photos" } else if (st.photoSource == "net") st.photoSource = "bing" }))
+                                    add(Toggle("Their videos among the videos", "With your own videos (Videos → My videos), for the screensaver and the Videos background", { st.saverMine }, { st.saverMine = it; st.saverPick = "" }))
                                 }
                             }
                         }))
@@ -1824,7 +1881,8 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     more(if (st.saverPick.isNotBlank()) "One video" else "${AerialSource.SOURCES.count { it.key in st.saverSources } + listOf(AerialSource.PEXELS, AerialSource.PIXABAY).count { it in st.saverSources } + st.saverSources.count { it.startsWith("pj:") } + (if (st.saverMine) 1 else 0)} sources"), sp = SubPage("Videos") {
                         buildList {
                             add(pageRow("Collections", "Videos from aerial-videos.netlify.app", more((listOf(AerialSource.PEXELS to st.pexelsKey, AerialSource.PIXABAY to st.pixabayKey).filter { it.second.isNotBlank() }.map { it.first }).let { keyed ->
-                                "${AerialSource.SOURCES.count { it.key in st.saverSources } + keyed.count { it in st.saverSources }} / ${AerialSource.SOURCES.size + keyed.size}" }), sp = SubPage("Collections") {
+                                val pj = com.glasslauncher.tv.data.PjPlugins.list(app).filter { com.glasslauncher.tv.data.PjPlugins.givesVideos(app, it.key) }.map { it.key }
+                                "${AerialSource.SOURCES.count { it.key in st.saverSources } + (keyed + pj).count { it in st.saverSources }} / ${AerialSource.SOURCES.size + keyed.size + pj.size}" }), sp = SubPage("Collections") {
                                     buildList {
                                         AerialSource.SOURCES.forEach { src ->
                                             add(Toggle(src.name, "", { src.key in st.saverSources }, { on -> st.saverSources = if (on) st.saverSources + src.key else st.saverSources - src.key; st.saverPick = "" }))
@@ -1850,6 +1908,11 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                         add(Act("  · Pixabay key", "Free at pixabay.com/api/docs: sign in there and your key shows on that page. Kept on this TV only", if (st.pixabayKey.isBlank()) "Not set" else "Saved") {
                                             dialog = TextEntry("Pixabay key", st.pixabayKey, "", getUrl = KeyPages.PIXABAY) { k -> st.pixabayKey = k; if (k.isNotBlank()) st.saverSources = (st.saverSources + pb).distinct() }
                                         })
+                                        // Wallpaper plugins that give videos: each one a collection like the others (they were only on their own page).
+                                        com.glasslauncher.tv.data.PjPlugins.let { PJ -> PJ.list(app).filter { PJ.givesVideos(app, it.key) }.forEach { p ->
+                                            add(Toggle(com.glasslauncher.tv.net.HaHome.raw(p.name), "A wallpaper plugin's videos", { p.key in st.saverSources }, { on ->
+                                                PJ.forget(p.key); st.saverSources = if (on) (st.saverSources + p.key).distinct() else st.saverSources - p.key; st.saverPick = "" }))
+                                        } }
                                         add(Act("  · Words from a list", "The words Pexels and Pixabay search for, from a list (or type your own above)", st.pexelsQuery) {
                                             dialog = PickDialog("Video words", "", AerialSource.WORDS.map { w -> PickRow(w.replaceFirstChar { c -> c.uppercase() }, "", { if (st.pexelsQuery == w) "✓" else "" }) { st.pexelsQuery = w; st.saverPick = "" } }, st.menuStyle)
                                         })

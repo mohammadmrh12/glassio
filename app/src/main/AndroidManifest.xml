@@ -35,6 +35,11 @@
         <intent>
             <action android:name="tv.projectivy.plugin.WALLPAPER_PROVIDER" />
         </intent>
+        <!-- Any Nuvio fork: the apps that take nuvio:// links (NuvioLaunch.forkPkg). -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="nuvio" />
+        </intent>
         <!-- The VPN apps (the menu's VPN row switches the chosen one). -->
         <intent>
             <action android:name="android.net.VpnService" />

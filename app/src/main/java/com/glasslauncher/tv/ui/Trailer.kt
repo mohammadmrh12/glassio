@@ -462,7 +462,7 @@ private fun NativeTrailer(app: GlassApp, s: Float, req: Trailers.Req, streams: c
         // The page's shades over the video, so the title, its details and the buttons stay easy to read.
         if (!req.overlay) androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
             val full = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt())
-            drawImage(Scrims.side, dstSize = full, filterQuality = androidx.compose.ui.graphics.FilterQuality.Low)
+            drawImage(Scrims.side, dstSize = full, filterQuality = androidx.compose.ui.graphics.FilterQuality.Low, colorFilter = Scrims.sideFilter())
             drawImage(Scrims.bottom, dstSize = full, filterQuality = androidx.compose.ui.graphics.FilterQuality.Low)
         }
         if (cues.isNotBlank()) androidx.compose.material3.Text(cues, style = subStyle,

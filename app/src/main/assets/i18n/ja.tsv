@@ -378,6 +378,7 @@ Undone:	元に戻しました:
 Use Recommended for this TV	「このテレビへのおすすめ」を使う
 What needs TV access	テレビアクセスが必要な機能
 1 Season	1 シーズン
+Added to your favourite photos ({n})	お気に入りの写真に追加しました ({n})
 Available on	配信サービス
 Change artwork	アートワークを変更
 Continue	続きから再生
@@ -388,6 +389,7 @@ Music apps	ミュージックアプリ
 Next up	次のエピソード
 No music app on this TV	このテレビにはミュージックアプリがありません
 No other pictures for {n} (add a TMDB token for more)	{n} の他の画像はありません (TMDB トークンを追加すると増えます)
+No photo on screen yet	画面にまだ写真がありません
 No trailer for {n}	{n} の予告編はありません
 One moment: the title is still being looked up	少々お待ちください。タイトルを検索中です
 Open Catalogs	カタログを開く
@@ -395,6 +397,7 @@ Open Settings → Catalogs & add-ons to connect Nuvio and fill the carousel.	設
 Play	再生
 Series	シリーズ
 Stop trailer	予告編を停止
+Taken out of your favourite photos	お気に入りの写真から削除しました
 This plugin has no settings screen	このプラグインには設定画面がありません
 Trailer	予告編
 Watched	視聴済み
@@ -581,6 +584,10 @@ Nothing is playing. Pick a music app to start something.	何も再生されて�
 Nothing playing	再生中の曲はありません
 Play carries on where {n} left off	再生で {n} の続きから始まります
 This song again	この曲をリピート
+Home Assistant has no such media folder	Home Assistant にそのメディアフォルダはありません
+Link Home Assistant first (Settings → Smart home)	先に Home Assistant をリンクしてください(設定 → スマートホーム)
+No network folder yet: add one under Background & screensaver → Network folders	ネットワークフォルダはまだありません: 背景とスクリーンセーバー → ネットワークフォルダ で追加してください
+The folder's address must start with http	フォルダのアドレスは http で始まる必要があります
 Business	ビジネス
 Headline - Source	見出し - 配信元
 Science	科学
@@ -597,6 +604,7 @@ The code expired	コードの有効期限が切れました
 This server has no TV sign-in page: sign in with email instead	このサーバーにはテレビ用サインインページがありません: メールでサインインしてください
 Install the Jellyfin app and sign in to open this title	この作品を開くには Jellyfin アプリをインストールしてサインインしてください
 Nuvio (official)	Nuvio (公式)
+Nuvio is not installed	Nuvio はインストールされていません
 Set the webhook URL first	先に Webhook URL を設定してください
 Who's watching?	誰が視聴しますか?
 Wrong camera login	カメラのログイン情報が正しくありません
@@ -895,6 +903,8 @@ Hello, …	こんにちは、…
 Plan to watch	見る予定
 Videos · My videos	ビデオ · マイビデオ
 (first its app id, from the phone)	(最初にスマートフォンからアプリ ID を設定)
+(not installed)	(未インストール)
+(not installed) ·	(未インストール) ·
 + button	+ ボタン
 + saves to	+ の保存先
 . Glassio then turns on the Home button service (remote buttons, cameras) and the music player by itself.	。その後、Glassio がホームボタンサービス(リモコンのボタン、カメラ)とミュージックプレーヤーを自動的にオンにします。
@@ -922,6 +932,7 @@ A collection of the video library, for the screensaver and the Videos background
 A colour each	それぞれに 1 色
 A direct .mp4 / .mov link (Manage from phone can also save it to the TV)	.mp4 / .mov への直接リンク(「スマートフォンから管理」でテレビに保存することもできます)
 A direct .mp4 / .mov link, or a YouTube video's link (Manage from phone can also save it to the TV)	.mp4 / .mov への直接リンク、または YouTube ビデオのリンク(「スマートフォンから管理」でテレビに保存することもできます)
+A folder of its Media library (empty: all of My media)	メディアライブラリ内のフォルダ(空欄: マイメディア全体)
 A game chosen in the widgets over another app is played there, over it (the app goes on behind); off: Glassio opens on it	他のアプリ上のウィジェットで選んだゲームを、そのままアプリの上でプレイします(アプリは背後で動作を続けます)。オフ: Glassio が開いてプレイします
 A Home row in the side menu: your devices, what each does now, OK turns one on or off	サイドメニューにホームの行: デバイスと現在の状態、OK でオン / オフ
 A light or switch on and off, a scene or script run, a blind opened and closed	照明やスイッチのオン / オフ、シーンやスクリプトの実行、ブラインドの開閉
@@ -969,14 +980,18 @@ A title here opens in its own app: Nuvio Legacy, Nuvio or Stremio (Trakt and Sim
 A title that is on Netflix, Apple TV, Prime Video or Disney+ opens on its own page in that app, if it is installed; a title from an app's catalogs, in that app. Any other title opens as before	Netflix、Apple TV、Prime Video、Disney+ にある作品は、そのアプリがインストールされていれば、アプリ内の作品ページで開きます。アプリのカタログの作品は、そのアプリで開きます。それ以外の作品は従来どおりに開きます
 A very soft light around the selected app or poster (also in the Library)	選択中のアプリやポスターのまわりのごくやわらかい光(ライブラリでも)
 A very soft light around the selected card, like in the Library	選択中のカードのまわりに、ライブラリと同じごくやわらかい光
+A wallpaper plugin's videos	壁紙プラグインのビデオ
 A wide icon fills its plate, cut a little at the sides. Off: the whole icon	横長のアイコンをプレートいっぱいに表示し、左右を少し切り取ります。オフ: アイコン全体を表示
 About	情報
+Above the dock, over your photos or videos: a button to the menu's Background page and an arrow to the next one. Hold OK on them to make the photo a favourite	写真やビデオの上、ドックの上に、メニューの背景ページを開くボタンと次へ進む矢印を表示します。OK を長押しすると写真をお気に入りにします
 Access Key	アクセスキー
 Accessibility service turned on	ユーザー補助サービスをオンにしました
 Accounts & profiles	アカウントとプロフィール
 Add	追加
 Add a button	ボタンを追加
+Add a Home Assistant media folder	Home Assistant のメディアフォルダを追加
 Add a TV	テレビを追加
+Add a WebDAV folder	WebDAV フォルダを追加
 Add add-on link	アドオンのリンクを追加
 Add an add-on	アドオンを追加
 Add camera link	カメラのリンクを追加
@@ -1091,7 +1106,7 @@ At the top, with where each title came from	上部に、各作品の取得元と
 Auto	自動
 Auto (	自動 (
 Auto ({n})	自動 ({n})
-Auto uses the first installed: Nuvio Legacy, Nuvio (official), Nuvio Arc, Nuvio Re-Shaped	「自動」はインストール済みの最初のアプリを使います: Nuvio Legacy、Nuvio(公式)、Nuvio Arc、Nuvio Re-Shaped
+Auto uses the first installed: Nuvio Legacy, Nuvio (official), Nuvio Arc, Nuvio Re-Shaped, then any other Nuvio fork	「自動」はインストール済みの最初のアプリを使います: Nuvio Legacy、Nuvio (公式)、Nuvio Arc、Nuvio Re-Shaped、その後ほかの Nuvio フォーク
 Auto ·	自動 ·
 Auto-hide	自動的に隠す
 Auto-hide the top bar	トップバーを自動的に隠す
@@ -1159,6 +1174,7 @@ Button look	ボタンの外観
 Buttons	ボタン
 Buttons in other apps need the Home button service: System → Home button opens Glassio.	他のアプリでボタンを使うにはホームボタンサービスが必要です: システム → ホームボタンで Glassio を開く。
 Buttons over its pictures	画像の上のボタン
+Buttons over the background	背景の上のボタン
 Buttons that open something	何かを開くボタン
 CAM, telesync and the like	CAM、テレシンクなど
 Camera in the menu	メニューにカメラを表示
@@ -1386,6 +1402,7 @@ First	最初
 First row	最初の行
 Floating icons	フローティングアイコン
 Floating icons, no dock	フローティングアイコン(ドックなし)
+Folder address	フォルダのアドレス
 Folder for your pictures and videos: {n} (copy with adb push, a file manager or a USB stick). The glass shows the picture; with a video it shows one frame of it.	画像とビデオ用のフォルダ: {n} (adb push、ファイルマネージャー、USB メモリでコピー)。ガラスには画像が映ります。ビデオの場合は 1 フレームが映ります。
 Follow another TV	別のテレビに従う
 Follow the picture's brightness	画像の明るさに従う
@@ -1438,6 +1455,9 @@ Gear	歯車
 Genres	ジャンル
 Genres line	ジャンルの行
 Give Glassio a star on GitHub	GitHub で Glassio にスターを付ける
+Gives pictures	画像を提供
+Gives pictures and videos	画像とビデオを提供
+Gives videos	ビデオを提供
 Glass	ガラス
 Glass brightness	ガラスの明るさ
 Glass detail	ガラスの精細さ
@@ -1524,6 +1544,7 @@ Home Assistant sends to http://<this TV>:7979/notify (the same as PiPup): the ca
 Home Assistant token	Home Assistant のトークン
 Home Assistant webhook	Home Assistant の Webhook
 Home Assistant → your profile → Security → Long-lived access tokens. Easier to paste from your phone (Manage from phone)	Home Assistant → プロフィール → セキュリティ → 長期アクセストークン。スマートフォンから貼り付けると簡単です(スマートフォンから管理)
+Home Assistant's media	Home Assistant のメディア
 Home button & recent apps	ホームボタンと最近使ったアプリ
 Home button & start	ホームボタンと起動
 Home button opens Glassio	ホームボタンで Glassio を開く
@@ -1621,6 +1642,7 @@ It is off: without it no service is found for a title	オフです: オフのま
 It is the TV's screensaver now	現在テレビのスクリーンセーバーになっています
 It is the TV's screensaver: choose another one first	テレビのスクリーンセーバーになっています: 先に別のものを選んでください
 It stays below the screen until you go down to it (the dots go down too)	下に移動するまで画面の下に隠れます(ドットも下がります)
+Its address (http://nas:5005/photos), then a name and password if it asks for them	アドレス(http://nas:5005/photos)、求められたら名前とパスワード
 Its anon (public) key	その anon(公開)キー
 Its catalogs show instead (OK → Show)	代わりにカタログが表示されます(OK → 表示)
 Its libraries in the carousel, what you are watching, your favourites, the search, Play	カルーセルにそのライブラリ、視聴中の作品、お気に入り、検索、再生
@@ -1734,6 +1756,7 @@ Match alerts	試合の通知
 Matches	試合
 Maximum	最大
 Maximum (original)	最大(オリジナル)
+Media folder (empty: all)	メディアフォルダ(空欄: すべて)
 Memory: Glassio {n} MB (Java {n}, native {n})	メモリ: Glassio {n} MB (Java {n}、ネイティブ {n})
 Menu	メニュー
 Menu & themes	メニューとテーマ
@@ -1780,6 +1803,7 @@ My picture: another picture from the folder every "Change every"	マイピクチ
 My pictures & videos	マイピクチャとビデオ
 My videos	マイビデオ
 Name	名前
+Name (empty: none)	名前(空欄: なし)
 Names only	名前のみ
 Natural	ナチュラル
 Near the end of a row, more of them are added	行の終わり近くで、結果をさらに追加します
@@ -1797,6 +1821,7 @@ Neither Spotify nor SoundCloud is on this TV	このテレビには Spotify も S
 Netflix (one by one)	Netflix(1 つずつ)
 Netflix, Apple TV, Prime Video, Disney+: the ones on this TV that have the title in your country (JustWatch)	Netflix、Apple TV、Prime Video、Disney+: このテレビにあり、お住まいの国でその作品を配信しているもの (JustWatch)
 Network	ネットワーク
+Network folders	ネットワークフォルダ
 Never synced: Nuvio, Stremio, Trakt and Simkl sign-ins. Each of them hands one TV a sign-in that the next use replaces: shared, the two TVs would sign each other out. Sign in on each TV once.	同期されないもの: Nuvio、Stremio、Trakt、Simkl のサインイン。いずれも 1 台のテレビにサインインを発行し、次の使用で置き換えられるため、共有すると 2 台のテレビが互いをサインアウトさせてしまいます。各テレビで一度ずつサインインしてください。
 New	新着
 New code	新しいコード
@@ -1807,6 +1832,7 @@ New PIN	新しい PIN
 New remote code	リモコンの新しいコード
 New settings	新しい設定
 New titles first	新しい作品を先頭に
+Next arrow	「次へ」の矢印
 Next prayer	次の礼拝
 Next to Play (Apple TV buttons). Hold OK on Play has Trailer too	「再生」の隣(Apple TV 風ボタン)。「再生」で OK を長押ししても予告編を選べます
 Next to the settings button	設定ボタンの隣
@@ -1823,13 +1849,13 @@ No catalogs yet. Add an add-on first.	カタログがまだありません。先
 No entertainment area on the bridge. Make one in the Hue app (Settings → Entertainment areas) and place the lights around the TV: each then takes the colour of its side of the screen by itself	ブリッジにエンターテインメントエリアがありません。Hue アプリで作成し(設定 → エンターテインメントエリア)、照明をテレビのまわりに配置してください。各照明が自動的に画面の対応する側の色になります
 No favourite photos yet: while a photo shows, ♥ it from the menu (Background page)	お気に入りの写真がまだありません: 写真の表示中にメニュー(背景ページ)から ♥ を付けてください
 No favourite photos yet: ♥ one first	お気に入りの写真がまだありません: 先に ♥ を付けてください
+No folder yet. A NAS has WebDAV among its file services (Synology, QNAP, TrueNAS, Nextcloud): turn it on there and give its folder's address here	フォルダはまだありません。NAS のファイルサービスには WebDAV があります(Synology、QNAP、TrueNAS、Nextcloud): そこでオンにして、そのフォルダのアドレスをここに入力してください
 No hidden titles	非表示の作品はありません
 No limit	制限なし
 No main TV found. On the other TV: Settings → System → Sync between TVs → This TV → Main TV (both on the same network)	メインのテレビが見つかりません。もう一方のテレビで: 設定 → システム → テレビ間の同期 → このテレビ → メインのテレビ(両方を同じネットワークに接続)
 No music files yet: send them from Manage from phone	音楽ファイルがまだありません: 「スマートフォンから管理」から送信してください
 No new icons. Folder: {n}	新しいアイコンはありません。フォルダ: {n}
 No phone with Home Assistant's app was found	Home Assistant のアプリが入ったスマートフォンが見つかりません
-No photo on screen yet	画面にまだ写真がありません
 No plugin is installed. They are separate apps: look for Projectivy wallpaper plugins (Overflight, Daily Photos, Aerial Views…) and install one on this TV	プラグインがインストールされていません。プラグインは別のアプリです。Projectivy の壁紙プラグイン (Overflight、Daily Photos、Aerial Views…) を探して、このテレビにインストールしてください
 No results	結果がありません
 No rows of its own · OK → Rows from	独自の行がありません · OK → 行の取得元
@@ -1965,6 +1991,7 @@ Opening a title	作品を開くとき
 Opening an app	アプリを開くとき
 Opens the app switcher (like holding Home)	アプリスイッチャーを開きます(ホーム長押しと同じ)
 Opens the first place	最初の場所で開く
+Opens the menu's Background page	メニューの背景ページを開きます
 Opens the plugin's own settings	プラグイン自身の設定を開きます
 Opens when you go up to it	上に移動すると開く
 Opens with OK	OK で開く
@@ -1999,6 +2026,7 @@ Photo	写真
 Photo {n}	写真 {n}
 Photos	写真
 Photos (4K)	写真 (4K)
+Photos come from these folders (Background becomes Photos)	写真はこれらのフォルダから表示されます(背景は「写真」になります)
 Photos come from this plugin (Background becomes Photos)	写真はこのプラグインから取得します (背景は「写真」になります)
 Photos from	写真の取得元
 Photos kept on the TV	テレビに保存する写真
@@ -2013,6 +2041,7 @@ Picture link	画像のリンク
 Picture quality	画質
 Picture set	画像を設定しました
 Pictures	画像
+Pictures and videos from a folder on your NAS, PC or home server (WebDAV), or from Home Assistant's media: nothing is copied to the TV	NAS、PC、ホームサーバーのフォルダ(WebDAV)や Home Assistant のメディアから画像とビデオを表示します。テレビには何もコピーされません
 Pictures in the folder	フォルダ内の画像
 Pictures per title	作品あたりの画像数
 PIN removed	PIN を削除しました
@@ -2101,6 +2130,7 @@ Remote inside Home Assistant	Home Assistant 内のリモコン
 Remote mapping	リモコンの割り当て
 Remote on your phone	スマートフォンのリモコン
 Remove add-on	アドオンを削除
+Remove it	削除する
 Remove the picture	画像を削除
 Remove the PIN	PIN を削除
 Remove this button	このボタンを削除
@@ -2338,7 +2368,6 @@ System	システム
 Take back my agreement	同意を取り消す
 Take it out	取り除く
 Taken back	取り消しました
-Taken out of your favourite photos	お気に入りの写真から削除しました
 Tall digits	縦長の数字
 Tall, narrow digits in every style, like Still Glass's. Off: the wide ones	すべてのスタイルで、スティルガラスのような縦長で細い数字を使用。オフ: 幅広の数字
 Tell Home Assistant	Home Assistant に伝える
@@ -2361,18 +2390,21 @@ The + button also adds the title on Trakt	+ ボタンで Trakt にも作品を�
 The + button also adds the title to Simkl's Plan to watch	+ ボタンで Simkl の「見る予定」にも作品を追加
 The + button also saves the title to your Nuvio account (Legacy, official Nuvio and forks see it)	+ ボタンで Nuvio アカウントにも作品を保存(Legacy、公式 Nuvio、フォークで表示されます)
 The accessibility service is on	ユーザー補助サービスはオンです
+The address must start with http	アドレスは http で始まる必要があります
 The address the Hue app shows	Hue アプリに表示されるアドレス
 The age rating, runtime, cast and services need the TMDB key (Catalogs & add-ons)	年齢レーティング、上映時間、キャスト、サービスには TMDB キーが必要です (カタログとアドオン)
 The app the menu's VPN row switches: on by pressing its own connect button, off by stopping it (both through TV access)	メニューの VPN 行でオン・オフするアプリ：アプリ自身の接続ボタンを押してオン、停止してオフ（どちらもテレビへのアクセス経由）
 The app's name over the rows: white, or in its icon's colour	行の上のアプリ名: 白、またはアイコンの色
 The Apple TV-style menu at the settings button	設定ボタンから開く Apple TV 風のメニュー
 The Apps folder	アプリフォルダ
+The arrow at the end of the buttons	ボタンの最後にある矢印
 The board is full: remove one or make one smaller	ボードがいっぱいです: 1 つ削除するか、小さくしてください
 The board is the home screen itself, always: Back stays on it, ⚙ on it opens Settings, apps open from an Apps widget or the board's ⌂	ボードが常にホーム画面そのものになります: 戻るを押してもボードにとどまり、ボード上の ⚙ で設定を開き、アプリは「アプリ」ウィジェットまたはボードの ⌂ から開きます
 The board on OK	OK でボードを開く
 The board, the store, Widget home and the live alerts from the menu	メニューからボード、ストア、ウィジェットホーム、ライブ通知を操作
 The bridge's button wasn't pressed: press it, then Connect again	ブリッジのボタンが押されていません: ボタンを押してから、もう一度「接続」を選んでください
 The button at the top that opens the menu	メニューを開く上部のボタン
+The button that opens the plugin's own settings	プラグイン自身の設定を開くボタン
 The camera the home screen shows (OK: the next one)	ホーム画面に表示するカメラ(OK: 次のカメラ)
 The cameras filling the screen until Back; the arrows choose one, OK turns its sound on (also: menu → Camera → Whole screen, or a remote button)	戻るを押すまでカメラを画面いっぱいに表示します。矢印でカメラを選び、OK で音声をオンにします(メニュー → カメラ → 全画面、またはリモコンのボタンでも可)
 The chips under the title	作品名の下のチップ
@@ -2389,6 +2421,7 @@ The dots bar (and the liquid glass drops)	ドットのバー(およびリキッ�
 The event glassio_command with job: app:<package>, sleep, cameras, widgets, search, recents, closeapp, screensaver… (the remote buttons' jobs). Anyone who can use your Home Assistant can then do these on this TV	job を指定したイベント glassio_command: app:<package>、sleep、cameras、widgets、search、recents、closeapp、screensaver… (リモコンのボタンの動作)。Home Assistant を使える人は誰でも、このテレビでこれらを実行できるようになります
 The faces of the actors in the cast line. Those without a photo get their initials	キャストの行に俳優の顔写真を表示します。写真がない場合はイニシャルになります
 The film's poster or the song's artwork with the notification, where the phone draws one (Android, and an iPhone's ordinary notification)	通知に映画のポスターや曲のアートワークを付けます。スマートフォンが画像を表示できる場合のみ（Android と iPhone の通常の通知）
+The folder can't be read	フォルダを読み取れません
 The folder with all your apps, in the dock. Hidden apps stay listed in Arrange apps	すべてのアプリが入ったフォルダをドックに表示します。非表示のアプリも「アプリを並べ替え」には表示されます
 The game's story in one sentence on the full-time alert	試合終了の通知に試合の流れを一文で
 The grey page, Glassio's soft coloured lights, or the carousel's picture blurred. The Music and Inputs icons' page is the same one	グレーのページ、Glassio のやわらかいカラーライト、またはカルーセルの画像をぼかしたもの。ミュージックアイコンと入力アイコンのページも同じものです
@@ -2415,6 +2448,8 @@ The menus, the island, the dots, the search bar, the player's and the carousel's
 The most clean, comfortable and customisable launcher.	最もすっきりして快適、そして自由にカスタマイズできるランチャー。
 The music island at the top of the screensaver	スクリーンセーバーの上部にミュージックアイランドを表示
 The newest backup in Download/Glassio on the TV, else the settings of Glassio from Google Play on this TV. Glassio restarts after	テレビの Download/Glassio 内の最新のバックアップ、なければこのテレビにある Google Play 版 Glassio の設定から復元します。その後 Glassio が再起動します
+The next photo or video	次の写真またはビデオ
+The next picture arrow	次の画像へ進む矢印
 The next video, picture or photo now	今すぐ次のビデオ、画像、写真へ
 The notification takes the colour of the film's poster or the song's artwork. An iPhone's Live Activity draws no picture, only an icon and colours	通知が映画のポスターや曲のアートワークの色になります。iPhone の Live Activity は画像を表示せず、アイコンと色のみです
 The Nuvio apps and Stremio on this TV: they can open any title	このテレビの Nuvio アプリと Stremio: どの作品でも開けます
@@ -2435,6 +2470,7 @@ The photo on screen now (also in the menu's Background page)	現在画面に表�
 The picture's colour	画像の色
 The place, credit, time, date and weather over your photos or videos	写真やビデオの上に表示する場所、クレジット、時刻、日付、天気
 The plugin failed	プラグインでエラーが発生しました
+The plugin's settings button	プラグインの設定ボタン
 The remote has a new code	リモコンのコードが新しくなりました
 The remote was taken out of Home Assistant	リモコンを Home Assistant から削除しました
 The remote's saved pages and codes stop working, the page inside Home Assistant gets the new one. For when someone who shouldn't have it has the remote's address	リモコンの保存済みページとコードは使えなくなり、Home Assistant 内のページには新しいコードが設定されます。リモコンのアドレスが知られるべきでない人に渡ったときに使います
@@ -2495,6 +2531,8 @@ The words Pexels and Pixabay search for, from a list (or type your own above)	Pe
 Their look	外観
 Their order in the dock, the hidden ones, and each app's options	ドックでの順序、非表示のもの、各アプリのオプション
 Their own colour, at 20 %	アイコン自体の色(20 %)
+Their pictures as the background	その画像を背景に
+Their videos among the videos	そのビデオをビデオに含める
 Theme	テーマ
 Theme applied	テーマを適用しました
 Theme code	テーマコード
@@ -2622,6 +2660,7 @@ Wallpaper plugins	壁紙プラグイン
 Wallpaper plugins made for Projectivy Launcher work here too: install one (its APK), and its pictures become a source of Photos, its videos a collection of Videos	Projectivy Launcher 用の壁紙プラグインはここでも使えます。プラグイン (APK) をインストールすると、その画像が「写真」のソースに、ビデオが「ビデオ」のコレクションになります
 Watched badge	視聴済みバッジ
 Weather city	天気の都市
+WebDAV · with a name and password	WebDAV · 名前とパスワードあり
 What each service has differs by country	各サービスの配信作品は国によって異なります
 What each service has differs by country: it sets these rows too	各サービスの配信作品は国によって異なります: これらの行にも反映されます
 What each service has differs by country: platform names, title links, platform rows	各サービスの配信作品は国によって異なります: プラットフォーム名、作品のリンク、プラットフォームの行
@@ -2704,6 +2743,7 @@ With the theme: the digits are made exactly like the dock in your theme (its gla
 With the theme: the icons' own style (its glass), the colour through it. Plain: a flat plate in the colour (black with none)	テーマに合わせる: アイコン本来のスタイル(ガラス)にカラーを通します。プレーン: カラーの平面プレート(カラーなしの場合は黒)
 With your own background: the widgets' row stays above the dock whichever app is selected, in place of its rows or cards (the Music, Inputs and Search icons keep their own pages)	独自の背景のとき：どのアプリを選んでもウィジェットの列がドックの上に残ります（そのアプリの列やカードの代わりに。ミュージック、入力、検索のアイコンは自分のページのまま）
 With your own picture, photos, video or screensaver as the background	自分の画像、写真、ビデオ、またはスクリーンセーバーを背景にしている場合
+With your own videos (Videos → My videos), for the screensaver and the Videos background	自分のビデオ(ビデオ → マイビデオ)と一緒に、スクリーンセーバーと「ビデオ」背景で使います
 Words	検索語
 Words from a list	リストから検索語を選択
 Write	入力
@@ -2744,7 +2784,6 @@ YouTube playlist	YouTube プレイリスト
 YouTube songs by name	YouTube の曲を曲名で表示
 YouTube video	YouTube ビデオ
 Zone	ゾーン
-{n} (not installed)	{n} (未インストール)
 {n} MB used	{n} MB 使用中
 {n}: colour method	{n}: 色の決め方
 {n}: rows	{n}: 行
@@ -2823,11 +2862,12 @@ Your home's devices as widgets and remote buttons, alerts, this TV inside Home A
 ✓ Connected	✓ 接続済み
 1280 px pictures	1280 px の画像
 Add more	さらに追加
-Added to your favourite photos ({n})	お気に入りの写真に追加しました ({n})
 All widgets	すべてのウィジェット
 Animation	アニメーション
 Black icons	黒いアイコン
 Black plate	黒いプレート
+Buttons over the picture	画像の上のボタン
+Buttons over the video	ビデオの上のボタン
 Carousel buttons	カルーセルのボタン
 Choose a picture first: Glassio settings → Background & screensaver → My pictures & videos	先に画像を選んでください: Glassio の設定 → 背景とスクリーンセーバー → マイピクチャとビデオ
 Choose devices	デバイスを選択
@@ -2870,6 +2910,7 @@ Needs its key (Settings)	キーが必要です(設定)
 New photo every	写真の切り替え間隔
 Next photo	次の写真
 Next picture	次の画像
+Next picture arrow	次の画像の矢印
 Next slide	次のスライド
 Next video	次のビデオ
 No devices here yet: choose some below	まだデバイスがありません: 下で選んでください
@@ -2885,6 +2926,7 @@ Outline, icon's colour	アウトライン、アイコンの色
 Pair a new device	新しいデバイスをペアリング
 Place name	場所の名前
 Play trailer	予告編を再生
+Plugin's settings button	プラグインの設定ボタン
 Posters	ポスター
 Prayer alert on screen	礼拝の通知の表示時間
 Quality behind the glass	ガラスの背後の画質
@@ -2999,35 +3041,29 @@ Showers	にわか雨
 Snow	雪
 Snow Showers	にわか雪
 Thunderstorm	雷雨
-A board of widgets over the home screen, or as the home screen itself: clock, weather with a moving sky, calendar, now playing, a live camera, Hue rooms, TV info, notes, games and more.	ホーム画面の上に、またはホーム画面そのものとして使えるウィジェットボード: 時計、空が動く天気、カレンダー、再生中、ライブカメラ、Hue の部屋、テレビ情報、メモ、ゲームなど。
-A card on the TV when a door opens or someone is at home, and cards your automations send.	ドアが開いたときや誰かが家にいるときにテレビに表示されるカードと、オートメーションが送るカード。
-A page from the TV itself: swipe to move, tap to select, volume, Play, Back, Home and power, for the whole TV.	テレビ自身が提供するページ: スワイプで移動、タップで選択、音量、再生、戻る、ホーム、電源。テレビ全体を操作できます。
-A remote on your phone	スマートフォンのリモコン
-A second layout for the carousel: a larger logo, one line with the rating, year, age rating and length, the synopsis, the cast with their pictures and where to watch.	カルーセルの 2 つ目のレイアウト: 大きなロゴ、評価・年・年齢レーティング・長さの 1 行、あらすじ、写真付きのキャスト、視聴できる場所。
+A settings button and an arrow above the dock, over your photos, your videos and a wallpaper plugin's pictures, in your theme's look. Each one on or off.	写真、ビデオ、壁紙プラグインの画像の上、ドックの上に、設定ボタンと矢印をテーマの外観で表示します。それぞれオン・オフできます。
+A stronger shade gathers under the carousel's writing, in the picture's own colour if you like.	カルーセルの文字の下に濃いシェードが集まり、お好みで画像自体の色にできます。
 A ⭐ on GitHub and sharing Glassio with friends keeps it going.	GitHub で ⭐ を付けたり、友だちに Glassio を紹介したりしていただけると、開発の励みになります。
-Also in Glassio 6	Glassio 6 のその他の新機能
-Choose what it shows and where it stands, how dark the shades are, and find the carousel's choices in the menu's Background page.	表示する内容と位置、シェードの濃さを選べます。カルーセルの設定はメニューの背景ページにもあります。
-Dock → Widgets · Settings → Dock & icons · Settings → Look, menu & widgets · Settings → System	ドック → ウィジェット · 設定 → ドックとアイコン · 設定 → 外観、メニュー、ウィジェット · 設定 → システム
+Also in Glassio 6.1	Glassio 6.1 のその他の新機能
+Buttons over your background	背景の上にボタン
 Glassio is free and open source. Scan the code to see every version, report a problem or ask for a feature.	Glassio は無料のオープンソースです。コードをスキャンすると、すべてのバージョンの確認、問題の報告、機能のリクエストができます。
 Glassio on GitHub	GitHub の Glassio
-Link it by scanning a code with your phone: nothing to type. Your lights, switches, thermostat, blinds and sensors become widgets, remote buttons and a Home page in the menu.	スマートフォンでコードを読み取ってリンクします。入力は不要です。照明、スイッチ、サーモスタット、ブラインド、センサーが、ウィジェット、リモコンのボタン、メニューのホームページになります。
+Hold OK on them to keep the photo among your favourites.	OK を長押しすると、写真をお気に入りに残せます。
+Menu → Background · Settings → Background & screensaver	メニュー → 背景 · 設定 → 背景とスクリーンセーバー
 OK  Done	OK  完了
 OK  Next  ▶	OK  次へ  ▶
+Photos and videos straight from a folder on your NAS, PC or home server (WebDAV), or from Home Assistant's media library: nothing to copy to the TV.	NAS、PC、ホームサーバーのフォルダ(WebDAV)や Home Assistant のメディアライブラリから写真とビデオを直接表示。テレビへのコピーは不要です。
+Portrait doorbell cameras keep their shape, and any Nuvio fork opens your titles.	縦向きのドアベルカメラは形を保ち、どの Nuvio フォークでも作品を開けます。
 Press ▶ to see what's new.	▶ を押して新機能を見る。
 Settings → About → What's new	設定 → 情報 → 新機能
-Settings → Carousel → Layout · Settings → Background & screensaver → Wallpaper plugins	設定 → カルーセル → レイアウト · 設定 → 背景とスクリーンセーバー → 壁紙プラグイン
-Settings → Smart home → Link Home Assistant	設定 → スマートホーム → Home Assistant をリンク
-Settings → Smart home → This TV in Home Assistant → Remote on your phone	設定 → スマートホーム → Home Assistant 内のこのテレビ → スマートフォンのリモコン
+Settings → Background & screensaver → Network folders	設定 → 背景とスクリーンセーバー → ネットワークフォルダ
+Settings → Carousel · Settings → Accounts & profiles → Open titles in	設定 → カルーセル · 設定 → アカウントとプロフィール → 作品を開くアプリ
+Smoother slides: the glass does less work while the carousel moves.	よりなめらかなスライド: カルーセルが動く間、ガラスの処理を減らします。
 Something wrong? Settings → About → Report a problem.	問題がありますか?設定 → 情報 → 問題を報告。
-Tap the TV's name at the top to type on the TV with your phone's keyboard.	上部のテレビ名をタップすると、スマートフォンのキーボードでテレビに入力できます。
-The carousel, comfortable	カルーセルを、ゆったりと
-The dock as one row of icons standing on their own, with no dock behind them: square, round, wide, or the logo alone.	ドックを、背後にドックのない独立したアイコンの 1 列に: 四角形、丸形、ワイド、またはロゴのみ。
-The TV goes to sleep after 15 minutes to 2 hours, whatever is on screen, with a note a minute before.	画面の内容にかかわらず、15 分から 2 時間後にテレビがスリープします。1 分前に通知が表示されます。
-The TV shows up in Home Assistant as a device, with a remote for it there, and what plays appears on your phone with Play, Pause and TV off.	テレビが Home Assistant にデバイスとして表示され、そこにリモコンも付きます。再生中の内容は、再生、一時停止、テレビをオフのボタン付きでスマートフォンに表示されます。
-Wallpaper plugins made for Projectivy work here too, with Play, Library and Trailer buttons over a title's picture.	Projectivy 用の壁紙プラグインがここでも使えます。タイトルの画像の上に再生、ライブラリ、予告編のボタンが付きます。
-Welcome to Glassio 6	Glassio 6 へようこそ
+Their pictures as the background, their videos with your own videos for the background and the screensaver.	その画像を背景に、そのビデオを自分のビデオと一緒に背景とスクリーンセーバーで使えます。
+Welcome to Glassio 6.1	Glassio 6.1 へようこそ
 What's new in this version, page by page. Your setup stays as it is: each new thing is a choice.	このバージョンの新機能を 1 ページずつ紹介します。今の設定はそのままです：新しい機能はどれも選べるものです。
-Your whole look as one short code: read it off the TV, scan it, or copy it from Manage from phone.	外観全体を 1 つの短いコードに: テレビから読み取る、スキャンする、または「スマートフォンから管理」からコピーできます。
+Your network folders	ネットワークフォルダ
 (not there yet: a plain ground)	(まだありません: 無地の背景)
 12 hours	12 時間
 24 hours	24 時間

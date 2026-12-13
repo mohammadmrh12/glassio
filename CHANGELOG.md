@@ -2,6 +2,26 @@
 
 What changed in each version of Glassio. Downloads: [Releases](https://github.com/mohammadmrh12/glassio/releases) · [العربية](docs/CHANGELOG.ar.md)
 
+## 6.1.0
+
+- **Network folders:** pictures and videos straight from a folder on your NAS, PC or home server over WebDAV (with a name
+  and password when it asks for one), or from Home Assistant's media library: nothing is copied to the TV. Their pictures
+  can be the background, their videos join your own videos for the background and the screensaver. Settings → Background
+  & screensaver → Network folders. The password only ever goes to the folder's own address.
+- **Buttons over your background:** a settings button and an arrow above the dock, over your photos, your videos and a
+  wallpaper plugin's pictures, in your theme's look; each one on or off (the menu's Background page and Settings). A button
+  switched off is gone, not only skipped. Hold OK on them to keep the photo among your favourites.
+- **Wallpaper plugins:** a plugin that gives videos (AerialViews+) is listed with the video collections, and one that gives
+  pictures with the photo sources.
+- **The menu's Background and Screensaver pages:** *Videos* is now *Sources*, at the top.
+- **Shades:** above 100 % the extra shade gathers under the carousel's writing and a little under the dock; *Shade colour*
+  now also tints the shade that stays still while the pictures slide, and the dock's glass during a slide (it went dark).
+- **Portrait cameras keep their shape** (#150): the camera pop-up takes the picture's own shape, and multi-view and the
+  menu's camera show it whole.
+- **Any Nuvio fork opens your titles:** an app that takes Nuvio's links is found by itself, under its own name.
+- **Smoother slides:** the glass does less work while the carousel moves (its shades worked out once a pixel, the rim's
+  direction from the shape). On a Google TV Streamer with every icon bending, a slide's frames went from about 51 to 35 ms.
+
 ## 6.0.1 — fixes
 
 - **Glassio no longer closes at start with some wallpaper plugins' videos:** a video in the DASH format (.mpd) made the

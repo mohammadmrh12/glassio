@@ -32,7 +32,12 @@ object VideoCache {
         val yt = androidx.media3.datasource.ResolvingDataSource.Factory(http) { spec ->
             val host = spec.uri.host.orEmpty()
             val ua = mapOf("User-Agent" to com.glasslauncher.tv.data.TrailerSource.UA)
+            val nf = com.glasslauncher.tv.net.NetFolders; val gapp = ctx.applicationContext as? com.glasslauncher.tv.GlassApp
             when {
+                // A network folder's video (a NAS over WebDAV: its name and password; Home Assistant's media: its signed
+                // address, asked for now on the player's loading thread). The copy on the TV stays under the first address.
+                gapp != null && nf.owns(gapp.settings, spec.uri.toString()) -> nf.forPlay(gapp, spec.uri.toString()).let { (u, h) ->
+                    spec.buildUpon().setUri(u).setHttpRequestHeaders(spec.httpRequestHeaders + h).build() }
                 com.glasslauncher.tv.data.Store.PLAY -> spec
                 // A YouTube video's page (My videos, a playlist): its picture stream, looked up now (this runs on
                 // the player's loading thread). The copy kept on the TV stays under the page's address.

@@ -50,7 +50,7 @@ object VideoThumbs {
         com.glasslauncher.tv.ui.DecodeGate.waitClear()
         val r = MediaMetadataRetriever()
         try {
-            if (url.startsWith("http")) r.setDataSource(url, HashMap()) else if ("://" in url && !url.startsWith("file://")) r.setDataSource(ctx, android.net.Uri.parse(url)) else r.setDataSource(url.removePrefix("file://"))
+            if (url.startsWith("http")) (ctx.applicationContext as? com.glasslauncher.tv.GlassApp).let { ga -> val (u, h) = if (ga != null && com.glasslauncher.tv.net.NetFolders.owns(ga.settings, url)) com.glasslauncher.tv.net.NetFolders.forPlay(ga, url) else url to emptyMap(); r.setDataSource(u, HashMap(h)) } else if ("://" in url && !url.startsWith("file://")) r.setDataSource(ctx, android.net.Uri.parse(url)) else r.setDataSource(url.removePrefix("file://"))
             val b = (if (android.os.Build.VERSION.SDK_INT >= 27) r.getScaledFrameAtTime(4_000_000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, 320, 180) else null)
                 ?: r.getFrameAtTime(4_000_000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC) ?: return@runCatching
             val small = if (b.width > 360) Bitmap.createScaledBitmap(b, 320, (320f * b.height / b.width).toInt().coerceAtLeast(1), true) else b

@@ -90,7 +90,7 @@ fun CameraView(cam: Cam, s: Float, modifier: Modifier = Modifier,
         // With [crop]: as big as needed to cover the space in the picture's own shape, centred, the rest cut.
         val box = maxWidth / maxHeight
         val fit = if (!crop) Modifier.fillMaxSize() else if (aspect > box) Modifier.requiredSize(maxHeight * aspect, maxHeight) else Modifier.requiredSize(maxWidth, maxWidth / aspect)
-        AndroidView(factory = { c -> TextureView(c).also { tv -> view[0] = tv; player.setVideoTextureView(tv); com.glasslauncher.tv.CamPlayer.play(ctx, player, cam.url, tv, onFail = { state = "Can't reach the camera" }) { state = "" } } }, modifier = fit.align(Alignment.Center))
+        AndroidView(factory = { c -> TextureView(c).also { tv -> view[0] = tv; player.setVideoTextureView(tv); if (!crop) com.glasslauncher.tv.CamPlayer.keepShape(player, tv); com.glasslauncher.tv.CamPlayer.play(ctx, player, cam.url, tv, onFail = { state = "Can't reach the camera" }) { state = "" } } }, modifier = fit.align(Alignment.Center))
         if (state.isNotBlank()) Text(state, color = Color.White.copy(alpha = 0.7f), fontSize = (10 * s).sp, modifier = Modifier.align(Alignment.Center))
         if (labels) Row(
             Modifier.align(Alignment.TopStart).padding((8 * s).dp).clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.45f))

@@ -40,7 +40,7 @@ object HaDash {
     @Volatile private var refusedAt = 0L
 
     /** Blocking. WebSocket commands in order; each one's answer (`success`, `result` / `error`). Stops at a refused sign-in. */
-    private fun calls(base: String, token: String, cmds: List<JSONObject>): List<JSONObject> {
+    internal fun calls(base: String, token: String, cmds: List<JSONObject>): List<JSONObject> {
         val out = ArrayList<JSONObject>(); val done = CountDownLatch(1)
         val ws = http.newWebSocket(Request.Builder().url(base.replaceFirst(Regex("^http"), "ws") + "/api/websocket").build(), object : WebSocketListener() {
             fun next(s: WebSocket) { if (out.size >= cmds.size) done.countDown() else s.send(JSONObject(cmds[out.size].toString()).put("id", out.size + 1).toString()) }

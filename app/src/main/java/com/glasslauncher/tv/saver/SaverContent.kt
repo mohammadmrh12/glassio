@@ -504,7 +504,7 @@ internal fun SaverContent(app: GlassApp, forceSlideshow: Boolean = false) {
                     val from = if (i == 0 && sameFromBox[0] > 0) sameFromBox[0].also { sameFromBox[0] = 0L } else 0L
                     com.glasslauncher.tv.ui.DecodeGate.starting(); p.setMediaItem(MediaItem.fromUri(list[i.mod(list.size)].second), from); p.prepare(); p.play()
                     SaverControl.playingTitle = list[i.mod(list.size)].first; SaverControl.playingSince = android.os.SystemClock.uptimeMillis(); SaverControl.playingFrom = from
-                    com.glasslauncher.tv.data.Glog.i("Saver: #${i.mod(list.size)}/${list.size} ${list[i.mod(list.size)].first}")
+                    com.glasslauncher.tv.data.Glog.i("Saver: #${i.mod(list.size)}/${list.size} ${list[i.mod(list.size)].let { (t, u) -> if (com.glasslauncher.tv.net.NetFolders.hide(u) != u) "a network folder's video" else t }}")
                 }
                 suspend fun waitFrame() {
                     var w = 0; var tries = 0

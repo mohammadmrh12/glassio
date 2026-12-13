@@ -5026,6 +5026,81 @@ Run `TV=<tv>:5555 tools/qa/glassqa.py <command>`; output goes to `build/qa/`.
   5 s stall "at Bitmap.nativeCreate" right after "carousel pictures let go" on a 2 GB TV: cause not known; a stall's log line
   now carries the system frame and Glassio's own frame that led there (220 characters), so the next report says where.
   Tests and lint (both builds), Play scan clean. The next GitHub release is 6.0.1, code 111+ (110 is Play's).
+- **6.0.1 released as stable on GitHub (2026-12-13, his "سوي ريليس"; code 111):** #149's fixes (DASH, formats with no player,
+  Apple's renamed list, plugin start failures, the stall's log line), and with it what was local since 6.0.0 (the Play
+  build's first-start accessibility words, `publish.py`'s unsent commit). Public `94315e3` (tree of local `beta` at `ae9aad4`,
+  parent b6793bb) on `origin/main`, tag `v6.0.1`, *latest*, `Glassio.apk` and `Glassio-6.0.1.apk` (sha256 `b0b173cc…b9ffc30d`,
+  downloaded and compared, also `releases/latest/download/Glassio.apk`; the Streamer's file, started there, no crash). No
+  `NEW_IN` entry, tour unchanged (`WhatsNew.ID` 82). Tests and lint (both builds), Play scan clean, mapping
+  `build/mappings/6.0.1.txt`. Play bundle 111 is built (a copy in the Desktop folder, notes `build/notes-6.0.1-play.txt`).
+  #149 not answered. Code 112+ next. The last published version is now 6.0.1 (the line at the top of this file still
+  lists 6.0.0 first).
+- **After 6.0.1 (2026-12-13 night, his list; local, not released, nothing posted).**
+  - *Shade strength above 100 %* did nothing (the plain shades' darkest point was already 88 % black). `Scrims.over`: above 100 a
+    pool of shade under the writing's corner (`Scrims.focus`: Compact "bl", Comfortable its *Position*, Rotating "cl") and a
+    little more under the dock; in the baked page and in the live side / bottom pictures. Measured on the Streamer (top-left
+    brightness, his Comfortable top-left): 100 → 78, 125 → 52, 150 → 41.
+  - *Shade colour* looked black: with the Apple TV and Slide animations the side shade is **not** baked (only Fade bakes it),
+    it is drawn live from `Scrims.side`, black. Now `Scrims.inkNow` (written by `SlideBackdrop` in each frame, the old
+    picture's colour turning into the new one's) tints that picture (`sideFilter`, also the glass's `drawScrims`), and the two
+    slide shaders take it as `uniform half3 ink` (`mix` towards it: black there darkened the dock's glass for the length of
+    every slide, his report). The colour is lighter (V 0.17, was 0.085). Seen: a brown / olive shade on the left; a slide
+    recorded with no black dip in the dock (the recorder drops frames: three frames of the slide seen).
+  - *Wallpaper plugins by kind* (`PjPlugins.kind`, kept in `pj_kinds`: "p", "v", "pv"; learnt 9 s after the start and when
+    Settings lists them): a plugin of videos only (AerialViews+) is no longer a Photos source and is listed among the video
+    Collections (Settings and the menu). Seen: Settings' search finds it under Videos › Collections.
+  - *Plugin buttons:* `pluginSettingsBtn`, `pluginNextBtn` (on); rows in Wallpaper plugins and, with a plugin's pictures, in
+    the menu's Background page (*Buttons over the picture*, *Plugin's settings button*, *Next picture arrow*). Seen: the
+    two buttons over a picture of no title. Not seen: each switched off.
+  - *#150 (a portrait doorbell stretched in the camera pop-up):* `CamPlayer.keepShape(player, view, onShape)`: a transform
+    fits the picture inside its view; the corner window takes the picture's shape; multi-view cards and the menu's / widgets'
+    camera (not the cropped ones) letterbox. Seen with a 720×1280 test clip (`cam_test`): a tall window, nothing stretched.
+    Not seen: a Home Assistant camera's pictures path, multi-view, a real doorbell. Not answered.
+  - *Any Nuvio fork* (a report on r/NuvioForks: "it says I need Nuvio installed"): `NuvioLaunch.forkPkg`: any other installed
+    app that takes `nuvio://` links is target "fork" (`<queries>` for the scheme); `resolve` uses the chosen app only while it
+    is installed, else the first one here, a fork last. *Open titles in* is in **Accounts & profiles** and shows the fork's own
+    name. **Not seen** (no unnamed fork here).
+  - *Network folders* (`net/NetFolders.kt`, `netFolders`: the TV's, never synced, a backup secret; Background & screensaver →
+    *Network folders*): WebDAV (PROPFIND, name and password sent to the folder's own host only) and Home Assistant's media
+    (`media_source/browse_media` / `resolve_media` over `HaDash.calls`; a file is `http://ha-media.glassio.invalid/<id>/x.ext`
+    until it plays). Pictures = Photos source `net`, videos join My videos; the player's resolver and `Photos.local` add the
+    headers / the signed address. Seen on the Streamer against a small password-protected WebDAV server on the Mac: "2
+    pictures, 1 videos" (a sub-folder too), a picture as the background, the clip playing as the background. **Not tried:
+    Home Assistant's media, a real NAS, the Settings page's rows on the TV.** SMB not built (it needs a library and its own
+    player source). Words English only; next `NEW_IN`: *Network folders*.
+  - *His next round (same night):* a switched-off button was still drawn (only taken out of the keys' way): `HeroButtons(gear =,
+    arrow =)` draw only what is on; the buttons always use the theme's plates (`HeroLook(tileStyle, …)`, whatever *Button look*
+    says); **hold OK on them = favourite the photo** (`okDown` / `okHeld`, `isLongPress`; OK acts on release); the same
+    settings button and arrow over any other Photos source and over Videos (`bgButtons`, off; there the settings button opens
+    the menu's Background page: `MenuAsk.page = "background"`); the menu's *Videos* row is **Sources**, first on the
+    Background (Videos) and Screensaver pages. Seen: the settings button off / on, a hold → "Taken out of your favourite
+    photos", Sources first in his open menu. **A favourite of his was taken out by that test** (the photo on screen was
+    already one) and my restore was stopped by him: told.
+  - *Review of the day (a second reader), fixed:* the player's http source keeps every header across redirects, so a WebDAV
+    video never gets the password for an address that redirects away (`NetFolders.forPlay`: OkHttp HEAD finds where it lands,
+    once an hour, password only for the folder's own host); folders matched by OkHttp's normalised address, deepest folder
+    wins (Arabic names, spaces); a network video counts as there in `firstLive` and the frame readers get the real address /
+    password; network folders' addresses and file names kept out of the log (`logName`, `hide`); the camera shape callback
+    lives on the view's tag (a WeakHashMap whose value held the view leaked every camera window); the buttons hand the
+    selection to the dock when they go while selected; a plugin's kind is learnt again after its settings, and the source in
+    use is always asked; the >100 % pool is in the glass's slide shader (`pool`, `poolA`); the shade colour in the trailer's
+    shade, `withSideShade` and with the Fade animation; the Videos list follows `netFolders`. Not changed: the dots' shader
+    has no pool.
+  - *Second review, fixed:* folders matched by decoded path parts (servers escape `&`, `'`, `+`); the password only for a probe
+    answer that is the file from the same origin (HEAD, else a one-byte GET; never on a failure); same scheme / host / port in
+    `Photos.local` and the sub-folders' PROPFIND; a non-XML answer says "isn't a WebDAV folder"; "Try it" no longer restarts the
+    Videos background (`NetFolders.rev` out of `aerialKey`); the loop's and the screensaver's log lines hide network files;
+    Settings' *Buttons over the background* only where it acts, with its two sub-switches; no objects made per frame for the pool
+    and the shade filter.
+  - **His "the carousel is heavy sometimes" (measured, Streamer, his settings, 6 slides, `gfxinfo framestats`):** whole frame p50
+    51.5 ms, GPU 33.7. One setting off at a time (cumulative): no shade colour 50.3 / 32.7; strength 100 39.7 / 26.4; **every
+    icon bending off 19.3 / 13.9** (the biggest: ~12 ms of GPU); colour from the picture off 16.5 / 13.3; Compact 14.6 / 11.7.
+    The >100 % pool was read in each of page()'s reads: now `shadeAt()` once a pixel in main(), and the rim's direction is worked
+    out from the shape (`qq`, `g`), not from four more distances. After, his settings: **35.0 ms p50, GPU 28.8** (strength 150
+    costs ~1 ms now). Also: my installs with `--no-compile` left Glassio interpreted until its next start that evening (heavier
+    still); a measurement must follow a full `glassqa.py install` and 2.5 min of rest. His settings untouched.
+  - **`heroAutoplay` was left off by my shade test for some minutes** and put back on; `pkill -f` must match how the server
+    was started (`python3 srv.py` from its folder: the pattern "dav/srv.py" matched nothing and the old server kept the port).
 - The next release with new rows adds its own `NEW_IN` entry; bump `WhatsNew.ID` only if the tour changes.
 - Title links, not done or not seen:
   - He must look at the TV: the apps block screenshots, so that Apple TV and Netflix land on the title's page (and

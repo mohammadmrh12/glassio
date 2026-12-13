@@ -117,6 +117,14 @@ class CameraOverlay(private val ctx: Context, private val cams: List<Cam>, priva
         root = box
         player = CamPlayer.build(ctx).apply {
             setVideoTextureView(tex)
+            // (#150) The window takes the camera's own shape: a tall box for a portrait doorbell, never a stretched picture.
+            // As wide as always for a wide picture; for a tall one as high as a 16:9 window twice the size would be, at most 80 % of the screen.
+            CamPlayer.keepShape(this, tex) { a ->
+                val nw: Int; val nh: Int
+                if (a >= 1f) { nw = w; nh = (w / a).toInt().coerceIn(w / 4, (dm.heightPixels * 0.8f).toInt()) }
+                else { nh = (h * 1.9f).toInt().coerceAtMost((dm.heightPixels * 0.8f).toInt()); nw = (nh * a).toInt().coerceAtLeast(nh / 4) }
+                if (root === box && (lp.width != nw || lp.height != nh)) { lp.width = nw; lp.height = nh; runCatching { wm.updateViewLayout(box, lp) } }
+            }
             addListener(object : Player.Listener {
                 override fun onPlaybackStateChanged(s: Int) { if (s == Player.STATE_READY) status?.visibility = View.GONE }
                 // (One error was the end of it: tried twice more first, as multi-view does. A Home Assistant camera

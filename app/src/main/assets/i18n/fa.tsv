@@ -381,6 +381,7 @@ Undone:	برگردانده شد:
 Use Recommended for this TV	استفاده از «پیشنهادی برای این تلویزیون»
 What needs TV access	چه چیزهایی به دسترسی تلویزیون نیاز دارند
 1 Season	۱ فصل
+Added to your favourite photos ({n})	به عکس‌های محبوب شما اضافه شد ({n})
 Available on	قابل تماشا در
 Change artwork	تغییر تصویر
 Continue	ادامه
@@ -391,6 +392,7 @@ Music apps	برنامه‌های موسیقی
 Next up	بعدی
 No music app on this TV	برنامه‌ی موسیقی روی این تلویزیون نیست
 No other pictures for {n} (add a TMDB token for more)	تصویر دیگری برای {n} نیست (برای بیشتر، توکن TMDB اضافه کنید)
+No photo on screen yet	هنوز عکسی روی صفحه نیست
 No trailer for {n}	تریلری برای {n} نیست
 One moment: the title is still being looked up	یک لحظه: هنوز در حال جست‌وجوی عنوان است
 Open Catalogs	باز کردن کاتالوگ‌ها
@@ -398,6 +400,7 @@ Open Settings → Catalogs & add-ons to connect Nuvio and fill the carousel.	ت�
 Play	پخش
 Series	سریال
 Stop trailer	توقف تریلر
+Taken out of your favourite photos	از عکس‌های موردعلاقه‌ی شما حذف شد
 This plugin has no settings screen	این پلاگین صفحه‌ی تنظیمات ندارد
 Trailer	تریلر
 Watched	تماشا شده
@@ -582,6 +585,10 @@ Play carries on where {n} left off	پخش از جایی که {n} مانده بو
 the letters dance while the name moves	هنگام حرکت نام، حروف می‌لرزند
 This song again	دوباره همین آهنگ
 to its own receiver	به گیرنده‌ی خودش
+Home Assistant has no such media folder	Home Assistant چنین پوشه‌ی رسانه‌ای ندارد
+Link Home Assistant first (Settings → Smart home)	ابتدا Home Assistant را پیوند دهید (تنظیمات → خانه‌ی هوشمند)
+No network folder yet: add one under Background & screensaver → Network folders	هنوز پوشه‌ی شبکه‌ای نیست: یکی را در پس‌زمینه و محافظ صفحه → پوشه‌های شبکه اضافه کنید
+The folder's address must start with http	نشانی پوشه باید با http شروع شود
 Business	کسب‌وکار
 Headline - Source	تیتر - منبع
 Science	علم
@@ -598,6 +605,7 @@ The code expired	کد منقضی شد
 This server has no TV sign-in page: sign in with email instead	این سرور صفحه‌ی ورود تلویزیونی ندارد: به‌جایش با ایمیل وارد شوید
 Install the Jellyfin app and sign in to open this title	برای باز کردن این عنوان، برنامه‌ی Jellyfin را نصب کنید و وارد شوید
 Nuvio (official)	Nuvio (رسمی)
+Nuvio is not installed	Nuvio نصب نیست
 Set the webhook URL first	اول نشانی webhook را تنظیم کنید
 Who's watching?	چه کسی تماشا می‌کند؟
 Wrong camera login	نام کاربری یا رمز دوربین اشتباه است
@@ -900,6 +908,8 @@ lock the home on the widgets	قفل کردن صفحه‌ی اصلی روی اب�
 Plan to watch	برنامه‌ی تماشا
 Videos · My videos	ویدیوها · ویدیوهای من
 (first its app id, from the phone)	(اول شناسه‌ی برنامه‌اش، از گوشی)
+(not installed)	(نصب نیست)
+(not installed) ·	(نصب نیست) ·
 + button	دکمه‌ی +
 + saves to	+ ذخیره می‌کند در
 . Glassio then turns on the Home button service (remote buttons, cameras) and the music player by itself.	. سپس Glassio خودش سرویس دکمه‌ی Home (دکمه‌های ریموت، دوربین‌ها) و پخش‌کننده‌ی موسیقی را روشن می‌کند.
@@ -927,6 +937,7 @@ A collection of the video library, for the screensaver and the Videos background
 A colour each	برای هرکدام یک رنگ
 A direct .mp4 / .mov link (Manage from phone can also save it to the TV)	لینک مستقیم .mp4 / .mov (مدیریت از گوشی هم می‌تواند آن را روی تلویزیون ذخیره کند)
 A direct .mp4 / .mov link, or a YouTube video's link (Manage from phone can also save it to the TV)	لینک مستقیم ‎.mp4 / .mov‎ یا لینک یک ویدیوی YouTube (از «مدیریت از گوشی» هم می‌توان روی تلویزیون ذخیره‌اش کرد)
+A folder of its Media library (empty: all of My media)	پوشه‌ای از کتابخانه‌ی رسانه‌ی آن (خالی: همه‌ی رسانه‌های من)
 A game chosen in the widgets over another app is played there, over it (the app goes on behind); off: Glassio opens on it	بازی‌ای که از ابزارک‌ها روی برنامه‌ی دیگری انتخاب شود همان‌جا، روی آن بازی می‌شود (برنامه پشت آن ادامه می‌دهد)؛ خاموش: Glassio روی آن باز می‌شود
 A Home row in the side menu: your devices, what each does now, OK turns one on or off	ردیف «خانه» در منوی کناری: دستگاه‌های شما، وضعیت فعلی هرکدام، OK یکی را روشن یا خاموش می‌کند
 A light or switch on and off, a scene or script run, a blind opened and closed	روشن و خاموش کردن چراغ یا کلید، اجرای صحنه یا اسکریپت، باز و بسته کردن پرده
@@ -974,14 +985,18 @@ A title here opens in its own app: Nuvio Legacy, Nuvio or Stremio (Trakt and Sim
 A title that is on Netflix, Apple TV, Prime Video or Disney+ opens on its own page in that app, if it is installed; a title from an app's catalogs, in that app. Any other title opens as before	عنوانی که در Netflix، Apple TV، Prime Video یا Disney+ باشد، اگر برنامه نصب باشد در صفحه‌ی خودش در همان برنامه باز می‌شود؛ عنوان کاتالوگ یک برنامه هم در همان برنامه. بقیه مثل قبل باز می‌شوند
 A very soft light around the selected app or poster (also in the Library)	نوری بسیار ملایم دور برنامه یا پوستر انتخاب‌شده (در کتابخانه هم)
 A very soft light around the selected card, like in the Library	نوری بسیار ملایم دور کارت انتخاب‌شده، مثل کتابخانه
+A wallpaper plugin's videos	ویدیوهای یک پلاگین پس‌زمینه
 A wide icon fills its plate, cut a little at the sides. Off: the whole icon	آیکون پهن زمینه‌اش را پر می‌کند و کمی از کناره‌ها بریده می‌شود. خاموش: کل آیکون
 About	درباره
+Above the dock, over your photos or videos: a button to the menu's Background page and an arrow to the next one. Hold OK on them to make the photo a favourite	بالای داک، روی عکس‌ها یا ویدیوهای شما: دکمه‌ای به صفحه‌ی پس‌زمینه در منو و فلشی به مورد بعدی. OK را روی آن‌ها نگه دارید تا عکس به موردعلاقه‌ها افزوده شود
 Access Key	کلید دسترسی
 Accessibility service turned on	سرویس دسترس‌پذیری روشن شد
 Accounts & profiles	حساب‌ها و پروفایل‌ها
 Add	افزودن
 Add a button	افزودن دکمه
+Add a Home Assistant media folder	افزودن پوشه‌ی رسانه‌ی Home Assistant
 Add a TV	افزودن تلویزیون
+Add a WebDAV folder	افزودن پوشه‌ی WebDAV
 Add add-on link	افزودن لینک افزونه
 Add an add-on	افزودن افزونه
 Add camera link	افزودن لینک دوربین
@@ -1096,7 +1111,7 @@ At the top, with where each title came from	بالا، همراه با اینک�
 Auto	خودکار
 Auto (	خودکار (
 Auto ({n})	خودکار ({n})
-Auto uses the first installed: Nuvio Legacy, Nuvio (official), Nuvio Arc, Nuvio Re-Shaped	خودکار اولین نصب‌شده را استفاده می‌کند: Nuvio Legacy، Nuvio (رسمی)، Nuvio Arc، Nuvio Re-Shaped
+Auto uses the first installed: Nuvio Legacy, Nuvio (official), Nuvio Arc, Nuvio Re-Shaped, then any other Nuvio fork	حالت خودکار نخستین مورد نصب‌شده را به کار می‌برد: Nuvio Legacy، Nuvio (رسمی)، Nuvio Arc، Nuvio Re-Shaped، سپس هر نسخه‌ی مشتق دیگری از Nuvio
 Auto ·	خودکار ·
 Auto-hide	پنهان‌سازی خودکار
 Auto-hide the top bar	پنهان‌سازی خودکار نوار بالا
@@ -1164,6 +1179,7 @@ Button look	ظاهر دکمه
 Buttons	دکمه‌ها
 Buttons in other apps need the Home button service: System → Home button opens Glassio.	دکمه‌ها در برنامه‌های دیگر به سرویس دکمه‌ی Home نیاز دارند: سیستم → دکمه‌ی Home، Glassio را باز می‌کند.
 Buttons over its pictures	دکمه‌ها روی تصاویر آن
+Buttons over the background	دکمه‌ها روی پس‌زمینه
 Buttons that open something	دکمه‌هایی که چیزی را باز می‌کنند
 CAM, telesync and the like	CAM، telesync و مشابه آن
 Camera in the menu	دوربین در منو
@@ -1392,6 +1408,7 @@ First	اول
 First row	ردیف اول
 Floating icons	آیکون‌های شناور
 Floating icons, no dock	آیکون‌های شناور، بدون داک
+Folder address	نشانی پوشه
 Folder for your pictures and videos: {n} (copy with adb push, a file manager or a USB stick). The glass shows the picture; with a video it shows one frame of it.	پوشه‌ی تصاویر و ویدیوهای شما: {n} (با adb push، یک مدیر فایل یا فلش USB کپی کنید). شیشه تصویر را نشان می‌دهد؛ برای ویدیو یک فریم از آن را.
 Follow another TV	پیروی از تلویزیون دیگر
 Follow the picture's brightness	پیروی از روشنایی تصویر
@@ -1444,6 +1461,9 @@ Gear	چرخ‌دنده
 Genres	ژانرها
 Genres line	خط ژانرها
 Give Glassio a star on GitHub	به Glassio در GitHub ستاره بدهید
+Gives pictures	تصویر می‌دهد
+Gives pictures and videos	تصویر و ویدیو می‌دهد
+Gives videos	ویدیو می‌دهد
 Glass	شیشه
 Glass brightness	روشنایی شیشه
 Glass detail	جزئیات شیشه
@@ -1530,6 +1550,7 @@ Home Assistant sends to http://<this TV>:7979/notify (the same as PiPup): the ca
 Home Assistant token	توکن Home Assistant
 Home Assistant webhook	webhook Home Assistant
 Home Assistant → your profile → Security → Long-lived access tokens. Easier to paste from your phone (Manage from phone)	Home Assistant ← پروفایل شما ← Security ← Long-lived access tokens. از گوشی راحت‌تر می‌شود چسباند (مدیریت از گوشی)
+Home Assistant's media	رسانه‌های Home Assistant
 Home button & recent apps	دکمه‌ی Home و برنامه‌های اخیر
 Home button & start	دکمه‌ی Home و شروع
 Home button opens Glassio	دکمه‌ی Home، Glassio را باز می‌کند
@@ -1627,6 +1648,7 @@ It is off: without it no service is found for a title	خاموش است: بدو�
 It is the TV's screensaver now	اکنون محافظ صفحه‌ی تلویزیون است
 It is the TV's screensaver: choose another one first	این محافظ صفحه‌ی تلویزیون است: ابتدا دیگری را انتخاب کنید
 It stays below the screen until you go down to it (the dots go down too)	زیر صفحه می‌ماند تا به سمتش پایین بروید (نقطه‌ها هم پایین می‌روند)
+Its address (http://nas:5005/photos), then a name and password if it asks for them	نشانی آن (http://nas:5005/photos)، سپس نام و رمز اگر بخواهد
 Its anon (public) key	کلید anon (عمومی) آن
 Its catalogs show instead (OK → Show)	به‌جای آن کاتالوگ‌هایش نمایش داده می‌شود (OK ← نمایش)
 Its libraries in the carousel, what you are watching, your favourites, the search, Play	کتابخانه‌هایش در کاروسل، آنچه تماشا می‌کنید، علاقه‌مندی‌هایتان، جستجو، پخش
@@ -1739,6 +1761,7 @@ Match alerts	هشدارهای مسابقه
 Matches	مسابقه‌ها
 Maximum	حداکثر
 Maximum (original)	حداکثر (اصلی)
+Media folder (empty: all)	پوشه‌ی رسانه (خالی: همه)
 Memory: Glassio {n} MB (Java {n}, native {n})	حافظه: Glassio {n} مگابایت (Java {n}، native {n})
 Menu & themes	منو و تم‌ها
 Menu items	موارد منو
@@ -1784,6 +1807,7 @@ My picture: another picture from the folder every "Change every"	عکس من: د
 My pictures & videos	عکس‌ها و ویدیوهای من
 My videos	ویدیوهای من
 Name	نام
+Name (empty: none)	نام (خالی: بدون نام)
 Names only	فقط نام‌ها
 Natural	طبیعی
 Near the end of a row, more of them are added	نزدیک پایان هر ردیف، نتیجه‌های بیشتری افزوده می‌شود
@@ -1801,6 +1825,7 @@ Neither Spotify nor SoundCloud is on this TV	نه Spotify و نه SoundCloud ر�
 Netflix (one by one)	Netflix (یکی‌یکی)
 Netflix, Apple TV, Prime Video, Disney+: the ones on this TV that have the title in your country (JustWatch)	Netflix، Apple TV، Prime Video، Disney+: آن‌هایی روی این تلویزیون که عنوان را در کشور شما دارند (JustWatch)
 Network	شبکه
+Network folders	پوشه‌های شبکه
 Never synced: Nuvio, Stremio, Trakt and Simkl sign-ins. Each of them hands one TV a sign-in that the next use replaces: shared, the two TVs would sign each other out. Sign in on each TV once.	هرگز همگام نمی‌شود: ورود به Nuvio، Stremio، Trakt و Simkl. هرکدام به یک تلویزیون یک ورود می‌دهد که استفاده‌ی بعدی جایگزینش می‌کند: اگر مشترک باشد، دو تلویزیون همدیگر را خارج می‌کنند. روی هر تلویزیون یک بار وارد شوید.
 New	جدید
 New code	کد جدید
@@ -1811,6 +1836,7 @@ New PIN	PIN جدید
 New remote code	کد جدید ریموت
 New settings	تنظیمات جدید
 New titles first	عنوان‌های جدید اول
+Next arrow	فلش بعدی
 Next prayer	نماز بعدی
 Next to Play (Apple TV buttons). Hold OK on Play has Trailer too	کنار پخش (دکمه‌های Apple TV). نگه داشتن OK روی پخش هم تریلر دارد
 Next to the settings button	کنار دکمه‌ی تنظیمات
@@ -1827,13 +1853,13 @@ No catalogs yet. Add an add-on first.	هنوز کاتالوگی نیست. اول
 No entertainment area on the bridge. Make one in the Hue app (Settings → Entertainment areas) and place the lights around the TV: each then takes the colour of its side of the screen by itself	روی پل ناحیه‌ی سرگرمی نیست. در برنامه‌ی Hue یکی بسازید (Settings ← Entertainment areas) و چراغ‌ها را دور تلویزیون بگذارید: هرکدام خودش رنگ سمت خود از صفحه را می‌گیرد
 No favourite photos yet: while a photo shows, ♥ it from the menu (Background page)	هنوز عکس موردعلاقه‌ای نیست: وقتی عکسی نمایش داده می‌شود، از منو (صفحه‌ی پس‌زمینه) ♥ بزنید
 No favourite photos yet: ♥ one first	هنوز عکس موردعلاقه‌ای نیست: اول روی یکی ♥ بزنید
+No folder yet. A NAS has WebDAV among its file services (Synology, QNAP, TrueNAS, Nextcloud): turn it on there and give its folder's address here	هنوز پوشه‌ای نیست. NAS در میان سرویس‌های فایل خود WebDAV دارد (Synology، QNAP، TrueNAS، Nextcloud): آن را آنجا روشن کنید و نشانی پوشه‌اش را اینجا وارد کنید
 No hidden titles	عنوان پنهانی نیست
 No limit	بدون محدودیت
 No main TV found. On the other TV: Settings → System → Sync between TVs → This TV → Main TV (both on the same network)	تلویزیون اصلی پیدا نشد. روی تلویزیون دیگر: تنظیمات ← سیستم ← همگام‌سازی بین تلویزیون‌ها ← این تلویزیون ← تلویزیون اصلی (هر دو در یک شبکه)
 No music files yet: send them from Manage from phone	هنوز فایل موسیقی‌ای نیست: از مدیریت از گوشی بفرستید
 No new icons. Folder: {n}	آیکون تازه‌ای نیست. پوشه: {n}
 No phone with Home Assistant's app was found	تلفنی با برنامهٔ Home Assistant پیدا نشد
-No photo on screen yet	هنوز عکسی روی صفحه نیست
 No plugin is installed. They are separate apps: look for Projectivy wallpaper plugins (Overflight, Daily Photos, Aerial Views…) and install one on this TV	هیچ پلاگینی نصب نیست. پلاگین‌ها برنامه‌های جداگانه‌اند: پلاگین‌های پس‌زمینه‌ی Projectivy (Overflight، Daily Photos، Aerial Views…) را پیدا کنید و یکی را روی این تلویزیون نصب کنید
 No results	نتیجه‌ای نیست
 No rows of its own · OK → Rows from	ردیف مخصوص خود ندارد · OK ← ردیف‌ها از
@@ -1969,6 +1995,7 @@ Opening a title	باز کردن عنوان
 Opening an app	باز کردن برنامه
 Opens the app switcher (like holding Home)	تعویض‌کننده‌ی برنامه را باز می‌کند (مثل نگه داشتن Home)
 Opens the first place	اولین جا را باز می‌کند
+Opens the menu's Background page	صفحه‌ی پس‌زمینه را در منو باز می‌کند
 Opens the plugin's own settings	تنظیمات خود پلاگین را باز می‌کند
 Opens when you go up to it	وقتی به سمتش بالا بروید باز می‌شود
 Opens with OK	با OK باز می‌شود
@@ -2003,6 +2030,7 @@ Photo	عکس
 Photo {n}	عکس {n}
 Photos	عکس‌ها
 Photos (4K)	عکس‌ها (4K)
+Photos come from these folders (Background becomes Photos)	عکس‌ها از این پوشه‌ها می‌آیند (پس‌زمینه به عکس‌ها تغییر می‌کند)
 Photos come from this plugin (Background becomes Photos)	عکس‌ها از این پلاگین می‌آیند (پس‌زمینه «عکس‌ها» می‌شود)
 Photos from	عکس‌ها از
 Photos kept on the TV	عکس‌های نگه‌داشته‌شده روی تلویزیون
@@ -2017,6 +2045,7 @@ Picture link	لینک تصویر
 Picture quality	کیفیت تصویر
 Picture set	مجموعه‌ی تصاویر
 Pictures	تصاویر
+Pictures and videos from a folder on your NAS, PC or home server (WebDAV), or from Home Assistant's media: nothing is copied to the TV	تصاویر و ویدیوها از پوشه‌ای روی NAS، PC یا سرور خانگی شما (WebDAV)، یا از رسانه‌های Home Assistant: چیزی روی تلویزیون کپی نمی‌شود
 Pictures in the folder	تصاویر داخل پوشه
 Pictures per title	تصاویر برای هر عنوان
 PIN removed	PIN حذف شد
@@ -2105,6 +2134,7 @@ Remote inside Home Assistant	ریموت درون Home Assistant
 Remote mapping	نگاشت ریموت
 Remote on your phone	کنترل روی گوشی شما
 Remove add-on	حذف افزونه
+Remove it	حذف آن
 Remove the picture	حذف تصویر
 Remove the PIN	حذف PIN
 Remove this button	حذف این دکمه
@@ -2342,7 +2372,6 @@ System	سیستم
 Take back my agreement	پس گرفتن موافقتم
 Take it out	حذفش کن
 Taken back	پس گرفته شد
-Taken out of your favourite photos	از عکس‌های موردعلاقه‌ی شما حذف شد
 Tall digits	ارقام بلند
 Tall, narrow digits in every style, like Still Glass's. Off: the wide ones	ارقام بلند و باریک در همه‌ی سبک‌ها، مثل شیشه‌ی ثابت. خاموش: ارقام پهن
 Tell Home Assistant	اطلاع به Home Assistant
@@ -2365,18 +2394,21 @@ The + button also adds the title on Trakt	دکمه‌ی + عنوان را در T
 The + button also adds the title to Simkl's Plan to watch	دکمه‌ی + عنوان را به فهرست تماشای Simkl هم اضافه می‌کند
 The + button also saves the title to your Nuvio account (Legacy, official Nuvio and forks see it)	دکمه‌ی + عنوان را در حساب Nuvio شما هم ذخیره می‌کند (Legacy، Nuvio رسمی و نسخه‌های مشتق می‌بینند)
 The accessibility service is on	سرویس دسترس‌پذیری روشن است
+The address must start with http	نشانی باید با http شروع شود
 The address the Hue app shows	نشانی‌ای که برنامه‌ی Hue نشان می‌دهد
 The age rating, runtime, cast and services need the TMDB key (Catalogs & add-ons)	رده‌ی سنی، مدت‌زمان، بازیگران و سرویس‌ها به کلید TMDB نیاز دارند (کاتالوگ‌ها و افزونه‌ها)
 The app the menu's VPN row switches: on by pressing its own connect button, off by stopping it (both through TV access)	برنامه‌ای که ردیف VPN منو روشن و خاموش می‌کند: روشن با زدن دکمهٔ اتصال خودش، خاموش با متوقف کردنش (هر دو با دسترسی به تلویزیون)
 The app's name over the rows: white, or in its icon's colour	نام برنامه بالای ردیف‌ها: سفید، یا به رنگ آیکونش
 The Apple TV-style menu at the settings button	منوی به سبک Apple TV کنار دکمه‌ی تنظیمات
 The Apps folder	پوشه‌ی برنامه‌ها
+The arrow at the end of the buttons	فلش انتهای دکمه‌ها
 The board is full: remove one or make one smaller	تابلو پر است: یکی را حذف یا کوچک‌تر کنید
 The board is the home screen itself, always: Back stays on it, ⚙ on it opens Settings, apps open from an Apps widget or the board's ⌂	تابلو همیشه خودِ صفحه‌ی اصلی است: Back روی آن می‌ماند، ⚙ روی آن تنظیمات را باز می‌کند، برنامه‌ها از ابزارک برنامه‌ها یا ⌂ تابلو باز می‌شوند
 The board on OK	تابلو با OK
 The board, the store, Widget home and the live alerts from the menu	تابلو، فروشگاه، «صفحه‌ی اصلی ابزارک‌ها» و هشدارهای زنده از منو
 The bridge's button wasn't pressed: press it, then Connect again	دکمه‌ی پل زده نشد: آن را بزنید، سپس دوباره وصل شوید
 The button at the top that opens the menu	دکمه‌ی بالا که منو را باز می‌کند
+The button that opens the plugin's own settings	دکمه‌ای که تنظیمات خود پلاگین را باز می‌کند
 The camera the home screen shows (OK: the next one)	دوربینی که صفحه‌ی اصلی نشان می‌دهد (OK: بعدی)
 The cameras filling the screen until Back; the arrows choose one, OK turns its sound on (also: menu → Camera → Whole screen, or a remote button)	دوربین‌ها تا زمان Back کل صفحه را پر می‌کنند؛ با کلیدهای جهت یکی را انتخاب کنید، OK صدای آن را روشن می‌کند (همچنین: منو ← دوربین ← تمام صفحه، یا یک دکمه‌ی ریموت)
 The chips under the title	چیپ‌های زیر عنوان
@@ -2393,6 +2425,7 @@ The dots bar (and the liquid glass drops)	نوار نقطه‌ها (و قطره�
 The event glassio_command with job: app:<package>, sleep, cameras, widgets, search, recents, closeapp, screensaver… (the remote buttons' jobs). Anyone who can use your Home Assistant can then do these on this TV	رویداد glassio_command با job: app:<package>, sleep, cameras, widgets, search, recents, closeapp, screensaver… (کارهای دکمه‌های ریموت). هرکس بتواند از Home Assistant شما استفاده کند، می‌تواند این‌ها را روی این تلویزیون انجام دهد
 The faces of the actors in the cast line. Those without a photo get their initials	چهره‌ی بازیگران در خط بازیگران. برای کسانی که عکس ندارند حروف اول نامشان نمایش داده می‌شود
 The film's poster or the song's artwork with the notification, where the phone draws one (Android, and an iPhone's ordinary notification)	پوستر فیلم یا کاور آهنگ همراه اعلان، هر جا تلفن تصویر نشان می‌دهد (Android و اعلان معمولی iPhone)
+The folder can't be read	پوشه خوانده نمی‌شود
 The folder with all your apps, in the dock. Hidden apps stay listed in Arrange apps	پوشه‌ی همه‌ی برنامه‌ها، در داک. برنامه‌های پنهان در چیدن برنامه‌ها فهرست می‌مانند
 The game's story in one sentence on the full-time alert	داستان بازی در یک جمله روی هشدار پایان بازی
 The grey page, Glassio's soft coloured lights, or the carousel's picture blurred. The Music and Inputs icons' page is the same one	صفحه‌ی خاکستری، نورهای رنگی ملایم Glassio، یا تصویر محو کاروسل. صفحه‌ی آیکون‌های موسیقی و ورودی‌ها هم همین است
@@ -2419,6 +2452,8 @@ The menus, the island, the dots, the search bar, the player's and the carousel's
 The most clean, comfortable and customisable launcher.	تمیزترین، راحت‌ترین و قابل‌تنظیم‌ترین لانچر.
 The music island at the top of the screensaver	جزیره‌ی موسیقی بالای محافظ صفحه
 The newest backup in Download/Glassio on the TV, else the settings of Glassio from Google Play on this TV. Glassio restarts after	جدیدترین پشتیبان در Download/Glassio روی تلویزیون، وگرنه تنظیمات Glassio از Google Play روی این تلویزیون. پس از آن Glassio دوباره راه‌اندازی می‌شود
+The next photo or video	عکس یا ویدیوی بعدی
+The next picture arrow	فلش تصویر بعدی
 The next video, picture or photo now	ویدیو، تصویر یا عکس بعدی همین حالا
 The notification takes the colour of the film's poster or the song's artwork. An iPhone's Live Activity draws no picture, only an icon and colours	اعلان رنگ پوستر فیلم یا کاور آهنگ را می‌گیرد. Live Activity در iPhone تصویری نشان نمی‌دهد، فقط یک نماد و رنگ‌ها
 The Nuvio apps and Stremio on this TV: they can open any title	برنامه‌های Nuvio و Stremio روی این تلویزیون: می‌توانند هر عنوانی را باز کنند
@@ -2439,6 +2474,7 @@ The photo on screen now (also in the menu's Background page)	عکسِ روی ص�
 The picture's colour	رنگ تصویر
 The place, credit, time, date and weather over your photos or videos	مکان، صاحب اثر، زمان، تاریخ و آب‌وهوا روی عکس‌ها یا ویدیوهای شما
 The plugin failed	پلاگین با خطا روبه‌رو شد
+The plugin's settings button	دکمه‌ی تنظیمات پلاگین
 The remote has a new code	ریموت کد جدیدی دارد
 The remote was taken out of Home Assistant	ریموت از Home Assistant برداشته شد
 The remote's saved pages and codes stop working, the page inside Home Assistant gets the new one. For when someone who shouldn't have it has the remote's address	صفحه‌ها و کدهای ذخیره‌شده‌ی ریموت از کار می‌افتند و صفحه‌ی داخل Home Assistant کد جدید را می‌گیرد. برای وقتی که نشانی ریموت به دست کسی افتاده که نباید آن را داشته باشد
@@ -2499,6 +2535,8 @@ The words Pexels and Pixabay search for, from a list (or type your own above)	و
 Their look	ظاهر آن‌ها
 Their order in the dock, the hidden ones, and each app's options	ترتیب آن‌ها در داک، پنهان‌ها، و گزینه‌های هر برنامه
 Their own colour, at 20 %	رنگ خودشان، با 20 %
+Their pictures as the background	تصاویرشان به‌عنوان پس‌زمینه
+Their videos among the videos	ویدیوهایشان در میان ویدیوها
 Theme	تم
 Theme applied	تم اعمال شد
 Theme code	کد تم
@@ -2624,6 +2662,7 @@ Wallpaper plugins	پلاگین‌های پس‌زمینه
 Wallpaper plugins made for Projectivy Launcher work here too: install one (its APK), and its pictures become a source of Photos, its videos a collection of Videos	پلاگین‌های پس‌زمینه‌ای که برای Projectivy Launcher ساخته شده‌اند اینجا هم کار می‌کنند: یکی را نصب کنید (APK آن) تا تصاویرش منبعی برای «عکس‌ها» و ویدیوهایش مجموعه‌ای از «ویدیوها» شود
 Watched badge	نشان «تماشا شده»
 Weather city	شهر آب‌وهوا
+WebDAV · with a name and password	WebDAV · با نام و رمز
 What each service has differs by country	آنچه هر سرویس دارد در هر کشور فرق می‌کند
 What each service has differs by country: it sets these rows too	آنچه هر سرویس دارد در هر کشور فرق می‌کند: این ردیف‌ها را هم تعیین می‌کند
 What each service has differs by country: platform names, title links, platform rows	آنچه هر سرویس دارد در هر کشور فرق می‌کند: نام پلتفرم‌ها، لینک عنوان‌ها، ردیف‌های پلتفرم
@@ -2707,6 +2746,7 @@ With the theme: the digits are made exactly like the dock in your theme (its gla
 With the theme: the icons' own style (its glass), the colour through it. Plain: a flat plate in the colour (black with none)	با تم: سبک خود آیکون‌ها (شیشه‌ی آن)، با رنگ در آن. ساده: زمینه‌ای تخت به همان رنگ (بدون رنگ: مشکی)
 With your own background: the widgets' row stays above the dock whichever app is selected, in place of its rows or cards (the Music, Inputs and Search icons keep their own pages)	با پس‌زمینه خودتان: ردیف ابزارک‌ها بالای داک می‌ماند، هر برنامه‌ای که انتخاب شده باشد، به جای ردیف‌ها یا کارت‌هایش (نمادهای موسیقی، ورودی‌ها و جستجو صفحه خود را نگه می‌دارند)
 With your own picture, photos, video or screensaver as the background	با عکس، عکس‌ها، ویدیو یا محافظ صفحه‌ی خودتان به‌عنوان پس‌زمینه
+With your own videos (Videos → My videos), for the screensaver and the Videos background	همراه ویدیوهای خودتان (ویدیوها → ویدیوهای من)، برای محافظ صفحه و پس‌زمینه‌ی ویدیوها
 Words	کلمات
 Words from a list	واژه‌ها از فهرست
 Write	نوشتن
@@ -2748,7 +2788,6 @@ YouTube playlist	فهرست پخش YouTube
 YouTube songs by name	آهنگ‌های YouTube با نامشان
 YouTube video	ویدیوی YouTube
 Zone	منطقه
-{n} (not installed)	{n} (نصب نیست)
 {n} GB	{n} گیگابایت
 {n} MB	{n} مگابایت
 {n} MB used	{n} مگابایت استفاده‌شده
@@ -2830,11 +2869,12 @@ Your home's devices as widgets and remote buttons, alerts, this TV inside Home A
 ✓ Connected	✓ متصل
 1280 px pictures	تصاویر 1280 px
 Add more	افزودن بیشتر
-Added to your favourite photos ({n})	به عکس‌های محبوب شما اضافه شد ({n})
 All widgets	همه‌ی ابزارک‌ها
 Animation	انیمیشن
 Black icons	آیکون‌های مشکی
 Black plate	زمینه‌ی مشکی
+Buttons over the picture	دکمه‌ها روی تصویر
+Buttons over the video	دکمه‌ها روی ویدیو
 Carousel buttons	دکمه‌های کاروسل
 Choose a picture first: Glassio settings → Background & screensaver → My pictures & videos	اول یک عکس انتخاب کنید: تنظیمات Glassio ← پس‌زمینه و محافظ صفحه ← عکس‌ها و ویدیوهای من
 Choose devices	انتخاب دستگاه‌ها
@@ -2877,6 +2917,7 @@ Needs its key (Settings)	کلیدش لازم است (تنظیمات)
 New photo every	عکس جدید هر
 Next photo	عکس بعدی
 Next picture	تصویر بعدی
+Next picture arrow	فلش تصویر بعدی
 Next slide	اسلاید بعدی
 Next video	ویدیوی بعدی
 No devices here yet: choose some below	هنوز دستگاهی اینجا نیست: از پایین انتخاب کنید
@@ -2892,6 +2933,7 @@ Outline, icon's colour	خط دور، به رنگ آیکون
 Pair a new device	جفت کردن دستگاه جدید
 Place name	نام مکان
 Play trailer	پخش تریلر
+Plugin's settings button	دکمه‌ی تنظیمات پلاگین
 Posters	پوسترها
 Prayer alert on screen	مدت هشدار نماز
 Quality behind the glass	کیفیت پشت شیشه
@@ -3007,35 +3049,29 @@ Showers	رگبار
 Snow	برف
 Snow Showers	رگبار برف
 Thunderstorm	رعد و برق
-A board of widgets over the home screen, or as the home screen itself: clock, weather with a moving sky, calendar, now playing, a live camera, Hue rooms, TV info, notes, games and more.	تابلویی از ابزارک‌ها روی صفحه اصلی، یا به جای خود صفحه اصلی: ساعت، آب‌وهوا با آسمان متحرک، تقویم، در حال پخش، دوربین زنده، اتاق‌های Hue، اطلاعات تلویزیون، یادداشت، بازی و بیشتر.
-A card on the TV when a door opens or someone is at home, and cards your automations send.	کارتی روی تلویزیون وقتی دری باز می‌شود یا کسی در خانه است، و کارت‌هایی که خودکارسازی‌های شما می‌فرستند.
-A page from the TV itself: swipe to move, tap to select, volume, Play, Back, Home and power, for the whole TV.	صفحه‌ای از خودِ تلویزیون: برای حرکت بکشید، برای انتخاب ضربه بزنید؛ صدا، Play، بازگشت، خانه و روشن/خاموش، برای کل تلویزیون.
-A remote on your phone	ریموتی روی گوشی شما
-A second layout for the carousel: a larger logo, one line with the rating, year, age rating and length, the synopsis, the cast with their pictures and where to watch.	چیدمان دومی برای کاروسل: لوگوی بزرگ‌تر، یک خط با امتیاز، سال، رده‌ی سنی و مدت‌زمان، خلاصه‌ی داستان، بازیگران با عکس‌هایشان و جای تماشا.
+A settings button and an arrow above the dock, over your photos, your videos and a wallpaper plugin's pictures, in your theme's look. Each one on or off.	یک دکمه‌ی تنظیمات و یک فلش بالای داک، روی عکس‌ها، ویدیوها و تصاویر پلاگین پس‌زمینه‌ی شما، با ظاهر تم شما. هر کدام روشن یا خاموش.
+A stronger shade gathers under the carousel's writing, in the picture's own colour if you like.	سایه‌ای قوی‌تر زیر نوشته‌های کاروسل جمع می‌شود، اگر بخواهید به رنگ خود تصویر.
 A ⭐ on GitHub and sharing Glassio with friends keeps it going.	یک ⭐ در GitHub و معرفی Glassio به دوستان، آن را زنده نگه می‌دارد.
-Also in Glassio 6	همچنین در Glassio 6
-Choose what it shows and where it stands, how dark the shades are, and find the carousel's choices in the menu's Background page.	انتخاب کنید چه چیزی نشان دهد و کجا قرار بگیرد و سایه‌ها چقدر تیره باشند، و گزینه‌های کاروسل را در صفحه‌ی «پس‌زمینه»ی منو پیدا کنید.
-Dock → Widgets · Settings → Dock & icons · Settings → Look, menu & widgets · Settings → System	داک ← ابزارک‌ها · تنظیمات ← داک و آیکون‌ها · تنظیمات ← ظاهر، منو و ابزارک‌ها · تنظیمات ← سیستم
+Also in Glassio 6.1	همچنین در Glassio 6.1
+Buttons over your background	دکمه‌ها روی پس‌زمینه‌ی شما
 Glassio is free and open source. Scan the code to see every version, report a problem or ask for a feature.	Glassio رایگان و متن‌باز است. کد را اسکن کنید تا همه‌ی نسخه‌ها را ببینید، مشکلی گزارش دهید یا قابلیتی بخواهید.
 Glassio on GitHub	Glassio در GitHub
-Link it by scanning a code with your phone: nothing to type. Your lights, switches, thermostat, blinds and sensors become widgets, remote buttons and a Home page in the menu.	با اسکن یک کد با گوشی‌تان آن را پیوند دهید: نیازی به تایپ نیست. چراغ‌ها، کلیدها، ترموستات، پرده‌ها و حسگرهای شما به ابزارک، دکمه‌ی ریموت و صفحه‌ی «خانه» در منو تبدیل می‌شوند.
+Hold OK on them to keep the photo among your favourites.	OK را روی آن‌ها نگه دارید تا عکس در میان موردعلاقه‌هایتان بماند.
+Menu → Background · Settings → Background & screensaver	منو ← پس‌زمینه · تنظیمات ← پس‌زمینه و محافظ صفحه
 OK  Done	OK  انجام شد
 OK  Next  ▶	OK  بعدی  ▶
+Photos and videos straight from a folder on your NAS, PC or home server (WebDAV), or from Home Assistant's media library: nothing to copy to the TV.	عکس‌ها و ویدیوها مستقیم از پوشه‌ای روی NAS، PC یا سرور خانگی شما (WebDAV)، یا از کتابخانه‌ی رسانه‌ی Home Assistant: بی‌نیاز از کپی روی تلویزیون.
+Portrait doorbell cameras keep their shape, and any Nuvio fork opens your titles.	دوربین‌های عمودی زنگ در شکلشان را حفظ می‌کنند و هر نسخه‌ی مشتق Nuvio عنوان‌های شما را باز می‌کند.
 Press ▶ to see what's new.	برای دیدن تازه‌ها ▶ را بزنید.
 Settings → About → What's new	تنظیمات ← درباره ← تازه‌ها
-Settings → Carousel → Layout · Settings → Background & screensaver → Wallpaper plugins	تنظیمات → کاروسل → چیدمان · تنظیمات → پس‌زمینه و محافظ صفحه → پلاگین‌های پس‌زمینه
-Settings → Smart home → Link Home Assistant	تنظیمات → خانه‌ی هوشمند → پیوند دادن Home Assistant
-Settings → Smart home → This TV in Home Assistant → Remote on your phone	تنظیمات → خانه‌ی هوشمند → این تلویزیون در Home Assistant → کنترل روی گوشی شما
+Settings → Background & screensaver → Network folders	تنظیمات → پس‌زمینه و محافظ صفحه → پوشه‌های شبکه
+Settings → Carousel · Settings → Accounts & profiles → Open titles in	تنظیمات → کاروسل · تنظیمات → حساب‌ها و پروفایل‌ها → باز کردن عنوان‌ها در
+Smoother slides: the glass does less work while the carousel moves.	اسلایدهای روان‌تر: شیشه هنگام حرکت کاروسل کار کمتری می‌کند.
 Something wrong? Settings → About → Report a problem.	مشکلی هست؟ تنظیمات ← درباره ← گزارش مشکل.
-Tap the TV's name at the top to type on the TV with your phone's keyboard.	روی نام تلویزیون در بالا ضربه بزنید تا با صفحه‌کلید گوشی‌تان روی تلویزیون تایپ کنید.
-The carousel, comfortable	کاروسل، با چیدمان راحت
-The dock as one row of icons standing on their own, with no dock behind them: square, round, wide, or the logo alone.	داک به‌شکل یک ردیف آیکون مستقل، بدون داک پشتشان: مربع، گرد، پهن، یا فقط لوگو.
-The TV goes to sleep after 15 minutes to 2 hours, whatever is on screen, with a note a minute before.	تلویزیون پس از 15 دقیقه تا 2 ساعت به خواب می‌رود، هر چه روی صفحه باشد، با اعلانی یک دقیقه پیش از آن.
-The TV shows up in Home Assistant as a device, with a remote for it there, and what plays appears on your phone with Play, Pause and TV off.	تلویزیون در Home Assistant به‌عنوان یک دستگاه دیده می‌شود، با ریموتی برای آن در همان‌جا، و آنچه پخش می‌شود با دکمه‌های پخش، مکث و خاموش‌کردن تلویزیون روی گوشی شما ظاهر می‌شود.
-Wallpaper plugins made for Projectivy work here too, with Play, Library and Trailer buttons over a title's picture.	پلاگین‌های پس‌زمینه‌ای که برای Projectivy ساخته شده‌اند اینجا هم کار می‌کنند، با دکمه‌های Play، کتابخانه و تریلر روی تصویر عنوان.
-Welcome to Glassio 6	به Glassio 6 خوش آمدید
+Their pictures as the background, their videos with your own videos for the background and the screensaver.	تصاویرشان به‌عنوان پس‌زمینه، و ویدیوهایشان همراه ویدیوهای خودتان برای پس‌زمینه و محافظ صفحه.
+Welcome to Glassio 6.1	به Glassio 6.1 خوش آمدید
 What's new in this version, page by page. Your setup stays as it is: each new thing is a choice.	تازه‌های این نسخه، صفحه به صفحه. تنظیمات شما همان‌طور می‌ماند: هر چیز تازه یک انتخاب است.
-Your whole look as one short code: read it off the TV, scan it, or copy it from Manage from phone.	کل ظاهر شما در یک کد کوتاه: آن را از روی تلویزیون بخوانید، اسکن کنید، یا از مدیریت از گوشی کپی کنید.
+Your network folders	پوشه‌های شبکه‌ی شما
 (not there yet: a plain ground)	(هنوز نیست: زمینه‌ی ساده)
 12 hours	12 ساعته
 24 hours	24 ساعته

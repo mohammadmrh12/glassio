@@ -288,6 +288,7 @@ object CamPlayer {
         }
 
         /** The picture fitted into the view (black around it), on its own surface. False: nowhere to draw it now. */
+        private var shapeTold = 0f
         private fun draw(b: android.graphics.Bitmap): Boolean {
             try {
                 synchronized(lock) {
@@ -298,6 +299,8 @@ object CamPlayer {
                     try {
                         canvas.drawColor(android.graphics.Color.BLACK)
                         val vw = canvas.width.toFloat(); val vh = canvas.height.toFloat()
+                        val shape = b.width.toFloat() / b.height
+                        if (kotlin.math.abs(shape - shapeTold) > 0.01f) { shapeTold = shape; main.post { @Suppress("UNCHECKED_CAST") (tex.tag as? (Float) -> Unit)?.invoke(shape) } }
                         val k = minOf(vw / b.width, vh / b.height)
                         val w = b.width * k; val h = b.height * k
                         canvas.drawBitmap(b, null, android.graphics.RectF((vw - w) / 2, (vh - h) / 2, (vw + w) / 2, (vh + h) / 2), android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
@@ -307,6 +310,33 @@ object CamPlayer {
             if (!told) { told = true; main.post(onLive) }
             return true
         }
+    }
+
+    // A camera's picture keeps its own shape (#150: a portrait doorbell was stretched over the landscape box). A
+    // TextureView stretches the video to its own size, so the view gets a transform that fits the picture inside it,
+    // black beside it; whoever owns the window may also take the shape and size the window to it ([onShape]).
+    private fun fit(tex: android.view.TextureView, aspect: Float) {
+        val vw = tex.width.toFloat(); val vh = tex.height.toFloat()
+        if (vw <= 0f || vh <= 0f || aspect <= 0f) return
+        val box = vw / vh
+        val m = android.graphics.Matrix()
+        if (kotlin.math.abs(box - aspect) > 0.01f) { if (aspect < box) m.setScale(aspect / box, 1f, vw / 2, vh / 2) else m.setScale(1f, box / aspect, vw / 2, vh / 2) }
+        tex.setTransform(m)
+    }
+    /** Call once for a player and the view it draws on. [onShape]: the picture's width / height, whenever it is known or changes (main thread). */
+    fun keepShape(p: ExoPlayer, tex: android.view.TextureView, onShape: (Float) -> Unit = {}) {
+        var aspect = 0f
+        // (Home Assistant's pictures are drawn by Glassio itself, already in their shape: no transform then, only the news.)
+        // (Kept on the view itself: in a map keyed by the view, the callback, which holds the view, never let it go.)
+        tex.tag = { a: Float -> runCatching { tex.setTransform(null) }; aspect = 0f; onShape(a) }
+        tex.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> if (aspect > 0f) fit(tex, aspect) }
+        p.addListener(object : androidx.media3.common.Player.Listener {
+            override fun onVideoSizeChanged(v: androidx.media3.common.VideoSize) {
+                if (v.width <= 0 || v.height <= 0) return
+                aspect = v.width * v.pixelWidthHeightRatio / v.height
+                fit(tex, aspect); onShape(aspect)
+            }
+        })
     }
 
     fun play(p: ExoPlayer, url: String) {

@@ -274,7 +274,7 @@ class MainActivity : ComponentActivity() {
         KeyHub.glassioInFront = true
         Notice.glassioFront = true
         super.onResume()
-        com.glasslauncher.tv.data.PjPlugins.resumed()
+        com.glasslauncher.tv.data.PjPlugins.resumed(this)
         window.decorView.removeCallbacks(seeThroughCheck)
         underSeeThrough.value = false
         // Back from an app opened with an animation: the page as it was.

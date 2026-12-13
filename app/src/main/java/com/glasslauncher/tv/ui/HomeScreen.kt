@@ -427,6 +427,8 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
     // (The carousel's own: with a background of your own the shades are as they always were, its own shades don't follow these.)
     (if (settings.bgMode == "carousel") settings.shadeStrength / 100f else 1f).let { if (Scrims.strength != it) Scrims.strength = it }
     (settings.bgMode == "carousel" && settings.shadeTint).let { if (Scrims.tint != it) Scrims.tint = it }
+    // (Where the writing stands: Compact's is low on the left; Comfortable's where *Position* says, Rotating taken as the left.)
+    (if (settings.heroLayout != "comfortable") "bl" else settings.comfyPos.takeIf { it.length == 2 } ?: "cl").let { if (Scrims.focus != it) Scrims.focus = it }
     // The backdrop whose picture couldn't be had (see NetState).
     val backFailed = remember { mutableStateOf<String?>(null) }
     LaunchedEffect(backdrop, Scrims.key, settings.blurRadius, settings.glassRes, settings.slideAnim, settings.pageScale, settings.memTier, settings.bgMode, settings.bgImage, settings.bgVideo, CustomBackground.aerial.value, CustomBackground.frameRev.intValue, com.glasslauncher.tv.data.Photos.current.value, ChannelsUi.shown.value || MusicUi.idleOn.value || InputsUi.page.value || SearchUi.page.value, settings.stagePageBg, if (ChannelsUi.shown.value && settings.channelsBg == "blur") ChannelsUi.art.value?.let { it.first + (if (it.second != null) "#" else "") } else null,
@@ -1078,6 +1080,8 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                 settings.bgVideos + settings.aerialUrls.joinToString() + settings.saverYtOff.joinToString() + settings.hevcFailed + com.glasslauncher.tv.saver.VideoCache.gen.intValue + CustomBackground.listRev.intValue +
                 // (The words Pexels and Pixabay search for, and whether their keys are there: changed, the list stayed as it was.)
                 settings.pexelsQuery + settings.pexelsKey.isNotBlank() + settings.pixabayKey.isNotBlank() +
+                // (A network folder added, removed or read again: its videos join or leave the list.)
+                settings.netFolders.hashCode() +
                 // (Shuffle and Only locked videos are the screensaver's and the background's alike: changed from the menu's
                 // Background page, the list is made again. Hiding or keeping a video doesn't: the player passes over the
                 // hidden ones, and making the list again stopped the background and started it from its first video.)
@@ -1100,10 +1104,10 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                             // The videos already on the TV first: they start at once.
                             val (kept, rest) = items.map { it.second }.partition { settings.saverCache && com.glasslauncher.tv.saver.VideoCache.fullyCached(app, settings.saverCacheGb, it) }
                             com.glasslauncher.tv.data.Glog.i("Screensaver background: ${kept.size} of ${items.size} videos already on the TV")
-                            (kept + rest).also { CustomBackground.aerials = it }.let { CustomBackground.firstLive(it) }
+                            (kept + rest).also { CustomBackground.aerials = it }.let { CustomBackground.firstLive(it, settings) }
                         }.getOrNull()
                     }
-                        .also { com.glasslauncher.tv.data.Glog.i("Screensaver background: ${it ?: "no aerial videos (screensaver links / Apple feed)"}") }
+                        .also { com.glasslauncher.tv.data.Glog.i("Screensaver background: ${it?.let { u -> com.glasslauncher.tv.net.NetFolders.logName(settings, u) } ?: "no aerial videos (screensaver links / Apple feed)"}") }
             }
             // *Glass over a video: See-through* counts only while the background is a video.
             androidx.compose.runtime.SideEffect { VideoGlass.clear.value = settings.videoGlass == "clear" && (settings.bgMode == "video" || settings.bgMode == "aerial") }

@@ -42,7 +42,7 @@ import com.glasslauncher.tv.GlassApp
  */
 object WhatsNew {
     /** Bumped when the tour has new pages: everyone who updates sees it once. */
-    const val ID = 82
+    const val ID = 83
 
     class Page(val title: String, val points: List<String>, val where: String, val qr: String? = null)
 
@@ -57,31 +57,24 @@ object WhatsNew {
     // Short (his ask): a welcome, what this version brought, one page of what else is in Glassio 5, then GitHub.
     // No support page and no pages of older versions: a new release replaces the middle pages with its own.
     val PAGES = listOfNotNull(
-        Page("Welcome to Glassio 6", listOf(
+        Page("Welcome to Glassio 6.1", listOf(
             "What's new in this version, page by page. Your setup stays as it is: each new thing is a choice.",
             "Something wrong? Settings → About → Report a problem.",
             "Press ▶ to see what's new.",
         ), "Settings → About → What's new"),
-        Page("Home Assistant", listOf(
-            "Link it by scanning a code with your phone: nothing to type. Your lights, switches, thermostat, blinds and sensors become widgets, remote buttons and a Home page in the menu.",
-            "A card on the TV when a door opens or someone is at home, and cards your automations send.",
-            "The TV shows up in Home Assistant as a device, with a remote for it there, and what plays appears on your phone with Play, Pause and TV off.",
-        ), "Settings → Smart home → Link Home Assistant"),
-        Page("A remote on your phone", listOf(
-            "A page from the TV itself: swipe to move, tap to select, volume, Play, Back, Home and power, for the whole TV.",
-            "Tap the TV's name at the top to type on the TV with your phone's keyboard.",
-        ), "Settings → Smart home → This TV in Home Assistant → Remote on your phone"),
-        Page("The carousel, comfortable", listOf(
-            "A second layout for the carousel: a larger logo, one line with the rating, year, age rating and length, the synopsis, the cast with their pictures and where to watch.",
-            "Choose what it shows and where it stands, how dark the shades are, and find the carousel's choices in the menu's Background page.",
-            "Wallpaper plugins made for Projectivy work here too, with Play, Library and Trailer buttons over a title's picture.",
-        ), "Settings → Carousel → Layout · Settings → Background & screensaver → Wallpaper plugins"),
-        Page("Also in Glassio 6", listOf(
-            "A board of widgets over the home screen, or as the home screen itself: clock, weather with a moving sky, calendar, now playing, a live camera, Hue rooms, TV info, notes, games and more.",
-            "The dock as one row of icons standing on their own, with no dock behind them: square, round, wide, or the logo alone.",
-            "Your whole look as one short code: read it off the TV, scan it, or copy it from Manage from phone.",
-            "The TV goes to sleep after 15 minutes to 2 hours, whatever is on screen, with a note a minute before.",
-        ), "Dock → Widgets · Settings → Dock & icons · Settings → Look, menu & widgets · Settings → System"),
+        Page("Your network folders", listOf(
+            "Photos and videos straight from a folder on your NAS, PC or home server (WebDAV), or from Home Assistant's media library: nothing to copy to the TV.",
+            "Their pictures as the background, their videos with your own videos for the background and the screensaver.",
+        ), "Settings → Background & screensaver → Network folders"),
+        Page("Buttons over your background", listOf(
+            "A settings button and an arrow above the dock, over your photos, your videos and a wallpaper plugin's pictures, in your theme's look. Each one on or off.",
+            "Hold OK on them to keep the photo among your favourites.",
+        ), "Menu → Background · Settings → Background & screensaver"),
+        Page("Also in Glassio 6.1", listOf(
+            "A stronger shade gathers under the carousel's writing, in the picture's own colour if you like.",
+            "Portrait doorbell cameras keep their shape, and any Nuvio fork opens your titles.",
+            "Smoother slides: the glass does less work while the carousel moves.",
+        ), "Settings → Carousel · Settings → Accounts & profiles → Open titles in"),
         GITHUB_PAGE,
     )
 

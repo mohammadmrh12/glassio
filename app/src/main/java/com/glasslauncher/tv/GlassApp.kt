@@ -260,6 +260,9 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
             else @Suppress("UnspecifiedRegisterReceiverFlag") registerReceiver(pr, pf)
         }
         Bg.io("glass-start") { runCatching { DevHooks.key(this) } }
+        // Wallpaper plugins never asked yet (a new install): what each gives (pictures, videos) is learnt once, a little after
+        // the start, so the lists offer it in the right place. Also asked again whenever the plugins' page lists them.
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ runCatching { com.glasslauncher.tv.data.PjPlugins.learn(this) } }, 9000)
         // QA broadcasts (dev key checked inside): hooks that keep the screensaver up.
         run {
             val r = object : android.content.BroadcastReceiver() { override fun onReceive(c: android.content.Context, i: android.content.Intent) { DevHooks.broadcast(this@GlassApp, i) } }

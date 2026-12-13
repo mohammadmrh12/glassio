@@ -33,6 +33,26 @@ object PjPlugins {
     /** [action]: what the plugin opens for this wallpaper (a web address or an `intent:` line), or "". */
     class Wall(val uri: String, val type: Int, val title: String, val source: String, val author: String, val action: String = "")
 
+    // What each plugin was last seen to give ("p" pictures, "v" videos, "pv" both; nothing: not asked yet), kept across
+    // starts: a plugin of videos is offered among the video collections and not as a source of photos, and the other
+    // way round (AerialViews+ gives videos only and stood under Photos, where it showed nothing: his report).
+    private fun kinds(ctx: Context) = ctx.applicationContext.getSharedPreferences("pj_kinds", 0)
+    fun kind(ctx: Context, key: String): String = kinds(ctx).getString(key, "").orEmpty()
+    fun givesPhotos(ctx: Context, key: String) = kind(ctx, key).let { it.isEmpty() || 'p' in it }
+    fun givesVideos(ctx: Context, key: String) = kind(ctx, key).let { it.isEmpty() || 'v' in it }
+    private fun noteKind(ctx: Context, key: String, walls: List<Wall>) {
+        if (walls.isEmpty()) return
+        val k = (if (walls.any { it.type == 0 || it.type == 1 || it.type == 5 }) "p" else "") + (if (walls.any { it.type == 4 }) "v" else "")
+        if (k.isNotEmpty() && k != kind(ctx, key)) { kinds(ctx).edit().putString(key, k).apply(); listed = null; rev.incrementAndGet() }
+    }
+    private val learning = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    /** Asks, in the background and once a run, each plugin whose kind isn't known yet (a new install), so the lists place it right. */
+    fun learn(ctx: Context) {
+        val todo = list(ctx).filter { kind(ctx, it.key).isEmpty() && learning.add(it.key) }
+        if (todo.isEmpty()) return
+        Bg.io("glass-plugins-learn") { todo.forEach { p -> runCatching { wallpapers(ctx, p) }.onFailure { Glog.w("Plugins: ${p.pkg}: ${it.message}") } } }
+    }
+
     @Volatile private var listed: Pair<Long, List<Plugin>>? = null
     /** The plugins installed on this TV (asked of the system at most every five seconds: Settings' rows read it while drawing). */
     fun list(ctx: Context): List<Plugin> {
@@ -98,7 +118,11 @@ object PjPlugins {
         if (key in st.saverSources) android.os.Handler(android.os.Looper.getMainLooper()).post { com.glasslauncher.tv.ui.CustomBackground.listRev.intValue++ }
         Glog.i("Plugins: a plugin says its wallpapers changed; asked anew")
     }
-    fun resumed() { val k = settingsOpen ?: return; settingsOpen = null; forget(k); rev.incrementAndGet() }
+    fun resumed(ctx: Context? = null) {
+        val k = settingsOpen ?: return; settingsOpen = null; forget(k); rev.incrementAndGet()
+        // (Its settings may have turned it from pictures to videos or back: what it gives is learnt again.)
+        if (ctx != null) list(ctx).firstOrNull { it.key == k }?.let { p -> Bg.io("glass-plugins-learn") { runCatching { wallpapers(ctx, p) } } }
+    }
     /** Blocking: [work] on a thread of its own, given up after [seconds] (a plugin's file that never ends). */
     fun <T> timed(seconds: Long, work: () -> T): T = pool.submit<T> { work() }.let { f ->
         try { f.get(seconds, TimeUnit.SECONDS) }
@@ -155,6 +179,7 @@ object PjPlugins {
             }
             Glog.i("Plugins: ${p.pkg} gave ${walls.size} (${walls.groupingBy { it.type }.eachCount().entries.joinToString { "type ${it.key} ×${it.value}" }})")
             kept[p.key] = Kept(android.os.SystemClock.elapsedRealtime(), walls)
+            noteKind(ctx, p.key, walls)
             return walls
         } finally { runCatching { ctx.unbindService(conn) } }
     }

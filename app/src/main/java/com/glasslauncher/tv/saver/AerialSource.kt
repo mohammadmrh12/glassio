@@ -110,7 +110,9 @@ object AerialSource {
             if (title.isNotBlank()) ytTitles[u] = title
             listOf(Video(u, title, "mine", mapOf("1080-H264" to u), ""))
         } +
-            com.glasslauncher.tv.ui.CustomBackground.files(app, true).map { Video(it.absolutePath, it.nameWithoutExtension, "mine", mapOf("1080-H264" to "file://" + it.absolutePath), it.absolutePath) }
+            com.glasslauncher.tv.ui.CustomBackground.files(app, true).map { Video(it.absolutePath, it.nameWithoutExtension, "mine", mapOf("1080-H264" to "file://" + it.absolutePath), it.absolutePath) } +
+            // (The videos of the network folders: a NAS over WebDAV, Home Assistant's media.)
+            com.glasslauncher.tv.net.NetFolders.videos(app)
 
     /** Blocking. Every video of the collections that are on (for choosing one). */
     fun all(app: GlassApp): List<Video> = buildList {

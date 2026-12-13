@@ -31,12 +31,32 @@ object NuvioLaunch {
     val NAMES = mapOf(
         "auto" to "Auto", "legacy" to "Nuvio Legacy", "official" to "Nuvio (official)",
         "arc" to "Nuvio Arc", "reshaped" to "Nuvio Re-Shaped", "one" to "Nuvio One", "iptv" to "Nuvio+IPTV", "stremio" to "Stremio",
+        "fork" to "Nuvio",
     )
+
+    /**
+     * A Nuvio fork Glassio has no name for: any other installed app that takes nuvio:// links (they all read
+     * nuvio://meta?type=…&id=…). Target "fork". Without it Play said "Nuvio is not installed" beside a fork that
+     * would have opened the title (a report from r/NuvioForks). Looked up every ten seconds at most.
+     */
+    @Volatile private var forkAt: Pair<Long, String?>? = null
+    fun forkPkg(ctx: Context): String? {
+        forkAt?.let { if (android.os.SystemClock.elapsedRealtime() - it.first < 10_000) return it.second }
+        val known = TARGETS.values.toSet() + OFFICIAL_PLAY_PKG
+        val found = runCatching {
+            ctx.packageManager.queryIntentActivities(Intent(Intent.ACTION_VIEW, Uri.parse("nuvio://meta?type=movie&id=tt0111161")), 0)
+                .map { it.activityInfo.packageName }.firstOrNull { it !in known && it != ctx.packageName }
+        }.getOrNull()
+        forkAt = android.os.SystemClock.elapsedRealtime() to found
+        return found
+    }
+    fun forkName(ctx: Context): String = forkPkg(ctx)?.let { p -> runCatching { ctx.packageManager.getApplicationLabel(ctx.packageManager.getApplicationInfo(p, 0)).toString() }.getOrNull() } ?: "Nuvio"
 
     fun installed(ctx: Context, pkg: String) = runCatching { ctx.packageManager.getPackageInfo(pkg, 0) }.isSuccess
 
     /** A target's package on this TV: for the official app, its GitHub or its Google Play build, whichever is here. */
     fun pkgOf(ctx: Context, target: String): String {
+        if (target == "fork") return forkPkg(ctx) ?: OFFICIAL_PKG
         val p = TARGETS.getValue(target)
         return if (p == OFFICIAL_PKG && !installed(ctx, p) && installed(ctx, OFFICIAL_PLAY_PKG)) OFFICIAL_PLAY_PKG else p
     }
@@ -46,8 +66,11 @@ object NuvioLaunch {
     /** The target actually used: the chosen one, or for "auto" the first installed (Legacy if none). */
     fun resolve(ctx: Context, s: Settings): String {
         val t = s.nuvioTarget
-        if (t in TARGETS) return t
-        return TARGETS.keys.firstOrNull { has(ctx, it) } ?: "legacy"
+        // (The chosen app, while it is on the TV; one that was removed, or Auto: the first one that is here, a fork
+        // without a name of its own last. None at all: the chosen one, so the note names it.)
+        if (t == "fork" && forkPkg(ctx) != null) return t
+        if (t in TARGETS && has(ctx, t)) return t
+        return TARGETS.keys.firstOrNull { has(ctx, it) } ?: (if (forkPkg(ctx) != null) "fork" else if (t in TARGETS) t else "legacy")
     }
 
     fun packageName(ctx: Context, s: Settings) = pkgOf(ctx, resolve(ctx, s))
@@ -56,7 +79,7 @@ object NuvioLaunch {
 
     /** The installed apps a title can be opened in (Nuvio's versions and Stremio), as target → name. */
     fun installedTargets(ctx: Context): List<Pair<String, String>> =
-        TARGETS.keys.filter { has(ctx, it) }.map { it to NAMES.getValue(it) }
+        TARGETS.keys.filter { has(ctx, it) }.map { it to NAMES.getValue(it) } + (forkPkg(ctx)?.let { listOf("fork" to forkName(ctx)) } ?: emptyList())
 
     /** Opens the title in one particular app ([target] as in [TARGETS]). */
     fun openIn(ctx: Context, target: String, item: HeroItem): Boolean = runCatching { ctx.startActivity(intentFor(ctx, target, item.type, item.id)) }
@@ -150,7 +173,7 @@ object NuvioLaunch {
     fun sourceTarget(ctx: Context, source: String?): String? = when (source) {
         "Nuvio Legacy" -> "legacy".takeIf { installed(ctx, LEGACY_PKG) }
         // The Nuvio account: the official app or a fork that syncs with it, then Legacy.
-        "Nuvio" -> listOf("official", "arc", "reshaped", "one", "iptv", "legacy").firstOrNull { has(ctx, it) }
+        "Nuvio" -> listOf("official", "arc", "reshaped", "one", "iptv").firstOrNull { has(ctx, it) } ?: "fork".takeIf { forkPkg(ctx) != null } ?: "legacy".takeIf { has(ctx, it) }
         "Stremio" -> "stremio".takeIf { installed(ctx, STREMIO_PKG) }
         else -> null  // Trakt, Simkl: no app of their own
     }
@@ -192,7 +215,7 @@ object NuvioLaunch {
             ctx.startActivity(if (own != null) intentFor(ctx, own, item.type, item.id) else intent(ctx, s, item.type, item.id))
         } catch (e: Exception) {
             Glog.w("Open ${item.type} ${item.id} in ${packageName(ctx, s)}", e)
-            Toast.makeText(ctx, com.glasslauncher.tv.data.I18n.tr("${NAMES[resolve(ctx, s)]} is not installed or can't open this title"), Toast.LENGTH_LONG).show()
+            Toast.makeText(ctx, com.glasslauncher.tv.data.I18n.tr("${NAMES[resolve(ctx, s)]} is not installed or can't open this title") + " · Settings → Accounts & profiles → Open titles in", Toast.LENGTH_LONG).show()
             return
         }
         if (s.haOnLaunch && s.haWebhook.startsWith("http")) {

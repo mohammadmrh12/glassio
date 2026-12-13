@@ -919,6 +919,8 @@ class Settings(private val ctx: Context) {
     var saverTrailerInfoSec: Int get() = i("saverTrailerInfoSec", 30); set(v) = putI("saverTrailerInfoSec", v.coerceAtLeast(0))
     var useAppleAerials: Boolean get() = b("useAppleAerials", false); set(v) = putB("useAppleAerials", v)
     var aerialUrls: List<String> get() = list("aerialUrls"); set(v) = putList("aerialUrls", v)
+    /** Folders on other machines of the home network (net/NetFolders.kt): "kind<TAB>address<TAB>name<TAB>password" lines. The TV's, never synced, a secret in backups. */
+    var netFolders: List<String> get() = list("netFolders"); set(v) = putList("netFolders", v)
     var saverClock: Boolean get() = b("saverClock", true); set(v) = putB("saverClock", v)
     /** Collections of aerial videos that are on (apple, amazon, jetson, robin); see AerialSource. All of them from the start (his decision, 2026-11-27; it was Amazon's alone). */
     var saverSources: List<String> get() = if (sp("saverSources").contains("saverSources")) list("saverSources").filter { it.isNotBlank() } else if (sp("useAppleAerials").contains("useAppleAerials")) (if (useAppleAerials) listOf("apple") else emptyList()) else com.glasslauncher.tv.saver.AerialSource.SOURCES.map { it.key }
@@ -1046,6 +1048,11 @@ class Settings(private val ctx: Context) {
     var haRemoteView: String get() = s("haRemoteView", "auto"); set(v) = putS("haRemoteView", v)
     /** Play / Trailer / settings buttons over a wallpaper plugin's picture of a film or series ([com.glasslauncher.tv.ui.PluginButtons]). */
     var pluginButtons: Boolean get() = b("pluginButtons", true); set(v) = putB("pluginButtons", v)
+    /** Among those buttons: the one that opens the plugin's own settings, and the arrow to the next picture (his ask: each on or off). */
+    var pluginSettingsBtn: Boolean get() = b("pluginSettingsBtn", true); set(v) = putB("pluginSettingsBtn", v)
+    var pluginNextBtn: Boolean get() = b("pluginNextBtn", true); set(v) = putB("pluginNextBtn", v)
+    /** The same two buttons over the other backgrounds of your own (any Photos source, Videos): his ask. Off: as before. */
+    var bgButtons: Boolean get() = b("bgButtons", false); set(v) = putB("bgButtons", v)
     var haLiveArt: Boolean get() = b("haLiveArt", true); set(v) = putB("haLiveArt", v)
     var haDoorbellEntity: String get() = s("haDoorbellEntity", ""); set(v) = putS("haDoorbellEntity", v.trim())
     var doorbellSec: Int get() = i("doorbellSec", 20); set(v) = putI("doorbellSec", v.coerceIn(5, 300))

@@ -128,6 +128,7 @@ class MultiCamOverlay(private val ctx: Context, private val cams: List<Cam>, pri
             players += CamPlayer.build(ctx, CamPlayer.software(ctx) || beyond).apply {
                 val p = this
                 setVideoTextureView(tex)
+                CamPlayer.keepShape(this, tex)   // (#150) a card keeps its place; the picture fits inside it in its own shape
                 // Started again a little later (its small stream), three times at most: a camera that failed or never
                 // answered while the others came up (the TV's decoders all busy for a moment, the recorder answering one
                 // stream late) stayed on "Can't reach" / "Connecting…" while two of three played (his report).

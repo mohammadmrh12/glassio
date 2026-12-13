@@ -67,7 +67,7 @@ object CustomBackground {
     /** The name of the video that comes next (the widgets' Background shows it), when it is known. */
     val upNext = androidx.compose.runtime.mutableStateOf<String?>(null)
     fun looping(st: com.glasslauncher.tv.data.Settings): Boolean = st.videoLoop.isNotBlank() && loopKey(nowItem) == st.videoLoop
-    fun toggleLoop(st: com.glasslauncher.tv.data.Settings) { st.videoLoop = if (looping(st)) "" else loopKey(nowItem).orEmpty(); Glog.i("Video loop: " + st.videoLoop.ifBlank { "off" }) }
+    fun toggleLoop(st: com.glasslauncher.tv.data.Settings) { st.videoLoop = if (looping(st)) "" else loopKey(nowItem).orEmpty(); Glog.i("Video loop: " + com.glasslauncher.tv.net.NetFolders.hide(st.videoLoop.ifBlank { "off" })) }
 
     fun nowId(): String? = nowItem?.let { com.glasslauncher.tv.saver.AerialSource.idOfUrl[it] }
     /** The video before (◀ on the screensaver on the home screen). */
@@ -100,8 +100,11 @@ object CustomBackground {
     }
     private var tries = 0
     /** First video of [list] that answers (Apple's feed still lists videos it has taken down). Blocking. */
-    fun firstLive(list: List<String>): String? = list.take(12).firstOrNull { u ->
+    @Volatile private var lastSt: Settings? = null
+    fun firstLive(list: List<String>, st0: Settings? = null): String? = (st0 ?: lastSt).let { st -> if (st0 != null) lastSt = st0; list.take(12).firstOrNull { u ->
         if (u.startsWith("file://")) return@firstOrNull java.io.File(u.removePrefix("file://")).isFile
+        // (A network folder's video: a stand-in address, or one that wants a password; the player asks for it its own way.)
+        if (st != null && com.glasslauncher.tv.net.NetFolders.owns(st, u)) return@firstOrNull true
         // (A wallpaper plugin's own file, content://: nothing to ask over the network. Taken for a web address it failed,
         // and the plugin's videos never started.)
         if (!u.startsWith("http")) return@firstOrNull true
@@ -110,7 +113,7 @@ object CustomBackground {
             c.requestMethod = "HEAD"; c.connectTimeout = 4000; c.readTimeout = 4000
             try { c.responseCode in 200..399 } finally { c.disconnect() }
         }.getOrDefault(false)
-    }
+    } }
 
     /** That video didn't play (network, codec): the next one, a few times. */
     fun nextAerial(ended: Boolean = false) {
@@ -192,7 +195,7 @@ object CustomBackground {
         return runCatching {
             val r = android.media.MediaMetadataRetriever()
             try {
-                if (src.startsWith("http")) r.setDataSource(src, HashMap()) else if ("://" in src && !src.startsWith("file://")) r.setDataSource(ctx, android.net.Uri.parse(src)) else r.setDataSource(src.removePrefix("file://"))
+                if (src.startsWith("http")) (ctx.applicationContext as? com.glasslauncher.tv.GlassApp).let { ga -> val (u, h) = if (ga != null && com.glasslauncher.tv.net.NetFolders.owns(ga.settings, src)) com.glasslauncher.tv.net.NetFolders.forPlay(ga, src) else src to emptyMap(); r.setDataSource(u, HashMap(h)) } else if ("://" in src && !src.startsWith("file://")) r.setDataSource(ctx, android.net.Uri.parse(src)) else r.setDataSource(src.removePrefix("file://"))
                 val b = r.getFrameAtTime(1_500_000, android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC) ?: r.frameAtTime ?: return null
                 out.outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it) }
                 b.recycle()
@@ -374,7 +377,7 @@ fun VideoBackground(list: List<String>, start: Int, playing: Boolean, advance: B
     androidx.compose.runtime.LaunchedEffect(cover, rendered, playing) { if (cover && rendered && playing) { kotlinx.coroutines.delay(300); cover = false } }
     val coverAlpha by androidx.compose.animation.core.animateFloatAsState(if (cover) 1f else 0f, androidx.compose.animation.core.tween(if (cover) 0 else 380), label = "cover")
     DisposableEffect(Unit) {
-        Glog.i("Background video on: ${list.getOrNull(start)} (${list.size} in the list)")
+        Glog.i("Background video on: ${com.glasslauncher.tv.net.NetFolders.hide(list.getOrNull(start))} (${list.size} in the list)")
         CustomBackground.nowItem = list.getOrNull(start)
         VideoFrames.homeVideo = true
         // (The home screen draws its own veil behind the cameras over a video: no blur of the TV's on top.)
@@ -395,7 +398,7 @@ fun VideoBackground(list: List<String>, start: Int, playing: Boolean, advance: B
                 rendered = false
                 DecodeGate.starting()
                 val u = item?.localConfiguration?.uri?.toString() ?: return
-                list.firstOrNull { CustomBackground.uri(it) == u }?.let { Glog.i("Background video: $it"); CustomBackground.nowItem = it; onItem(it)
+                list.firstOrNull { CustomBackground.uri(it) == u }?.let { Glog.i("Background video: ${com.glasslauncher.tv.net.NetFolders.hide(it)}"); CustomBackground.nowItem = it; onItem(it)
                     // (What comes after it, for the Background widget: the list's next one when the videos go on.)
                     val ni = (player.currentMediaItemIndex + 1).mod(player.mediaItemCount.coerceAtLeast(1))
                     CustomBackground.upNext.value = if (advance && list.size > 1) list.getOrNull(ni)?.let { n -> CustomBackground.aerialTitles[n]?.takeIf { t -> t.isNotBlank() } ?: com.glasslauncher.tv.ui.videoName(n) } else null }

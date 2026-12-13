@@ -190,7 +190,9 @@ internal fun SlideBackdrop(prev: ImageBitmap?, cur: ImageBitmap?, mix: androidx.
             }
         }
         // The side shade stays still on top (a pre-painted picture: a live gradient this size was costly).
-        drawImage(Scrims.side, dstSize = dst, filterQuality = androidx.compose.ui.graphics.FilterQuality.Low)
+        // (In the picture's own colour with *Shade colour*: the old picture's turning into the new one's as they change.)
+        if (Scrims.tint) Scrims.inkNow = when { cur == null -> Scrims.inkOf(prev); prev == null || mix.value >= 0.999f -> Scrims.inkOf(cur); else -> Scrims.mixInk(Scrims.inkOf(prev), Scrims.inkOf(cur), mix.value) }
+        drawImage(Scrims.side, dstSize = dst, filterQuality = androidx.compose.ui.graphics.FilterQuality.Low, colorFilter = Scrims.sideFilter())
     }
 }
 
@@ -203,6 +205,8 @@ internal fun SlideBackdrop(prev: ImageBitmap?, cur: ImageBitmap?, mix: androidx.
 internal fun FadeBackdrop(prev: ImageBitmap?, cur: ImageBitmap?, mix: androidx.compose.animation.core.Animatable<Float, *>) {
     // Drawn 1:1 normally; prepared at 2/3 size (Performance) it is scaled up, so it needs filtering.
     val fq = if ((cur ?: prev)?.width?.let { it < 1800 } == true) androidx.compose.ui.graphics.FilterQuality.Low else androidx.compose.ui.graphics.FilterQuality.None
+    // (The glass over this page tints its shades as the page does: told the colour of what shows, as SlideBackdrop does.)
+    if (Scrims.tint) androidx.compose.foundation.layout.Spacer(Modifier.fillMaxSize().drawBehind { Scrims.inkNow = when { cur == null -> Scrims.inkOf(prev); prev == null || mix.value >= 0.999f -> Scrims.inkOf(cur); else -> Scrims.mixInk(Scrims.inkOf(prev), Scrims.inkOf(cur), mix.value) } })
     if (prev != null) Image(prev, null, contentScale = ContentScale.FillBounds, filterQuality = fq, modifier = Modifier.fillMaxSize())
     if (cur != null) Image(cur, null, contentScale = ContentScale.FillBounds, filterQuality = fq,
         modifier = Modifier.fillMaxSize().graphicsLayer { alpha = if (prev != null) mix.value else 1f; compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha })
@@ -1351,7 +1355,7 @@ private fun LiquidDots(total: Int, current: Int, max: Int, s: Float, modifier: M
  */
 @Composable
 private fun HeroButtons(focused: Boolean, btn: Int, s: Float, corner: Int, plus: Boolean = false, saved: Boolean = false,
-                        trailer: Boolean = false, trailerOn: Boolean = false, look: HeroLook? = null, gear: Boolean = false, play: Boolean = true) {
+                        trailer: Boolean = false, trailerOn: Boolean = false, look: HeroLook? = null, gear: Boolean = false, play: Boolean = true, arrow: Boolean = true) {
     val h = (30 * s).dp
     Column {
         Spacer(Modifier.height((14 * s).dp))
@@ -1406,7 +1410,7 @@ private fun HeroButtons(focused: Boolean, btn: Int, s: Float, corner: Int, plus:
                 }
                 Spacer(Modifier.width((10 * s).dp))
             }
-            HeroPlate(focused && btn == 2, 1.12f, Modifier.size(h), h / 2, s, look) { fg ->
+            if (arrow) HeroPlate(focused && btn == 2, 1.12f, Modifier.size(h), h / 2, s, look) { fg ->
                 Canvas(Modifier.size((11 * s).dp)) {
                     val w = size.width; val hh = size.height
                     val path = androidx.compose.ui.graphics.Path().apply {
@@ -1438,8 +1442,11 @@ internal fun PluginHeroButtons(app: GlassApp, s: Float, bottom: Float, side: Flo
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val backOwner = androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current
     val PJ = com.glasslauncher.tv.data.PjPlugins
-    val photo = com.glasslauncher.tv.data.Photos.current.value
-    val link = photo?.link.orEmpty()
+    // (Also over the other backgrounds of your own: any Photos source, and Videos, where there is no picture to ask about.)
+    val videos = settings.bgMode == "aerial"
+    val isPlugin = !videos && settings.photoSource.startsWith(PJ.PREFIX)
+    val photo = com.glasslauncher.tv.data.Photos.current.value.takeIf { !videos }
+    val link = photo?.link.orEmpty().takeIf { isPlugin }.orEmpty()
     // The title itself (name, poster, IMDb id), worked out once a picture: Play, + and the trailer need it.
     // (Kept with the picture it is of: until the new picture's title is known there is none, never the one before.)
     val got by androidx.compose.runtime.produceState(link to PJ.itemOf(link), link, settings.tmdbToken.isNotBlank()) {
@@ -1447,13 +1454,16 @@ internal fun PluginHeroButtons(app: GlassApp, s: Float, bottom: Float, side: Flo
         if (value.second == null && link.isNotBlank()) value = link to withContext(Dispatchers.IO) { runCatching { PJ.item(app, link, photo?.title.orEmpty()) }.getOrNull() }
     }
     val item = got.second.takeIf { got.first == link }
-    val action = photo?.action.orEmpty()
+    val action = photo?.action.orEmpty().takeIf { isPlugin }.orEmpty()
     // (The buttons a picture of a title will have stand there from the start, before its details are back: appearing one
     // by one they moved under the selection, and OK landed on the plugin's settings instead of Play.)
     val titled = PJ.tmdbOf(link) != null && settings.tmdbToken.isNotBlank()
     val canPlay = titled || action.isNotBlank()
     val canTrailer = (titled && !com.glasslauncher.tv.data.Store.PLAY) || "youtu" in action
-    val order = (if (canPlay) listOf(0) else emptyList()) + (if (titled) listOf(1) else emptyList()) + (if (canTrailer) listOf(3) else emptyList()) + listOf(4, 2)
+    // (The plugin's settings and the arrow each have a switch; with nothing to show the arrow stands in, though the
+    // buttons aren't drawn at all then: see pluginButtonsOn.)
+    val order = ((if (canPlay) listOf(0) else emptyList()) + (if (titled) listOf(1) else emptyList()) + (if (canTrailer) listOf(3) else emptyList()) +
+        (if (settings.pluginSettingsBtn) listOf(4) else emptyList()) + (if (settings.pluginNextBtn) listOf(2) else emptyList())).ifEmpty { listOf(2) }
     var btn by remember { mutableIntStateOf(order.first()) }
     val trailerKey = item?.let { "plugin:" + it.key }
     // (Another picture, or the buttons gone: its trailer stops.)
@@ -1461,6 +1471,13 @@ internal fun PluginHeroButtons(app: GlassApp, s: Float, bottom: Float, side: Flo
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { if (Trailers.playing.value?.key?.startsWith("plugin:") == true) Trailers.stop() } }
     if (btn !in order) btn = order.first()
     var focused by remember { mutableStateOf(false) }
+    var okDown by remember { mutableStateOf(false) }; var okHeld by remember { mutableStateOf(false) }
+    // (The row can go while it has the selection: the next picture is of nothing to open and both switchable buttons are
+    // off. The selection then goes to the dock's app instead of being lost.)
+    // [0]: it had the selection and didn't give it away itself (▲ ▼ Back); [1]: it still has it. lostAt: when it went.
+    val hadFocus = remember { booleanArrayOf(false, false) }; val lostAt = remember { longArrayOf(0L) }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { if (hadFocus[0] && (hadFocus[1] || android.os.SystemClock.uptimeMillis() - lostAt[0] < 300)) android.os.Handler(android.os.Looper.getMainLooper()).post {
+        if (!runCatching { ChannelsUi.dockTile(firstTile).requestFocus() }.getOrDefault(false)) runCatching { firstTile.requestFocus() } } } }
     val savedList by app.library.saved.collectAsState()
     val isSaved = item?.let { i -> savedList.any { it.id == i.id } } == true
     fun act(b: Int) {
@@ -1479,8 +1496,10 @@ internal fun PluginHeroButtons(app: GlassApp, s: Float, bottom: Float, side: Flo
                 else if (got != null) Trailers.play("plugin:" + it.key, got.first, got.second)
                 else if (action.isNotBlank()) PJ.open(app, action) else toast(ctx, "No trailer for ${it.name}")
             } else PJ.open(app, action)
-            2 -> com.glasslauncher.tv.data.Photos.next()
-            4 -> PJ.byKey(app, settings.photoSource)?.let { pl -> PJ.settingsOpened(pl.key); if (!PJ.openSettings(app, pl)) toast(ctx, "This plugin has no settings screen") }
+            2 -> CustomBackground.nextNow(settings)
+            // (A plugin's own settings; any other source: the menu, on its Background page, where the source's own rows are.)
+            4 -> if (!isPlugin) { MenuAsk.page.value = "background"; app.requestSettings.intValue = 100; app.requestSettingsRev.intValue++ }
+                else PJ.byKey(app, settings.photoSource)?.let { pl -> PJ.settingsOpened(pl.key); if (!PJ.openSettings(app, pl)) toast(ctx, "This plugin has no settings screen") }
         }
     }
     // (A little above the dock, its left edge on the line the picture's own writing starts at: his photo.)
@@ -1491,24 +1510,38 @@ internal fun PluginHeroButtons(app: GlassApp, s: Float, bottom: Float, side: Flo
                 when {
                     // (As the carousel's block: past the row's ends the picture changes, so ▶ on the arrow is the next one and
                     // ◀ on the first button the one before.)
-                    ev.key == Key.DirectionRight -> { if (ev.type == KeyEventType.KeyDown) { val i = order.indexOf(btn); if (i in 0 until order.size - 1) btn = order[i + 1] else com.glasslauncher.tv.data.Photos.next() }; true }
-                    ev.key == Key.DirectionLeft -> { if (ev.type == KeyEventType.KeyDown) { val i = order.indexOf(btn); if (i > 0) btn = order[i - 1] else com.glasslauncher.tv.data.Photos.back() }; true }
-                    ev.key == Key.DirectionUp -> { if (ev.type == KeyEventType.KeyDown) onUp(); true }
+                    ev.key == Key.DirectionRight -> { if (ev.type == KeyEventType.KeyDown) { val i = order.indexOf(btn); if (i in 0 until order.size - 1) btn = order[i + 1] else CustomBackground.nextNow(settings) }; true }
+                    ev.key == Key.DirectionLeft -> { if (ev.type == KeyEventType.KeyDown) { val i = order.indexOf(btn); if (i > 0) btn = order[i - 1] else if (videos) CustomBackground.back.intValue++ else com.glasslauncher.tv.data.Photos.back() }; true }
+                    ev.key == Key.DirectionUp -> { if (ev.type == KeyEventType.KeyDown) { hadFocus[0] = false; onUp() }; true }
                     // (Down: the Continue Watching cards when they stand under the buttons, else the dock.)
-                    ev.key == Key.DirectionDown -> { if (ev.type == KeyEventType.KeyDown && !(below != null && runCatching { below.requestFocus() }.getOrDefault(false)) &&
+                    ev.key == Key.DirectionDown -> { if (ev.type == KeyEventType.KeyDown) hadFocus[0] = false
+                        if (ev.type == KeyEventType.KeyDown && !(below != null && runCatching { below.requestFocus() }.getOrDefault(false)) &&
                         !runCatching { ChannelsUi.dockTile(firstTile).requestFocus() }.getOrDefault(false)) runCatching { firstTile.requestFocus() }; true }
-                    ev.isSelect -> { if (ev.type == KeyEventType.KeyDown && ev.nativeKeyEvent.repeatCount == 0) act(btn); true }
+                    // (OK acts when it is let go; held, the picture on screen becomes a favourite, or stops being one: his ask.)
+                    ev.isSelect -> {
+                        if (ev.type == KeyEventType.KeyDown) {
+                            if (ev.nativeKeyEvent.repeatCount == 0) { okDown = true; okHeld = false }
+                            else if (okDown && !okHeld && ev.nativeKeyEvent.isLongPress && !videos) {
+                                okHeld = true
+                                com.glasslauncher.tv.data.Photos.toggleFavAsync(app) { r -> toast(ctx, when (r) { true -> "Added to your favourite photos (${settings.photoFavs.size})"; false -> "Taken out of your favourite photos"; null -> "No photo on screen yet" }) }
+                            }
+                        } else if (ev.type == KeyEventType.KeyUp) { if (okDown && !okHeld) act(btn); okDown = false }
+                        true
+                    }
                     // (Back as on the carousel's block: left to Compose it cleared the selection.)
                     ev.key == Key.Back && Trailers.playing.value != null -> { if (ev.type == KeyEventType.KeyUp) Trailers.stop(); true }
-                    ev.key == Key.Back -> { if (ev.type == KeyEventType.KeyUp) backOwner?.onBackPressedDispatcher?.onBackPressed(); true }
+                    ev.key == Key.Back -> { if (ev.type == KeyEventType.KeyUp) hadFocus[0] = false; if (ev.type == KeyEventType.KeyUp) backOwner?.onBackPressedDispatcher?.onBackPressed(); true }
                     else -> false
                 }
             }
-            .onFocusChanged { if (it.isFocused && !focused) btn = order.first(); focused = it.isFocused }
+            .onFocusChanged { if (it.isFocused && !focused) btn = order.first(); focused = it.isFocused
+                if (it.isFocused) { hadFocus[0] = true; hadFocus[1] = true } else if (hadFocus[1]) { hadFocus[1] = false; lostAt[0] = android.os.SystemClock.uptimeMillis() } }
             .tapFocusable()) {
             androidx.compose.runtime.CompositionLocalProvider(LocalPlainText provides androidx.compose.material3.LocalTextStyle.current) {
                 HeroButtons(focused, btn, s, settings.cornerRadius, plus = titled, saved = isSaved, trailer = canTrailer, trailerOn = trailerKey != null && Trailers.isPlaying(trailerKey),
-                    look = HeroLook.of(settings), gear = true, play = canPlay)
+                    // (Each button only while it is on: the settings button and the arrow were always drawn, so switching one off
+                    // only took it out of the keys' way, his photo. Always in the theme's own plates, his ask, whatever *Button look* says.)
+                    look = HeroLook(settings.tileStyle, if (settings.focusColor) settings.focusPlate else "light"), gear = 4 in order, play = canPlay, arrow = 2 in order)
             }
         }
     }

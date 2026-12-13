@@ -26,13 +26,13 @@ object Photos {
     private fun line(p: Photo) = listOf(p.url, p.title, p.credit, p.action, p.link).joinToString("\t") { it.replace('\t', ' ') }
 
     val SOURCES = listOf("bing" to "Bing photo of the day", "spotlight" to "Windows Spotlight (4K)", "commons" to "Wikimedia (featured, 4K)",
-        "art" to "Paintings (museum)", "unsplash" to "Unsplash", "pexels" to "Pexels", "pixabay" to "Pixabay", "mine" to "My pictures", "favs" to "Favourite photos")
+        "art" to "Paintings (museum)", "unsplash" to "Unsplash", "pexels" to "Pexels", "pixabay" to "Pixabay", "net" to "Network folders", "mine" to "My pictures", "favs" to "Favourite photos")
     val TOPICS = listOf("nature", "mountains", "forest", "waterfalls", "ocean", "beach", "desert", "snow", "sunset", "night sky", "space", "city", "architecture",
         "aerial", "animals", "flowers", "cars", "gaming", "technology", "neon", "abstract", "minimal")
     /** The subjects Wikimedia has a set of featured pictures for (any other word gave its landscapes): the only ones offered with it. */
     val COMMONS_TOPICS = listOf("nature", "mountains", "forest", "waterfalls", "city", "architecture", "space")
     /** The sources there are on this TV: the fixed ones and each installed Projectivy wallpaper plugin ([PjPlugins]). */
-    fun sources(ctx: android.content.Context): List<Pair<String, String>> = SOURCES.dropLast(2) + PjPlugins.list(ctx).map { it.key to it.name + " (plugin)" } + SOURCES.takeLast(2)
+    fun sources(ctx: android.content.Context): List<Pair<String, String>> = SOURCES.dropLast(2).filter { it.first != "net" || (ctx.applicationContext as GlassApp).settings.netFolders.isNotEmpty() } + PjPlugins.list(ctx).filter { PjPlugins.givesPhotos(ctx, it.key) }.map { it.key to it.name + " (plugin)" } + SOURCES.takeLast(2)
     fun nameOf(ctx: android.content.Context, key: String): String = SOURCES.firstOrNull { it.first == key }?.second ?: PjPlugins.nameOf(ctx, key) ?: key
     fun topicsFor(source: String) = if (source == "commons") COMMONS_TOPICS else TOPICS
     /** The source needs a key that isn't set (its name, to say so), or null. */
@@ -179,11 +179,11 @@ object Photos {
                     else { pos++
                     if (pos >= order.size) { pos = 0; if (st.photoShuffle) order = list.indices.shuffled() } }
                     val p = list[order[pos]]
-                    val f = runCatching { local(app, p.url) }.onFailure { Glog.w("Photo download ${p.url}", it) }.getOrNull() ?: continue
+                    val f = runCatching { local(app, p.url) }.onFailure { Glog.w("Photo download ${com.glasslauncher.tv.net.NetFolders.logName(st, p.url)}", if (com.glasslauncher.tv.net.NetFolders.owns(st, p.url)) Exception(it.javaClass.simpleName) else it) }.getOrNull() ?: continue
                     val onTv = p.copy(url = "file://" + f.absolutePath)
                     current.value = onTv
                     st.photoLast = line(onTv)
-                    Glog.i("Photos: ${p.title.ifBlank { p.url }}")
+                    Glog.i("Photos: ${if (st.photoSource == "net") "a network folder's picture" else p.title.ifBlank { p.url }}")
                     shown = true
                     break
                 }
@@ -201,7 +201,7 @@ object Photos {
 
     /** What the list is made from: a change asks for it again (the favourites' count too, while they are the source). */
     private fun keyOf(st: Settings) = listOf(st.photoSource, st.photoTopic, st.unsplashKey.isNotBlank(), st.photoShuffle, st.pexelsKey.isNotBlank(), st.pixabayKey.isNotBlank(),
-        if (st.photoSource == "favs") st.photoFavs.size else 0, if (st.photoSource.startsWith(PjPlugins.PREFIX)) PjPlugins.rev.get() else 0).joinToString("|")
+        if (st.photoSource == "favs") st.photoFavs.size else 0, if (st.photoSource.startsWith(PjPlugins.PREFIX)) PjPlugins.rev.get() else 0, if (st.photoSource == "net") com.glasslauncher.tv.net.NetFolders.rev.get().toString() + st.netFolders.hashCode() else 0).joinToString("|")
 
     /** The photo as a file on the TV: kept ones at once, others downloaded first (whole, then shown). */
     private fun local(app: GlassApp, url: String): File {
@@ -245,11 +245,15 @@ object Photos {
             check(part.renameTo(f)) { "couldn't save it" }
             return f
         }
-        var u = URL(url)
+        // (A network folder's picture: Home Assistant's signed address asked for now, a WebDAV folder's name and password sent
+        // to its own host only.)
+        val net = com.glasslauncher.tv.net.NetFolders.headers(app.settings, url)
+        var u = URL(com.glasslauncher.tv.net.NetFolders.resolve(app, url)); val first = Triple(u.protocol, u.host, u.port)
         repeat(5) {
             val c = u.openConnection() as HttpURLConnection
             c.instanceFollowRedirects = false; c.connectTimeout = 10_000; c.readTimeout = 30_000
             c.setRequestProperty("User-Agent", UA)
+            if (Triple(u.protocol, u.host, u.port) == first) net.forEach { (k, v) -> c.setRequestProperty(k, v) }
             try {
                 val code = c.responseCode
                 if (code in 300..399) { u = URL(u, c.getHeaderField("Location")); return@repeat }
@@ -291,6 +295,7 @@ object Photos {
     private fun fetch(app: GlassApp): List<Photo> {
         val st = app.settings
         return when (st.photoSource) {
+            "net" -> com.glasslauncher.tv.net.NetFolders.photos(app)
             "mine" -> com.glasslauncher.tv.ui.CustomBackground.files(app, false)
                 .map { Photo("file://" + it.absolutePath, it.nameWithoutExtension.replace('_', ' ').replace('-', ' '), "") }
                 .also { if (it.isEmpty()) error("No pictures in the backgrounds folder yet") }
