@@ -168,7 +168,7 @@ e.g. calm autumn colours with a big white clock	cth. warna musim luruh yang tena
 Get the key	Dapatkan kunci
 Gift card code	Kod kad hadiah
 Glassio uses Android's Accessibility API for two things: to notice the buttons of your remote, and to know which app is in front (its name only). That is how the Home button opens Glassio instead of the TV's own home screen, the remote buttons you choose do what you set, Recent apps lists the apps you used, Glassio comes back when you leave an app it opened, it waits while the TV asks you to allow USB debugging, and a camera, the doorbell, your widgets or an alert can show over another app.\n\nThe service does not read what is on the screen, does not read what you type, and collects or shares nothing: what it notices stays on this TV. It only works after you turn it on yourself in the TV's Accessibility settings, and you can turn it off there at any time.	Glassio menggunakan API Kebolehcapaian Android untuk dua perkara: mengesan butang alat kawalan jauh anda, dan mengetahui apl mana yang berada di hadapan (namanya sahaja). Begitulah butang Home membuka Glassio dan bukannya skrin utama TV sendiri, butang alat kawalan jauh pilihan anda melakukan apa yang anda tetapkan, Apl terbaharu menyenaraikan apl yang anda gunakan, Glassio kembali apabila anda meninggalkan apl yang dibukanya, ia menunggu semasa TV meminta anda membenarkan penyahpepijatan USB, dan kamera, loceng pintu, widget anda atau amaran boleh dipaparkan di atas apl lain.\n\nPerkhidmatan ini tidak membaca apa yang ada pada skrin, tidak membaca apa yang anda taip, dan tidak mengumpul atau berkongsi apa-apa: apa yang dikesannya kekal pada TV ini. Ia hanya berfungsi selepas anda sendiri menghidupkannya dalam tetapan Kebolehcapaian TV, dan anda boleh mematikannya di sana pada bila-bila masa.
-Glassio's accessibility service	Perkhidmatan kebolehcapaian Glassio
+Glassio uses the AccessibilityService API	Glassio menggunakan AccessibilityService API
 In the carousel's place	Di tempat karusel
 It couldn't be sent from the TV ({n}). Scan the code: it opens a new issue on GitHub with a short summary, no log	Ia tidak dapat dihantar dari TV ({n}). Imbas kod: ia membuka isu baharu di GitHub dengan ringkasan pendek, tanpa log
 It has none now	Tiada buat masa ini
@@ -417,6 +417,7 @@ Your music	Muzik anda
 . Back to normal brings your background and One player back.	. Kembali kepada biasa mengembalikan latar belakang anda dan Satu pemain.
 . Send this report?	. Hantar laporan ini?
 A newer Glassio fixes a problem found on this TV:	Glassio yang lebih baharu membetulkan masalah yang ditemui pada TV ini:
+Agree and open the TV's Accessibility settings	Setuju dan buka tetapan Kebolehcapaian TV
 App info	Maklumat apl
 App info is not available on this device	Maklumat apl tidak tersedia pada peranti ini
 Apps folder hidden. Show it again: Settings → Dock & icons	Folder Apl disembunyikan. Paparkannya semula: Tetapan → Dok & ikon
@@ -997,7 +998,6 @@ After you finish an episode, the next one waits here (from the Nuvio account and
 After you leave this screen. The address and code stay the same, so the page saved on your phone works whenever the page is on. Always: whenever Glassio runs	Selepas anda meninggalkan skrin ini. Alamat dan kod kekal sama, jadi halaman yang disimpan pada telefon anda berfungsi bila-bila masa halaman itu hidup. Sentiasa: bila-bila masa Glassio berjalan
 After {n} s	Selepas {n} s
 Age rating	Penarafan umur
-Agree and open the TV's Accessibility settings	Setuju dan buka tetapan Kebolehcapaian TV
 Alert sound	Bunyi makluman
 Alerts	Makluman
 Alerts and cards	Makluman dan kad

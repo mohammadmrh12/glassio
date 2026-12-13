@@ -166,7 +166,7 @@ e.g. calm autumn colours with a big white clock	p. ex. des couleurs d'automne ca
 Get the key	Obtenir la clé
 Gift card code	Code de la carte cadeau
 Glassio uses Android's Accessibility API for two things: to notice the buttons of your remote, and to know which app is in front (its name only). That is how the Home button opens Glassio instead of the TV's own home screen, the remote buttons you choose do what you set, Recent apps lists the apps you used, Glassio comes back when you leave an app it opened, it waits while the TV asks you to allow USB debugging, and a camera, the doorbell, your widgets or an alert can show over another app.\n\nThe service does not read what is on the screen, does not read what you type, and collects or shares nothing: what it notices stays on this TV. It only works after you turn it on yourself in the TV's Accessibility settings, and you can turn it off there at any time.	Glassio utilise l'API d'accessibilité d'Android pour deux choses : remarquer les touches de votre télécommande, et savoir quelle appli est au premier plan (son nom seulement). C'est ainsi que le bouton Accueil ouvre Glassio au lieu de l'écran d'accueil de la TV, que les touches de la télécommande que vous choisissez font ce que vous avez défini, que les Applis récentes listent les applis utilisées, que Glassio revient quand vous quittez une appli qu'il a ouverte, qu'il attend pendant que la TV vous demande d'autoriser le débogage USB, et qu'une caméra, la sonnette, vos widgets ou une alerte peuvent s'afficher par-dessus une autre appli.\n\nLe service ne lit pas ce qui est à l'écran, ne lit pas ce que vous saisissez, et ne collecte ni ne partage rien : ce qu'il remarque reste sur cette TV. Il ne fonctionne qu'après que vous l'avez activé vous-même dans les réglages d'accessibilité de la TV, et vous pouvez l'y désactiver à tout moment.
-Glassio's accessibility service	Service d'accessibilité de Glassio
+Glassio uses the AccessibilityService API	Glassio utilise l'API AccessibilityService
 In the carousel's place	À la place du carrousel
 It couldn't be sent from the TV ({n}). Scan the code: it opens a new issue on GitHub with a short summary, no log	Envoi impossible depuis la TV ({n}). Scannez le code : il ouvre un nouveau ticket sur GitHub avec un court résumé, sans journal
 It has none now	Elle n'en a plus
@@ -413,6 +413,7 @@ Your music	Votre musique
 . Back to normal brings your background and One player back.	. Revenir à la normale rétablit votre arrière-plan et Un seul lecteur.
 . Send this report?	. Envoyer ce rapport ?
 A newer Glassio fixes a problem found on this TV:	Une version plus récente de Glassio corrige un problème trouvé sur cette TV :
+Agree and open the TV's Accessibility settings	Accepter et ouvrir les réglages d'accessibilité de la TV
 App info	Infos sur l'appli
 App info is not available on this device	Infos sur l'appli indisponibles sur cet appareil
 Apps folder hidden. Show it again: Settings → Dock & icons	Dossier Applis masqué. Pour le réafficher : Réglages → Dock et icônes
@@ -995,7 +996,6 @@ After you finish an episode, the next one waits here (from the Nuvio account and
 After you leave this screen. The address and code stay the same, so the page saved on your phone works whenever the page is on. Always: whenever Glassio runs	Après avoir quitté cet écran. L'adresse et le code restent les mêmes, la page enregistrée sur votre téléphone fonctionne donc dès que la page est active. Toujours : tant que Glassio fonctionne
 After {n} s	Après {n} s
 Age rating	Classification d'âge
-Agree and open the TV's Accessibility settings	Accepter et ouvrir les réglages d'accessibilité de la TV
 Alert sound	Son de l'alerte
 Alerts	Alertes
 Alerts and cards	Alertes et cartes

@@ -218,6 +218,19 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
             (if (undid.isNotEmpty()) ", and your last changes undone (" + undid.joinToString(", ") + ")" else "") +
             ". Back to normal brings your background and One player back.", "Back to normal") { com.glasslauncher.tv.data.Health.leaveSafeMode(app) }
     }
+    // The play build says what its accessibility service is for the first time the home screen shows, before anything
+    // asks for it: nobody has to find the row in Settings to read it (Google Play's prominent disclosure). Once: later
+    // it is read where the service is turned on (the setup, Settings → System).
+    LaunchedEffect(Unit) {
+        if (!com.glasslauncher.tv.data.Store.PLAY || settings.a11yConsent || settings.a11yAsked) return@LaunchedEffect
+        kotlinx.coroutines.delay(1200)
+        while (dialog != null || com.glasslauncher.tv.saver.HomeSaver.state.value != 0) kotlinx.coroutines.delay(500)
+        settings.a11yAsked = true
+        dialog = ConsentDialog(A11Y_TITLE, A11Y_TEXT, "Agree and open the TV's Accessibility settings") {
+            settings.a11yConsent = true
+            com.glasslauncher.tv.data.SystemSetup.openTvSettings(app, android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)
+        }
+    }
     var settingsCat by remember { mutableIntStateOf(0) }
     val firstTile = remember { FocusRequester() }
     val homeHasFocus = remember { booleanArrayOf(false) }

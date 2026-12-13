@@ -61,7 +61,7 @@ object PeerSync {
         "haFavs", "haAlerts", "haAlertsOn", "haAlertSec", "haAlertChime", "haCommands", "haNotify", "haDevice", "haPhones", "haLive", "haLiveWhat", "haLiveArt", "haLiveRemote", "haLiveColor", "haDash", "haRemoteView", "geminiKey", "mouseKeyboardLayout", "touchMode", "mouseHover", "mouseEdges", "mouseWheel", "mouseKeyboard",
         // (The Wi-Fi widget's code for guests: the network of the home this TV is in.)
         "wifiQrName", "wifiQrPass", "wifiQrSec",
-        "interceptHome", "a11yConsent", "inputs", "inputPlayer", "setupDone", "tourSeen", "musicLastPkg", "bootStart", "recentsAdb",
+        "interceptHome", "a11yConsent", "a11yAsked", "inputs", "inputPlayer", "setupDone", "tourSeen", "musicLastPkg", "bootStart", "recentsAdb",
         "nuvioToken", "nuvioTarget", "cameraDecoder", "phoneMinutes", "phoneAlways", "photoLast", "syncAll", "nuvioPush", "aerialUrls", "bgImage", "bgVideo",
         // (Which of this TV's own links are off: the links stay on each TV, so does this.)
         "saverYtOff",

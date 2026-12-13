@@ -1438,6 +1438,8 @@ class Settings(private val ctx: Context) {
     var interceptHome: Boolean get() = b("interceptHome", true); set(v) = putB("interceptHome", v)
     /** The play build: the person read what the accessibility service is for and agreed (it does nothing before). */
     var a11yConsent: Boolean get() = b("a11yConsent", false); set(v) = putB("a11yConsent", v)
+    /** The play build showed what its accessibility service is for on the home screen once (agreed or not). */
+    var a11yAsked: Boolean get() = b("a11yAsked", false); set(v) = putB("a11yAsked", v)
     /** Opens Glassio when the TV starts (needs the "display over other apps" right, given over ADB). */
     var bootStart: Boolean get() = b("bootStart", true); set(v) = putB("bootStart", v)
     /** Manage from phone: minutes the page stays on after you leave that screen (0 = stops at once). */

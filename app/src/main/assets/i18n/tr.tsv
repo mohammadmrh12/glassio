@@ -171,7 +171,7 @@ e.g. calm autumn colours with a big white clock	ör. büyük beyaz saatli sakin 
 Get the key	Anahtarı al
 Gift card code	Hediye kartı kodu
 Glassio uses Android's Accessibility API for two things: to notice the buttons of your remote, and to know which app is in front (its name only). That is how the Home button opens Glassio instead of the TV's own home screen, the remote buttons you choose do what you set, Recent apps lists the apps you used, Glassio comes back when you leave an app it opened, it waits while the TV asks you to allow USB debugging, and a camera, the doorbell, your widgets or an alert can show over another app.\n\nThe service does not read what is on the screen, does not read what you type, and collects or shares nothing: what it notices stays on this TV. It only works after you turn it on yourself in the TV's Accessibility settings, and you can turn it off there at any time.	Glassio, Android'in Erişilebilirlik API'sini iki şey için kullanır: kumandanızın tuşlarını fark etmek ve hangi uygulamanın önde olduğunu bilmek (yalnızca adı). Böylece Home tuşu TV'nin kendi ana ekranı yerine Glassio'yu açar, seçtiğiniz kumanda tuşları ayarladığınız işi yapar, Son uygulamalar kullandığınız uygulamaları listeler, Glassio açtığı bir uygulamadan çıktığınızda geri gelir, TV sizden USB hata ayıklamaya izin vermenizi isterken bekler ve bir kamera, kapı zili, widget'larınız ya da bir uyarı başka bir uygulamanın üstünde görünebilir.\n\nHizmet ekranda olanı okumaz, yazdıklarınızı okumaz, hiçbir şey toplamaz ya da paylaşmaz: fark ettikleri bu TV'de kalır. Yalnızca TV'nin Erişilebilirlik ayarlarında kendiniz açtıktan sonra çalışır ve istediğiniz zaman oradan kapatabilirsiniz.
-Glassio's accessibility service	Glassio erişilebilirlik hizmeti
+Glassio uses the AccessibilityService API	Glassio, AccessibilityService API'yi kullanır
 In the carousel's place	Karusel yerine
 It couldn't be sent from the TV ({n}). Scan the code: it opens a new issue on GitHub with a short summary, no log	TV'den gönderilemedi ({n}). Kodu tara: GitHub'da kısa bir özetle, günlük olmadan yeni bir konu açar
 It has none now	Şu an hiç yok
@@ -419,6 +419,7 @@ Your music	Müziğin
 . Back to normal brings your background and One player back.	. Normale dön, arka planını ve Tek oynatıcı'yı geri getirir.
 . Send this report?	. Bu rapor gönderilsin mi?
 A newer Glassio fixes a problem found on this TV:	Daha yeni bir Glassio bu TV'de bulunan bir sorunu düzeltiyor:
+Agree and open the TV's Accessibility settings	Kabul et ve TV'nin Erişilebilirlik ayarlarını aç
 App info	Uygulama bilgisi
 App info is not available on this device	Uygulama bilgisi bu cihazda yok
 Apps folder hidden. Show it again: Settings → Dock & icons	Uygulamalar klasörü gizlendi. Tekrar göstermek için: Ayarlar → Dock ve simgeler
@@ -1011,7 +1012,6 @@ After you finish an episode, the next one waits here (from the Nuvio account and
 After you leave this screen. The address and code stay the same, so the page saved on your phone works whenever the page is on. Always: whenever Glassio runs	Bu ekrandan çıktıktan sonra. Adres ve kod aynı kalır, böylece telefonunuza kaydedilen sayfa, sayfa açık olduğu sürece çalışır. Her zaman: Glassio çalıştığı sürece
 After {n} s	{n} sn sonra
 Age rating	Yaş sınırı
-Agree and open the TV's Accessibility settings	Kabul et ve TV'nin Erişilebilirlik ayarlarını aç
 Alert sound	Uyarı sesi
 Alerts	Uyarılar
 Alerts and cards	Uyarılar ve kartlar

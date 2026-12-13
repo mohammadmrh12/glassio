@@ -39,7 +39,7 @@ object Health {
     fun event(kind: String, title: String, detail: String = "") {
         val e = Event(System.currentTimeMillis(), kind, title, detail)
         android.os.Handler(android.os.Looper.getMainLooper()).post { events.add(0, e); while (events.size > 40) events.removeAt(events.lastIndex) }
-        Glog.i("Health: $title" + if (detail.isNotBlank()) " · " + detail.lineSequence().first().take(120) else "")
+        Glog.i("Health: $title" + if (detail.isNotBlank()) " · " + detail.lineSequence().first().take(220) else "")
     }
 
     // ---- Reports without a crash ----
@@ -186,7 +186,10 @@ object Health {
                 val stack = android.os.Looper.getMainLooper().thread.stackTrace
                 val text = stack.take(40).joinToString("\n") { "  at $it" }
                 val key = stack.firstOrNull { it.className.startsWith("com.glasslauncher") }?.let { "${it.className}.${it.methodName}" } ?: stack.firstOrNull()?.toString().orEmpty()
-                event("stall", "The screen stopped answering for ${late / 1000} s", text)
+                // (The log line carries the first line only: the system's frame it was in, then Glassio's own frame that
+                // led there, which is what says where to look (#149's log had "Bitmap.nativeCreate" and nothing else).)
+                val own = stack.firstOrNull { it.className.startsWith("com.glasslauncher") || it.className.length <= 4 }
+                event("stall", "The screen stopped answering for ${late / 1000} s", (if (own != null && own !== stack.firstOrNull()) "  at ${stack.firstOrNull()} ← $own\n" else "") + text)
                 // (Kept on disk too: when Android then closes Glassio (an ANR), its own trace of the main thread may be
                 // missing (#66), and this is all that says where it was stuck.)
                 runCatching { stallFile(app).writeText("${System.currentTimeMillis()}\n$place\n${late / 1000}\n$text") }

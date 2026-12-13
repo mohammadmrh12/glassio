@@ -12,8 +12,8 @@ android {
         applicationId = "com.glasslauncher.tv"
         minSdk = 26
         targetSdk = 37
-        versionCode = 109
-        versionName = "6.0.0"
+        versionCode = 111
+        versionName = "6.0.1"
         // TV boxes are ARM: the depth model's native library only for those (keeps the download small).
         ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
         // Trakt app (PKCE, no secret). Kept in local.properties, which is not committed.
@@ -105,6 +105,8 @@ dependencies {
     implementation("androidx.media3:media3-ui:1.11.1")
     implementation("androidx.media3:media3-exoplayer-rtsp:1.11.1")
     implementation("androidx.media3:media3-exoplayer-hls:1.11.1")
+    // DASH videos (.mpd): a wallpaper plugin gave one and the player threw for the missing module (#149).
+    implementation("androidx.media3:media3-exoplayer-dash:1.11.1")
     implementation("com.google.zxing:core:3.5.4")
     // Trailers played by Glassio's own player (no YouTube page): finds the trailer's video and sound streams.
     // (Not in the play build: Google Play does not allow playing YouTube's videos outside YouTube's own player.)

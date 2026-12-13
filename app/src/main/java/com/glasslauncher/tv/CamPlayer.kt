@@ -72,6 +72,8 @@ object CamPlayer {
             }
         }
         b.setRenderersFactory(factory)
+        // (A link in a format with no player here fails as a camera that can't be reached, it never throws: #149.)
+        b.setMediaSourceFactory(com.glasslauncher.tv.saver.VideoCache.safe(ctx))
         // A live camera wants little buffer: the defaults (1 s before it starts, 2 s after a stall, up to 50 s kept)
         // put the picture seconds behind and made a start slow. Half a second to start, one after a stall, 3-6 s kept.
         b.setLoadControl(androidx.media3.exoplayer.DefaultLoadControl.Builder()

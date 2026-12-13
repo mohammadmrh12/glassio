@@ -51,6 +51,19 @@ fun SetupScreen(app: GlassApp, onDone: () -> Unit) {
     val st = app.settings
     // -1: the language first (like the Apple TV's own setup); 5: the free keys some features need.
     var page by remember { mutableIntStateOf(-1) }
+    // The play build says what its accessibility service is for right after the language is chosen, before any step
+    // asks for anything (Google Play's prominent disclosure): once, here or on the home screen.
+    var firstWords by remember { mutableStateOf<DialogState?>(null) }
+    DialogHost(firstWords) { firstWords = null }
+    LaunchedEffect(page >= 0) {
+        if (page < 0 || !com.glasslauncher.tv.data.Store.PLAY || st.a11yConsent || st.a11yAsked) return@LaunchedEffect
+        kotlinx.coroutines.delay(500)
+        st.a11yAsked = true
+        firstWords = ConsentDialog(A11Y_TITLE, A11Y_TEXT, "Agree and open the TV's Accessibility settings") {
+            st.a11yConsent = true
+            com.glasslauncher.tv.data.SystemSetup.openTvSettings(app, android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)
+        }
+    }
     var note by remember { mutableStateOf("") }
     var sign by remember { mutableStateOf<SignIn?>(null) }
     var signMsg by remember { mutableStateOf("") }

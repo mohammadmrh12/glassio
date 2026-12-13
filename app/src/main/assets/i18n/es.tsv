@@ -169,7 +169,7 @@ e.g. calm autumn colours with a big white clock	p. ej. colores otoñales tranqui
 Get the key	Obtener la clave
 Gift card code	Código de la tarjeta regalo
 Glassio uses Android's Accessibility API for two things: to notice the buttons of your remote, and to know which app is in front (its name only). That is how the Home button opens Glassio instead of the TV's own home screen, the remote buttons you choose do what you set, Recent apps lists the apps you used, Glassio comes back when you leave an app it opened, it waits while the TV asks you to allow USB debugging, and a camera, the doorbell, your widgets or an alert can show over another app.\n\nThe service does not read what is on the screen, does not read what you type, and collects or shares nothing: what it notices stays on this TV. It only works after you turn it on yourself in the TV's Accessibility settings, and you can turn it off there at any time.	Glassio usa la API de accesibilidad de Android para dos cosas: detectar los botones de tu mando y saber qué app está en primer plano (solo su nombre). Así es como el botón Inicio abre Glassio en lugar de la pantalla de inicio del televisor, los botones del mando que elijas hacen lo que definiste, Apps recientes muestra las apps que usaste, Glassio vuelve cuando sales de una app que abrió, espera mientras el televisor te pide permitir la depuración USB, y una cámara, el timbre, tus widgets o una alerta pueden mostrarse sobre otra app.\n\nEl servicio no lee lo que hay en pantalla, no lee lo que escribes y no recopila ni comparte nada: lo que detecta se queda en este televisor. Solo funciona después de que lo actives tú mismo en los ajustes de accesibilidad del televisor, y puedes desactivarlo allí en cualquier momento.
-Glassio's accessibility service	Servicio de accesibilidad de Glassio
+Glassio uses the AccessibilityService API	Glassio usa la API AccessibilityService
 In the carousel's place	En lugar del carrusel
 It couldn't be sent from the TV ({n}). Scan the code: it opens a new issue on GitHub with a short summary, no log	No se pudo enviar desde el televisor ({n}). Escanea el código: abre una incidencia nueva en GitHub con un resumen breve, sin registro
 It has none now	Ahora no tiene ninguna
@@ -416,6 +416,7 @@ Your music	Tu música
 . Back to normal brings your background and One player back.	. Volver a la normalidad recupera tu fondo y Un solo reproductor.
 . Send this report?	. ¿Enviar este informe?
 A newer Glassio fixes a problem found on this TV:	Un Glassio más nuevo corrige un problema encontrado en este televisor:
+Agree and open the TV's Accessibility settings	Aceptar y abrir los ajustes de accesibilidad del televisor
 App info	Información de la app
 App info is not available on this device	La información de la app no está disponible en este dispositivo
 Apps folder hidden. Show it again: Settings → Dock & icons	Carpeta Apps oculta. Para mostrarla: Ajustes → Dock e iconos
@@ -999,7 +1000,6 @@ After you finish an episode, the next one waits here (from the Nuvio account and
 After you leave this screen. The address and code stay the same, so the page saved on your phone works whenever the page is on. Always: whenever Glassio runs	Después de salir de esta pantalla. La dirección y el código no cambian, así que la página guardada en tu teléfono funciona siempre que la página esté activa. Siempre: mientras Glassio esté en marcha
 After {n} s	Tras {n} s
 Age rating	Clasificación por edad
-Agree and open the TV's Accessibility settings	Aceptar y abrir los ajustes de accesibilidad del televisor
 Alert sound	Sonido de la alerta
 Alerts	Alertas
 Alerts and cards	Alertas y tarjetas

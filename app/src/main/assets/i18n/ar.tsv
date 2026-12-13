@@ -170,7 +170,7 @@ e.g. calm autumn colours with a big white clock	مثلاً: ألوان خريف�
 Get the key	احصل على المفتاح
 Gift card code	رمز بطاقة الهدية
 Glassio uses Android's Accessibility API for two things: to notice the buttons of your remote, and to know which app is in front (its name only). That is how the Home button opens Glassio instead of the TV's own home screen, the remote buttons you choose do what you set, Recent apps lists the apps you used, Glassio comes back when you leave an app it opened, it waits while the TV asks you to allow USB debugging, and a camera, the doorbell, your widgets or an alert can show over another app.\n\nThe service does not read what is on the screen, does not read what you type, and collects or shares nothing: what it notices stays on this TV. It only works after you turn it on yourself in the TV's Accessibility settings, and you can turn it off there at any time.	يستخدم Glassio واجهة إمكانية الوصول في Android لأمرين: رصد أزرار جهاز التحكم، ومعرفة التطبيق الظاهر في المقدمة (اسمه فقط). بهذا يفتح زر Home تطبيق Glassio بدلًا من الشاشة الرئيسية الخاصة بالتلفاز، وتنفّذ أزرار جهاز التحكم التي تختارها ما حدّدته، وتعرض «التطبيقات الأخيرة» التطبيقات التي استخدمتها، ويعود Glassio عند مغادرتك تطبيقًا فتحه، وينتظر عندما يطلب التلفاز منك السماح بتصحيح USB، ويمكن أن تظهر كاميرا أو جرس الباب أو أدواتك المصغّرة أو تنبيه فوق تطبيق آخر.\n\nالخدمة لا تقرأ ما على الشاشة، ولا تقرأ ما تكتبه، ولا تجمع أو تشارك أي شيء: ما ترصده يبقى على هذا التلفاز. ولا تعمل إلا بعد أن تشغّلها بنفسك من إعدادات إمكانية الوصول في التلفاز، ويمكنك إيقافها من هناك في أي وقت.
-Glassio's accessibility service	خدمة إمكانية الوصول في Glassio
+Glassio uses the AccessibilityService API	يستخدم Glassio واجهة AccessibilityService API
 In the carousel's place	مكان العرض الدوّار
 It couldn't be sent from the TV ({n}). Scan the code: it opens a new issue on GitHub with a short summary, no log	تعذّر الإرسال من التلفاز ({n}). امسح الرمز: يفتح بلاغًا جديدًا على GitHub مع ملخص قصير، دون سجل
 It has none now	لا توجد لديه صفوف حاليًا
@@ -419,6 +419,7 @@ Your music	موسيقاك
 . Back to normal brings your background and One player back.	. يعيد «العودة إلى الوضع الطبيعي» خلفيتك والمشغّل الواحد.
 . Send this report?	. هل تريد إرسال هذا التقرير؟
 A newer Glassio fixes a problem found on this TV:	نسخة أحدث من Glassio تصلح مشكلة وُجدت على هذا التلفاز:
+Agree and open the TV's Accessibility settings	موافقة وفتح إعدادات إمكانية الوصول في التلفاز
 App info	معلومات التطبيق
 App info is not available on this device	معلومات التطبيق غير متاحة على هذا الجهاز
 Apps folder hidden. Show it again: Settings → Dock & icons	تم إخفاء مجلد التطبيقات. لإظهاره من جديد: الإعدادات → شريط التطبيقات والأيقونات
@@ -1010,7 +1011,6 @@ After you finish an episode, the next one waits here (from the Nuvio account and
 After you leave this screen. The address and code stay the same, so the page saved on your phone works whenever the page is on. Always: whenever Glassio runs	بعد مغادرة هذه الشاشة. يبقى العنوان والرمز كما هما، فتعمل الصفحة المحفوظة على هاتفك كلما كانت الصفحة قيد التشغيل. دائمًا: كلما كان Glassio يعمل
 After {n} s	بعد {n} ث
 Age rating	التصنيف العمري
-Agree and open the TV's Accessibility settings	موافقة وفتح إعدادات إمكانية الوصول في التلفاز
 Alert sound	صوت التنبيه
 Alerts	التنبيهات
 Alerts and cards	التنبيهات والبطاقات

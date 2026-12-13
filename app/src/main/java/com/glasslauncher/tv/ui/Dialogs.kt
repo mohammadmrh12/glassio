@@ -208,7 +208,7 @@ private fun ConsentDialogView(d: ConsentDialog, onDismiss: () -> Unit) {
 }
 
 /** The play build's words about the accessibility service (shown before the TV's Accessibility settings open). */
-const val A11Y_TITLE = "Glassio's accessibility service"
+const val A11Y_TITLE = "Glassio uses the AccessibilityService API"
 const val A11Y_TEXT = "Glassio uses Android's Accessibility API for two things: to notice the buttons of your remote, and to know which app is in front (its name only). " +
     "That is how the Home button opens Glassio instead of the TV's own home screen, the remote buttons you choose do what you set, Recent apps lists the apps you used, " +
     "Glassio comes back when you leave an app it opened, it waits while the TV asks you to allow USB debugging, and a camera, the doorbell, your widgets or an alert can show over another app.\n\n" +

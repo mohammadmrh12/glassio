@@ -52,7 +52,26 @@ object VideoCache {
         val upstream = DefaultDataSource.Factory(ctx, yt)
         val base: androidx.media3.datasource.DataSource.Factory = if (!on) upstream else CacheDataSource.Factory().setCache(get(ctx, gb)).setUpstreamDataSourceFactory(upstream)
             .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
-        return WithSound(DefaultMediaSourceFactory(base), base, sound)
+        return WithSound(Safe(DefaultMediaSourceFactory(base), base), base, sound)
+    }
+
+    /** The players' own source factory, guarded (see [Safe]): for the players that don't use the videos' cache. */
+    fun safe(ctx: Context): MediaSource.Factory = DefaultDataSource.Factory(ctx).let { Safe(DefaultMediaSourceFactory(it), it) }
+
+    /**
+     * A video in a format this build has no player for never closes Glassio. Media3 looks a format's module up by name
+     * when the address says DASH or SmoothStreaming, and throws on the calling thread when it isn't there: the main
+     * thread, while the home screen was being drawn (#149: a wallpaper plugin's .mpd video, on every start). Such a
+     * video is handed on as a plain file instead: it fails to load, which every player here already answers by going
+     * to the next one.
+     */
+    private class Safe(private val inner: MediaSource.Factory, private val ds: androidx.media3.datasource.DataSource.Factory) : MediaSource.Factory by inner {
+        override fun createMediaSource(mediaItem: androidx.media3.common.MediaItem): MediaSource = try { inner.createMediaSource(mediaItem) }
+        catch (e: RuntimeException) {
+            val u = mediaItem.localConfiguration?.uri
+            com.glasslauncher.tv.data.Glog.w("Video: no player for ${u?.host.orEmpty()}…${u?.lastPathSegment.orEmpty().substringAfterLast('.', "").take(8)} (${e.cause?.javaClass?.simpleName ?: e.javaClass.simpleName}); passed over")
+            androidx.media3.exoplayer.source.ProgressiveMediaSource.Factory(ds).createMediaSource(mediaItem)
+        }
     }
 
     /** The fragment that asks a YouTube page's address for its sound stream. */
@@ -63,7 +82,7 @@ object VideoCache {
      * stream, merged). Without the sound one the video was silent, also with the screensaver's *Video sound* on.
      * Any other video as before.
      */
-    private class WithSound(private val inner: DefaultMediaSourceFactory, private val ds: androidx.media3.datasource.DataSource.Factory, private val sound: () -> Boolean) : MediaSource.Factory by inner {
+    private class WithSound(private val inner: MediaSource.Factory, private val ds: androidx.media3.datasource.DataSource.Factory, private val sound: () -> Boolean) : MediaSource.Factory by inner {
         override fun createMediaSource(mediaItem: androidx.media3.common.MediaItem): MediaSource {
             val uri = mediaItem.localConfiguration?.uri ?: return inner.createMediaSource(mediaItem)
             if (com.glasslauncher.tv.data.Store.PLAY || AerialSource.youtubeId(uri.toString()) == null || !sound()) return inner.createMediaSource(mediaItem)

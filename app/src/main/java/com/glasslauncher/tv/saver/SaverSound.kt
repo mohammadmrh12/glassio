@@ -75,7 +75,7 @@ internal fun SaverMusic(app: GlassApp) {
     if (!st.saverMusic) return
     val ctx = LocalContext.current
     val player = androidx.compose.runtime.remember {
-        androidx.media3.exoplayer.ExoPlayer.Builder(ctx).build().apply {
+        androidx.media3.exoplayer.ExoPlayer.Builder(ctx).setMediaSourceFactory(VideoCache.safe(ctx)).build().apply {
             volume = 0f
             repeatMode = androidx.media3.common.Player.REPEAT_MODE_ALL
             addListener(object : androidx.media3.common.Player.Listener {

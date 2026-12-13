@@ -78,7 +78,18 @@ def status(s):
         s.delete(f"{API}/edits/{e}")
 
 
-def upload(s, track, notes, aab):
+def commit(s, e):
+    """Commits an edit. After a rejection Play refuses to send changes for review through the API: the edit is then
+    committed unsent, and the review is asked for on the Console's Publishing overview page."""
+    r = s.post(f"{API}/edits/{e}:commit")
+    if r.status_code == 400 and "changesNotSentForReview" in r.text:
+        ok(s.post(f"{API}/edits/{e}:commit?changesNotSentForReview=true"))
+        return "committed, NOT sent for review: send it from the Console's Publishing overview"
+    ok(r)
+    return "committed and sent for review"
+
+
+def upload(s, track, notes, aab, also=None):
     code, name = version_of(aab)
     notes = notes or notes_from_changelog(name)
     e = ok(s.post(API + "/edits"))["id"]
@@ -91,8 +102,9 @@ def upload(s, track, notes, aab):
     body = {"track": track, "releases": [{"name": f"{code} ({name})", "versionCodes": [code], "status": "completed",
                                            "releaseNotes": [{"language": "en-US", "text": notes}]}]}
     ok(s.put(f"{API}/edits/{e}/tracks/{track}", json=body))
-    ok(s.post(f"{API}/edits/{e}:commit"))
-    print(f"{track}: {code} ({name}) committed and sent for review")
+    if also:
+        ok(s.put(f"{API}/edits/{e}/tracks/{also}", json=dict(body, track=also)))
+    print(f"{track}{' + ' + also if also else ''}: {code} ({name}) {commit(s, e)}")
     print("notes:\n" + notes)
 
 
@@ -106,9 +118,9 @@ def promote(s, track, code, notes):
         body = {"track": track, "releases": [{"name": name, "versionCodes": [code], "status": "completed",
                                                "releaseNotes": [{"language": "en-US", "text": notes}]}]}
         ok(s.put(f"{API}/edits/{e}/tracks/{track}", json=body))
-        ok(s.post(f"{API}/edits/{e}:commit"))
+        how = commit(s, e)
         e = None
-        print(f"{track}: {name} committed and sent for review")
+        print(f"{track}: {name} {how}")
     finally:
         if e: s.delete(f"{API}/edits/{e}")
 
@@ -118,10 +130,11 @@ if __name__ == "__main__":
     p.add_argument("what", choices=["status", "upload", "promote"])
     p.add_argument("--code", help="promote: the version code already uploaded")
     p.add_argument("--track", default="alpha")
+    p.add_argument("--also", help="upload: a second track for the same bundle in the same edit, e.g. production")
     p.add_argument("--notes")
     p.add_argument("--aab", default=os.path.join(ROOT, "app/build/outputs/bundle/playRelease/app-play-release.aab"))
     a = p.parse_args()
     s = session()
     if a.what == "status": status(s)
     elif a.what == "promote": promote(s, a.track, a.code, a.notes or notes_from_changelog(version_of(a.aab)[1]))
-    else: upload(s, a.track, a.notes, a.aab)
+    else: upload(s, a.track, a.notes, a.aab, a.also)

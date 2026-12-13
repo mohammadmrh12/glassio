@@ -75,6 +75,9 @@ object DevHooks {
                 com.glasslauncher.tv.data.Glog.i("Plugin ${pl.name} [${pl.key}] settings=${pl.settings != null} cache=${pl.cacheMs / 60000}min: " +
                     r.fold({ w -> "${w.size} items, first ${w.firstOrNull()?.let { it.type.toString() + " " + it.uri.take(48) + " · " + it.title.take(30) }}" }, { "failed: ${it.message}" }))
                 r.getOrNull()?.take(2)?.forEach { w -> com.glasslauncher.tv.data.Glog.i("Plugin ${pl.name} item: title=${w.title.take(60)} | source=${w.source.take(60)} | author=${w.author.take(60)} | action=${w.action.take(160)}") }
+                // (What kinds of addresses it gives: a format with no player here shows in this line, #149.)
+                r.getOrNull()?.let { w -> com.glasslauncher.tv.data.Glog.i("Plugin ${pl.name} addresses: " + w.groupingBy { x ->
+                    val u = android.net.Uri.parse(x.uri); (u.scheme ?: "?") + " ." + (u.lastPathSegment.orEmpty().substringAfterLast('.', "none").take(6)) }.eachCount().entries.joinToString { "${it.key} ×${it.value}" }) }
                 // (A file the plugin serves itself: can Glassio open it? Its first bytes say what it is.)
                 r.getOrNull()?.firstOrNull { !it.uri.startsWith("http") }?.let { w -> com.glasslauncher.tv.data.Glog.i("Plugin ${pl.name}: its own file " + runCatching {
                     app.contentResolver.openInputStream(android.net.Uri.parse(w.uri))!!.use { inp -> val b = ByteArray(12); val n = inp.read(b); "opens, $n bytes read: " + b.take(n.coerceAtLeast(0)).joinToString("") { c -> "%02x".format(c) } } }.getOrElse { "doesn't open: ${it.javaClass.simpleName}" }) } } }

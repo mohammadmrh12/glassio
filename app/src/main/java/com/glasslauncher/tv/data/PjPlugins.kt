@@ -29,7 +29,7 @@ object PjPlugins {
     private const val DESC = "tv.projectivy.plugin.wallpaperprovider.api.IWallpaperProviderService"
     const val PREFIX = "pj:"
 
-    class Plugin(val pkg: String, val cls: String, val id: String, val name: String, val settings: ComponentName?, val cacheMs: Long) { val key get() = PREFIX + id }
+    class Plugin(val pkg: String, val cls: String, val id: String, val name: String, val settings: ComponentName?, val cacheMs: Long, val perm: String? = null) { val key get() = PREFIX + id }
     /** [action]: what the plugin opens for this wallpaper (a web address or an `intent:` line), or "". */
     class Wall(val uri: String, val type: Int, val title: String, val source: String, val author: String, val action: String = "")
 
@@ -53,7 +53,7 @@ object PjPlugins {
             val name = text("name").ifBlank { runCatching { si.loadLabel(pm).toString() }.getOrDefault("") }.ifBlank { si.packageName }
             val act = (text("settingsActivity").ifBlank { text("mainActivity") }).takeIf { it.isNotBlank() }?.let { if (it.startsWith(".")) si.packageName + it else it }
             @Suppress("DEPRECATION") val cache = (md.get("itemsCacheDurationMillis") as? Number)?.toLong() ?: 3_600_000L
-            Plugin(si.packageName, si.name, uuid, name, act?.let { ComponentName(si.packageName, it) }, cache.coerceIn(10 * 60_000L, 24 * 3_600_000L))
+            Plugin(si.packageName, si.name, uuid, name, act?.let { ComponentName(si.packageName, it) }, cache.coerceIn(10 * 60_000L, 24 * 3_600_000L), si.permission?.takeIf { it.isNotBlank() })
         }.distinctBy { it.id }.sortedBy { it.name.lowercase() }
     }.onFailure { Glog.w("Plugins: the list", it) }.getOrDefault(emptyList())
 
@@ -70,7 +70,8 @@ object PjPlugins {
     private val kept = java.util.concurrent.ConcurrentHashMap<String, Kept>()
     private val pool by lazy { Executors.newCachedThreadPool { r -> Thread(r, "glass-plugin").apply { isDaemon = true; priority = Thread.MIN_PRIORITY + 1 } } }
     /** Forgets what a plugin answered (its settings were opened: the next asking is new). */
-    fun forget(key: String) { kept[key]?.let { kept[key] = Kept(0, it.walls) }; failed.remove(key) }
+    fun forget(key: String) { kept[key]?.let { kept[key] = Kept(0, it.walls) }; failed.remove(key); fails.remove(key) }
+    private val fails = java.util.concurrent.ConcurrentHashMap<String, Int>()
     private val failed = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, String>>()
     /** Goes up when a plugin should be asked anew (its settings were open): Photos reads its list again. */
     val rev = java.util.concurrent.atomic.AtomicInteger()
@@ -114,10 +115,13 @@ object PjPlugins {
         kept[p.key]?.takeIf { it.at > 0 && now0 - it.at < p.cacheMs && it.walls.isNotEmpty() }?.let { return it.walls }
         // (A plugin that just failed or hung isn't asked again for three minutes: every list of videos would wait on it.
         // What it gave last is used meanwhile.)
-        failed[p.key]?.takeIf { now0 - it.first < 180_000 }?.let { f -> kept[p.key]?.walls?.takeIf { it.isNotEmpty() }?.let { return it }; error(f.second) }
-        try { return askPlugin(ctx, p).also { failed.remove(p.key) } }
+        // (Longer each time it fails again, up to an hour: one that can never be started was tried and logged every three minutes.)
+        val wait = 180_000L shl ((fails[p.key] ?: 1) - 1).coerceIn(0, 5)
+        failed[p.key]?.takeIf { now0 - it.first < minOf(wait, 3_600_000L) }?.let { f -> kept[p.key]?.walls?.takeIf { it.isNotEmpty() }?.let { return it }; error(f.second) }
+        try { return askPlugin(ctx, p).also { failed.remove(p.key); fails.remove(p.key) } }
         catch (e: Exception) {
             failed[p.key] = android.os.SystemClock.elapsedRealtime() to (e.message ?: "The plugin failed")
+            fails.merge(p.key, 1) { a, b -> a + b }
             kept[p.key]?.walls?.takeIf { it.isNotEmpty() }?.let { Glog.w("Plugins: ${p.pkg}: ${e.message}; its last answer is used"); return it }
             throw e
         }
@@ -131,8 +135,13 @@ object PjPlugins {
             override fun onServiceDisconnected(n: ComponentName?) {}
             override fun onNullBinding(n: ComponentName?) { bound.countDown() }
         }
-        val ok = runCatching { ctx.bindService(Intent(ACTION).setComponent(ComponentName(p.pkg, p.cls)), conn, Context.BIND_AUTO_CREATE) }.getOrDefault(false)
+        // (A service kept behind a permission Glassio doesn't hold can't be bound: said as it is, not as "couldn't be started".)
+        val locked = p.perm != null && ctx.checkSelfPermission(p.perm) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        val bind = if (locked) Result.failure(SecurityException(p.perm)) else runCatching { ctx.bindService(Intent(ACTION).setComponent(ComponentName(p.pkg, p.cls)), conn, Context.BIND_AUTO_CREATE) }
+        val ok = bind.getOrDefault(false)
         try {
+            if (bind.exceptionOrNull() is SecurityException) error("This plugin only answers Projectivy itself")
+            if (!ok) Glog.w("Plugins: ${p.pkg} not bound (${bind.exceptionOrNull()?.javaClass?.simpleName ?: "the system said no"}${p.perm?.let { ", behind a permission" }.orEmpty()})")
             check(ok) { "The plugin couldn't be started" }
             bound.await(10, TimeUnit.SECONDS)
             val b = binder ?: error("The plugin didn't answer")

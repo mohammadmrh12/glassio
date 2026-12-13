@@ -11,7 +11,7 @@ import org.json.JSONObject
 object AerialSource {
     data class Source(val key: String, val name: String, val file: String)
     val SOURCES = listOf(
-        Source("apple", "Apple tvOS", "tvos26"),
+        Source("apple", "Apple tvOS", "tvos27"),
         Source("amazon", "Amazon Fire TV", "fireos8"),
         Source("jetson", "Jetson Creative", "comm1"),
         Source("robin", "Robin Fourcade", "comm2"),
@@ -25,6 +25,7 @@ object AerialSource {
         "4K-HDR" to "4K HDR / Dolby Vision",
     )
     private const val BASE = "https://raw.githubusercontent.com/theothernt/AerialViews/master/app/src/main/res/raw/"
+    @Volatile private var appleFile: String? = null
     private const val APPLE_FEED = "https://sylvan.apple.com/Aerials/2x/entries.json"
 
     data class Video(val id: String, val title: String, val source: String, val urls: Map<String, String>, val preview: String) {
@@ -41,8 +42,17 @@ object AerialSource {
 
     /** Blocking. Every video of one collection (cached for a week). */
     fun videos(app: GlassApp, src: Source): List<Video> = runCatching {
-        val d = app.http.json(BASE + src.file + ".json", 7L * 24 * 3600 * 1000)
-        val names = runCatching { app.http.json(BASE + src.file + "_strings.json", 7L * 24 * 3600 * 1000) }.getOrNull()
+        // (Apple's list is named after its tvOS: "tvos26" became "tvos27" at the source and every TV fell back to the old,
+        // smaller feed (#149's log: HTTP 404). The name that answered last is tried first, then the ones after it.)
+        val files = if (src.key == "apple") (listOfNotNull(appleFile) + (27..31).map { "tvos$it" } + "tvos26").distinct() else listOf(src.file)
+        var d: JSONObject? = null; var file = src.file; var err: Throwable? = null
+        for (f in files) {
+            val r = runCatching { app.http.json(BASE + f + ".json", 7L * 24 * 3600 * 1000) }
+            if (r.isSuccess) { d = r.getOrNull(); file = f; if (src.key == "apple") appleFile = f; break }
+            err = r.exceptionOrNull()
+        }
+        if (d == null) throw err ?: IllegalStateException("no list")
+        val names = runCatching { app.http.json(BASE + file + "_strings.json", 7L * 24 * 3600 * 1000) }.getOrNull()
         val a = d.optJSONArray("assets") ?: return emptyList()
         (0 until a.length()).mapNotNull { i ->
             val o = a.optJSONObject(i) ?: return@mapNotNull null

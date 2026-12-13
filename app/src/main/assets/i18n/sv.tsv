@@ -166,7 +166,7 @@ e.g. calm autumn colours with a big white clock	t.ex. lugna höstfärger med en 
 Get the key	Hämta nyckeln
 Gift card code	Presentkortskod
 Glassio uses Android's Accessibility API for two things: to notice the buttons of your remote, and to know which app is in front (its name only). That is how the Home button opens Glassio instead of the TV's own home screen, the remote buttons you choose do what you set, Recent apps lists the apps you used, Glassio comes back when you leave an app it opened, it waits while the TV asks you to allow USB debugging, and a camera, the doorbell, your widgets or an alert can show over another app.\n\nThe service does not read what is on the screen, does not read what you type, and collects or shares nothing: what it notices stays on this TV. It only works after you turn it on yourself in the TV's Accessibility settings, and you can turn it off there at any time.	Glassio använder Androids tillgänglighets-API till två saker: att uppfatta knapparna på din fjärrkontroll och att veta vilken app som ligger överst (bara dess namn). Det är så Hem-knappen öppnar Glassio i stället för TV:ns egen startskärm, fjärrkontrollens knappar gör det du har valt, Senaste appar listar apparna du har använt, Glassio kommer tillbaka när du lämnar en app som det öppnade, det väntar medan TV:n ber dig tillåta USB-felsökning, och en kamera, dörrklockan, dina widgetar eller en avisering kan visas ovanpå en annan app.\n\nTjänsten läser inte vad som visas på skärmen, läser inte vad du skriver och samlar inte in eller delar något: det den uppfattar stannar på den här TV:n. Den fungerar först när du själv har slagit på den i TV:ns tillgänglighetsinställningar, och du kan stänga av den där när som helst.
-Glassio's accessibility service	Glassios tillgänglighetstjänst
+Glassio uses the AccessibilityService API	Glassio använder AccessibilityService API
 In the carousel's place	På karusellens plats
 It couldn't be sent from the TV ({n}). Scan the code: it opens a new issue on GitHub with a short summary, no log	Det gick inte att skicka från TV:n ({n}). Skanna koden: den öppnar ett nytt ärende på GitHub med en kort sammanfattning, utan logg
 It has none now	Den har inga nu
@@ -410,6 +410,7 @@ Your music	Din musik
 . Back to normal brings your background and One player back.	. Tillbaka till det normala tar tillbaka din bakgrund och En spelare.
 . Send this report?	. Skicka den här rapporten?
 A newer Glassio fixes a problem found on this TV:	En nyare Glassio åtgärdar ett problem som hittats på den här TV:n:
+Agree and open the TV's Accessibility settings	Godkänn och öppna TV:ns tillgänglighetsinställningar
 App info	Appinfo
 App info is not available on this device	Appinfo är inte tillgänglig på den här enheten
 Apps folder hidden. Show it again: Settings → Dock & icons	Mappen Appar är dold. Visa den igen: Inställningar → Docka och ikoner
@@ -978,7 +979,6 @@ After you finish an episode, the next one waits here (from the Nuvio account and
 After you leave this screen. The address and code stay the same, so the page saved on your phone works whenever the page is on. Always: whenever Glassio runs	Efter att du lämnat den här skärmen. Adressen och koden förblir desamma, så sidan som sparats på telefonen fungerar när sidan är på. Alltid: så länge Glassio körs
 After {n} s	Efter {n} s
 Age rating	Åldersgräns
-Agree and open the TV's Accessibility settings	Godkänn och öppna TV:ns tillgänglighetsinställningar
 Alert sound	Aviseringsljud
 Alerts	Aviseringar
 Alerts and cards	Aviseringar och kort

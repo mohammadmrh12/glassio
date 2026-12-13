@@ -63,7 +63,7 @@
 - Kotlin + Jetpack Compose (TV). One activity (`MainActivity`) with screens Home / Settings / Library, an
   accessibility service for the Home key (`HomeKeyService`), and its own screensaver (`saver/`).
 - Version: see `app/build.gradle.kts` (`versionCode` / `versionName`).
-  - The last published version is **6.0.0 (code 109, stable, 2026-12-13)**; 5.9.0 (code 108, 2026-12-09), public `3596ff7`; 5.8.0 (code 107), public `e6b6a0f`; 5.7.0 (code 106), public `b5bfd8b`; 5.6.0 (code 105), public `afca4e3` (docs `e5f7690` on it); 5.5.0 (code 104, GitHub only), public `d999a62`; 5.4.0 (code 103), public `ef5e166`; 5.3.0 (code 102), public `e8d2b20`; 5.2.4 (code 101); 5.2.3 (code 100); 5.2.2 (code 99); 5.2.1 (code 98); 5.2.0 (code 97); 5.1.0 (code 96, 2026-11-30), public `7d44233`, sha256 `373a5991…47045421`; 5.0.0 (code 95, 2026-11-29); 4.8.1 (code 91, 2026-11-27), public `e5201db`, sha256 `d9827a34…d2431592`; 4.8.0 (code 89, `a8e063b`); 4.7.2 (code 87, `69142ca`); 4.7.1 (code 86, `b7c9f9e`); 4.7.0 (code 85, `d4db232`); 4.6.1 (code 84, `7c4dd9f`); 4.6.0 (code 83, `8b2c496`); 4.5.1 (code 82, `9fe45a7`); 4.5.0 (code 81, `2f851e8`); 4.4.2 (code 80, `c42674e`); 4.4.1 (code 79, `d81b8f9`); 4.4.0 (code 77, `4064a51`); 4.3.0 (code 76, stable, 2026-11-23): public `9af8b7c` on `origin/main`
+  - The last published version is **6.0.0 (code 109, stable, 2026-12-13, GitHub and Play's Alpha)**, public `b6793bb`; 5.9.0 (code 108, 2026-12-09), public `3596ff7`; 5.8.0 (code 107), public `e6b6a0f`; 5.7.0 (code 106), public `b5bfd8b`; 5.6.0 (code 105), public `afca4e3` (docs `e5f7690` on it); 5.5.0 (code 104, GitHub only), public `d999a62`; 5.4.0 (code 103), public `ef5e166`; 5.3.0 (code 102), public `e8d2b20`; 5.2.4 (code 101); 5.2.3 (code 100); 5.2.2 (code 99); 5.2.1 (code 98); 5.2.0 (code 97); 5.1.0 (code 96, 2026-11-30), public `7d44233`, sha256 `373a5991…47045421`; 5.0.0 (code 95, 2026-11-29); 4.8.1 (code 91, 2026-11-27), public `e5201db`, sha256 `d9827a34…d2431592`; 4.8.0 (code 89, `a8e063b`); 4.7.2 (code 87, `69142ca`); 4.7.1 (code 86, `b7c9f9e`); 4.7.0 (code 85, `d4db232`); 4.6.1 (code 84, `7c4dd9f`); 4.6.0 (code 83, `8b2c496`); 4.5.1 (code 82, `9fe45a7`); 4.5.0 (code 81, `2f851e8`); 4.4.2 (code 80, `c42674e`); 4.4.1 (code 79, `d81b8f9`); 4.4.0 (code 77, `4064a51`); 4.3.0 (code 76, stable, 2026-11-23): public `9af8b7c` on `origin/main`
     (parent ea23eb4, the privacy policy on 4.2.1), tag `v4.3.0`, *latest*, `Glassio.apk` and `Glassio-4.3.0.apk`
     (sha256 `5c97d378…e92f4241`, downloaded and compared, also through `releases/latest/download/Glassio.apk`; the
     same file is on the Streamer). 4.2.1 (code 74, `85cfac8`) before it.
@@ -4981,7 +4981,51 @@ Run `TV=<tv>:5555 tools/qa/glassqa.py <command>`; output goes to `build/qa/`.
   (`build/i18n/<lang>.340.json`, 0 missing). Tests (both builds, forced run), lint (both), Play scan clean (the Play dex still
   holds the IMDb request's code, never run there: `comfyImdb` reads off). Mapping `build/mappings/6.0.0.txt`. The release file
   was installed on the Streamer under his Electric Eel video (not opened): version 6.0.0, service bound, no crash. **Not seen on
-  screen: the new tour pages, the languages.** Code 110+ next.
+  screen: the new tour pages, the languages.** Public `b6793bb` (tree of local `beta` at `5228e82`, parent 3596ff7), tag `v6.0.0`,
+  *latest*, `Glassio.apk` and `Glassio-6.0.0.apk` (sha256 `5f72949a…dcf9170d1`, downloaded and compared, also `releases/latest`).
+  Play: bundle 109 sent to Alpha, a copy in the Desktop folder; production shows 108 (5.9.0) completed; 109 not promoted to
+  production (not asked). No issue told (#146, #148 fixed in it). Code 110+ next.
+- **Play rejected the production submission (email 2026-12-12 21:56 GMT): "Missing prominent disclosure" of the
+  AccessibilityService API.** (I told him "no rejection email" the day after: my mail search had missed it.) The
+  disclosure was only shown when the service was turned on from the setup's System step or Settings → System. Now, in
+  the Play build, the same window (`A11Y_TITLE` "Glassio uses the AccessibilityService API", `A11Y_TEXT`, *Not now* /
+  *Agree and open the TV's Accessibility settings*) shows once by itself: in the setup right after the language page
+  (`firstWords` in `SetupScreen`), else the first time the home screen shows (`HomeScreen`); `a11yAsked` (the TV's,
+  never synced). Play-only build **110 (6.0.0)**; the GitHub release stays 109. Seen on the Streamer with the Play APK
+  (installed for it, removed after): the window after the language page, Agree → the TV's Accessibility page, the
+  service turned on there (the TV's own "Use Glassio?" → OK), a real Home (hid consumer 0x0223, `"bus":"bluetooth"`
+  is required in the register line) from the TV's settings → the Play build. His `enabled_accessibility_services`
+  put back to the GitHub build's alone, screen timeout 38 s. A new demo video (83 s: disclosure, Agree, enabling, Home)
+  is `accessibility-demo-6.0.0.mp4` in the Desktop folder, on his Drive shared by link, and saved in the Console's
+  accessibility declaration in place of the 4.2.1 one. **After a rejection the API can't send for review**
+  (`changesNotSentForReview`): `publish.py` now commits unsent then (`commit()`), and `upload --also production` sets two
+  tracks in one edit; 110 went to Alpha and Production that way and was sent from the Console's Publishing overview (his
+  "سويهن"): 4 changes in review (110 on both tracks, the countries). Managed publishing is off: it goes live once approved.
+  Code 111+ next.
+- **#149 (a TCL Smart TV Pro, Android 11, 6.0.0: Glassio closed at every start; 2026-12-13, local, not released, not answered):**
+  `ClassNotFoundException: androidx.media3.exoplayer.dash.DashMediaSource$Factory` from `VideoCache.WithSound.createMediaSource`
+  inside `CustomBackground`'s `remember` (mapping 6.0.0): a video whose address says DASH (.mpd) in the background's list,
+  most likely from a wallpaper plugin (his log: Aerial Views 100 videos, Overflight 100; which one is not known). Media3 loads
+  a format's module by name and throws on the calling thread when it is missing. Fixed: `media3-exoplayer-dash` added (R8
+  keeps its factory), and `VideoCache.Safe` wraps every source factory (the videos' cache, `VideoCache.safe(ctx)` for the
+  camera players and the screensaver's music): a format with no player is handed on as a plain file, fails to load and is
+  passed over (log "Video: no player for …"). Trailers already build progressive sources themselves. Seen on the Streamer
+  (`cam_test`): a public .mpd plays in the corner camera; a SmoothStreaming link logs "no player … passed over", same process.
+  Not seen: a .mpd in the background's own list. From the same report: (1) **Apple's list was renamed at its source**
+  (`tvos26.json` → `tvos27.json`, 404 for everyone, the old small feed used instead): `AerialSource.videos` tries the name
+  that answered last, then tvos27-31, then tvos26; checked with curl (158 videos, same shape), no "Aerial list" warning at a
+  fresh start on the Streamer. (2) A plugin that "couldn't be started" (`com.naveen.aerialviewsplus`, not here): a service
+  behind a permission Glassio doesn't hold now says "only answers Projectivy itself", the refusal's kind is logged, and a
+  plugin that keeps failing is asked again after 3, 6, 12 … 60 minutes (was every 3). Its real cause is not known. **Installed on the
+  Streamer after (his ask; AerialViews+ 1.3.21 from `naveeneppalapally/AerialViews-release-test`'s GitHub release, a fork of
+  Aerial Views; left installed): not reproduced.** Its service is exported with no permission; asked through Glassio it gave
+  38-39 videos (http/https .mov, .mp4, .m4v; no .mpd with its default settings; it has a YouTube source that is off by
+  default), also right after `am force-stop` of it. `pj_test` is a QA **broadcast** hook (`am broadcast -a
+  com.glasslauncher.tv.QA -p com.glasslauncher.tv --es dev $K --ez pj_test true`), not an `am start` one, and now logs each
+  plugin's kinds of addresses ("Plugin … addresses: https .mp4 ×9 …"). (3) The
+  5 s stall "at Bitmap.nativeCreate" right after "carousel pictures let go" on a 2 GB TV: cause not known; a stall's log line
+  now carries the system frame and Glassio's own frame that led there (220 characters), so the next report says where.
+  Tests and lint (both builds), Play scan clean. The next GitHub release is 6.0.1, code 111+ (110 is Play's).
 - The next release with new rows adds its own `NEW_IN` entry; bump `WhatsNew.ID` only if the tour changes.
 - Title links, not done or not seen:
   - He must look at the TV: the apps block screenshots, so that Apple TV and Netflix land on the title's page (and

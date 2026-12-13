@@ -2,6 +2,17 @@
 
 What changed in each version of Glassio. Downloads: [Releases](https://github.com/mohammadmrh12/glassio/releases) · [العربية](docs/CHANGELOG.ar.md)
 
+## 6.0.1 — fixes
+
+- **Glassio no longer closes at start with some wallpaper plugins' videos:** a video in the DASH format (.mpd) made the
+  player fail while the home screen was being drawn, at every start. DASH videos play now, and a video in a format Glassio
+  has no player for is passed over like any video that fails (background, screensaver, cameras).
+- **Apple's video collection is whole again:** its list was renamed at its source, so only the older, smaller list came.
+- **Wallpaper plugins:** a plugin that can't be started says why in the log and is asked again less and less often (it was
+  every three minutes); one that only answers Projectivy says so.
+- **Play build:** the words about the accessibility service show by themselves the first time Glassio opens.
+- Restoring the GitHub build's settings into the Play Store's build works (the store's signing key was read wrong).
+
 ## 6.0.0 — Home Assistant, a remote on your phone, a comfortable carousel, wallpaper plugins
 
 - **Home Assistant, linked by a code:** Settings → Smart home → *Link Home Assistant* shows a QR code; scan it, sign in on
