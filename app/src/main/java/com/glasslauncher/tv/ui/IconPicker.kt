@@ -36,6 +36,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -81,6 +82,8 @@ private sealed interface IconSource {
     object Link : IconSource { override val title = "From a link" }
     object Phone : IconSource { override val title = "From my phone" }
     object Original : IconSource { override val title = "Original icon" }
+    /** Icon packs Glassio installs from their own pages (GitHub build): the same list as Settings → Dock & icons. */
+    object GetPacks : IconSource { override val title = "Install an icon pack" }
 }
 
 private data class PackIcon(val pack: String, val name: String)
@@ -109,17 +112,28 @@ fun IconPicker(app: GlassApp, entry: AppEntry, onPhone: () -> Unit, onClose: () 
     val s = LocalScale.current
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    val packs = remember { app.packs.installed() }
-    val sources = remember {
+    // (Read again when a pack is installed from here: it joins the list at once.)
+    var packsRev by remember { mutableIntStateOf(0) }
+    val packs = remember(packsRev) { app.packs.installed() }
+    val sources = remember(packs) {
         buildList {
             add(IconSource.Suggested)
             if (packs.isNotEmpty()) add(IconSource.Search)
             ATV_VARIANTS.forEach { (v, title) -> if (atvFiles(ctx, v).isNotEmpty()) add(IconSource.AppleTv(v, title)) }
             packs.forEach { add(IconSource.Pack(it.pkg, it.label)) }
+            if (!com.glasslauncher.tv.data.Store.PLAY) add(IconSource.GetPacks)
             add(IconSource.Photos); add(IconSource.Link); add(IconSource.Phone); add(IconSource.Original)
         }
     }
     var sel by remember { mutableIntStateOf(0) }
+    // (A pack installed here joins the list before "Install an icon pack": the same source stays shown, found again by
+    // what it is, else the pane switched under the selected button and the selection had nowhere to go.)
+    var lastSources by remember { mutableStateOf(sources) }
+    if (lastSources !== sources) {
+        val prev = lastSources.getOrNull(sel)
+        sources.indexOfFirst { it === prev || (prev is IconSource.Pack && it is IconSource.Pack && it.pkg == prev.pkg) }.takeIf { it >= 0 }?.let { sel = it }
+        lastSources = sources
+    }
     var query by remember { mutableStateOf("") }
     var dialog by remember { mutableStateOf<DialogState?>(null) }
     fun askSearch(i: Int) { dialog = TextEntry("Search icons · all packs", query, "e.g. netflix, music, tv") { q -> query = q.trim(); sel = i } }
@@ -201,6 +215,7 @@ fun IconPicker(app: GlassApp, entry: AppEntry, onPhone: () -> Unit, onClose: () 
                         if (query.isBlank()) Hint("Press OK on «Search icons…» and type part of a name (netflix, music, tv…). Every installed pack is searched.", s)
                         else PackGrid(app, s, searched(app, packs.map { it.pkg }, query), "No icon named like «$query». Try a shorter word.") { applyPack(it) }
                     IconSource.Photos -> PhotoGrid(app, s) { applyUri(it) }
+                    IconSource.GetPacks -> PackInstallList(app, s) { packsRev++ }
                     else -> {}
                 }
             }
@@ -210,6 +225,48 @@ fun IconPicker(app: GlassApp, entry: AppEntry, onPhone: () -> Unit, onClose: () 
 }
 
 private fun IconSource.isBrowsable() = this is IconSource.Suggested || this is IconSource.Search || this is IconSource.Pack || this is IconSource.Photos || this is IconSource.AppleTv
+    || this is IconSource.GetPacks
+
+/** The packs Glassio can install, each with its button; [onInstalled] when one is on the TV (the list on the left grows). */
+@Composable
+private fun PackInstallList(app: GlassApp, s: Float, onInstalled: () -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val doing by com.glasslauncher.tv.data.IconPackStore.status.collectAsState()
+    var rev by remember { mutableIntStateOf(0) }
+    // (The newest release of each, so a pack already up to date says so instead of offering the same again.)
+    val rels by androidx.compose.runtime.produceState<Map<String, com.glasslauncher.tv.data.AppSources.Release?>?>(null, rev) {
+        value = withContext(Dispatchers.IO) { com.glasslauncher.tv.data.IconPackStore.latestAll(ctx) }
+    }
+    LazyColumn(Modifier.padding((14 * s).dp), verticalArrangement = Arrangement.spacedBy((8 * s).dp)) {
+        itemsIndexed(com.glasslauncher.tv.data.IconPackStore.PACKS) { _, p ->
+            val have = remember(rev, p.pkg) { com.glasslauncher.tv.data.IconPackStore.installed(ctx, p.pkg) }
+            val now = doing[p.pkg]
+            val busy = now != null && !now.startsWith("Failed")
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f).padding(end = (10 * s).dp)) {
+                    Text(p.name, color = Color.White, fontSize = (12.5f * s).sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(now ?: p.about, color = Color.White.copy(alpha = 0.6f), fontSize = (10.5f * s).sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+                val current = have && com.glasslauncher.tv.data.IconPackStore.upToDate(ctx, p, rels?.get(p.pkg))
+                // (Until its newest release is known an installed pack just says so: "Update" for one already the newest misled.)
+                PickButton(if (busy) "…" else if (current) "Up to date" else if (have && rels == null) "Installed" else if (have) "Update" else "Install", s) {
+                    if (busy) return@PickButton
+                    if (current) { toast(ctx, "${p.name} is up to date"); return@PickButton }
+                    scope.launch(Dispatchers.IO) {
+                        // (Only an install that happened says so: a pack already on the TV whose download failed said "installed".)
+                        val r = com.glasslauncher.tv.data.IconPackStore.install(ctx, p) { f -> app.updater.installWithPackageInstaller(f, own = false) }
+                        app.packs.forget()
+                        withContext(Dispatchers.Main) {
+                            rev++
+                            if (r == true) { toast(ctx, if (have) "${p.name} updated" else "${p.name} installed: pick it on the left"); onInstalled() }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 
 @Composable
 private fun FileGrid(s: Float, files: List<java.io.File>, labelled: Boolean, onPick: (java.io.File) -> Unit) {

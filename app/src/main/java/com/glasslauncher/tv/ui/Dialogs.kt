@@ -293,7 +293,7 @@ private fun TextEntryDialog(d: TextEntry, onDismiss: () -> Unit) {
                 .focusable().padding(10.dp)) { TypedText(text, Color.White, 14.sp, Modifier.fillMaxWidth()) }
             else BasicTextField(
                 value = text, onValueChange = { text = it }, singleLine = true,
-                textStyle = TextStyle(color = Color.White, fontSize = 14.sp), cursorBrush = SolidColor(Color.White),
+                textStyle = androidx.compose.material3.LocalTextStyle.current.merge(TextStyle(color = Color.White, fontSize = grown(14.sp))), cursorBrush = SolidColor(Color.White),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { d.onDone(text); onDismiss() }),
                 modifier = with(GlassKeys) { Modifier.mouseTakes({ !glass && st.mouseKeyboard }) { glass = true; kbUp = true } }
@@ -771,7 +771,7 @@ private fun SupportDialogView(d: SupportDialog, onDismiss: () -> Unit) {
                     if (editing == which && !glass) {
                         BasicTextField(
                             value = value, onValueChange = { onValue(if (upper) it.uppercase().take(16) else it.take(140)) }, singleLine = true,
-                            textStyle = TextStyle(color = Color.White, fontSize = 15.sp), cursorBrush = SolidColor(Color.White),
+                            textStyle = androidx.compose.material3.LocalTextStyle.current.merge(TextStyle(color = Color.White, fontSize = grown(15.sp))), cursorBrush = SolidColor(Color.White),
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done,
                                 capitalization = if (upper) androidx.compose.ui.text.input.KeyboardCapitalization.Characters else androidx.compose.ui.text.input.KeyboardCapitalization.Sentences),
                             keyboardActions = KeyboardActions(onDone = {
@@ -989,7 +989,7 @@ private fun AskDialogView(d: AskDialog, onDismiss: () -> Unit) {
                     Spacer(Modifier.height((10 * s).dp))
                     if (editing && !glass) {
                         BasicTextField(value = text, onValueChange = { text = it.take(300) }, singleLine = true,
-                            textStyle = TextStyle(color = Color.White, fontSize = (13 * s).sp, textDirection = androidx.compose.ui.text.style.TextDirection.Content),
+                            textStyle = androidx.compose.material3.LocalTextStyle.current.merge(TextStyle(color = Color.White, fontSize = grown((13 * s).sp), textDirection = androidx.compose.ui.text.style.TextDirection.Content)),
                             cursorBrush = SolidColor(Color.White),
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send, capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Sentences),
                             keyboardActions = KeyboardActions(onSend = { editing = false; if (text.isNotBlank()) send() else scope.launch { kotlinx.coroutines.delay(60); runCatching { fieldRow.requestFocus() } } },

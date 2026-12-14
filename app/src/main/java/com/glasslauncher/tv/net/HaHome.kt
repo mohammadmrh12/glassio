@@ -32,7 +32,7 @@ import kotlin.math.roundToInt
  */
 object HaHome {
     /** One entity as Home Assistant has it now. */
-    class Ent(val id: String, val state: String, val attrs: JSONObject) {
+    class Ent(val id: String, val state: String, val attrs: JSONObject, /** When its state last changed (ms), 0 unknown. */ val changed: Long = 0L) {
         val domain get() = id.substringBefore('.')
         val name: String get() = attrs.optString("friendly_name").ifBlank { id.substringAfter('.').replace('_', ' ') }
         val gone get() = state == "unavailable" || state == "unknown" || state.isEmpty()
@@ -118,20 +118,112 @@ object HaHome {
             val o = arr.optJSONObject(k) ?: return@mapNotNull null
             val id = o.optString("entity_id")
             if (id.substringBefore('.') !in DOMAINS) return@mapNotNull null
-            Ent(id, o.optString("state"), o.optJSONObject("attributes") ?: JSONObject())
+            Ent(id, o.optString("state"), o.optJSONObject("attributes") ?: JSONObject(), whenOf(o))
         }.sortedBy { it.name.lowercase() }
         listed = android.os.SystemClock.uptimeMillis() to l
         // (Their rooms, for the lists' second line: one template, asked with the list. A Home Assistant that refuses
         // it only leaves the rooms out.)
-        if (areasOf.isEmpty() || fresh) runCatching {
-            val t = "{% for s in states %}{% set a = area_name(s.entity_id) %}{% if a %}{{ s.entity_id }}|{{ a }}\n{% endif %}{% endfor %}"
-            areasOf = post(app, "/api/template", JSONObject().put("template", t)).lineSequence()
-                .mapNotNull { ln -> ln.trim().takeIf { '|' in it }?.let { it.substringBefore('|') to it.substringAfter('|') } }.toMap()
-        }.onFailure { Glog.w("Home Assistant: the rooms", it) }
+        if (areasOf.isEmpty() || fresh) rooms(app)
         main.post { l.forEach { e -> states[e.id]?.let { if (it.value == null || e.id !in live) it.value = e } } }
         return l
     }
     fun area(id: String) = areasOf[id].orEmpty()
+    /** Blocking. Every entity's room, by one template; Home Assistant gives templates to admins only, so a token of
+     *  another user reads the area, device and entity lists over the socket instead (an entity's own area, else its
+     *  device's, as Home Assistant's own `area_name` does). */
+    private fun rooms(app: GlassApp) {
+        val byTemplate = runCatching {
+            val t = "{% for s in states %}{% set a = area_name(s.entity_id) %}{% if a %}{{ s.entity_id }}|{{ a }}\n{% endif %}{% endfor %}"
+            post(app, "/api/template", JSONObject().put("template", t)).lineSequence()
+                .mapNotNull { ln -> ln.trim().takeIf { '|' in it }?.let { it.substringBefore('|') to it.substringAfter('|') } }.toMap()
+        }
+        byTemplate.getOrNull()?.let { areasOf = it; return }
+        runCatching {
+            val r = HaDash.calls(url(app), token(app), listOf("config/area_registry/list", "config/device_registry/list", "config/entity_registry/list")
+                .map { JSONObject().put("type", it) })
+            if (r.size < 3 || r.any { !it.optBoolean("success") }) error("the area lists were refused")
+            fun list(k: Int) = r[k].optJSONArray("result") ?: JSONArray()
+            val names = HashMap<String, String>(); list(0).let { a -> for (k in 0 until a.length()) a.optJSONObject(k)?.let { names[it.optString("area_id")] = it.optString("name") } }
+            val devArea = HashMap<String, String>(); list(1).let { a -> for (k in 0 until a.length()) a.optJSONObject(k)?.let { d -> d.optString("area_id").takeIf { it.isNotBlank() && it != "null" }?.let { devArea[d.optString("id")] = it } } }
+            val out = HashMap<String, String>()
+            list(2).let { a -> for (k in 0 until a.length()) a.optJSONObject(k)?.let { e ->
+                val area = e.optString("area_id").takeIf { it.isNotBlank() && it != "null" } ?: devArea[e.optString("device_id")]
+                names[area ?: return@let]?.let { out[e.optString("entity_id")] = it }
+            } }
+            areasOf = out
+        }.onFailure { Glog.w("Home Assistant: the rooms (template: ${byTemplate.exceptionOrNull()?.javaClass?.simpleName})", it) }
+    }
+    @Volatile private var roomsAsked = 0L
+    /** The rooms for the cards, read once a while when no list was opened yet. */
+    fun roomsSoon(app: GlassApp) {
+        val t = android.os.SystemClock.uptimeMillis()
+        if (areasOf.isNotEmpty() || !ready(app) || (roomsAsked != 0L && t - roomsAsked < 600_000)) return
+        roomsAsked = t; Bg.io("glass-ha-rooms") { rooms(app) }
+    }
+    private fun whenOf(o: JSONObject): Long = runCatching { java.time.OffsetDateTime.parse(o.optString("last_changed")).toInstant().toEpochMilli() }.getOrDefault(0L)
+
+    /** A room's parts for its card: the lights, a thermometer, a humidity sensor, the doors and windows. */
+    class Room(val name: String, val lights: List<String>, val temp: String?, val humid: String?, val openings: List<String>) {
+        val all get() = lights + listOfNotNull(temp, humid) + openings
+    }
+    private val roomsKept = ConcurrentHashMap<String, Room>()
+    fun roomKept(name: String) = roomsKept[name]
+    /** Blocking. The rooms Home Assistant has (its areas, as the entities have them), by name. */
+    fun roomNames(app: GlassApp): List<String> { all(app); if (areasOf.isEmpty()) rooms(app); return areasOf.values.distinct().sortedBy { it.lowercase() } }
+    /** Blocking. [name]'s parts, from the list and the rooms. */
+    fun room(app: GlassApp, name: String): Room {
+        val l = all(app)
+        if (areasOf.isEmpty()) rooms(app)
+        val es = l.filter { areasOf[it.id] == name }
+        fun cls(e: Ent) = e.attrs.optString("device_class")
+        return Room(name, es.filter { it.domain == "light" }.map { it.id },
+            es.firstOrNull { it.domain == "sensor" && cls(it) == "temperature" }?.id,
+            es.firstOrNull { it.domain == "sensor" && cls(it) == "humidity" }?.id,
+            es.filter { it.domain == "binary_sensor" && cls(it) in OPENING_CLASSES }.map { it.id }).also { roomsKept[name] = it }
+    }
+    /** OK on a room's card, from the main thread: its lights off when any is on, else all on. */
+    fun roomToggle(app: GlassApp, name: String) {
+        val r = roomsKept[name] ?: run { say(app, "Still reading the room"); return }
+        if (r.lights.isEmpty()) { say(app, "No lights in this room"); return }
+        val anyOn = r.lights.any { state(it).value?.on == true }
+        r.lights.forEach { id -> send(app, id, if (anyOn) "turn_off" else "turn_on", shown = with(state(id).value, id, if (anyOn) "off" else "on"), domain = "light") }
+    }
+    val OPENING_CLASSES = setOf("door", "garage_door", "window", "opening")
+
+    /** A battery's level (0-100), or -1 for one that only says it is low. */
+    class Batt(val id: String, val name: String, val level: Int)
+    @Volatile var battKept: List<Batt>? = null; private set
+    /** Blocking. Every battery Home Assistant knows, the lowest first. */
+    fun batteries(app: GlassApp): List<Batt> = all(app).mapNotNull { e ->
+        val c = e.attrs.optString("device_class")
+        when {
+            e.gone || c != "battery" -> null
+            e.domain == "sensor" -> e.state.toDoubleOrNull()?.let { Batt(e.id, e.name, it.roundToInt()) }
+            e.domain == "binary_sensor" -> Batt(e.id, e.name, if (e.state == "on") -1 else 100)
+            else -> null
+        }
+    }.sortedBy { it.level }.also { battKept = it }
+
+    /** A number's last day, oldest first (Home Assistant's own history): when it was read, its times (ms) and values. */
+    class Hist(val at: Long, val times: LongArray, val values: FloatArray)
+    val history = ConcurrentHashMap<String, Hist>()
+    fun historySoon(app: GlassApp, id: String, done: () -> Unit) {
+        val t = android.os.SystemClock.uptimeMillis()
+        if (!ready(app) || history[id]?.let { t - it.at < 600_000 } == true) return
+        history[id] = Hist(t, history[id]?.times ?: LongArray(0), history[id]?.values ?: FloatArray(0))
+        Bg.io("glass-ha-history") {
+            runCatching {
+                val from = java.time.Instant.ofEpochMilli(System.currentTimeMillis() - 86_400_000L).toString()
+                val arr = JSONArray(get(app, "/api/history/period/$from?filter_entity_id=$id&minimal_response&no_attributes")).optJSONArray(0) ?: JSONArray()
+                val all = (0 until arr.length()).mapNotNull { k -> arr.optJSONObject(k)?.let { o -> o.optString("state").toFloatOrNull()?.let { whenOf(o) to it } } }
+                // (A sensor reporting every few seconds has tens of thousands a day: the last of each ~10 minutes is kept.)
+                val span = 86_400_000L / 150
+                val pts = all.groupBy { it.first / span }.values.map { it.last() }.sortedBy { it.first }
+                history[id] = Hist(t, LongArray(pts.size) { pts[it].first }, FloatArray(pts.size) { pts[it].second })
+                main.post(done)
+            }.onFailure { Glog.w("Home Assistant: a sensor's history", it) }
+        }
+    }
     /** The name to show for [id] before anything was read: the one kept with it, else its id's words. */
     fun nameOf(id: String) = states[id]?.value?.name ?: id.substringAfter('.').replace('_', ' ')
     /** A device's name as it is, for a text that would otherwise be translated (a lamp called "Home" stays "Home"): an unseen mark keeps it out of the words' table. */
@@ -169,6 +261,8 @@ object HaHome {
         if (started) return
         started = true
         Bg.io("glass-ha-home") { loop(app) }
+        // (Open for too long: nothing changes at that moment, so it is looked for twice a minute.)
+        Bg.io("glass-ha-open") { while (true) { kotlinx.coroutines.delay(30_000); runCatching { openCheck(app) }.onFailure { Glog.w("Home Assistant: open for long", it) } } }
     }
     /** Settings changed (link, token, alerts): connect again with them. */
     fun restart() { wantRev++; ws?.cancel() }
@@ -283,7 +377,7 @@ object HaHome {
         ev.optJSONObject("a")?.let { a ->
             a.keys().forEach { id ->
                 val o = a.optJSONObject(id) ?: return@forEach
-                val e = Ent(id, o.optString("s"), o.optJSONObject("a") ?: JSONObject())
+                val e = Ent(id, o.optString("s"), o.optJSONObject("a") ?: JSONObject(), (o.optDouble("lc", 0.0) * 1000).toLong())
                 // (The first answer is how things are, never a change to tell of.)
                 last[id] = e; live += id
                 main.post { state(id).value = e }
@@ -297,7 +391,8 @@ object HaHome {
                 o.optJSONObject("-")?.optJSONArray("a")?.let { gone -> for (k in 0 until gone.length()) attrs.remove(gone.optString(k)) }
                 val plus = o.optJSONObject("+")
                 plus?.optJSONObject("a")?.let { add -> add.keys().forEach { k -> attrs.put(k, add.opt(k)) } }
-                val e = Ent(id, plus?.optString("s")?.takeIf { plus.has("s") } ?: before?.state.orEmpty(), attrs)
+                val e = Ent(id, plus?.optString("s")?.takeIf { plus.has("s") } ?: before?.state.orEmpty(), attrs,
+                    plus?.takeIf { it.has("lc") }?.let { (it.optDouble("lc") * 1000).toLong() } ?: before?.changed ?: 0L)
                 last[id] = e; live += id
                 changed += before to e
                 // (A newer state shown at once also drops an older one still parked: it was painted over the newer.)
@@ -355,7 +450,7 @@ object HaHome {
     /** Blocking. [id] as Home Assistant has it now (a remote button's toggle needs to know), also given to its cards. */
     fun readNow(app: GlassApp, id: String): Ent? = runCatching {
         val o = JSONObject(get(app, "/api/states/$id"))
-        Ent(id, o.optString("state"), o.optJSONObject("attributes") ?: JSONObject()).also { e -> val done = CountDownLatch(1); main.post { state(id).value = e; done.countDown() }; done.await(2, TimeUnit.SECONDS) }
+        Ent(id, o.optString("state"), o.optJSONObject("attributes") ?: JSONObject(), whenOf(o)).also { e -> val done = CountDownLatch(1); main.post { state(id).value = e; done.countDown() }; done.await(2, TimeUnit.SECONDS) }
     }.onFailure { Glog.w("Home Assistant: reading ${id.substringBefore('.')}", it) }.getOrNull()
 
     /** Blocking-free: reads [id] once (a card with no socket yet, or after a command). */
@@ -364,7 +459,7 @@ object HaHome {
         Bg.io("glass-ha-read") {
             runCatching {
                 val o = JSONObject(get(app, "/api/states/$id"))
-                val e = Ent(id, o.optString("state"), o.optJSONObject("attributes") ?: JSONObject())
+                val e = Ent(id, o.optString("state"), o.optJSONObject("attributes") ?: JSONObject(), whenOf(o))
                 main.post { if (android.os.SystemClock.uptimeMillis() - (sentAt[id] ?: 0L) > 1_200) state(id).value = e }
             }.onFailure { Glog.w("Home Assistant: reading ${id.substringBefore('.')}", it) }
         }
@@ -373,7 +468,8 @@ object HaHome {
     private fun with(e: Ent?, id: String, state: String, vararg attrs: Pair<String, Any?>): Ent {
         val a = JSONObject((e?.attrs ?: JSONObject()).toString())
         attrs.forEach { (k, v) -> if (v == null) a.remove(k) else a.put(k, v) }
-        return Ent(id, state, a)
+        // (A change sent from here: changed now, as Home Assistant will say a moment later.)
+        return Ent(id, state, a, if (state != e?.state) System.currentTimeMillis() else e?.changed ?: 0L)
     }
 
     /**
@@ -564,12 +660,45 @@ object HaHome {
 
     // ---- Alerts: a card when an entity changes
 
-    class Alert(val id: String, val name: String)
+    /** [rule]: "" (when it changes), ">30" / "<20" (crossing a number), "open:10" (open for so many minutes). */
+    class Alert(val id: String, val name: String, val rule: String = "")
     @Volatile private var alertsParsed: Pair<List<String>, List<Alert>>? = null
     fun alerts(app: GlassApp): List<Alert> {
         val raw = app.settings.haAlerts
         alertsParsed?.takeIf { it.first == raw }?.let { return it.second }
-        return raw.mapNotNull { l -> val p = l.split('\t'); p[0].takeIf { '.' in it }?.let { Alert(it, p.getOrNull(1).orEmpty()) } }.also { alertsParsed = raw to it }
+        return raw.mapNotNull { l -> val p = l.split('\t'); p[0].takeIf { '.' in it }?.let { Alert(it, p.getOrNull(1).orEmpty(), p.getOrNull(2).orEmpty()) } }.also { alertsParsed = raw to it }
+    }
+    /** The rule in use: a battery's level alerts below 20 % unless told otherwise (each 1 % was an alert). */
+    fun ruleOf(al: Alert, e: Ent?): String = if (al.rule == "any") "" else al.rule.ifBlank { if (e?.domain == "sensor" && e.attrs.optString("device_class") == "battery") "<20" else "" }
+    /** A rule in a few words, for Settings. */
+    fun ruleWords(rule: String): String = when {
+        rule.startsWith(">") -> I18n.tr("Above ${rule.drop(1)}")
+        rule.startsWith("<") -> I18n.tr("Below ${rule.drop(1)}")
+        rule.startsWith("open:") -> I18n.tr("Open for ${rule.removePrefix("open:")} min")
+        else -> I18n.tr("When it changes")
+    }
+    /** Sets [id]'s rule (Settings → Alerts → When). */
+    fun setRule(app: GlassApp, id: String, rule: String) {
+        app.settings.haAlerts = app.settings.haAlerts.map { l -> val p = l.split('\t'); if (p[0] == id) p[0] + "\t" + p.getOrElse(1) { "" } + (if (rule.isBlank()) "" else "\t" + rule) else l }
+    }
+    private val openAlerted = ConcurrentHashMap<String, Long>()
+    /** Doors, windows, locks with "open:N": a card once each time one has stayed open N minutes. */
+    private fun openCheck(app: GlassApp) {
+        if (!app.settings.haAlertsOn) return
+        val now = System.currentTimeMillis()
+        for (al in alerts(app)) {
+            val m = al.rule.takeIf { it.startsWith("open:") }?.removePrefix("open:")?.toIntOrNull() ?: continue
+            // (Only from a state Home Assistant is telling of now: one kept from before a lost connection may be old.)
+            if (al.id !in live) continue
+            val e = states[al.id]?.value ?: continue
+            if (e.gone || !e.on || e.changed <= 0L || now - e.changed < m * 60_000L || openAlerted[al.id] == e.changed) continue
+            openAlerted[al.id] = e.changed
+            Glog.i("Home Assistant: open for long (${e.domain})")
+            main.post {
+                com.glasslauncher.tv.Notice.show(app, com.glasslauncher.tv.Notice.Card("Home Assistant", al.name.ifBlank { e.name }, words(e) + " · " + I18n.tr("$m min"),
+                    emptyList(), app.settings.haAlertSec, null, sound = com.glasslauncher.tv.Chime.DOOR), app.settings.haAlertChime)
+            }
+        }
     }
     private val alertedAt = ConcurrentHashMap<String, Long>()
 
@@ -577,7 +706,16 @@ object HaHome {
     private fun alertFor(app: GlassApp, before: Ent?, now: Ent) {
         val al = alerts(app).firstOrNull { it.id == now.id } ?: return
         if (!app.settings.haAlertsOn || before == null || now.gone || before.gone || before.state == now.state) return
-        val fired = when (now.domain) {
+        val rule = ruleOf(al, now)
+        // (Open for long: the half-minute watch says it, not the change.)
+        if (rule.startsWith("open:")) return
+        val lim = rule.drop(1).toDoubleOrNull()
+        val crossing = (rule.startsWith(">") || rule.startsWith("<")) && lim != null
+        if (crossing) {
+            val a = before.state.toDoubleOrNull(); val b = now.state.toDoubleOrNull()
+            if (a == null || b == null || !(if (rule[0] == '>') a <= lim!! && b > lim else a >= lim!! && b < lim)) return
+        }
+        val fired = if (crossing) true else when (now.domain) {
             // (An event entity's state is when it last fired.)
             "event" -> true
             "sensor", "input_number", "number", "input_select", "select", "weather", "sun" -> true
@@ -590,15 +728,41 @@ object HaHome {
         val t = android.os.SystemClock.uptimeMillis()
         if (t - (alertedAt[now.id] ?: 0L) < 20_000) return
         alertedAt[now.id] = t
-        val line = words(now)
+        val line = if (crossing) words(now) + " · " + ruleWords(rule) else words(now)
         Glog.i("Home Assistant: alert for a ${now.domain}")
-        com.glasslauncher.tv.Notice.show(app, com.glasslauncher.tv.Notice.Card("Home Assistant", al.name.ifBlank { now.name }, line, emptyList(), app.settings.haAlertSec, null), app.settings.haAlertChime)
+        val sound = soundOf(now)
+        com.glasslauncher.tv.Notice.show(app, com.glasslauncher.tv.Notice.Card("Home Assistant", al.name.ifBlank { now.name }, line, emptyList(), app.settings.haAlertSec, null, sound = sound),
+            app.settings.haAlertChime || sound == com.glasslauncher.tv.Chime.ALARM)
+    }
+
+    /** The sound for a device's alert, by what it is: an alarm for smoke, gas, a leak or a siren, the door's notes, a tick for motion… */
+    fun soundOf(e: Ent): String {
+        val c = e.attrs.optString("device_class")
+        return when {
+            // (An alarm panel only rings when it goes off, a siren when it sounds: arming it at night is no alarm.)
+            (e.domain == "alarm_control_panel" && e.state == "triggered") || (e.domain == "siren" && e.state == "on")
+                || (e.domain == "binary_sensor" && c in setOf("smoke", "gas", "carbon_monoxide", "moisture", "safety", "heat")) -> com.glasslauncher.tv.Chime.ALARM
+            e.domain == "event" && c == "doorbell" -> com.glasslauncher.tv.Chime.DOORBELL
+            (e.domain == "person" || e.domain == "device_tracker") && e.state == "home" -> com.glasslauncher.tv.Chime.ARRIVE
+            e.domain == "binary_sensor" && c in setOf("motion", "occupancy", "presence", "vibration", "moving") -> com.glasslauncher.tv.Chime.MOTION
+            e.domain in setOf("lock", "cover", "valve") || (e.domain == "binary_sensor" && c in setOf("door", "garage_door", "window", "opening", "lock")) -> com.glasslauncher.tv.Chime.DOOR
+            else -> com.glasslauncher.tv.Chime.NOTIFY
+        }
+    }
+    /** A sound Home Assistant names in its card's data ("sound": doorbell, door, motion, arrive, alarm, notify, none); [chime]: the switch. */
+    fun soundAsked(app: GlassApp, d: JSONObject): Pair<String, Boolean> {
+        val s = d.optString("sound").trim().lowercase()
+        return when {
+            s == "none" -> com.glasslauncher.tv.Chime.NOTIFY to false
+            s in com.glasslauncher.tv.Chime.KINDS -> s to true
+            else -> com.glasslauncher.tv.Chime.NOTIFY to d.optBoolean("chime", app.settings.haAlertChime)
+        }
     }
 
     /** Pretends [id] just changed (Settings → Test an alert). */
     fun testAlert(app: GlassApp) {
         val al = alerts(app).firstOrNull()
-        com.glasslauncher.tv.Notice.show(app, com.glasslauncher.tv.Notice.Card("Home Assistant", al?.name?.ifBlank { nameOf(al.id) } ?: "Front door", I18n.tr("Open"), emptyList(), app.settings.haAlertSec, null), app.settings.haAlertChime)
+        com.glasslauncher.tv.Notice.show(app, com.glasslauncher.tv.Notice.Card("Home Assistant", al?.name?.ifBlank { nameOf(al.id) } ?: "Front door", I18n.tr("Open"), emptyList(), app.settings.haAlertSec, null, sound = com.glasslauncher.tv.Chime.DOOR), app.settings.haAlertChime)
     }
 
     // ---- From Home Assistant: a card, a command
@@ -619,8 +783,9 @@ object HaHome {
         val title = d.optString("title").take(80); val msg = d.optString("message").take(200)
         if (title.isBlank() && msg.isBlank()) return
         Glog.i("Home Assistant: a card to show")
+        val (sound, chime) = soundAsked(app, d)
         com.glasslauncher.tv.Notice.show(app, com.glasslauncher.tv.Notice.Card("Home Assistant", title.ifBlank { msg }, if (title.isBlank()) "" else msg, emptyList(),
-            d.optInt("seconds", 0).takeIf { it in 3..120 } ?: app.settings.haAlertSec, null), d.optBoolean("chime", app.settings.haAlertChime))
+            d.optInt("seconds", 0).takeIf { it in 3..120 } ?: app.settings.haAlertSec, null, sound = sound), chime)
     }
 
     /** The jobs Home Assistant may ask for: the remote buttons' own, never a key press or a shell command. */

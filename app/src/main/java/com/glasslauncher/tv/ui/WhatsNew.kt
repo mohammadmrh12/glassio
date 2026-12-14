@@ -42,7 +42,7 @@ import com.glasslauncher.tv.GlassApp
  */
 object WhatsNew {
     /** Bumped when the tour has new pages: everyone who updates sees it once. */
-    const val ID = 83
+    const val ID = 84
 
     class Page(val title: String, val points: List<String>, val where: String, val qr: String? = null)
 
@@ -57,24 +57,27 @@ object WhatsNew {
     // Short (his ask): a welcome, what this version brought, one page of what else is in Glassio 5, then GitHub.
     // No support page and no pages of older versions: a new release replaces the middle pages with its own.
     val PAGES = listOfNotNull(
-        Page("Welcome to Glassio 6.1", listOf(
+        Page("Welcome to Glassio 6.2", listOf(
             "What's new in this version, page by page. Your setup stays as it is: each new thing is a choice.",
             "Something wrong? Settings → About → Report a problem.",
             "Press ▶ to see what's new.",
         ), "Settings → About → What's new"),
-        Page("Your network folders", listOf(
-            "Photos and videos straight from a folder on your NAS, PC or home server (WebDAV), or from Home Assistant's media library: nothing to copy to the TV.",
-            "Their pictures as the background, their videos with your own videos for the background and the screensaver.",
-        ), "Settings → Background & screensaver → Network folders"),
-        Page("Buttons over your background", listOf(
-            "A settings button and an arrow above the dock, over your photos, your videos and a wallpaper plugin's pictures, in your theme's look. Each one on or off.",
-            "Hold OK on them to keep the photo among your favourites.",
-        ), "Menu → Background · Settings → Background & screensaver"),
-        Page("Also in Glassio 6.1", listOf(
-            "A stronger shade gathers under the carousel's writing, in the picture's own colour if you like.",
-            "Portrait doorbell cameras keep their shape, and any Nuvio fork opens your titles.",
-            "Smoother slides: the glass does less work while the carousel moves.",
-        ), "Settings → Carousel · Settings → Accounts & profiles → Open titles in"),
+        Page("More from Home Assistant", listOf(
+            "New cards: a room (its lights, warmth, an open door), a player with its artwork, low batteries, and your scenes in a row.",
+            "Alerts when a number goes above or below a limit, or a door stays open; a sound for each kind, its volume, quiet hours, and the alert read aloud.",
+        ), "Widget store → Home Assistant · Settings → Smart home → Alerts and cards"),
+        Page("Your font, your size", listOf(
+            "Six fonts to choose from, or your own font from the TV's storage or sent from your phone.",
+            "Text size makes all of Glassio's writing bigger or smaller, and Bold text works with your font too.",
+        ), "Settings → Look, menu & widgets → Font"),
+        Page("Get your apps", listOf(
+            "Nuvio and its forks, Stremio, Stremio Origin, SmartTube, Electric Eel and TizenTube, installed and updated straight from their makers' pages.",
+            "A Nuvio or Stremio app is signed in with your account in Glassio: no typing. Icon packs install from Change icon too.",
+        ), "Settings → System → Get apps · Accounts & profiles").takeIf { !com.glasslauncher.tv.data.Store.PLAY },
+        Page("Also in Glassio 6.2", listOf(
+            "A name or a line cut with dots slides by on the selected widget and Settings row.",
+            "Stremio Origin can open your titles, and Recent apps shows the apps you used when none are open (#151).",
+        ), "Settings → Accounts & profiles → Open titles in"),
         GITHUB_PAGE,
     )
 

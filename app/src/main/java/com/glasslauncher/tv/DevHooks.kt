@@ -57,16 +57,23 @@ object DevHooks {
         if (i.getBooleanExtra("widgets_over", false)) android.os.Handler(android.os.Looper.getMainLooper()).post { com.glasslauncher.tv.HomeKeyService.instance?.let { com.glasslauncher.tv.ui.WidgetsOverlay.toggle(it) } }
         // The alerts over another app (#72): a pretend goal, or any words.
         // Home Assistant's devices against a pretend server: --es ha_test "http://host:port|token" ("-" ends it; in memory),
-        // --es ha_add "entity id|name|size" (a widget of it, first on the board, id qa…), --ez ha_dump true (what is known).
+        // --es ha_add "entity id|name|size" ("haroom:<room>", "habatt:", "hascenes:<ids>" as they are) (a widget of it, first on the board, id qa…), --ez ha_dump true (what is known).
         i.getStringExtra("ha_test")?.let { v -> if (v == "-") { com.glasslauncher.tv.CamPlayer.haTestUrl = null; com.glasslauncher.tv.CamPlayer.haTestToken = null }
             else { com.glasslauncher.tv.CamPlayer.haTestUrl = v.substringBefore('|'); com.glasslauncher.tv.CamPlayer.haTestToken = v.substringAfter('|', "test") }
             com.glasslauncher.tv.net.HaHome.restart(); com.glasslauncher.tv.net.HaHome.start(app) }
         // The linking by the phone's sign-in, without its window: logs the address its QR code would carry.
         if (i.getBooleanExtra("ha_link", false)) com.glasslauncher.tv.data.Glog.i("HA link: " + com.glasslauncher.tv.net.HaLink.begin(app))
         // The remote's dashboard in Home Assistant, written now; false takes it out. Logs what Home Assistant answered.
+        // The phones' live notification: its state in one line, now and after the next minute's send (tag GlassHaLive).
+        if (i.getBooleanExtra("ha_live", false)) com.glasslauncher.tv.data.Bg.io("qa-ha-live") {
+            android.util.Log.i("GlassHaLive", com.glasslauncher.tv.net.HaDevice.liveState(app)); Thread.sleep(65_000)
+            android.util.Log.i("GlassHaLive", com.glasslauncher.tv.net.HaDevice.liveState(app)) }
         if (i.hasExtra("ha_dash")) com.glasslauncher.tv.data.Bg.io("qa-ha-dash") { val h = com.glasslauncher.tv.net.HaDash
             runCatching { if (i.getBooleanExtra("ha_dash", true)) h.ensure(app, force = true) else h.remove(app) }.onFailure { com.glasslauncher.tv.data.Glog.w("HA dash", it) }
             com.glasslauncher.tv.data.Glog.i("HA dash: " + h.status + " · ready " + h.ready(app) + " · link " + h.link(app)) }
+        // Stremio: a second session made and signed out of again, then whether Glassio's own still works (no key logged).
+        if (i.getBooleanExtra("stremio_session_test", false)) com.glasslauncher.tv.data.Bg.io("qa-stremio") {
+            com.glasslauncher.tv.data.Glog.i("Stremio session test: " + app.cw.stremio.qaSessionTest()) }
         // Projectivy wallpaper plugins: the ones installed, and what each gives now (kinds and counts, the first address's start).
         if (i.getBooleanExtra("pj_test", false)) com.glasslauncher.tv.data.Bg.io("qa-pj") { val PJ = com.glasslauncher.tv.data.PjPlugins
             val l = PJ.list(app); com.glasslauncher.tv.data.Glog.i("Plugins: ${l.size} installed")
@@ -86,14 +93,16 @@ object DevHooks {
         i.getStringExtra("ha_add")?.let { v -> android.os.Handler(android.os.Looper.getMainLooper()).post {
             val p = v.split('|'); val st = app.settings; val l = com.glasslauncher.tv.ui.Widgets.list(st)
             com.glasslauncher.tv.ui.Widgets.save(st, listOf(com.glasslauncher.tv.ui.Widget("qa" + (l.count { it.id.startsWith("qa") } + 1), "shortcut", p.getOrElse(2) { "s" },
-                mapOf("act" to "ha:" + p[0], "label" to p.getOrElse(1) { "" }, "row" to "1"))) + l) } }
+                mapOf("act" to (if (':' in p[0]) p[0] else "ha:" + p[0]), "label" to p.getOrElse(1) { "" }, "row" to "1"))) + l) } }
         if (i.getBooleanExtra("ha_dump", false)) com.glasslauncher.tv.data.Bg.io("qa-ha") {
             val net = com.glasslauncher.tv.net.HaHome
             com.glasslauncher.tv.data.Glog.i("HA: ${net.status} · ready ${net.ready(app)} · " + runCatching { net.all(app, true).joinToString(" | ") { it.id + "=" + net.words(it) } }.getOrElse { "list failed: ${it.message}" })
         }
         if (i.getBooleanExtra("widget_clear", false)) android.os.Handler(android.os.Looper.getMainLooper()).post { app.settings.let { st -> com.glasslauncher.tv.ui.Widgets.save(st, com.glasslauncher.tv.ui.Widgets.list(st).filterNot { it.id.startsWith("qa") }) } }
         if (i.getBooleanExtra("matches_goal", false)) com.glasslauncher.tv.data.Matches.fakeGoal()
-        i.getStringExtra("notice_test")?.let { t -> com.glasslauncher.tv.Notice.show(app, com.glasslauncher.tv.Notice.Card("Test", t.substringBefore('|'), t.substringAfter('|', ""), emptyList(), 8, null), false) }
+        // ("title|line|sound": with a third part, the card plays that sound (Chime's kinds); "alarm" rings until OK.)
+        i.getStringExtra("notice_test")?.let { t -> val p = t.split('|')
+            com.glasslauncher.tv.Notice.show(app, com.glasslauncher.tv.Notice.Card("Test", p[0], p.getOrElse(1) { "" }, emptyList(), 8, null, sound = p.getOrElse(2) { com.glasslauncher.tv.Chime.NOTIFY }), p.size > 2) }
     }
 
     /** The side menu is open (set by the home screen; for the QA focus watch). */

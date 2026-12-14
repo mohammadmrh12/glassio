@@ -19,6 +19,27 @@ Code saved	コードを保存しました
 Current code	現在のコード
 New code · OK saves it	新しいコード · OK で保存
 Unlock {n}	{n} のロックを解除
+Already signing an app in	すでにアプリにサインイン中です
+Not installed	未インストール
+Nuvio couldn't be reached	Nuvio に接続できません
+Open its sign-in page: Glassio approves the code with your Nuvio account	サインインページを開いてください：Glassio が Nuvio アカウントでコードを承認します
+Open its sign-in page: Glassio approves the code with your Stremio account	サインインページを開いてください。Glassio が Stremio アカウントでコードを承認します
+Sign in to Nuvio here first (Accounts & profiles)	まずここで Nuvio にサインインしてください（アカウントとプロフィール）
+Sign in to Stremio here first (Accounts & profiles)	まずここで Stremio にサインインしてください（アカウントとプロフィール）
+Stremio couldn't be reached	Stremio に接続できませんでした
+A fork of Nuvio	Nuvio のフォーク
+A native app for Stremio's add-ons	Stremio のアドオン用ネイティブアプリ
+A SmartTube with background play	バックグラウンド再生できる SmartTube
+Downloading 40%	ダウンロード中 40%
+Downloading…	ダウンロード中…
+Installing…	インストール中…
+Nuvio with Jellyfin, Emby, watch parties and a calendar	Jellyfin、Emby、ウォッチパーティー、カレンダー付きの Nuvio
+Nuvio with live TV (test releases only)	ライブTV付きの Nuvio（テスト版のみ）
+The download isn't this app	ダウンロードしたファイルはこのアプリではありません
+The official app	公式アプリ
+The official app, from Stremio's own page	公式アプリ（Stremio 自身のページから）
+YouTube without ads, the stable release	広告なしの YouTube、安定版
+YouTube's TV page with its own extras	独自の機能を加えた YouTube のテレビページ
 Couldn't download the depth model ({n})	奥行きモデルをダウンロードできませんでした ({n})
 couldn't save it	保存できませんでした
 Depth effect failed: {n}	奥行きエフェクトに失敗しました: {n}
@@ -288,6 +309,7 @@ Locking	施錠中
 Locks	ロック
 Media players	メディアプレーヤー
 Motion	動きあり
+No lights in this room	この部屋には照明がありません
 Not available	利用不可
 Not connected	未接続
 Numbers	数値
@@ -298,6 +320,7 @@ Scripts	スクリプト
 Sensors	センサー
 Sensors (on / off)	センサー (オン / オフ)
 Sirens	サイレン
+Still reading the room	部屋を読み込み中
 Switches	スイッチ
 That isn't a Home Assistant link	Home Assistant のリンクではありません
 Toggles	トグル
@@ -465,9 +488,6 @@ Abstract coloured icons (square)	抽象的なカラーアイコン (正方形)
 Arcticons that follow light and dark	ライトとダークに追従する Arcticons
 Banner icons made for TV launchers, 800+ apps	TV ランチャー向けのバナーアイコン、800 以上のアプリ
 Clean symbols on one background colour	単色の背景にすっきりしたシンボル
-Downloading 40%	ダウンロード中 40%
-Downloading…	ダウンロード中…
-Installing…	インストール中…
 Simple coloured line icons, 900+ apps	シンプルなカラーの線アイコン、900 以上のアプリ
 The same icons as plain glyphs	同じアイコンのシンプルなグリフ版
 Allow access to photos on this TV	このテレビの写真へのアクセスを許可
@@ -482,6 +502,9 @@ From a link	リンクから
 From my phone	スマートフォンから
 Icon link	アイコンのリンク
 Icon updated	アイコンを更新しました
+Install	インストール
+Install an icon pack	アイコンパックをインストール
+Installed	インストール済み
 Loading icons…	アイコンを読み込み中…
 No icon named like «{n}». Try a shorter word.	«{n}» のような名前のアイコンはありません。短い語で試してください。
 No icons here yet.	ここにはまだアイコンがありません。
@@ -495,6 +518,8 @@ Search icons · all packs	アイコンを検索 · すべてのパック
 Search icons…	アイコンを検索…
 Suggested	おすすめ
 This pack has no icons.	このパックにはアイコンがありません。
+Up to date	最新です
+Update	アップデート
 Image is too large	画像が大きすぎます
 The file is not a valid image	有効な画像ファイルではありません
 No picture on this input yet	この入力にはまだ映像がありません
@@ -596,6 +621,7 @@ Technology	テクノロジー
 Top stories	トップニュース
 Your country	お住まいの国
 OK opens it	OK で開く
+OK stops it	OKで止まります
 Door	玄関
 Doorbell from Home Assistant	Home Assistant からのドアベル
 Add the server's anon key (Supabase → Project Settings → API)	サーバーの anon キーを追加してください (Supabase → Project Settings → API)
@@ -608,6 +634,11 @@ Nuvio is not installed	Nuvio はインストールされていません
 Set the webhook URL first	先に Webhook URL を設定してください
 Who's watching?	誰が視聴しますか?
 Wrong camera login	カメラのログイン情報が正しくありません
+Couldn't copy the font	フォントをコピーできませんでした
+Couldn't save the font	フォントを保存できませんでした
+Empty file	空のファイルです
+Fonts up to 30 MB	フォントは30 MBまで
+Your font is saved and in use	フォントを保存して使用中です
 1280 enhanced	1280 高画質化
 High	高
 Add-ons & catalogs	アドオンとカタログ
@@ -620,9 +651,9 @@ Hue bridge	Hue ブリッジ
 Keys: TMDB, Unsplash, Home Assistant	キー: TMDB、Unsplash、Home Assistant
 Library & likes	ライブラリといいね
 Look & theme	外観とテーマ
-Up to date	最新です
 Wrong or expired code	コードが正しくないか、期限切れです
 Stops when you leave	離れると停止
+A .ttf or .otf file, used for all of Glassio's writing	Glassio のすべての文字に使う .ttf または .otf ファイル
 A link to a picture (png, jpg, webp).	画像へのリンク（png、jpg、webp）。
 A manifest.json link, or a stremio:// link	manifest.json のリンク、または stremio:// のリンク
 A picture or a video, saved on the TV	テレビに保存した画像または動画
@@ -706,6 +737,7 @@ Restoring…	復元中…
 Save on TV	テレビに保存
 Saved on the TV	テレビに保存済み
 Search every setting	すべての設定を検索
+Send a font from this phone	このスマホからフォントを送る
 Send music from this phone	このスマートフォンから音楽を送る
 Sent	送信しました
 Sent to Stremio only. The password is not kept.	Stremio にのみ送信されます。パスワードは保存されません。
@@ -755,6 +787,7 @@ Where the Photos background gets its pictures	写真の背景が画像を取得�
 Wi-Fi QR code	Wi-Fi の QR コード
 With email and password here, or with a code on the TV	ここでメールとパスワードで、またはテレビでコードを使って
 You can open the report on GitHub from this phone instead.	代わりにこのスマートフォンから GitHub でレポートを開けます。
+Your font is on the TV: Settings → Look, menu & widgets → Font	フォントはテレビにあります：設定 → 外観、メニュー、ウィジェット → フォント
 Your music files under the screensaver, shuffled (never over a song another app plays). Volume: on the TV, Settings → Background & screensaver → Sound	スクリーンセーバーの下で流す音楽ファイル（シャッフル。他のアプリが再生中の曲の上では流しません）。音量：テレビの 設定 → 背景とスクリーンセーバー → サウンド
 Your own Nuvio server	独自の Nuvio サーバー
 Your own server: its libraries, what you are watching, favourites and search	独自のサーバー：ライブラリ、視聴中の作品、お気に入り、検索
@@ -904,7 +937,6 @@ Plan to watch	見る予定
 Videos · My videos	ビデオ · マイビデオ
 (first its app id, from the phone)	(最初にスマートフォンからアプリ ID を設定)
 (not installed)	(未インストール)
-(not installed) ·	(未インストール) ·
 + button	+ ボタン
 + saves to	+ の保存先
 . Glassio then turns on the Home button service (remote buttons, cameras) and the music player by itself.	。その後、Glassio がホームボタンサービス(リモコンのボタン、カメラ)とミュージックプレーヤーを自動的にオンにします。
@@ -923,6 +955,7 @@ Videos · My videos	ビデオ · マイビデオ
 4 digits, 0000 at first. Asks for the current code, then the new one: OK saves it (the same code again is fine too)	4 桁、初期値は 0000。現在のコード、次に新しいコードを入力し、OK で保存します(同じコードのままでも構いません)
 : Library, add-ons and saving use it	: ライブラリ、アドオン、保存で使用します
 : Nuvio Legacy, the official Nuvio app and forks that sync with it	: Nuvio Legacy、公式 Nuvio アプリ、およびそれと同期するフォーク
+A .ttf or .otf file: from the TV's Download folder or a USB drive (TV access), or sent from the phone page	.ttf または .otf ファイル：テレビのダウンロードフォルダや USB メモリから（テレビアクセス）、またはスマホのページから送信
 A board of widgets over the home screen: clock, weather, prayer times, matches, now playing, games and more	ホーム画面上のウィジェットボード: 時計、天気、礼拝時刻、試合、再生中、ゲームなど
 A button of your remote (Netflix, YouTube, a colour button…) opens what you choose; Glassio's own: shuffle, multi-view, corner camera	リモコンのボタン(Netflix、YouTube、カラーボタン…)で選んだものを開きます。Glassio 独自の操作: シャッフル、マルチビュー、コーナーカメラ
 A card on the TV when a device changes, or when Home Assistant sends one	デバイスの状態が変わったとき、または Home Assistant から送られたときにテレビに表示されるカード
@@ -946,6 +979,7 @@ A mouse on the home screen: pushed up against the top the menu opens; pushed dow
 A mouse's pointer resting on an app in the dock, or on the carousel, selects it; a click opens it	マウスのポインターをドックのアプリやカルーセルの上で止めると選択され、クリックで開きます
 A music app selected in the dock with nothing playing: its icon and Play. Off: its rows, or the carousel (its player still comes while its song is on)	ドックで選択したミュージックアプリで何も再生していないとき: アイコンと再生ボタンを表示。オフ: アプリの行、またはカルーセル(曲の再生中はプレーヤーが表示されます)
 A Music icon (move, hide and change it like an app): opens the player	ミュージックアイコン(アプリと同じように移動、非表示、変更が可能): プレーヤーを開きます
+A number above or below a value (a battery below 20 % unless you set it), a door, window or lock left open for some minutes	値を上回る／下回る数値（設定しない限りバッテリーは20％未満）、数分間開いたままのドア・窓・鍵
 A paused song goes	一時停止した曲を消すまでの時間
 A picture or a video of your own as the background, from a link or the folder	自分の画像やビデオを背景に(リンクまたはフォルダから)
 A pill appears next to the clock when a new version is out.	新しいバージョンが出ると、時計の横にピルが表示されます。
@@ -1024,12 +1058,14 @@ After you leave this screen. The address and code stay the same, so the page sav
 After {n} s	{n} 秒後
 Age rating	年齢レーティング
 Alert sound	通知音
+Alert volume	通知の音量
 Alerts	アラート
 Alerts and cards	アラートとカード
 Alerts for	通知の対象
 All	すべて
 All apps	すべてのアプリ
 All of Glassio's writing a step bolder	Glassio のすべての文字を一段階太くします
+All of Glassio's writing larger or smaller	Glassio のすべての文字を大きく・小さく
 All of them	すべて
 All of them are off	すべてオフです
 All the lights	すべての照明
@@ -1055,7 +1091,7 @@ Also, if your TVs are in the same home (off unless you turn them on)	さらに�
 AMOLED black	AMOLED ブラック
 An animation before the app comes in: zoom, fade, an old TV switching off, a 3D flip, retro pixels	アプリが開く前のアニメーション: ズーム、フェード、ブラウン管テレビの電源オフ、3D フリップ、レトロピクセル
 An app with its own Continue watching row (Netflix, YouTube…) shows it as cards too, instead of its rows. Per app: Music & app rows → Apps with channels	独自の「続きを見る」行を持つアプリ(Netflix、YouTube…)でも、行の代わりにカードで表示します。アプリごとの設定: ミュージックとアプリの行 → チャンネルのあるアプリ
-An automation fires the event glassio_notify with a title and a message (seconds, camera and tv are optional): the card shows over any app	オートメーションがタイトルとメッセージ付きでイベント glassio_notify を発行します (seconds、camera、tv は任意): カードはどのアプリの上にも表示されます
+An automation fires the event glassio_notify with a title and a message (seconds, camera and tv are optional; sound: doorbell, door, motion, arrive, alarm, notify or none): the card shows over any app	オートメーションがタイトルとメッセージ付きでイベント glassio_notify を送ります（秒数、カメラ、tv は任意、sound: doorbell、door、motion、arrive、alarm、notify、none）。カードはどのアプリの上にも表示されます
 An icon in the dock: select it and the search bar comes up in the carousel's place; OK types. Glassio plays nothing itself: a title opens in an app	ドックのアイコン: 選択するとカルーセルの位置に検索バーが表示され、OK で入力できます。Glassio 自体は何も再生しません。作品はアプリで開きます
 Analog	アナログ
 Analog clock	アナログ時計
@@ -1332,12 +1368,14 @@ Down {n}	下 {n}
 Downloads from GitHub and restarts Glass	GitHub からダウンロードして Glass を再起動します
 Dynamic Glass	ダイナミックガラス
 e.g. year we met	例: 出会った年
+Each app comes from its maker's own page (GitHub, Stremio's site), the newest release for this TV's processor. Glassio checks nothing inside them: they are their makers' apps. With TV access they install by themselves, else Android asks first.	各アプリは作者のページ（GitHub、Stremio のサイト）から、このテレビのプロセッサー用の最新版を取得します。Glassio は中身を確認しません。作者のアプリです。テレビアクセスがあれば自動でインストールされ、なければ Android が先に確認します。
 Each app has its own number for a title. Wikidata has some; JustWatch knows many more and what can be watched now, through its site's own search (not an official service)	アプリごとに作品の番号が異なります。Wikidata に一部があり、JustWatch はさらに多くの番号と現在視聴できる場所を把握しています。サイト自体の検索を利用します(公式のサービスではありません)
 Each app's rows, the music player and the island	各アプリの行、ミュージックプレーヤー、アイランド
 Each app's rows: off, hidden one by one, in another order, or another app's	各アプリの行: オフ、1 つずつ非表示、順序の変更、または別のアプリの行
 Each change it made, with Put it back	Glassio が行った各変更と「元に戻す」
 Each film and series library as a catalog, newest first (Catalogs & add-ons → Catalogs in the carousel)	映画とシリーズの各ライブラリをカタログとして表示、新しい順(カタログとアドオン → カルーセルのカタログ)
 Each input as an icon: move, hide and change its icon like an app	各入力をアイコンで表示: アプリと同じように移動、非表示、アイコン変更が可能
+Each kind once: notification, doorbell, door, motion, someone home, alarm	種類ごとに一度ずつ：通知、ドアチャイム、ドア、動き、帰宅、警報
 Each light a different colour of the picture, or all of them its main colour	照明ごとに画像の別々の色、またはすべてを主要な色に
 Each light · the part of the screen it follows	各照明 · 追従する画面の部分
 Each music app selected in the dock: its player or its rows, and the player with nothing playing	ドックで選択した各ミュージックアプリ: プレーヤーまたは行、および何も再生していないときのプレーヤー
@@ -1352,6 +1390,8 @@ Empty: the name in Nuvio	空欄: Nuvio での名前
 Entertainment	エンターテインメント
 Entertainment area	エンターテインメントエリア
 Every	間隔
+Every alert's sound	すべての通知の音
+Every alert's sound: Home Assistant's, the doorbell's, matches and prayer times	すべての通知の音：Home Assistant、ドアチャイム、試合、礼拝の時刻
 Every app · press again to close it	すべてのアプリ · もう一度押すと閉じる
 Every clock: the top bar, the menu, the island, the screensaver and the large clock	すべての時計: トップバー、メニュー、アイランド、スクリーンセーバー、大きな時計
 Every hidden title is back	非表示の作品をすべて元に戻しました
@@ -1413,6 +1453,8 @@ Following this TV	このテレビに従っているテレビ
 Following {n}: its setup comes over now	{n} をフォロー中: その設定を今から取り込みます
 Follows	追従
 Follows another TV	別のテレビに従っています
+Font	フォント
+Font files on the TV	テレビ上のフォントファイル
 Fonts: Inter (SIL OFL) · Weather: Open-Meteo · This product uses the TMDB API but is not endorsed or certified by TMDB. · Where to watch: JustWatch	フォント: Inter (SIL OFL) · 天気: Open-Meteo · この製品は TMDB API を使用していますが、TMDB による承認や認定を受けたものではありません。 · 視聴できる場所: JustWatch
 Footer	フッター
 For	対象
@@ -1454,6 +1496,7 @@ Games over other apps	他のアプリの上でゲーム
 Gear	歯車
 Genres	ジャンル
 Genres line	ジャンルの行
+Get apps	アプリを入手
 Give Glassio a star on GitHub	GitHub で Glassio にスターを付ける
 Gives pictures	画像を提供
 Gives pictures and videos	画像とビデオを提供
@@ -1469,6 +1512,7 @@ Glassio can use ADB	Glassio は ADB を使用できます
 Glassio checks itself: the Home button service, TV access, music access, the home app, memory, the screen answering; with a fix for each	Glassio のセルフチェック: ホームボタンサービス、テレビアクセス、ミュージックへのアクセス、ホームアプリ、メモリ、画面の応答。それぞれに修復方法があります
 Glassio comes back as soon as the song starts in SoundCloud. Off: SoundCloud stays open	SoundCloud で曲が始まるとすぐに Glassio に戻ります。オフ: SoundCloud が開いたままになります
 Glassio follows what any music app plays (Spotify, YouTube Music, Apple Music, Anghami…)	Glassio はどのミュージックアプリの再生にも追従します(Spotify、YouTube Music、Apple Music、Anghami…)
+Glassio goes back to Inter if it was in use	使用中だった場合、Glassio は Inter に戻ります
 Glassio in Home Assistant	Home Assistant 内の Glassio
 Glassio is now the TV screensaver	Glassio がテレビのスクリーンセーバーになりました
 Glassio is the TV screensaver (ADB)	Glassio がテレビのスクリーンセーバーです (ADB)
@@ -1503,6 +1547,7 @@ Hands and hour marks with nothing behind them, in place of the digits (the scree
 Hardware	ハードウェア
 HDR and Dolby Vision	HDR と Dolby Vision
 Health	ヘルスチェック
+Hear the sounds	音を聞く
 Hello	こんにちは
 hello (handwriting)	hello(手書き)
 Hello and the profile's name at the top of the menu, with its picture (the name alone under a Hello button, no picture under a picture button)	メニューの上部に Hello とプロフィール名、その画像を表示(Hello ボタンの下では名前のみ、画像ボタンの下では画像なし)
@@ -1627,11 +1672,10 @@ Inputs in the dock	ドックに入力を表示
 Inputs open in	入力を開くアプリ
 Inputs, first on the left	入力を左端に表示
 Inside the glass (the icon grows)	ガラスの内側(アイコンが大きくなります)
-Install	インストール
-Install an icon pack	アイコンパックをインストール
 Install beta	ベータ版をインストール
 Install update	アップデートをインストール
 Installed apps	インストール済みのアプリ
+Installed from Google Play	Google Play からインストール済み
 Instant	即時
 Instead of the title's page: the Nuvio app starts it and picks the source by its own settings. A series opens its page	作品のページの代わりに、Nuvio アプリが再生を開始し、アプリ自身の設定でソースを選びます。シリーズはページが開きます
 Intensity	強さ
@@ -1837,6 +1881,7 @@ Next prayer	次の礼拝
 Next to Play (Apple TV buttons). Hold OK on Play has Trailer too	「再生」の隣(Apple TV 風ボタン)。「再生」で OK を長押ししても予告編を選べます
 Next to the settings button	設定ボタンの隣
 Next video when one ends	終了したら次のビデオへ
+No .ttf or .otf file in Download, Fonts or on a USB drive: send it from the phone page instead	ダウンロード、Fonts、USB メモリに .ttf / .otf ファイルがありません：スマホのページから送ってください
 No add-ons yet	アドオンがまだありません
 No app on this TV has published channels yet. Open YouTube, Netflix… once and come back.	このテレビにはチャンネルを公開しているアプリがまだありません。YouTube や Netflix などを一度開いてから戻ってください。
 No background	背景なし
@@ -1855,13 +1900,16 @@ No limit	制限なし
 No main TV found. On the other TV: Settings → System → Sync between TVs → This TV → Main TV (both on the same network)	メインのテレビが見つかりません。もう一方のテレビで: 設定 → システム → テレビ間の同期 → このテレビ → メインのテレビ(両方を同じネットワークに接続)
 No music files yet: send them from Manage from phone	音楽ファイルがまだありません: 「スマートフォンから管理」から送信してください
 No new icons. Folder: {n}	新しいアイコンはありません。フォルダ: {n}
+No Nuvio app on the TV: Get apps has them	テレビに Nuvio アプリがありません：アプリを入手にあります
 No phone with Home Assistant's app was found	Home Assistant のアプリが入ったスマートフォンが見つかりません
 No plugin is installed. They are separate apps: look for Projectivy wallpaper plugins (Overflight, Daily Photos, Aerial Views…) and install one on this TV	プラグインがインストールされていません。プラグインは別のアプリです。Projectivy の壁紙プラグイン (Overflight、Daily Photos、Aerial Views…) を探して、このテレビにインストールしてください
 No results	結果がありません
 No rows of its own · OK → Rows from	独自の行がありません · OK → 行の取得元
 No sensors found	センサーが見つかりません
+No sound then (the card still shows); smoke, gas, a leak and alarms still sound	この時間は音なし（カードは表示）。煙、ガス、水漏れ、警報は鳴ります
 No streaming app on this TV yet	このテレビにはまだストリーミングアプリがありません
 No streaming service's app on this TV yet	このテレビにはまだストリーミングサービスのアプリがありません
+No Stremio app on the TV: Get apps has them	テレビに Stremio アプリがありません。「アプリを入手」にあります
 No TV follows this one now	現在このテレビに従っているテレビはありません
 No TV follows this one yet.	このテレビに従っているテレビはまだありません。
 No YouTube app or SmartTube on this TV	このテレビには YouTube アプリも SmartTube もありません
@@ -1878,6 +1926,8 @@ Not a theme code	テーマコードではありません
 Not allowed yet: press OK, then Always allow on the TV	まだ許可されていません: OK を押してから、テレビで「常に許可」を選んでください
 Not available in this build	このビルドでは利用できません
 Not chosen yet: your Nuvio profile's picture shows (the sliders without one). Add your own from your phone (QR code) or a link	未選択: Nuvio プロフィールの画像が表示されます(ない場合はスライダーのアイコン)。スマートフォン(QR コード)またはリンクから自分の画像を追加できます
+Not found	見つかりません
+not installed, OK installs it	未インストール、OK でインストール
 Not linked	未リンク
 Not needed while Glassio is the TV screensaver	Glassio がテレビのスクリーンセーバーの間は不要です
 Not only the selected one: every icon's glass bends the picture at its rim. More work for the TV	選択中のものだけでなく、すべてのアイコンのガラスが縁で画像を屈折させます。テレビの負荷が増えます
@@ -1891,6 +1941,7 @@ Now the TV uses {n}	テレビは {n} を使用するようになりました
 Now: {n}	現在: {n}
 Nuvio account	Nuvio アカウント
 Nuvio account connected	Nuvio アカウントを接続しました
+Nuvio and its forks, Stremio, SmartTube, Electric Eel and TizenTube, straight from their makers' own pages	Nuvio とそのフォーク、Stremio、SmartTube、Electric Eel、TizenTube を作者のページから直接
 Nuvio and Stremio	Nuvio と Stremio
 Nuvio and Stremio apps	Nuvio と Stremio のアプリ
 Nuvio and Stremio first	Nuvio と Stremio を先に
@@ -1937,6 +1988,7 @@ On the home screen: the catalog titles in a new random order	ホーム画面: �
 On the Inputs icon's page (hold OK on it there to change its icon)	入力アイコンのページ(そこで OK を長押しするとアイコンを変更できます)
 On the screensaver	スクリーンセーバー
 On the Search icon ▼ doesn't open the Library, and ▲ from the search bar doesn't go to the menu	検索アイコンで ▼ を押してもライブラリを開かず、検索バーで ▲ を押してもメニューに移動しません
+on the TV	テレビ上
 On the video screensaver	ビデオのスクリーンセーバーで表示
 On the whole screen	全画面
 On the whole screen, the selected camera's sound plays by itself (cameras that send sound)	全画面では、選択中のカメラの音声が自動的に再生されます(音声を送信するカメラ)
@@ -1989,6 +2041,7 @@ Open titles in	作品を開くアプリ
 Open where it was watched	視聴した場所で開く
 Opening a title	作品を開くとき
 Opening an app	アプリを開くとき
+Opens it: go to its sign-in page (its QR), and Glassio approves the code with	開きます：サインインページ（QR）に進むと、Glassio が次のアカウントでコードを承認します：
 Opens the app switcher (like holding Home)	アプリスイッチャーを開きます(ホーム長押しと同じ)
 Opens the first place	最初の場所で開く
 Opens the menu's Background page	メニューの背景ページを開きます
@@ -2105,11 +2158,13 @@ Put the lights back now	今すぐ照明を元に戻す
 QR code	QR コード
 QR code in Settings' search	設定の検索に QR コードを表示
 Quality	画質
+Quiet hours	おやすみ時間
 RAM, CPU, GPU, storage, IP (the ones on in Look, menu & widgets → TV info)	RAM、CPU、GPU、ストレージ、IP(外観、メニュー、ウィジェット → テレビ情報でオンにしたもの)
 Random order across every catalog, a new mix each time the list loads	すべてのカタログをまたいだランダムな順序。リストを読み込むたびに新しいミックスになります
 Rating	評価
 Rating, year, platform	評価、年、プラットフォーム
 Rating, year, where it streams and genres, as on the carousel	カルーセルと同じく、評価、年、配信先、ジャンルを表示
+Read alerts aloud	通知を読み上げる
 Reading the bridge…	ブリッジを読み取り中…
 Reading the TV's apps…	テレビのアプリを読み取り中…
 Reading what you watch in Nuvio Legacy	Nuvio Legacy での視聴内容を読み取り
@@ -2134,6 +2189,7 @@ Remove it	削除する
 Remove the picture	画像を削除
 Remove the PIN	PIN を削除
 Remove this button	このボタンを削除
+Remove your font	フォントを削除
 Remove {n}?	{n} を削除しますか?
 Replace every setting on this TV?	このテレビのすべての設定を置き換えますか?
 Reset pictures picked per title	作品ごとに選んだ画像をリセット
@@ -2262,6 +2318,8 @@ Shuffle my pictures	マイピクチャをシャッフル
 Shuffle photos	写真をシャッフル
 Shuffle the carousel	カルーセルをシャッフル
 Sideways	横方向
+Sign a Nuvio app in	Nuvio アプリにサインイン
+Sign a Stremio app in	Stremio アプリにサインイン
 Sign in first	先にサインインしてください
 Sign in to Nuvio first (Accounts & profiles)	先に Nuvio にサインインしてください(アカウントとプロフィール)
 Sign in to Nuvio first (Connections)	先に Nuvio にサインインしてください(接続)
@@ -2341,6 +2399,7 @@ Stremio account	Stremio アカウント
 Stremio connected	Stremio に接続しました
 Stremio email	Stremio のメールアドレス
 Stremio for a film	映画は Stremio で
+Stremio or Stremio Origin, with this account: open its sign-in page, Glassio approves its code (TV access). The app gets a session of its own	このアカウントで Stremio または Stremio Origin: サインインページを開くと、Glassio がコードを承認します（TV アクセス）。アプリには専用のセッションが割り当てられます
 Stremio password	Stremio のパスワード
 Stremio takes one exact source from Glassio: your add-ons' sources are listed here by the rules below, or the first that fits plays at once. A series opens its page in Stremio	Stremio は Glassio から特定のソースを 1 つ受け取ります: アドオンのソースを下のルールに従ってここに一覧表示するか、条件に合う最初のソースをすぐに再生します。シリーズは Stremio でページが開きます
 Stremio's sources	Stremio のソース
@@ -2407,6 +2466,7 @@ The button at the top that opens the menu	メニューを開く上部のボタ�
 The button that opens the plugin's own settings	プラグイン自身の設定を開くボタン
 The camera the home screen shows (OK: the next one)	ホーム画面に表示するカメラ(OK: 次のカメラ)
 The cameras filling the screen until Back; the arrows choose one, OK turns its sound on (also: menu → Camera → Whole screen, or a remote button)	戻るを押すまでカメラを画面いっぱいに表示します。矢印でカメラを選び、OK で音声をオンにします(メニュー → カメラ → 全画面、またはリモコンのボタンでも可)
+The card's words in the TV's own voice, after its sound, in Glassio's language	カードの言葉をテレビの声で、音のあとに、Glassio の言語で
 The chips under the title	作品名の下のチップ
 The chosen video	選択したビデオ
 The clock and the settings button hide while you browse, and come back when you go up to them	操作中は時計と設定ボタンが隠れ、上に移動すると再び表示されます
@@ -2419,6 +2479,7 @@ The dock's glass, in its style and the look's colour, as a band behind the icons
 The dock's order, hidden apps, its size and place, and icons you made	ドックの順序、非表示のアプリ、サイズと位置、自作のアイコン
 The dots bar (and the liquid glass drops)	ドットのバー(およびリキッドガラスのしずく)
 The event glassio_command with job: app:<package>, sleep, cameras, widgets, search, recents, closeapp, screensaver… (the remote buttons' jobs). Anyone who can use your Home Assistant can then do these on this TV	job を指定したイベント glassio_command: app:<package>、sleep、cameras、widgets、search、recents、closeapp、screensaver… (リモコンのボタンの動作)。Home Assistant を使える人は誰でも、このテレビでこれらを実行できるようになります
+The face of all of Glassio's writing. Readex Pro also draws Arabic itself; with the others Arabic comes from the TV's own font	Glassio のすべての文字の書体。Readex Pro はアラビア文字も自分で描きます。ほかの書体ではアラビア文字はテレビのフォントになります
 The faces of the actors in the cast line. Those without a photo get their initials	キャストの行に俳優の顔写真を表示します。写真がない場合はイニシャルになります
 The film's poster or the song's artwork with the notification, where the phone draws one (Android, and an iPhone's ordinary notification)	通知に映画のポスターや曲のアートワークを付けます。スマートフォンが画像を表示できる場合のみ（Android と iPhone の通常の通知）
 The folder can't be read	フォルダを読み取れません
@@ -2453,6 +2514,7 @@ The next picture arrow	次の画像へ進む矢印
 The next video, picture or photo now	今すぐ次のビデオ、画像、写真へ
 The notification takes the colour of the film's poster or the song's artwork. An iPhone's Live Activity draws no picture, only an icon and colours	通知が映画のポスターや曲のアートワークの色になります。iPhone の Live Activity は画像を表示せず、アイコンと色のみです
 The Nuvio apps and Stremio on this TV: they can open any title	このテレビの Nuvio アプリと Stremio: どの作品でも開けます
+The official app or a fork, with this account: open its sign-in page, Glassio approves its code (TV access)	公式アプリまたはフォークにこのアカウントで：サインインページを開くと Glassio がコードを承認します（テレビアクセス）
 The official Nuvio app, Nuvio Arc and Re-Shaped don't write that log: connect Trakt (and turn on Trakt in that Nuvio app) and what you pause there shows up here through Trakt.	公式 Nuvio アプリ、Nuvio Arc、Re-Shaped はそのログを書き込みません: Trakt を接続し(その Nuvio アプリでも Trakt をオンにして)、そこで一時停止した作品を Trakt 経由でここに表示します。
 The one for your country; not shown when it has none (needs the TMDB key)	お住まいの国のレーティング。ない場合は表示されません (TMDB キーが必要です)
 The one that turns on when the doorbell rings	ドアベルが鳴ったときにオンになるセンサー
@@ -2515,6 +2577,7 @@ The TV's keyboard takes only the remote: a click on the search or any place to t
 The TV's own idle time, in any app (ADB)	テレビ本体の無操作時間(どのアプリでも有効、ADB)
 The TV's own music	テレビ内の音楽
 The TV's screensaver app (	テレビのスクリーンセーバーアプリ (
+The TV's voice is off: turn on Speech Services by Google in the TV's apps	テレビの声がオフです：テレビのアプリで Speech Services by Google をオンにしてください
 The videos' own sound (YouTube and your own videos have it; most aerial videos have none). Never over a song another app is playing	ビデオ自体の音声(YouTube と自分のビデオにはあり、ほとんどの空撮ビデオにはありません)。他のアプリが曲を再生している間は再生しません
 The videos' own sound, and your music under the screensaver	ビデオ自体の音声と、スクリーンセーバー中のマイミュージック
 The welcome screen: restore, catalogs, accounts and theme	ようこそ画面: 復元、カタログ、アカウント、テーマ
@@ -2607,6 +2670,7 @@ TV	テレビ
 TV access (ADB)	テレビアクセス (ADB)
 TV access (ADB): Continue Watching from Nuvio Legacy, Glassio as the TV screensaver, TV info, inputs and open apps use the TV's own debugging connection. Optional. Turn it on once:	テレビアクセス (ADB): Nuvio Legacy の「続きを見る」、テレビのスクリーンセーバーとしての Glassio、テレビ情報、入力、開いているアプリは、テレビ本体のデバッグ接続を使用します。任意です。一度だけオンにしてください:
 TV access (ADB): Continue Watching from Nuvio Legacy, Glassio as the TV screensaver, TV info, open apps, starting with the TV and silent updates use the TV's own debugging connection. Turn it on once:	テレビアクセス (ADB): Nuvio Legacy の「続きを見る」、テレビのスクリーンセーバーとしての Glassio、テレビ情報、開いているアプリ、テレビと同時に起動、サイレントアップデートは、テレビ本体のデバッグ接続を使用します。一度だけオンにしてください:
+TV access is needed to read the TV's storage: send the font from the phone page instead	テレビのストレージを読むにはテレビアクセスが必要です：スマホのページからフォントを送ってください
 TV info	テレビ情報
 TV info in the menu	メニューにテレビ情報を表示
 TV input	テレビの入力
@@ -2629,7 +2693,7 @@ Until closed	閉じるまで
 Up	上
 Up {n}	上 {n}
 Upcoming titles and next episodes (needs the TMDB key)	公開予定のタイトルと次のエピソード (TMDB キーが必要です)
-Update	アップデート
+Update to	次に更新
 Updates	アップデート
 Updates come from Google Play.	アップデートは Google Play から配信されます。
 Usage access for Recent apps	「最近使ったアプリ」用の使用状況へのアクセス
@@ -2690,6 +2754,7 @@ What you watch in Nuvio Legacy, the official app and forks	Nuvio Legacy、公式
 What you're watching as small cards above the dock, the background left whole. Up from the dock goes to them	視聴中の作品をドックの上に小さなカードで表示し、背景はそのまま残します。ドックで上を押すとカードに移動します
 What's new	新機能
 When changing profile	プロフィール切り替え時
+When each one alerts	それぞれの通知のタイミング
 When Music mode is off	ミュージックモードがオフのとき
 When the TV doesn't let you (restricted setting / greyed out). Needs TV access (ADB)	テレビが許可しない場合(制限付き設定 / グレー表示)。テレビアクセス (ADB) が必要です
 When the TV starts or wakes: ask who is watching, or open one profile straight away	テレビの起動時またはスリープ解除時: 誰が視聴するか確認する、または 1 つのプロフィールをすぐに開く
@@ -2755,6 +2820,7 @@ Your add-ons and the catalogs chosen from them	自分のアドオンと、そこ
 Your background	自分の背景
 Your cameras, the corner camera and multi-view, and the doorbell	カメラ、コーナーカメラとマルチビュー、ドアベル
 Your favourites	お気に入り
+Your font	あなたのフォント
 Your home's devices as widgets, in the menu's Home page and on remote buttons	家のデバイスをウィジェット、メニューのホームページ、リモコンのボタンで操作できます
 Your Jellyfin favourites as a row in the Library	Jellyfin のお気に入りをライブラリの行として表示
 Your links	自分のリンク
@@ -2960,6 +3026,8 @@ The sleep timer could not put the TV to sleep	スリープタイマーでテレ�
 The TV sleeps in a minute (sleep timer)	テレビは 1 分後にスリープします (スリープタイマー)
 TV off	テレビオフ
 Sign-in failed	サインインに失敗しました
+Stremio answered something else	Stremio から想定外の応答がありました
+Stremio gave no session for the app	Stremio からアプリ用のセッションを取得できませんでした
 No account could be synced	同期できたアカウントはありません
 Trakt isn't signed in	Trakt にサインインしていません
 Arabic	アラビア語
@@ -3041,40 +3109,43 @@ Showers	にわか雨
 Snow	雪
 Snow Showers	にわか雪
 Thunderstorm	雷雨
-A settings button and an arrow above the dock, over your photos, your videos and a wallpaper plugin's pictures, in your theme's look. Each one on or off.	写真、ビデオ、壁紙プラグインの画像の上、ドックの上に、設定ボタンと矢印をテーマの外観で表示します。それぞれオン・オフできます。
-A stronger shade gathers under the carousel's writing, in the picture's own colour if you like.	カルーセルの文字の下に濃いシェードが集まり、お好みで画像自体の色にできます。
+A name or a line cut with dots slides by on the selected widget and Settings row.	… で切れた名前や行は、選択中のウィジェットや設定の行で流れて表示されます。
+A Nuvio or Stremio app is signed in with your account in Glassio: no typing. Icon packs install from Change icon too.	Nuvio や Stremio のアプリに Glassio のアカウントでサインイン。入力は不要です。アイコンパックも「アイコンを変更」からインストールできます。
 A ⭐ on GitHub and sharing Glassio with friends keeps it going.	GitHub で ⭐ を付けたり、友だちに Glassio を紹介したりしていただけると、開発の励みになります。
-Also in Glassio 6.1	Glassio 6.1 のその他の新機能
-Buttons over your background	背景の上にボタン
+Alerts when a number goes above or below a limit, or a door stays open; a sound for each kind, its volume, quiet hours, and the alert read aloud.	数値が上限や下限を超えたとき、ドアが開いたままのときにアラート。種類ごとの音、音量、おやすみ時間、アラートの読み上げ。
+Also in Glassio 6.2	Glassio 6.2 のその他の新機能
+Get your apps	アプリを入手
 Glassio is free and open source. Scan the code to see every version, report a problem or ask for a feature.	Glassio は無料のオープンソースです。コードをスキャンすると、すべてのバージョンの確認、問題の報告、機能のリクエストができます。
 Glassio on GitHub	GitHub の Glassio
-Hold OK on them to keep the photo among your favourites.	OK を長押しすると、写真をお気に入りに残せます。
-Menu → Background · Settings → Background & screensaver	メニュー → 背景 · 設定 → 背景とスクリーンセーバー
+More from Home Assistant	Home Assistant がさらに便利に
+New cards: a room (its lights, warmth, an open door), a player with its artwork, low batteries, and your scenes in a row.	新しいカード: 部屋（照明、温度、開いたドア）、アートワーク付きのプレーヤー、残量の少ない電池、シーンを一列に。
+Nuvio and its forks, Stremio, Stremio Origin, SmartTube, Electric Eel and TizenTube, installed and updated straight from their makers' pages.	Nuvio とそのフォーク、Stremio、Stremio Origin、SmartTube、Electric Eel、TizenTube を、作者のページから直接インストール・更新。
 OK  Done	OK  完了
 OK  Next  ▶	OK  次へ  ▶
-Photos and videos straight from a folder on your NAS, PC or home server (WebDAV), or from Home Assistant's media library: nothing to copy to the TV.	NAS、PC、ホームサーバーのフォルダ(WebDAV)や Home Assistant のメディアライブラリから写真とビデオを直接表示。テレビへのコピーは不要です。
-Portrait doorbell cameras keep their shape, and any Nuvio fork opens your titles.	縦向きのドアベルカメラは形を保ち、どの Nuvio フォークでも作品を開けます。
 Press ▶ to see what's new.	▶ を押して新機能を見る。
 Settings → About → What's new	設定 → 情報 → 新機能
-Settings → Background & screensaver → Network folders	設定 → 背景とスクリーンセーバー → ネットワークフォルダ
-Settings → Carousel · Settings → Accounts & profiles → Open titles in	設定 → カルーセル · 設定 → アカウントとプロフィール → 作品を開くアプリ
-Smoother slides: the glass does less work while the carousel moves.	よりなめらかなスライド: カルーセルが動く間、ガラスの処理を減らします。
+Settings → Accounts & profiles → Open titles in	設定 → アカウントとプロフィール → 作品を開くアプリ
+Settings → Look, menu & widgets → Font	設定 → 外観、メニュー、ウィジェット → フォント
+Settings → System → Get apps · Accounts & profiles	設定 → システム → アプリを入手 · アカウントとプロフィール
+Six fonts to choose from, or your own font from the TV's storage or sent from your phone.	6 種類のフォントから選ぶか、テレビのストレージやスマートフォンから送った自分のフォントを使えます。
 Something wrong? Settings → About → Report a problem.	問題がありますか?設定 → 情報 → 問題を報告。
-Their pictures as the background, their videos with your own videos for the background and the screensaver.	その画像を背景に、そのビデオを自分のビデオと一緒に背景とスクリーンセーバーで使えます。
-Welcome to Glassio 6.1	Glassio 6.1 へようこそ
+Stremio Origin can open your titles, and Recent apps shows the apps you used when none are open (#151).	Stremio Origin で作品を開けます。何も開いていないとき、最近使ったアプリには使ったアプリが表示されます（#151）。
+Text size makes all of Glassio's writing bigger or smaller, and Bold text works with your font too.	テキストサイズで Glassio のすべての文字を大きくも小さくもでき、太字は自分のフォントでも使えます。
+Welcome to Glassio 6.2	Glassio 6.2 へようこそ
 What's new in this version, page by page. Your setup stays as it is: each new thing is a choice.	このバージョンの新機能を 1 ページずつ紹介します。今の設定はそのままです：新しい機能はどれも選べるものです。
-Your network folders	ネットワークフォルダ
+Widget store → Home Assistant · Settings → Smart home → Alerts and cards	ウィジェットストア → Home Assistant · 設定 → スマートホーム → アラートとカード
+Your font, your size	フォントとサイズを自由に
 (not there yet: a plain ground)	(まだありません: 無地の背景)
 12 hours	12 時間
 24 hours	24 時間
 A clock with hands, here or in another city	針のある時計(現在地または別の都市)
 A few words	ひとこと
 A few words of your own · OK writes them	自分のひとこと · OK で入力
-A light, a switch, the thermostat, a sensor… live on its card	照明、スイッチ、サーモスタット、センサーなどをカードにライブ表示
 A rally against Glassio · ◀ ▶ move your bat	Glassio とのラリー · ◀ ▶ でラケットを動かす
 A verse of the Quran, a hadith or a quote, a new one each day · OK: the next one	コーランの一節、ハディース、または名言を毎日 1 つ · OK: 次へ
 All the lights off, again on	すべての照明をオフ、もう一度でオン
 Another device	別のデバイス
+Another room	別の部屋
 Apps in the widget	ウィジェット内のアプリ
 Apps of your choice, opened from here	選んだアプリをここから開く
 Arrange	配置
@@ -3085,6 +3156,7 @@ As phones list it. Empty: the network this TV is on	スマートフォンに表�
 Aurora	オーロラ
 Back to the home screen (unpins the board)	ホーム画面に戻る(ボードの固定を解除)
 Baghdad	バグダッド
+Batteries under this count as low	これ未満のバッテリーを残量少とみなします
 Behind your widgets: the wallpaper, or a picture of your own	ウィジェットの背後: 壁紙、または自分の画像
 Beijing	北京
 Best	ベスト
@@ -3151,6 +3223,7 @@ Letters	文字
 Level	レベル
 London	ロンドン
 Los Angeles	ロサンゼルス
+Low under	残量少の基準
 Medium	ふつう
 Memory	神経衰弱
 Midnight	ミッドナイト
@@ -3274,6 +3347,7 @@ Week starts on	週の開始日
 Well done	お見事
 What is behind the home screen and what comes next · OK shows the next one	ホーム画面の背後にあるものと次に来るもの · OK で次を表示
 Which camera	カメラの選択
+Which scenes are on the card	カードに表示するシーン
 Wi-Fi name	Wi-Fi の名前
 Wi-Fi password	Wi-Fi のパスワード
 Wide, Large and Big sizes	ワイド、大、特大サイズ
@@ -3315,17 +3389,47 @@ Updated just now	たった今更新
 Updated {n} min ago	{n} 分前に更新
 Updated … ago	… 前に更新
 Your own key, kept on this TV only	あなた自身のキー。このテレビ内にのみ保存されます
+5 min	5 分
+A device	デバイス
+A device, a room, a player, the batteries, your scenes… live on their cards	デバイス、部屋、プレーヤー、バッテリー、シーン…をカードでリアルタイムに
+A light, a switch, the thermostat, a sensor…	照明、スイッチ、サーモスタット、センサー…
+A number	数値
+A number, please	数値を入力してください
+A player	プレーヤー
+A room	部屋
+Above	上回る
+Above a number	数値を上回る
+Add the card	カードを追加
+All above {n}%	すべて{n}%以上
 Asking Home Assistant…	Home Assistant に問い合わせ中…
+Batteries	バッテリー
+Below	下回る
+Below a number	数値を下回る
 Brighter	明るく
+Cards	カード
+Choose the devices first	先にデバイスを選んでください
 Cooler	涼しく
 Dimmer	暗く
 Faster	速く
 From warm to cool	暖色から寒色へ
+Home Assistant has no batteries to show	Home Assistant に表示できるバッテリーがありません
 Home Assistant has no devices to show	Home Assistant に表示できるデバイスがありません
+Home Assistant has no media players	Home Assistant にメディアプレーヤーがありません
+Home Assistant has no rooms: give your devices an area there	Home Assistant に部屋がありません：デバイスにエリアを設定してください
+Home Assistant has no scenes	Home Assistant にシーンがありません
+How many lights are on, the warmth and humidity, a door left open; OK turns its lights off or on	点灯中の照明の数、温度と湿度、開いたままのドア。OKで照明をオフ／オン
+Just now	たった今
 Less	減らす
 Louder	音量を上げる
+Low	少
+Low batteries	バッテリー残量少
 More	増やす
+OK: lights off	OK：照明オフ
+OK: lights on	OK：照明オン
 On / off	オン / オフ
+Once each time it goes over it	上回るたびに1回
+Once each time it goes under it	下回るたびに1回
+Open for {n} min	{n}分間開いています
 Opens the lock now	今すぐ解錠します
 Other	その他
 Play / pause	再生 / 一時停止
@@ -3333,11 +3437,19 @@ Previous	前へ
 Quieter	音量を下げる
 Run it	実行
 Slower	遅く
+The devices whose battery is low, the lowest first	バッテリー残量が少ないデバイス（少ない順）
+This one alerts when it changes	変化したときに通知します
 This one only shows something	これは表示のみです
+Tick a scene first	先にシーンを選んでください
+Tick them, then add the card	選んでからカードを追加
+Use them	これを使う
 Warmer	暖かく
+What plays, with its picture; OK plays or pauses, then ◀ ▶ the tracks and ▲ ▼ the volume	再生中の内容と画像。OKで再生／一時停止、◀ ▶で曲、▲ ▼で音量
+When it changes	変化したとき
+When it opens	開いたとき
+Your scenes as a row of buttons on one card: OK, then ◀ ▶ to one and OK	シーンを1枚のカードのボタン列に：OK、◀ ▶で選んでOK
 10 min before	10 分前
 15 min before	15 分前
-5 min	5 分
 5 min before	5 分前
 A note in the corner, over any app	どのアプリの上にも、画面の隅に通知を表示
 A test alert ·	テスト通知 ·

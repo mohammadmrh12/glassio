@@ -78,6 +78,7 @@ object ThemeCode {
         "focusInk", "bgClockAnalog", "bgClockAnalogPos",
         "waterBlur", "iconRefract", "glassSheen", "tilesPanel",
         "shadeStrength", "shadeTint", "heroLayout", "comfyStyle", "comfyPos", "comfySynopsis", "heroCast", "heroCastPhotos", "heroServices",
+        "fontFace", "textSize",
     )
     /** **Only ever added to at the end**, like [TABLE]: the text values a look usually has. */
     internal val WORDS = listOf(
@@ -86,6 +87,7 @@ object ThemeCode {
         "circle", "burgundy", "green", "purple", "black", "charcoal", "cream", "red", "rose", "pink", "orange", "brown", "gold", "yellow", "lime", "forest", "teal",
         "petrol", "sky", "blue", "navy", "indigo", "picture", "sliders", "hello", "dots", "line", "pill", "numbers",
         "compact", "comfortable", "full", "backdrop", "tl", "cl", "bl", "tr", "cr", "br", "rotate", "grouped", "each", "2", "4", "8",
+        "inter", "manrope", "dmsans", "outfit", "figtree", "readex",
     )
     private const val ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 

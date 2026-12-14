@@ -76,7 +76,13 @@ import kotlin.math.roundToInt
 
 private sealed interface SRow
 private class Toggle(val title: String, val desc: String, val get: () -> Boolean, val set: (Boolean) -> Unit) : SRow
-private class Adjust(val title: String, val desc: String, val value: () -> String, val step: (Int) -> Unit) : SRow
+/** True while Settings' search reads every page's rows: no page asks the network then. */
+private val LocalWalking = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+private class Adjust(val title: String, val desc: String, val value: () -> String, val step: (Int) -> Unit) : SRow {
+    /** What the OK that ends the choosing does besides (*Open titles in*: get the chosen app). */
+    var done: (() -> Unit)? = null
+}
 /** [ok]: true shows the value in green with a check mark (set and working), false in red. */
 /** [sub]: the page this row opens (the search and Changed look into it too). */
 private class Act(val title: String, val desc: String, val value: String = "", val ok: Boolean? = null, val sub: SubPage? = null, val onClick: () -> Unit) : SRow
@@ -103,6 +109,8 @@ private fun norm(t: String) = t.trim().removePrefix("→").trim().trimStart('·'
  * A new version's list replaces the last one's.
  */
 private val NEW_IN = mapOf(
+    "6.2.0" to listOf("Font", "Your font", "Text size", "Get apps", "  · Sign a Nuvio app in", "  · Sign a Stremio app in",
+        "  · When each one alerts", "Alert volume", "Quiet hours", "Read alerts aloud"),
     "6.1.0" to listOf("Network folders", "Buttons over the background", "  · Settings button", "  · Next arrow", "  · The plugin's settings button", "  · The next picture arrow"),
     "6.0.0" to listOf("Link Home Assistant", "Devices", "Alerts and cards", "This TV in Home Assistant", "What plays, on your phone", "Layout", "Comfortable's look",
         "  · Shade strength", "  · Shade colour", "Wallpaper plugins"),
@@ -216,6 +224,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
     val traktCode by app.cw.traktCode.collectAsState()
     val syncStatus by app.sync.status.collectAsState()
     val packState by com.glasslauncher.tv.data.IconPackStore.status.collectAsState()
+    val getState by com.glasslauncher.tv.data.AppSources.status.collectAsState()
     val nuvioUrl by app.library.nuvioUrl.collectAsState()
     // The QR dialog closes when this turns null (sign-in finished); the Nuvio code is in the QR itself.
     val nuvioShort = remember { kotlinx.coroutines.flow.MutableStateFlow<String?>(null) }
@@ -337,6 +346,55 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
     fun keepRowAt(i: Int) { hold(); rowAfter.value = i.coerceAtLeast(0) }
     /** A row that opens a list: its count on the right. */
     fun more(n: Any) = "${com.glasslauncher.tv.data.I18n.tr(n.toString())}  ›"
+    /** The apps Glassio gets from their own pages (System, and Accounts & profiles under *Open titles in*). */
+    fun getAppsRow(): SRow = pageRow("Get apps", "Nuvio and its forks, Stremio, SmartTube, Electric Eel and TizenTube, straight from their makers' own pages",
+        more(com.glasslauncher.tv.data.AppSources.SOURCES.size), sp = SubPage("Get apps") {
+            val doing by com.glasslauncher.tv.data.AppSources.status.collectAsState()
+            // (Read so the rows follow an app installed or removed meanwhile, here or elsewhere.)
+            val appsNow by app.apps.apps.collectAsState()
+            val rev = remember { androidx.compose.runtime.mutableIntStateOf(0) }
+            val walking = LocalWalking.current
+            val rels by produceState<Map<String, com.glasslauncher.tv.data.AppSources.Release?>?>(null, rev.intValue) {
+                if (!walking) value = kotlinx.coroutines.withContext(Dispatchers.IO) { com.glasslauncher.tv.data.AppSources.releaseAll(ctx) }
+            }
+            buildList {
+                com.glasslauncher.tv.data.AppSources.SOURCES.forEach { src ->
+                    val have = appsNow.let { com.glasslauncher.tv.data.AppSources.version(ctx, src.pkg) }
+                    val fromPlay = have == null && src.alt.any { com.glasslauncher.tv.data.AppSources.version(ctx, it) != null }
+                    val rel = rels?.get(src.pkg)
+                    val now = doing[src.pkg]
+                    val busy = now != null && !now.startsWith("Failed")
+                    val value = when {
+                        busy -> "…"
+                        fromPlay -> "Installed from Google Play"
+                        rels == null -> if (have != null) "Installed" else ""
+                        rel == null -> if (have != null) "Installed" else "Not found"
+                        have == null -> "Install " + rel.version
+                        com.glasslauncher.tv.data.AppSources.same(have, rel.version) -> "Up to date"
+                        else -> "Update to " + rel.version
+                    }
+                    val desc = now ?: (src.about + (have?.let { " · on the TV " + it } ?: "") + " · " + src.site)
+                    add(Act(src.name, desc, value, ok = if (have != null && rel != null && com.glasslauncher.tv.data.AppSources.same(have, rel.version)) true else null) {
+                        if (busy) return@Act
+                        // (Nothing to get: up to date, or the same app from Google Play. Stremio's page builds are behind Play's.)
+                        if (fromPlay) { toast(ctx, "${src.name} is on the TV from Google Play"); return@Act }
+                        if (have != null && rel != null && com.glasslauncher.tv.data.AppSources.same(have, rel.version)) { toast(ctx, "${src.name} is up to date"); return@Act }
+                        scope.launch(Dispatchers.IO) {
+                            com.glasslauncher.tv.data.AppSources.install(ctx, src) { f -> app.updater.installWithPackageInstaller(f, own = false) }
+                            app.apps.reload()
+                            if (com.glasslauncher.tv.data.AppSources.version(ctx, src.pkg) != have) {
+                                toast(ctx, "${src.name} is on the TV now")
+                                // (A Nuvio app new on the TV: signed in with this TV's Nuvio account right away.)
+                                com.glasslauncher.tv.data.AppSignIn.afterInstall(app, src.pkg, src.name, have == null) { line -> toast(ctx, line) }
+                            }
+                            kotlinx.coroutines.withContext(Dispatchers.Main) { rev.intValue++ }
+                        }
+                    })
+                }
+                add(Note("Each app comes from its maker's own page (GitHub, Stremio's site), the newest release for this TV's processor. Glassio checks nothing inside them: they are their makers' apps. With TV access they install by themselves, else Android asks first."))
+            }
+        })
+
     val weatherFound by app.weather.found.collectAsState()
     // The Hue pages read the bridge again when this changes (connected, forgotten).
     val hueRev = remember { androidx.compose.runtime.mutableIntStateOf(0) }
@@ -584,6 +642,21 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                         }
                     }
                 })
+                // (Signed in here: a Nuvio app on the TV signed in with the same account, its code approved by Glassio.)
+                if (!com.glasslauncher.tv.data.Store.PLAY && nv.connected) add(Act("  · Sign a Nuvio app in", "The official app or a fork, with this account: open its sign-in page, Glassio approves its code (TV access)",
+                    if (com.glasslauncher.tv.data.AppSignIn.busy) "…" else "") {
+                    val apps = (NuvioLaunch.TARGETS.filterKeys { it != "stremio" && it != "origin" }.map { (k, _) -> NuvioLaunch.pkgOf(ctx, k) to (NuvioLaunch.NAMES[k] ?: k) } +
+                        listOfNotNull(NuvioLaunch.forkPkg(ctx)?.let { it to NuvioLaunch.forkName(ctx) }))
+                        .distinctBy { it.first }.filter { (p, _) -> com.glasslauncher.tv.data.AppSources.version(ctx, p) != null }
+                    if (apps.isEmpty()) toast(ctx, "No Nuvio app on the TV: Get apps has them")
+                    else dialog = PickDialog("Sign a Nuvio app in", "Opens it: go to its sign-in page (its QR), and Glassio approves the code with " + nv.email, apps.map { (p, n) ->
+                        // (A fork Glassio has no name for shows its package: any app may take nuvio:// links and name itself.)
+                        PickRow(n, if (p in NuvioLaunch.TARGETS.values) "" else p, { "" }) {
+                            dialog = null
+                            com.glasslauncher.tv.data.AppSignIn.start(app, p, n) { line -> toast(ctx, line) }
+                        }
+                    }, st.menuStyle)
+                })
                 // A self-hosted Nuvio backend (its own Supabase project): address, anon key, TV sign-in page.
                 add(Act("  · Nuvio server", "Your own Nuvio backend, if you host one. Easier to type on the phone page", if (nv.custom) hostOf(nv.server) else "Official") {
                     dialog = TextEntry("Nuvio server address (empty: the official one)", nv.server, "https://your-project.supabase.co") { url ->
@@ -601,13 +674,33 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     fun nameOf(t: String) = if (t == "fork") NuvioLaunch.forkName(ctx) else NuvioLaunch.NAMES[t] ?: "Auto"
                     val r = NuvioLaunch.resolve(ctx, st)
                     val here = if (r == "fork") NuvioLaunch.forkPkg(ctx) != null else NuvioLaunch.has(ctx, r)
+                    // (Chosen and not on the TV: OK gets it from its own page, the download shown here.)
+                    val src = if (com.glasslauncher.tv.data.Store.PLAY) null else com.glasslauncher.tv.data.AppSources.SOURCES.firstOrNull { it.pkg == NuvioLaunch.TARGETS[st.nuvioTarget] }
+                    getState[src?.pkg]?.let { return@Adjust nameOf(st.nuvioTarget) + " · " + it }
                     when {
                         st.nuvioTarget == "auto" -> "Auto · " + (if (here) nameOf(r) else "none installed")
-                        st.nuvioTarget != r -> nameOf(st.nuvioTarget) + " (not installed) · " + nameOf(r)
-                        !here -> nameOf(r) + " (not installed)"
+                        // (Only the app chosen: the one used meanwhile, after it, read as part of the choice: his photo.)
+                        st.nuvioTarget != r -> nameOf(st.nuvioTarget) + (if (src != null) " · not installed, OK installs it" else " (not installed)")
+                        !here -> nameOf(r) + (if (src != null) " · not installed, OK installs it" else " (not installed)")
                         else -> nameOf(r)
                     }
-                }, { st.nuvioTarget = cycle(listOf("auto") + NuvioLaunch.TARGETS.keys + (if (NuvioLaunch.forkPkg(ctx) != null) listOf("fork") else emptyList()), st.nuvioTarget, it) }))
+                }, { st.nuvioTarget = cycle(listOf("auto") + NuvioLaunch.TARGETS.keys + (if (NuvioLaunch.forkPkg(ctx) != null) listOf("fork") else emptyList()), st.nuvioTarget, it) }
+                ).apply { done = done@{
+                    if (com.glasslauncher.tv.data.Store.PLAY) return@done
+                    val pkg = NuvioLaunch.TARGETS[st.nuvioTarget] ?: return@done
+                    val src = com.glasslauncher.tv.data.AppSources.SOURCES.firstOrNull { it.pkg == pkg } ?: return@done
+                    if (NuvioLaunch.has(ctx, st.nuvioTarget)) return@done
+                    scope.launch(Dispatchers.IO) {
+                        com.glasslauncher.tv.data.AppSources.install(ctx, src) { f -> app.updater.installWithPackageInstaller(f, own = false) }
+                        app.apps.reload()
+                        if (com.glasslauncher.tv.data.AppSources.version(ctx, pkg) != null) {
+                            toast(ctx, "${src.name} is on the TV now")
+                            com.glasslauncher.tv.data.AppSignIn.afterInstall(app, pkg, src.name, true) { line -> toast(ctx, line) }
+                        }
+                        kotlinx.coroutines.withContext(Dispatchers.Main) { tvRev.intValue++ }
+                    }
+                } })
+                if (!com.glasslauncher.tv.data.Store.PLAY) add(getAppsRow())
 
                 add(Note("Other accounts"))
                 val sm = app.cw.stremio
@@ -622,6 +715,19 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     })
                 } else {
                     add(Act("Stremio account", "Signed in" + sm.email.takeIf { it.isNotBlank() }?.let { " as $it" }.orEmpty(), "Sign out", ok = true) { signOutAsk("Stremio") { sm.signOut(); tvRev.intValue++; toast(ctx, "Signed out of Stremio") } })
+                    // (Signed in here: a Stremio app on the TV signed in with the same account, its QR's code approved by Glassio.)
+                    if (!com.glasslauncher.tv.data.Store.PLAY) add(Act("  · Sign a Stremio app in", "Stremio or Stremio Origin, with this account: open its sign-in page, Glassio approves its code (TV access). The app gets a session of its own",
+                        if (com.glasslauncher.tv.data.AppSignIn.busy) "…" else "") {
+                        val apps = com.glasslauncher.tv.data.AppSignIn.STREMIO_APPS.mapNotNull { p ->
+                            com.glasslauncher.tv.data.AppSources.version(ctx, p)?.let { p to (com.glasslauncher.tv.data.AppSources.SOURCES.firstOrNull { it.pkg == p }?.name ?: p) } }
+                        if (apps.isEmpty()) toast(ctx, "No Stremio app on the TV: Get apps has them")
+                        else dialog = PickDialog("Sign a Stremio app in", "Opens it: go to its sign-in page (its QR), and Glassio approves the code with " + sm.email, apps.map { (p, n) ->
+                            PickRow(n, "", { "" }) {
+                                dialog = null
+                                com.glasslauncher.tv.data.AppSignIn.start(app, p, n) { line -> toast(ctx, line) }
+                            }
+                        }, st.menuStyle)
+                    })
                 }
                 val trakt = app.cw.trakt
                 if (trakt.available) {
@@ -1276,16 +1382,22 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 // Packs installed straight from their own pages (GitHub, F-Droid): Install, then pick it under Icon pack.
                 if (!com.glasslauncher.tv.data.Store.PLAY) add(pageRow("  · Install an icon pack", "Straight from the packs' own pages (GitHub, F-Droid)", more(com.glasslauncher.tv.data.IconPackStore.PACKS.size), sp = SubPage("Install an icon pack") {
                         tvRev.intValue
+                        val walking = LocalWalking.current
+                        val packRels by produceState<Map<String, com.glasslauncher.tv.data.AppSources.Release?>?>(null, tvRev.intValue) {
+                            if (!walking) value = kotlinx.coroutines.withContext(Dispatchers.IO) { com.glasslauncher.tv.data.IconPackStore.latestAll(ctx) }
+                        }
                         buildList {
                             com.glasslauncher.tv.data.IconPackStore.PACKS.forEach { p ->
                                 val have = com.glasslauncher.tv.data.IconPackStore.installed(ctx, p.pkg)
                                 val doing = packState[p.pkg]
-                                add(Act(p.name, doing ?: p.about, if (doing != null && !doing.startsWith("Failed")) "…" else if (have) "Update" else "Install", ok = if (have) true else null) {
+                                val current = have && com.glasslauncher.tv.data.IconPackStore.upToDate(ctx, p, packRels?.get(p.pkg))
+                                add(Act(p.name, doing ?: p.about, if (doing != null && !doing.startsWith("Failed")) "…" else if (current) "Up to date" else if (have && packRels == null) "Installed" else if (have) "Update" else "Install", ok = if (have) true else null) {
+                                    if (current) { toast(ctx, "${p.name} is up to date"); return@Act }
                                     scope.launch(Dispatchers.IO) {
-                                        com.glasslauncher.tv.data.IconPackStore.install(ctx, p) { f -> app.updater.installWithPackageInstaller(f, own = false) }
+                                        val r = com.glasslauncher.tv.data.IconPackStore.install(ctx, p) { f -> app.updater.installWithPackageInstaller(f, own = false) }
                                         app.packs.forget()
                                         SettingsCache.packs.value = runCatching { app.packs.installed() }.getOrDefault(SettingsCache.packs.value.orEmpty())
-                                        if (com.glasslauncher.tv.data.IconPackStore.installed(ctx, p.pkg)) toast(ctx, "${p.name} installed: choose it under Icon pack")
+                                        if (r == true) toast(ctx, if (have) "${p.name} updated" else "${p.name} installed: choose it under Icon pack")
                                         tvRev.intValue++
                                     }
                                 })
@@ -1383,6 +1495,29 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 add(Adjust("Corner radius", "Dock and app tiles (0 = square)", { "${st.cornerRadius}" }, { st.cornerRadius += it * 2 }))
                 add(Toggle("Sharp corners", "The menu, the dock and the icons with square corners", { st.squareCorners }, { st.squareCorners = it }))
                 add(Toggle("Bold text", "All of Glassio's writing a step bolder", { st.boldText }, { st.boldText = it; TextLook.bold.value = it }))
+                add(Act("Font", "The face of all of Glassio's writing. Readex Pro also draws Arabic itself; with the others Arabic comes from the TV's own font",
+                    Faces.name(st.fontFace)) { st.fontFace = Faces.next(st.fontFace) })
+                run {
+                    val fontApp = ctx.applicationContext as com.glasslauncher.tv.GlassApp
+                    val F = com.glasslauncher.tv.data.OwnFont
+                    val hasOwn = Faces.rev.intValue >= 0 && F.file(ctx).isFile
+                    add(Act("Your font", "A .ttf or .otf file: from the TV's Download folder or a USB drive (TV access), or sent from the phone page",
+                        if (hasOwn) (if (st.fontFace == Faces.OWN) "In use" else "Saved") else "") {
+                        scope.launch(Dispatchers.IO) {
+                            val found = F.onTv(fontApp)
+                            kotlinx.coroutines.withContext(Dispatchers.Main) {
+                                val list = found.getOrNull()
+                                if (list == null) toast(ctx, "TV access is needed to read the TV's storage: send the font from the phone page instead")
+                                else if (list.isEmpty()) toast(ctx, "No .ttf or .otf file in Download, Fonts or on a USB drive: send it from the phone page instead")
+                                else dialog = PickDialog("Your font", "Font files on the TV", list.map { path ->
+                                    PickRow(path.substringAfterLast('/'), path.substringBeforeLast('/'), { "" }) { io { F.fromTv(fontApp, path) } }
+                                }, st.menuStyle)
+                            }
+                        }
+                    })
+                    if (hasOwn) add(Act("Remove your font", "Glassio goes back to Inter if it was in use", "") { F.remove(fontApp) })
+                }
+                add(Adjust("Text size", "All of Glassio's writing larger or smaller", { "${st.textSize}%" }, { st.textSize += it * 5 }))
                 add(Act("Switch colour", "The colour of the switches in Settings, and of a row while you change it", SETTINGS_ACCENTS[st.settingsAccent]?.first ?: "Burgundy") {
                     dialog = ThumbDialog("Switch colour", SETTINGS_ACCENTS.map { (k, v) -> ThumbItem(v.first, if (k == "burgundy") "Default" else "", HueArt.swatch(v.second), checked = k == st.settingsAccent) { st.settingsAccent = k } })
                 })
@@ -2609,7 +2744,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                             })
                         }
                     }))
-                    add(pageRow("Alerts and cards", "A card on the TV when a device changes, or when Home Assistant sends one", more(if (st.haAlertsOn) 6 else 2), sp = SubPage("Alerts and cards") {
+                    add(pageRow("Alerts and cards", "A card on the TV when a device changes, or when Home Assistant sends one", more(if (st.haAlertsOn) 10 else 6), sp = SubPage("Alerts and cards") {
                         buildList {
                             val set = net.ready(app)
                             add(Toggle("Alerts", "A card over any app when a device you choose changes: a door opens, motion, a leak, someone comes home", { st.haAlertsOn }, { st.haAlertsOn = it; net.restart() }))
@@ -2621,12 +2756,24 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                         net.restart(); net.start(app); tvRev.intValue++
                                     }
                                 })
+                                add(Act("  · When each one alerts", "A number above or below a value (a battery below 20 % unless you set it), a door, window or lock left open for some minutes",
+                                    "${st.haAlerts.size}  ›") { haAlertRules(app, { dialog = it }) })
                                 add(Adjust("  · On screen for", "", { "${st.haAlertSec} s" }, { st.haAlertSec = st.haAlertSec + it * 5 }))
                                 add(Toggle("  · Sound", "A short chime with the card", { st.haAlertChime }, { st.haAlertChime = it }))
                                 add(Act("  · Test an alert", "") { net.testAlert(app) })
                             }
-                            add(Toggle("Cards from Home Assistant", "An automation fires the event glassio_notify with a title and a message (seconds, camera and tv are optional): the card shows over any app",
+                            add(Toggle("Cards from Home Assistant", "An automation fires the event glassio_notify with a title and a message (seconds, camera and tv are optional; sound: doorbell, door, motion, arrive, alarm, notify or none): the card shows over any app",
                                 { st.haNotify }, { st.haNotify = it; net.restart(); net.start(app) }))
+                            add(Note("Every alert's sound"))
+                            add(Adjust("Alert volume", "Every alert's sound: Home Assistant's, the doorbell's, matches and prayer times", { "${st.haAlertVolume}%" }, { st.haAlertVolume = st.haAlertVolume + it * 10; com.glasslauncher.tv.Chime.sample(app) }))
+                            add(Act("Quiet hours", "No sound then (the card still shows); smoke, gas, a leak and alarms still sound",
+                                st.haAlertQuiet.takeIf { it != "off" }?.split('-')?.joinToString(" – ") { "$it:00" } ?: "Off") {
+                                val l = listOf("off", "22-7", "23-7", "0-7", "0-8"); st.haAlertQuiet = l[(l.indexOf(st.haAlertQuiet) + 1).mod(l.size)] })
+                            add(Toggle("Read alerts aloud", "The card's words in the TV's own voice, after its sound, in Glassio's language", { st.haAlertSpeak }, {
+                                st.haAlertSpeak = it
+                                if (it && !com.glasslauncher.tv.Chime.hasVoice(app)) toast(ctx, "The TV's voice is off: turn on Speech Services by Google in the TV's apps") }))
+                            add(Act("Hear the sounds", "Each kind once: notification, doorbell, door, motion, someone home, alarm") {
+                                com.glasslauncher.tv.data.Bg.io("glass-chime-all") { com.glasslauncher.tv.Chime.KINDS.forEach { k -> com.glasslauncher.tv.Chime.play(app, k, test = true); Thread.sleep(1_900) } } })
                         }
                     }))
                     add(pageRow("This TV in Home Assistant", "The TV as a device there, commands from Home Assistant, and its remote", more(if (st.haDash) 6 else 5), sp = SubPage("This TV in Home Assistant") {
@@ -3161,6 +3308,8 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                             }
                         }
                     }))
+                // (Apps from their own GitHub releases: the Nuvio apps and the YouTube clients.)
+                if (!com.glasslauncher.tv.data.Store.PLAY) add(getAppsRow())
                 if (!com.glasslauncher.tv.data.Store.PLAY) add(pageRow("Unneeded apps", "Turn off the TV's apps that only send reports, show ads or install other apps. Nothing is removed: a switch turns each back on",
                     more("Apps"), sp = SubPage("Unneeded apps") {
                         val rev = remember { androidx.compose.runtime.mutableIntStateOf(0) }
@@ -3336,7 +3485,10 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
     }
     @Composable fun walkAll(): List<Found> {
         val out = ArrayList<Found>()
-        categories.forEachIndexed { ci, c -> if (c.kind == Kind.Rows) androidx.compose.runtime.key(ci) { walkInto(ci, emptyList(), c.rows(), out) } }
+        // (A walk composes every page once to read its rows: pages that ask the network (GitHub's releases) don't, then.)
+        androidx.compose.runtime.CompositionLocalProvider(LocalWalking provides true) {
+            categories.forEachIndexed { ci, c -> if (c.kind == Kind.Rows) androidx.compose.runtime.key(ci) { walkInto(ci, emptyList(), c.rows(), out) } }
+        }
         return out
     }
     // The walk is kept until a setting (or a list rows are made from) changes: it was done again at every
@@ -3716,7 +3868,7 @@ private fun RowView(row: SRow, s: Float, app: GlassApp, onApp: (AppEntry) -> Uni
                     else -> false
                 }
             // (Only a focus really lost ends editing: Compose reports "not focused" once as the row is made.)
-            }, onFocus = { if (it) hadFocus = true else if (hadFocus) editing = false }, onClick = { editing = !editing; AdjustEdit.at = 0L }) { f ->
+            }, onFocus = { if (it) hadFocus = true else if (hadFocus) editing = false }, onClick = { if (editing) row.done?.invoke(); editing = !editing; AdjustEdit.at = 0L }) { f ->
                 Label(row.title, if (editing) "◀ ▶ to change · OK when done" else row.desc, s, Modifier.weight(1f))
                 val ink = LocalInk.current
                 if (editing) Text("‹  ${com.glasslauncher.tv.data.I18n.tr(row.value())}  ›", color = Color.White, fontSize = (13.5f * s).sp, fontWeight = FontWeight.SemiBold)
@@ -3763,19 +3915,25 @@ private fun RowView(row: SRow, s: Float, app: GlassApp, onApp: (AppEntry) -> Uni
 @Composable
 private fun Label(title: String, desc: String, s: Float, modifier: Modifier) {
     val ink = LocalInk.current
+    // (A title or description cut with "…" slides by on the selected row, twice, as a widget's name does: his photo.)
+    val sel = LocalRowSelected.current
     Column(modifier.padding(end = (10 * s).dp)) {
         val isNew = !title.trim().startsWith("→") && norm(title) in LocalNew.current.titles
-        if (!isNew) Text(com.glasslauncher.tv.data.I18n.tr(title), color = ink, fontSize = (14 * s).sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // (Medium: the weight every other text has from GlassType; Regular goes soft on a TV scaled to 4K.)
+        if (!isNew) WidgetName(com.glasslauncher.tv.data.I18n.tr(title), ink, (14 * s).sp, weight = FontWeight.Medium, selected = sel)
         else Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(com.glasslauncher.tv.data.I18n.tr(title), color = ink, fontSize = (14 * s).sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+            WidgetName(com.glasslauncher.tv.data.I18n.tr(title), ink, (14 * s).sp, Modifier.weight(1f, fill = false), weight = FontWeight.Medium, selected = sel)
             Spacer(Modifier.width((7 * s).dp))
             // A small mark: a setting this version added, not used yet.
             Text(com.glasslauncher.tv.data.I18n.tr("New"), color = Color.White, fontSize = (9.5f * s).sp, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0xFF0A84FF)).padding(horizontal = (6 * s).dp, vertical = (1 * s).dp))
         }
-        if (desc.isNotBlank()) Text(desc, color = ink.copy(alpha = 0.5f), fontSize = (10.5f * s).sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (desc.isNotBlank()) WidgetName(com.glasslauncher.tv.data.I18n.tr(desc), ink.copy(alpha = 0.5f), (10.5f * s).sp, weight = FontWeight.Medium, selected = sel)
     }
 }
+
+/** The row this is drawn in is selected (and not being changed): its cut words slide by. */
+private val LocalRowSelected = androidx.compose.runtime.compositionLocalOf { false }
 
 @Composable
 private fun Frame(
@@ -3808,7 +3966,8 @@ private fun Frame(
                 .padding(horizontal = (14 * s).dp, vertical = (10 * s).dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            androidx.compose.runtime.CompositionLocalProvider(LocalInk provides if (focused && !editing) Color(0xFF111114) else Color.White) { content(focused) }
+            androidx.compose.runtime.CompositionLocalProvider(LocalInk provides if (focused && !editing) Color(0xFF111114) else Color.White,
+                LocalRowSelected provides (focused && !editing)) { content(focused) }
         }
         // A hairline between the rows of a group (not over the selected row).
         if ((pos == 2 || pos == 3) && !focused) Box(Modifier.align(Alignment.TopStart).padding(start = (14 * s).dp).fillMaxWidth().height(0.6.dp).background(Color.White.copy(alpha = 0.12f)))

@@ -1072,6 +1072,18 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                         // An animation as an app opens (#57).
                         add(Line("Opening an app", LaunchFx.label(st.launchFx), dot(st.launchFx != "none")) { st.launchFx = nextOf(LaunchFx.STYLES.map { it.first }, st.launchFx) })
                         add(Line("Bold text", if (st.boldText) "On" else "Off", dot(st.boldText)) { st.boldText = !st.boldText; TextLook.bold.value = st.boldText })
+                        add(Line("Font", Faces.name(st.fontFace), { c ->
+                            // (A letter A: two strokes and its bar.)
+                            val w = size.minDimension; val st2 = androidx.compose.ui.graphics.drawscope.Stroke(w * 0.11f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                            val p = androidx.compose.ui.graphics.Path().apply { moveTo(w * 0.2f, w * 0.85f); lineTo(w * 0.5f, w * 0.15f); lineTo(w * 0.8f, w * 0.85f) }
+                            drawPath(p, c, style = st2); drawLine(c, androidx.compose.ui.geometry.Offset(w * 0.32f, w * 0.6f), androidx.compose.ui.geometry.Offset(w * 0.68f, w * 0.6f), w * 0.1f)
+                        }) { st.fontFace = Faces.next(st.fontFace) })
+                        add(Line("Text size", "${st.textSize}%", { c ->
+                            // (A small A and a large one.)
+                            val w = size.minDimension; val k = androidx.compose.ui.graphics.drawscope.Stroke(w * 0.09f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                            fun a(x: Float, h: Float) = androidx.compose.ui.graphics.Path().apply { moveTo(x - h * 0.4f, w * 0.85f); lineTo(x, w * 0.85f - h); lineTo(x + h * 0.4f, w * 0.85f) }
+                            drawPath(a(w * 0.27f, w * 0.4f), c, style = k); drawPath(a(w * 0.66f, w * 0.7f), c, style = k)
+                        }) { st.textSize = if (st.textSize >= 130) 90 else st.textSize + 10 })
                         // The large clock's own look (as in Settings → Background), while it shows.
                         if (clockRow) {
                             val looks = listOf("theme" to "With the theme", "still" to "Still Glass", "white" to "White")

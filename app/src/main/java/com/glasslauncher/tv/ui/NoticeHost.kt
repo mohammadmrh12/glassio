@@ -62,7 +62,7 @@ internal fun NoticeCard(app: com.glasslauncher.tv.GlassApp, s: Float, modifier: 
         }) {
         val c = c0
         // The side menu's own glass, corners and darkening (his photo): only as big as the alert.
-        SkinPanel(Modifier, radius = (24 * s).dp, style = st.menuStyle, darken = 0.25f, darkInk = light) {
+        SkinPanel(Modifier, radius = (16 * s).dp, style = st.menuStyle, darken = 0.25f, darkInk = light) {
             // A game: as the Matches widget shows it, the title above, the scorer under.
             // (Smaller, his ask.)
             if (c.match != null) Column(Modifier.padding(horizontal = (9 * s).dp, vertical = (6 * s).dp).width((236 * s).dp)) {
@@ -70,7 +70,7 @@ internal fun NoticeCard(app: com.glasslauncher.tv.GlassApp, s: Float, modifier: 
                 Plain(c.title, color = ink, fontSize = (12.5f * s).sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 MatchTile(c.match, s, ink, soft, st.clock24h, Modifier.fillMaxWidth().height((62 * s).dp).padding(vertical = (2 * s).dp), big = 1.6f)
                 if (c.line.isNotBlank()) Plain(c.line, color = soft, fontSize = (9 * s).sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (c.onOk != null) Text("OK opens it", color = soft, fontSize = (7.5f * s).sp)
+                if (c.alarm) Text("OK stops it", color = soft, fontSize = (7.5f * s).sp) else if (c.onOk != null) Text("OK opens it", color = soft, fontSize = (7.5f * s).sp)
             } else
             Row(Modifier.padding(horizontal = (9 * s).dp, vertical = (6 * s).dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy((7 * s).dp)) {
                 for (p in c.pictures.filter { it.isNotBlank() }.take(2)) coil3.compose.AsyncImage(model = p, contentDescription = null, modifier = Modifier.size((24 * s).dp))
@@ -78,7 +78,7 @@ internal fun NoticeCard(app: com.glasslauncher.tv.GlassApp, s: Float, modifier: 
                     Text(c.head.uppercase(), color = soft, fontSize = (8.5f * s).sp, fontWeight = FontWeight.Bold, maxLines = 1)
                     Plain(c.title, color = ink, fontSize = (12.5f * s).sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (c.line.isNotBlank()) Plain(c.line, color = soft, fontSize = (9 * s).sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (c.onOk != null) Text("OK opens it", color = soft, fontSize = (7.5f * s).sp)
+                    if (c.alarm) Text("OK stops it", color = soft, fontSize = (7.5f * s).sp) else if (c.onOk != null) Text("OK opens it", color = soft, fontSize = (7.5f * s).sp)
                 }
             }
         }

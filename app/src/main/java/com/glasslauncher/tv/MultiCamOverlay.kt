@@ -77,7 +77,7 @@ class MultiCamOverlay(private val ctx: Context, private val cams: List<Cam>, pri
         cams.take(n).forEachIndexed { i, c ->
             // (Opaque: the video covers the card, nothing behind it needs blending.)
             val tex = TextureView(ctx).apply { isOpaque = true }
-            val status = TextView(ctx).apply { setTextColor(0xB3FFFFFF.toInt()); textSize = 10f; text = com.glasslauncher.tv.data.I18n.tr("Connecting…") }
+            val status = TextView(ctx).apply { setTextColor(0xB3FFFFFF.toInt()); textSize = 10f; typeface = com.glasslauncher.tv.ui.Faces.typeface(ctx, false); text = com.glasslauncher.tv.data.I18n.tr("Connecting…") }
             val card = FrameLayout(ctx).apply {
                 setBackgroundColor(Color.BLACK)
                 outlineProvider = object : ViewOutlineProvider() { override fun getOutline(v: View, o: Outline) { o.setRoundRect(0, 0, v.width, v.height, r) } }
@@ -90,15 +90,15 @@ class MultiCamOverlay(private val ctx: Context, private val cams: List<Cam>, pri
                     setPadding((6 * dm.density).toInt(), (2 * dm.density).toInt(), (7 * dm.density).toInt(), (2 * dm.density).toInt())
                     addView(View(ctx).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFFFF3B30.toInt()) } },
                         LinearLayout.LayoutParams((5 * dm.density).toInt(), (5 * dm.density).toInt()).apply { marginEnd = (4 * dm.density).toInt() })
-                    addView(TextView(ctx).apply { text = "LIVE"; setTextColor(Color.WHITE); textSize = 8f; typeface = android.graphics.Typeface.DEFAULT_BOLD; letterSpacing = 0.08f })
+                    addView(TextView(ctx).apply { text = "LIVE"; setTextColor(Color.WHITE); textSize = 8f; typeface = com.glasslauncher.tv.ui.Faces.typeface(ctx, true); letterSpacing = 0.08f })
                 }
                 addView(badge, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { setMargins((7 * dm.density).toInt(), (7 * dm.density).toInt(), 0, 0) })
-                addView(TextView(ctx).apply { text = c.name; setTextColor(Color.WHITE); textSize = 10f; typeface = android.graphics.Typeface.DEFAULT_BOLD; setShadowLayer(6f, 0f, 1f, Color.BLACK) },
+                addView(TextView(ctx).apply { text = c.name; setTextColor(Color.WHITE); textSize = 10f; typeface = com.glasslauncher.tv.ui.Faces.typeface(ctx, true); setShadowLayer(6f, 0f, 1f, Color.BLACK) },
                     FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START).apply { setMargins((8 * dm.density).toInt(), 0, 0, (6 * dm.density).toInt()) })
                 addView(status, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
                 if (full) {
                     val sound = TextView(ctx).apply {
-                        setTextColor(Color.WHITE); textSize = 9f; typeface = android.graphics.Typeface.DEFAULT_BOLD
+                        setTextColor(Color.WHITE); textSize = 9f; typeface = com.glasslauncher.tv.ui.Faces.typeface(ctx, true)
                         background = GradientDrawable().apply { cornerRadius = 100f; setColor(0x73000000) }
                         setPadding((8 * dm.density).toInt(), (3 * dm.density).toInt(), (8 * dm.density).toInt(), (3 * dm.density).toInt())
                     }
@@ -106,7 +106,7 @@ class MultiCamOverlay(private val ctx: Context, private val cams: List<Cam>, pri
                     sounds += sound
                     // PTZ (hold OK): what the arrows and OK do now, over the bottom of the camera.
                     val ctl = TextView(ctx).apply {
-                        setTextColor(Color.WHITE); textSize = 11f; typeface = android.graphics.Typeface.DEFAULT_BOLD; visibility = View.GONE
+                        setTextColor(Color.WHITE); textSize = 11f; typeface = com.glasslauncher.tv.ui.Faces.typeface(ctx, true); visibility = View.GONE
                         background = GradientDrawable().apply { cornerRadius = 100f; setColor(0xB3000000.toInt()) }
                         setPadding((12 * dm.density).toInt(), (5 * dm.density).toInt(), (12 * dm.density).toInt(), (5 * dm.density).toInt())
                     }

@@ -225,6 +225,17 @@ object LocalShell {
         } finally { pool.shutdownNow() }
     }
 
+    /** Blocking: copies [remote] on the TV to [f] over the open connection. */
+    @Synchronized
+    fun pull(ctx: Context, remote: String, f: File) {
+        repeat(2) { attempt ->
+            val r = runCatching { (conn ?: open(ctx, 5555).also { conn = it }).pull(f, remote) }
+            if (r.isSuccess) return
+            runCatching { conn?.close() }; conn = null
+            if (attempt == 1) throw r.exceptionOrNull()!!
+        }
+    }
+
     /** Blocking: copies [f] to [remote] on the TV over the open connection. */
     @Synchronized
     fun push(ctx: Context, f: File, remote: String) {

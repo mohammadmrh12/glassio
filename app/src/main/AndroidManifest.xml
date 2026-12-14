@@ -31,6 +31,10 @@
     <uses-feature android:name="android.hardware.wifi" android:required="false"/>
 
     <queries>
+        <!-- The TV's voice engine, to read alerts aloud (Chime.say). -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
         <!-- Wallpaper plugins made for Projectivy Launcher (data/PjPlugins.kt). -->
         <intent>
             <action android:name="tv.projectivy.plugin.WALLPAPER_PROVIDER" />
@@ -69,6 +73,8 @@
         <package android:name="com.nuvioreshaped.tv"/>
         <package android:name="app.onetube.tv"/>
         <package android:name="com.nuvio.livetv"/>
+        <package android:name="com.stremio.one"/>
+        <package android:name="app.stremioorigin.tv"/>
         <package android:name="org.jellyfin.androidtv"/>
     </queries>
 

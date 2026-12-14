@@ -63,7 +63,7 @@
 - Kotlin + Jetpack Compose (TV). One activity (`MainActivity`) with screens Home / Settings / Library, an
   accessibility service for the Home key (`HomeKeyService`), and its own screensaver (`saver/`).
 - Version: see `app/build.gradle.kts` (`versionCode` / `versionName`).
-  - The last published version is **6.0.0 (code 109, stable, 2026-12-13, GitHub and Play's Alpha)**, public `b6793bb`; 5.9.0 (code 108, 2026-12-09), public `3596ff7`; 5.8.0 (code 107), public `e6b6a0f`; 5.7.0 (code 106), public `b5bfd8b`; 5.6.0 (code 105), public `afca4e3` (docs `e5f7690` on it); 5.5.0 (code 104, GitHub only), public `d999a62`; 5.4.0 (code 103), public `ef5e166`; 5.3.0 (code 102), public `e8d2b20`; 5.2.4 (code 101); 5.2.3 (code 100); 5.2.2 (code 99); 5.2.1 (code 98); 5.2.0 (code 97); 5.1.0 (code 96, 2026-11-30), public `7d44233`, sha256 `373a5991…47045421`; 5.0.0 (code 95, 2026-11-29); 4.8.1 (code 91, 2026-11-27), public `e5201db`, sha256 `d9827a34…d2431592`; 4.8.0 (code 89, `a8e063b`); 4.7.2 (code 87, `69142ca`); 4.7.1 (code 86, `b7c9f9e`); 4.7.0 (code 85, `d4db232`); 4.6.1 (code 84, `7c4dd9f`); 4.6.0 (code 83, `8b2c496`); 4.5.1 (code 82, `9fe45a7`); 4.5.0 (code 81, `2f851e8`); 4.4.2 (code 80, `c42674e`); 4.4.1 (code 79, `d81b8f9`); 4.4.0 (code 77, `4064a51`); 4.3.0 (code 76, stable, 2026-11-23): public `9af8b7c` on `origin/main`
+  - The last published version is **6.1.0 (code 112, stable, 2026-12-13, GitHub only)**, public `2c853fb`; 6.0.1 (code 111, GitHub), public `94315e3`; 6.0.0 (code 109, GitHub and Play's Alpha), public `b6793bb`; 5.9.0 (code 108, 2026-12-09), public `3596ff7`; 5.8.0 (code 107), public `e6b6a0f`; 5.7.0 (code 106), public `b5bfd8b`; 5.6.0 (code 105), public `afca4e3` (docs `e5f7690` on it); 5.5.0 (code 104, GitHub only), public `d999a62`; 5.4.0 (code 103), public `ef5e166`; 5.3.0 (code 102), public `e8d2b20`; 5.2.4 (code 101); 5.2.3 (code 100); 5.2.2 (code 99); 5.2.1 (code 98); 5.2.0 (code 97); 5.1.0 (code 96, 2026-11-30), public `7d44233`, sha256 `373a5991…47045421`; 5.0.0 (code 95, 2026-11-29); 4.8.1 (code 91, 2026-11-27), public `e5201db`, sha256 `d9827a34…d2431592`; 4.8.0 (code 89, `a8e063b`); 4.7.2 (code 87, `69142ca`); 4.7.1 (code 86, `b7c9f9e`); 4.7.0 (code 85, `d4db232`); 4.6.1 (code 84, `7c4dd9f`); 4.6.0 (code 83, `8b2c496`); 4.5.1 (code 82, `9fe45a7`); 4.5.0 (code 81, `2f851e8`); 4.4.2 (code 80, `c42674e`); 4.4.1 (code 79, `d81b8f9`); 4.4.0 (code 77, `4064a51`); 4.3.0 (code 76, stable, 2026-11-23): public `9af8b7c` on `origin/main`
     (parent ea23eb4, the privacy policy on 4.2.1), tag `v4.3.0`, *latest*, `Glassio.apk` and `Glassio-4.3.0.apk`
     (sha256 `5c97d378…e92f4241`, downloaded and compared, also through `releases/latest/download/Glassio.apk`; the
     same file is on the Streamer). 4.2.1 (code 74, `85cfac8`) before it.
@@ -5101,6 +5101,205 @@ Run `TV=<tv>:5555 tools/qa/glassqa.py <command>`; output goes to `build/qa/`.
     still); a measurement must follow a full `glassqa.py install` and 2.5 min of rest. His settings untouched.
   - **`heroAutoplay` was left off by my shade test for some minutes** and put back on; `pkill -f` must match how the server
     was started (`python3 srv.py` from its folder: the pattern "dav/srv.py" matched nothing and the old server kept the port).
+- **6.1.0 released as stable on GitHub (2026-12-13, his "سوي ريليس"; code 112):** everything after 6.0.1 above (network
+  folders, background buttons, shades, portrait cameras #150, any Nuvio fork, plugin kinds, lighter slides, both reviews'
+  fixes). Public `2c853fb` (tree of local `beta` at `c98cd3b`, parent 94315e3), tag `v6.1.0`, *latest*, `Glassio.apk` and
+  `Glassio-6.1.0.apk` (sha256 `ad5ec74c…07b073a4`, downloaded and compared, also `releases/latest`; the Streamer's file,
+  installed with the compile step, no crash, the 6.1 tour up for him). `NEW_IN` 6.1.0 (6 rows), tour pages replaced
+  (`WhatsNew.ID` 83). 58 new strings in the 13 languages (`build/i18n/<lang>.350/351.json`, 0 missing). Privacy policy names
+  network folders. Mapping `build/mappings/6.1.0.txt`. **Play (his "ارفع نسخة البلي ستور"):** bundle 112 (6.1.0) uploaded to
+  Alpha and Production in one edit in place of 110 (still in review, no answer from Google since the 2026-12-12 rejection);
+  the Console shows it in quick checks, then sent for review by itself; notes `build/notes-6.1.0-play.txt`; a copy in the Desktop folder.
+  Replied on #150 (left open for its author to try). Code 113+ next.
+- **Home Assistant cards and alert sounds (2026-12-14, local `ed97dfe`, not released):** `HaBody` laid out by size
+  (one scale from the card's height, names 2 lines with "…", how long ago from `Ent.changed` (`last_changed` / the
+  socket's `lc`), a number's last day from `/api/history/period` as a step line with ↓ ↑ and an hour's trend, a door or
+  window open over 10 min red, gone = faded; rooms read once for cards, `HaHome.roomsSoon`). Home Assistant has its own
+  row in both stores (`haStoreRow`), no longer inside Shortcut (the widgets stay `shortcut` with `act` `ha:…`).
+  `Chime.play(app, kind)`: notify / doorbell / door / motion / arrive / alarm, `haAlertVolume`, the playing media ducked
+  (`AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK`), `haAlertQuiet` (not for alarms), alarms ring every 3 s until OK / Back;
+  `Chime.say` reads the card (`haAlertSpeak`; his Streamer has Google's Speech Services **switched off**: turned on for
+  the test only and off again). HA's `sound` field in `glassio_notify` and pushes. Widget writing has
+  `TextMotion.Animated` (`WidgetType`): a selected card's letters spread as it grew (seen with animations ×15).
+  QA: `--es notice_test "title|line|sound"`. Not seen: a real alarm device, ducking under a playing video, Arabic on the cards.
+- **Fonts, #151, icons, review (2026-12-14, local `d592c31`, `017fc6c`, not released):** *Font* (`fontFace`: Inter, Manrope,
+  DM Sans, Outfit, Figtree, Readex Pro; `Faces` in `ui/Type.kt`, variable TTFs in `res/font`, OFL licences in
+  `assets/licenses`; Look, menu & widgets and the menu's Themes page; synced, in theme codes). Glassio's own dock icons
+  (Search, Music, Widgets, inputs) drawn at half size: the Search icon's edge measured smoother (114 → 219 soft pixels).
+  Alert cards' corners 24 → 16. #151 (a Shield: Recent apps empty): with no app still running it shows the TV's last
+  tasks, else the apps used lately (log lines say what was found); not seen on a Shield, not answered. Ponytail (a Claude
+  Code plugin, local scope only) is installed; its review found four bugs, fixed.
+- **Moving widget names, Your font (2026-12-14, local, not released):**
+  - `WidgetName` (`ui/Widgets.kt`): a name cut with "…" slides by twice on the selected card, then rests again (his ask),
+    whole screen pixels a step every second frame, the card's growth taken out (`LocalWidgetZoom`); not with *Moving
+    widgets* Off. Used for Home Assistant names, Now playing's title, the Background widget's title, Stocks' name. Seen on
+    the Streamer mid-move ("…er   Air Co" on his Air Conditioner card). News headlines (several on a card) left with "…".
+  - *Your font* (`data/OwnFont.kt`, `fontFace` "own", `Faces.OWN`): one .ttf / .otf in `files/fonts/own`, checked by its
+    first bytes and by Android loading it; a font without a weight axis (`fvar`) is given as one weight so Bold is made
+    by Compose. From the TV: Settings → Look, menu & widgets → *Your font* lists the font files in Download, Fonts,
+    Documents and USB drives through TV access (Google TV has no file picker: OPEN_DOCUMENT goes to a stub) and copies one
+    in; *Remove your font*. From the phone: Look, menu & widgets → *Send a font from this phone* (`/api/font/upload`,
+    30 MB at most). Not in backups (a file): elsewhere it reads as Inter. Seen on the Streamer: the list, a fake .ttf
+    refused, Georgia (one weight) and Cairo (variable) in use. Not seen: the phone page's upload, *Remove your font*,
+    Arabic with an own font, the sorted list and the shorter description (built after his trial began, not installed).
+  - **21 open fonts from google/fonts and three test files are in the Streamer's `/sdcard/Download/glassio-font-test`
+    (his ask: keep them there to try).** His `fontFace` is his own choice now.
+  - *Bold text* with the own font (his report: it did nothing): it now asks the texts for a heavier weight
+    (`TextLookNow.heavier`, used in `solidWeight`), 100 for a variable font, 200 for a font of one weight (Android only
+    fakes bold from 600 and 200 over the font's own weight: one step left Almarai as it was). Seen: Comfortaa and
+    Almarai, on against off (the sidebar's writing 8 % and 37 % whiter).
+  - *Text size* (`textSize`, 80-140 %, per profile, synced, theme codes; Look, menu & widgets, and the menu's Themes page
+    cycling 90-130): in `grown()`, so every `ui.Text` / `Plain` / `FitText`; a text with no size takes its style's or
+    14 sp. Line heights grow with it (`grownLine`: two-line names met at 130 %; the same fixes *Writing size* in widgets).
+    Seen at 120 % in Settings and 130 % on the home screen and the board. Not changed: texts drawn with Material's own
+    Text (the island's and a search card's moving names, the clock). His `textSize` left at the default.
+- **Home Assistant: four new cards, smarter alerts; the font everywhere (2026-12-14, local, not released):**
+  - Cards (shortcuts like a device's, so the board, the row and the window over apps take them): *A room*
+    (`haroom:<area>`: lights on of all, warmth and humidity, a door or window open (red after 10 min); OK turns its lights
+    off when any is on, else on; `HaHome.room`/`roomToggle`), *A player* (a device card of a media player from Small up:
+    the artwork from `entity_picture`, title, artist; OK then ◀ ▶ tracks, ▲ ▼ volume, Back leaves), *Low batteries*
+    (`habatt:`: under 20 % (option *Low under*), the lowest by name; OK lists all), *Scenes* (`hascenes:<ids>`: a row of
+    pills; OK, ◀ ▶ to one, OK runs it; `HaCard.pick`). The store's Home Assistant row opens `haCards` (a device, a room,
+    a player, low batteries, scenes). `ha_add` (QA) takes these acts as they are.
+  - Alerts: a rule per device, the third field of `haAlerts` ("id<TAB>name<TAB>rule": "", ">N", "<N", "open:M");
+    Settings → Smart home → Alerts and cards → *When each one alerts* (`haAlertRules`). A number alerts once each time it
+    crosses its limit; a battery is "<20" when no rule is set (his iPhone's level alerted at every 1 %); "open:M" is
+    looked for every 30 s (`openCheck`, once per opening).
+  - Seen on the Streamer against `build/qa/ha/fakeha.py` (now with a room, batteries, scenes, a player picture and
+    change times; run it without `-I`: aiohttp is in the user site): the four cards; a room's OK off and on (both lights
+    asked, 0/2 → 2/2); next track (the title changed ~2 s later: the parked echo); a scene run; the batteries' list; the
+    rules set from Settings; 24.6 → 26 alerted "Above 25", 27 didn't; a door open 400 s alerted "Open · 5 min". His test
+    alerts, cards and `ha_test` put back. **Not seen: his real Home Assistant's rooms, players and scenes (read-only test
+    not done), the cards in the row or over apps, Tiny sizes.**
+  - The chosen font now also in Recent apps (it had no `GlassType`), the text fields (search bar, words windows), the
+    camera windows' names and the alert card over other apps (Android views: `Faces.typeface`). Seen: Recent apps in his
+    Comfortaa. Left on purpose: the theme code's and a report's monospace, the *Hello* button's script, *Tall digits*,
+    an input's dock icon (drawn once), the TV's own toasts.
+- **Review of 2026-12-14 (a read-only reviewer + a web researcher), fixed (local, not released):**
+  - Sounds: an alarm panel rings only at `triggered`, a siren only when `on` (arming at night rang 2 min of beeps);
+    a person / tracker plays the arrival notes only on `home`; an alarm repeats only where its card can be seen and
+    stopped (over another app with no window of Glassio's it sounds once); *Alert volume*'s sample plays once after
+    the steps stop (`Chime.sample`: *Back to default* played seven at once).
+  - Alerts: *When it changes* is kept for a battery (rule `"any"`; a blank rule reads as `<20` for batteries);
+    *Open for N min* only from an entity the socket follows now (`live`), never a state from before a lost connection.
+  - A day's history keeps the last value of each ~10 minutes (150 points; a sensor every 2 s gave ~43,000).
+  - Android views (the alert over other apps, camera names) set the font's weight: Outfit / Manrope / Figtree open
+    at 100 / 200 / 300 (`fvar` defaults), so they were hairline. API 29+: `Font.Builder(res).setFontVariationSettings`
+    + `CustomFallbackBuilder`; below 29 Inter. Seen on the Streamer: the alert over the TV's Settings in Outfit, bold
+    title and medium lines.
+  - `WidgetName` is two composables (`SlidingWidgetName`), no early return. Seen sliding on the board.
+  - The phone page read `d.ownFont`; it is in `bg` (`g.ownFont`).
+  - **Rooms for a non-admin token** (`/api/template` is admin-only in Home Assistant): refused, the rooms come from the
+    socket's `config/area_registry/list`, `config/device_registry/list`, `config/entity_registry/list` (an entity's
+    own area, else its device's). Seen against the test server with templates refused (`/ctl?noadmin=1`): "TEMPLATE
+    refused", "WS area_registry", the room card 1/2 lights and 24.6° (one light through its device's area).
+  - Not changed: the player's artwork address (the reviewer thought its token rotates every 5 min; Home Assistant's
+    source makes a media player's token once per entity: only cameras' rotate).
+  - `build/qa/ha/fakeha.py` shows in `pgrep` as `Python … fakeha.py`: stop it with `kill $(pgrep -f fakeha.py)`
+    (`pkill -f "python3 fakeha.py"` matched nothing and two servers wrote to one log).
+- **Get apps (2026-12-14, his ask; GitHub build only, local, not released):** Settings → System → *Get apps*
+  (`data/AppSources.kt`): Nuvio (NuvioMedia/NuvioTV), Nuvio Legacy (iqui27/nuvio-native-legacy), Nuvio One
+  (zoga2o3-ops/Nuvio-One), Nuvio + IPTV (homelessbrian/NuvioPlusIPTV, test releases only: `pre`), SmartTube
+  (yuliskov/SmartTube, the stable release), Electric Eel (cygnusx-1-org/electriceel), TizenTube (reisxd/TizenTubeCobalt).
+  Each row: installed version against the newest release (`same()`: "v" and SmartTube's trailing "s" ignored), OK
+  installs or updates. The APK for this TV's processor (`Build.SUPPORTED_ABIS[0]`: the Streamer is 32-bit only), else
+  the universal one; releases kept 10 min (GitHub's 60 asks an hour); room for twice the APK checked first; installed
+  like an icon pack (`IconPackStore.get` / `shellInstall`, now `internal`: TV access, silent), else Android's installer;
+  another signature on the TV says "uninstall it first"; the download is deleted after. The rows follow installs and
+  removals (`app.apps.apps`). Nuvio Arc and Re-Shaped have no public source found: left out. Seen on the Streamer:
+  the page (Legacy up to date, Electric Eel 32.80.9.1 → 32.80.9.5 offered), SmartTube 32.80 installed in 19 s through
+  TV access, the row "Up to date", then removed again. His Electric Eel was **not** updated. The play APK has none of
+  it (scanned). Version texts are hand-table templates ("Install {n}", "Update to {n}", "on the TV {n}").
+  - *Second round (same day, his asks):* Nuvio Arc (`ysosrs123/NuvioTV-Fork`, `com.nuvio.tv.test`), Stremio
+    (`com.stremio.one`, from `stremio.com/downloads`: the links `/v<version>-androidTV/…-<abi>.apk`, rc / beta left
+    out; `Source.page`), Stremio Origin (`stremio-origin/androidtv`, `app.stremioorigin.tv`). Nuvio Re-Shaped: no
+    public source found (only its package name in other people's files). `AppSources.same` compares the numbers
+    (the installed one or newer counts: his Stremio from Play is 1.14.1, the page's TV build 1.10.4; it said "Update"
+    before). The page is one function (`getAppsRow`), listed in System and under *Open titles in* (Accounts &
+    profiles). *Open titles in*: an app chosen that isn't on the TV says "not installed, OK installs it", and the OK
+    that ends the choosing installs it (`Adjust.done`), the download shown in its value. *Change icon* has
+    *Install an icon pack* (`IconSource.GetPacks`, `PackInstallList`): the same packs as Settings, Install / Update;
+    an installed pack joins the list at once. Seen on the Streamer: Stremio "Up to date", Arc and Origin offered;
+    Nuvio (official) 1.1.1 installed from *Open titles in* (then removed, his choice back to Auto); the icon list
+    with its seven packs (none installed by me). **A stray OK in my key run first started that Nuvio install and set
+    his choice to official** (put back). Not seen: Stremio from its page installed, Arc / Origin installed.
+    Then (his photo): an app chosen and not on the TV shows only itself ("Nuvio Arc · not installed, OK installs it"),
+    no longer the app used meanwhile after it (" · Nuvio Legacy" read as part of the choice). Auto keeps its "· <app>".
+- **A Nuvio app signed in with Glassio's account (2026-12-14, his yes to sign in his account for the test; GitHub
+  build only, TV access; local, not released):** `data/NuvioSignIn.kt`, Accounts & profiles → *Sign a Nuvio app in*
+  (under the Nuvio account, shown while signed in): the installed Nuvio apps (official, Legacy, Arc, One, + IPTV and
+  an unnamed fork: Cinemana TV, `com.abn3li.cinemana.tv`, is Nuvio's code under another name), OK opens it, and
+  Glassio reads its sign-in page through TV access (`uiautomator dump` every 3 s while that app is in front, 40 reads,
+  2.5 min at most) and approves the code with this account (`NuvioAccount.approveDevice`): the short code "ABC-DEF"
+  (`approve_device_login_session`, `p_user_code`) or the older 32 hex (`approve_tv_login_session`, `p_code`), read from
+  Nuvio's own code and its self-host SQL. Only one code on a page that also names a site: never a guess (Nuvio blocks
+  an account 5 minutes after 5 wrong short codes). A Nuvio app newly installed from Get apps or *Open titles in* is
+  signed in right after (`afterInstall`; not Stremio, not an update). Seen on the Streamer: official Nuvio 1.1.1
+  opened on its QR page, code read and approved in ~3 s, then "Who's watching?" with his two profiles; again in one
+  press from Get apps (installed in 39 s, then signed in). Removed after; its Nuvio sessions stay on his account.
+  Stremio's sign-in not done (its app is closed source). The Play APK has none of it (scanned).
+  - **GitHub's 60 unsigned asks an hour are shared by the whole home** (the TV and the Mac): the Get apps page used
+    them up ("Not found" on every row). Releases are now kept 6 hours in `get_apps` prefs, and when the API refuses
+    GitHub's own pages are read (`fromWeb`: `/releases/latest` → its tag, `/releases/expanded_assets/<tag>` → the
+    APK names; the releases list for test builds); the last found is shown if both fail. Seen: every row filled with
+    the API answering 403.
+  - **His photo, a review and research (same evening):** icon packs failed "HTTP 403" (they still asked GitHub's API
+    alone) and then said "installed" (the pack was already there): packs now use `AppSources.github` (one lookup for
+    both: kept 6 h in `get_apps`, one ask per key at a time, a miss rests 10 min, GitHub's API rests 15 min after a
+    403 / 429, its pages read meanwhile), `IconPackStore.install` returns installed / handed to Android / failed and only
+    an install says so; installed packs read *Up to date* / *Update* against their newest release (`latestAll`, asked
+    side by side; "Installed" until known). From the review: `claim()` (atomic, a "Failed" entry can be tried again;
+    two OKs never start two installs), the TV's copy named per file (two installs at once took each other's APK), a
+    download checked to be that package before installing (`isPackage`), https only through redirects, a beta behind
+    its final in `same()`, OK on an up-to-date row or on Nuvio from Google Play (`Source.alt`) does nothing but say so,
+    Settings' search walk asks no network (`LocalWalking`), *Change icon* keeps its source after a pack joins the list.
+    **The sign-in now reads the app's QR from a picture** (`screencap` through TV access, `LocalShell.pull`, ZXing),
+    never `uiautomator dump` (it suspends every accessibility service of the TV, Glassio's Home button too, and a GL
+    app such as Nuvio Legacy has no text in it): the QR's address must be https on this account's own sign-in site
+    (`/link?code=` short, `/tv-login?code=` long); it only opens the app while Glassio is in front (`afterInstall`),
+    one at a time (`AtomicBoolean`), and an unnamed fork shows its package. Seen on the Streamer: Projectivy "Up to
+    date" in Change icon; official Nuvio signed in from its QR in ~3 s, Glassio's service still bound. Research notes
+    kept: Stremio's TV link is `link.stremio.com/api/v2/create` + `read`, approved by POST `api/write?code=` with an
+    authKey (the device gets the same key: never log it out after); Nuvio Legacy uses only the long `/tv-login` flow.
+- **Settings rows' words slide (2026-12-14, his photo):** a row's title or description cut with "…" slides by twice on
+  the selected row (`Label` uses `WidgetName(selected =)`, `LocalRowSelected` set by `Frame`, not while an Adjust is
+  being changed). Seen: *Sign a Nuvio app in*'s description to its end "(TV access)" and round again. **An ANR was
+  seen once** (`Completed ANR of com.glasslauncher.tv`, the main thread composing SettingsScreen, a SCREEN_ON broadcast
+  waiting): Settings had been opened by a hook while the TV slept, on a build installed without the compile step,
+  then the TV was woken. Not seen again (same steps awake, and a sleep / wake with Settings open, compiled).
+- **Stremio apps signed in too (2026-12-14, his yes; GitHub build only, TV access; local):** `data/NuvioSignIn.kt` is now
+  `data/AppSignIn.kt` (`Service.NUVIO` / `STREMIO`, `STREMIO_APPS`): a Stremio app's QR is
+  `https://link.stremio.com/<code>` (`stremioCodeOf`, https and that host only; read from Stremio Origin's source and
+  link.stremio.com's own answer), approved with `Stremio.approveLink` (POST `link.stremio.com/api/write?code=` with the
+  account's key: the app then holds the same key, so **never sign the app out**: it would end Glassio's session too).
+  Accounts & profiles → Stremio account → *Sign a Stremio app in* (Stremio, Stremio Origin when installed); Get apps
+  signs one in right after installing it. Seen on the Streamer: Stremio Origin 1.2.1 installed from Get apps, opened by
+  itself, "Stremio sign-in of Stremio Origin: approved", its welcome pages with his account's picture; uninstalled after
+  (not signed out). Not seen: Stremio itself (his is from Play and already signed in). **A key run went into the TV's
+  screensaver** (it started again after the install): three videos stepped on, the widgets row opened and closed itself;
+  nothing else changed. Key scripts now check Glassio is in front before every batch and stop otherwise.
+  Review after (his ask), fixed: the sliding rows had made every Settings title and description Regular (400) instead
+  of GlassType's Medium (seen side by side on the Streamer, back to Medium after); a New row's cut title slides too;
+  a 200 answer from link.stremio.com that isn't JSON no longer counts as approved; the row says signing out in the app
+  signs Glassio out too. Not seen: official Stremio's QR (only Stremio Origin was tried).
+- **A Stremio app gets a session of its own; Stremio Origin opens titles (2026-12-14, his ask; local):** his sign-out in
+  Stremio Origin (installed again by him from Get apps at 18:49, signed in by Glassio with Glassio's own key) had signed
+  Glassio out. Now `Stremio.newSession()` (Stremio's `loginWithToken` with the account's key, as `stremio-core` itself
+  calls it) gives the app a new key; `approveLink` writes that one, never Glassio's, and says "Stremio gave no session for
+  the app" when there is none. After a QR sign-in of Glassio itself, Glassio also takes a session of its own (Stremio hands
+  on the approving phone's key). A token sign-in that ended the old session would make Glassio keep the new key (checked
+  with `getUser`). Seen on the Streamer (`--ez stremio_session_test true`, broadcast, dev key; no key logged): "second
+  session made, signed out of it (HTTP 200), the second one still works: false, Glassio's still works: true".
+  **Stremio Origin** (`NuvioLaunch.ORIGIN_PKG`, target `origin`, read in its source: `stremioorigin:///detail/<type>/<id>`
+  for the page, `stremioorigin://play/<type>/<id>/<video>` plays a film by its own best stream; singleTask, reads links
+  while running): Open titles in, Search's places, Continue Watching's "where it was watched" when only Origin is here.
+  Seen: the detail link opened The Shawshank Redemption's page in a running Origin. Not seen: the play link, Search's
+  place, Glassio's own QR sign-in taking its own session (he signed in before that build was on the TV).
+- **6.2.0 (code 113), GitHub only (2026-12-14, his "راجع الكودات وبعدها سوي ريليس لنسخة الكيت هب"):** everything since
+  6.1.0 (Home Assistant cards and alerts, alert sounds, fonts and text size, Get apps, Nuvio and Stremio apps signed in,
+  Stremio Origin, sliding names). `NEW_IN` 6.2.0 (10 rows), tour pages replaced (`WhatsNew.ID` 84; Get apps' page GitHub
+  only). 17 tour strings in the 13 languages (`build/i18n/<lang>.385.json`; the "where" lines built from the app's own
+  names). Mapping `build/mappings/6.2.0.txt`. Not sent to Google Play.
 - The next release with new rows adds its own `NEW_IN` entry; bump `WhatsNew.ID` only if the tour changes.
 - Title links, not done or not seen:
   - He must look at the TV: the apps block screenshots, so that Apple TV and Netflix land on the title's page (and

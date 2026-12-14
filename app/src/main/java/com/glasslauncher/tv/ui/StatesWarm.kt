@@ -23,7 +23,7 @@ internal fun warmStates() {
         PageGlass, PopAnchors, ProfilesUi, SaverGate, SaverTest, Scrims, SearchUi, SettingsGlass, Trailers, VideoFrames,
         VideoGlass, WhatsNew, com.glasslauncher.tv.MultiCamOverlay.open,
         // (Gemini's: Ask Glassio's window, Your own widget's making, the lyrics' translations.)
-        AskUi, AiMaking, com.glasslauncher.tv.data.LyricsTr,
+        AskUi, AiMaking, com.glasslauncher.tv.data.LyricsTr, Faces,
         // (Values at the top of a file: touching one makes them all for that file.)
         DebugHide, SettingsAskSearch, SettingsCovers, SettingsLoseFocus, topBarStates(), settingsStates(),
     )

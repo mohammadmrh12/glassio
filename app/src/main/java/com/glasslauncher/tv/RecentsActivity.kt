@@ -60,7 +60,7 @@ class RecentsActivity : ComponentActivity() {
         val app = application as GlassApp
         showing = this
         // (A mouse's right button is Back here too.)
-        setContent { com.glasslauncher.tv.ui.MouseRoot { Recents(app) { close() } } }
+        setContent { com.glasslauncher.tv.ui.GlassType { com.glasslauncher.tv.ui.MouseRoot { Recents(app) { close() } } } }
     }
 
     fun close() { if (!isFinishing) { finish(); overridePendingTransition(0, android.R.anim.fade_out) } }
@@ -84,11 +84,14 @@ class RecentsActivity : ComponentActivity() {
 
         /** Newest first: through ADB when the TV allows it, otherwise the apps used lately (no ADB needed). */
         fun open(app: GlassApp): List<AppEntry> {
-            val adb = if (app.settings.recentsAdb) openAdb(app) else null
+            // (#151, a Shield: TV access worked and gave nothing (its apps' processes had been ended for memory), and the
+            // list said "No apps used lately". An empty answer now falls back to the apps used lately.)
+            val adb = if (app.settings.recentsAdb) openAdb(app)?.takeIf { it.isNotEmpty() } else null
             viaAdb = adb != null
             if (adb != null) return adb
             return AppHistory.recent(app).filter { it !in SKIP && !it.startsWith("com.google.android.apps.tv.launcher") }
                 .mapNotNull { entry(app, it) }.take(12)
+                .also { com.glasslauncher.tv.data.Glog.i("Recent apps: ${it.size} used lately" + (if (app.settings.recentsAdb) " (TV access gave none)" else "")) }
         }
 
         private fun entry(app: GlassApp, p: String): AppEntry? {
@@ -123,8 +126,11 @@ class RecentsActivity : ComponentActivity() {
                 }
                 return null
             }
-            return pkgs.mapNotNull { pkgOf(it) }.distinct()
-                .filter { it !in SKIP && !it.startsWith("com.google.android.apps.tv.launcher") && it in running }
+            val tasks = pkgs.mapNotNull { pkgOf(it) }.distinct().filter { it !in SKIP && !it.startsWith("com.google.android.apps.tv.launcher") }.toList()
+            // (Open ones first; with none still running, the TV's own recent tasks: switching to one starts it again.)
+            val open = tasks.filter { it in running }.ifEmpty { tasks }
+            com.glasslauncher.tv.data.Glog.i("Recent apps: ${tasks.size} tasks, ${tasks.count { it in running }} running (TV access)")
+            return open
                 .mapNotNull { p ->
                     known[p] ?: runCatching {
                         val i = pm.getLeanbackLaunchIntentForPackage(p) ?: pm.getLaunchIntentForPackage(p) ?: return@runCatching null

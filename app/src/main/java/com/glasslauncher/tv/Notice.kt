@@ -48,13 +48,19 @@ object Notice {
 
     class Card(val head: String, val title: String, val line: String, val pictures: List<String>, val seconds: Int, val onOk: (() -> Unit)?,
                /** A game's alert: shown as the Matches widget shows it (the badges, the names, the score). */
-               val match: com.glasslauncher.tv.data.Matches.Match? = null)
+               val match: com.glasslauncher.tv.data.Matches.Match? = null,
+               /** Its sound ([Chime]'s kinds); an alarm rings again until OK or Back. */
+               val sound: String = Chime.NOTIFY) {
+        val alarm get() = sound == Chime.ALARM
+    }
 
     private val h = Handler(Looper.getMainLooper())
     private var root: View? = null
     private var wm: WindowManager? = null
     private var card: Card? = null
     private val closeLater = Runnable { close() }
+    /** An alarm's sound again every few seconds while its card shows (two minutes at most, as its card). */
+    private val ringAgain = object : Runnable { override fun run() { val a = appRef ?: return; if (card?.alarm == true || inApp.value?.alarm == true) { Chime.play(a, Chime.ALARM); h.postDelayed(this, 3_000) } } }
     /** The card drawn inside Glassio when the service isn't there. */
     val inApp = androidx.compose.runtime.mutableStateOf<Card?>(null)
 
@@ -74,16 +80,19 @@ object Notice {
     }
 
     private fun open(app: GlassApp, c: Card, chime: Boolean) {
-        if (chime) Chime.play()
+        if (chime) Chime.play(app, c.sound)
+        Chime.say(app, listOf(c.title, c.line).filter { it.isNotBlank() }.joinToString(". "))
         card = c; downKey = -1
         // (Over other apps through the Home button service's window; in the play build only once the person agreed to
         // the service, else inside Glassio.)
         // (Glassio on screen: drawn by Glassio itself, on the menu's own glass, reading the page behind it like the menu.)
         val svc = HomeKeyService.instance?.takeIf { !com.glasslauncher.tv.data.Store.PLAY || app.settings.a11yConsent }?.takeIf { !glassioFront }
-        if (svc == null || runCatching { !build(svc, c) }.getOrDefault(true)) {
-            inApp.value = c
-        }
-        h.postDelayed(closeLater, c.seconds * 1000L)
+        val over = svc != null && runCatching { build(svc, c) }.getOrDefault(false)
+        if (!over) inApp.value = c
+        // (An alarm rings again only where its card shows and OK can stop it: over another app with no window of
+        // Glassio's, it sounded once only, else 2 minutes of beeps nobody could silence.)
+        if (chime && c.alarm && (over || glassioFront)) h.postDelayed(ringAgain, 3_000)
+        h.postDelayed(closeLater, (if (c.alarm) maxOf(c.seconds, 120) else c.seconds) * 1000L)
         com.glasslauncher.tv.data.Glog.i("Alert: ${c.head} · ${c.title}")
     }
 
@@ -115,7 +124,7 @@ object Notice {
         val col = LinearLayout(svc).apply { orientation = LinearLayout.VERTICAL; setPadding(if (m == null && c.pictures.any { it.isNotBlank() }) d(6f).toInt() else 0, 0, 0, 0) }
         fun tv(t: String, sp: Float, color: Int, bold: Boolean) = TextView(svc).apply {
             text = t; setTextColor(color); setTextSize(TypedValue.COMPLEX_UNIT_PX, d(sp) * dm.scaledDensity / dm.density)
-            if (bold) typeface = android.graphics.Typeface.DEFAULT_BOLD
+            typeface = com.glasslauncher.tv.ui.Faces.typeface(svc, bold)
             maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; maxWidth = d(360f).toInt()
         }
         col.addView(tv(c.head.uppercase(), 8f, lk.soft, true))
@@ -137,7 +146,8 @@ object Notice {
             col.addView(tile)
         }
         if (c.line.isNotBlank()) col.addView(tv(c.line, 9f, lk.soft, false))
-        if (c.onOk != null) col.addView(tv(com.glasslauncher.tv.data.I18n.tr("OK opens it"), 9f, lk.soft, false))
+        if (c.alarm) col.addView(tv(com.glasslauncher.tv.data.I18n.tr("OK stops it"), 9f, lk.soft, false))
+        else if (c.onOk != null) col.addView(tv(com.glasslauncher.tv.data.I18n.tr("OK opens it"), 9f, lk.soft, false))
         row.addView(col)
         // Over another app: a small window of its own with the TV's blur of what is behind it (Android 12+, where the TV
         // allows it), in the menu's colours: the menu's glass as near as a window over another app can be. Without the
@@ -153,7 +163,7 @@ object Notice {
         w.addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED)
         w.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         // (The side menu's corners and darkening: his photo.)
-        w.setBackgroundDrawable(GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, fill).apply { cornerRadius = d(24f) })
+        w.setBackgroundDrawable(GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, fill).apply { cornerRadius = d(16f) })
         w.decorView.setPadding(0, 0, 0, 0)
         if (blur) w.setBackgroundBlurRadius(d(if (st.menuStyle == "amoled" || st.menuStyle == "bow") 0f else 22f).toInt())
         w.setLayout(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT)
@@ -167,7 +177,7 @@ object Notice {
     private fun glassy(c: Int, a: Float) = (c and 0x00FFFFFF) or ((a * 255).toInt() shl 24)
 
     fun close() {
-        h.removeCallbacks(closeLater)
+        h.removeCallbacks(closeLater); h.removeCallbacks(ringAgain)
         root?.let { v -> runCatching { wm?.removeView(v) } }
         dialog?.let { runCatching { it.dismiss() } }
         root = null; wm = null; card = null; dialog = null
@@ -184,7 +194,7 @@ object Notice {
     fun key(e: KeyEvent): Boolean {
         val c = card ?: inApp.value ?: return false
         val ok = e.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || e.keyCode == KeyEvent.KEYCODE_ENTER || e.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
-        val mine = (ok && c.onOk != null) || e.keyCode == KeyEvent.KEYCODE_BACK
+        val mine = (ok && (c.onOk != null || c.alarm)) || e.keyCode == KeyEvent.KEYCODE_BACK
         if (!mine) return false
         if (e.action == KeyEvent.ACTION_DOWN) { downKey = e.keyCode; return true }
         if (downKey != e.keyCode) return false

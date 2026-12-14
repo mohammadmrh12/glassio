@@ -52,6 +52,61 @@ class Stremio(ctx: Context) {
         true
     }.getOrElse { lastError = it.message ?: "Sign-in failed"; false }
 
+    /**
+     * Blocking. Approves a Stremio app's own sign-in code with this account, as stremio.com's page does on a phone
+     * (POST link.stremio.com/api/write with the account's key). The app then reads the same key at its next poll.
+     * Null when Stremio couldn't be asked, else (approved, Stremio's words).
+     */
+    fun approveLink(code: String): Pair<Boolean, String>? = runCatching {
+        if (!connected) return null
+        // (A session of its own for the app: signing out there ends only that one. Never this account's own key: Stremio's
+        // sign-out deletes the session it is given, and Glassio would be signed out with the app.)
+        val own = newSession() ?: return false to I18n.tr("Stremio gave no session for the app")
+        val (c, t) = req("https://link.stremio.com/api/write?code=" + java.net.URLEncoder.encode(code, "UTF-8"), JSONObject().put("authKey", own))
+        val o = runCatching { JSONObject(t) }.getOrNull()
+        val err = o?.optJSONObject("error") ?: o?.optJSONObject("result")?.optJSONObject("error")
+        when {
+            c !in 200..299 -> false to "Stremio answered HTTP $c"
+            o == null -> false to I18n.tr("Stremio answered something else")
+            err != null -> false to err.optString("message", "Stremio refused the code")
+            else -> true to ""
+        }
+    }.onFailure { Glog.w("Stremio: approving an app's sign-in", it) }.getOrNull()
+
+    /**
+     * A new session of this account (Stremio's loginWithToken with this account's key, as its own clients use it), or
+     * null. Kept only when this account's own key still works after it: a token sign-in that ended the old session
+     * would otherwise leave Glassio signed out, so then the new key becomes Glassio's and none is handed on.
+     */
+    private fun newSession(): String? {
+        val mine = key
+        val (c, t) = req("https://api.strem.io/api/loginWithToken", JSONObject().put("type", "LoginWithToken").put("token", mine))
+        if (c !in 200..299) { Glog.i("Stremio: no new session (HTTP $c)"); return null }
+        val o = runCatching { JSONObject(t) }.getOrNull() ?: return null
+        o.optJSONObject("error")?.let { Glog.i("Stremio: no new session (${it.optString("message")})"); return null }
+        val fresh = o.optJSONObject("result")?.optString("authKey").orEmpty()
+        if (fresh.isBlank() || fresh == mine) { Glog.i("Stremio: no new session (the same one)"); return null }
+        if (!works(mine)) { keep(fresh, email); Glog.i("Stremio: the token sign-in replaced the session: Glassio keeps the new one"); return null }
+        return fresh
+    }
+
+    /** Does [auth] still open this account (getUser answers without an error)? */
+    private fun works(auth: String): Boolean = runCatching {
+        val (c, t) = req("https://api.strem.io/api/getUser", JSONObject().put("type", "GetUser").put("authKey", auth))
+        c in 200..299 && JSONObject(t).optJSONObject("error") == null
+    }.getOrDefault(false)
+
+    /**
+     * For QA only (dev key): a second session made and signed out of again, then whether Glassio's own still works.
+     * Never logs a key.
+     */
+    fun qaSessionTest(): String {
+        if (!connected) return "not signed in"
+        val s = newSession() ?: return "no second session"
+        val (c, _) = req("https://api.strem.io/api/logout", JSONObject().put("type", "Logout").put("authKey", s))
+        return "second session made, signed out of it (HTTP $c), the second one still works: ${works(s)}, Glassio's still works: ${works(key)}"
+    }
+
     data class Link(val code: String, val url: String)
 
     /** Phone sign-in step 1: a code to approve at link.stremio.com. */
@@ -73,6 +128,9 @@ class Stremio(ctx: Context) {
             val auth = runCatching { JSONObject(t).optJSONObject("result")?.optString("authKey") }.getOrNull().orEmpty()
             if (auth.isNotBlank()) {
                 keep(auth, "")
+                // (Stremio hands on the approving device's own key: a session of Glassio's own instead, so a sign-out on
+                // that phone or app leaves Glassio signed in. Kept only when Stremio gives one.)
+                runCatching { newSession() }.getOrNull()?.let { keep(it, email); Glog.i("Stremio: a session of Glassio's own") }
                 runCatching { api("getUser", JSONObject().put("type", "GetUser")).optJSONObject("result")?.optString("email") }.getOrNull()
                     ?.takeIf { it.isNotBlank() }?.let { sp.edit().putString("email", it).apply() }
                 return true

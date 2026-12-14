@@ -22,6 +22,14 @@ class PureLogicTest {
     @Test fun cameraWithoutNameUsesHost() = assertEquals("cam.local", Cam.parse("|rtsp://cam.local/live")?.name)
     @Test fun notACameraLink() = assertNull(Cam.parse("Garden|not a link"))
 
+    // ---- Alerts' quiet hours: within a day, across midnight, the edges, off
+    @Test fun quietHours() {
+        assertTrue(Chime.quietAt("22-7", 23)); assertTrue(Chime.quietAt("22-7", 0)); assertTrue(Chime.quietAt("22-7", 6))
+        assertFalse(Chime.quietAt("22-7", 7)); assertFalse(Chime.quietAt("22-7", 21)); assertTrue(Chime.quietAt("22-7", 22))
+        assertTrue(Chime.quietAt("0-7", 0)); assertFalse(Chime.quietAt("0-7", 7)); assertFalse(Chime.quietAt("0-7", 23))
+        assertFalse(Chime.quietAt("off", 3))
+    }
+
     // ---- Languages
     @Test fun englishIsUnchanged() { I18n.lang = "en"; assertEquals("Settings", I18n.tr("Settings")) }
     @Test fun everyLanguageTranslatesTheSections() {
@@ -36,8 +44,9 @@ class PureLogicTest {
     }
     @Test fun composedTextsAreTranslated() {
         I18n.lang = "es"
-        I18n.useForTest(mapOf("{n} min" to "{n} min.", "{n} h {n} min" to "{n} h y {n} min", "On" to "Sí", "Sign out of {n}?" to "¿Salir de {n}?", "{n} videos" to "{n} vídeos"))
-        assertEquals("30 min.", I18n.tr("30 min"))
+        I18n.useForTest(mapOf("{n} sec" to "{n} seg.", "{n} h {n} min" to "{n} h y {n} min", "On" to "Sí", "Sign out of {n}?" to "¿Salir de {n}?", "{n} videos" to "{n} vídeos"))
+        // ("{n} min" is the hand table's now: a key of the language file's own.)
+        assertEquals("30 seg.", I18n.tr("30 sec"))
         assertEquals("2 h y 5 min", I18n.tr("2 h 5 min"))
         assertEquals("Sí · 12 vídeos", I18n.tr("On · 12 videos"))
         assertEquals("¿Salir de Trakt?", I18n.tr("Sign out of Trakt?"))
@@ -696,5 +705,31 @@ class RemoteRulesTest {
         org.junit.Assert.assertEquals("Minecraft - Episode 5 (HD)" to "SomeGamer", s("Minecraft - Episode 5 (HD)", "SomeGamer"))
         org.junit.Assert.assertEquals("Tokyo - Shibuya Night Walk (4K HDR)" to "Walks", s("Tokyo - Shibuya Night Walk (4K HDR)", "Walks"))
         org.junit.Assert.assertEquals("Dune - Part Two (Official Trailer)" to "Warner Bros.", s("Dune - Part Two (Official Trailer)", "Warner Bros."))
+    }
+
+    @org.junit.Test fun getAppsVersions() {
+        val s = com.glasslauncher.tv.data.AppSources
+        org.junit.Assert.assertTrue(s.same("32.80", "32.80s"))
+        org.junit.Assert.assertTrue(s.same("1.14.1", "1.10.4"))
+        org.junit.Assert.assertFalse(s.same("32.80.9.1", "32.80.9.5"))
+        org.junit.Assert.assertFalse(s.same("1.2.0-beta.5.7", "1.2.0-beta.5.8"))
+        org.junit.Assert.assertTrue(s.same("2.0.8", "v2.0.8"))
+        org.junit.Assert.assertFalse(s.same("1.2.0-beta.5.8", "1.2.0"))   // the final is out: the beta is behind it
+        org.junit.Assert.assertTrue(s.same("1.2.0", "1.2.0-beta.5.8"))
+        org.junit.Assert.assertTrue(s.same("1.2.0.1", "1.2.0"))
+    }
+
+    @org.junit.Test fun nuvioSignInCodes() {
+        val c = com.glasslauncher.tv.data.AppSignIn
+        org.junit.Assert.assertEquals("K7M3QX" to true, c.codeOfLink("https://nuvio.tv/link?code=K7M-3QX", "nuvio.tv"))
+        org.junit.Assert.assertEquals(null, c.codeOfLink("https://evil.example/link?code=K7M3QX", "nuvio.tv"))   // another site
+        org.junit.Assert.assertEquals(null, c.codeOfLink("http://nuvio.tv/link?code=K7M3QX", "nuvio.tv"))       // not https
+        org.junit.Assert.assertEquals(null, c.codeOfLink("https://nuvio.tv/link?code=SIGNIN", "nuvio.tv"))      // I is never in Nuvio's codes
+        val long = "0123456789abcdef0123456789abcdef"
+        org.junit.Assert.assertEquals(long to false, c.codeOfLink("https://nuvio.tv/tv-login?code=$long", "nuvio.tv"))
+        org.junit.Assert.assertEquals(null, c.codeOfLink("https://nuvio.tv/other?code=$long", "nuvio.tv"))
+        org.junit.Assert.assertEquals("3MTE", c.stremioCodeOf("https://link.stremio.com/3MTE"))
+        org.junit.Assert.assertEquals(null, c.stremioCodeOf("https://evil.example/3MTE"))
+        org.junit.Assert.assertEquals(null, c.stremioCodeOf("http://link.stremio.com/3MTE"))
     }
 }

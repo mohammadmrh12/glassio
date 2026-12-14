@@ -32,9 +32,9 @@ fun Text(
 ) {
     // (Read here: with the same words given again nothing would draw this text anew when the language changes.)
     I18n.rev.intValue
-    val size = grown(fontSize)
-    androidx.compose.material3.Text(I18n.tr(text), modifier = modifier, color = color, fontSize = size, fontWeight = solidWeight(fontWeight, size), fontFamily = fontFamily,
-    letterSpacing = tracked(letterSpacing, size), textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, maxLines = maxLines, style = solidStyle(figures(style, size)))
+    val given = sizeOf(fontSize, style); val size = grown(given)
+    androidx.compose.material3.Text(I18n.tr(text), modifier = modifier, color = color, fontSize = size, fontWeight = solidWeight(fontWeight, size, style), fontFamily = fontFamily,
+    letterSpacing = tracked(letterSpacing, size), textAlign = textAlign, lineHeight = grownLine(lineHeight, given, size, style), overflow = overflow, maxLines = maxLines, style = solidStyle(figures(style, size)))
 }
 
 /**
@@ -57,18 +57,36 @@ val LocalWidgetSolid = androidx.compose.runtime.compositionLocalOf { false }
 private val SolidShadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.42f), androidx.compose.ui.geometry.Offset(0f, 1.6f), 3.2f)
 
 @Composable
-internal fun solidWeight(w: FontWeight?, size: TextUnit): FontWeight? =
-    if (!LocalWidgetSolid.current || !size.isSp || size.value >= 24f) w
+internal fun solidWeight(given: FontWeight?, size: TextUnit, style: TextStyle = LocalTextStyle.current): FontWeight? {
+    // (*Bold text* with the person's own font: a step heavier asked of the text itself, see TextLookNow.)
+    val step = LocalTextLook.current.heavier
+    val w = if (step == 0) given else FontWeight(((given ?: style.fontWeight ?: FontWeight.Normal).weight + step).coerceAtMost(900))
+    return if (!LocalWidgetSolid.current || !size.isSp || size.value >= 24f) w
     else if (w == null || w.weight < FontWeight.Medium.weight) FontWeight.Medium else w
+}
 
 @Composable
 internal fun solidStyle(style: TextStyle): TextStyle =
     if (!LocalWidgetSolid.current || style.shadow != null) style else style.copy(shadow = SolidShadow)
 
+/** A line height in sp (the text's own, else its style's) grown as much as the size was: lines of a grown text met. */
+internal fun grownLine(given: TextUnit, from: TextUnit, to: TextUnit, style: TextStyle): TextUnit {
+    val lh = if (given.isSp) given else style.lineHeight
+    return if (!lh.isSp || !from.isSp || from.value <= 0f || from == to) given
+        else androidx.compose.ui.unit.TextUnit(lh.value * to.value / from.value, androidx.compose.ui.unit.TextUnitType.Sp)
+}
+
+/** A text's own size, else its style's, else Android's 14 sp: one size every text has, for *Text size* to work on. */
+internal fun sizeOf(given: TextUnit, style: TextStyle): TextUnit =
+    if (given.isSp) given else if (style.fontSize.isSp) style.fontSize else androidx.compose.ui.unit.TextUnit(14f, androidx.compose.ui.unit.TextUnitType.Sp)
+
 @Composable
 internal fun grown(size: TextUnit): TextUnit {
     val k = LocalWidgetText.current
-    return if (k == 1f || !size.isSp || size.value >= 18f) size else (size.value * k).coerceAtMost(18f).let { androidx.compose.ui.unit.TextUnit(it, androidx.compose.ui.unit.TextUnitType.Sp) }
+    val w = if (k == 1f || !size.isSp || size.value >= 18f) size else (size.value * k).coerceAtMost(18f).let { androidx.compose.ui.unit.TextUnit(it, androidx.compose.ui.unit.TextUnitType.Sp) }
+    // (*Text size*, for all the writing.)
+    val t = LocalTextLook.current.size
+    return if (t == 1f || !w.isSp) w else androidx.compose.ui.unit.TextUnit(w.value * t, androidx.compose.ui.unit.TextUnitType.Sp)
 }
 
 @Composable
@@ -92,8 +110,8 @@ fun Text(
     fontWeight: FontWeight? = null, fontFamily: FontFamily? = null, letterSpacing: TextUnit = TextUnit.Unspecified,
     textAlign: TextAlign? = null, lineHeight: TextUnit = TextUnit.Unspecified, overflow: TextOverflow = TextOverflow.Clip,
     maxLines: Int = Int.MAX_VALUE, style: TextStyle = LocalTextStyle.current,
-) = androidx.compose.material3.Text(text, modifier = modifier, color = color, fontSize = grown(fontSize), fontWeight = solidWeight(fontWeight, grown(fontSize)), fontFamily = fontFamily,
-    letterSpacing = letterSpacing, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, maxLines = maxLines, style = solidStyle(style))
+) = androidx.compose.material3.Text(text, modifier = modifier, color = color, fontSize = grown(sizeOf(fontSize, style)), fontWeight = solidWeight(fontWeight, grown(sizeOf(fontSize, style)), style), fontFamily = fontFamily,
+    letterSpacing = letterSpacing, textAlign = textAlign, lineHeight = grownLine(lineHeight, sizeOf(fontSize, style), grown(sizeOf(fontSize, style)), style), overflow = overflow, maxLines = maxLines, style = solidStyle(style))
 
 /** A name that isn't Glassio's own word: never translated. */
 @Composable
@@ -101,11 +119,13 @@ fun Plain(
     text: String, modifier: Modifier = Modifier, color: Color = Color.Unspecified, fontSize: TextUnit = TextUnit.Unspecified,
     fontWeight: FontWeight? = null, fontFamily: FontFamily? = null, letterSpacing: TextUnit = TextUnit.Unspecified,
     textAlign: TextAlign? = null, lineHeight: TextUnit = TextUnit.Unspecified, overflow: TextOverflow = TextOverflow.Clip,
-    maxLines: Int = Int.MAX_VALUE, style: TextStyle = LocalTextStyle.current,
+    maxLines: Int = Int.MAX_VALUE, style: TextStyle = LocalTextStyle.current, softWrap: Boolean = true,
+    onTextLayout: ((androidx.compose.ui.text.TextLayoutResult) -> Unit)? = null,
 ) {
-    val size = grown(fontSize)
-    androidx.compose.material3.Text(text, modifier = modifier, color = color, fontSize = size, fontWeight = solidWeight(fontWeight, size), fontFamily = fontFamily,
-    letterSpacing = tracked(letterSpacing, size), textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, maxLines = maxLines, style = solidStyle(figures(style, size)))
+    val given = sizeOf(fontSize, style); val size = grown(given)
+    androidx.compose.material3.Text(text, modifier = modifier, color = color, fontSize = size, fontWeight = solidWeight(fontWeight, size, style), fontFamily = fontFamily,
+    letterSpacing = tracked(letterSpacing, size), textAlign = textAlign, lineHeight = grownLine(lineHeight, given, size, style), overflow = overflow, maxLines = maxLines, style = solidStyle(figures(style, size)),
+    softWrap = softWrap, onTextLayout = onTextLayout)
 }
 
 /**

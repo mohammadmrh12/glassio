@@ -67,7 +67,7 @@ class HomeKeyService : AccessibilityService() {
         camera?.close()
         val list = listOf(cam) + all.filterNot { it.url == cam.url }
         camera = CameraOverlay(this, list, seconds, 0, st.doorbellCycleSec, st.doorbellScale, caption).also { it.show() }
-        if (st.doorbellChime) Chime.play()
+        if (st.doorbellChime) Chime.play(application as GlassApp, Chime.DOORBELL)
     }
 
     fun closeDoorbell() { camera?.close(); camera = null }

@@ -58,7 +58,7 @@ object PeerSync {
     private val NEVER = setOf("usageCount",
         // (Home Assistant's devices: each TV's own Home page, alerts and what Home Assistant may do on it. Only the
         // link and token travel with the keys.)
-        "haFavs", "haAlerts", "haAlertsOn", "haAlertSec", "haAlertChime", "haCommands", "haNotify", "haDevice", "haPhones", "haLive", "haLiveWhat", "haLiveArt", "haLiveRemote", "haLiveColor", "haDash", "haRemoteView", "geminiKey", "mouseKeyboardLayout", "touchMode", "mouseHover", "mouseEdges", "mouseWheel", "mouseKeyboard",
+        "haFavs", "haAlerts", "haAlertsOn", "haAlertSec", "haAlertChime", "haAlertVolume", "haAlertQuiet", "haAlertSpeak", "haCommands", "haNotify", "haDevice", "haPhones", "haLive", "haLiveWhat", "haLiveArt", "haLiveRemote", "haLiveColor", "haDash", "haRemoteView", "geminiKey", "mouseKeyboardLayout", "touchMode", "mouseHover", "mouseEdges", "mouseWheel", "mouseKeyboard",
         // (The Wi-Fi widget's code for guests: the network of the home this TV is in.)
         "wifiQrName", "wifiQrPass", "wifiQrSec",
         "interceptHome", "a11yConsent", "a11yAsked", "inputs", "inputPlayer", "setupDone", "tourSeen", "musicLastPkg", "bootStart", "recentsAdb",
@@ -88,7 +88,7 @@ object PeerSync {
     private val LOOK = setOf(
         "theme", "glass", "glassColor", "glassColorAmount", "glassTint", "blurRadius", "refraction", "waterBlur", "iconRefract", "glassSheen", "tileStyle", "tileBacking", "tileLift",
         "tileZoom", "dockStyle", "menuStyle", "panelStyle", "focusColor", "focusPlate", "focusLook", "focusInk", "skinColor", "skinAlpha", "skinPlain", "heroButtonLook", "carouselShade", "shadeStrength", "shadeTint", "heroLayout", "comfyStyle", "comfyPos", "comfySynopsis", "heroCast", "heroCastPhotos", "heroServices", "stagePageBg", "glow", "glowSize", "cornerRadius", "squareCorners",
-        "boldText", "settingsAccent", "settingsIcon", "settingsFrame", "logoWhite", "edgeBounce", "transitionMs", "slideAnim", "iconPack", "lang",
+        "boldText", "fontFace", "textSize", "settingsAccent", "settingsIcon", "settingsFrame", "logoWhite", "edgeBounce", "transitionMs", "slideAnim", "iconPack", "lang",
     )
     private val LISTS = setOf("library", "likes", "artPicks", "artChoice")
 

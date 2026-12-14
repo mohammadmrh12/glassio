@@ -39,8 +39,9 @@ object Inputs {
     /** The Inputs icon's picture: a screen with a plug going into it. */
     fun dockIcon(): android.graphics.Bitmap {
         val w = 640; val h = 360
-        val b = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
-        val c = android.graphics.Canvas(b)
+        // (Drawn at half size: a tile is ~230 px wide, and a 640 px picture shrunk to a third had stepped edges.)
+        val b = android.graphics.Bitmap.createBitmap(w / 2, h / 2, android.graphics.Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(b).apply { scale(0.5f, 0.5f) }
         val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt(); style = android.graphics.Paint.Style.STROKE
             strokeWidth = 13f; strokeJoin = android.graphics.Paint.Join.ROUND; strokeCap = android.graphics.Paint.Cap.ROUND }
         c.drawRoundRect(w * 0.30f, h * 0.18f, w * 0.70f, h * 0.62f, 18f, 18f, p)
@@ -155,8 +156,9 @@ object Inputs {
     /** A simple icon for an input: its name with an HDMI mark, see-through like the apps' glyph icons (the icon can be changed like any app's). */
     fun icon(label: String): android.graphics.Bitmap {
         val w = 640; val h = 360
-        val b = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
-        val c = android.graphics.Canvas(b)
+        // (Half size, as the dock icons above: shrunk to a third its thin lines had stepped edges.)
+        val b = android.graphics.Bitmap.createBitmap(w / 2, h / 2, android.graphics.Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(b).apply { scale(0.5f, 0.5f) }
         val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
         // HDMI plug outline.
         p.style = android.graphics.Paint.Style.STROKE; p.strokeWidth = 10f; p.color = 0xFFFFFFFF.toInt(); p.strokeJoin = android.graphics.Paint.Join.ROUND

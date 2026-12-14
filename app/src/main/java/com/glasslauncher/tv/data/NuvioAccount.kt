@@ -205,6 +205,23 @@ class NuvioAccount(ctx: Context) {
         pinAnswer(t)
     }.onFailure { Glog.w("Nuvio PIN check: " + (it.message ?: it.javaClass.simpleName)) }.getOrNull()
 
+    /**
+     * Blocking. Approves a Nuvio app's own sign-in code with this account, as Nuvio's sign-in page does on a phone:
+     * the short code of six (`approve_device_login_session`) or the older long one (`approve_tv_login_session`).
+     * The app then signs itself in at its next poll. Null when Nuvio couldn't be asked, else (approved, Nuvio's words).
+     * Nuvio blocks an account for 5 minutes after 5 wrong short codes: never called with a guess.
+     */
+    fun approveDevice(code: String, short: Boolean): Pair<Boolean, String>? = runCatching {
+        var tok = access() ?: return null
+        val path = if (short) "/rest/v1/rpc/approve_device_login_session" else "/rest/v1/rpc/approve_tv_login_session"
+        val body = if (short) JSONObject().put("p_user_code", code) else JSONObject().put("p_code", code)
+        var (c, t) = call(path, body, tok)
+        if (c == 401) { tok = access(force = true) ?: return null; val r = call(path, body, tok); c = r.first; t = r.second }
+        if (c !in 200..299) return false to (runCatching { JSONObject(t).optString("message") }.getOrNull().orEmpty().ifBlank { "Nuvio answered HTTP $c" })
+        val o = t.trim().let { if (it.startsWith("[")) JSONArray(it).optJSONObject(0) ?: JSONObject() else JSONObject(it) }
+        o.optBoolean("success") to o.optString("message")
+    }.onFailure { Glog.w("Nuvio: approving an app's sign-in", it) }.getOrNull()
+
     /** For [NuvioAvatars]: one of Nuvio's lists of ready-made pictures ([member]: the supporters' one, which needs the account). */
     internal fun avatarCatalog(member: Boolean): JSONArray? = runCatching {
         val tok = if (member) access() ?: return null else null

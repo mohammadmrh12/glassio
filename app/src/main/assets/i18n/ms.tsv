@@ -19,6 +19,27 @@ Code saved	Kod disimpan
 Current code	Kod semasa
 New code · OK saves it	Kod baharu · OK menyimpannya
 Unlock {n}	Buka kunci {n}
+Already signing an app in	Sudah sedang log masuk aplikasi
+Not installed	Tidak dipasang
+Nuvio couldn't be reached	Nuvio tidak dapat dihubungi
+Open its sign-in page: Glassio approves the code with your Nuvio account	Buka halaman log masuknya: Glassio meluluskan kod dengan akaun Nuvio anda
+Open its sign-in page: Glassio approves the code with your Stremio account	Buka halaman log masuknya: Glassio meluluskan kod dengan akaun Stremio anda
+Sign in to Nuvio here first (Accounts & profiles)	Log masuk ke Nuvio di sini dahulu (Akaun & profil)
+Sign in to Stremio here first (Accounts & profiles)	Log masuk ke Stremio di sini dahulu (Akaun & profil)
+Stremio couldn't be reached	Stremio tidak dapat dihubungi
+A fork of Nuvio	Fork Nuvio
+A native app for Stremio's add-ons	Aplikasi asli untuk tambahan Stremio
+A SmartTube with background play	SmartTube dengan main di latar belakang
+Downloading 40%	Memuat turun 40%
+Downloading…	Memuat turun…
+Installing…	Memasang…
+Nuvio with Jellyfin, Emby, watch parties and a calendar	Nuvio dengan Jellyfin, Emby, tontonan berkumpulan dan kalendar
+Nuvio with live TV (test releases only)	Nuvio dengan TV langsung (keluaran ujian sahaja)
+The download isn't this app	Muat turun ini bukan aplikasi ini
+The official app	Aplikasi rasmi
+The official app, from Stremio's own page	Aplikasi rasmi, dari halaman Stremio sendiri
+YouTube without ads, the stable release	YouTube tanpa iklan, keluaran stabil
+YouTube's TV page with its own extras	Halaman TV YouTube dengan tambahannya sendiri
 Couldn't download the depth model ({n})	Tidak dapat memuat turun model kedalaman ({n})
 couldn't save it	tidak dapat menyimpannya
 Depth effect failed: {n}	Kesan kedalaman gagal: {n}
@@ -289,6 +310,7 @@ Locking	Sedang mengunci
 Locks	Kunci
 Media players	Pemain media
 Motion	Gerakan
+No lights in this room	Tiada lampu di bilik ini
 Not available	Tidak tersedia
 Not connected	Tidak bersambung
 Numbers	Nombor
@@ -299,6 +321,7 @@ Scripts	Skrip
 Sensors	Penderia
 Sensors (on / off)	Penderia (hidup / mati)
 Sirens	Siren
+Still reading the room	Masih membaca bilik
 Switches	Suis
 That isn't a Home Assistant link	Itu bukan pautan Home Assistant
 Toggles	Togol
@@ -465,9 +488,6 @@ Abstract coloured icons (square)	Ikon abstrak berwarna (segi empat sama)
 Arcticons that follow light and dark	Arcticons yang mengikut terang dan gelap
 Banner icons made for TV launchers, 800+ apps	Ikon sepanduk yang dibuat untuk pelancar TV, 800+ apl
 Clean symbols on one background colour	Simbol kemas pada satu warna latar belakang
-Downloading 40%	Memuat turun 40%
-Downloading…	Memuat turun…
-Installing…	Memasang…
 Simple coloured line icons, 900+ apps	Ikon garisan berwarna yang ringkas, 900+ apl
 The same icons as plain glyphs	Ikon yang sama sebagai glif biasa
 Allow access to photos on this TV	Benarkan akses kepada foto pada TV ini
@@ -482,6 +502,9 @@ From a link	Daripada pautan
 From my phone	Dari telefon saya
 Icon link	Pautan ikon
 Icon updated	Ikon dikemas kini
+Install	Pasang
+Install an icon pack	Pasang pek ikon
+Installed	Dipasang
 Loading icons…	Memuatkan ikon…
 No icon named like «{n}». Try a shorter word.	Tiada ikon bernama seperti «{n}». Cuba perkataan yang lebih pendek.
 No icons here yet.	Belum ada ikon di sini.
@@ -495,6 +518,8 @@ Search icons · all packs	Cari ikon · semua pek
 Search icons…	Cari ikon…
 Suggested	Dicadangkan
 This pack has no icons.	Pek ini tiada ikon.
+Up to date	Terkini
+Update	Kemas kini
 Image is too large	Imej terlalu besar
 The file is not a valid image	Fail ini bukan imej yang sah
 No picture on this input yet	Belum ada gambar pada input ini
@@ -596,6 +621,7 @@ Technology	Teknologi
 Top stories	Berita utama
 Your country	Negara anda
 OK opens it	OK membukanya
+OK stops it	OK menghentikannya
 Door	Pintu
 Doorbell from Home Assistant	Loceng pintu daripada Home Assistant
 Add the server's anon key (Supabase → Project Settings → API)	Tambah kunci anon pelayan (Supabase → Project Settings → API)
@@ -608,6 +634,11 @@ Nuvio is not installed	Nuvio tidak dipasang
 Set the webhook URL first	Tetapkan URL webhook dahulu
 Who's watching?	Siapa yang menonton?
 Wrong camera login	Log masuk kamera salah
+Couldn't copy the font	Tidak dapat menyalin fon
+Couldn't save the font	Tidak dapat menyimpan fon
+Empty file	Fail kosong
+Fonts up to 30 MB	Fon sehingga 30 MB
+Your font is saved and in use	Fon anda disimpan dan sedang digunakan
 1280 enhanced	1280 dipertingkat
 High	Tinggi
 Add-ons & catalogs	Tambahan & katalog
@@ -620,9 +651,9 @@ Hue bridge	Jambatan Hue
 Keys: TMDB, Unsplash, Home Assistant	Kunci: TMDB, Unsplash, Home Assistant
 Library & likes	Pustaka & suka
 Look & theme	Rupa & tema
-Up to date	Terkini
 Wrong or expired code	Kod salah atau tamat tempoh
 Stops when you leave	Berhenti apabila anda keluar
+A .ttf or .otf file, used for all of Glassio's writing	Fail .ttf atau .otf untuk semua tulisan Glassio
 A link to a picture (png, jpg, webp).	Pautan ke gambar (png, jpg, webp).
 A manifest.json link, or a stremio:// link	Pautan manifest.json, atau pautan stremio://
 A picture or a video, saved on the TV	Gambar atau video, disimpan pada TV
@@ -706,6 +737,7 @@ Restoring…	Memulihkan…
 Save on TV	Simpan pada TV
 Saved on the TV	Disimpan pada TV
 Search every setting	Cari semua tetapan
+Send a font from this phone	Hantar fon dari telefon ini
 Send music from this phone	Hantar muzik dari telefon ini
 Sent	Dihantar
 Sent to Stremio only. The password is not kept.	Dihantar kepada Stremio sahaja. Kata laluan tidak disimpan.
@@ -755,6 +787,7 @@ Where the Photos background gets its pictures	Dari mana latar belakang Foto mend
 Wi-Fi QR code	Kod QR Wi-Fi
 With email and password here, or with a code on the TV	Dengan e-mel dan kata laluan di sini, atau dengan kod pada TV
 You can open the report on GitHub from this phone instead.	Anda boleh membuka laporan di GitHub dari telefon ini sebagai ganti.
+Your font is on the TV: Settings → Look, menu & widgets → Font	Fon anda ada pada TV: Tetapan → Rupa, menu & widget → Fon
 Your music files under the screensaver, shuffled (never over a song another app plays). Volume: on the TV, Settings → Background & screensaver → Sound	Fail muzik anda di bawah penyelamat skrin, dikocok (tidak sekali-kali di atas lagu yang dimainkan apl lain). Kelantangan: pada TV, Tetapan → Latar belakang & penyelamat skrin → Bunyi
 Your own Nuvio server	Pelayan Nuvio anda sendiri
 Your own server: its libraries, what you are watching, favourites and search	Pelayan anda sendiri: pustakanya, apa yang anda tonton, kegemaran dan carian
@@ -895,7 +928,6 @@ Plan to watch	Rancang untuk tonton
 Videos · My videos	Video · Video saya
 (first its app id, from the phone)	(id aplnya dahulu, dari telefon)
 (not installed)	(tidak dipasang)
-(not installed) ·	(tidak dipasang) ·
 + button	Butang +
 + saves to	+ menyimpan ke
 . Glassio then turns on the Home button service (remote buttons, cameras) and the music player by itself.	. Glassio kemudian menghidupkan sendiri perkhidmatan butang Home (butang alat kawalan jauh, kamera) dan pemain muzik.
@@ -914,6 +946,7 @@ Videos · My videos	Video · Video saya
 4 digits, 0000 at first. Asks for the current code, then the new one: OK saves it (the same code again is fine too)	4 digit, 0000 pada mulanya. Meminta kod semasa, kemudian kod baharu: OK menyimpannya (kod yang sama sekali lagi pun boleh)
 : Library, add-ons and saving use it	: Pustaka, tambahan dan penyimpanan menggunakannya
 : Nuvio Legacy, the official Nuvio app and forks that sync with it	: Nuvio Legacy, apl Nuvio rasmi dan cabang yang disegerakkan dengannya
+A .ttf or .otf file: from the TV's Download folder or a USB drive (TV access), or sent from the phone page	Fail .ttf atau .otf: dari folder Muat Turun TV atau pemacu USB (akses TV), atau dihantar dari halaman telefon
 A board of widgets over the home screen: clock, weather, prayer times, matches, now playing, games and more	Papan widget di atas skrin utama: jam, cuaca, waktu solat, perlawanan, sedang dimainkan, permainan dan lagi
 A button of your remote (Netflix, YouTube, a colour button…) opens what you choose; Glassio's own: shuffle, multi-view, corner camera	Butang pada alat kawalan jauh anda (Netflix, YouTube, butang warna…) membuka apa yang anda pilih; milik Glassio sendiri: rombak, berbilang paparan, kamera sudut
 A card on the TV when a device changes, or when Home Assistant sends one	Kad pada TV apabila peranti berubah, atau apabila Home Assistant menghantarnya
@@ -937,6 +970,7 @@ A mouse on the home screen: pushed up against the top the menu opens; pushed dow
 A mouse's pointer resting on an app in the dock, or on the carousel, selects it; a click opens it	Penuding tetikus yang berhenti pada apl dalam dok, atau pada karusel, memilihnya; satu klik membukanya
 A music app selected in the dock with nothing playing: its icon and Play. Off: its rows, or the carousel (its player still comes while its song is on)	Apl muzik dipilih dalam dok tanpa apa-apa dimainkan: ikonnya dan Main. Mati: barisnya, atau karusel (pemainnya masih muncul semasa lagunya dimainkan)
 A Music icon (move, hide and change it like an app): opens the player	Ikon Muzik (alih, sembunyi dan tukar seperti apl): membuka pemain
+A number above or below a value (a battery below 20 % unless you set it), a door, window or lock left open for some minutes	Nombor melebihi atau di bawah suatu nilai (bateri di bawah 20 % melainkan anda tetapkan), pintu, tingkap atau kunci terbuka beberapa minit
 A paused song goes	Lagu yang dijeda hilang
 A picture or a video of your own as the background, from a link or the folder	Gambar atau video anda sendiri sebagai latar belakang, daripada pautan atau folder
 A pill appears next to the clock when a new version is out.	Satu pil muncul di sebelah jam apabila versi baharu dikeluarkan.
@@ -1014,12 +1048,14 @@ After you leave this screen. The address and code stay the same, so the page sav
 After {n} s	Selepas {n} s
 Age rating	Penarafan umur
 Alert sound	Bunyi makluman
+Alert volume	Kelantangan amaran
 Alerts	Makluman
 Alerts and cards	Makluman dan kad
 Alerts for	Makluman untuk
 All	Semua
 All apps	Semua apl
 All of Glassio's writing a step bolder	Semua tulisan Glassio satu tahap lebih tebal
+All of Glassio's writing larger or smaller	Semua tulisan Glassio lebih besar atau lebih kecil
 All of them	Kesemuanya
 All of them are off	Kesemuanya dimatikan
 All the lights	Semua lampu
@@ -1045,7 +1081,7 @@ Also, if your TVs are in the same home (off unless you turn them on)	Juga, jika 
 AMOLED black	Hitam AMOLED
 An animation before the app comes in: zoom, fade, an old TV switching off, a 3D flip, retro pixels	Animasi sebelum apl muncul: zum, pudar, TV lama dimatikan, balikan 3D, piksel retro
 An app with its own Continue watching row (Netflix, YouTube…) shows it as cards too, instead of its rows. Per app: Music & app rows → Apps with channels	Apl yang mempunyai baris Teruskan menonton sendiri (Netflix, YouTube…) memaparkannya sebagai kad juga, menggantikan barisnya. Bagi setiap apl: Muzik & baris apl → Apl dengan saluran
-An automation fires the event glassio_notify with a title and a message (seconds, camera and tv are optional): the card shows over any app	Automasi mencetuskan peristiwa glassio_notify dengan tajuk dan mesej (seconds, camera dan tv adalah pilihan): kad dipaparkan di atas mana-mana aplikasi
+An automation fires the event glassio_notify with a title and a message (seconds, camera and tv are optional; sound: doorbell, door, motion, arrive, alarm, notify or none): the card shows over any app	Automasi mencetuskan acara glassio_notify dengan tajuk dan mesej (saat, kamera dan tv pilihan; sound: doorbell, door, motion, arrive, alarm, notify atau none): kad muncul di atas mana-mana apl
 An icon in the dock: select it and the search bar comes up in the carousel's place; OK types. Glassio plays nothing itself: a title opens in an app	Ikon dalam dok: pilihnya dan bar carian muncul di tempat karusel; OK untuk menaip. Glassio tidak memainkan apa-apa sendiri: tajuk dibuka dalam apl
 Analog clock	Jam analog
 Analog clock's place	Tempat jam analog
@@ -1315,12 +1351,14 @@ Down {n}	Bawah {n}
 Downloads from GitHub and restarts Glass	Memuat turun daripada GitHub dan memulakan semula Glass
 Dynamic Glass	Kaca Dinamik
 e.g. year we met	cth. tahun kami bertemu
+Each app comes from its maker's own page (GitHub, Stremio's site), the newest release for this TV's processor. Glassio checks nothing inside them: they are their makers' apps. With TV access they install by themselves, else Android asks first.	Setiap aplikasi datang dari halaman pembuatnya (GitHub, laman Stremio), keluaran terbaru untuk pemproses TV ini. Glassio tidak memeriksa isinya: ia aplikasi pembuatnya. Dengan akses TV ia dipasang sendiri, jika tidak Android bertanya dahulu.
 Each app has its own number for a title. Wikidata has some; JustWatch knows many more and what can be watched now, through its site's own search (not an official service)	Setiap apl mempunyai nombor sendiri untuk sesuatu tajuk. Wikidata mempunyai sebahagiannya; JustWatch mengetahui lebih banyak lagi dan apa yang boleh ditonton sekarang, melalui carian tapaknya sendiri (bukan perkhidmatan rasmi)
 Each app's rows, the music player and the island	Baris setiap apl, pemain muzik dan pulau
 Each app's rows: off, hidden one by one, in another order, or another app's	Baris setiap apl: mati, disembunyikan satu demi satu, dalam susunan lain, atau milik apl lain
 Each change it made, with Put it back	Setiap perubahan yang dibuatnya, dengan Kembalikan
 Each film and series library as a catalog, newest first (Catalogs & add-ons → Catalogs in the carousel)	Setiap pustaka filem dan siri sebagai katalog, terbaharu dahulu (Katalog & tambahan → Katalog dalam karusel)
 Each input as an icon: move, hide and change its icon like an app	Setiap input sebagai ikon: alih, sembunyi dan tukar ikonnya seperti apl
+Each kind once: notification, doorbell, door, motion, someone home, alarm	Setiap jenis sekali: pemberitahuan, loceng pintu, pintu, gerakan, seseorang tiba, penggera
 Each light a different colour of the picture, or all of them its main colour	Setiap lampu warna berbeza daripada gambar, atau kesemuanya warna utamanya
 Each light · the part of the screen it follows	Setiap lampu · bahagian skrin yang diikutinya
 Each music app selected in the dock: its player or its rows, and the player with nothing playing	Setiap apl muzik yang dipilih dalam dok: pemainnya atau barisnya, dan pemain tanpa apa-apa dimainkan
@@ -1335,6 +1373,8 @@ Empty: the name in Nuvio	Kosong: nama dalam Nuvio
 Entertainment	Hiburan
 Entertainment area	Kawasan hiburan
 Every	Setiap
+Every alert's sound	Bunyi setiap amaran
+Every alert's sound: Home Assistant's, the doorbell's, matches and prayer times	Bunyi setiap amaran: Home Assistant, loceng pintu, perlawanan dan waktu solat
 Every app · press again to close it	Setiap apl · tekan lagi untuk menutupnya
 Every clock: the top bar, the menu, the island, the screensaver and the large clock	Setiap jam: bar atas, menu, pulau, penyelamat skrin dan jam besar
 Every hidden title is back	Semua tajuk tersembunyi telah kembali
@@ -1395,6 +1435,8 @@ Following this TV	Mengikut TV ini
 Following {n}: its setup comes over now	Mengikuti {n}: persediaannya dibawa ke sini sekarang
 Follows	Mengikut
 Follows another TV	Mengikut TV lain
+Font	Fon
+Font files on the TV	Fail fon pada TV
 Fonts: Inter (SIL OFL) · Weather: Open-Meteo · This product uses the TMDB API but is not endorsed or certified by TMDB. · Where to watch: JustWatch	Fon: Inter (SIL OFL) · Cuaca: Open-Meteo · Produk ini menggunakan API TMDB tetapi tidak disokong atau diperakui oleh TMDB. · Tempat menonton: JustWatch
 Footer	Pengaki
 For	Untuk
@@ -1435,6 +1477,7 @@ Game previews, the weather's sky, a clock's seconds, the music's bars. Only the 
 Games over other apps	Permainan di atas apl lain
 Genres	Genre
 Genres line	Baris genre
+Get apps	Dapatkan aplikasi
 Give Glassio a star on GitHub	Beri Glassio bintang di GitHub
 Gives pictures	Memberi gambar
 Gives pictures and videos	Memberi gambar dan video
@@ -1450,6 +1493,7 @@ Glassio can use ADB	Glassio boleh menggunakan ADB
 Glassio checks itself: the Home button service, TV access, music access, the home app, memory, the screen answering; with a fix for each	Glassio menyemak dirinya sendiri: perkhidmatan butang Home, Akses TV, akses muzik, apl skrin utama, memori, tindak balas skrin; dengan pembetulan untuk setiap satu
 Glassio comes back as soon as the song starts in SoundCloud. Off: SoundCloud stays open	Glassio kembali sebaik sahaja lagu bermula dalam SoundCloud. Mati: SoundCloud kekal terbuka
 Glassio follows what any music app plays (Spotify, YouTube Music, Apple Music, Anghami…)	Glassio mengikut apa yang dimainkan oleh mana-mana apl muzik (Spotify, YouTube Music, Apple Music, Anghami…)
+Glassio goes back to Inter if it was in use	Glassio kembali ke Inter jika ia sedang digunakan
 Glassio in Home Assistant	Glassio dalam Home Assistant
 Glassio is now the TV screensaver	Glassio kini ialah penyelamat skrin TV
 Glassio is the TV screensaver (ADB)	Glassio ialah penyelamat skrin TV (ADB)
@@ -1483,6 +1527,7 @@ Hands and hour marks with nothing behind them, in place of the digits (the scree
 Hardware	Perkakasan
 HDR and Dolby Vision	HDR dan Dolby Vision
 Health	Kesihatan
+Hear the sounds	Dengar bunyi
 Hello	Helo
 hello (handwriting)	helo (tulisan tangan)
 Hello and the profile's name at the top of the menu, with its picture (the name alone under a Hello button, no picture under a picture button)	Helo dan nama profil di bahagian atas menu, dengan gambarnya (nama sahaja di bawah butang Helo, tanpa gambar di bawah butang gambar)
@@ -1607,11 +1652,10 @@ Inputs in the dock	Input dalam dok
 Inputs open in	Input dibuka dalam
 Inputs, first on the left	Input, pertama di sebelah kiri
 Inside the glass (the icon grows)	Di dalam kaca (ikon membesar)
-Install	Pasang
-Install an icon pack	Pasang pek ikon
 Install beta	Pasang beta
 Install update	Pasang kemas kini
 Installed apps	Apl yang dipasang
+Installed from Google Play	Dipasang dari Google Play
 Instant	Segera
 Instead of the title's page: the Nuvio app starts it and picks the source by its own settings. A series opens its page	Menggantikan halaman tajuk: apl Nuvio memulakannya dan memilih sumber mengikut tetapannya sendiri. Siri membuka halamannya
 Intensity	Keamatan
@@ -1813,6 +1857,7 @@ Next prayer	Solat seterusnya
 Next to Play (Apple TV buttons). Hold OK on Play has Trailer too	Di sebelah Main (butang Apple TV). Tekan lama OK pada Main juga ada Treler
 Next to the settings button	Di sebelah butang tetapan
 Next video when one ends	Video seterusnya apabila satu tamat
+No .ttf or .otf file in Download, Fonts or on a USB drive: send it from the phone page instead	Tiada fail .ttf atau .otf dalam Muat Turun, Fonts atau pemacu USB: hantar dari halaman telefon
 No add-ons yet	Belum ada tambahan
 No app on this TV has published channels yet. Open YouTube, Netflix… once and come back.	Belum ada apl pada TV ini yang menerbitkan saluran. Buka YouTube, Netflix… sekali dan kembali semula.
 No background	Tiada latar belakang
@@ -1831,13 +1876,16 @@ No limit	Tiada had
 No main TV found. On the other TV: Settings → System → Sync between TVs → This TV → Main TV (both on the same network)	Tiada TV utama ditemui. Pada TV yang satu lagi: Tetapan → Sistem → Segerak antara TV → TV ini → TV utama (kedua-duanya pada rangkaian yang sama)
 No music files yet: send them from Manage from phone	Belum ada fail muzik: hantar daripada Urus dari telefon
 No new icons. Folder: {n}	Tiada ikon baharu. Folder: {n}
+No Nuvio app on the TV: Get apps has them	Tiada aplikasi Nuvio pada TV: Dapatkan aplikasi ada
 No phone with Home Assistant's app was found	Tiada telefon dengan aplikasi Home Assistant ditemui
 No plugin is installed. They are separate apps: look for Projectivy wallpaper plugins (Overflight, Daily Photos, Aerial Views…) and install one on this TV	Tiada pemalam dipasang. Pemalam ialah apl berasingan: cari pemalam kertas dinding Projectivy (Overflight, Daily Photos, Aerial Views…) dan pasang satu pada TV ini
 No results	Tiada hasil
 No rows of its own · OK → Rows from	Tiada baris sendiri · OK → Baris daripada
 No sensors found	Tiada penderia ditemui
+No sound then (the card still shows); smoke, gas, a leak and alarms still sound	Tiada bunyi pada waktu itu (kad tetap muncul); asap, gas, kebocoran air dan penggera tetap berbunyi
 No streaming app on this TV yet	Belum ada apl penstriman pada TV ini
 No streaming service's app on this TV yet	Belum ada apl perkhidmatan penstriman pada TV ini
+No Stremio app on the TV: Get apps has them	Tiada apl Stremio pada TV: Dapatkan apl ada menyediakannya
 No TV follows this one now	Tiada TV mengikut TV ini sekarang
 No TV follows this one yet.	Belum ada TV yang mengikut TV ini.
 No YouTube app or SmartTube on this TV	Tiada apl YouTube atau SmartTube pada TV ini
@@ -1854,6 +1902,8 @@ Not a theme code	Bukan kod tema
 Not allowed yet: press OK, then Always allow on the TV	Belum dibenarkan: tekan OK, kemudian Always allow pada TV
 Not available in this build	Tidak tersedia dalam binaan ini
 Not chosen yet: your Nuvio profile's picture shows (the sliders without one). Add your own from your phone (QR code) or a link	Belum dipilih: gambar profil Nuvio anda dipaparkan (peluncur jika tiada). Tambah gambar anda sendiri dari telefon (kod QR) atau pautan
+Not found	Tidak ditemui
+not installed, OK installs it	tidak dipasang, OK memasangnya
 Not linked	Tidak dipautkan
 Not needed while Glassio is the TV screensaver	Tidak diperlukan semasa Glassio ialah penyelamat skrin TV
 Not only the selected one: every icon's glass bends the picture at its rim. More work for the TV	Bukan hanya yang dipilih: kaca setiap ikon membengkokkan gambar pada tepinya. Lebih banyak kerja untuk TV
@@ -1867,6 +1917,7 @@ Now the TV uses {n}	Kini TV menggunakan {n}
 Now: {n}	Sekarang: {n}
 Nuvio account	Akaun Nuvio
 Nuvio account connected	Akaun Nuvio disambungkan
+Nuvio and its forks, Stremio, SmartTube, Electric Eel and TizenTube, straight from their makers' own pages	Nuvio dan fork-forknya, Stremio, SmartTube, Electric Eel dan TizenTube, terus dari halaman pembuatnya
 Nuvio and Stremio	Nuvio dan Stremio
 Nuvio and Stremio apps	Apl Nuvio dan Stremio
 Nuvio and Stremio first	Nuvio dan Stremio dahulu
@@ -1913,6 +1964,7 @@ On the home screen: the catalog titles in a new random order	Pada skrin utama: t
 On the Inputs icon's page (hold OK on it there to change its icon)	Pada halaman ikon Input (tekan lama OK padanya di sana untuk menukar ikonnya)
 On the screensaver	Pada penyelamat skrin
 On the Search icon ▼ doesn't open the Library, and ▲ from the search bar doesn't go to the menu	Pada ikon Cari, ▼ tidak membuka Pustaka, dan ▲ dari bar carian tidak pergi ke menu
+on the TV	pada TV
 On the video screensaver	Pada penyelamat skrin video
 On the whole screen	Pada seluruh skrin
 On the whole screen, the selected camera's sound plays by itself (cameras that send sound)	Pada seluruh skrin, bunyi kamera yang dipilih dimainkan dengan sendirinya (kamera yang menghantar bunyi)
@@ -1965,6 +2017,7 @@ Open titles in	Buka tajuk dalam
 Open where it was watched	Buka di tempat ia ditonton
 Opening a title	Membuka tajuk
 Opening an app	Membuka apl
+Opens it: go to its sign-in page (its QR), and Glassio approves the code with	Membukanya: pergi ke halaman log masuknya (QR), dan Glassio meluluskan kod dengan
 Opens the app switcher (like holding Home)	Membuka penukar apl (seperti menekan lama Home)
 Opens the first place	Membuka tempat pertama
 Opens the menu's Background page	Membuka halaman Latar belakang pada menu
@@ -2080,11 +2133,13 @@ Put the lights back now	Kembalikan lampu sekarang
 QR code	Kod QR
 QR code in Settings' search	Kod QR dalam carian Tetapan
 Quality	Kualiti
+Quiet hours	Waktu senyap
 RAM, CPU, GPU, storage, IP (the ones on in Look, menu & widgets → TV info)	RAM, CPU, GPU, storan, IP (yang dihidupkan dalam Rupa, menu & widget → Maklumat TV)
 Random order across every catalog, a new mix each time the list loads	Susunan rawak merentas setiap katalog, campuran baharu setiap kali senarai dimuatkan
 Rating	Penarafan
 Rating, year, platform	Penarafan, tahun, platform
 Rating, year, where it streams and genres, as on the carousel	Penarafan, tahun, tempat ia distrim dan genre, seperti pada karusel
+Read alerts aloud	Baca amaran dengan kuat
 Reading the bridge…	Membaca Bridge…
 Reading the TV's apps…	Membaca apl TV…
 Reading what you watch in Nuvio Legacy	Membaca apa yang anda tonton dalam Nuvio Legacy
@@ -2109,6 +2164,7 @@ Remove it	Alih keluar
 Remove the picture	Alih keluar gambar
 Remove the PIN	Alih keluar PIN
 Remove this button	Alih keluar butang ini
+Remove your font	Buang fon anda
 Remove {n}?	Alih keluar {n}?
 Replace every setting on this TV?	Gantikan setiap tetapan pada TV ini?
 Reset pictures picked per title	Tetapkan semula gambar yang dipilih bagi setiap tajuk
@@ -2237,6 +2293,8 @@ Shuffle my pictures	Rombak gambar saya
 Shuffle photos	Rombak foto
 Shuffle the carousel	Rombak karusel
 Sideways	Ke sisi
+Sign a Nuvio app in	Log masuk aplikasi Nuvio
+Sign a Stremio app in	Log masuk apl Stremio
 Sign in first	Log masuk dahulu
 Sign in to Nuvio first (Accounts & profiles)	Log masuk ke Nuvio dahulu (Akaun & profil)
 Sign in to Nuvio first (Connections)	Log masuk ke Nuvio dahulu (Sambungan)
@@ -2314,6 +2372,7 @@ Stremio account	Akaun Stremio
 Stremio connected	Stremio disambungkan
 Stremio email	E-mel Stremio
 Stremio for a film	Stremio untuk filem
+Stremio or Stremio Origin, with this account: open its sign-in page, Glassio approves its code (TV access). The app gets a session of its own	Stremio atau Stremio Origin, dengan akaun ini: buka halaman log masuknya, Glassio meluluskan kodnya (akses TV). Apl mendapat sesinya sendiri
 Stremio password	Kata laluan Stremio
 Stremio takes one exact source from Glassio: your add-ons' sources are listed here by the rules below, or the first that fits plays at once. A series opens its page in Stremio	Stremio mengambil satu sumber tepat daripada Glassio: sumber tambahan anda disenaraikan di sini mengikut peraturan di bawah, atau yang pertama yang sesuai dimainkan serta-merta. Siri membuka halamannya dalam Stremio
 Stremio's sources	Sumber Stremio
@@ -2380,6 +2439,7 @@ The button at the top that opens the menu	Butang di bahagian atas yang membuka m
 The button that opens the plugin's own settings	Butang yang membuka tetapan pemalam itu sendiri
 The camera the home screen shows (OK: the next one)	Kamera yang dipaparkan skrin utama (OK: yang seterusnya)
 The cameras filling the screen until Back; the arrows choose one, OK turns its sound on (also: menu → Camera → Whole screen, or a remote button)	Kamera memenuhi skrin sehingga Back; anak panah memilih satu, OK menghidupkan bunyinya (juga: menu → Kamera → Seluruh skrin, atau butang alat kawalan jauh)
+The card's words in the TV's own voice, after its sound, in Glassio's language	Kata-kata kad dengan suara TV sendiri, selepas bunyinya, dalam bahasa Glassio
 The chips under the title	Cip di bawah tajuk
 The chosen video	Video yang dipilih
 The clock and the settings button hide while you browse, and come back when you go up to them	Jam dan butang tetapan tersembunyi semasa anda melayari, dan kembali apabila anda naik kepadanya
@@ -2392,6 +2452,7 @@ The dock's glass, in its style and the look's colour, as a band behind the icons
 The dock's order, hidden apps, its size and place, and icons you made	Susunan dok, apl tersembunyi, saiz dan tempatnya, serta ikon yang anda buat
 The dots bar (and the liquid glass drops)	Bar titik (dan titisan kaca cecair)
 The event glassio_command with job: app:<package>, sleep, cameras, widgets, search, recents, closeapp, screensaver… (the remote buttons' jobs). Anyone who can use your Home Assistant can then do these on this TV	Peristiwa glassio_command dengan job: app:<package>, sleep, cameras, widgets, search, recents, closeapp, screensaver… (tugas butang alat kawalan jauh). Sesiapa yang boleh menggunakan Home Assistant anda boleh melakukannya pada TV ini
+The face of all of Glassio's writing. Readex Pro also draws Arabic itself; with the others Arabic comes from the TV's own font	Rupa semua tulisan Glassio. Readex Pro juga melukis tulisan Arab sendiri; dengan yang lain, tulisan Arab datang daripada fon TV
 The faces of the actors in the cast line. Those without a photo get their initials	Wajah pelakon dalam baris pelakon. Yang tiada foto mendapat huruf pangkal nama mereka
 The film's poster or the song's artwork with the notification, where the phone draws one (Android, and an iPhone's ordinary notification)	Poster filem atau kulit lagu bersama pemberitahuan, jika telefon memaparkannya (Android, dan pemberitahuan biasa iPhone)
 The folder can't be read	Folder tidak dapat dibaca
@@ -2426,6 +2487,7 @@ The next picture arrow	Anak panah ke gambar seterusnya
 The next video, picture or photo now	Video, gambar atau foto seterusnya sekarang
 The notification takes the colour of the film's poster or the song's artwork. An iPhone's Live Activity draws no picture, only an icon and colours	Pemberitahuan mengambil warna poster filem atau kulit lagu. Live Activity iPhone tidak memaparkan gambar, hanya ikon dan warna
 The Nuvio apps and Stremio on this TV: they can open any title	Apl Nuvio dan Stremio pada TV ini: ia boleh membuka mana-mana tajuk
+The official app or a fork, with this account: open its sign-in page, Glassio approves its code (TV access)	Aplikasi rasmi atau fork, dengan akaun ini: buka halaman log masuknya, Glassio meluluskan kodnya (akses TV)
 The official Nuvio app, Nuvio Arc and Re-Shaped don't write that log: connect Trakt (and turn on Trakt in that Nuvio app) and what you pause there shows up here through Trakt.	Apl Nuvio rasmi, Nuvio Arc dan Re-Shaped tidak menulis log itu: sambungkan Trakt (dan hidupkan Trakt dalam apl Nuvio itu) dan apa yang anda jeda di sana muncul di sini melalui Trakt.
 The one for your country; not shown when it has none (needs the TMDB key)	Penarafan untuk negara anda; tidak ditunjukkan jika tiada (memerlukan kunci TMDB)
 The one that turns on when the doorbell rings	Yang hidup apabila loceng pintu berbunyi
@@ -2488,6 +2550,7 @@ The TV's keyboard takes only the remote: a click on the search or any place to t
 The TV's own idle time, in any app (ADB)	Masa melahu TV sendiri, dalam mana-mana apl (ADB)
 The TV's own music	Muzik TV sendiri
 The TV's screensaver app (	Apl penyelamat skrin TV (
+The TV's voice is off: turn on Speech Services by Google in the TV's apps	Suara TV dimatikan: hidupkan Speech Services by Google dalam apl TV
 The videos' own sound (YouTube and your own videos have it; most aerial videos have none). Never over a song another app is playing	Bunyi video itu sendiri (YouTube dan video anda sendiri mempunyainya; kebanyakan video udara tiada). Tidak sekali-kali di atas lagu yang dimainkan apl lain
 The videos' own sound, and your music under the screensaver	Bunyi video itu sendiri, dan muzik anda semasa penyelamat skrin
 The welcome screen: restore, catalogs, accounts and theme	Skrin alu-aluan: pulihkan, katalog, akaun dan tema
@@ -2577,6 +2640,7 @@ Turn them off	Matikannya
 TV access (ADB)	Akses TV (ADB)
 TV access (ADB): Continue Watching from Nuvio Legacy, Glassio as the TV screensaver, TV info, inputs and open apps use the TV's own debugging connection. Optional. Turn it on once:	Akses TV (ADB): Teruskan Menonton daripada Nuvio Legacy, Glassio sebagai penyelamat skrin TV, maklumat TV, input dan apl terbuka menggunakan sambungan penyahpepijatan TV sendiri. Pilihan. Hidupkannya sekali:
 TV access (ADB): Continue Watching from Nuvio Legacy, Glassio as the TV screensaver, TV info, open apps, starting with the TV and silent updates use the TV's own debugging connection. Turn it on once:	Akses TV (ADB): Teruskan Menonton daripada Nuvio Legacy, Glassio sebagai penyelamat skrin TV, maklumat TV, apl terbuka, bermula bersama TV dan kemas kini senyap menggunakan sambungan penyahpepijatan TV sendiri. Hidupkannya sekali:
+TV access is needed to read the TV's storage: send the font from the phone page instead	Akses TV diperlukan untuk membaca storan TV: hantar fon dari halaman telefon
 TV info	Maklumat TV
 TV info in the menu	Maklumat TV dalam menu
 TV input	Input TV
@@ -2598,7 +2662,7 @@ Until closed	Sehingga ditutup
 Up	Atas
 Up {n}	Atas {n}
 Upcoming titles and next episodes (needs the TMDB key)	Tajuk akan datang dan episod seterusnya (memerlukan kunci TMDB)
-Update	Kemas kini
+Update to	Kemas kini ke
 Updates	Kemas kini
 Updates come from Google Play.	Kemas kini datang daripada Google Play.
 Usage access for Recent apps	Akses penggunaan untuk Apl terbaharu
@@ -2658,6 +2722,7 @@ What you watch in Nuvio Legacy, the official app and forks	Apa yang anda tonton 
 What you're watching as small cards above the dock, the background left whole. Up from the dock goes to them	Apa yang anda tonton sebagai kad kecil di atas dok, latar belakang dibiarkan penuh. Atas dari dok pergi kepadanya
 What's new	Apa yang baharu
 When changing profile	Semasa menukar profil
+When each one alerts	Bila setiap satu memberi amaran
 When Music mode is off	Apabila Mod muzik dimatikan
 When the TV doesn't let you (restricted setting / greyed out). Needs TV access (ADB)	Apabila TV tidak membenarkan anda (tetapan terhad / dikelabukan). Memerlukan Akses TV (ADB)
 When the TV starts or wakes: ask who is watching, or open one profile straight away	Apabila TV dimulakan atau bangun: tanya siapa yang menonton, atau buka satu profil terus
@@ -2725,6 +2790,7 @@ Your background	Latar belakang anda
 Your cameras, the corner camera and multi-view, and the doorbell	Kamera anda, kamera sudut dan berbilang paparan, serta loceng pintu
 your city	bandar anda
 Your favourites	Kegemaran anda
+Your font	Fon anda
 Your home's devices as widgets, in the menu's Home page and on remote buttons	Peranti rumah anda sebagai widget, dalam halaman Rumah pada menu dan pada butang alat kawalan jauh
 Your Jellyfin favourites as a row in the Library	Kegemaran Jellyfin anda sebagai satu baris dalam Pustaka
 Your links	Pautan anda
@@ -2931,6 +2997,8 @@ The sleep timer could not put the TV to sleep	Pemasa tidur tidak dapat menidurka
 The TV sleeps in a minute (sleep timer)	TV akan tidur dalam masa seminit (pemasa tidur)
 TV off	TV mati
 Sign-in failed	Log masuk gagal
+Stremio answered something else	Stremio memberi jawapan lain
+Stremio gave no session for the app	Stremio tidak memberi sesi untuk apl
 No account could be synced	Tiada akaun dapat disegerakkan
 Trakt isn't signed in	Trakt belum dilog masuk
 screensaver did not start	penyelamat skrin tidak bermula
@@ -3011,40 +3079,43 @@ Showers	Hujan Sekejap
 Snow	Salji
 Snow Showers	Hujan Salji Sekejap
 Thunderstorm	Ribut Petir
-A settings button and an arrow above the dock, over your photos, your videos and a wallpaper plugin's pictures, in your theme's look. Each one on or off.	Butang tetapan dan anak panah di atas dok, di atas foto, video dan gambar pemalam kertas dinding anda, dalam rupa tema anda. Setiap satu boleh dihidupkan atau dimatikan.
-A stronger shade gathers under the carousel's writing, in the picture's own colour if you like.	Bayang yang lebih kuat berkumpul di bawah tulisan karusel, dalam warna gambar itu sendiri jika anda mahu.
+A name or a line cut with dots slides by on the selected widget and Settings row.	Nama atau baris yang dipotong dengan titik meluncur pada widget dan baris Tetapan yang dipilih.
+A Nuvio or Stremio app is signed in with your account in Glassio: no typing. Icon packs install from Change icon too.	Apl Nuvio atau Stremio log masuk dengan akaun anda dalam Glassio: tanpa menaip. Pek ikon juga dipasang dari Tukar ikon.
 A ⭐ on GitHub and sharing Glassio with friends keeps it going.	Satu ⭐ di GitHub dan berkongsi Glassio dengan rakan memastikan ia terus hidup.
-Also in Glassio 6.1	Juga dalam Glassio 6.1
-Buttons over your background	Butang di atas latar belakang anda
+Alerts when a number goes above or below a limit, or a door stays open; a sound for each kind, its volume, quiet hours, and the alert read aloud.	Makluman apabila nombor melepasi atau jatuh bawah had, atau pintu kekal terbuka; bunyi untuk setiap jenis, kelantangannya, waktu senyap dan makluman dibaca dengan suara.
+Also in Glassio 6.2	Juga dalam Glassio 6.2
+Get your apps	Dapatkan aplikasi anda
 Glassio is free and open source. Scan the code to see every version, report a problem or ask for a feature.	Glassio adalah percuma dan sumber terbuka. Imbas kod untuk melihat setiap versi, melaporkan masalah atau meminta ciri.
 Glassio on GitHub	Glassio di GitHub
-Hold OK on them to keep the photo among your favourites.	Tekan lama OK padanya untuk menyimpan foto dalam kegemaran anda.
-Menu → Background · Settings → Background & screensaver	Menu → Latar belakang · Tetapan → Latar belakang & penyelamat skrin
+More from Home Assistant	Lebih banyak dari Home Assistant
+New cards: a room (its lights, warmth, an open door), a player with its artwork, low batteries, and your scenes in a row.	Kad baharu: sebuah bilik (lampunya, suhunya, pintu yang terbuka), pemain dengan karya seninya, bateri lemah dan babak anda dalam satu baris.
+Nuvio and its forks, Stremio, Stremio Origin, SmartTube, Electric Eel and TizenTube, installed and updated straight from their makers' pages.	Nuvio dan fork-nya, Stremio, Stremio Origin, SmartTube, Electric Eel dan TizenTube, dipasang dan dikemas kini terus dari halaman pembuatnya.
 OK  Done	OK  Selesai
 OK  Next  ▶	OK  Seterusnya  ▶
-Photos and videos straight from a folder on your NAS, PC or home server (WebDAV), or from Home Assistant's media library: nothing to copy to the TV.	Foto dan video terus daripada folder pada NAS, PC atau pelayan rumah anda (WebDAV), atau daripada pustaka media Home Assistant: tiada apa-apa perlu disalin ke TV.
-Portrait doorbell cameras keep their shape, and any Nuvio fork opens your titles.	Kamera loceng pintu potret mengekalkan bentuknya, dan mana-mana cabang Nuvio boleh membuka tajuk anda.
 Press ▶ to see what's new.	Tekan ▶ untuk melihat apa yang baharu.
 Settings → About → What's new	Tetapan → Perihal → Apa yang baharu
-Settings → Background & screensaver → Network folders	Tetapan → Latar belakang & penyelamat skrin → Folder rangkaian
-Settings → Carousel · Settings → Accounts & profiles → Open titles in	Tetapan → Karusel · Tetapan → Akaun & profil → Buka tajuk dalam
-Smoother slides: the glass does less work while the carousel moves.	Slaid lebih lancar: kaca kurang bekerja semasa karusel bergerak.
+Settings → Accounts & profiles → Open titles in	Tetapan → Akaun & profil → Buka tajuk dalam
+Settings → Look, menu & widgets → Font	Tetapan → Rupa, menu & widget → Fon
+Settings → System → Get apps · Accounts & profiles	Tetapan → Sistem → Dapatkan aplikasi · Akaun & profil
+Six fonts to choose from, or your own font from the TV's storage or sent from your phone.	Enam fon untuk dipilih, atau fon anda sendiri dari storan TV atau dihantar dari telefon anda.
 Something wrong? Settings → About → Report a problem.	Ada yang tidak kena? Tetapan → Perihal → Laporkan masalah.
-Their pictures as the background, their videos with your own videos for the background and the screensaver.	Gambarnya sebagai latar belakang, videonya bersama video anda sendiri untuk latar belakang dan penyelamat skrin.
-Welcome to Glassio 6.1	Selamat datang ke Glassio 6.1
+Stremio Origin can open your titles, and Recent apps shows the apps you used when none are open (#151).	Stremio Origin boleh membuka tajuk anda, dan Apl terbaharu menunjukkan apl yang anda gunakan apabila tiada yang terbuka (#151).
+Text size makes all of Glassio's writing bigger or smaller, and Bold text works with your font too.	Saiz teks membesarkan atau mengecilkan semua tulisan Glassio, dan teks tebal berfungsi dengan fon anda juga.
+Welcome to Glassio 6.2	Selamat datang ke Glassio 6.2
 What's new in this version, page by page. Your setup stays as it is: each new thing is a choice.	Apa yang baharu dalam versi ini, halaman demi halaman. Tetapan anda kekal: setiap perkara baharu ialah pilihan.
-Your network folders	Folder rangkaian anda
+Widget store → Home Assistant · Settings → Smart home → Alerts and cards	Kedai widget → Home Assistant · Tetapan → Rumah pintar → Makluman dan kad
+Your font, your size	Fon anda, saiz anda
 (not there yet: a plain ground)	(belum ada: latar kosong)
 12 hours	12 jam
 24 hours	24 jam
 A clock with hands, here or in another city	Jam berjarum, di sini atau di bandar lain
 A few words	Beberapa perkataan
 A few words of your own · OK writes them	Beberapa perkataan anda sendiri · OK menulisnya
-A light, a switch, the thermostat, a sensor… live on its card	Lampu, suis, termostat, penderia… secara langsung pada kadnya
 A rally against Glassio · ◀ ▶ move your bat	Berbalas pukulan melawan Glassio · ◀ ▶ menggerakkan pemukul anda
 A verse of the Quran, a hadith or a quote, a new one each day · OK: the next one	Ayat al-Quran, hadis atau petikan, yang baharu setiap hari · OK: yang seterusnya
 All the lights off, again on	Semua lampu dimatikan, dihidupkan semula
 Another device	Peranti lain
+Another room	Bilik lain
 Apps in the widget	Apl dalam widget
 Apps of your choice, opened from here	Apl pilihan anda, dibuka dari sini
 Arrange	Susun
@@ -3053,6 +3124,7 @@ Arranging ended	Penyusunan tamat
 As Glassio	Seperti Glassio
 As phones list it. Empty: the network this TV is on	Seperti yang disenaraikan oleh telefon. Kosong: rangkaian yang digunakan TV ini
 Back to the home screen (unpins the board)	Kembali ke skrin utama (menyahpin papan)
+Batteries under this count as low	Bateri di bawah ini dikira rendah
 Behind your widgets: the wallpaper, or a picture of your own	Di belakang widget anda: kertas dinding, atau gambar anda sendiri
 Best	Terbaik
 Big	Sangat besar
@@ -3110,6 +3182,7 @@ Larger	Lebih besar
 Largest	Terbesar
 Letters	Huruf
 Level	Tahap
+Low under	Rendah di bawah
 Medium	Sederhana
 Memory	Memori
 Midnight	Tengah malam
@@ -3224,6 +3297,7 @@ Week starts on	Minggu bermula pada
 Well done	Syabas
 What is behind the home screen and what comes next · OK shows the next one	Apa yang ada di belakang skrin utama dan apa yang seterusnya · OK memaparkan yang seterusnya
 Which camera	Kamera yang mana
+Which scenes are on the card	Babak yang ada pada kad
 Wi-Fi name	Nama Wi-Fi
 Wi-Fi password	Kata laluan Wi-Fi
 Wide, Large and Big sizes	Saiz Lebar, Besar dan Sangat besar
@@ -3265,17 +3339,46 @@ Updated just now	Baru dikemas kini
 Updated {n} min ago	Dikemas kini {n} minit lalu
 Updated … ago	Dikemas kini … lalu
 Your own key, kept on this TV only	Kunci anda sendiri, disimpan pada TV ini sahaja
+A device	Peranti
+A device, a room, a player, the batteries, your scenes… live on their cards	Peranti, bilik, pemain, bateri, babak anda… langsung pada kadnya
+A light, a switch, the thermostat, a sensor…	Lampu, suis, termostat, penderia…
+A number	Nombor
+A number, please	Sila masukkan nombor
+A player	Pemain
+A room	Bilik
+Above	Melebihi
+Above a number	Melebihi nombor
+Add the card	Tambah kad
+All above {n}%	Semua melebihi {n}%
 Asking Home Assistant…	Bertanya kepada Home Assistant…
+Batteries	Bateri
+Below	Di bawah
+Below a number	Di bawah nombor
 Brighter	Lebih terang
+Cards	Kad
+Choose the devices first	Pilih peranti dahulu
 Cooler	Lebih sejuk
 Dimmer	Lebih malap
 Faster	Lebih laju
 From warm to cool	Daripada hangat kepada sejuk
+Home Assistant has no batteries to show	Home Assistant tiada bateri untuk ditunjukkan
 Home Assistant has no devices to show	Home Assistant tiada peranti untuk dipaparkan
+Home Assistant has no media players	Home Assistant tiada pemain media
+Home Assistant has no rooms: give your devices an area there	Home Assistant tiada bilik: berikan kawasan kepada peranti anda di sana
+Home Assistant has no scenes	Home Assistant tiada babak
+How many lights are on, the warmth and humidity, a door left open; OK turns its lights off or on	Berapa lampu menyala, suhu dan kelembapan, pintu terbuka; OK memadam atau menyalakan lampunya
+Just now	Baru sahaja
 Less	Kurang
 Louder	Lebih kuat
+Low	Rendah
+Low batteries	Bateri rendah
 More	Lebih
+OK: lights off	OK: padam lampu
+OK: lights on	OK: nyala lampu
 On / off	Hidup / mati
+Once each time it goes over it	Sekali setiap kali melebihinya
+Once each time it goes under it	Sekali setiap kali jatuh di bawahnya
+Open for {n} min	Terbuka {n} min
 Opens the lock now	Membuka kunci sekarang
 Other	Lain-lain
 Play / pause	Main / jeda
@@ -3283,8 +3386,17 @@ Previous	Sebelumnya
 Quieter	Lebih senyap
 Run it	Jalankan
 Slower	Lebih perlahan
+The devices whose battery is low, the lowest first	Peranti dengan bateri rendah, paling rendah dahulu
+This one alerts when it changes	Yang ini memberi amaran apabila berubah
 This one only shows something	Yang ini hanya memaparkan sesuatu
+Tick a scene first	Tandakan satu babak dahulu
+Tick them, then add the card	Tandakan, kemudian tambah kad
+Use them	Gunakannya
 Warmer	Lebih hangat
+What plays, with its picture; OK plays or pauses, then ◀ ▶ the tracks and ▲ ▼ the volume	Apa yang dimainkan, dengan gambarnya; OK main atau jeda, kemudian ◀ ▶ trek dan ▲ ▼ kelantangan
+When it changes	Apabila berubah
+When it opens	Apabila dibuka
+Your scenes as a row of buttons on one card: OK, then ◀ ▶ to one and OK	Babak anda sebagai barisan butang pada satu kad: OK, kemudian ◀ ▶ ke satu dan OK
 10 min before	10 min sebelum
 15 min before	15 min sebelum
 5 min before	5 min sebelum

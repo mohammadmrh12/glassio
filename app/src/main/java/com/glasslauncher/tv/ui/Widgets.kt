@@ -80,6 +80,10 @@ import com.glasslauncher.tv.data.Settings
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.ui.platform.LocalDensity
 
 /**
  * Widgets (#56, EB; then his asks): a board over the home screen in the look of Apple's new home view (glass cards
@@ -270,8 +274,9 @@ object WidgetsUi {
     /** Four rounded squares, the dock's icon. */
     fun dockIcon(): android.graphics.Bitmap {
         val w = 640; val h = 360
-        val b = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
-        val c = android.graphics.Canvas(b)
+        // (Drawn at half size: a tile is ~230 px wide, and a 640 px picture shrunk to a third had stepped edges.)
+        val b = android.graphics.Bitmap.createBitmap(w / 2, h / 2, android.graphics.Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(b).apply { scale(0.5f, 0.5f) }
         val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt(); style = android.graphics.Paint.Style.STROKE; strokeWidth = 14f }
         val f = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt() }
         val s = h * 0.20f; val g = h * 0.06f; val x0 = w / 2f - s - g / 2; val y0 = h / 2f - s - g / 2
@@ -547,6 +552,8 @@ private val NO_TIME: androidx.compose.runtime.State<Float> = androidx.compose.ru
 private fun boardTime(still: Boolean): androidx.compose.runtime.State<Float> = if (still) NO_TIME else LocalBoardClock.current ?: NO_TIME
 /** Its card is selected (a camera's sound comes on then). */
 internal val LocalWidgetFocused = androidx.compose.runtime.compositionLocalOf { false }
+/** How much its card has grown (selected: 1.045), for writing that moves by whole pixels of the screen ([WidgetName]). */
+private val LocalWidgetZoom = androidx.compose.runtime.compositionLocalOf<androidx.compose.runtime.State<Float>?> { null }
 /** The look's ink for a widget's writing, given by its card. */
 private val LocalWidgetInk = androidx.compose.runtime.compositionLocalOf { Color.White }
 
@@ -646,7 +653,7 @@ internal fun WidgetBoard(app: GlassApp, s: Float, onClose: () -> Unit) {
     // and the adjusting never outlives the board.)
     val hueOnBoard = list.filter { it.id in ids && it.kind == "shortcut" }.map { it.o("act", "") }
     androidx.compose.runtime.SideEffect { HueLight.editing.value?.let { g -> if ("hue:$g" !in hueOnBoard) HueLight.editing.value = null } }
-    androidx.compose.runtime.SideEffect { HaCard.editing.value?.let { g -> if ("ha:$g" !in hueOnBoard) HaCard.editing.value = null } }
+    androidx.compose.runtime.SideEffect { HaCard.editing.value?.let { g -> if ("ha:$g" !in hueOnBoard && g !in hueOnBoard) HaCard.editing.value = null } }
     DisposableEffect(Unit) { onDispose { HueLight.editing.value = null; HaCard.editing.value = null } }
     // Where the head's icons are across the screen: ▲ from a top-row card goes to the icon above it.
     val nav = remember { HeadNav() }
@@ -666,15 +673,16 @@ internal fun WidgetBoard(app: GlassApp, s: Float, onClose: () -> Unit) {
         val w = Widgets.add(st, "ai", mapOf("ask" to t)); added(w, "Your own widget"); w?.let { AiMaking.make(app, it.id, t) }
     } }
     fun store() {
+        val ha = haStoreRow(app, { dialog = it }) { a, name -> added(Widgets.add(st, "shortcut", mapOf("act" to a, "label" to name)), name) }
         dialog = PickDialog("Widget store", "Every widget Glassio has: OK adds it to the board",
-            Widgets.KINDS.map { k -> PickRow(k.name, k.what, { if (k.key == "shortcut") "›" else "＋" }) {
+            Widgets.KINDS.flatMap { k -> listOfNotNull(PickRow(k.name, k.what, { if (k.key == "shortcut") "›" else "＋" }) {
                 // A shortcut: which job (each is its own widget).
                 if (k.key == "shortcut") {
                     shortcutPicker(app, { dialog = it }) { a, name -> added(Widgets.add(st, "shortcut", mapOf("act" to a, "label" to name)), name) }.let { dialog = it }
                 // Your own widget: its words first (and the Gemini key), then Gemini designs it on the board.
                 } else if (k.key == "ai") aiStudio()
                 else added(Widgets.add(st, k.key), k.name)
-            } }, st.menuStyle)
+            }, ha?.takeIf { k.key == "shortcut" }) }, st.menuStyle)
     }
     fun options(w: Widget) { dialog = widgetOptions(app, w, { dialog = it }) }
     // The board's own picture from the phone (a QR code), blurred or not, or the wallpaper again (his ask).
@@ -1004,7 +1012,8 @@ internal fun WidgetCell(st: Settings, s: Float, w: Widget?, req: FocusRequester?
     val mid = remember { floatArrayOf(0f) }
     // (Picked up to be moved: lifted higher, its rim in the look's colour.)
     val lifted = w != null && WidgetsUi.moving.value == w.id
-    val k by androidx.compose.animation.core.animateFloatAsState(if (lifted) 1.09f else if (lit) 1.045f else 1f, androidx.compose.animation.core.tween(160), label = "wz")
+    val zoom = androidx.compose.animation.core.animateFloatAsState(if (lifted) 1.09f else if (lit) 1.045f else 1f, androidx.compose.animation.core.tween(160), label = "wz")
+    val k by zoom
     // (Its own look, else the board's.)
     val look = w?.o("look", st.widgetsLook) ?: st.widgetsLook
     val accent = w?.let { Widgets.accent(st, it) } ?: Color.White
@@ -1046,7 +1055,57 @@ internal fun WidgetCell(st: Settings, s: Float, w: Widget?, req: FocusRequester?
         .padding((pad * s).dp)) {
         // (Still unless moving is wanted here: *Moving widgets* Off, or Only the selected one and this isn't it.)
         val still = LocalWidgetStill.current || st.widgetsMotion == "off" || (st.widgetsMotion == "selected" && !lit)
-        androidx.compose.runtime.CompositionLocalProvider(LocalWidgetInk provides ink, LocalWidgetFocused provides lit, LocalWidgetStill provides still) { WidgetType(st) { body() } }
+        androidx.compose.runtime.CompositionLocalProvider(LocalWidgetInk provides ink, LocalWidgetFocused provides lit, LocalWidgetStill provides still, LocalWidgetZoom provides zoom) { WidgetType(st) { body() } }
+    }
+}
+
+/**
+ * A widget's name: cut with "…" at rest; on the selected card a name too long for it slides by twice, then rests again
+ * (his ask: the dots hid what was on the card). Its own movement, as the island's and a search card's names: whole pixels
+ * of the screen a step (the card's growth taken out), one step every second frame. Moved by fractions of a pixel, the
+ * letters were drawn a little differently each frame and seemed to dance. Not with *Moving widgets* Off.
+ */
+@Composable
+internal fun WidgetName(text: String, color: Color, size: androidx.compose.ui.unit.TextUnit, modifier: Modifier = Modifier, weight: FontWeight = FontWeight.SemiBold,
+                        lines: Int = 1, align: TextAlign? = null, lineHeight: androidx.compose.ui.unit.TextUnit = androidx.compose.ui.unit.TextUnit.Unspecified,
+                        /** Selected, for a row that isn't a widget (Settings' rows); else the card's own state. */
+                        selected: Boolean? = null) {
+    val sel = (selected ?: LocalWidgetFocused.current) && !LocalWidgetStill.current
+    var cut by remember(text) { mutableStateOf(false) }
+    var done by remember(text, sel) { mutableStateOf(false) }
+    var h by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    // (Two composables, no early return among them: the board's crash taught that.)
+    if (!sel || !cut || done) Plain(text, modifier.onSizeChanged { h = it.height }, color = color, fontSize = size, fontWeight = weight, maxLines = lines,
+        overflow = TextOverflow.Ellipsis, textAlign = align, lineHeight = lineHeight, onTextLayout = { cut = it.hasVisualOverflow })
+    else SlidingWidgetName(text, color, size, weight, modifier, h) { done = true }
+}
+
+/** [WidgetName] while it slides: twice, then [onDone]. */
+@Composable
+private fun SlidingWidgetName(text: String, color: Color, size: androidx.compose.ui.unit.TextUnit, weight: FontWeight, modifier: Modifier, h: Int, onDone: () -> Unit) {
+    val zoom = LocalWidgetZoom.current
+    val density = LocalDensity.current
+    var textW by remember(text) { androidx.compose.runtime.mutableIntStateOf(0) }
+    val x = remember(text) { androidx.compose.runtime.mutableIntStateOf(0) }
+    val gap = with(density) { 24.dp.roundToPx() }
+    val step = with(density) { (26.dp.toPx() / 30f).roundToInt().coerceAtLeast(1) }
+    LaunchedEffect(text) {
+        repeat(2) { pass ->
+            x.intValue = 0
+            delay(if (pass == 0) 700L else 1600L)
+            while (textW == 0 || x.intValue + step < textW + gap) {
+                androidx.compose.runtime.withFrameNanos { }; androidx.compose.runtime.withFrameNanos { }
+                if (textW > 0) x.intValue += step
+            }
+            x.intValue = 0
+        }
+        delay(900); onDone()
+    }
+    @Composable fun words(m: Modifier = Modifier) = Plain(text, m, color = color, fontSize = size, fontWeight = weight, maxLines = 1, softWrap = false)
+    Box(modifier.fillMaxWidth().height(with(density) { h.toDp() }).clipToBounds(), contentAlignment = Alignment.CenterStart) {
+        Row(Modifier.wrapContentWidth(Alignment.Start, unbounded = true).graphicsLayer { translationX = -x.intValue / (zoom?.value ?: 1f) }) {
+            words(Modifier.onSizeChanged { textW = it.width }); Spacer(Modifier.width(with(density) { gap.toDp() })); words()
+        }
     }
 }
 
@@ -1100,7 +1159,11 @@ internal fun FitDown(content: @Composable () -> Unit) {
 @Composable
 internal fun WidgetType(st: com.glasslauncher.tv.data.Settings, content: @Composable () -> Unit) {
     val on = st.widgetsType != "plain"
-    androidx.compose.runtime.CompositionLocalProvider(LocalWidgetType provides on, LocalWidgetText provides st.widgetsText, LocalWidgetSolid provides st.widgetsSolid, content = content)
+    // (Drawn for movement: a selected card grows by a layer, and its letters, placed on whole pixels at each size, spread
+    // and drew together as it grew (seen with the TV's animations slowed). Animated text keeps their places exact.)
+    val style = androidx.compose.material3.LocalTextStyle.current.copy(textMotion = androidx.compose.ui.text.style.TextMotion.Animated)
+    androidx.compose.runtime.CompositionLocalProvider(LocalWidgetType provides on, LocalWidgetText provides st.widgetsText, LocalWidgetSolid provides st.widgetsSolid,
+        androidx.compose.material3.LocalTextStyle provides style, content = content)
 }
 
 /** The names of the widgets' sizes and of their writing's size (Settings and the menu). */
@@ -1131,9 +1194,13 @@ internal fun widgetOk(app: GlassApp, w: Widget, onEdit: (DialogState) -> Unit, c
         "shortcut" -> {
             val a = w.o("act", "")
             // (Those that open something over Glassio first close the board; the lights, the timer and the shuffle stay.)
-            if (!a.startsWith("hue:") && !a.startsWith("ha:") && a != "sleep" && a != "shuffle") close()
+            if (!a.startsWith("hue:") && !a.startsWith("ha") && a != "sleep" && a != "shuffle") close()
             // A Home Assistant device: its own main thing, or the adjusting where ▲ ▼ change something.
             if (a.startsWith("ha:")) { HaCard.ok(app, HaCard.idOf(a)); return }
+            // A room: its lights off when any is on, else on. The batteries: all of them. Scenes: picking one (◀ ▶, OK).
+            if (a.startsWith("haroom:")) { com.glasslauncher.tv.net.HaHome.roomToggle(app, a.removePrefix("haroom:")); return }
+            if (a.startsWith("habatt:")) { onEdit(haBattDialog(app, w)); return }
+            if (a.startsWith("hascenes:")) { HaCard.editing.value = if (HaCard.editing.value == a) null else a; HaCard.pick.intValue = 0; return }
             // Hue lights: on and off straight with the bridge, the card shows which (the remote's toggle guessed).
             // (OK selects the card for adjusting: ▲ ▼ the brightness, OK on and off, ◀ ▶ or Back leave, his ask.)
             if (a.startsWith("hue:")) HueLight.editing.value = if (HueLight.editing.value == a.removePrefix("hue:")) null else a.removePrefix("hue:")
@@ -1221,7 +1288,18 @@ internal fun widgetOptions(app: GlassApp, w0: Widget, show: (DialogState?) -> Un
             }
             "date" -> add(PickRow("Week number", "", yes("week", true)) { flip("week", true) })
             // A Hue room: how bright, off, or one of its scenes (his ask), straight to the lights.
-            "shortcut" -> if (w0.o("act", "").startsWith("ha:")) {
+            "shortcut" -> if (w0.o("act", "").startsWith("haroom:")) {
+                add(PickRow("Name", "The name on its card", { cur().o("label", "") }) {
+                    show(TextEntry("Name", cur().o("label", ""), "A few words") { t -> if (t.isNotBlank()) set("label", t.take(40)) }) })
+                add(PickRow("Another room", "", { "›" }) { haCards(app, show, only = "room") { a, name -> if (a.startsWith("haroom:")) Widgets.update(st, cur().with("act", a).with("label", name)) } })
+            } else if (w0.o("act", "").startsWith("habatt:")) {
+                add(PickRow("Low under", "Batteries under this count as low", { cur().o("under", "20") + "%" }) { cycle("under", listOf("10", "20", "30", "50"), "20") })
+            } else if (w0.o("act", "").startsWith("hascenes:")) {
+                add(PickRow("Scenes", "Which scenes are on the card", { "${cur().o("act", "").removePrefix("hascenes:").split(',').count { it.isNotBlank() }}  ›" }) {
+                    haCards(app, show, only = "scenes") { a, _ -> if (a.startsWith("hascenes:")) Widgets.update(st, cur().with("act", a)) } })
+                add(PickRow("Name", "The name on its card", { cur().o("label", "") }) {
+                    show(TextEntry("Name", cur().o("label", ""), "A few words") { t -> if (t.isNotBlank()) set("label", t.take(40)) }) })
+            } else if (w0.o("act", "").startsWith("ha:")) {
                 // A Home Assistant device: everything it can do, and the name on its card.
                 val id = HaCard.idOf(w0.o("act", ""))
                 add(PickRow("Controls", "On and off, levels, modes: what this device can do", { com.glasslauncher.tv.net.HaHome.words(com.glasslauncher.tv.net.HaHome.state(id).value) + "  ›" }) { haControls(app, id, show) })
@@ -1328,10 +1406,7 @@ internal fun widgetOptions(app: GlassApp, w0: Widget, show: (DialogState?) -> Un
  */
 internal fun shortcutPicker(app: GlassApp, show: ((DialogState?) -> Unit)? = null, pick: (String, String) -> Unit): DialogState {
     val st = app.settings
-    // (Home Assistant's devices: asked of it when the row is pressed, then by kind.)
-    val ha = if (show != null && com.glasslauncher.tv.net.HaHome.ready(app)) listOf(PickRow("Home Assistant device", "A light, a switch, the thermostat, a sensor… live on its card", { "›" }) {
-        haPicker(app, "Home Assistant", show) { e -> show(null); pick("ha:" + e.id, e.name) } }) else emptyList()
-    val holder = PickDialog("Shortcut", "One job a tap away", ha + shortcutChoices(app).map { (a, name, _) -> PickRow(name, "", { "＋" }) { pick(a, name) } } +
+    val holder = PickDialog("Shortcut", "One job a tap away", shortcutChoices(app).map { (a, name, _) -> PickRow(name, "", { "＋" }) { pick(a, name) } } +
         (if (st.hueIp.isNotBlank() && st.hueUser.isNotBlank()) listOf(PickRow("Hue lights", "All the lights off, again on", { "＋" }) { pick("hue:0", "All the lights") }) +
             HueRooms.list.map { (id, name) -> PickRow(name, "Hue: off, again on", { "＋" }) { pick("hue:$id", name) } } else emptyList()), st.menuStyle)
     // (Hue's rooms for next time: the list is read once, off the main thread.)
@@ -1403,7 +1478,7 @@ internal fun MusicBody(app: GlassApp, w: Widget, s: Float, reqs: HashMap<String,
         }
         if (t == null) Text("Nothing playing", color = ink, fontSize = (12 * s).sp, fontWeight = FontWeight.Medium)
         else {
-            Plain(t.title, color = ink, fontSize = (12 * s).sp, fontWeight = FontWeight.SemiBold, maxLines = if (tall) 2 else 1, overflow = TextOverflow.Ellipsis)
+            WidgetName(t.title, ink, (12 * s).sp, lines = if (tall) 2 else 1)
             Plain(t.artist, color = soft, fontSize = (10 * s).sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             // Its progress, as on the island.
             if (t.duration > 0) {
@@ -1638,7 +1713,7 @@ internal fun WidgetBody(app: GlassApp, w0: Widget, s: Float) {
                 val art = remember(t.art) { t.art?.asImageBitmap() }
                 val content: @Composable () -> Unit = {
                     Head(I18n.tr("Now playing"), accent, s)
-                    Plain(t.title, color = ink, fontSize = (12 * s).sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    WidgetName(t.title, ink, (12 * s).sp, lines = 2)
                     Plain(t.artist, color = soft, fontSize = (10 * s).sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(if (t.playing) "▶ Playing · OK pauses" else "❚❚ Paused · OK plays", color = soft, fontSize = (8.5f * s).sp)
                 }
@@ -1683,7 +1758,11 @@ internal fun WidgetBody(app: GlassApp, w0: Widget, s: Float) {
                 overflow = TextOverflow.Ellipsis, style = TextStyle(shadow = sh))
         }
         "background" -> BackgroundBody(app, w, s)
-        "shortcut" -> if (w.o("act", "").startsWith("ha:")) HaBody(app, w, s, ink, soft) else if (w.o("act", "").startsWith("hue:")) HueBody(app, w, s, ink, soft) else Fit(max = 1.6f) {
+        "shortcut" -> if (w.o("act", "").startsWith("ha:")) HaBody(app, w, s, ink, soft)
+            else if (w.o("act", "").startsWith("haroom:")) HaRoomBody(app, w, s, ink, soft)
+            else if (w.o("act", "").startsWith("habatt:")) HaBattBody(app, w, s, ink, soft)
+            else if (w.o("act", "").startsWith("hascenes:")) HaScenesBody(app, w, s, ink, soft)
+            else if (w.o("act", "").startsWith("hue:")) HueBody(app, w, s, ink, soft) else Fit(max = 1.6f) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 // (The menu's line icons where there is one: the remote buttons' pictures stand on a dark box.)
                 val a = w.o("act", "")
@@ -1841,7 +1920,7 @@ private fun BackgroundBody(app: GlassApp, w: Widget, s: Float) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.75f)))))
         Column(Modifier.align(Alignment.BottomStart).padding((14 * s).dp)) {
             Text(when (if (car) "carousel" else st.bgMode) { "carousel" -> "On the carousel · OK plays"; "photos" -> "Photo"; "image" -> "My picture"; else -> "Video" }.uppercase(), color = Color.White.copy(alpha = 0.7f), fontSize = (8 * s).sp, fontWeight = FontWeight.Bold)
-            Plain(name.ifBlank { "—" }, color = Color.White, fontSize = (12 * s).sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            WidgetName(name.ifBlank { "—" }, Color.White, (12 * s).sp)
             // The title's rating and year (the carousel's).
             if (car && slide != null) Plain(listOfNotNull(slide.rating.takeIf { it.isNotBlank() }?.let { "★ $it" }, slide.year.takeIf { it.isNotBlank() }).joinToString("  ·  "),
                 color = Color.White.copy(alpha = 0.85f), fontSize = (9 * s).sp, fontWeight = FontWeight.Medium)

@@ -2,6 +2,30 @@
 
 What changed in each version of Glassio. Downloads: [Releases](https://github.com/mohammadmrh12/glassio/releases) · [العربية](docs/CHANGELOG.ar.md)
 
+## 6.2.0 — more Home Assistant, fonts, Get apps
+
+- **Home Assistant cards:** a room (how many lights are on, its warmth and humidity, a door or window open; OK turns all
+  its lights off or on), a player with its artwork (◀ ▶ tracks, ▲ ▼ volume), low batteries, and your scenes as a row of
+  buttons. Every card is laid out by its size, with how long ago a thing changed and a number's last day as a line. Home
+  Assistant has its own row in the widget store.
+- **Smarter alerts:** above or below a number (warmth, power), a battery under 20 %, a door or window left open for some
+  minutes (Settings → Smart home → Alerts and cards → *When each one alerts*). A sound for each kind of alert (door,
+  motion, doorbell, alarm…) with its volume, quiet hours, and the alert read aloud.
+- **Fonts:** six to choose from (Inter, Manrope, DM Sans, Outfit, Figtree, Readex Pro), or your own .ttf / .otf from the
+  TV's storage or sent from the phone page, used everywhere Glassio writes. *Text size* makes all of it bigger or smaller,
+  and Bold text works with your own font.
+- **Get apps** (Settings → System, and under *Open titles in*): Nuvio, Nuvio Legacy, Nuvio Arc, Nuvio One, Nuvio + IPTV,
+  Stremio, Stremio Origin, SmartTube, Electric Eel and TizenTube from their makers' own pages, the right file for the TV,
+  installed and updated through TV access. Choosing an app under *Open titles in* that isn't on the TV installs it. *Change
+  icon* can install icon packs.
+- **Apps signed in with your account:** a Nuvio app (official or a fork) or a Stremio app is signed in with the account
+  Glassio has, by reading its sign-in QR code (TV access); an app installed from Get apps is signed in straight away. A
+  Stremio app gets a session of its own, so signing out there leaves Glassio signed in.
+- **Stremio Origin** opens your titles (Open titles in, Search, Continue Watching).
+- **Names that slide:** a widget's name or a Settings row cut with dots slides by while it is selected.
+- Glassio's own dock icons have smoother edges; Recent apps shows the apps used lately when none are open (#151); alert
+  cards have smaller corners.
+
 ## 6.1.0
 
 - **Network folders:** pictures and videos straight from a folder on your NAS, PC or home server over WebDAV (with a name

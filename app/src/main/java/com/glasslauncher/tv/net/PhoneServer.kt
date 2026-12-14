@@ -127,6 +127,11 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
             respond(c, 200, "application/json", msg.fold({ JSONObject().put("ok", true).put("message", it).toString() }, { err(it.message ?: "Upload failed") }))
             return
         }
+        if (path == "/api/font/upload") {
+            val msg = runCatching { synchronized(uploading) { com.glasslauncher.tv.data.OwnFont.save(app, input, len.toLong()) } }
+            respond(c, 200, "application/json", msg.fold({ JSONObject().put("ok", true).put("message", it).toString() }, { err(it.message ?: "Upload failed") }))
+            return
+        }
         if (path == "/api/bg/upload") {
             // Straight to the backgrounds folder, never held in memory (videos can be hundreds of MB).
             val msg = runCatching { synchronized(uploading) { bgUpload(query(q, "name"), query(q, "use") == "1", input, len) } }
@@ -599,7 +604,7 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
         com.glasslauncher.tv.saver.SaverSound.files(app).forEach { f -> music.put(JSONObject().put("name", f.name).put("mb", (f.length() / 1024 / 1024).toInt())) }
         fun shown(v: String) = if (v.startsWith("http")) v else v.substringAfterLast('/')
         val back = JSONObject().put("mode", st.bgMode).put("videos", st.bgVideos).put("image", shown(st.bgImage)).put("video", shown(st.bgVideo)).put("files", files)
-            .put("music", music).put("musicOn", st.saverMusic)
+            .put("music", music).put("musicOn", st.saverMusic).put("ownFont", com.glasslauncher.tv.data.OwnFont.file(app).isFile)
             .put("downloading", downloading).put("last", lastDownload)
         val cams = JSONArray()
         st.cameras.forEach { l -> cams.put(JSONObject().put("name", l.substringBefore('|')).put("host", runCatching { java.net.URI(l.substringAfter('|')).host }.getOrNull() ?: "")) }

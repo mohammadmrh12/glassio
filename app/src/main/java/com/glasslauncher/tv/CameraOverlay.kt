@@ -73,10 +73,10 @@ class CameraOverlay(private val ctx: Context, private val cams: List<Cam>, priva
                 setPadding((7 * dm.density).toInt(), (3 * dm.density).toInt(), (8 * dm.density).toInt(), (3 * dm.density).toInt())
                 addView(View(ctx).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFFFF3B30.toInt()) } },
                     LinearLayout.LayoutParams((6 * dm.density).toInt(), (6 * dm.density).toInt()).apply { marginEnd = (5 * dm.density).toInt() })
-                addView(TextView(ctx).apply { text = "LIVE"; setTextColor(Color.WHITE); textSize = 9f; typeface = android.graphics.Typeface.DEFAULT_BOLD; letterSpacing = 0.08f })
+                addView(TextView(ctx).apply { text = "LIVE"; setTextColor(Color.WHITE); textSize = 9f; typeface = com.glasslauncher.tv.ui.Faces.typeface(ctx, true); letterSpacing = 0.08f })
             }
             addView(badge, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { setMargins((9 * dm.density).toInt(), (9 * dm.density).toInt(), 0, 0) })
-            name = TextView(ctx).apply { setTextColor(Color.WHITE); textSize = 11f; typeface = android.graphics.Typeface.DEFAULT_BOLD; setShadowLayer(6f, 0f, 1f, Color.BLACK) }
+            name = TextView(ctx).apply { setTextColor(Color.WHITE); textSize = 11f; typeface = com.glasslauncher.tv.ui.Faces.typeface(ctx, true); setShadowLayer(6f, 0f, 1f, Color.BLACK) }
             if (caption == null) addView(name, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START).apply { setMargins((10 * dm.density).toInt(), 0, 0, (8 * dm.density).toInt()) })
             else {
                 // The doorbell's two lines on a soft shade at the bottom: the place in white, what happened under it.
@@ -90,12 +90,12 @@ class CameraOverlay(private val ctx: Context, private val cams: List<Cam>, priva
                     textDirection = View.TEXT_DIRECTION_FIRST_STRONG
                     if (caption.first.isNotBlank()) addView(TextView(ctx).apply {
                         text = caption.first; setTextColor(Color.WHITE); textSize = 12.5f * k
-                        typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+                        typeface = com.glasslauncher.tv.ui.Faces.typeface(ctx, false)
                         textDirection = View.TEXT_DIRECTION_FIRST_STRONG; textAlignment = View.TEXT_ALIGNMENT_VIEW_START
                         setShadowLayer(6f, 0f, 1f, 0x99000000.toInt()); maxLines = 1
                     })
                     if (caption.second.isNotBlank()) addView(TextView(ctx).apply {
-                        text = caption.second; setTextColor(0xD9FFFFFF.toInt()); textSize = 10.5f * k
+                        text = caption.second; setTextColor(0xD9FFFFFF.toInt()); textSize = 10.5f * k; typeface = com.glasslauncher.tv.ui.Faces.typeface(ctx, false)
                         textDirection = View.TEXT_DIRECTION_FIRST_STRONG; textAlignment = View.TEXT_ALIGNMENT_VIEW_START
                         setShadowLayer(6f, 0f, 1f, 0x99000000.toInt()); maxLines = 1
                     })
@@ -103,7 +103,7 @@ class CameraOverlay(private val ctx: Context, private val cams: List<Cam>, priva
                 val m = (12 * dm.density * k).toInt()
                 addView(lines, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply { setMargins(m, 0, m, (10 * dm.density * k).toInt()) })
             }
-            status = TextView(ctx).apply { setTextColor(0xB3FFFFFF.toInt()); textSize = 11f; text = com.glasslauncher.tv.data.I18n.tr("Connecting…") }
+            status = TextView(ctx).apply { setTextColor(0xB3FFFFFF.toInt()); textSize = 11f; typeface = com.glasslauncher.tv.ui.Faces.typeface(ctx, false); text = com.glasslauncher.tv.data.I18n.tr("Connecting…") }
             addView(status, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
         }
         val lp = WindowManager.LayoutParams(w, h, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,

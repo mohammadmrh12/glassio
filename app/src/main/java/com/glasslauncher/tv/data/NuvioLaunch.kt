@@ -23,15 +23,18 @@ object NuvioLaunch {
     /** Nuvio+IPTV (homelessbrian/NuvioPlusIPTV): a fork of Nuvio TV with live TV, its own package, the same nuvio:// links. */
     const val IPTV_PKG = "com.nuvio.livetv"
     const val STREMIO_PKG = "com.stremio.one"
+    /** Stremio Origin (stremio-origin/androidtv): its own Stremio app; stremioorigin:///detail/… and stremioorigin://play/… (read in its source). */
+    const val ORIGIN_PKG = "app.stremioorigin.tv"
 
     /** Setting value → package, in the "auto" priority order. */
     val TARGETS = linkedMapOf(
         "legacy" to LEGACY_PKG, "official" to OFFICIAL_PKG, "arc" to ARC_PKG, "reshaped" to RESHAPED_PKG, "one" to ONE_PKG, "iptv" to IPTV_PKG, "stremio" to STREMIO_PKG,
+        "origin" to ORIGIN_PKG,
     )
     val NAMES = mapOf(
         "auto" to "Auto", "legacy" to "Nuvio Legacy", "official" to "Nuvio (official)",
         "arc" to "Nuvio Arc", "reshaped" to "Nuvio Re-Shaped", "one" to "Nuvio One", "iptv" to "Nuvio+IPTV", "stremio" to "Stremio",
-        "fork" to "Nuvio",
+        "origin" to "Stremio Origin", "fork" to "Nuvio",
     )
 
     /**
@@ -99,6 +102,9 @@ object NuvioLaunch {
         val id = item.id.trim()
         val pkg = pkgOf(ctx, target)
         val i = when {
+            // (Stremio Origin plays a film with the stream it played last, else its best one; a series opens its page.)
+            target == "origin" && t == "movie" -> Intent(Intent.ACTION_VIEW, Uri.parse("stremioorigin://play/movie/$id/$id")).setPackage(pkg)
+            target == "origin" -> null
             target == "legacy" -> { NuvioWatch.opened(t, id)
                 Intent(Intent.ACTION_VIEW, Uri.Builder().scheme("nuvio-legacy").authority("play").appendPath(t).appendPath(id).build()).setPackage(pkg) }
             target != "stremio" && t == "movie" -> (ctx.packageManager.getLeanbackLaunchIntentForPackage(pkg) ?: ctx.packageManager.getLaunchIntentForPackage(pkg))
@@ -153,7 +159,10 @@ object NuvioLaunch {
             else Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
         val pkg = pkgOf(ctx, target)
         val t = if (type.equals("movie", true)) "movie" else "series"
-        val uri = if (target == "stremio") {
+        val uri = if (target == "origin") {
+            // Stremio Origin's own link: its page for the title (it reads it at a cold start and while running).
+            Uri.parse("stremioorigin:///detail/$t/${id.trim()}")
+        } else if (target == "stremio") {
             // Stremio's own link: stremio:///detail/movie/tt0111161 (its page for the title, with your add-ons' streams).
             Uri.parse("stremio:///detail/$t/${id.trim()}/${if (t == "movie") id.trim() else ""}".trimEnd('/'))
         } else if (target == "legacy") {
@@ -174,7 +183,8 @@ object NuvioLaunch {
         "Nuvio Legacy" -> "legacy".takeIf { installed(ctx, LEGACY_PKG) }
         // The Nuvio account: the official app or a fork that syncs with it, then Legacy.
         "Nuvio" -> listOf("official", "arc", "reshaped", "one", "iptv").firstOrNull { has(ctx, it) } ?: "fork".takeIf { forkPkg(ctx) != null } ?: "legacy".takeIf { has(ctx, it) }
-        "Stremio" -> "stremio".takeIf { installed(ctx, STREMIO_PKG) }
+        // (Stremio Origin syncs with the same Stremio account.)
+        "Stremio" -> "stremio".takeIf { installed(ctx, STREMIO_PKG) } ?: "origin".takeIf { installed(ctx, ORIGIN_PKG) }
         else -> null  // Trakt, Simkl: no app of their own
     }
 

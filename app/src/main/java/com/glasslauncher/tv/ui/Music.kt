@@ -407,8 +407,9 @@ object MusicUi {
     /** A Music icon for the dock (a note, see-through like the apps' glyph icons). */
     fun dockIcon(): android.graphics.Bitmap {
         val w = 640; val h = 360
-        val b = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
-        val c = android.graphics.Canvas(b)
+        // (Drawn at half size: a tile is ~230 px wide, and a 640 px picture shrunk to a third had stepped edges.)
+        val b = android.graphics.Bitmap.createBitmap(w / 2, h / 2, android.graphics.Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(b).apply { scale(0.5f, 0.5f) }
         val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt() }
         c.drawOval(w * 0.33f, h * 0.56f, w * 0.45f, h * 0.76f, p)
         c.drawOval(w * 0.55f, h * 0.48f, w * 0.67f, h * 0.68f, p)

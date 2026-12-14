@@ -624,7 +624,7 @@ internal fun StocksBody(app: GlassApp, w: Widget, s: Float, ink: Color, soft: Co
                 if (big) {
                     val q = first!!
                     Row(Modifier.fillMaxWidth().padding(top = (4 * s).dp), verticalAlignment = Alignment.Bottom) {
-                        Plain(q.name, color = ink, fontSize = (12 * s).sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        WidgetName(q.name, ink, (12 * s).sp, Modifier.weight(1f))
                         Plain(price(q) + " " + q.currency, color = ink, fontSize = (12 * s).sp, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.width((6 * s).dp))
                         Plain(pct(q), color = if (q.up) up else down, fontSize = (11 * s).sp, fontWeight = FontWeight.Bold)
@@ -717,13 +717,14 @@ internal fun WidgetsRowStage(app: GlassApp, s: Float, bottom: Float, sideMargin:
     // ([eat]: the release of the held OK that picked it up; from the menu there is none, the menu's row took it.)
     fun pickUp(id: String, eat: Boolean = true) { moving.value = id; armed.value = false; okFlags[0] = eat; okFlags[1] = false; toast(ctx, "◀ ▶ move it · ▲ take it out · OK puts it down") }
     // (Added to the row only, not the board; the new one is selected when the store closes.)
-    fun store() { dialog = PickDialog("Add to the row", "OK adds it", Widgets.KINDS.map { k -> PickRow(k.name, k.what, { "＋" }) {
+    fun store() { val ha = haStoreRow(app, { dialog = it }) { a, name -> dialog = null; Widgets.add(st, "shortcut", mapOf("board" to "0", "row" to "1", "act" to a, "label" to name))?.let { focusNext.value = it.id } }
+        dialog = PickDialog("Add to the row", "OK adds it", Widgets.KINDS.flatMap { k -> listOfNotNull(PickRow(k.name, k.what, { "＋" }) {
         // (A shortcut asks for its job first: added bare it was a dead tile, the review.)
         if (k.key == "ai") { dialog = AiMaking.studio(app, { dialog = it }) { t -> dialog = null
             Widgets.add(st, "ai", mapOf("board" to "0", "row" to "1", "ask" to t))?.let { focusNext.value = it.id; AiMaking.make(app, it.id, t) } }; return@PickRow }
         if (k.key == "shortcut") { dialog = shortcutPicker(app, { dialog = it }) { a, name -> dialog = null; Widgets.add(st, "shortcut", mapOf("board" to "0", "row" to "1", "act" to a, "label" to name))?.let { focusNext.value = it.id } }; return@PickRow }
         Widgets.add(st, k.key, mapOf("board" to "0", "row" to "1"))?.let { focusNext.value = it.id }; dialog = null
-        toast(ctx, I18n.tr(k.name) + " · " + I18n.tr("added")) } }, st.menuStyle) }
+        toast(ctx, I18n.tr(k.name) + " · " + I18n.tr("added")) }, ha?.takeIf { k.key == "shortcut" }) }, st.menuStyle) }
     // (The entry: the first widget that takes the selection itself; Apps and Now playing have theirs inside.)
     // (With none that takes the selection itself, the ＋: Up from the icon went nowhere, the review.)
     val entryId = entryIdOf(list) ?: "add"

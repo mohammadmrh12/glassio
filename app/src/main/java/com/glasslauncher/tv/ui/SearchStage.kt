@@ -141,8 +141,9 @@ object SearchUi {
     /** A magnifying glass, drawn like the Inputs icon. */
     fun dockIcon(): android.graphics.Bitmap {
         val w = 640; val h = 360
-        val b = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
-        val c = android.graphics.Canvas(b)
+        // (Drawn at half size: a tile is ~230 px wide, and a 640 px picture shrunk to a third had stepped edges.)
+        val b = android.graphics.Bitmap.createBitmap(w / 2, h / 2, android.graphics.Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(b).apply { scale(0.5f, 0.5f) }
         val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt(); style = android.graphics.Paint.Style.STROKE
             strokeWidth = 15f; strokeCap = android.graphics.Paint.Cap.ROUND }
         c.drawCircle(w * 0.475f, h * 0.44f, h * 0.21f, p)
@@ -557,7 +558,7 @@ internal fun SearchStage(app: GlassApp, s: Float, bottom: Float, leave: () -> Un
                         if (query.isEmpty()) Text("Search", color = ink.copy(alpha = if (lit) 0.5f else 0.75f), fontSize = (13 * s).sp, maxLines = 1)
                         if (editing && glass) TypedText(query, ink, (13 * s).sp, Modifier.fillMaxWidth())
                         else BasicTextField(query, { query = it.take(60) }, singleLine = true, enabled = editing,
-                            textStyle = TextStyle(color = ink, fontSize = (13 * s).sp), cursorBrush = SolidColor(ink),
+                            textStyle = androidx.compose.material3.LocalTextStyle.current.merge(TextStyle(color = ink, fontSize = grown((13 * s).sp))), cursorBrush = SolidColor(ink),
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                             keyboardActions = KeyboardActions(onSearch = { editing = false; runCatching { SearchUi.entry.requestFocus() } }),
                             modifier = Modifier.fillMaxWidth().focusRequester(field)

@@ -203,8 +203,9 @@ object HaDevice {
             hook(app, "fire_event", JSONObject().put("event_type", "mobile_app_notification_action").put("event_data", JSONObject().put("action", a).put("tag", data.optString("tag")))) } } }
         val secs = (data.optInt("duration", 0).takeIf { it > 0 } ?: data.optInt("seconds", 0)).takeIf { it in 3..120 } ?: app.settings.haAlertSec
         Glog.i("Home Assistant: a notification for this TV")
-        com.glasslauncher.tv.Notice.show(app, com.glasslauncher.tv.Notice.Card("Home Assistant", (title.ifBlank { msg }).take(80), (if (title.isBlank()) "" else msg).take(200), emptyList(), secs, onOk),
-            data.optBoolean("chime", app.settings.haAlertChime))
+        val (sound, chime) = HaHome.soundAsked(app, data)
+        com.glasslauncher.tv.Notice.show(app, com.glasslauncher.tv.Notice.Card("Home Assistant", (title.ifBlank { msg }).take(80), (if (title.isBlank()) "" else msg).take(200), emptyList(), secs, onOk, sound = sound),
+            chime)
     }
 
     /** One of the commands above; [what] without its "command_". Also the phones' buttons and Home Assistant's event. */
@@ -299,8 +300,22 @@ object HaDevice {
         return emptyList()
     }
 
-    private fun notify(app: GlassApp, service: String, body: JSONObject) = runCatching { postJson(HaHome.url(app) + "/api/services/notify/$service", body, HaHome.token(app)).first in 200..299 }
-        .onFailure { Glog.w("Home Assistant: the phone's notification (${it.javaClass.simpleName})") }.getOrDefault(false)
+    // (What the last notification got back: a refusal was silent, so a notification that never came said nothing why.)
+    @Volatile var lastNotify = ""
+    private val notifyWarned = java.util.Collections.synchronizedSet(HashSet<String>())
+    private fun notify(app: GlassApp, service: String, body: JSONObject) = runCatching {
+        val code = postJson(HaHome.url(app) + "/api/services/notify/$service", body, HaHome.token(app)).first
+        lastNotify = "HTTP $code"
+        if (code !in 200..299 && notifyWarned.add("$service $code")) Glog.w("Home Assistant: the phone's notification answered HTTP $code (notify.$service)")
+        code in 200..299 }
+        .onFailure { lastNotify = it.javaClass.simpleName; Glog.w("Home Assistant: the phone's notification (${it.javaClass.simpleName})") }.getOrDefault(false)
+    /** For a check: what the live notification is doing now, in one line (no address, no token). */
+    fun liveState(app: GlassApp): String {
+        val st = app.settings
+        val m = runCatching { media(app) }.getOrNull()
+        return "device=${st.haDevice} live=${st.haLive} what=${st.haLiveWhat} chosenPhones=${st.haPhones.size} phones=${runCatching { livePhones(app).size }.getOrDefault(-1)} " +
+            "registered=${webhook(app) != null} media=${m?.let { (if (it.playing) "playing" else "paused") + " dur=" + it.durationS + " pkg=" + it.pkg } ?: "none"} up=$liveUp last=$lastNotify"
+    }
 
     @Volatile private var liveTitle = ""
     @Volatile private var liveAgainAt = 0L
@@ -379,7 +394,7 @@ object HaDevice {
     private fun live(app: GlassApp) {
         val st = app.settings
         val phones = livePhones(app)
-        if (phones.isEmpty()) return
+        if (phones.isEmpty()) { if (notifyWarned.add("nophones")) Glog.w("Home Assistant: no phone with Home Assistant's app found for the live notification"); return }
         // (Glassio ended with a notification up (an update, a power cut): the phones still show it with its timer running.
         // It is taken away once at the start; what plays now brings a new one.)
         if (!liveChecked) { liveChecked = true; if (sp(app).getBoolean("liveUp", false)) endLive(app, phones) }

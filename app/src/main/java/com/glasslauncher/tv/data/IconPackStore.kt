@@ -1,7 +1,9 @@
 package com.glasslauncher.tv.data
 
 import android.content.Context
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
@@ -27,66 +29,82 @@ object IconPackStore {
 
     /** What each pack is doing now: "Downloading 40%", "Installing…", an error; absent when idle. */
     val status = MutableStateFlow<Map<String, String>>(emptyMap())
-    private fun say(pkg: String, s: String?) { status.value = if (s == null) status.value - pkg else status.value + (pkg to s) }
+    private fun say(pkg: String, s: String?) { status.update { if (s == null) it - pkg else it + (pkg to s) } }
 
     fun installed(ctx: Context, pkg: String) = runCatching { ctx.packageManager.getPackageInfo(pkg, 0) }.isSuccess
 
-    private fun get(url: String): HttpURLConnection {
+    internal fun get(url: String): HttpURLConnection {
         var u = URL(url); var hops = 0
         while (true) {
             val c = u.openConnection() as HttpURLConnection
             c.instanceFollowRedirects = false; c.connectTimeout = 10000; c.readTimeout = 30000
             c.setRequestProperty("User-Agent", "Glassio")
             val code = c.responseCode
-            if (code in 300..399 && hops++ < 6) { u = URL(u, c.getHeaderField("Location")); c.disconnect(); continue }
+            if (code in 300..399 && hops++ < 6) {
+                u = URL(u, c.getHeaderField("Location")); c.disconnect()
+                // (An APK is installed silently: never one that came over plain http.)
+                check(u.protocol == "https") { "an http address" }
+                continue
+            }
             check(code == 200) { "HTTP $code" }
             return c
         }
     }
 
-    /** The newest APK's address. */
-    private fun apkUrl(p: Pack): String {
+    /** The newest APK's address (GitHub through [AppSources.github]: kept 6 hours, its pages when the API's hour is used). */
+    private fun apkUrl(ctx: Context, p: Pack): String {
         if (p.fdroid) {
             val o = JSONObject(get("https://f-droid.org/api/v1/packages/${p.pkg}").inputStream.bufferedReader().use { it.readText() })
             return "https://f-droid.org/repo/${p.pkg}_${o.getInt("suggestedVersionCode")}.apk"
         }
-        val o = JSONObject(get("https://api.github.com/repos/${p.repo}/releases/latest").inputStream.bufferedReader().use { it.readText() })
-        val a = o.getJSONArray("assets")
-        for (i in 0 until a.length()) {
-            val x = a.getJSONObject(i); val n = x.getString("name")
-            if (n.endsWith(".apk") && n.contains(p.asset, ignoreCase = true)) return x.getString("browser_download_url")
-        }
-        error("no APK in the newest release")
+        return AppSources.github(ctx, p.repo ?: error("no source"), false, "pack:" + p.pkg) { names -> names.firstOrNull { it.contains(p.asset, ignoreCase = true) } }?.url
+            ?: error(I18n.tr("No APK in its newest release"))
     }
+    /** Blocking. A GitHub pack's newest release (its version), kept with Get apps' (F-Droid packs: null). */
+    fun latest(ctx: Context, p: Pack): AppSources.Release? = if (Store.PLAY || p.fdroid || p.repo == null) null
+        else AppSources.github(ctx, p.repo, false, "pack:" + p.pkg) { names -> names.firstOrNull { it.contains(p.asset, ignoreCase = true) } }
+    /** Blocking. Every pack's newest release, asked side by side (one at a time through GitHub's pages took 20 s). */
+    fun latestAll(ctx: Context): Map<String, AppSources.Release?> = kotlinx.coroutines.runBlocking(kotlinx.coroutines.Dispatchers.IO) {
+        PACKS.map { p -> async { p.pkg to latest(ctx, p) } }.map { it.await() }.toMap()
+    }
+    /** The pack on the TV is the newest one. */
+    fun upToDate(ctx: Context, p: Pack, r: AppSources.Release?): Boolean =
+        r != null && r.version.isNotBlank() && AppSources.version(ctx, p.pkg)?.let { AppSources.same(it, r.version) } == true
 
-    /** Blocking: downloads and installs [p]. */
-    fun install(ctx: Context, p: Pack, installer: (File) -> Unit) {
-        if (Store.PLAY) return   // nothing is installed from outside Google Play
-        if (status.value.containsKey(p.pkg)) return
+    /** Blocking: downloads and installs [p]. True: installed; null: handed to Android's installer (it asks); false: failed. */
+    fun install(ctx: Context, p: Pack, installer: (File) -> Unit): Boolean? {
+        if (Store.PLAY) return false   // nothing is installed from outside Google Play
+        if (!AppSources.claim(status, p.pkg)) return false
         val f = File(ctx.cacheDir, "iconpack-${p.pkg}.apk")
         try {
             say(p.pkg, "Downloading…")
-            val c = get(apkUrl(p))
+            val c = get(apkUrl(ctx, p))
             val total = c.contentLengthLong
             c.inputStream.use { i -> f.outputStream().use { o ->
                 val buf = ByteArray(64 * 1024); var done = 0L
                 while (true) { val n = i.read(buf); if (n < 0) break; o.write(buf, 0, n); done += n
                     if (total > 0) say(p.pkg, "Downloading ${(done * 100 / total).toInt()}%") }
             } }
+            check(AppSources.isPackage(ctx, f, p.pkg)) { I18n.tr("The download isn't this app") }
             say(p.pkg, "Installing…")
             val r = LocalShell.run(ctx, "true").let { if (it.isSuccess) shellInstall(ctx, f) else Result.failure(it.exceptionOrNull() ?: Exception()) }
             if (r.isFailure) installer(f)
             say(p.pkg, null)
+            AppSources.forget(ctx, "pack:" + p.pkg)
+            return if (r.isSuccess) true else null
         } catch (e: Exception) {
             Glog.w("Icon pack ${p.name}", e)
             say(p.pkg, "Failed: ${e.message}")
+            AppSources.forget(ctx, "pack:" + p.pkg)
+            return false
         }
     }
 
     /** Through the TV's own shell: silent, and Glassio isn't restarted (it is not an update of Glassio). */
-    private fun shellInstall(ctx: Context, f: File): Result<Unit> = runCatching {
+    internal fun shellInstall(ctx: Context, f: File): Result<Unit> = runCatching {
         // (The shell can read Glassio's cache only through a copy it can reach: /data/local/tmp.)
-        val tmp = "/data/local/tmp/glass-iconpack.apk"
+        // (Its own name: two installs at once shared one copy, and the first installed the second's APK.)
+        val tmp = "/data/local/tmp/glass-${f.name}"
         val bytes = f.length()
         LocalShell.push(ctx, f, tmp)
         val out = LocalShell.run(ctx, "pm install -r $tmp; rm -f $tmp").getOrThrow()

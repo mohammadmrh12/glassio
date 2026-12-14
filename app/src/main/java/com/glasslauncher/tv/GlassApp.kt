@@ -160,6 +160,7 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
         super.onCreate()
         // (Every state kept outside a screen, made before anything is drawn: see warmStates, #39.)
         com.glasslauncher.tv.ui.warmStates()
+        com.glasslauncher.tv.ui.Faces.own = com.glasslauncher.tv.data.OwnFont.file(this)
         com.glasslauncher.tv.data.AiMore.init(this)
         com.glasslauncher.tv.data.NetState.watch(this)
         // A launcher must never vanish silently: keep the last crash for Settings → About.

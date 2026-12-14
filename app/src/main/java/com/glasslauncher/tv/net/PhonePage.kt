@@ -118,8 +118,10 @@ function bgUp(f){var x=new XMLHttpRequest();busy=t("Uploading {n}%").replace("{n
  x.upload.onprogress=function(e){if(e.lengthComputable){busy=t("Uploading {n}%").replace("{n}",Math.round(e.loaded*100/e.total));say(busy,true,true)}};
  x.onload=function(){busy='';try{var r=JSON.parse(x.responseText);say(r.ok?r.message:r.error,r.ok)}catch(e){say(t("Upload failed"),false)}load()};
  x.onerror=function(){busy='';say(t("Upload failed"),false);draw()};say(t("Uploading…"),true,true);x.send(f)}
-function musicUp(f){var x=new XMLHttpRequest();busy=t("Uploading {n}%").replace("{n}",0);draw();
- x.open('POST','/api/music/upload?name='+encodeURIComponent(f.name)+'&t='+encodeURIComponent(T));
+function musicUp(f){upTo('/api/music/upload',f)}
+function fontUp(f){upTo('/api/font/upload',f)}
+function upTo(p,f){var x=new XMLHttpRequest();busy=t("Uploading {n}%").replace("{n}",0);draw();
+ x.open('POST',p+'?name='+encodeURIComponent(f.name)+'&t='+encodeURIComponent(T));
  x.upload.onprogress=function(e){if(e.lengthComputable){busy=t("Uploading {n}%").replace("{n}",Math.round(e.loaded*100/e.total));say(busy,true,true)}};
  x.onload=function(){busy='';try{var r=JSON.parse(x.responseText);say(r.ok?r.message:r.error,r.ok)}catch(e){say(t("Upload failed"),false)}load()};
  x.onerror=function(){busy='';say(t("Upload failed"),false);draw()};say(t("Uploading…"),true,true);x.send(f)}
@@ -187,6 +189,7 @@ function model(){var d=D,A=d.accounts,N=d.nuvioServer,g=d.bg,P=d.photos,H=d.home
   subs:{apps:{t:t("Apps"),find:true,rows:function(){return appRows().slice(1)}}}},
  {id:'look',t:t("Look, menu & widgets"),v:d.city,rows:function(){return [
   {h:t("Theme code")},txt(t("Theme code"),t("Copy it to send this look to someone; paste one to use theirs (the look here is replaced)"),'',{k:'theme code share look',e:{t:t("Theme code"),note:t("Copy the code below to share. To use another, replace it and save."),f:[{k:'code',ph:'GL1-…',val:d.themeCode}],save:function(v){if(v.code&&v.code!==d.themeCode)act('/api/theme',{code:v.code})}}}),
+  {h:t("Font")},{t:t("Send a font from this phone"),d:busy||(g.ownFont?t("Your font is on the TV: Settings → Look, menu & widgets → Font"):t("A .ttf or .otf file, used for all of Glassio's writing")),k:'font typeface ttf otf upload',go:function(){choose('.ttf,.otf',fontUp)}},
   __AI__
   {h:t("Wi-Fi for guests")},txt(t("Wi-Fi QR code"),t("The Wi-Fi widget shows a code guests scan with a phone's camera to join: the network's name and password, kept on the TV only"),setOr(d.wifiqr.pass),{okv:d.wifiqr.pass,k:'wifi qr guest password network',e:{t:t("Wi-Fi for guests"),note:t("The name as phones list it (empty: the network the TV is on) and its password. Leave the password empty to keep the one saved."),f:[{k:'name',ph:t("Wi-Fi name"),val:d.wifiqr.name},{k:'pass',ph:t("Wi-Fi password")}],save:function(v){act('/api/wifiqr',v)}}}),
   {h:t("Weather")},txt(t("City"),t("For the weather in the menu and on the clock"),d.city,{k:'weather temperature',e:{t:t("Weather city"),f:[{k:'city',ph:'Baghdad',val:d.city}],save:function(v){if(v.city)act('/api/weather',v)}}})]}},

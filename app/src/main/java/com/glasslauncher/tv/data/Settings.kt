@@ -907,6 +907,10 @@ class Settings(private val ctx: Context) {
     /** How an HDMI input opens: auto (the TV's app, else Glassio's own) | tv | glassio. */
     var inputPlayer: String get() = s("inputPlayer", "auto"); set(v) = putS("inputPlayer", v)
     var boldText: Boolean get() = b("boldText", false); set(v) = putB("boldText", v)
+    /** The size of all of Glassio's writing, in percent (80-140; Look, menu & widgets → *Text size*). */
+    var textSize: Int get() = i("textSize", 100).coerceIn(80, 140); set(v) = putI("textSize", v.coerceIn(80, 140))
+    /** Glassio's writing's face ([com.glasslauncher.tv.ui.Faces]): inter, manrope, dmsans, outfit, figtree, readex. */
+    var fontFace: String get() = s("fontFace", "inter"); set(v) = putS("fontFace", v)
     /** Videos from the start (his decision, 2026-11-27; it was the trailers). (The play build has no trailers: there they read as the posters.) */
     var saverMode: String get() = s("saverMode", "aerial").let { if (Store.PLAY && it == "trailer") "slideshow" else it }; set(v) = putS("saverMode", v)
     // Screensaver "Trailers": the carousel's titles' trailers, one after another.
@@ -1026,6 +1030,11 @@ class Settings(private val ctx: Context) {
     var haAlertsOn: Boolean get() = b("haAlertsOn", true); set(v) = putB("haAlertsOn", v)
     var haAlertSec: Int get() = i("haAlertSec", 10); set(v) = putI("haAlertSec", v.coerceIn(5, 60))
     var haAlertChime: Boolean get() = b("haAlertChime", true); set(v) = putB("haAlertChime", v)
+    /** Every alert's sound (Home Assistant, the doorbell, matches, prayer): its loudness 10-100, quiet hours "off" or "22-7"
+     *  (no sound then but for alarms), and the card read out (the TV's own voice). The TV's ("ha" prefix). */
+    var haAlertVolume: Int get() = i("haAlertVolume", 80); set(v) = putI("haAlertVolume", v.coerceIn(10, 100))
+    var haAlertQuiet: String get() = s("haAlertQuiet", "off"); set(v) = putS("haAlertQuiet", v)
+    var haAlertSpeak: Boolean get() = b("haAlertSpeak", false); set(v) = putB("haAlertSpeak", v)
     /** Home Assistant's event glassio_notify shows a card on this TV. */
     var haNotify: Boolean get() = b("haNotify", true); set(v) = putB("haNotify", v)
     /** Home Assistant's event glassio_command runs one of the remote buttons' jobs on this TV. */
