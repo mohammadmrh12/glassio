@@ -20,6 +20,9 @@ import java.io.File
 object Backup {
     // (Settings → Sync's pairing belongs to this TV: restored on another, it would follow without being asked.)
     private val SKIP = setOf("glass_home_key", "glass_peer")
+    // (The account sync's record of the lists it last saw, with whose they were: beside a restored Library, or another
+    // person's accounts, it would read as titles removed. Never in a backup, and gone after a restore.)
+    private fun skipped(name: String) = name in SKIP || name.startsWith("glass_sync")
 
     /** What a backup carries to another TV, and what to know first (Settings → System and the phone page). */
     const val MOVES = "Moves: every setting (theme, dock order and hidden apps, icon pack, channels, music, Hue, cameras, remote mapping), " +
@@ -39,11 +42,12 @@ object Backup {
         "glass_simkl" to setOf("token", "refresh", "client", "expires", "user"),
         "glass_jellyfin" to setOf("server", "token", "userId", "user", "serverName", "seeded"),
     )
-    private fun secret(file: String, key: String) = SECRETS[file]?.contains(key) == true
+    /** (A profile's own file, "glass_trakt_p2", holds the same kind of sign-in as the home profile's.) */
+    internal fun secret(file: String, key: String) = SECRETS[file.replace(Regex("_p\\d+$"), "")]?.contains(key) == true
 
     private fun prefNames(ctx: Context): List<String> =
         File(ctx.applicationInfo.dataDir, "shared_prefs").listFiles().orEmpty()
-            .map { it.name.removeSuffix(".xml") }.filter { it.startsWith("glass") && it !in SKIP }.sorted()
+            .map { it.name.removeSuffix(".xml") }.filter { it.startsWith("glass") && !skipped(it) }.sorted()
 
     /** [signIns] false: everything but the sign-ins and keys (a restore then keeps the ones on that TV). */
     fun export(ctx: Context, signIns: Boolean = true): JSONObject {
@@ -74,9 +78,10 @@ object Backup {
         require(j.optInt("glassio") == 1) { "Not a Glassio backup" }
         val all = j.getJSONObject("prefs")
         val signIns = j.optBoolean("signIns", true)
+        Sync.stopped = true
         var n = 0
         for (name in all.keys()) {
-            if (!name.startsWith("glass") || name in SKIP) continue
+            if (!name.startsWith("glass") || skipped(name)) continue
             val o = all.getJSONObject(name)
             val sp = ctx.getSharedPreferences(name, Context.MODE_PRIVATE)
             // (A backup without sign-ins: this TV's own stay.)
@@ -104,8 +109,12 @@ object Backup {
             if (agreed) ed.putBoolean("a11yConsent", true)
             ed.commit(); n++
         }
+        // (What the accounts' lists held at the last sync, of every profile, also one the backup doesn't know: beside a restored
+        // Library it would read as titles taken out.)
+        File(ctx.applicationInfo.dataDir, "shared_prefs").list().orEmpty().filter { it.startsWith("glass_sync") }.forEach { ctx.deleteSharedPreferences(it.removeSuffix(".xml")) }
         // A profile this TV has and the backup doesn't goes too (restoring replaces everything, nothing is merged).
-        for (name in prefNames(ctx)) if (Regex(".*_p\\d+").matches(name) && !all.has(name)) { ctx.deleteSharedPreferences(name); n++ }
+        // (Not its sign-ins when the backup was made without them.)
+        for (name in prefNames(ctx)) if (Regex(".*_p\\d+").matches(name) && !all.has(name) && (signIns || Profiles.ACCOUNTS.none { name.startsWith(it) })) { ctx.deleteSharedPreferences(name); n++ }
         // From another TV: the performance settings were made for that TV (a 4 GB box's caches on a 2 GB TV made it
         // swap and stutter). This one goes back to Auto, which picks them for its own memory and graphics chip.
         if (j.optString("device") != android.os.Build.MODEL) {

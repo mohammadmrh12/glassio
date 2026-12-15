@@ -6,6 +6,7 @@ import com.glasslauncher.tv.GlassApp
 import com.glasslauncher.tv.data.Bg
 import com.glasslauncher.tv.data.Glog
 import com.glasslauncher.tv.data.I18n
+import com.glasslauncher.tv.ui.deviceWord
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -64,7 +65,7 @@ object HaHome {
     fun url(app: GlassApp) = (com.glasslauncher.tv.CamPlayer.haTestUrl ?: app.settings.haUrl).trimEnd('/')
     fun token(app: GlassApp) = com.glasslauncher.tv.CamPlayer.haTestToken ?: app.settings.haToken
     fun ready(app: GlassApp) = url(app).startsWith("http") && token(app).isNotBlank()
-    const val NOT_SET = "Add the Home Assistant link and token first: Settings → Smart home → Doorbell → Home Assistant link"
+    const val NOT_SET = "Link Home Assistant first (Settings → Smart home)"
 
     /** What each kind of device is called, in the order the lists show them. */
     val DOMAINS = linkedMapOf(
@@ -580,34 +581,32 @@ object HaHome {
             "light", "fan" -> if (e.state != "on") I18n.tr("Off") else e.level.takeIf { it >= 0 }?.let { I18n.tr("On") + " · $it%" } ?: I18n.tr("On")
             "climate", "water_heater" -> {
                 val cur = a.optDouble("current_temperature", Double.NaN); val set = a.optDouble("temperature", Double.NaN)
-                listOfNotNull(if (e.state == "off") I18n.tr("Off") else I18n.tr(e.state.replace('_', ' ').replaceFirstChar { it.uppercase() }),
+                listOfNotNull(deviceWord(e.state),
                     set.takeIf { !it.isNaN() && e.state != "off" }?.let { "→ " + deg(it) }, cur.takeIf { !it.isNaN() }?.let { deg(it) }).joinToString(" · ")
             }
-            "cover", "valve" -> e.level.takeIf { it in 1..99 }?.let { I18n.tr("Open") + " · $it%" } ?: I18n.tr(e.state.replaceFirstChar { it.uppercase() })
-            "lock" -> I18n.tr(e.state.replaceFirstChar { it.uppercase() })
-            "media_player" -> a.optString("media_title").takeIf { it.isNotBlank() && e.state == "playing" } ?: I18n.tr(e.state.replace('_', ' ').replaceFirstChar { it.uppercase() })
+            "cover", "valve" -> e.level.takeIf { it in 1..99 }?.let { deviceWord("open") + " · $it%" } ?: deviceWord(e.state)
+            "media_player" -> a.optString("media_title").takeIf { it.isNotBlank() && e.state == "playing" } ?: deviceWord(e.state)
             "scene", "script", "button", "input_button" -> I18n.tr("OK runs it")
-            "binary_sensor" -> I18n.tr(binaryWords(a.optString("device_class"), e.state == "on"))
+            "binary_sensor" -> deviceWord(binaryState(a.optString("device_class"), e.state == "on"))
             "sensor", "input_number", "number" -> e.state + a.optString("unit_of_measurement").let { u -> if (u.isBlank()) "" else " $u" }
-            "weather" -> I18n.tr(e.state.replace('-', ' ').replaceFirstChar { it.uppercase() }) + (a.optDouble("temperature", Double.NaN).takeIf { !it.isNaN() }?.let { " · " + deg(it) } ?: "")
+            "weather" -> deviceWord(e.state) + (a.optDouble("temperature", Double.NaN).takeIf { !it.isNaN() }?.let { " · " + deg(it) } ?: "")
             "person", "device_tracker" -> if (e.state == "home") I18n.tr("At home") else if (e.state == "not_home") I18n.tr("Away") else e.state
             "input_select", "select" -> e.state
             "sun" -> I18n.tr(if (e.state == "above_horizon") "Above the horizon" else "Below the horizon")
             "event" -> a.optString("event_type").ifBlank { "—" }
-            else -> I18n.tr(e.state.replace('_', ' ').replaceFirstChar { it.uppercase() })
+            else -> deviceWord(e.state)
         }
     }
-    /** A yes / no sensor's two states, by what it senses. */
-    fun binaryWords(cls: String, on: Boolean): String = when (cls) {
-        "door", "garage_door", "window", "opening" -> if (on) "Open" else "Closed"
-        "motion", "occupancy", "presence" -> if (on) "Motion" else "Clear"
-        "moisture" -> if (on) "Wet" else "Dry"
-        "smoke", "gas", "carbon_monoxide", "problem", "safety", "tamper" -> if (on) "Detected" else "Clear"
-        "lock" -> if (on) "Unlocked" else "Locked"
-        "battery" -> if (on) "Low" else "Normal"
-        "connectivity" -> if (on) "Connected" else "Disconnected"
-        "plug", "power", "running" -> if (on) "On" else "Off"
-        else -> if (on) "On" else "Off"
+    /** A yes / no sensor's two states, by what it senses, as [deviceWord] knows them. */
+    fun binaryState(cls: String, on: Boolean): String = when (cls) {
+        "door", "garage_door", "window", "opening" -> if (on) "open" else "closed"
+        "motion", "occupancy", "presence" -> if (on) "motion" else "no_motion"
+        "moisture" -> if (on) "is_wet" else "is_dry"
+        "smoke", "gas", "carbon_monoxide", "problem", "safety", "tamper" -> if (on) "detected" else "all_clear"
+        "lock" -> if (on) "unlocked" else "locked"
+        "battery" -> if (on) "low" else "normal"
+        "connectivity" -> if (on) "connected" else "disconnected"
+        else -> if (on) "on" else "off"
     }
 
     /** The devices in use here (the Home page's, the widgets', the alerts'): id and the name shown. For Ask Glassio. */
@@ -656,7 +655,7 @@ object HaHome {
         }
     }
 
-    private fun say(app: GlassApp, text: String) = main.post { android.widget.Toast.makeText(app, I18n.tr(text), android.widget.Toast.LENGTH_SHORT).show() }
+    private fun say(app: GlassApp, text: String) = main.post { com.glasslauncher.tv.Notice.toast(app, I18n.tr(text), long = false) }
 
     // ---- Alerts: a card when an entity changes
 
@@ -762,7 +761,7 @@ object HaHome {
     /** Pretends [id] just changed (Settings → Test an alert). */
     fun testAlert(app: GlassApp) {
         val al = alerts(app).firstOrNull()
-        com.glasslauncher.tv.Notice.show(app, com.glasslauncher.tv.Notice.Card("Home Assistant", al?.name?.ifBlank { nameOf(al.id) } ?: "Front door", I18n.tr("Open"), emptyList(), app.settings.haAlertSec, null, sound = com.glasslauncher.tv.Chime.DOOR), app.settings.haAlertChime)
+        com.glasslauncher.tv.Notice.show(app, com.glasslauncher.tv.Notice.Card("Home Assistant", al?.name?.ifBlank { nameOf(al.id) } ?: "Front door", deviceWord("open"), emptyList(), app.settings.haAlertSec, null, sound = com.glasslauncher.tv.Chime.DOOR), app.settings.haAlertChime)
     }
 
     // ---- From Home Assistant: a card, a command

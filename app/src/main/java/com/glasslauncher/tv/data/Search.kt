@@ -1,6 +1,7 @@
 package com.glasslauncher.tv.data
 
 import android.content.Context
+import com.glasslauncher.tv.GlassApp
 import android.content.Intent
 import android.net.Uri
 import org.json.JSONObject
@@ -47,7 +48,7 @@ object Search {
                 val m = metas.optJSONObject(i) ?: return@mapNotNull null
                 val id = m.optString("imdb_id").ifBlank { m.optString("id") }
                 if (!id.startsWith("tt") || m.optString("name").isBlank()) return@mapNotNull null
-                HeroItem("search:$type:$id", id, type, m.optString("name"), m.optString("poster"), m.optString("background"), m.optString("logo"),
+                HeroItem("$type:$id", id, type, m.optString("name"), m.optString("poster"), m.optString("background"), m.optString("logo"),
                     "", m.optString("imdbRating").takeIf { r -> r.toDoubleOrNull()?.let { it > 0 } == true }.orEmpty(), m.optString("releaseInfo").ifBlank { m.optString("year") }, emptyList(), "")
             }
         }
@@ -79,7 +80,7 @@ object Search {
             val id = m.optInt("id", 0)
             if (name.isBlank() || id == 0) return@mapNotNull null
             fun pic(k: String, size: String) = m.optString(k).takeIf { it.startsWith("/") }?.let { "https://image.tmdb.org/t/p/$size$it" }.orEmpty()
-            HeroItem("search:$type:tmdb:$id", "tmdb:$id", type, name, pic("poster_path", "w342"), pic("backdrop_path", "w1280"), "",
+            HeroItem("$type:tmdb:$id", "tmdb:$id", type, name, pic("poster_path", "w342"), pic("backdrop_path", "w1280"), "",
                 "", m.optDouble("vote_average", 0.0).takeIf { it > 0 && m.optInt("vote_count", 0) >= 5 }?.let { "%.1f".format(java.util.Locale.US, it) }.orEmpty(), m.optString("release_date").ifBlank { m.optString("first_air_date") }.take(4), emptyList(), "")
         }
     }
@@ -93,7 +94,7 @@ object Search {
         val kind = if (item.type == "movie") "movie" else "tv"
         val imdb = runCatching { http.json("https://api.themoviedb.org/3/$kind/${item.id.removePrefix("tmdb:")}/external_ids", 90L * 24 * 3600 * 1000, s.tmdbToken).optString("imdb_id") }
             .onFailure { Glog.w("Search: the title's IMDb id", it) }.getOrThrow()
-        return if (imdb.startsWith("tt")) item.copy(key = "search:${item.type}:$imdb", id = imdb) else null
+        return if (imdb.startsWith("tt")) item.copy(key = "${item.type}:$imdb", id = imdb) else null
     }
 
     /** One from each list in turn: the best match of either kind comes first. */
@@ -113,7 +114,7 @@ object Search {
 
     // ---- Where a title can be opened ----
 
-    /** [key]: a service's package, or NuvioLaunch's key of a Nuvio app / Stremio. [sources]: Stremio with its sources listed here. */
+    /** [key]: a service's package, or NuvioLaunch's key of a Nuvio app / Stremio. [sources]: Stremio, and it lists its sources here. */
     class Place(val key: String, val label: String, val service: Boolean, val sources: Boolean = false, val open: () -> Unit)
 
     /** The Nuvio apps and Stremio that are installed and not left out, in NuvioLaunch's order. */
@@ -126,9 +127,9 @@ object Search {
 
     /**
      * The places for [item], services first (they are where it is really on), then the Nuvio apps, then Stremio.
-     * Blocking: the services are asked for (JustWatch), a second or two at most.
+     * Blocking: the services are asked for (JustWatch), a second or two at most. [onSources]: in which of the Stremio apps.
      */
-    fun places(ctx: Context, s: Settings, item: HeroItem, onSources: (HeroItem) -> Unit): List<Place> {
+    fun places(ctx: Context, s: Settings, item: HeroItem, onSources: (HeroItem, String) -> Unit): List<Place> {
         val out = ArrayList<Place>()
         // Your Jellyfin server when it has the title (#27): its page in the Jellyfin app, always first (the file
         // is yours, whatever the order of the others).
@@ -145,11 +146,10 @@ object Search {
         }
         val served = out.size
         for ((t, name) in players(ctx, s)) {
-            val stremio = t == "stremio"
             // (Not in the Play build: there Stremio only opens its own page for the title.)
-            val listed = stremio && !Store.PLAY && s.stremioSources != "page" && item.type.equals("movie", true)
-            out += Place(t, name, service = false, sources = listed) {
-                if (listed) onSources(item) else if (!stremio && s.searchNuvioPlay) NuvioLaunch.play(ctx, t, item) else NuvioLaunch.openIn(ctx, t, item)
+            val listed = (t == "stremio" || t == "origin") && !Store.PLAY && s.stremioSources != "page" && item.type.equals("movie", true)
+            out += Place(t, name, service = false, sources = listed && s.stremioSources == "list") {
+                if (listed) onSources(item, t) else if (t != "stremio" && (t != "origin" || Store.PLAY) && s.searchNuvioPlay) NuvioLaunch.play(ctx, t, item) else NuvioLaunch.openIn(ctx, t, item)
             }
         }
         // (Settings → Search → Order: the Nuvio apps and Stremio before the services.)
@@ -266,16 +266,7 @@ object Search {
                 if (playing && (same || now != before)) {
                     if (!stay) return@io
                     kotlinx.coroutines.delay(350)
-                    // The home screen's own task is moved to the front as it is. Started with an intent from here,
-                    // Android built the home screen anew (the selection went to the first app and the search closed).
-                    runCatching {
-                        val main = com.glasslauncher.tv.MainActivity::class.java.name
-                        val task = app.getSystemService(android.app.ActivityManager::class.java)?.appTasks
-                            ?.firstOrNull { it.taskInfo?.baseIntent?.component?.className == main }
-                        if (task != null) task.moveToFront()
-                        else app.startActivity(Intent(app, com.glasslauncher.tv.MainActivity::class.java).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-                            .putExtra("keep_place", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP))
-                    }.onFailure { Glog.w("Search: back from $pkg", it) }
+                    back(app)
                     return@io
                 }
                 if (!playing && !told && c != null && same) {
@@ -286,6 +277,21 @@ object Search {
             }
         }
         return true
+    }
+
+    /**
+     * Glassio in front again, where it was: its own task is moved there as it is. Started with an intent from behind another app,
+     * Android built the home screen anew (the selection went to the first app and the search closed).
+     */
+    fun back(app: Context) {
+        runCatching {
+            val main = com.glasslauncher.tv.MainActivity::class.java.name
+            val task = app.getSystemService(android.app.ActivityManager::class.java)?.appTasks
+                ?.firstOrNull { it.taskInfo?.baseIntent?.component?.className == main }
+            if (task != null) task.moveToFront()
+            else app.startActivity(Intent(app, com.glasslauncher.tv.MainActivity::class.java).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                .putExtra("keep_place", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+        }.onFailure { Glog.w("Back to Glassio", it) }
     }
 
     /** A row grew (log only; kept out of ui/, whose words are collected for translation). */
@@ -305,6 +311,7 @@ object Search {
      * One source as an add-on gives it. [json] is the add-on's own object, handed to Stremio untouched; the rest is
      * read from it for sorting and for the line shown.
      */
+    private val made = java.util.concurrent.atomic.AtomicInteger()
     class Source(val addon: String, val addonName: String, val json: JSONObject, val text: String, val quality: Int, val bytes: Long, val hdr: Boolean, val cam: Boolean,
         /** A torrent (an info hash, no address): Stremio plays it through its own streaming server, where it has one. */
         val p2p: Boolean = false) {
@@ -313,19 +320,24 @@ object Search {
             when { quality >= 2160 -> "4K"; quality > 0 -> "${quality}p"; else -> null },
             bytes.takeIf { it > 0 }?.let { sizeText(it) }, "HDR".takeIf { hdr }, "CAM".takeIf { cam }, "P2P".takeIf { p2p }, addonName.takeIf { it.isNotBlank() },
         ).joinToString("  ·  ")
-        /** The release's name, as far as the add-on gives one (its first line that isn't only numbers and signs). */
-        val name: String get() = text.lines().map { it.trim() }.firstOrNull { l -> l.count(Char::isLetter) >= 6 }?.take(70).orEmpty()
+        /** Its own number, to tell it from the others in a list. */
+        val no = made.incrementAndGet()
+        /** What [SourceRank] says of it, for the title and the TV it was found for. */
+        internal var verdict: SourceRank.Verdict? = null
+        /** The file's name, as far as the add-on gives one, else what it says most words in. */
+        val file: String get() = text.lines().map { it.trim() }.filter { l -> l.count(Char::isLetter) >= 6 }.maxByOrNull { (if (SourceFacts.isRelease(it) || qualityOf(it) > 0) 1000 else 0) + it.length }.orEmpty()
     }
 
     fun sizeText(bytes: Long): String = if (bytes >= 1L shl 30) "%.1f GB".format(java.util.Locale.US, bytes / 1073741824.0) else "${bytes / 1048576} MB"
 
-    private val Q4K = Regex("(?i)(?<![a-z0-9])(2160p|4k|uhd)(?![a-z0-9])")
-    private val QP = Regex("(?i)(?<![a-z0-9])(1080|720|480|360)p(?![a-z0-9])")
+    private val Q4K = Regex("(?i)(?<![a-z0-9])(4k|uhd)(?![a-z0-9])")
+    private val QP = Regex("(?i)(?<![a-z0-9])(2160|1440|1080|720|576|480|360)p(?![a-z0-9])")
     private val HDR = Regex("(?i)(?<![a-z0-9])(hdr10\\+?|hdr|dv|dovi|dolby\\s*vision)(?![a-z0-9])")
     private val CAM = Regex("(?i)(?<![a-z0-9])(cam|camrip|hdcam|telesync|hdts|telecine|hdtc|screener|scr)(?![a-z0-9])")
     private val SIZE = Regex("(?i)(\\d+(?:[.,]\\d+)?)\\s*(gb|gib|mb|mib)(?![a-z])")
 
-    fun qualityOf(text: String): Int = if (Q4K.containsMatchIn(text)) 2160 else QP.find(text)?.groupValues?.get(1)?.toIntOrNull() ?: 0
+    /** (Lines written out come first: "1080p.UHD.BluRay" is a 1080p file made from a 4K disc.) */
+    fun qualityOf(text: String): Int = QP.find(text)?.groupValues?.get(1)?.toIntOrNull() ?: if (Q4K.containsMatchIn(text)) 2160 else 0
 
     /** The file's size from the words of a source ("💾 2.1 GB"); 0 when none is written. */
     fun sizeOf(text: String): Long {
@@ -333,6 +345,56 @@ object Search {
         val n = m.groupValues[1].replace(',', '.').toDoubleOrNull() ?: return 0
         return (n * if (m.groupValues[2].lowercase().startsWith("g")) 1073741824.0 else 1048576.0).toLong()
     }
+
+    private val DV = Regex("(?i)(?<![a-z0-9])(dv|dovi|dolby\\s*vision)(?![a-z0-9])")
+    private val HDR10 = Regex("(?i)(?<![a-z0-9])(hdr10\\+?|hdr)(?![a-z0-9])")
+    private val AV1 = Regex("(?i)(?<![a-z0-9])av1(?![a-z0-9])")
+
+    // (3D in capitals only: an add-on that says how old a file is writes 3d for three days. And SBS by itself is a broadcaster.)
+    private val THREE_D = Regex("(?<![A-Za-z0-9])(?:3D|(?i:(?:h|half|full)-?(?:sbs|ou)))(?![A-Za-z0-9])")
+
+    /** What this TV's screen and decoders take, and what its line carries, in kbit/s: [optimal] plays through, up to [most] it may pause now and then (0: not measured). */
+    class Fit(val k4: Boolean, val hdr: Boolean, val dv: Boolean, val av1: Boolean, val hdr10p: Boolean = hdr, val optimal: Int = 0, val most: Int = 0) {
+        /** [name]: the title's own (Piranha 3D). */
+        fun takes(x: Source, name: String = "") = (k4 || x.quality < 2160) && (av1 || !AV1.containsMatchIn(x.text)) && (!THREE_D.containsMatchIn(x.text) || THREE_D.containsMatchIn(name)) &&
+            // (Dolby Vision alone, with no HDR10 in the file, comes out green and purple on a screen without it.)
+            (if (DV.containsMatchIn(x.text) && !HDR10.containsMatchIn(x.text)) dv else hdr || !x.hdr)
+    }
+    /** [Fit] of this TV; null when it isn't to be looked at (*Suited to this TV* off), or nothing is known of its screen. */
+    fun fit(ctx: Context, s: Settings): Fit? = if (!s.srcFit) null else DeviceFacts.plays(ctx).takeIf { it.isNotBlank() }?.let { p ->
+        val (optimal, most) = DeviceFacts.lineFor(s)
+        Fit("4K" in p, "HDR10" in p, "Dolby Vision" in p, "AV1" in p, "HDR10+" in p, optimal * 1000, most * 1000)
+    }
+
+    private val EPISODE = Regex("""S(\d+) · E(\d+)""")
+    /** Where Continue Watching has a series ("S2 · E4"; "": it hasn't), by its id. Set as the app starts. */
+    @Volatile var progressOf: (String) -> String = { "" }
+    /** The film, or the episode a title in progress is at ("S2 · E4" → "tt…:2:4"), as add-ons name it; null for a series with none. */
+    fun videoId(item: HeroItem): String? = if (!item.id.startsWith("tt")) null else if (item.type.equals("movie", true)) item.id
+        else (EPISODE.find(item.sub) ?: EPISODE.find(progressOf(item.id)))?.let { "${item.id}:${it.groupValues[1]}:${it.groupValues[2]}" }
+    /** What *Play starts it at once* starts, and what a title's badges say: the film, the episode in progress, or a series' first one. */
+    fun startId(item: HeroItem): String? = videoId(item) ?: item.id.takeIf { it.startsWith("tt") }?.let { "$it:1:1" }
+    /** What decides which source is the best one: the add-ons asked, the rules and the app it is for. Another choice of any, and what was found before counts no more. */
+    fun rules(s: Settings, urls: List<String>, taker: String?): Int = listOf(taker == "origin", urls.filter { it !in s.stremioAddonsOff }, s.stremioQuality, s.stremioMaxGb, s.stremioHdr, s.stremioNoCam, s.stremioP2p, s.srcFirst, s.srcTongue,
+        // (In steps: the line is measured again and again, and a little more or less of it is no other rule.)
+        if (s.srcFit) DeviceFacts.lineFor(s).first.let { m -> listOf(100, 60, 40, 25, 15, 10, 5).firstOrNull { m >= it } ?: m.coerceAtMost(1) } else -1).hashCode()
+    private fun asked(s: Settings) = SourceRank.Rules(s.stremioQuality, s.stremioMaxGb, s.stremioHdr, s.stremioNoCam, s.stremioP2p, s.srcFirst, s.srcTongue)
+    /** What a source is held against: the film's year or the episode, how long it runs and its own language. Blocking (kept by [Http]). */
+    private fun wanted(ctx: Context, http: Http, item: HeroItem, id: String): SourceRank.Title {
+        val p = id.split(':'); val film = p.size < 3
+        // (TMDB has the title's own language. Where it doesn't answer, the sources don't wait for it.)
+        val known = TitleExtras.of(item) ?: runCatching { java.util.concurrent.CompletableFuture.supplyAsync { TitleExtras.load(ctx.applicationContext as GlassApp, item) }.get(3, java.util.concurrent.TimeUnit.SECONDS) }.getOrNull()
+        val long = known?.minutes?.takeIf { it > 0 }
+            ?: runCatching { minutesOf(http.json("https://v3-cinemeta.strem.io/meta/${if (film) "movie" else "series"}/${p[0]}.json", 7L * 24 * 3600_000).optJSONObject("meta")?.optString("runtime").orEmpty()) }.getOrDefault(0).takeIf { it > 0 }
+        return if (film) SourceRank.Title(year = item.year.take(4).toIntOrNull() ?: 0, minutes = long ?: 110, name = item.name, tongue = known?.tongue.orEmpty())
+            else SourceRank.Title(season = p[1].toIntOrNull() ?: 0, episode = p[2].toIntOrNull() ?: 0, minutes = long ?: 45, name = item.name, tongue = known?.tongue.orEmpty())
+    }
+    /** "49 min", "2h 37min" → minutes; 0: it doesn't say. */
+    internal fun minutesOf(said: String): Int = (Regex("(\\d+) ?h").find(said)?.groupValues?.get(1)?.toInt() ?: 0) * 60 + (Regex("(\\d+) ?m").find(said)?.groupValues?.get(1)?.toInt() ?: 0)
+    /** Add-ons that refused or didn't answer: how often in a row, and until when they aren't asked by itself (for badges) again. */
+    private val resting = java.util.concurrent.ConcurrentHashMap<String, Pair<Int, Long>>()
+    /** (Counted once for each rest: one that fails while it rests, asked by the person, isn't worse for it.) */
+    private fun rest(addon: String) { val r = resting[addon]; if (r == null || r.second < System.currentTimeMillis()) { val n = (r?.first ?: 0) + 1; resting[addon] = n to System.currentTimeMillis() + (600_000L shl (n - 1).coerceAtMost(5)) } }
 
     /** Reads one add-on's answer to /stream/…json. Sources Stremio can't play from here (nothing to play) are left out. */
     fun parseSources(addon: String, addonName: String, body: JSONObject): List<Source> {
@@ -347,28 +409,9 @@ object Search {
         }
     }
 
-    /**
-     * The sources that pass the rules, best first: the quality asked for, then the nearest below it, then above;
-     * HDR as wished; an add-on's own order kept between equals (add-ons already sort theirs).
-     * [quality] 0 = any (highest first), [maxGb] 0 = no limit, [hdr] "any" / "prefer" / "avoid", [p2p] false = no torrents.
-     */
-    fun sortSources(all: List<Source>, quality: Int, maxGb: Int, hdr: String, noCam: Boolean, p2p: Boolean = true): List<Source> {
-        val max = maxGb.toLong() shl 30
-        fun rank(q: Int) = when {
-            quality == 0 -> -q                      // any: the highest first
-            q == quality -> Int.MIN_VALUE           // the one asked for
-            q in 1 until quality -> quality - q     // below it: the nearest first
-            q > quality -> 100_000 + q - quality    // above it: only after everything below
-            else -> 1_000_000                       // not written
-        }
-        return all.withIndex().filter { (_, x) -> (!noCam || !x.cam) && (p2p || !x.p2p) && (max == 0L || x.bytes == 0L || x.bytes <= max) }
-            .sortedWith(compareBy<IndexedValue<Source>>({ rank(it.value.quality) },
-                { when (hdr) { "prefer" -> if (it.value.hdr) 0 else 1; "avoid" -> if (it.value.hdr) 1 else 0; else -> 0 } }, { it.index }))
-            .map { it.value }
-    }
-
-    private fun get(url: String): String {
+    private fun get(url: String, open: MutableCollection<HttpURLConnection>): String {
         val c = URL(url).openConnection() as HttpURLConnection
+        open += c
         c.connectTimeout = 6000; c.readTimeout = 12000
         c.setRequestProperty("Accept", "application/json")
         c.setRequestProperty("User-Agent", "GlassLauncher/1.0")
@@ -387,35 +430,61 @@ object Search {
             if (r is JSONObject) r.optString("name") == "stream" && (r.optJSONArray("types")?.let { t -> (0 until t.length()).any { t.optString(it) == type } } ?: true)
             else r == "stream"
         }
-        if (gives) u to m.optString("name").ifBlank { u.substringAfter("://").substringBefore('/') } else null
+        if (gives) u to m.optString("name").ifBlank { u.substringAfter("://").substringBefore('/').substringAfterLast('@') } else null
     }
 
     /**
-     * Every add-on's sources for a film, sorted by the rules. Asked together, each given 12 s at most. Never kept
-     * on the TV: a source's address can carry the person's own key of a service.
+     * Every add-on's sources for [id] (a film, an episode), the best first ([SourceRank]). Asked together, each given 12 s at most. Never
+     * kept on the TV: a source's address can carry the person's own key of a service. An error when none of them answered.
+     * [byItself]: asked for badges, not by the person: an add-on that just refused is left alone for ten minutes, then for longer.
+     * [whole]: told whether all of them answered, but for one that has been dead for long: what one missing has may be better.
+     * [part]: called as each of them answers, on its own thread, with a way to what is there so far.
      */
-    fun sources(http: Http, s: Settings, urls: List<String>, item: HeroItem): List<Source> {
+    fun sources(ctx: Context, http: Http, s: Settings, urls: List<String>, item: HeroItem, id: String = videoId(item) ?: item.id, byItself: Boolean = false, whole: (Boolean) -> Unit = {}, part: (() -> List<Source>) -> Unit = {}): List<Source> {
         if (Store.PLAY) return emptyList()
-        val addons = streamAddons(http, s, urls, item.type)
+        val able = streamAddons(http, s, urls, item.type).ifEmpty { return emptyList() }
+        val addons = able.filter { !byItself || (resting[it.first]?.second ?: 0L) < System.currentTimeMillis() }
         val found = java.util.Collections.synchronizedList(ArrayList<Pair<Int, List<Source>>>())
+        val answered = java.util.concurrent.ConcurrentHashMap.newKeySet<String>(); val unknown = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+        val open = java.util.concurrent.ConcurrentLinkedQueue<HttpURLConnection>()
         // (Named, low-priority threads; and one deadline for all of them: waited one after another, 13 s each
         // added up with more than six add-ons.)
-        val pool = java.util.concurrent.Executors.newFixedThreadPool(addons.size.coerceIn(1, 6)) { r ->
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(addons.size.coerceIn(1, 6) + 1) { r ->
             Thread(r, "glass-sources").apply { isDaemon = true; priority = Thread.MIN_PRIORITY + 1 }
         }
+        val rules = asked(s); val tv = fit(ctx, s); val what by lazy { wanted(ctx, http, item, id) }
+        // (What Stremio Origin can't be handed isn't offered for it.)
+        val origin = NuvioLaunch.taker(ctx, s) == "origin"
+        fun sorted() = SourceRank.sort(synchronized(found) { found.sortedBy { it.first } }.flatMap { it.second }.filter { !origin || OriginLink.address(it) != null }, rules, tv, what)
         val until = System.currentTimeMillis() + 13_000
+        // (The title was left: what fails from then on says nothing about an add-on.)
+        val left = java.util.concurrent.atomic.AtomicBoolean()
         try {
+            pool.submit { what }
             addons.mapIndexed { i, (u, name) ->
                 pool.submit {
                     runCatching {
                         val base = u.removeSuffix("/manifest.json").trimEnd('/')
-                        found += i to parseSources(u, name, JSONObject(get("$base/stream/${item.type}/${enc(item.id)}.json")))
-                    }.onFailure { Glog.w("Search: sources of $name: ${it.javaClass.simpleName}") }
+                        found += i to parseSources(u, name, JSONObject(get("$base/stream/${item.type}/${enc(id)}.json", open)))
+                        answered += u; resting.remove(u)
+                        part(::sorted)
+                    }.onFailure {
+                        // (404: it has none of this title. Anything else: it didn't answer.)
+                        if (it.message == "HTTP 404") { answered += u; found += i to emptyList() }
+                        else if (!left.get()) { if (it is java.net.UnknownHostException) unknown += u else rest(u); Glog.w("Search: sources of $name: " + (it.message?.takeIf { m -> m.startsWith("HTTP ") } ?: it.javaClass.simpleName)) }
+                    }
                 }
-            }.forEach { f -> runCatching { f.get((until - System.currentTimeMillis()).coerceAtLeast(1), java.util.concurrent.TimeUnit.MILLISECONDS) } }
-        } finally { pool.shutdownNow() }
-        val all = found.sortedBy { it.first }.flatMap { it.second }
-        return sortSources(all, s.stremioQuality, s.stremioMaxGb, s.stremioHdr, s.stremioNoCam, s.stremioP2p)
+            // (Interrupted, the title was left: no waiting for the rest.)
+            }.forEach { f -> try { f.get((until - System.currentTimeMillis()).coerceAtLeast(1), java.util.concurrent.TimeUnit.MILLISECONDS) } catch (e: InterruptedException) { left.set(true); throw e } catch (_: Exception) {} }
+        // (What is still under way ends here: a thread waiting for an answer doesn't hear an interrupt.)
+        } finally { left.set(true); pool.shutdownNow(); open.forEach { c -> runCatching { c.disconnect() } } }
+        // (Not answering in time is refusing, too.)
+        addons.forEach { (u, _) -> if (u !in answered && u !in unknown) rest(u) }
+        if (found.isEmpty()) throw java.io.IOException("no add-on answered")
+        // (Its address isn't known while others answer: the add-on is gone, not the network.)
+        unknown.forEach(::rest)
+        whole(able.all { it.first in answered || (resting[it.first]?.first ?: 0) >= 4 })
+        return sorted()
     }
 
     /**
@@ -423,24 +492,28 @@ object Search {
      * object as JSON, zlib-compressed, in standard base64 (Stream::encode in Stremio/stremio-core), then the add-on
      * it came from, the add-on its page comes from, and the title.
      */
-    fun stremioPlayer(src: Source, item: HeroItem): Intent {
+    fun stremioPlayer(src: Source, item: HeroItem, id: String): Intent {
         val raw = src.json.toString().toByteArray()
         val z = java.io.ByteArrayOutputStream()
         java.util.zip.DeflaterOutputStream(z).use { it.write(raw) }
         val packed = android.util.Base64.encodeToString(z.toByteArray(), android.util.Base64.NO_WRAP)
-        val uri = "stremio:///player/${enc(packed)}/${enc(src.addon)}/${enc(CINEMETA_MANIFEST)}/${item.type}/${enc(item.id)}/${enc(item.id)}"
+        val uri = "stremio:///player/${enc(packed)}/${enc(src.addon)}/${enc(CINEMETA_MANIFEST)}/${item.type}/${enc(item.id)}/${enc(id)}"
         return Intent(Intent.ACTION_VIEW, Uri.parse(uri)).setPackage(NuvioLaunch.STREMIO_PKG)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
     }
 
+    private var sentAt = -10_000L
     /**
      * Hands [src] to Stremio. Stremio is opened first and the source follows a moment later: started from nothing
      * with a player link, Stremio stops ("RUNTIME not initialized": its core isn't up yet when the link arrives;
-     * seen on the Streamer). Running already, it only comes to the front first.
+     * seen on the Streamer). Running already, it only comes to the front first. [to] "origin": Stremio Origin, by its own way ([OriginLink]).
      */
-    fun playInStremio(ctx: Context, src: Source, item: HeroItem) {
+    fun playInStremio(ctx: Context, src: Source, item: HeroItem, id: String, to: String) {
         if (Store.PLAY) { NuvioLaunch.openIn(ctx, "stremio", item); return }
-        val player = stremioPlayer(src, item)
+        // (OK pressed twice, before Stremio was in front: the second one started the film over.)
+        val now = android.os.SystemClock.elapsedRealtime(); if (now - sentAt < 2_500) return; sentAt = now
+        if (to == "origin") { OriginLink.play(ctx, item, id, src); return }
+        val player = stremioPlayer(src, item, id)
         val first = ctx.packageManager.getLeanbackLaunchIntentForPackage(NuvioLaunch.STREMIO_PKG) ?: ctx.packageManager.getLaunchIntentForPackage(NuvioLaunch.STREMIO_PKG)
         val opened = first != null && runCatching { ctx.startActivity(first.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({

@@ -93,7 +93,7 @@ object Hue {
         o.optJSONObject("success")?.optString("username")?.takeIf { it.isNotBlank() }?.let { return PairResult(it, false, null) }
         val e = o.optJSONObject("error")
         if (e?.optInt("type") == 101) PairResult(null, true, null) else PairResult(null, false, e?.optString("description") ?: "no answer")
-    }.getOrElse { PairResult(null, false, it.message ?: it.javaClass.simpleName) }
+    }.getOrElse { PairResult(null, false, it.why ?: it.javaClass.simpleName) }
 
     fun lights(ip: String, user: String): List<Light> = runCatching {
         val o = JSONObject(call("GET", "http://$ip/api/$user/lights"))

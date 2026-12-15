@@ -51,6 +51,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import coil3.compose.AsyncImage
+import coil3.toBitmap
 import com.glasslauncher.tv.GlassApp
 import com.glasslauncher.tv.ui.clockText
 import kotlinx.coroutines.Dispatchers
@@ -87,7 +88,7 @@ class ScreensaverActivity : ComponentActivity() {
                             SystemDream.awaitAndRestore(applicationContext) { runOnUiThread { if (!isFinishing) finish() } }
                         else runOnUiThread {
                             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                            android.widget.Toast.makeText(this, com.glasslauncher.tv.data.I18n.tr("Allow USB debugging for Glassio to use the TV screensaver"), android.widget.Toast.LENGTH_LONG).show()
+                            com.glasslauncher.tv.Notice.toast(this, com.glasslauncher.tv.data.I18n.tr("Allow USB debugging for Glassio to use the TV screensaver"))
                         }
                     }
                 }
@@ -231,11 +232,25 @@ internal fun Slideshow(app: GlassApp) {
     LaunchedEffect(pop) { SaverControl.popOpen.value = pop != null }
     val url = item?.background
     val t = rememberInfiniteTransition(label = "kb")
-    val scale by t.animateFloat(1.0f, 1.14f, infiniteRepeatable(tween(12_000, easing = LinearEasing), RepeatMode.Reverse), label = "s")
+    val grown = t.animateFloat(1.0f, 1.14f, infiniteRepeatable(tween(12_000, easing = LinearEasing), RepeatMode.Reverse), label = "s")
+    val scale by grown
+    // (The glass over the posters shows the one on screen: a small copy of it, made as it comes.)
+    val st = app.settings
+    var came by remember { mutableStateOf<Pair<String, coil3.Image>?>(null) }
+    val mine = remember { arrayOfNulls<Still>(1) }
+    LaunchedEffect(came) {
+        val (u, pic) = came ?: return@LaunchedEffect
+        val (small, soft) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            runCatching { cut(pic.toBitmap().let { b -> if (b.config == android.graphics.Bitmap.Config.HARDWARE) b.copy(android.graphics.Bitmap.Config.ARGB_8888, false) else b }, 720, 405)
+                .let { it to com.glasslauncher.tv.ui.blurredBackdrop(it, st.blurRadius) } }.getOrNull()
+        } ?: return@LaunchedEffect
+        if (u == itemNow.value?.background) { mine[0] = SaverFrames.show(small, soft, grown); mine[0]?.mix?.animateTo(1f, tween(1200)) }
+    }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { SaverFrames.clear(mine[0]) } }
     Crossfade(targetState = url, animationSpec = tween(1600), label = "show") { u ->
         Box(Modifier.fillMaxSize().clipToBounds()) {
             if (u != null) AsyncImage(
-                model = u, contentDescription = null, contentScale = ContentScale.Crop,
+                model = u, contentDescription = null, contentScale = ContentScale.Crop, onSuccess = { if (u == itemNow.value?.background) came = u to it.result.image },
                 modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = scale; scaleY = scale }.alpha(0.95f),
             )
         }
@@ -257,11 +272,7 @@ internal fun Slideshow(app: GlassApp) {
     // The menu (held OK) in the screensaver's own glass, as the trailers' one.
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
         val s = maxWidth.value / 960f
-        val st = app.settings
-        val env = remember(constraints.maxWidth, constraints.maxHeight, st.blurRadius) {
-            val blank = androidx.compose.ui.graphics.ImageBitmap(1, 1)
-            com.glasslauncher.tv.ui.GlassEnv(blank, blank, blank, constraints.maxWidth, constraints.maxHeight, st.glassTint, st.refraction, blurDp = st.blurRadius * 0.45f)
-        }
+        val env = saverGlass(st, constraints.maxWidth, constraints.maxHeight)
         val envRef = androidx.compose.runtime.rememberUpdatedState(env)
         androidx.compose.runtime.CompositionLocalProvider(com.glasslauncher.tv.ui.LocalGlassEnv provides env, com.glasslauncher.tv.ui.LocalGlassEnvRef provides envRef) {
             com.glasslauncher.tv.ui.PopMenuHost(pop, s, st.menuStyle) { pop = null }

@@ -173,6 +173,38 @@ object Notice {
         return true
     }
 
+    private var said: View? = null
+    private val unsay = Runnable { said?.let { v -> runCatching { v.context.getSystemService(WindowManager::class.java)?.removeView(v) } }; said = null }
+
+    /**
+     * A short message, gone by itself, that takes no key: the TV's own (a toast), or one line in the Home button service's window while another app is in front.
+     * From Android 13 on the TV holds back the toasts of an app that isn't in front and may send no notifications (seen in his log), and Glassio
+     * never asks for that: what a remote button did, or that the TV goes to sleep in a minute, was never seen over an app.
+     */
+    fun toast(ctx: android.content.Context, text: CharSequence, long: Boolean = true) {
+        if (Looper.myLooper() != Looper.getMainLooper()) { h.post { toast(ctx, text, long) }; return }
+        if (android.os.Build.VERSION.SDK_INT < 33 || glassioFront || !say(text, if (long) 3_500L else 2_000L))
+            runCatching { android.widget.Toast.makeText(ctx, text, if (long) android.widget.Toast.LENGTH_LONG else android.widget.Toast.LENGTH_SHORT).show() }
+    }
+
+    private fun say(text: CharSequence, ms: Long): Boolean {
+        val svc = HomeKeyService.instance ?: return false
+        val st = (svc.application as GlassApp).settings
+        if (com.glasslauncher.tv.data.Store.PLAY && !st.a11yConsent) return false
+        h.removeCallbacks(unsay); unsay.run()
+        val lk = look(st); val dm = svc.resources.displayMetrics; val u = dm.widthPixels / 960f
+        val v = TextView(svc).apply {
+            this.text = text; setTextColor(lk.ink); setTextSize(TypedValue.COMPLEX_UNIT_PX, 13f * u * dm.scaledDensity / dm.density)
+            typeface = com.glasslauncher.tv.ui.Faces.typeface(svc, false); gravity = Gravity.CENTER; maxWidth = (560 * u).toInt()
+            setPadding((18 * u).toInt(), (10 * u).toInt(), (18 * u).toInt(), (10 * u).toInt())
+            background = GradientDrawable().apply { cornerRadius = 20 * u; setColor(lk.top) }
+        }
+        val lp = WindowManager.LayoutParams(-2, -2, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED, PixelFormat.TRANSLUCENT)
+            .apply { gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL; y = (36 * u).toInt(); windowAnimations = android.R.style.Animation_Toast }
+        return runCatching { svc.getSystemService(WindowManager::class.java).addView(v, lp); said = v; h.postDelayed(unsay, ms) }.isSuccess
+    }
+
     /** A colour made see-through to [a] (the blur behind does the rest, as the menu's glass). */
     private fun glassy(c: Int, a: Float) = (c and 0x00FFFFFF) or ((a * 255).toInt() shl 24)
 

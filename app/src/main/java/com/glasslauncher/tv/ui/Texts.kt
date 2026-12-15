@@ -10,6 +10,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
@@ -33,8 +34,69 @@ fun Text(
     // (Read here: with the same words given again nothing would draw this text anew when the language changes.)
     I18n.rev.intValue
     val given = sizeOf(fontSize, style); val size = grown(given)
-    androidx.compose.material3.Text(I18n.tr(text), modifier = modifier, color = color, fontSize = size, fontWeight = solidWeight(fontWeight, size, style), fontFamily = fontFamily,
-    letterSpacing = tracked(letterSpacing, size), textAlign = textAlign, lineHeight = grownLine(lineHeight, given, size, style), overflow = overflow, maxLines = maxLines, style = solidStyle(figures(style, size)))
+    // (One that has a direction of its own, as the tour's lines: that does it.)
+    val words = I18n.tr(text).let { if (style.textDirection == TextDirection.Unspecified) written(it, own = true) else it }
+    val (way, side) = way(words, true, style, textAlign)
+    androidx.compose.material3.Text(words, modifier = modifier, color = color, fontSize = size, fontWeight = solidWeight(fontWeight, size, style), fontFamily = fontFamily,
+    letterSpacing = tracked(letterSpacing, size), textAlign = side, lineHeight = grownLine(lineHeight, given, size, style), overflow = overflow, maxLines = maxLines, style = solidStyle(figures(way, size)))
+}
+
+/**
+ * The direction of a text's lines and the side they stand on. One whose style goes by its words ([TextDirection.Content]): the
+ * way they are read, not by their first letter (an Arabic line that opens with a Latin name began from the left). One read from
+ * the right from end to end ([shown], as [written] gives it) is a paragraph of that direction, on the side it would stand on
+ * anyway: inside one from the left, a line cut with "…" was measured wrong and lost its beginning.
+ */
+@Composable
+private fun way(shown: String, own: Boolean, style: TextStyle, align: TextAlign?): Pair<TextStyle, TextAlign?> {
+    val left = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Ltr
+    return when {
+        style.textDirection == TextDirection.Content -> style.copy(textDirection = if (fromRight(shown, own)) TextDirection.Rtl else TextDirection.Ltr) to align
+        style.textDirection == TextDirection.Unspecified && shown.startsWith('\u2067') && shown.split('\n').all { it.startsWith('\u2067') && it.endsWith('\u2069') } ->
+            style.copy(textDirection = TextDirection.Rtl) to when (align ?: style.textAlign) {
+                TextAlign.Center, TextAlign.Left, TextAlign.Right -> align
+                TextAlign.End -> if (left) TextAlign.Right else TextAlign.Left
+                else -> if (left) TextAlign.Left else TextAlign.Right
+            }
+        else -> style to align
+    }
+}
+
+/** Arabic, Persian and Hebrew letters. */
+private fun isRtl(c: Char) = (c in '\u0590'..'\u08FF' || c in '\uFB1D'..'\uFEFC') && c.isLetter()
+
+/** [t] is read from the right: any words of Glassio's [own] in Arabic or Persian, else what begins with such a letter or is
+ *  mostly of them (not its own: an English sentence stays one round a long Arabic name). */
+internal fun fromRight(t: String, own: Boolean = false): Boolean = t.any(::isRtl) &&
+    (own && I18n.rtl || isRtl(t.first { it.isLetter() }) || !own && t.count(::isRtl) * 2 >= t.count { it.isLetter() })
+
+/**
+ * Arabic and Persian writing in the order it is read, on pages that are laid out from the left. Drawn as it came, every
+ * name in Latin letters cut a sentence in two and the halves stood the wrong way round, and the day of a date went to the
+ * other end of its line. Each part between two dots stays whole; what stands at a line's edges (a row's dot, a value's
+ * chevrons or arrows) stays there.
+ */
+internal fun written(t: String, own: Boolean = false): String = if (t.none(::isRtl)) t else t.split('\n').joinToString("\n") { line ->
+    val pair = line.startsWith('◀') && line.endsWith('▶')
+    var a = 0; var b = line.length
+    while (a < b && (line[a] in " ·‹" || pair && line[a] == '◀')) a++
+    while (b > a && (line[b - 1] in " ›" || pair && line[b - 1] == '▶')) b--
+    // (A degree or a percent sign stays at its number's right: after Arabic letters it went to the other side.)
+    val words = line.substring(a, b).replace(SIGNED) { '\u2066' + it.value + '\u2069' }
+    // (Two marks round what is inside: its direction, which nothing outside it changes, and its end.)
+    fun whole(w: String, inside: String = w) = (if (fromRight(w, own)) '\u2067' else '\u2066') + inside + '\u2069'
+    if (words.none(::isRtl)) line
+    else line.substring(0, a) + whole(words, if (" · " in words) words.split(" · ").joinToString(" · ") { whole(it) } else words) + line.substring(b)
+}
+
+private val SIGNED = Regex("[-−]?\\d[\\d.,]*[°%]")
+
+/** A name that slides by goes the way it is read: one read from the right starts at its right end and moves to the right ([to] 1, else -1). */
+@Composable
+internal fun Sliding(name: String, own: Boolean = false, content: @Composable (to: Int) -> Unit) {
+    val right = fromRight(name, own)
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides
+        if (right) androidx.compose.ui.unit.LayoutDirection.Rtl else androidx.compose.ui.unit.LayoutDirection.Ltr) { content(if (right) 1 else -1) }
 }
 
 /**
@@ -110,8 +172,13 @@ fun Text(
     fontWeight: FontWeight? = null, fontFamily: FontFamily? = null, letterSpacing: TextUnit = TextUnit.Unspecified,
     textAlign: TextAlign? = null, lineHeight: TextUnit = TextUnit.Unspecified, overflow: TextOverflow = TextOverflow.Clip,
     maxLines: Int = Int.MAX_VALUE, style: TextStyle = LocalTextStyle.current,
-) = androidx.compose.material3.Text(text, modifier = modifier, color = color, fontSize = grown(sizeOf(fontSize, style)), fontWeight = solidWeight(fontWeight, grown(sizeOf(fontSize, style)), style), fontFamily = fontFamily,
-    letterSpacing = letterSpacing, textAlign = textAlign, lineHeight = grownLine(lineHeight, sizeOf(fontSize, style), grown(sizeOf(fontSize, style)), style), overflow = overflow, maxLines = maxLines, style = solidStyle(style))
+) {
+    val given = sizeOf(fontSize, style); val size = grown(given)
+    val words = if (style.textDirection == TextDirection.Unspecified && fromRight(text.text)) AnnotatedString("\u2067") + text + AnnotatedString("\u2069") else text
+    val (way, side) = way(words.text, false, style, textAlign)
+    androidx.compose.material3.Text(words, modifier = modifier, color = color, fontSize = size, fontWeight = solidWeight(fontWeight, size, style), fontFamily = fontFamily,
+    letterSpacing = letterSpacing, textAlign = side, lineHeight = grownLine(lineHeight, given, size, style), overflow = overflow, maxLines = maxLines, style = solidStyle(way))
+}
 
 /** A name that isn't Glassio's own word: never translated. */
 @Composable
@@ -120,13 +187,31 @@ fun Plain(
     fontWeight: FontWeight? = null, fontFamily: FontFamily? = null, letterSpacing: TextUnit = TextUnit.Unspecified,
     textAlign: TextAlign? = null, lineHeight: TextUnit = TextUnit.Unspecified, overflow: TextOverflow = TextOverflow.Clip,
     maxLines: Int = Int.MAX_VALUE, style: TextStyle = LocalTextStyle.current, softWrap: Boolean = true,
+    /** Glassio's own words, translated already. */
+    own: Boolean = false,
     onTextLayout: ((androidx.compose.ui.text.TextLayoutResult) -> Unit)? = null,
 ) {
     val given = sizeOf(fontSize, style); val size = grown(given)
-    androidx.compose.material3.Text(text, modifier = modifier, color = color, fontSize = size, fontWeight = solidWeight(fontWeight, size, style), fontFamily = fontFamily,
-    letterSpacing = tracked(letterSpacing, size), textAlign = textAlign, lineHeight = grownLine(lineHeight, given, size, style), overflow = overflow, maxLines = maxLines, style = solidStyle(figures(style, size)),
+    val words = if (style.textDirection == TextDirection.Unspecified) written(text, own) else text
+    val (way, side) = way(words, own, style, textAlign)
+    androidx.compose.material3.Text(words, modifier = modifier, color = color, fontSize = size, fontWeight = solidWeight(fontWeight, size, style), fontFamily = fontFamily,
+    letterSpacing = tracked(letterSpacing, size), textAlign = side, lineHeight = grownLine(lineHeight, given, size, style), overflow = overflow, maxLines = maxLines, style = solidStyle(figures(way, size)),
     softWrap = softWrap, onTextLayout = onTextLayout)
 }
+
+/**
+ * A text of several lines, cut where its room ends. One read from the right is cut after a whole word: cut inside one, its last
+ * letter takes another, wider form, and the line lost its first letter at the other edge (seen on his TV: "لى التعامل").
+ */
+@Composable
+internal fun Story(text: String, color: Color, fontSize: TextUnit, lineHeight: TextUnit, maxLines: Int, modifier: Modifier) {
+    val shown = androidx.compose.runtime.remember(text, maxLines, modifier) { androidx.compose.runtime.mutableStateOf(text) }
+    Plain(shown.value, modifier, color, fontSize, FontWeight.Medium, lineHeight = lineHeight, maxLines = maxLines, overflow = TextOverflow.Ellipsis, onTextLayout = { r ->
+        if (r.hasVisualOverflow && fromRight(text)) cutWords(r.layoutInput.text.text.substring(0, r.getLineEnd(r.lineCount - 1, visibleEnd = true))).let { if (it.length > 2 && it.length < shown.value.length) shown.value = it }
+    })
+}
+/** What is seen of a text, without its last word: the cut may have gone through it. */
+internal fun cutWords(seen: String): String = seen.filter { it !in '\u2066'..'\u2069' }.trimEnd(' ', '…').substringBeforeLast(' ', "").trimEnd(' ', '،', ',', '.') + "…"
 
 /**
  * Writing that stands straight on a picture or a video (the island, the headings over an app's rows): one tight dark

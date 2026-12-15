@@ -19,8 +19,13 @@ import org.json.JSONObject
  */
 object Profiles {
     const val MAIN = 1
+    /**
+     * The accounts each profile signs in to for itself. (Nuvio's is the TV's: the profiles are that account's own; so is
+     * a Jellyfin server, the home's.)
+     */
+    val ACCOUNTS = listOf("glass_trakt", "glass_simkl", "glass_stremio")
     /** Settings files kept per profile, besides the settings themselves ("glass", by key: see [isDevice]). */
-    val FILES = listOf("glass_catalogs", "glass_cw", "glass_library", "titles_seen")
+    val FILES = listOf("glass_catalogs", "glass_cw", "glass_library", "titles_seen", "glass_sync") + ACCOUNTS
 
     private const val STORE = "glass_profiles"
     @Volatile private var activeId = 0
@@ -41,6 +46,7 @@ object Profiles {
             }
             homeId = sp.getInt("home", MAIN)
             activeId = sp.getInt("active", homeId).coerceAtLeast(1)
+            ownAccounts(ctx, sp)
             // Nuvio's lists (Continue Watching, Library, add-ons) are read for the profile in use.
             val nv = ctx.applicationContext.getSharedPreferences("glass_nuvio", Context.MODE_PRIVATE)
             if (nv.getInt("profile", MAIN) != activeId) {
@@ -48,6 +54,20 @@ object Profiles {
                 nv.edit().putInt("profile", activeId).putString("profileName", name).apply()
             }
         }
+    }
+
+    /**
+     * Once: the accounts were one for every profile, with their lists off in a new one. Each profile has its own now (the
+     * home profile keeps those signed in), so those switches go back to their defaults for when it signs in.
+     */
+    private fun ownAccounts(ctx: Context, sp: SharedPreferences) {
+        if (sp.getBoolean("ownAccounts", false)) return
+        for (id in made(sp)) {
+            val p = prefs(ctx, "glass", id)
+            val off = ACCOUNT_SWITCHES.filter { p.all[it] == false } + LIKES_SENT
+            p.edit().apply { off.forEach { remove(it) } }.apply()
+        }
+        sp.edit().putBoolean("ownAccounts", true).apply()
     }
 
     /** The profile in use (since Glassio started). */
@@ -82,7 +102,7 @@ object Profiles {
         // Nuvio's link to this TV, and what opens a title
         "nuvioPush", "nuvioToken", "nuvioTarget",
         // The TV's own things: start-up, the Home button, the phone page, updates, sync, backups, the system's screensaver
-        "interceptHome", "a11yConsent", "a11yAsked", "bootStart", "phoneMinutes", "phoneAlways", "updateChannel", "recentsAdb", "setupDone", "tourSeen", "syncAll", "backupSignIns",
+        "interceptHome", "a11yConsent", "a11yAsked", "bootStart", "phoneMinutes", "phoneAlways", "updateChannel", "recentsAdb", "setupDone", "tourSeen", "backupSignIns",
         "saverSys", "settingsLastCat", "settingsLastRow", "settingsLayout",
         // App locks (a profile must not be a way around them)
         "lockCode", "lockedApps", "lockHintOn", "lockHint",
@@ -91,7 +111,7 @@ object Profiles {
         // The Wi-Fi widget's code for guests: this home's network
         "wifiQrName", "wifiQrPass", "wifiQrSec",
         // Where the TV is: the country its streaming offers are read for
-        "watchCountry",
+        "watchCountry", "lineMbps", "lineLowMbps", "lineAt", "srcLineAuto",
     )
     private val DEVICE_PREFIXES = listOf("hue", "doorbell", "ha")
 
@@ -102,10 +122,15 @@ object Profiles {
     // ───────────────────────────── a profile's first use ─────────────────────────────
     /**
      * What a new profile does not take from the home profile: what is personal (likes, hidden titles, picked artwork,
-     * its picture) and the other accounts' lists (they are the home profile's person's: off until turned on).
+     * its picture, what its own accounts bring) and Jellyfin's lists (that sign-in is the home profile's person's: off
+     * until turned on).
      */
-    private val NOT_COPIED = setOf("likes", "hiddenTitles", "artPicks", "settingsIcon", "musicLastPkg")
-    private val OFF_AT_FIRST = setOf("cwTrakt", "cwStremio", "cwSimkl", "libraryTrakt", "librarySimkl", "libraryToTrakt", "libraryToSimkl", "catalogsStremio", "cwJellyfin", "libraryJellyfin")
+    private val ACCOUNT_SWITCHES = setOf("cwTrakt", "cwStremio", "cwSimkl", "libraryTrakt", "librarySimkl", "libraryToTrakt", "libraryToSimkl", "catalogsStremio")
+    /** Which likes an account already has: the home profile's accounts, not a new one's. */
+    private val LIKES_SENT = setOf("likeSent_trakt", "likeSent_simkl")
+    // (The accounts' sync too: it joins this person's own accounts for good, so each one turns it on.)
+    private val NOT_COPIED = setOf("likes", "hiddenTitles", "artPicks", "settingsIcon", "musicLastPkg", "syncAll", "cwApps", "cwAppsGone") + ACCOUNT_SWITCHES + LIKES_SENT
+    private val OFF_AT_FIRST = setOf("cwJellyfin", "libraryJellyfin")
 
     /** What a new profile's settings start with, from the home profile's [all] (kept apart for tests). */
     fun seed(all: Map<String, *>): Map<String, Any> {
@@ -133,6 +158,13 @@ object Profiles {
         }.onFailure { Glog.w("Profile $id: copying the icons", it) }
         sp.edit().putBoolean("made$id", true).commit()
         Glog.i("Profile $id: made from the home profile's look")
+    }
+
+    /** The setup: an account signed in there goes to the profile chosen at its end ([to]), not to the one it ran in. */
+    fun moveAccount(ctx: Context, base: String, to: Int) {
+        val from = prefs(ctx, base)
+        write(prefs(ctx, base, to), from.all.filterValues { it != null }.mapValues { it.value as Any })
+        from.edit().clear().commit()
     }
 
     private fun write(sp: SharedPreferences, values: Map<String, Any>) {
@@ -191,7 +223,8 @@ object Profiles {
     fun setAutoId(ctx: Context, id: Int) { store(ctx).edit().putInt("autoId", id.coerceAtLeast(1)).apply() }
 
     /** Every profile this TV keeps something for: the home profile and the ones opened since. */
-    fun all(ctx: Context): List<Int> = (listOf(home(ctx)) + store(ctx).all.keys.mapNotNull { k -> k.removePrefix("made").takeIf { k.startsWith("made") }?.toIntOrNull() }).distinct().sorted()
+    fun all(ctx: Context): List<Int> = (listOf(home(ctx)) + made(store(ctx))).distinct().sorted()
+    private fun made(sp: SharedPreferences): List<Int> = sp.all.keys.mapNotNull { k -> k.removePrefix("made").takeIf { k.startsWith("made") }?.toIntOrNull() }
 
     /** A new start of the TV since this was last asked (Glassio itself starting again doesn't count). */
     fun newBoot(ctx: Context): Boolean {
@@ -230,6 +263,8 @@ object Profiles {
     fun choose(ctx: Context, id: Int): Boolean {
         if (id < 1 || id == active(ctx)) return false
         ensure(ctx, id)
+        // (What was watched in Nuvio Legacy until now is this profile's, not the next one's: its log is the whole TV's.)
+        prefs(ctx, "glass_cw", id).edit().putLong("lastAt", System.currentTimeMillis()).commit()
         store(ctx).edit().putInt("active", id).commit()
         return true
     }

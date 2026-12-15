@@ -275,7 +275,7 @@ internal fun aiOpen(app: GlassApp, w: Widget, close: () -> Unit): Boolean {
     Bg.io("glass-ai-open") {
         val item = runCatching { com.glasslauncher.tv.data.Search.resolve(app.http, app.settings, t) }.getOrNull()
         android.os.Handler(android.os.Looper.getMainLooper()).post {
-            if (item == null) toast(app, "${t.name} can't be opened: it has no IMDb number")
+            if (item == null) toast(app, com.glasslauncher.tv.data.I18n.say("{n} can't be opened: it has no IMDb number", t.name))
             else com.glasslauncher.tv.data.NuvioLaunch.open(app, app.settings, app.http, item)
         }
     }
@@ -398,7 +398,7 @@ private fun AiRows(spec: AiWidget.Spec, root: Any?, failed: Boolean, whyNot: Str
             // (Shrinks to its room, on two lines when it is words: "Falcon 9 Block 5 | Starlink" was cut after a few letters.)
             val top = (when (w.size) { "s" -> 20; "m" -> 26; else -> 30 }) * s
             val wordy = text(main).let { t -> t.length > 12 && t.count { it.isLetter() } > t.length / 2 }
-            androidx.compose.foundation.text.BasicText(text(main), Modifier.weight(1f, fill = false),
+            androidx.compose.foundation.text.BasicText(written(text(main)), Modifier.weight(1f, fill = false),
                 style = androidx.compose.material3.LocalTextStyle.current.merge(TextStyle(color = colour(main), fontWeight = FontWeight.Light, shadow = sh)),
                 maxLines = if (wordy) 2 else 1, overflow = TextOverflow.Ellipsis,
                 autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased((top * (if (wordy) 0.42f else 0.5f)).sp, (if (wordy) top * 0.7f else top).sp, 0.5.sp))

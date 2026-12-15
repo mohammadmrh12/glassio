@@ -226,7 +226,7 @@ class MultiCamOverlay(private val ctx: Context, private val cams: List<Cam>, pri
 
     private fun openPtz(i: Int) {
         val cam = cams.getOrNull(i) ?: return
-        closePtz(); ptzAt = i; ptzMsg = "PTZ · checking the camera…"; ptzZoom = false; ptzPreset = -1; mark()
+        closePtz(); ptzAt = i; ptzMsg = "Checking the camera's controls…"; ptzZoom = false; ptzPreset = -1; mark()
         com.glasslauncher.tv.data.Bg.io("glass-ptz-open") {
             val r = com.glasslauncher.tv.net.Ptz.open(ctx, cam)
             handler.post {
@@ -254,20 +254,20 @@ class MultiCamOverlay(private val ctx: Context, private val cams: List<Cam>, pri
                 if (i == sel && cards.size > 1) Color.WHITE else 0x59FFFFFF)
         }
         sounds.forEachIndexed { i, t ->
-            t.text = when {
+            t.text = tr(when {
                 i == ptzAt -> ""
                 audio[i] == false -> if (i == sel) "No sound · hold OK: move it" else ""
                 i == heard -> "🔊 Sound on · OK"; i == sel -> "🔇 OK: sound · hold OK: move it"; else -> ""
-            }
+            })
             t.visibility = if (t.text.isEmpty()) View.GONE else View.VISIBLE
         }
         ctls.forEachIndexed { i, t ->
             val p = ptz
             t.text = when {
                 i != ptzAt -> ""
-                p == null -> ptzMsg
-                !ptzZoom -> "◀ ▶ ▲ ▼  move   ·   OK: zoom   ·   Back: done"
-                else -> "▲ zoom in  ▼ out" + (if (p.presetNames.isNotEmpty()) "   ·   ◀ ▶ preset" + (p.presetNames.getOrNull(ptzPreset)?.let { ": $it" } ?: "") else "") + "   ·   OK: move   ·   Back: done"
+                p == null -> tr(ptzMsg)
+                !ptzZoom -> tr("◀ ▶ ▲ ▼  move") + "   ·   " + tr("OK: zoom") + "   ·   " + tr("Back: done")
+                else -> tr("▲ zoom in  ▼ out") + (if (p.presetNames.isNotEmpty()) "   ·   " + tr("◀ ▶ preset") + (p.presetNames.getOrNull(ptzPreset)?.let { ": $it" } ?: "") else "") + "   ·   " + tr("OK: move") + "   ·   " + tr("Back: done")
             }
             t.visibility = if (t.text.isEmpty()) View.GONE else View.VISIBLE
         }
@@ -276,6 +276,7 @@ class MultiCamOverlay(private val ctx: Context, private val cams: List<Cam>, pri
         players.forEachIndexed { i, p -> CamPlayer.hear(p, i == heard) }
         if (heard != heardLogged) { heardLogged = heard; com.glasslauncher.tv.data.Glog.i("Cameras page: sound on ${cams.getOrNull(heard)?.name ?: "none"} (selected ${cams.getOrNull(sel)?.name})") }
     }
+    private fun tr(s: String) = com.glasslauncher.tv.data.I18n.tr(s)
     private var heardLogged = -2
     private var colsShown = 2
 
@@ -429,7 +430,7 @@ object MultiHost {
         val act = MainActivity.current() ?: return false
         val app = act.application as GlassApp
         val cams = MultiCamOverlay.cams(app)
-        if (cams.isEmpty()) { android.widget.Toast.makeText(act, com.glasslauncher.tv.data.I18n.tr("Add a camera first: Glassio settings → Cameras"), android.widget.Toast.LENGTH_LONG).show(); return true }
+        if (cams.isEmpty()) { com.glasslauncher.tv.Notice.toast(act, com.glasslauncher.tv.data.I18n.tr("Add a camera first: Settings → Smart home → Cameras")); return true }
         inApp = MultiCamOverlay(act, cams, bottom && !full, app.settings.multiSec, app.settings.multiScale, app.settings.multiLayout, full, inApp = true).also { it.show() }
         return true
     }

@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import com.glasslauncher.tv.ui.Plain
 import com.glasslauncher.tv.ui.Text
 import com.glasslauncher.tv.ui.requester
 import androidx.compose.runtime.*
@@ -253,7 +254,7 @@ private fun RecentCard(app: GlassApp, e: AppEntry, w: androidx.compose.ui.unit.D
                 art?.let { a -> Image(a.bmp, null, contentScale = if (a.transparent) ContentScale.Fit else ContentScale.Crop, modifier = Modifier.fillMaxSize().padding(if (a.transparent) 4.dp else 0.dp)) }
             }
             Spacer(Modifier.width(10.dp))
-            Text(e.label, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            Plain(e.label, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
         }
         val shape = RoundedCornerShape(26.dp)
         Box(Modifier.size(w, h).clip(shape).background(Color(0xFF1C1C21)), contentAlignment = Alignment.Center) {
@@ -265,7 +266,7 @@ private fun RecentCard(app: GlassApp, e: AppEntry, w: androidx.compose.ui.unit.D
                 })
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.06f), Color.Black.copy(alpha = 0.28f)))))
                 Image(a.bmp, e.label, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth(0.34f).aspectRatio(1.6f).clip(RoundedCornerShape(16.dp)))
-            } ?: Text(e.label, color = Color.White, fontSize = 26.sp)
+            } ?: Plain(e.label, color = Color.White, fontSize = 26.sp)
         }
     }
 }

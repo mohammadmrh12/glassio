@@ -1,5 +1,6 @@
 package com.glasslauncher.tv.net
 
+import com.glasslauncher.tv.data.why
 import com.glasslauncher.tv.data.Bg
 import com.glasslauncher.tv.GlassApp
 import kotlinx.coroutines.runBlocking
@@ -115,6 +116,7 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
         if (method == "GET" && path == "/widgets") { respond(c, 200, "text/html", PhonePage.BUTTON); return }
         // The page's background: Glassio's own soft lights (the setup's picture), made once.
         if (method == "GET" && path == "/bg.jpg") { respond(c, 200, "image/jpeg", lights, "Cache-Control: max-age=86400\r\n"); return }
+        if (method == "GET" && path == "/api/setup") { respond(c, 200, "application/json", PhoneSetup.state(app).toString()); return }
         if (method == "GET" && path == "/api/state") { respond(c, 200, "application/json", state().toString()); return }
         if (method == "GET" && path == "/api/backup") {
             respond(c, 200, "application/json", com.glasslauncher.tv.data.Backup.export(app, app.settings.backupSignIns).toString(1),
@@ -124,18 +126,20 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
         if (path == "/api/music/upload") {
             // Music for the screensaver (#63): straight to Glassio's music folder, as the backgrounds are.
             val msg = runCatching { synchronized(uploading) { musicUpload(query(q, "name"), input, len) } }
-            respond(c, 200, "application/json", msg.fold({ JSONObject().put("ok", true).put("message", it).toString() }, { err(it.message ?: "Upload failed") }))
+            respond(c, 200, "application/json", msg.fold({ JSONObject().put("ok", true).put("message", tr(it)).toString() }, { err(it.why ?: "Upload failed") }))
             return
         }
         if (path == "/api/font/upload") {
             val msg = runCatching { synchronized(uploading) { com.glasslauncher.tv.data.OwnFont.save(app, input, len.toLong()) } }
-            respond(c, 200, "application/json", msg.fold({ JSONObject().put("ok", true).put("message", it).toString() }, { err(it.message ?: "Upload failed") }))
+            respond(c, 200, "application/json", msg.fold({ JSONObject().put("ok", true).put("message", tr(it)).toString() }, { err(it.why ?: "Upload failed") }))
             return
         }
         if (path == "/api/bg/upload") {
             // Straight to the backgrounds folder, never held in memory (videos can be hundreds of MB).
-            val msg = runCatching { synchronized(uploading) { bgUpload(query(q, "name"), query(q, "use") == "1", input, len) } }
-            respond(c, 200, "application/json", msg.fold({ JSONObject().put("ok", true).put("message", it).toString() }, { err(it.message ?: "Upload failed") }))
+            val msg = runCatching { synchronized(uploading) { bgUpload(query(q, "name"), query(q, "use") == "1", input, len, beside = query(q, "saver") == "1") } }
+            // (Photos sent for the screensaver are meant to be seen on it.)
+            if (msg.isSuccess && query(q, "saver") == "1") { app.settings.saverPhotoSource = "mine"; app.settings.saverMode = "photos" }
+            respond(c, 200, "application/json", msg.fold({ JSONObject().put("ok", true).put("message", tr(it)).toString() }, { err(it.why ?: "Upload failed") }))
             return
         }
         val max = if (path == "/api/icon/upload" || path == "/api/restore") 8 * 1024 * 1024 else 64 * 1024
@@ -150,9 +154,9 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
                 val j = runCatching { JSONObject(String(body, 0, read, Charsets.UTF_8)) }.getOrDefault(JSONObject())
                 post(path, j)
             }
-            respond(c, 200, "application/json", JSONObject().put("ok", true).put("message", msg).toString())
+            respond(c, 200, "application/json", JSONObject().put("ok", true).put("message", tr(msg)).toString())
         } catch (e: Exception) {
-            respond(c, 200, "application/json", err(e.message ?: "Failed"))
+            respond(c, 200, "application/json", err(e.why ?: "Failed"))
         }
     }
 
@@ -174,9 +178,30 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
     private val bg = com.glasslauncher.tv.ui.CustomBackground
     @Volatile private var downloading = ""
 
+    /** The last part of [raw] as a file name of 80 letters at most, its ending kept (cut off, a photo with a long name was refused). */
+    private fun fileName(raw: String): String {
+        val n = raw.substringAfterLast('/').substringBefore('?').replace(Regex("[^A-Za-z0-9._ -]"), "_").trim()
+        val ext = n.substringAfterLast('.', "").take(8)
+        return if (n.length <= 80) n else n.take(79 - ext.length) + "." + ext
+    }
+
+    /** An upload into [f]: all of it or nothing (a phone that goes to sleep in the middle leaves no half file on the TV). */
+    private fun receive(f: java.io.File, input: InputStream, len: Int) {
+        val part = java.io.File(f.parentFile, f.name + ".part")
+        try {
+            var left = len.toLong()
+            part.outputStream().buffered(256 * 1024).use { o ->
+                val buf = ByteArray(256 * 1024)
+                while (left > 0) { val n = input.read(buf, 0, minOf(buf.size.toLong(), left).toInt()); if (n < 0) break; o.write(buf, 0, n); left -= n }
+            }
+            if (left > 0) error("The upload stopped before the end")
+            f.delete(); check(part.renameTo(f)) { "Couldn't save the file" }
+        } finally { part.delete() }
+    }
+
     /** A safe file name in the backgrounds folder, with an extension Glassio can show. */
     private fun bgFile(raw: String, fallbackExt: String = ""): java.io.File {
-        var name = raw.substringAfterLast('/').substringBefore('?').replace(Regex("[^A-Za-z0-9._ -]"), "_").trim().take(80)
+        var name = fileName(raw)
         var ext = name.substringAfterLast('.', "").lowercase()
         if (ext !in bg.exts && ext !in bg.videoExts) { ext = fallbackExt; name = (name.ifBlank { "background" }.substringBeforeLast('.')) + "." + ext }
         require(ext in bg.exts || ext in bg.videoExts) { "Use a picture (jpg, png, webp) or a video (mp4, mkv, webm, mov)" }
@@ -189,28 +214,24 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
         else { app.settings.bgImage = f.absolutePath; app.settings.bgMode = "image" }
     }
 
-    private fun bgUpload(name: String, use: Boolean, input: InputStream, len: Int): String {
-        val f = bgFile(name)
+    /** [beside]: another file of that name stays and this one gets a name of its own (photos: an iPhone calls many "image.jpg", and
+     *  names in other writings all lose their letters here); one of the very same size is taken for the same photo. */
+    private fun bgUpload(name: String, use: Boolean, input: InputStream, len: Int, beside: Boolean = false): String {
+        val f = bgFile(name).let { f -> if (!beside) f else generateSequence(1) { it + 1 }.map { n -> if (n == 1) f else java.io.File(f.parentFile, "${f.nameWithoutExtension}-$n.${f.extension}") }
+            .first { !it.exists() || it.length() == len.toLong() } }
         val video = f.extension.lowercase() in bg.videoExts
         require(len > 0) { "Empty file" }
         require(len <= (if (video) 1500 else 40) * 1024 * 1024) { if (video) "Videos up to 1.5 GB" else "Pictures up to 40 MB" }
         require(len + 200L * 1024 * 1024 < (f.parentFile?.usableSpace ?: Long.MAX_VALUE)) { "Not enough space on the TV" }
-        val part = java.io.File(f.parentFile, f.name + ".part")
-        var left = len.toLong()
-        part.outputStream().buffered(256 * 1024).use { o ->
-            val buf = ByteArray(256 * 1024)
-            while (left > 0) { val n = input.read(buf, 0, minOf(buf.size.toLong(), left).toInt()); if (n < 0) break; o.write(buf, 0, n); left -= n }
-        }
-        if (left > 0) { part.delete(); error("The upload stopped before the end") }
-        f.delete(); check(part.renameTo(f)) { "Couldn't save the file" }
+        receive(f, input, len)
         if (use) useFile(f)
-        return "Saved ${f.name} on the TV" + if (use) " and set as the background" else ""
+        return "Saved ${f.name} on the TV" + if (use) " · It is the background now" else ""
     }
 
     /** A music file sent from the phone, into Glassio's music folder (the screensaver's music, #63). */
     private fun musicUpload(raw: String, input: InputStream, len: Int): String {
         val S = com.glasslauncher.tv.saver.SaverSound
-        var name = raw.substringAfterLast('/').substringBefore('?').replace(Regex("[^A-Za-z0-9._ -]"), "_").trim().take(80)
+        var name = fileName(raw)
         val ext = name.substringAfterLast('.', "").lowercase()
         require(ext in S.EXTS) { "Use a music file (mp3, m4a, aac, ogg, opus, flac, wav)" }
         if (name.startsWith(".")) name = "music$name"
@@ -218,14 +239,7 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
         require(len <= 300 * 1024 * 1024) { "Music files up to 300 MB" }
         val f = java.io.File(S.folder(app), name)
         require(len + 200L * 1024 * 1024 < (f.parentFile?.usableSpace ?: Long.MAX_VALUE)) { "Not enough space on the TV" }
-        val part = java.io.File(f.parentFile, f.name + ".part")
-        var left = len.toLong()
-        part.outputStream().buffered(256 * 1024).use { o ->
-            val buf = ByteArray(256 * 1024)
-            while (left > 0) { val n = input.read(buf, 0, minOf(buf.size.toLong(), left).toInt()); if (n < 0) break; o.write(buf, 0, n); left -= n }
-        }
-        if (left > 0) { part.delete(); error("The upload stopped before the end") }
-        f.delete(); check(part.renameTo(f)) { "Couldn't save the file" }
+        receive(f, input, len)
         // (Sent music is meant to be heard: the screensaver's music goes on with it.)
         if (!app.settings.saverMusic) app.settings.saverMusic = true
         return "Saved ${f.name}: it plays under the screensaver"
@@ -234,7 +248,7 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
     /** Downloads a picture or video link into the backgrounds folder (in the background), then uses it. */
     @Synchronized private fun bgDownload(url: String, use: Boolean): String {
         require(url.startsWith("http")) { "The link must start with http" }
-        check(downloading.isEmpty()) { "Already downloading $downloading" }
+        check(downloading.isEmpty()) { com.glasslauncher.tv.data.I18n.say("Already downloading {n}", downloading) }
         val guess = url.substringBefore('?').substringAfterLast('.', "").lowercase()
         val first = runCatching { bgFile(url) }.getOrNull()
         downloading = first?.name ?: "the link"
@@ -270,9 +284,9 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
                 } catch (e: Exception) { part.delete(); throw e }
                 f.delete(); part.renameTo(f)
                 if (use) useFile(f)
-                lastDownload = "Downloaded ${f.name}" + if (use) " and set as the background" else ""
+                lastDownload = com.glasslauncher.tv.data.I18n.say("Downloaded {n}", f.name) + if (use) " · " + tr("It is the background now") else ""
             } catch (e: Exception) {
-                lastDownload = "Download failed: ${e.message}"
+                lastDownload = com.glasslauncher.tv.data.I18n.say("Download failed: {n}", e.why.orEmpty())
             } finally { downloading = "" }
         }
         return "Downloading to the TV… (this page shows when it's done)"
@@ -282,6 +296,7 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
     @Volatile private var report: com.glasslauncher.tv.data.Report.Data? = null
 
     private fun post(path: String, j: JSONObject): String = when (path) {
+        "/api/setup" -> PhoneSetup.act(app, j)
         "/api/pref" -> setPref(j.optString("k"), j.optString("v"))
         "/api/bg/mode" -> {
             val m = j.optString("mode")
@@ -363,7 +378,7 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
             if (nv.signInWithPassword(j.optString("email"), j.optString("password"))) {
                 app.settings.libraryNuvio = true
                 Bg.io("glass-nuvio-refresh") { runCatching { app.library.refreshNuvio(); app.cw.pollNow() }.onFailure { com.glasslauncher.tv.data.Glog.w("Phone page: Nuvio refresh", it) } }
-                "Nuvio account connected" + (nv.email.takeIf { it.isNotBlank() }?.let { " as $it" } ?: "")
+                nv.email.takeIf { it.isNotBlank() }?.let { com.glasslauncher.tv.data.I18n.say("Nuvio connected as {n}", it) } ?: "Nuvio account connected"
             } else error("Nuvio: ${nv.lastError}")
         }
         "/api/stremio/login" -> {
@@ -379,7 +394,7 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
             jf.signIn(server, j.optString("user").trim(), j.optString("password")).getOrElse { throw IllegalArgumentException(it.message ?: "Sign-in failed") }
             app.cw.pollNow()
             Bg.io("glass-jellyfin-catalogs") { runCatching { app.catalogs.refresh() }.onFailure { com.glasslauncher.tv.data.Glog.w("Phone page: Jellyfin catalogs", it) } }
-            "Jellyfin connected as ${jf.userName}"
+            com.glasslauncher.tv.data.I18n.say("Jellyfin connected as {n}", jf.userName)
         }
         "/api/jellyfin/logout" -> { app.cw.jellyfin.signOut(); Bg.io("glass-jellyfin-catalogs") { runCatching { app.catalogs.refresh() }.onFailure { com.glasslauncher.tv.data.Glog.w("Phone page: Jellyfin catalogs", it) } }; "Signed out of Jellyfin" }
         // Pexels: the key (empty removes it) and the words its videos show; turned on with a key.
@@ -414,6 +429,15 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
             if (got.isSuccess && got.getOrNull() == null) throw IllegalStateException("The board is full: remove a widget first")
             "Gemini is designing it: it comes on the board in a few seconds"
         }
+        // A badge pack's link, for the carousel's badges and the posters'. Read first: a wrong link changes nothing.
+        "/api/badges" -> {
+            require(!com.glasslauncher.tv.data.Store.PLAY) { "Not in this build" }
+            val pack = com.glasslauncher.tv.data.BadgePack; val link = j.optString("url").trim(); val st = app.settings
+            require(pack.isPack(link)) { "Use an https:// link" }
+            require(pack.load(app, link, now = true)) { "No badges could be read from this link" }
+            st.badgeStyle = link; st.posterBadgeStyle = link; st.srcBadges = true
+            "The badges have this pack's look now"
+        }
         // The Wi-Fi widget's code for guests: the name and password typed on the phone (an empty password keeps the one saved).
         "/api/wifiqr" -> {
             val st = app.settings
@@ -444,7 +468,7 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
         "/api/theme" -> {
             // (Checked here, applied on the main thread like a sync's values: it redraws every screen.)
             val code = j.optString("code")
-            require(com.glasslauncher.tv.data.ThemeCode.decodeShort(code) != null || com.glasslauncher.tv.data.ThemeCode.decode(code) != null) { "Not a theme code" }
+            require(com.glasslauncher.tv.data.ThemeCode.read(code) != null) { "Not a theme code" }
             android.os.Handler(android.os.Looper.getMainLooper()).post { com.glasslauncher.tv.data.ThemeCode.use(app.settings, code) }
             "Theme applied"
         }
@@ -465,14 +489,14 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
             require(src != "favs" || com.glasslauncher.tv.data.Photos.favCount(app) > 0) { "No favourite photos on the TV yet" }
             if (src == "favs" && app.settings.photoSource != "favs") app.settings.photoSourceWas = app.settings.photoSource
             app.settings.photoSource = src; app.settings.bgMode = "photos"
-            "The background now shows: " + com.glasslauncher.tv.data.Photos.sources(app).first { it.first == src }.second
+            com.glasslauncher.tv.data.I18n.say("The background now shows: {n}", tr(com.glasslauncher.tv.data.Photos.sources(app).first { it.first == src }.second))
         }
         "/api/doorbell/text" -> {
             j.optString("title").trim().takeIf { it.isNotBlank() }?.let { app.settings.doorbellTitle = it }
             j.optString("message").trim().takeIf { it.isNotBlank() }?.let { app.settings.doorbellMessage = it }
             "Doorbell words saved"
         }
-        "/api/hue" -> { app.settings.hueIp = j.optString("ip").trim(); if (app.settings.hueIp.isBlank()) "Hue bridge address removed" else "Saved. Now on the TV: Settings → Smart home → Philips Hue → Connect" }
+        "/api/hue" -> { app.settings.hueIp = j.optString("ip").trim(); if (app.settings.hueIp.isBlank()) "Hue bridge address removed" else "Saved. Now on the TV: Settings → Smart home → Hue Sync → Bridge → Connect" }
         // A problem report typed on the phone: built and cleaned on the TV, read in full on the phone, then sent by the TV.
         "/api/report/preview" -> {
             val said = j.optString("text").trim(); require(said.length in 10..500) { "Between 10 and 500 characters" }
@@ -524,7 +548,7 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
             Pref("menuPhone", "look", "Manage from phone in the menu", "This page's QR code in the side menu", onOff),
             Pref("heroAutoplay", "catalogs", "Slides change on their own", "The carousel moves to the next title by itself", onOff),
             Pref("homeFirstSlide", "catalogs", "Home goes to the first slide", "The Home button shows the carousel's first title again", onOff),
-            Pref("saverMode", "bg", "Screensaver shows", "", listOfNotNull("aerial" to "Videos", "slideshow" to "Posters",
+            Pref("saverMode", "bg", "Screensaver shows", "", listOfNotNull("aerial" to "Videos", "photos" to "Photos", "slideshow" to "Posters",
                 ("trailer" to "Trailers").takeIf { !com.glasslauncher.tv.data.Store.PLAY }, "system" to "The TV's own")),
             Pref("idleSeconds", "bg", "Screensaver starts after", "Without a key pressed on the home screen", listOf("0" to "Off", "10" to "10 s", "30" to "30 s", "60" to "1 min",
                 "120" to "2 min", "180" to "3 min", "300" to "5 min", "600" to "10 min", "900" to "15 min", "1800" to "30 min")),
@@ -621,6 +645,7 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
             .put("opts", p.opts?.let { o -> JSONArray().apply { o.forEach { (v, l) -> put(JSONArray().put(v).put(tr(l))) } } } ?: JSONObject.NULL)) }
         return JSONObject().put("prefs", pr).put("byName", PhoneHost.byName(app) ?: "").put("name", LocalName.host(app) + ".local").put("pexels", pexels)
             .put("wifiqr", JSONObject().put("name", app.settings.wifiQrName).put("pass", app.settings.wifiQrPass.isNotBlank())).put("ai", if (com.glasslauncher.tv.data.Store.PLAY) JSONObject.NULL else JSONObject().put("key", app.settings.geminiKey.isNotBlank())).put("youtube", !com.glasslauncher.tv.data.Store.PLAY).put("addons", addons).put("bg", back).put("apps", apps).put("aerial", aerial).put("cams", cams).put("accounts", acc).put("nuvioServer", nuvioServer)
+            .put("badges", if (com.glasslauncher.tv.data.Store.PLAY) JSONObject.NULL else st.badgeStyle.let { if (com.glasslauncher.tv.data.BadgePack.isPack(it)) com.glasslauncher.tv.data.BadgePack.nameOf(it) else "" })
             .put("tmdb", app.settings.tmdbToken.isNotBlank()).put("ha", app.settings.haWebhook.isNotBlank())
             .put("simklClient", app.cw.simkl.clientId.isNotBlank()).put("city", st.weatherPlace).put("themeCode", com.glasslauncher.tv.data.ThemeCode.make(st))
             .put("profile", JSONObject().put("name", com.glasslauncher.tv.data.Profiles.nameOverride(app, com.glasslauncher.tv.data.Profiles.active(app))))
@@ -633,7 +658,7 @@ class PhoneServer(private val app: GlassApp, private val token: String) {
     }
 
     private fun tr(s: String) = com.glasslauncher.tv.data.I18n.tr(s)
-    private fun err(m: String) = JSONObject().put("ok", false).put("error", m).toString()
+    private fun err(m: String) = JSONObject().put("ok", false).put("error", tr(m)).toString()
 
     /** The page with its code, colour, language and direction, and the TV's words for it (`L`). */
     private fun page(): String {

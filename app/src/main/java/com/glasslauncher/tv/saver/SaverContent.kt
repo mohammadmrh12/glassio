@@ -225,7 +225,10 @@ internal fun SaverContent(app: GlassApp, forceSlideshow: Boolean = false) {
     val ctx = LocalContext.current
     val st = app.settings
     val trailers = !forceSlideshow && st.saverMode == "trailer"
-    val slideshow = forceSlideshow || st.saverMode == "slideshow" || trailers
+    val photos = !forceSlideshow && st.saverMode == "photos"
+    // (The kinds that aren't videos.)
+    val slideshow = forceSlideshow || st.saverMode == "slideshow" || trailers || photos
+    var photo by remember { mutableStateOf<com.glasslauncher.tv.data.Photos.Photo?>(null) }
     // null while the list loads: black meanwhile (the posters showed a title's logo for a moment).
     // Where the first video starts (Same video: where the background was in it).
     // (Remembered: a plain variable is a new one at every recomposition, and the player read 0.)
@@ -250,6 +253,8 @@ internal fun SaverContent(app: GlassApp, forceSlideshow: Boolean = false) {
     var failed by remember { mutableStateOf(false) }
     // The clock as it was left last time (shown or hidden); no padlock left over from last time.
     remember { SaverControl.clockShown.value = true; SaverControl.lockShown.value = null; SaverControl.out.value = false; SaverControl.ctx = ctx.applicationContext; com.glasslauncher.tv.ui.MusicUi.islandOpen.value = false; com.glasslauncher.tv.ui.SaverWidgets.hide(); 0 }
+    // (Whatever kind it was: the words hidden with OK are back next time, the island and the cameras opened on it go with it.)
+    DisposableEffect(Unit) { onDispose { SaverControl.infoHidden.value = false; com.glasslauncher.tv.ui.MusicUi.islandOpen.value = false; com.glasslauncher.tv.HomeKeyService.instance?.closeMulti() } }
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         // Music of your own under it (#63; not under trailers, which have their own sound).
         if (!trailers) SaverMusic(app)
@@ -567,10 +572,7 @@ internal fun SaverContent(app: GlassApp, forceSlideshow: Boolean = false) {
             // The held-OK menu, on the screensaver's own glass (as the trailers' one).
             if (pop != null) androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
                 val s = maxWidth.value / 960f
-                val env = remember(constraints.maxWidth, constraints.maxHeight, st.blurRadius) {
-                    val blank = androidx.compose.ui.graphics.ImageBitmap(1, 1)
-                    com.glasslauncher.tv.ui.GlassEnv(blank, blank, blank, constraints.maxWidth, constraints.maxHeight, st.glassTint, st.refraction, blurDp = st.blurRadius * 0.45f)
-                }
+                val env = saverGlass(st, constraints.maxWidth, constraints.maxHeight)
                 val envRef = androidx.compose.runtime.rememberUpdatedState(env)
                 androidx.compose.runtime.CompositionLocalProvider(com.glasslauncher.tv.ui.LocalGlassEnv provides env, com.glasslauncher.tv.ui.LocalGlassEnvRef provides envRef) {
                     com.glasslauncher.tv.ui.PopMenuHost(pop, s, st.menuStyle) { pop = null }
@@ -578,6 +580,8 @@ internal fun SaverContent(app: GlassApp, forceSlideshow: Boolean = false) {
             }
         } else if (trailers) {
             com.glasslauncher.tv.ui.SaverTrailers(app)
+        } else if (photos) {
+            SaverPhotos(app) { p -> photo = p; change++ }
         } else {
             Slideshow(app)
         }
@@ -586,7 +590,7 @@ internal fun SaverContent(app: GlassApp, forceSlideshow: Boolean = false) {
         val underA by androidx.compose.animation.core.animateFloatAsState(if (under) 0f else 1f, tween(180), label = "saverUnder")
         androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().graphicsLayer { alpha = underA }) {
         val sW = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp / 960f
-        if (list != null) SaverInfo(app, if (slideshow || list.isEmpty() || failed) "" else title, change + TrailerSaver.rev.intValue,
+        if (list != null) SaverInfo(app, if (photos) photo?.title.orEmpty() else if (slideshow || list.isEmpty() || failed) "" else title, change + TrailerSaver.rev.intValue, credit = if (photos) photo?.credit.orEmpty() else "",
             avoid = if (trailers) "bl" else if (!slideshow && com.glasslauncher.tv.ui.saverLyricsShown(app)) "br" else null, padBottom = com.glasslauncher.tv.ui.saverRowRoom(st, sW))
         if (!trailers || com.glasslauncher.tv.ui.SaverWidgets.open.value) com.glasslauncher.tv.ui.SaverWidgetsRow(app)
         // The song's words, over videos only (never the posters or a trailer).
@@ -594,13 +598,7 @@ internal fun SaverContent(app: GlassApp, forceSlideshow: Boolean = false) {
         LockBadge()
         // Music playing: the island at the top.
         if (st.musicOn && st.musicIsland) androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
-            // The island's glass shows the video behind it (live copies, as the home screen's glass does over a
-            // video): the screensaver has no page picture of its own to give it.
-            val env = remember(constraints.maxWidth, constraints.maxHeight, st.blurRadius) {
-                val none = androidx.compose.ui.graphics.ImageBitmap(1, 1)
-                com.glasslauncher.tv.ui.GlassEnv(none, none, none, constraints.maxWidth, constraints.maxHeight, st.glassTint, st.refraction,
-                    blurDp = st.blurRadius * 0.45f)
-            }
+            val env = saverGlass(st, constraints.maxWidth, constraints.maxHeight)
             val envRef = androidx.compose.runtime.rememberUpdatedState(env)
             androidx.compose.runtime.CompositionLocalProvider(com.glasslauncher.tv.ui.LocalGlassEnv provides env, com.glasslauncher.tv.ui.LocalGlassEnvRef provides envRef) {
                 com.glasslauncher.tv.ui.MusicIsland(app, maxWidth.value / 960f, standIn = true)
@@ -777,17 +775,46 @@ fun SaverInfo(app: GlassApp, place: String, change: Int, look: InfoLook = InfoLo
     }
 }
 
-private fun dateLine(): String = java.text.SimpleDateFormat("EEEE, d MMMM", com.glasslauncher.tv.data.I18n.dateLocale).format(java.util.Date())
+private fun dateLine(): String = com.glasslauncher.tv.data.I18n.date("EEEE, d MMMM")
 
 /** Live copies of the screensaver's video for the glass clock (the home screen's own copies are in VideoFrames). */
 object SaverFrames {
     val sharp = androidx.compose.runtime.mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null)
     /** The fade through black between two videos (the digits darken with it). */
     val dim = androidx.compose.runtime.mutableFloatStateOf(0f)
+    /** What is on screen when it isn't a video: a photo, a title's picture ([saverGlass]). */
+    internal val still = androidx.compose.runtime.mutableStateOf<Still?>(null)
+    /** A picture came on screen: a small copy of it and that one made soft ([Still.softOf]), and how it grows ([zoom]). Its fade is run by whoever shows it. */
+    internal fun show(small: android.graphics.Bitmap, soft: androidx.compose.ui.graphics.ImageBitmap, zoom: androidx.compose.runtime.State<Float>? = null): Still =
+        Still(small.asImageBitmap(), soft, still.value?.let { Still(it.sharp, it.soft, null, it.zoom) }, zoom).also { still.value = it; sharp.value = it.sharp }
+    /** [mine] is gone (one another has taken the place of stays). */
+    internal fun clear(mine: Still?) { if (mine != null && still.value === mine) { still.value = null; sharp.value = null } }
+}
+
+/** A picture as the screensaver's glass reads it: as it is, and soft; over the one [before] it while [mix] goes from 0 to 1. */
+internal class Still(val sharp: androidx.compose.ui.graphics.ImageBitmap, val soft: androidx.compose.ui.graphics.ImageBitmap, val before: Still?, val zoom: androidx.compose.runtime.State<Float>? = null) {
+    val mix = Animatable(if (before == null) 1f else 0f)
+}
+
+/**
+ * What the glass on a screensaver shows (the island, a menu, the widgets' row): over a photo or a poster that picture, fading
+ * from one to the next as the page does. Over a video nothing of its own: the glass reads the video's live copies. (It had
+ * nothing over photos and posters either, so the island stood black on them whatever the theme: his report.)
+ */
+@Composable
+internal fun saverGlass(st: com.glasslauncher.tv.data.Settings, w: Int, h: Int): com.glasslauncher.tv.ui.GlassEnv {
+    val p = SaverFrames.still.value
+    val fading by remember(p) { androidx.compose.runtime.derivedStateOf { p != null && p.mix.value < 1f } }
+    val old = p?.before?.takeIf { fading }
+    return remember(w, h, st.blurRadius, st.glassTint, st.refraction, p, old) {
+        val none = androidx.compose.ui.graphics.ImageBitmap(1, 1)
+        com.glasslauncher.tv.ui.GlassEnv(p?.soft ?: none, p?.sharp ?: none, p?.soft ?: none, w, h, st.glassTint, st.refraction, blurDp = st.blurRadius * 0.45f,
+            prevBmp = old?.soft, prevSharp = old?.sharp, mix = p?.mix?.asState(), ignoreVideo = p != null, noShade = p != null, zoom = p?.zoom, prevZoom = old?.zoom)
+    }
 }
 
 /** A soft blur of a small picture, in place (three box passes each way): for TVs without the GPU's blur. */
-private fun softBlur(b: android.graphics.Bitmap, r: Int = 4) {
+internal fun softBlur(b: android.graphics.Bitmap, r: Int = 4) {
     val w = b.width; val h = b.height
     val px = IntArray(w * h); b.getPixels(px, 0, w, 0, 0, w, h)
     val tmp = IntArray(w * h)

@@ -1,5 +1,6 @@
 package com.glasslauncher.tv.ui
 
+import com.glasslauncher.tv.data.why
 import android.view.KeyEvent as AKeyEvent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.*
@@ -70,21 +71,28 @@ fun SetupScreen(app: GlassApp, onDone: () -> Unit) {
     var job by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     var rev by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
+    // The phone did it all ([PhoneSetup]): what is left here is who is watching, when the account has several profiles.
+    var fromPhone by remember { mutableStateOf(false) }
 
-    fun stop() { job?.cancel(); job = null; sign = null; signMsg = ""; rev++ }
+    fun stop() { com.glasslauncher.tv.net.PhoneSetup.waiting = false; job?.cancel(); job = null; sign = null; signMsg = ""; rev++ }
 
     /** Starts a sign-in: [begin] returns what to show, [done] is checked every second, [wait] runs the account's own wait. */
     fun start(begin: suspend () -> SignIn?, done: () -> Boolean, wait: (suspend (cancelled: () -> Boolean) -> Unit)? = null) {
         job?.cancel()
         signMsg = ""
         job = scope.launch {
-            val s = runCatching { withContext(Dispatchers.IO) { begin() } }.getOrElse { signMsg = it.message ?: "Couldn't start"; null } ?: return@launch
+            val s = runCatching { withContext(Dispatchers.IO) { begin() } }.getOrElse { signMsg = it.why ?: "Couldn't start"; null } ?: return@launch
             sign = s
             if (wait != null) launch(Dispatchers.IO) { runCatching { wait { sign !== s } } }
-            var n = 0
-            while (!done() && n++ < 900) delay(1000)
-            if (done()) { signMsg = "✓ Connected"; rev++; delay(1300) }
-            if (sign === s) { sign = null; signMsg = ""; rev++ }
+            var n = 0; val phone = com.glasslauncher.tv.net.PhoneSetup
+            while (!done() && n++ < 900) {
+                delay(1000)
+                if (s.title == "Phone") { if (phone.here()) n = 0; signMsg = phone.busy.ifBlank { if (phone.here()) "✓ Your phone is here. Go on there" else "" } }
+            }
+            val ok = done()
+            if (ok) { signMsg = "✓ Connected"; rev++; delay(1300) }
+            if (s.title == "Phone") phone.waiting = false
+            if (sign === s) { sign = null; signMsg = ""; rev++; if (ok && s.title == "Phone") fromPhone = true }
         }
     }
 
@@ -96,6 +104,10 @@ fun SetupScreen(app: GlassApp, onDone: () -> Unit) {
     var who by remember { mutableIntStateOf(P.active(app)) }
     var askWho by remember { mutableStateOf(P.startMode(app) == "ask") }
     var pinGiven by remember { mutableStateOf(false) }
+    // The accounts signed in before this setup ran: those stay with the profile they are in (a first setup has none).
+    // (*Run setup again* clears setupDone before this shows: the tour seen tells it from a first one.)
+    fun signedIn() = listOf("glass_trakt" to app.cw.trakt.connected, "glass_simkl" to app.cw.simkl.connected, "glass_stremio" to app.cw.stremio.connected).filter { it.second }.map { it.first }
+    val hadAccounts = remember { if (st.setupDone || st.tourSeen > 0) signedIn() else emptyList() }
     LaunchedEffect(rev, page) {
         if (!nuvio.connected) { profs = emptyList(); return@LaunchedEffect }
         val l = if (ProfilesUi.keepList) P.known(app) else withContext(Dispatchers.IO) { nuvio.profileInfos() }?.also { if (it.isNotEmpty()) P.remember(app, it) } ?: P.known(app)
@@ -112,7 +124,7 @@ fun SetupScreen(app: GlassApp, onDone: () -> Unit) {
             P.setStartMode(app, if (askWho) "ask" else "auto"); P.setAutoId(app, who)
             profs.firstOrNull { it.id == who }?.let { p ->
                 if (P.choose(app, p.id)) {
-                    nuvio.setProfile(p.id, p.name)
+                    (signedIn() - hadAccounts.toSet()).forEach { P.moveAccount(app, it, p.id) }
                     st.setupDone = true; st.tourSeen = WhatsNew.ID
                     com.glasslauncher.tv.data.Bg.io("glass-restart") { delay(300); Backup.restart(app) }
                     return
@@ -121,9 +133,20 @@ fun SetupScreen(app: GlassApp, onDone: () -> Unit) {
         }
         onDone()
     }
+    LaunchedEffect(fromPhone) {
+        if (!fromPhone) return@LaunchedEffect
+        // (The account may have been signed in to a moment ago: its profiles are read before anyone is asked, or not.)
+        if (nuvio.connected && profs.isEmpty() && !ProfilesUi.keepList) withContext(Dispatchers.IO) { nuvio.profileInfos() }?.let { l -> if (l.isNotEmpty()) P.remember(app, l); if (l.size > 1) profs = l }
+        when { profs.size > 1 -> page = 3; com.glasslauncher.tv.data.Store.PLAY -> page = 4; else -> finish() }
+    }
     val trakt = app.cw.trakt
     val stremio = app.cw.stremio
     val simkl = app.cw.simkl
+    fun withPhone() { fromPhone = false; start({
+        com.glasslauncher.tv.net.PhoneSetup.begin()
+        com.glasslauncher.tv.net.PhoneHost.start(app)?.let { SignIn("Phone", "$it#setup", "", "Scan with your phone, on the same Wi-Fi, and go on there: the Home button, your accounts and the look") }
+            .also { note = if (it == null) "The TV isn't on your home network" else "" }
+    }, { com.glasslauncher.tv.net.PhoneSetup.finished }) }
     fun connectNuvio() = start({
         app.library.connectNuvio { }
         var n = 0
@@ -169,7 +192,8 @@ fun SetupScreen(app: GlassApp, onDone: () -> Unit) {
         Orbs()
         val pane = RoundedCornerShape(40.dp)
         Box(
-            Modifier.align(Alignment.Center).widthIn(max = 980.dp).fillMaxWidth(0.72f).heightIn(min = 460.dp)
+            // (A little above the middle: the tallest page stood on the dots.)
+            Modifier.align(Alignment.Center).padding(bottom = 24.dp).widthIn(max = 980.dp).fillMaxWidth(0.72f).heightIn(min = 460.dp)
                 .clip(pane)
                 .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.035f))))
                 .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.34f), Color.White.copy(alpha = 0.06f))), pane)
@@ -192,12 +216,13 @@ fun SetupScreen(app: GlassApp, onDone: () -> Unit) {
                             Text(com.glasslauncher.tv.data.I18n.tr("Let's connect and customise your Glassio"), color = Color.White.copy(alpha = 0.66f), fontSize = 19.sp)
                             Spacer(Modifier.height(40.dp))
                             Buttons(listOf(
-                                "Get started" to { page = 1 },
+                                "Set up with your phone" to { withPhone() },
+                                "Set up here" to { fromPhone = false; page = 1 },
                                 "Restore a backup" to {
                                     note = "Looking for a backup…"
                                     scope.launch {
                                         val j = withContext(Dispatchers.IO) { Backup.latestOnTv(app) }
-                                        if (j == null) note = "No backup on the TV. Restore from your phone: Settings → Manage from phone"
+                                        if (j == null) note = "No backup on the TV. Restore from your phone: Settings → System → Manage from phone"
                                         else {
                                             val n = withContext(Dispatchers.IO) { runCatching { Backup.restore(app, j) }.getOrDefault(0) }
                                             st.setupDone = true
@@ -238,12 +263,12 @@ fun SetupScreen(app: GlassApp, onDone: () -> Unit) {
                         }
                         3 -> {
                             Title("Who is watching?", "Each profile of your Nuvio account has its own Glassio. Pick the one this TV opens, or have it ask every time")
-                            Buttons(profs.map { p -> (if (!askWho && who == p.id) "✓ ${p.name}" else p.name) to { who = p.id; askWho = false } } +
+                            Buttons(profs.map { p -> com.glasslauncher.tv.net.HaHome.raw(p.name).let { if (!askWho && who == p.id) "✓ $it" else it } to { who = p.id; askWho = false } } +
                                 listOf((if (askWho) "✓ Ask every time" else "Ask every time") to { askWho = !askWho }), wrap = true,
                                 // Each profile with its picture, as in "Who is watching?".
                                 faces = profs.map<com.glasslauncher.tv.data.Profiles.Info, (@Composable () -> Unit)?> { p -> @Composable { Face(app, p, Modifier.size(34.dp), letter = 16.sp) } })
                             Spacer(Modifier.height(22.dp))
-                            Buttons(listOf("Next" to { page = 4 }), focusFirst = false)
+                            Buttons(listOf("Next" to { if (fromPhone && !com.glasslauncher.tv.data.Store.PLAY) finish() else page = 4 }), focusFirst = false)
                         }
                         4 -> {
                             Title("System", if (com.glasslauncher.tv.data.Store.PLAY) "Home button, home app, screensaver and starting with the TV. Each opens the TV's own settings; the screensaver needs TV access (ADB)"
@@ -337,7 +362,7 @@ private fun SignInPane(s: SignIn, msg: String, onBack: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(44.dp)) {
         Image(qr, "QR code", Modifier.size(250.dp).clip(RoundedCornerShape(22.dp)))
         Column(Modifier.widthIn(max = 380.dp)) {
-            Text(if (s.title == "Catalogs") "Add your catalogs" else "Connect ${s.title}", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Light)
+            Text(if (s.title == "Catalogs") "Add your catalogs" else if (s.title == "Phone") "Set up with your phone" else com.glasslauncher.tv.data.I18n.say("Connect {n}", s.title), color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Light)
             Spacer(Modifier.height(10.dp))
             Text(s.note, color = Color.White.copy(alpha = 0.62f), fontSize = 15.sp)
             if (s.code.isNotBlank()) {
@@ -461,7 +486,7 @@ private fun LanguagePage(app: GlassApp, onNext: () -> Unit) {
         while (true) { shown = all[i % all.size]; i++; delay(1600) }
     }
     val word = HELLO[picked ?: shown] ?: "Hello"
-    AnimatedContent(word, transitionSpec = { (fadeIn(tween(520)) + androidx.compose.animation.scaleIn(tween(520), initialScale = 0.96f)) togetherWith fadeOut(tween(360)) }, label = "hello") { w ->
+    AnimatedContent(word, transitionSpec = { (fadeIn(tween(520)) + androidx.compose.animation.scaleIn(tween(520), initialScale = 0.96f)) togetherWith fadeOut(tween(360)) using androidx.compose.animation.SizeTransform(clip = false) }, label = "hello") { w ->
         Plain(w, color = Color.White, fontSize = 64.sp, fontWeight = FontWeight.Thin, maxLines = 1)
     }
     Spacer(Modifier.height(4.dp))
@@ -526,7 +551,7 @@ private fun KeysPage(app: GlassApp, onNext: () -> Unit) {
                 keys.forEachIndexed { i, k ->
                     Pill((if (k.get().isNotBlank()) "✓ " else "") + k.name, primary = false, modifier = if (i == 0) Modifier.focusRequester(first) else Modifier, plain = true, small = true,
                         onFocus = { focus = i }) {
-                        dialog = TextEntry("${k.name} key", k.get(), k.hint, getUrl = k.url) { v -> k.set(v.trim()); rev++ }
+                        dialog = TextEntry(com.glasslauncher.tv.data.I18n.say("{n} key", k.name), k.get(), k.hint, getUrl = k.url) { v -> k.set(v.trim()); rev++ }
                     }
                 }
                 // Home Assistant, linked as in Settings → Smart home: a code for the phone, its own sign-in page, no typing.

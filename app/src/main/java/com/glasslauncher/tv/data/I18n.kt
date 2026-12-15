@@ -21,6 +21,17 @@ object I18n {
      * language (#58: "the day of the week and month appear in English even though I have Glassio in Spanish").
      */
     val dateLocale: java.util.Locale get() = if (lang == "en" || lang.isBlank()) java.util.Locale.ENGLISH else runCatching { java.util.Locale.forLanguageTag("$lang-u-nu-latn") }.getOrDefault(java.util.Locale.ENGLISH)
+    /**
+     * A date in words with each part where the language has it. [pattern] is how English is written here: Japanese has the
+     * month first, Spanish "de" before it, Arabic a comma of its own.
+     */
+    fun date(pattern: String, at: java.util.Date = java.util.Date(), zone: java.util.TimeZone = java.util.TimeZone.getDefault()): String {
+        val l = dateLocale
+        val p = if (l == java.util.Locale.ENGLISH) pattern else android.text.format.DateFormat.getBestDateTimePattern(l, pattern.filter { it.isLetter() })
+        return java.text.SimpleDateFormat(p, l).apply { timeZone = zone }.format(at)
+    }
+    /** Read from the right: Arabic and Persian. */
+    val rtl: Boolean get() = lang == "ar" || lang == "fa"
     /** Counts the changes of language: a text on screen reads it, so it is drawn again in the new language at once. */
     val rev = androidx.compose.runtime.mutableIntStateOf(0)
 
@@ -32,6 +43,21 @@ object I18n {
         // (Swedish: asked for in #136.)
         "sv" to "Svenska",
     )
+    /**
+     * The language of words from outside (synopses, trailers' subtitles) until one is chosen: the TV's, or Glassio's when
+     * one was chosen for it ([chosen]: "auto" or a code), as [among] writes it; English when it isn't there.
+     */
+    fun textLang(chosen: String, among: Collection<String>, tv: java.util.Locale = android.content.res.Resources.getSystem().configuration.locales[0]): String {
+        val l = if (chosen == "auto" || chosen == tv.language) tv else java.util.Locale.forLanguageTag(chosen)
+        val code = when (l.language) { "iw" -> "he"; "in" -> "id"; else -> l.language }
+        val region = when {
+            code == "es" && l.country.isNotEmpty() && l.country != "ES" -> "MX" // (Latin America's Spanish.)
+            code == "zh" && (l.script == "Hant" || l.country == "HK" || l.country == "MO") -> "TW"
+            else -> l.country
+        }
+        return listOf("$code-$region", code).firstOrNull { it in among } ?: "en"
+    }
+
     /** The TV's own language, when Glassio has it; else English. */
     fun deviceLang(): String = runCatching { android.content.res.Resources.getSystem().configuration.locales[0].language }.getOrNull()
         ?.let { if (it == "iw") "he" else it }?.takeIf { it in LANGS } ?: "en"
@@ -70,6 +96,12 @@ object I18n {
 
     private fun find(s: String, col: Int): String? = TABLE[s]?.getOrNull(col)?.takeIf { it.isNotBlank() } ?: words[s]
 
+    /** A word that is [english] on screen and means something else elsewhere (Clear: to empty, no clouds, a kind of glass): the languages know it by [key]. */
+    fun tr(key: String, english: String): String = tr(key).let { if (it == key) english else it }
+
+    /** A sentence round [values], each standing where the language has it: say("Signed in as {n}", name). A value that is Glassio's own word comes translated. */
+    fun say(s: String, vararg values: String): String = fill(tr(s), values.toList()) ?: s
+
     fun tr(s: String): String {
         if (lang == "en" || s.isBlank()) return s
         val col = COLS.indexOf(lang).takeIf { it >= 0 } ?: return s
@@ -101,11 +133,14 @@ object I18n {
     private fun compose(s: String, col: Int): String? {
         if (" · " in s) {
             var any = false
-            val parts = s.split(" · ").map { p -> (whole(p, col) ?: one(p, col))?.also { any = true } ?: p }
+            val parts = s.split(" · ").map { p -> (whole(p, col) ?: inside(p, col))?.also { any = true } ?: p }
             return if (any) parts.joinToString(" · ") else null
         }
-        return one(s.trim(), col)?.let { if (s.trim().length == s.length) it else s.replace(s.trim(), it) }
+        return inside(s, col)
     }
+
+    /** [one] on the words without the spaces around them ("  ·  4 km/h"), which stay. */
+    private fun inside(s: String, col: Int): String? = s.trim().let { t -> one(t, col)?.let { s.replace(t, it) } }
 
     private fun one(s: String, col: Int): String? {
         if (s.isEmpty()) return null
@@ -118,13 +153,19 @@ object I18n {
             if (!s.startsWith(t.head) || !s.endsWith(t.tail)) continue
             val m = t.rx.matchEntire(s) ?: continue
             val values = m.groupValues.drop(1)
-            // (Words on one side only, "Update {n}", "{n} videos": the value must be one word, or a title like "Update
-            // on the war" took it. The values themselves are names: never translated, "Remove “Home”?" kept its Home.)
-            if ((t.head.isBlank() || t.tail.isBlank()) && values.any { v -> v.any { it.isWhitespace() } }) continue
-            return fill(t.out, values)
+            // (A value at an open end, "Update {n}", "{n} videos", must be one word, or a title like "Update on the war"
+            // took it, but for what follows a colon, "Sync failed: …": a name there goes through [say]. The values
+            // themselves are names: never translated, "Remove “Home”?" kept its Home.)
+            fun long(v: String) = v.any { it.isWhitespace() }
+            if (t.head.isBlank() && long(values.first()) || t.tail.isBlank() && !t.colon && long(values.last())) continue
+            // (A reason may stand there, "Sync failed: Wrong user name or password": a whole sentence of Glassio's own is translated.)
+            return fill(t.out, values.mapIndexed { i, v -> reason(v, col, t.colon && i == values.lastIndex) ?: v })
         }
-        return null
+        // ("Trakt: Can't reach the server": a name of its own, then the reason.)
+        return s.indexOf(": ").takeIf { it > 0 }?.let { i -> reason(s.substring(i + 2), col, true)?.let { s.substring(0, i + 2) + it } }
     }
+
+    private fun reason(s: String, col: Int, afterColon: Boolean): String? = if (s.count { it == ' ' } < 2) null else whole(s, col) ?: if (afterColon) one(s, col) else null
 
     private fun fill(translated: String, values: List<String>): String? {
         val parts = translated.split("{n}")
@@ -133,14 +174,14 @@ object I18n {
     }
 
     /** The sentences with a value inside ("Sign out of {n}?"), from the language's file: enough fixed words to be told apart. */
-    private class Template(val head: String, val tail: String, val rx: Regex, val out: String)
+    private class Template(val head: String, val tail: String, val colon: Boolean, val fixed: Int, val rx: Regex, val out: String)
     @Volatile private var templates: List<Template> = emptyList()
     private fun templatesOf(words: Map<String, String>): List<Template> = words.entries.mapNotNull { (k, v) ->
         if ("{n}" !in k) return@mapNotNull null
         val parts = k.split("{n}")
         if (parts.sumOf { p -> p.count { it.isLetter() } } < 5) return@mapNotNull null
-        runCatching { Template(parts.first(), parts.last(), Regex(parts.joinToString("(.+?)") { Regex.escape(it) }, RegexOption.DOT_MATCHES_ALL), v) }.getOrNull()
-    }.sortedByDescending { it.head.length + it.tail.length }
+        runCatching { Template(parts.first(), parts.last(), parts[parts.size - 2].endsWith(": "), parts.sumOf { it.length }, Regex(parts.joinToString("(.+?)") { Regex.escape(it) }, RegexOption.DOT_MATCHES_ALL), v) }.getOrNull()
+    }.sortedByDescending { it.fixed } // ("Simkl: couldn't read (…)" before "Simkl: …".)
 
     // English | Arabic | Persian | Turkish | French | Spanish | German | Russian | Portuguese | Italian | Japanese | Hindi | Malay
     private val TABLE: Map<String, List<String>> = """
@@ -192,8 +233,8 @@ Select none|إلغاء تحديد الكل
 Catalogs for apps|كتالوجات التطبيقات
 Apps and their catalogs|التطبيقات وكتالوجاتها
 Continue Watching in app carousels|متابعة المشاهدة في عروض التطبيقات الدوّارة
-Play opens the app|Play يفتح التطبيق
-Play opens the streaming app|Play يفتح تطبيق البث
+Play opens the app|زر التشغيل يفتح التطبيق
+Play opens the streaming app|زر التشغيل يفتح تطبيق البث
 Find links with JustWatch|البحث عن الروابط عبر JustWatch
 Country|الدولة
 Accounts & profiles|الحسابات والملفات الشخصية|حساب‌ها و پروفایل‌ها|Hesaplar ve profiller|Comptes et profils|Cuentas y perfiles|Konten & Profile|Аккаунты и профили|Contas e perfis
@@ -329,7 +370,6 @@ You're all set|كل شيء جاهز|همه چیز آماده است|Her şey haz
 Start|ابدأ|شروع|Başla|Démarrer|Empezar|Start|Старт|Iniciar
 Back|رجوع|بازگشت|Geri|Retour|Atrás|Zurück|Назад|Voltar
 Done|تم|تمام|Bitti|Terminé|Listo|Fertig|Готово|Concluído
-Saved|تم الحفظ|ذخیره‌شده|Kaydedilenler|Enregistrés|Guardados|Gemerkt|Сохранённое|Guardados
 Open apps|التطبيقات المفتوحة|برنامه‌های باز|Açık uygulamalar|Apps ouvertes|Apps abiertas|Offene Apps|Открытые приложения|Apps abertas
 No apps are open|لا توجد تطبيقات مفتوحة|هیچ برنامه‌ای باز نیست|Açık uygulama yok|Aucune app ouverte|No hay apps abiertas|Keine Apps offen|Нет открытых приложений|Nenhuma app aberta
 Language|اللغة|زبان|Dil|Langue|Idioma|Sprache|Язык|Idioma

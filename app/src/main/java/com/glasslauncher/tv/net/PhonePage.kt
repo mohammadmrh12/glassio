@@ -33,7 +33,7 @@ h2{font-size:12.5px;font-weight:600;color:var(--sub);margin:22px 14px 7px;letter
 .row+.row:before{content:"";position:absolute;top:0;inset-inline-start:14px;inset-inline-end:0;border-top:1px solid var(--line)}
 button.row:active{background:rgba(255,255,255,.1)}button.row:focus-visible{outline:2px solid var(--hi);outline-offset:-2px}
 .rt{flex:1;min-width:0}.rt b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis}.rt small{display:block;color:var(--sub);font-size:13px;margin-top:1px;overflow-wrap:anywhere}
-.rv{color:var(--sub);font-size:14px;max-width:46%;text-align:end;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rv.ok{color:var(--green)}
+.rv{color:var(--sub);font-size:14px;max-width:46%;text-align:end;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rv.ok{color:var(--green)}.rv.hot{color:var(--hi);font-weight:600}
 .ch{color:var(--sub);font-size:20px;line-height:1;margin-inline-start:-4px}
 /* Right to left (Arabic, Persian): the arrows point the other way; the report stays as it is written. */
 [dir=rtl] #back,[dir=rtl] .ch{transform:scaleX(-1)}[dir=rtl] dialog pre{direction:ltr;text-align:left}.red .rt b{color:var(--red)}.hl{animation:hl 1.6s ease-out}
@@ -77,7 +77,7 @@ var L=__L__,SEP=document.documentElement.dir=='rtl'?'‹':'›';
 function t(s){return L[s]||s}
 document.documentElement.style.setProperty('--pic','url("/bg.jpg?t='+encodeURIComponent(T)+'")');
 function G(i){return document.getElementById(i)}
-G('back').setAttribute('aria-label',t("Back"));G('q').placeholder=t("Search");G('q').setAttribute('aria-label',t("Search every setting"));G('sh-get').textContent=t("Get the key ↗");
+G('back').setAttribute('aria-label',t("Back"));G('q').placeholder=t("Search");G('q').setAttribute('aria-label',t("Search every setting"));
 G('sh-x').textContent=t("Cancel");G('pk-x').textContent=t("Cancel");G('pv-x').textContent=t("Cancel");G('sh-ok').textContent=t("Save");
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined&&x!==null)e.textContent=x;return e}
 function say(t,ok,stay){var m=G('msg');m.textContent=t;m.className=(ok?'':'bad ')+'show';clearTimeout(mt);if(!stay)mt=setTimeout(function(){m.className=ok?'':'bad'},3400)}
@@ -94,7 +94,7 @@ function closing(d){d.addEventListener('close',function(){d.returnValue=''});
 G('sh-x').onclick=function(){G('sheet').close()};G('pk-x').onclick=function(){G('pick').close()};G('pv-x').onclick=function(){G('show').close()};
 function edit(o){var d=G('sheet'),b=G('sh-b');G('sh-t').textContent=o.t;G('sh-n').textContent=o.note||'';G('sh-n').hidden=!o.note;b.textContent='';
  // Where the key is made: one tap opens that service's page (his ask).
- var gk=G('sh-get');gk.hidden=!o.get;if(o.get)gk.href=o.get;
+ var gk=G('sh-get');gk.hidden=!o.get;gk.textContent=o.gl||t("Get the key ↗");if(o.get)gk.href=o.get;
  var ins=o.f.map(function(f,i){var x=el(f.area?'textarea':'input');if(!f.area)x.type=f.type||'text';x.id='sh-i'+i;x.placeholder=f.ph||'';x.value=f.val||'';
   x.setAttribute('autocapitalize','off');x.setAttribute('autocomplete',f.ac||'off');x.spellcheck=!!f.area;if(f.mode)x.inputMode=f.mode;if(i==0)x.autofocus=true;
   if(f.label){var l=el('label','',f.label);l.htmlFor=x.id;b.appendChild(l)}else x.setAttribute('aria-label',f.ph||o.t);b.appendChild(x);return x});
@@ -108,9 +108,15 @@ function pick(t,note,opts){var d=G('pick'),b=G('pk-b');G('pk-t').textContent=t;G
   if(o.on)x.appendChild(el('span','','✓'));b.appendChild(x)});d.showModal()}
 function ask(t,note,label,fn){pick(t,note,[{t:label,red:true,go:fn}])}
 function show(t,note,text,label,fn){G('pv-t').textContent=t;G('pv-n').textContent=note||'';G('pv-b').textContent=text;G('pv-ok').textContent=label;G('pv-ok').onclick=function(){G('show').close();fn()};G('show').showModal()}
-function choose(accept,fn){var f=G('file');f.accept=accept;f.value='';f.onchange=function(){if(f.files[0])fn(f.files[0])};f.click()}
+function choose(accept,fn,many){var f=G('file');f.accept=accept;f.multiple=!!many;f.value='';f.onchange=function(){if(f.files[0])fn(many?Array.prototype.slice.call(f.files):f.files[0])};f.click()}
 
 /* ---- Sending files ---- */
+/* Photos for the screensaver, one after another (two of the same name both stay). Asked for as jpg / png / webp: an iPhone then sends its HEIC photos as JPEG. */
+function photosUp(fs){var i=0,bad=0,why='',seen={};(function go(){
+ if(i>=fs.length){busy='';say(bad?t("{n} photos couldn't be sent").replace("{n}",bad)+(why?': '+why:''):t("Sent: the screensaver shows your photos now"),!bad);load();return}
+ var f=fs[i],n=f.name;if(seen[n])n=i+'-'+n;seen[n]=1;busy=t("Sending photo {n}").replace("{n}",(i+1)+' / '+fs.length);say(busy,true,true);
+ fetch('/api/bg/upload?saver=1&name='+encodeURIComponent(n)+'&t='+encodeURIComponent(T),{method:'POST',body:f}).then(function(r){return r.json()})
+ .then(function(r){if(!r.ok){bad++;why=r.error||''}}).catch(function(){bad++}).then(function(){i++;go()})})()}
 function iconUp(pkg,f){say(t("Sending…"),true,true);fetch('/api/icon/upload?pkg='+encodeURIComponent(pkg)+'&t='+encodeURIComponent(T),{method:'POST',body:f}).then(function(r){return r.json()})
  .then(function(r){say(r.ok?r.message:r.error,r.ok);load()}).catch(function(){say(t("Upload failed"),false)})}
 function bgUp(f){var x=new XMLHttpRequest();busy=t("Uploading {n}%").replace("{n}",0);draw();
@@ -136,6 +142,34 @@ function report(){edit({t:t("Report a problem"),note:t("What happened, and what 
     if(u)pick(s.ok?t("Sent"):t("Not sent from the TV"),s.ok?'':t("You can open the report on GitHub from this phone instead."),[{t:s.ok?t("Open the issue"):t("Open on GitHub"),href:u[0]}])})
    .catch(function(){say(t("Cannot reach the TV"),false)})})}).catch(function(){say(t("Cannot reach the TV"),false)})}})}
 
+function prefRow(p){if(p.opts){var cur=p.opts.filter(function(o){return o[0]==p.v})[0];
+ return {t:p.t,d:p.d,v:cur?cur[1]:p.v,k:'setting',go:function(){pick(p.t,p.d,p.opts.map(function(o){return {t:o[1],on:o[0]==p.v,go:function(){act('/api/pref',{k:p.k,v:o[0]})}}}))}}}
+ var on=p.v=='true';return {t:p.t,d:p.d,v:on?t("On"):t("Off"),ok:on,k:'setting',go:function(){act('/api/pref',{k:p.k,v:on?'false':'true'})}}}
+
+/* ---- Setting the TV up: every step as the TV sees it now, asked again while this page shows ---- */
+function setupGo(w,b){b=b||{};b.go=w;return api('/api/setup',b).then(function(r){if(!r.ok)say(r.error,false);setupAsk();return r}).catch(function(){say(t("Cannot reach the TV. Is the page still open there?"),false)})}
+var st0=0;function setupAsk(){clearTimeout(st0);if(location.hash!='#setup'||document.hidden)return;
+ api('/api/setup').then(function(s){if(JSON.stringify(s)!=JSON.stringify(D&&D.setup)){if(D){D.setup=s;draw()}}}).catch(function(){}).then(function(){clearTimeout(st0);st0=setTimeout(setupAsk,1500)})}
+function setupRows(){var s=D.setup,o=[],next=true;if(!s)return [{empty:t("Asking the TV…")}];
+ function step(n,d,ok,label,go){o.push({t:n,d:ok?'':d,v:ok?'✓':label,ok:ok,hot:!ok&&next,go:ok?null:function(){if(!s.busy)setupGo(go)}});if(!ok)next=false}
+ if(s.busy)o.push({note:s.busy});else if(s.said)o.push({note:s.said});
+ if(s.shell){o.push({h:'1 · '+t("TV access")});
+  step(t("Developer options"),s.how[0],s.dev,t("Open on the TV"),'about');step(t("USB debugging"),s.how[1],s.usb,t("Open on the TV"),'dev');
+  step(t("Allow Glassio"),t("The TV asks once: tick Always allow, then Allow"),s.allowed,t("Ask the TV"),'access');
+  if(s.pc&&!s.allowed)o.push({t:t("From a computer"),d:t("Fire TV doesn't let apps use its own ADB. Type these once on a computer connected to it with ADB"),v:t("Show"),go:function(){show(t("From a computer"),'',s.pc,t("OK"),function(){})}});
+  o.push({h:'2 · '+t("This TV")});
+  var all=s.key&&s.home&&s.saver&&s.boot&&s.music;if(!all)step(t("Set up everything"),t("The five below, in one go"),false,s.busy?'…':t("Start"),'all');
+  step(t("Home button"),t("Opens Glassio from any app, and gives the remote's buttons their jobs"),s.key,t("Turn on"),'key');step(t("Default home app"),'',s.home,t("Turn on"),'home');
+  step(t("Default screensaver"),'',s.saver,t("Turn on"),'saver');step(t("Start with the TV"),'',s.boot,t("Turn on"),'boot');step(t("Music"),t("What plays in other apps shows in Glassio, with its buttons"),s.music,t("Turn on"),'music')}
+ o.push({h:(s.shell?'3 · ':'1 · ')+t("Accounts")});
+ [['nuvio','Nuvio'],['stremio','Stremio'],['trakt','Trakt'],['simkl','Simkl']].forEach(function(a){var on=s[a[0]];o.push({t:a[1],v:on?t("Connected"):t("Sign in"),ok:on,go:on?null:function(){
+  say(t("One moment…"),true,true);setupGo('sign',{who:a[0]}).then(function(r){if(!r||!r.ok)return;say(t("Approve it there, then come back to this page"),true);var m=r.message.split(' ');
+   pick(a[1],m[1]?t("Your code: {n}").replace("{n}",m[1]):'',[{t:t("Open {n}").replace("{n}",a[1]),href:m[0]}])})}})});
+ o.push({h:(s.shell?'4 · ':'2 · ')+t("Look and picture")});(D.prefs||[]).forEach(function(p){if(p.k=='theme')o.push(prefRow(p))});
+ if(s.plays)o.push({t:t("This TV plays"),v:s.plays});
+ o.push({t:t("Internet speed"),d:t("Downloads for five seconds"),v:s.mbps?t("{n} Mbit/s").replace("{n}",s.mbps):t("Measure"),go:function(){if(!s.busy)setupGo('speed')}});
+ if(s.waiting)o.push({h:''},{t:t("Start Glassio on the TV"),more:1,go:function(){setupGo('done').then(function(r){if(!r||!r.ok)return;say(t("Done. Look at your TV"),true);location.hash=''})}});return o}
+
 /* ---- The sections (as on the TV: Settings) ---- */
 var BG={carousel:t("Titles"),image:t("Picture"),photos:t("Photos"),aerial:t("Videos"),video:t("One video")};
 function txt(t,d,v,o){return {t:t,d:d,v:v,ok:o&&o.okv,k:o&&o.k,go:function(){edit(o.e)}}}
@@ -160,9 +194,7 @@ function model(){var d=D,A=d.accounts,N=d.nuvioServer,g=d.bg,P=d.photos,H=d.home
    {t:t("Remove"),red:true,go:function(){act('/api/camera/remove',{i:i})}}])}})});return r}
  var connected=['nuvio','stremio','trakt','simkl','jellyfin'].filter(function(k){return A[k]}).length;
  function prefRows(sec){var l=(d.prefs||[]).filter(function(p){return p.sec==sec});if(!l.length)return [];var r=[{h:t("Settings")}];
-  l.forEach(function(p){if(p.opts){var cur=p.opts.filter(function(o){return o[0]==p.v})[0];
-   r.push({t:p.t,d:p.d,v:cur?cur[1]:p.v,k:'setting',go:function(){pick(p.t,p.d,p.opts.map(function(o){return {t:o[1],on:o[0]==p.v,go:function(){act('/api/pref',{k:p.k,v:o[0]})}}}))}})}
-   else{var on=p.v=='true';r.push({t:p.t,d:p.d,v:on?t("On"):t("Off"),ok:on,k:'setting',go:function(){act('/api/pref',{k:p.k,v:on?'false':'true'})}})}});return r}
+  return r.concat(l.map(prefRow))}
  var M=[
  {id:'accounts',t:t("Accounts & profiles"),v:t("{n} of 5").replace("{n}",connected),rows:function(){return [
   {h:t("Profile")},
@@ -188,7 +220,7 @@ function model(){var d=D,A=d.accounts,N=d.nuvioServer,g=d.bg,P=d.photos,H=d.home
   {t:t("Settings button picture"),d:t("The round button at the top of Glassio"),v:d.apps[0].custom?t("Own picture"):'',go:function(){pick(t("Settings button picture"),'',[{t:t("Upload a picture from this phone"),go:function(){choose('image/*',function(f){iconUp(d.apps[0].pkg,f)})}},d.apps[0].custom?{t:t("Remove the picture"),red:true,go:function(){act('/api/icon/reset',{pkg:d.apps[0].pkg})}}:null])}}]},
   subs:{apps:{t:t("Apps"),find:true,rows:function(){return appRows().slice(1)}}}},
  {id:'look',t:t("Look, menu & widgets"),v:d.city,rows:function(){return [
-  {h:t("Theme code")},txt(t("Theme code"),t("Copy it to send this look to someone; paste one to use theirs (the look here is replaced)"),'',{k:'theme code share look',e:{t:t("Theme code"),note:t("Copy the code below to share. To use another, replace it and save."),f:[{k:'code',ph:'GL1-…',val:d.themeCode}],save:function(v){if(v.code&&v.code!==d.themeCode)act('/api/theme',{code:v.code})}}}),
+  {h:t("Theme code")},txt(t("Theme code"),t("Copy it to send this look to someone; paste one to use theirs (the look here is replaced)"),'',{k:'theme code share look',e:{t:t("Theme code"),note:t("Copy the code below to share. To use another, replace it and save."),f:[{k:'code',ph:'GL3-…',val:d.themeCode}],save:function(v){if(v.code&&v.code!==d.themeCode)act('/api/theme',{code:v.code})}}}),
   {h:t("Font")},{t:t("Send a font from this phone"),d:busy||(g.ownFont?t("Your font is on the TV: Settings → Look, menu & widgets → Font"):t("A .ttf or .otf file, used for all of Glassio's writing")),k:'font typeface ttf otf upload',go:function(){choose('.ttf,.otf',fontUp)}},
   __AI__
   {h:t("Wi-Fi for guests")},txt(t("Wi-Fi QR code"),t("The Wi-Fi widget shows a code guests scan with a phone's camera to join: the network's name and password, kept on the TV only"),setOr(d.wifiqr.pass),{okv:d.wifiqr.pass,k:'wifi qr guest password network',e:{t:t("Wi-Fi for guests"),note:t("The name as phones list it (empty: the network the TV is on) and its password. Leave the password empty to keep the one saved."),f:[{k:'name',ph:t("Wi-Fi name"),val:d.wifiqr.name},{k:'pass',ph:t("Wi-Fi password")}],save:function(v){act('/api/wifiqr',v)}}}),
@@ -197,6 +229,7 @@ function model(){var d=D,A=d.accounts,N=d.nuvioServer,g=d.bg,P=d.photos,H=d.home
   {h:t("Background")},
   {t:t("Shows"),d:t("What is behind the home screen"),v:BG[g.mode]||g.mode,k:'mode wallpaper',go:function(){pick(t("The background shows"),'',Object.keys(BG).map(function(m){return {t:BG[m],on:g.mode==m,go:function(){act('/api/bg/mode',{mode:m})}}}))}},
   g.mode=='aerial'||g.mode=='video'?{t:t("Plays"),d:t("All the videos (the collections and your videos), only your videos, or one video on a loop"),v:g.mode=='video'?t("One video"):(g.videos=='mine'?t("Your videos"):t("All the videos")),k:'videos background',go:function(){pick(t("The background plays"),'',[{t:t("All the videos"),on:g.mode=='aerial'&&g.videos!='mine',go:function(){act('/api/bg/videos',{videos:'all'})}},{t:t("Your videos"),on:g.mode=='aerial'&&g.videos=='mine',go:function(){act('/api/bg/videos',{videos:'mine'})}},{t:t("One video"),on:g.mode=='video',go:function(){act('/api/bg/mode',{mode:'video'})}}])}}:null,
+  {t:t("Photos for the screensaver"),d:busy||t("Choose as many as you like: the screensaver then shows them one after another"),k:'photos screensaver google album family',go:function(){choose('image/jpeg,image/png,image/webp',photosUp,true)}},
   {t:t("Upload from this phone"),d:busy||g.downloading&&t("Downloading {n}…").replace("{n}",g.downloading)||g.last||t("A picture or a video, saved on the TV"),k:'photo file',go:function(){choose('image/*,video/*',bgUp)}},
   txt(t("Picture"),t("From a link: used as it is, or saved on the TV"),g.image,{k:'url link image wallpaper',e:{t:t("Picture link"),note:t("Use the link as it is, or save the picture on the TV first (it then shows without the internet)."),ok:t("Use link"),f:[{k:'url',ph:'https://… (jpg, png, webp)',mode:'url'}],
    save:function(v){if(v.url)act('/api/bg/link',{kind:'image',url:v.url})},alt:{t:t("Save on TV"),save:function(v){if(v.url)act('/api/bg/download',{url:v.url,use:true})}}}}),
@@ -226,7 +259,9 @@ function model(){var d=D,A=d.accounts,N=d.nuvioServer,g=d.bg,P=d.photos,H=d.home
   {h:'Philips Hue'},
   txt(t("Bridge address"),t("The Hue app shows it: Settings → Bridges. Then Connect on the TV"),H.hue||t("Not set"),{okv:!!H.hue,e:{t:t("Hue bridge address"),f:[{k:'ip',ph:t("The address the Hue app shows"),val:H.hue,mode:'decimal'}],save:function(v){act('/api/hue',v)}}})]},
   subs:{cams:{t:t("Cameras"),rows:camRows}}},
+ {id:'setup',t:t("Set up this TV"),v:'',rows:setupRows},
  {id:'system',t:t("System"),v:'',rows:function(){return [
+  {t:t("Set up this TV"),d:t("TV access, the Home button, your accounts: each with a tick when the TV has it"),more:1,go:function(){location.hash='setup'}},
   {h:t("Backup")},
   {t:t("Download a backup"),d:t("Every setting of this TV, as one file"),go:function(){location.href='/api/backup?t='+encodeURIComponent(T)}},
   {t:t("Restore from a file"),d:t("Replaces everything on this TV"),go:function(){choose('.json,application/json',restore)}},
@@ -245,7 +280,7 @@ function model(){var d=D,A=d.accounts,N=d.nuvioServer,g=d.bg,P=d.photos,H=d.home
 var GROUPS=[['accounts','catalogs'],['dock','look','bg'],['home','system']];
 function rowEl(r,sec){var go=r.go||(r.more?function(){location.hash=sec.id+'/'+r.more}:null),b=el(go?'button':'div','row'+(r.red?' red':''));if(go){b.type='button';b.onclick=go}
  var t=el('span','rt');t.appendChild(el('b','',r.t));if(r.d)t.appendChild(el('small','',r.d));b.appendChild(t);
- if(r.v!==undefined&&r.v!==''&&r.v!==null)b.appendChild(el('span','rv'+(r.ok?' ok':''),String(r.v)));if(r.more)b.appendChild(el('span','ch','›'));
+ if(r.v!==undefined&&r.v!==''&&r.v!==null)b.appendChild(el('span','rv'+(r.ok?' ok':r.hot?' hot':''),String(r.v)));if(r.more)b.appendChild(el('span','ch','›'));
  if(HL&&r.t==HL){b.classList.add('hl');setTimeout(function(){b.scrollIntoView({block:'center'})},30);HL=''}return b}
 function rows(into,list,sec,filter){var card=null;list.forEach(function(r){
  if(!r)return;
@@ -268,11 +303,11 @@ function draw(){if(!D)return;var M=model(),h=location.hash.replace(/^#/,'').spli
   if(sub.find){var i=el('input','find');i.id='sf';i.type='search';i.placeholder=t("Find");i.setAttribute('aria-label',t("Find in this list"));i.value=keep;var box=el('div');i.oninput=function(){box.textContent='';rows(box,sub.rows(),sec,i.value.trim().toLowerCase())};v.appendChild(i);v.appendChild(box);rows(box,sub.rows(),sec,keep.trim().toLowerCase())}
   else rows(v,sub.rows(),sec)}
  else{ti.textContent=sec.t;rows(v,sec.rows(),sec)}}
-function load(){return api('/api/state').then(function(d){D=d;draw();clearTimeout(poll);if(d.bg.downloading)poll=setTimeout(load,2000)}).catch(function(){say(t("Cannot reach the TV. Is the page still open there?"),false)})}
+function load(){return api('/api/state').then(function(d){d.setup=D&&D.setup;D=d;draw();clearTimeout(poll);if(d.bg.downloading)poll=setTimeout(load,2000)}).catch(function(){say(t("Cannot reach the TV. Is the page still open there?"),false)})}
 G('back').onclick=function(){var h=location.hash.replace(/^#/,'').split('/');location.hash=h.length>1?h[0]:''};
-G('q').oninput=draw;window.addEventListener('hashchange',function(){window.scrollTo(0,0);draw()});
-document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});
-load();
+G('q').oninput=draw;window.addEventListener('hashchange',function(){window.scrollTo(0,0);draw();setupAsk()});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){load();setupAsk()}});
+load().then(setupAsk);
 </script></body></html>"""
 
     /** A small page with one big button: pick a picture on the phone, and it becomes Glassio's settings button. */

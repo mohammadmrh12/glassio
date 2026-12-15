@@ -81,8 +81,10 @@ class ContinueWatching(
                     // Simkl counts every request against a daily limit: every 10 minutes (2 when back on the home screen).
                     if (settings.cwSimkl && simkl.connected && !simkl.limited && now - (syncedAt["Simkl"] ?: 0L) > (if (woke) 120_000L else 600_000L)) { syncedAt["Simkl"] = now; syncSimkl() }
                     if (settings.cwJellyfin && jellyfin.connected && due("Jellyfin")) { syncedAt["Jellyfin"] = now; syncJellyfin() }
-                    // Signed out (or the switch off): the server's titles leave (nothing would replace them any more).
-                    else if ((!settings.cwJellyfin || !jellyfin.connected) && entries.value.any { it.app == "Jellyfin" }) mirror("Jellyfin", emptyList())
+                    // Not signed in (or Jellyfin's switch off): that account's titles leave (nothing would replace them any more).
+                    for ((name, on) in listOf("Trakt" to trakt.connected, "Stremio" to stremio.connected, "Simkl" to simkl.connected, "Jellyfin" to (settings.cwJellyfin && jellyfin.connected)))
+                        if (!on && entries.value.any { it.app == name }) mirror(name, emptyList())
+                    if (!stremio.connected) stremioSeen.value = emptyMap()
                     val n = nuvio
                     if (settings.cwNuvioAccount && n?.connected == true && due("Nuvio")) { syncedAt["Nuvio"] = now; syncNuvio(n) }
                 }
@@ -108,12 +110,12 @@ class ContinueWatching(
     fun connectTrakt(say: (String) -> Unit) {
         if (signIn?.isActive == true) return
         signIn = scope.launch(Dispatchers.IO) {
-            val dc = runCatching { trakt.deviceCode() }.getOrElse { say("Trakt: ${it.message}"); return@launch }
+            val dc = runCatching { trakt.deviceCode() }.getOrElse { say("Trakt: ${it.why}"); return@launch }
             traktUrl = dc.url
             traktCode.value = dc.userCode
             val ok = trakt.waitForApproval(dc) { signIn?.isCancelled == true }
             traktCode.value = null
-            say(if (ok) "Trakt connected" + (trakt.user.takeIf { it.isNotBlank() }?.let { " as $it" } ?: "") else "Trakt: ${trakt.lastError}. Try again")
+            say(if (ok) trakt.user.takeIf { it.isNotBlank() }?.let { I18n.say("Trakt connected as {n}", it) } ?: "Trakt connected" else I18n.say("Trakt: {n}. Try again", I18n.tr(trakt.lastError)))
             if (ok) { settings.cwTrakt = true; syncTraktNow() }
         }
     }
@@ -136,7 +138,7 @@ class ContinueWatching(
                 val e = CwEntry(p.imdb, p.season, p.episode, p.percent, p.at, "Trakt")
                 if (p.percent >= 92) { recordFinished(e); continue }
                 val other = list.firstOrNull { it.imdb == p.imdb }
-                if (other != null && !replaces(other, p.at, "Trakt")) continue
+                if (other != null && !replaces(other, e, "Trakt")) continue
                 list.removeAll { it.imdb == p.imdb }
                 list.add(e)
                 ids.put(e.key, p.id)
@@ -193,7 +195,7 @@ class ContinueWatching(
         val out = seeds.entries.asSequence()
             .filter { now - it.value.third < 60L * 24 * 3600 * 1000 }
             // A series already in progress (a later episode started) shows that one instead.
-            .filter { (imdb, v) -> watching.none { it.imdb == imdb && it.at >= v.third } }
+            .filter { (imdb, v) -> watching.none { it.imdb == imdb && it.type == "series" && it.at >= v.third } }
             .sortedByDescending { it.value.third }
             .take(15)
             .mapNotNull { (imdb, v) ->
@@ -226,6 +228,11 @@ class ContinueWatching(
         (0 until a.length()).map { i -> a.getJSONObject(i).let { CwEntry(it.getString("imdb"), it.optInt("s"), it.optInt("e"), 0, it.optLong("at"), "Next up") } }
     }.getOrDefault(emptyList())
 
+    /** When each title was last watched by Stremio's account, and the episode it is at ("S2 · E4"), by IMDb number: also one barely begun, or that another source has newer, which isn't listed from it. */
+    val stremioSeen = MutableStateFlow<Map<String, Pair<Long, String>>>(emptyMap())
+    /** When a title here was last watched, by its key (0: it isn't here). */
+    fun at(key: String): Long = (entries.value + nextUp.value).firstOrNull { it.key == key }?.at ?: 0L
+
     private fun refs(app: String): JSONObject = runCatching { JSONObject(sp.getString("refs_$app", null) ?: "{}") }.getOrDefault(JSONObject())
 
     /** [app]'s list replaces its titles here; a title another source saw more recently keeps that one's place. */
@@ -237,7 +244,7 @@ class ContinueWatching(
                 if (r.e.percent >= 92) { recordFinished(r.e); continue }
                 if (r.e.percent < 1) continue
                 val other = list.firstOrNull { it.imdb == r.e.imdb }
-                if (other != null && !replaces(other, r.e.at, app)) continue
+                if (other != null && !replaces(other, r.e, app)) continue
                 list.removeAll { it.imdb == r.e.imdb }
                 list.add(r.e)
                 ids.put(r.e.key, r.ref)
@@ -252,6 +259,7 @@ class ContinueWatching(
 
     fun syncStremio() {
         val l = stremio.watching() ?: run { status.value = status.value + ("Stremio" to "Sync failed: ${stremio.lastError}"); return }
+        stremioSeen.value = l.associate { it.imdb to (it.at to if (it.episode > 0) "S${it.season} · E${it.episode}" else "") }
         mirror("Stremio", l.map { Remote(CwEntry(it.imdb, it.season, it.episode, it.percent, it.at, "Stremio"), it.raw.toString()) })
     }
 
@@ -259,7 +267,7 @@ class ContinueWatching(
     fun jellyfinRef(key: String): String? = refs("Jellyfin").optString(key).ifBlank { null }
 
     private fun syncJellyfin() {
-        val l = runCatching { jellyfin.continueWatching() }.getOrElse { status.value = status.value + ("Jellyfin" to "Sync failed: ${it.message}"); return }
+        val l = runCatching { jellyfin.continueWatching() }.getOrElse { status.value = status.value + ("Jellyfin" to "Sync failed: ${it.why}"); return }
         // Only titles the server knows by IMDb id (the rest of Glassio reads a title by it).
         mirror("Jellyfin", l.filter { it.progress > 0f && it.key.startsWith("tt") }.map { i ->
             Remote(CwEntry(i.key, i.season, i.episode, (i.progress * 100).toInt(), i.lastPlayed.takeIf { it > 0 } ?: System.currentTimeMillis(), "Jellyfin"), i.id)
@@ -328,7 +336,8 @@ class ContinueWatching(
 
     @Synchronized
     private fun upsert(e: CwEntry) {
-        // One entry per title: a newer episode of the same series replaces the older one.
+        // One entry per title: a newer episode of the same series replaces the older one (a film by its number doesn't, see [replaces]).
+        if (e.type == "movie" && entries.value.any { it.imdb == e.imdb && it.type == "series" }) return
         val list = entries.value.filterNot { it.imdb == e.imdb }.toMutableList()
         if (e.percent < 92) list.add(0, e) else recordFinished(e)
         val trimmed = list.sortedByDescending { it.at }.take(30)
@@ -380,11 +389,15 @@ class ContinueWatching(
      */
     private fun nuvioFirst(): Boolean = settings.cwNuvioOnly && ((settings.cwNuvioAccount && nuvio?.connected == true) || settings.cwLegacy)
 
-    /** Whether [incoming] from [app] may take the place of [other] (the same title, from another source). */
-    private fun replaces(other: CwEntry, incomingAt: Long, app: String): Boolean = when {
+    /**
+     * Whether [incoming] from [app] may take the place of [other] (the same title, from another source). An IMDb number is a film's
+     * or a series': where one source has an episode by it, the film is another's mistake (Nuvio Legacy made such), and the episode stays.
+     */
+    private fun replaces(other: CwEntry, incoming: CwEntry, app: String): Boolean = when {
+        other.type != incoming.type -> incoming.type == "series"
         nuvioFirst() && isNuvio(app) -> true
         nuvioFirst() && isNuvio(other.app) -> false
-        else -> incomingAt > other.at
+        else -> incoming.at > other.at
     }
 
     /** Builds the list again (after a setting that changes what shows). */
@@ -392,11 +405,15 @@ class ContinueWatching(
 
     private fun rebuildItems() {
         val watching = entries.value.filter { it.percent >= 2 && (!nuvioFirst() || isNuvio(it.app)) }
-        val next = if (settings.cwNextUp) nextUp.value.filter { n -> watching.none { it.imdb == n.imdb } } else emptyList()
+        val next = if (settings.cwNextUp) nextUp.value.filter { n -> watching.none { it.imdb == n.imdb && it.type == n.type } } else emptyList()
         val out = (watching + next).sortedByDescending { it.at }.mapNotNull { e ->
             runCatching {
                 val meta = http.json("https://v3-cinemeta.strem.io/meta/${e.type}/${e.imdb}.json", 7L * 24 * 3600 * 1000).optJSONObject("meta")
                     ?: return@runCatching null
+                // (A series Nuvio Legacy took for a film (NuvioLaunch.legacyId): it would show as another film, one that was never watched.
+                // Cinemeta answers a number of the other kind too, with no year in it: Fight Club is also given as a series.)
+                if (e.type == "movie" && isNuvio(e.app) && meta.optString("year").isBlank() &&
+                    runCatching { !http.json("https://v3-cinemeta.strem.io/meta/series/${e.imdb}.json", 30L * 24 * 3600 * 1000).optJSONObject("meta")?.optString("year").isNullOrBlank() }.getOrDefault(false)) return@runCatching null
                 fun str(k: String) = meta.optString(k).takeIf { it.isNotBlank() && it != "null" }.orEmpty()
                 val rating = meta.optString("imdbRating").toDoubleOrNull()?.let { String.format(Locale.US, "%.1f", it) }.orEmpty()
                 val year = Regex("(19|20)\\d{2}").find(str("releaseInfo").ifBlank { str("year") })?.value.orEmpty()

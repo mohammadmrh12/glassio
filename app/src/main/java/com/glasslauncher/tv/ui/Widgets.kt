@@ -1069,20 +1069,22 @@ internal fun WidgetCell(st: Settings, s: Float, w: Widget?, req: FocusRequester?
 internal fun WidgetName(text: String, color: Color, size: androidx.compose.ui.unit.TextUnit, modifier: Modifier = Modifier, weight: FontWeight = FontWeight.SemiBold,
                         lines: Int = 1, align: TextAlign? = null, lineHeight: androidx.compose.ui.unit.TextUnit = androidx.compose.ui.unit.TextUnit.Unspecified,
                         /** Selected, for a row that isn't a widget (Settings' rows); else the card's own state. */
-                        selected: Boolean? = null) {
+                        selected: Boolean? = null,
+                        /** Glassio's own words, translated already. */
+                        own: Boolean = false) {
     val sel = (selected ?: LocalWidgetFocused.current) && !LocalWidgetStill.current
     var cut by remember(text) { mutableStateOf(false) }
     var done by remember(text, sel) { mutableStateOf(false) }
     var h by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     // (Two composables, no early return among them: the board's crash taught that.)
     if (!sel || !cut || done) Plain(text, modifier.onSizeChanged { h = it.height }, color = color, fontSize = size, fontWeight = weight, maxLines = lines,
-        overflow = TextOverflow.Ellipsis, textAlign = align, lineHeight = lineHeight, onTextLayout = { cut = it.hasVisualOverflow })
-    else SlidingWidgetName(text, color, size, weight, modifier, h) { done = true }
+        overflow = TextOverflow.Ellipsis, textAlign = align, lineHeight = lineHeight, own = own, onTextLayout = { cut = it.hasVisualOverflow })
+    else SlidingWidgetName(text, color, size, weight, modifier, h, own) { done = true }
 }
 
 /** [WidgetName] while it slides: twice, then [onDone]. */
 @Composable
-private fun SlidingWidgetName(text: String, color: Color, size: androidx.compose.ui.unit.TextUnit, weight: FontWeight, modifier: Modifier, h: Int, onDone: () -> Unit) {
+private fun SlidingWidgetName(text: String, color: Color, size: androidx.compose.ui.unit.TextUnit, weight: FontWeight, modifier: Modifier, h: Int, own: Boolean, onDone: () -> Unit) {
     val zoom = LocalWidgetZoom.current
     val density = LocalDensity.current
     var textW by remember(text) { androidx.compose.runtime.mutableIntStateOf(0) }
@@ -1101,11 +1103,30 @@ private fun SlidingWidgetName(text: String, color: Color, size: androidx.compose
         }
         delay(900); onDone()
     }
-    @Composable fun words(m: Modifier = Modifier) = Plain(text, m, color = color, fontSize = size, fontWeight = weight, maxLines = 1, softWrap = false)
-    Box(modifier.fillMaxWidth().height(with(density) { h.toDp() }).clipToBounds(), contentAlignment = Alignment.CenterStart) {
-        Row(Modifier.wrapContentWidth(Alignment.Start, unbounded = true).graphicsLayer { translationX = -x.intValue / (zoom?.value ?: 1f) }) {
-            words(Modifier.onSizeChanged { textW = it.width }); Spacer(Modifier.width(with(density) { gap.toDp() })); words()
+    @Composable fun words(m: Modifier = Modifier) = Plain(text, m, color = color, fontSize = size, fontWeight = weight, maxLines = 1, softWrap = false, own = own)
+    Sliding(text, own) { to ->
+        Box(modifier.fillMaxWidth().height(with(density) { h.toDp() }).clipToBounds(), contentAlignment = Alignment.CenterStart) {
+            Row(Modifier.wrapContentWidth(Alignment.Start, unbounded = true).graphicsLayer { translationX = to * x.intValue / (zoom?.value ?: 1f) }) {
+                words(Modifier.onSizeChanged { textW = it.width }); Spacer(Modifier.width(with(density) { gap.toDp() })); words()
+            }
         }
+    }
+}
+
+/**
+ * A row's name and its value side by side, one line each: the name has the first claim on the room, the value keeps a
+ * third of it (or its own width, when that is less). The one cut slides by on the selected row ([WidgetName]). A long
+ * value took the whole row before, and the name beside it was broken into three lines (his photo).
+ */
+@Composable
+internal fun NameAndValue(modifier: Modifier, gap: androidx.compose.ui.unit.Dp, name: @Composable () -> Unit, value: @Composable () -> Unit) {
+    Layout({ Box { name() }; Box { value() } }, modifier) { (n, v), c ->
+        val want = v.maxIntrinsicWidth(Constraints.Infinity)
+        val room = c.maxWidth - if (want > 0) gap.roundToPx() else 0
+        val np = n.measure(Constraints(maxWidth = (room - minOf(want, room * 35 / 100)).coerceAtLeast(0)))
+        val vp = v.measure(Constraints(maxWidth = (room - np.width).coerceAtLeast(0)))
+        val h = maxOf(np.height, vp.height, c.minHeight)
+        layout(c.maxWidth, h) { np.placeRelative(0, (h - np.height) / 2); vp.placeRelative(c.maxWidth - vp.width, (h - vp.height) / 2) }
     }
 }
 
@@ -1591,7 +1612,7 @@ internal fun WidgetBody(app: GlassApp, w0: Widget, s: Float) {
                 }
                 if (w.size == "m") Column(Modifier.weight(1f).padding(start = (12 * s).dp)) {
                     Head(city ?: I18n.tr("Clock"), accent, s)
-                    if (w.on("date", true)) Plain(java.text.SimpleDateFormat("EEEE, d MMMM", loc).apply { timeZone = zone }.format(cal.time), color = soft, fontSize = (10 * s).sp)
+                    if (w.on("date", true)) Plain(com.glasslauncher.tv.data.I18n.date("EEEE, d MMMM", cal.time, zone), color = soft, fontSize = (10 * s).sp)
                 }
             } else Fit {
                 Column {
@@ -1607,7 +1628,7 @@ internal fun WidgetBody(app: GlassApp, w0: Widget, s: Float) {
                         Plain(":", color = ink.copy(alpha = if (blink) 1f else 0.15f), fontSize = big, fontWeight = FontWeight.Light, maxLines = 1, style = TextStyle(shadow = sh))
                         Plain(rest.format(cal.time), color = ink, fontSize = big, fontWeight = FontWeight.Light, maxLines = 1, style = TextStyle(shadow = sh))
                     }
-                    if (w.on("date", true) && w.size != "t") Plain(java.text.SimpleDateFormat("EEEE, d MMMM", loc).apply { timeZone = zone }.format(cal.time), color = soft, fontSize = (9.5f * s).sp, maxLines = 1)
+                    if (w.on("date", true) && w.size != "t") Plain(com.glasslauncher.tv.data.I18n.date("EEEE, d MMMM", cal.time, zone), color = soft, fontSize = (9.5f * s).sp, maxLines = 1)
                 }
             }
         }
@@ -1617,7 +1638,7 @@ internal fun WidgetBody(app: GlassApp, w0: Widget, s: Float) {
                 Head(java.text.SimpleDateFormat(if (w.size == "t") "EEE" else "EEEE", loc).format(d), accent, s)
                 // (The day's number in an orange red, like a calendar's today, his ask.)
                 Plain(java.text.SimpleDateFormat("d", loc).format(d), color = Color(0xFFFF5B3A), fontSize = (40 * s).sp, fontWeight = FontWeight.Light, style = TextStyle(shadow = sh))
-                if (w.size != "t") Plain(java.text.SimpleDateFormat("MMMM yyyy", loc).format(d), color = soft, fontSize = (9.5f * s).sp, maxLines = 1)
+                if (w.size != "t") Plain(com.glasslauncher.tv.data.I18n.date("MMMM yyyy", d), color = soft, fontSize = (9.5f * s).sp, maxLines = 1)
                 if (w.on("week", true) && w.size != "t") Plain(I18n.tr("Week") + " " + java.util.Calendar.getInstance().apply { minimalDaysInFirstWeek = 4; firstDayOfWeek = java.util.Calendar.MONDAY; timeInMillis = now }.get(java.util.Calendar.WEEK_OF_YEAR), color = soft, fontSize = (9 * s).sp)
             }
         }
@@ -1650,7 +1671,7 @@ internal fun WidgetBody(app: GlassApp, w0: Widget, s: Float) {
                                 WeatherIcon(x.icon, Modifier.size((12 * s).dp), ink); Spacer(Modifier.width((4 * s).dp))
                                 Text(x.condition, color = ink, fontSize = (9.5f * s).sp, fontWeight = FontWeight.Medium, maxLines = 1)
                             }
-                            if (!x.hiC.isNaN()) Plain("H:${t(x.hiC)}  L:${t(x.loC)}", color = soft, fontSize = (9.5f * s).sp)
+                            if (!x.hiC.isNaN()) Plain(highLow(t(x.hiC), t(x.loC)), color = soft, fontSize = (9.5f * s).sp)
                         }
                     }
                     Spacer(Modifier.height((8 * s).dp))
@@ -1678,12 +1699,12 @@ internal fun WidgetBody(app: GlassApp, w0: Widget, s: Float) {
                         WeatherIcon(x.icon, Modifier.size((13 * s).dp), ink); Spacer(Modifier.width((4 * s).dp))
                         Text(x.condition, color = ink, fontSize = (9.5f * s).sp, fontWeight = FontWeight.Medium, maxLines = 1)
                     }
-                    if (!x.hiC.isNaN()) Plain("H:${t(x.hiC)}  L:${t(x.loC)}", color = soft, fontSize = (9.5f * s).sp)
+                    if (!x.hiC.isNaN()) Plain(highLow(t(x.hiC), t(x.loC)), color = soft, fontSize = (9.5f * s).sp)
                     if (tall && w.on("more", true)) {
                         Spacer(Modifier.height((8 * s).dp))
                         if (!x.feelsC.isNaN()) Plain(I18n.tr("Feels like") + " " + t(x.feelsC), color = soft, fontSize = (9.5f * s).sp)
                         if (x.humidity >= 0) Plain(I18n.tr("Humidity") + " ${x.humidity}%", color = soft, fontSize = (9.5f * s).sp)
-                        if (!x.windKmh.isNaN()) Plain(I18n.tr("Wind") + " ${x.windKmh.roundToInt()} km/h", color = soft, fontSize = (9.5f * s).sp)
+                        if (!x.windKmh.isNaN()) Plain(I18n.tr("Wind") + " " + I18n.tr("${x.windKmh.roundToInt()} km/h"), color = soft, fontSize = (9.5f * s).sp)
                     }
                     // The next five days (EB, #73): the day's name, its sky, high and low, in a row.
                     if (tall && w.on("days", true) && x.days.isNotEmpty()) {
@@ -1770,7 +1791,7 @@ internal fun WidgetBody(app: GlassApp, w0: Widget, s: Float) {
                     a == "inputs" -> "inputs"; a == "folder" -> "widgets"; else -> null }
                 if (line != null) Canvas(Modifier.size((34 * s).dp)) { menuGlyph(line, ink) } else Glyph(shortcutArt(a), (40 * s).dp)
                 // (Tiny: the icon alone.)
-                if (w.size != "t") { Spacer(Modifier.height((6 * s).dp)); Plain(w.o("label", "—"), color = ink, fontSize = (11 * s).sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
+                if (w.size != "t") { Spacer(Modifier.height((6 * s).dp)); Text(w.o("label", "—"), color = ink, fontSize = (11 * s).sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
             }
         }
         in Widgets.GAMES -> GamePreview(w, s, ink, soft, accent)
@@ -1808,13 +1829,13 @@ private fun SystemBody(app: GlassApp, w: Widget, s: Float, ink: Color, soft: Col
             var n = 0
             fun more() = n++ < lines
             if (y.cpu >= 0 && more()) Meter(I18n.tr("Processor"), y.cpu.toLong(), 100, "${y.cpu}%" + if (y.tempC > 0) " · ${y.tempC}°" else "", s, ink, soft, accent)
-            if (more()) Meter(I18n.tr("Memory"), y.ramUsed, y.ramTotal, "${gb(y.ramUsed)} / ${gb(y.ramTotal)}", s, ink, soft, accent)
+            if (more()) Meter("RAM", y.ramUsed, y.ramTotal, "${gb(y.ramUsed)} / ${gb(y.ramTotal)}", s, ink, soft, accent)
             if (more()) Meter(I18n.tr("Storage"), y.storeUsed, y.storeTotal, "${gb(y.storeUsed)} / ${gb(y.storeTotal)}", s, ink, soft, accent)
             com.glasslauncher.tv.data.Health.memory.peekFirst()?.let { m -> if (more()) Line2("Glassio", "${m.pssMb} MB", s, ink, soft) }
             if (y.ip.isNotBlank() && more()) Line2(net.ifBlank { "IP" }, y.ip, s, ink, soft)
             if (y.gpu.isNotBlank() && more()) Line2("GPU", y.gpu, s, ink, soft)
             if (more()) Line2("Android", android.os.Build.VERSION.RELEASE + " · " + dm.widthPixels + "×" + dm.heightPixels, s, ink, soft)
-            if (more()) Line2(I18n.tr("On for"), if (up >= 1440) "${up / 1440} d ${up % 1440 / 60} h" else "${up / 60} h ${up % 60} min", s, ink, soft)
+            if (more()) Line2(I18n.tr("On for"), (if (up >= 1440) listOf("${up / 1440} d", "${up % 1440 / 60} h") else listOf("${up / 60} h", "${up % 60} min")).joinToString(" ") { I18n.tr(it) }, s, ink, soft)
             }
         }
     }
@@ -2761,7 +2782,7 @@ internal object HueLight {
     /** [hold]: true takes the room out of the screen's colours, false gives it back, null leaves it as it is. */
     private fun send(app: GlassApp, group: String, cmd: org.json.JSONObject, shown: Lamp, hold: Boolean?) {
         val st = app.settings
-        if (!ready(app)) { toast(app, "Connect your Hue Bridge first: Glassio settings → Hue lights"); return }
+        if (!ready(app)) { toast(app, "Connect your Hue Bridge first: Settings → Smart home → Hue Sync"); return }
         val was = state(group).value
         state(group).value = shown
         // Hue takes at most about one command a second for a room (its own guidance): a command that comes sooner
@@ -2932,7 +2953,7 @@ private fun MiniSystem(app: GlassApp, s: Float, ink: Color) {
         }
         if (y != null) {
             if (y.cpu >= 0) line(I18n.tr("Processor"), y.cpu.toLong(), 100)
-            line(I18n.tr("Memory"), y.ramUsed, y.ramTotal)
+            line("RAM", y.ramUsed, y.ramTotal)
             line(I18n.tr("Storage"), y.storeUsed, y.storeTotal)
         }
     }
@@ -2941,6 +2962,5 @@ private fun MiniSystem(app: GlassApp, s: Float, ink: Color) {
 /** The weather's days in the reading order of the language: right to left in Arabic and Persian. */
 @Composable
 private fun DaysRow(content: @Composable () -> Unit) {
-    val rtl = com.glasslauncher.tv.data.I18n.lang == "ar" || com.glasslauncher.tv.data.I18n.lang == "fa"
-    if (!rtl) content() else androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl, content = content)
+    if (!com.glasslauncher.tv.data.I18n.rtl) content() else androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl, content = content)
 }

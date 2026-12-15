@@ -2,6 +2,82 @@
 
 What changed in each version of Glassio. Downloads: [Releases](https://github.com/mohammadmrh12/glassio/releases) · [العربية](docs/CHANGELOG.ar.md)
 
+## 6.3.0 — your photos on the screensaver, an account for each person
+
+- **A new start:** a new install opens with the setup Glassio's maker uses: the *Comfortable* carousel with badges, Play
+  starting the best source, the widgets' row above the dock, a calmer glass in the picture's own colour, and the Comfortaa
+  font. **A TV that has Glassio already keeps everything as it is.** For this look there: Settings → Look, menu & widgets →
+  *Use a theme code* → `GL3-HM15R`; badges and Play have their own switches, below.
+- **Photos on the screensaver** (Type → *Photos*): your own pictures, sent many at a time from the phone page, your
+  favourites, a network folder, or any of the photo sources (Bing, Windows Spotlight, paintings, Unsplash, Pexels…). Each
+  stays as long as you say, with a slow zoom; upright ones are shown whole, and the first one is there at once. ◀ ▶ step through them, OK hides or shows the
+  words, hold OK keeps one among your favourites. Settings → Background & screensaver → *Screensaver photos*.
+- **Badges for every title** (Settings → Carousel → *Source badges*; on in a new install; GitHub version): under a title, what its best
+  source is: 4K, Dolby Vision or HDR, REMUX or WEB, the sound, the size, the add-on. Glassio finds it by itself while the
+  title shows, and the next titles' ahead. Seven looks of Glassio's own (one see-through, with nothing behind the words), 31
+  ready ones from the badge packs people made for Nuvio (thanks to FR-Badges and nuvio-badge-kit), or any pack by its link,
+  from the phone too. Each badge on or off, under the year and genre, right above Play, or beside the platforms. Your Stremio add-ons are asked about a title once every two days; only what the source
+  is stays on the TV, never its address.
+- **Details on the Library's posters** (Settings → Continue Watching & Library → *Details on posters*; off at first): the
+  badges at the top, and the genre, year and rating in one line, or the scores of IMDb, Rotten Tomatoes, Metacritic, Trakt
+  and TMDB side by side. Each of them on or off by itself.
+- **Set up with your phone:** one scan on the TV's first page, and your phone shows every step with a tick that comes by
+  itself: TV access, the Home button, the home app, the screensaver, starting with the TV, music, your accounts and the look.
+  *Set up everything* does five of them in one press. Later too: *Manage from phone* → System → *Set up this TV*.
+- **The right source for your TV** (Settings → Accounts & profiles → *Play and sources*; GitHub version, with Stremio or Stremio Origin on the TV):
+  - *What Play does* is your choice: it opens the title's page (as before), starts the best source at once (a new install's way),
+    starts what the app itself picks, or shows all of them in a list and you pick one. The list is there any time: hold OK on Play → *Sources*, the same on a title
+    in the Library, and *Sources* among the places of a title in the search.
+  - **Stremio Origin** plays the very source too. It starts one only for a device it knows: the first time it shows four digits,
+    and you type them in Glassio (or beforehand: *Link Stremio Origin*). Without that, Play opens its own page for the title.
+    What it picks itself goes on from where you are: sign in to Stremio in Glassio too, which is how Glassio knows your place.
+  - The best one is found while you look at the title: the resolution first, then Dolby Vision or HDR, the kind of release, the
+    bitrate and the sound. What comes last: the file of another episode or film, one your service still has to download, one this
+    screen can't show, one your internet can't carry, and one dubbed into another language.
+  - Your internet's speed is measured by itself once a week (it has its own switch), or when you press *Internet speed*. The
+    resolution, the largest file, the sound's language or the add-ons' own order are yours to set.
+  - It plays a film, the episode you are at, or the first one of a series you haven't begun. The Nuvio apps take no source from
+    outside and pick it themselves; Nuvio Legacy, when it was closed, asks who is watching first. (The version on Google Play
+    opens Stremio's page.)
+- **Continue Watching from your apps** (Settings → Continue Watching & Library → *Sources*): an app that gives the TV a list of
+  what you are watching (Stremio Origin, Netflix and others) can be in the Library's *Continue Watching*, each by its own switch;
+  Stremio Origin's is on from the start. OK goes on in that app, and *Remove* keeps a title off the row until you watch it again.
+- **The search tells of the title you are on:** its scores, year, length and genre beside its row's name, and its best source's
+  badges, as in the carousel (*Details of the selected title*).
+- **Titles open in the app you chose:** one watched in Nuvio could open in any other app made from Nuvio's code, and a series
+  could open in Nuvio Legacy as a film with the same number, or stop at its page instead of playing.
+- **Copy add-ons** (Settings → Catalogs & add-ons): from Nuvio to Stremio, from Stremio to Nuvio, or from one profile to
+  another, with Nuvio's plugins. You see what is new there and choose; nothing there is changed or taken out.
+- **An account for each person:** every profile signs in to its own Trakt, Simkl and Stremio, and syncs them by its own
+  switch. The profile you had keeps its sign-ins; the others sign in to theirs.
+- **Your accounts are safe from Glassio** (please update if you use Simkl, or the sync between accounts):
+  - Taking a title out of the Library could wipe its watched record and your rating on Simkl, and saving one you had
+    watched moved it back to *Plan to watch*. What you watched or rated stays now: a watched title taken out of the list goes
+    back among the watched ones, one you only rated stays in it (Glassio says so), and ♥ never replaces a rating of your own.
+  - With *Sync Library, likes and Continue Watching* on, a film you watched leaves Trakt's and Simkl's lists by itself, and
+    the sync then took it out of your Nuvio Library too. Only what you take out in Glassio or Nuvio goes from the others now.
+  - Saving a title wrote your whole Nuvio Library back, its first 2,000 titles at most. Titles are added and removed one by
+    one now. Trakt's lists are read whole (they stopped at 100 titles), and a list that comes back empty or half empty by a
+    service's mistake removes nothing.
+- **Arabic and Persian read right:** a sentence with a name in Latin letters or a number in it stood in the wrong order on
+  every page. Names that slide by start where they are read from.
+- **The TV's language everywhere:** synopses, trailers' subtitles and the doorbell's words follow it until you choose another.
+  Genres, the states of Home Assistant's devices, what a remote button does, the sync's notes and the phone page's answers
+  come in it too, and dates are written the way each language writes them.
+- **The carousel:** the scores and the cast are there as you turn to a title, a long Arabic synopsis no longer cuts the platforms'
+  row in half, the titles and their details come by themselves when the internet is back after a start without it, each title
+  keeps its time with the pictures it has, and a service with several plans shows once.
+- **Glassio's short messages over other apps:** what a remote button did, that the TV goes to sleep in a minute and the like now
+  show while you watch something, also on Android 13 and newer, where the TV held them back (with the Home button service on).
+- **Menus:** a long name or value slides by on its row (it broke over three lines), and a list always shows whole rows.
+- **The island over photos and posters** takes your theme's glass, with the picture behind it, and follows its slow zoom (it was black).
+- **Numbers** are written in English digits in every language, and an app that gives wallpapers says so in the photo sources.
+- Settings → System → Health measures your internet speed and says what this TV plays (4K, HDR10, Dolby Vision, AV1).
+- **The Library:** a title saved from the search shows once, and *Picked for you* leaves out what you already have.
+- Trakt signs in at its new address; the old one, which earlier versions use, closes on 1 February 2027.
+- **Comfortaa** among the fonts, and theme codes that start with `GL3-`; older codes still give the look they were made for.
+- The tour shows what is new since Glassio 6, the newest first.
+
 ## 6.2.0 — more Home Assistant, fonts, Get apps
 
 - **Home Assistant cards:** a room (how many lights are on, its warmth and humidity, a door or window open; OK turns all

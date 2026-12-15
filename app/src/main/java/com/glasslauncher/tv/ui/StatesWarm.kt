@@ -13,7 +13,7 @@ package com.glasslauncher.tv.ui
 internal fun warmStates() {
     val all: List<Any> = listOf(
         // (Lyrics: not in the play build, so nothing of it is kept there.)
-        PinUi, FolderQa, HeroNow, WidgetsUi, HueLight, HaCard, LaunchFx, WidgetsOverlay, SaverWidgets, com.glasslauncher.tv.Notice, com.glasslauncher.tv.data.Health, if (com.glasslauncher.tv.data.Store.PLAY) Unit else LyricsQa, if (com.glasslauncher.tv.data.Store.PLAY) Unit else com.glasslauncher.tv.data.Lyrics,
+        PinUi, FolderQa, HeroNow, WidgetsUi, HueLight, HaCard, LaunchFx, WidgetsOverlay, com.glasslauncher.tv.data.OriginLink, SaverWidgets, com.glasslauncher.tv.Notice, com.glasslauncher.tv.data.Health, if (com.glasslauncher.tv.data.Store.PLAY) Unit else LyricsQa, if (com.glasslauncher.tv.data.Store.PLAY) Unit else com.glasslauncher.tv.data.Lyrics,
         com.glasslauncher.tv.data.AppCatalogs, com.glasslauncher.tv.data.Channels, com.glasslauncher.tv.data.I18n,
         com.glasslauncher.tv.data.NetState, com.glasslauncher.tv.data.NowPlaying, com.glasslauncher.tv.data.NuvioAvatars,
         com.glasslauncher.tv.data.PeerSync, com.glasslauncher.tv.data.Photos,
@@ -23,7 +23,7 @@ internal fun warmStates() {
         PageGlass, PopAnchors, ProfilesUi, SaverGate, SaverTest, Scrims, SearchUi, SettingsGlass, Trailers, VideoFrames,
         VideoGlass, WhatsNew, com.glasslauncher.tv.MultiCamOverlay.open,
         // (Gemini's: Ask Glassio's window, Your own widget's making, the lyrics' translations.)
-        AskUi, AiMaking, com.glasslauncher.tv.data.LyricsTr, Faces,
+        AskUi, AiMaking, com.glasslauncher.tv.data.LyricsTr, Faces, com.glasslauncher.tv.data.BestSource, com.glasslauncher.tv.data.TitleExtras, if (com.glasslauncher.tv.data.Store.PLAY) Unit else com.glasslauncher.tv.data.SourceFacts, if (com.glasslauncher.tv.data.Store.PLAY) Unit else com.glasslauncher.tv.data.BadgePack,
         // (Values at the top of a file: touching one makes them all for that file.)
         DebugHide, SettingsAskSearch, SettingsCovers, SettingsLoseFocus, topBarStates(), settingsStates(),
     )

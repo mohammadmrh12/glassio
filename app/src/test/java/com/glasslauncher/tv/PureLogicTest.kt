@@ -1,8 +1,15 @@
 package com.glasslauncher.tv
 
+import com.glasslauncher.tv.data.Search
+import com.glasslauncher.tv.data.SourceRank
 import com.glasslauncher.tv.data.I18n
+import com.glasslauncher.tv.data.why
 import com.glasslauncher.tv.saver.AerialSource
 import com.glasslauncher.tv.ui.Cam
+import com.glasslauncher.tv.ui.cutWords
+import com.glasslauncher.tv.ui.deviceWord
+import com.glasslauncher.tv.ui.genreWord
+import com.glasslauncher.tv.ui.weatherWord
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -48,7 +55,7 @@ class PureLogicTest {
         // ("{n} min" is the hand table's now: a key of the language file's own.)
         assertEquals("30 seg.", I18n.tr("30 sec"))
         assertEquals("2 h y 5 min", I18n.tr("2 h 5 min"))
-        assertEquals("Sí · 12 vídeos", I18n.tr("On · 12 videos"))
+        assertEquals("Sí · 12 vídeos", I18n.tr("On · 12 videos")); assertEquals("Sí  ·  12 vídeos", I18n.tr("On  ·  12 videos"))
         assertEquals("¿Salir de Trakt?", I18n.tr("Sign out of Trakt?"))
         assertEquals("Dahua 4", I18n.tr("Dahua 4"))
         assertEquals("Stranger Things · 2016", I18n.tr("Stranger Things · 2016"))
@@ -56,7 +63,31 @@ class PureLogicTest {
         assertEquals("Actualizar 5.6.0", I18n.tr("Update 5.6.0"))
         assertEquals("Update on the war", I18n.tr("Update on the war"))
         assertEquals("¿Quitar «Home»?", I18n.tr("Remove “Home”?"))
+        // What follows a colon may be several words; a value given on its own may be anything.
+        I18n.useForTest(mapOf("Sync failed: {n}" to "Error al sincronizar: {n}", "Opens {n}" to "Abre {n}"))
+        assertEquals("Error al sincronizar: no answer from the server", I18n.tr("Sync failed: no answer from the server"))
+        I18n.useForTest(mapOf("Nuvio: {n}. Try again" to "Nuvio: {n}. Otra vez", "The code expired" to "El código caducó", "{n} answered HTTP {n}" to "{n} respondió HTTP {n}", "Can't reach the server" to "Sin conexión con el servidor", "Living room" to "Salón", "Opens {n}" to "Abre {n}"))
+        assertEquals("Nuvio: El código caducó. Otra vez", I18n.tr("Nuvio: The code expired. Try again")); assertEquals("Nuvio: Nuvio respondió HTTP 500. Otra vez", I18n.tr("Nuvio: Nuvio answered HTTP 500. Try again"))
+        assertEquals("Nuvio: Living room. Otra vez", I18n.tr("Nuvio: Living room. Try again"))
+        assertEquals("Trakt: Sin conexión con el servidor", I18n.tr("Trakt: Can't reach the server")); assertEquals("Trakt: Living room", I18n.tr("Trakt: Living room"))
+        assertEquals("Can't reach the server", java.net.ConnectException("Failed to connect to api.example.com/192.0.2.1:443").why); assertEquals("No answer from the server", java.net.SocketTimeoutException("timeout").why)
+        assertEquals("Wrong user name", IllegalStateException("Wrong user name").why)
+        assertEquals("Opens Prime Video", I18n.tr("Opens Prime Video"))
+        assertEquals("Abre Prime Video", I18n.say("Opens {n}", "Prime Video"))
+        // Of two that fit, the one with more words of its own; only a value at an open end must be one word.
+        I18n.useForTest(mapOf("Simkl: {n}" to "Simkl: {n}", "{n}: couldn't read ({n})" to "{n}: no se pudo leer ({n})"))
+        assertEquals("Simkl: no se pudo leer (no answer)", I18n.tr("Simkl: couldn't read (no answer)"))
         I18n.useForTest(emptyMap()); I18n.lang = "en"
+        assertEquals("Opens Prime Video", I18n.say("Opens {n}", "Prime Video"))
+    }
+    // One English word, two meanings: a door that is open and the button that opens, no clouds and emptying a line.
+    @Test fun wordsWithTwoMeanings() {
+        I18n.lang = "es"
+        I18n.useForTest(mapOf("Open" to "Abrir", "It's open" to "Abierto", "Clear" to "Transparente", "Clear sky" to "Despejado", "Animation" to "Transición", "Animated film" to "Animación", "All clear" to "Todo bien", "Armed · Away" to "Armada · Fuera"))
+        assertEquals("Abierto", deviceWord("open")); assertEquals("Despejado", deviceWord("clear-night")); assertEquals("Todo bien", deviceWord("all_clear")); assertEquals("Armada · Fuera", deviceWord("armed_away"))
+        assertEquals("Despejado", weatherWord("Clear")); assertEquals("Animación", genreWord("Animation"))
+        I18n.useForTest(emptyMap()); I18n.lang = "en"
+        assertEquals("Open", deviceWord("open")); assertEquals("Clear", weatherWord("Clear")); assertEquals("Animation", genreWord("Animation")); assertEquals("Some new state", deviceWord("some_new_state"))
     }
     @Test fun untranslatedStaysEnglish() { I18n.lang = "ar"; assertEquals("Some new row", I18n.tr("Some new row")) }
     @Test fun indentedRowsKeepTheirDot() { I18n.lang = "ar"; assertEquals("  · " + I18n.tr("Glow"), I18n.tr("  · Glow")) }
@@ -95,7 +126,7 @@ class PureLogicTest {
         val p = com.glasslauncher.tv.data.Profiles
         for (k in listOf("hueIp", "hueUser", "huePin", "cameras", "keyMaps", "updateChannel", "perfMode", "doorbellOn", "haToken", "lockCode", "inputsOrder", "channelsHue"))
             assertEquals(k, true, p.isDevice(k))
-        for (k in listOf("theme", "dockOrder", "hiddenApps", "bgMode", "saverMode", "likes", "hiddenTitles", "settingsIcon", "heroAutoplay", "hasSomething", "happy"))
+        for (k in listOf("theme", "dockOrder", "hiddenApps", "bgMode", "saverMode", "likes", "hiddenTitles", "settingsIcon", "heroAutoplay", "syncAll", "hasSomething", "happy"))
             assertEquals(k, false, p.isDevice(k))
     }
 
@@ -111,11 +142,113 @@ class PureLogicTest {
 
     @Test fun aNewProfileStartsWithTheLookNotThePerson() {
         val seed = com.glasslauncher.tv.data.Profiles.seed(mapOf("theme" to "water", "dockOrder" to "a\nb", "likes" to "x", "hiddenTitles" to "y",
-            "hueIp" to "192.0.2.5", "cwTrakt" to true, "settingsIcon" to "photo", "dockScale" to 0.9f))
+            "hueIp" to "192.0.2.5", "cwTrakt" to true, "syncAll" to true, "settingsIcon" to "photo", "dockScale" to 0.9f))
         assertEquals("water", seed["theme"]); assertEquals("a\nb", seed["dockOrder"]); assertEquals(0.9f, seed["dockScale"])
         assertEquals(false, seed.containsKey("likes")); assertEquals(false, seed.containsKey("hiddenTitles")); assertEquals(false, seed.containsKey("settingsIcon"))
         assertEquals(false, seed.containsKey("hueIp"))
-        assertEquals(false, seed["cwTrakt"]); assertEquals(false, seed["libraryTrakt"])
+        // Its own accounts' switches start at their defaults; the home's Jellyfin lists are off.
+        assertEquals(false, seed.containsKey("cwTrakt")); assertEquals(false, seed.containsKey("syncAll")); assertEquals(false, seed["cwJellyfin"]); assertEquals(false, com.glasslauncher.tv.data.Profiles.seed(mapOf("likeSent_trakt" to "movie:tt1")).containsKey("likeSent_trakt"))
+    }
+
+    /** A profile's accounts are its own: no class may open the TV-wide file, and a backup without sign-ins leaves out every profile's. */
+    @Test fun accountsBelongToAProfile() {
+        val p = com.glasslauncher.tv.data.Profiles; val b = com.glasslauncher.tv.data.Backup
+        assertEquals("glass_trakt", p.fileName("glass_trakt", 1, 1)); assertEquals("glass_trakt_p2", p.fileName("glass_trakt", 2, 1))
+        val sources = java.io.File("src/main/java").walk().filter { it.extension == "kt" }.map { it.readText() }.toList()
+        for (f in p.ACCOUNTS + "glass_sync") assertEquals(f, false, sources.any { it.contains("getSharedPreferences(\"$f\"") })
+        assertEquals(true, b.secret("glass_trakt_p2", "refresh")); assertEquals(true, b.secret("glass_stremio", "authKey")); assertEquals(false, b.secret("glass_p2", "theme"))
+    }
+
+    /** A list is read to its end, and one that lost most of its titles at once isn't taken for a person's removals. */
+    @Test fun listsAreReadWholeAndABadAnswerRemovesNothing() {
+        val all = (1..620).toList()
+        assertEquals(all, com.glasslauncher.tv.data.Trakt.allPages { n -> all.drop((n - 1) * 250).take(250) })
+        assertEquals(true, runCatching { com.glasslauncher.tv.data.Trakt.allPages { n -> if (n == 2) error("HTTP 502") else all.take(250) } }.isFailure)
+        val s = com.glasslauncher.tv.data.Sync; val ten = (1..10).map { "movie:tt$it" }.toSet()
+        assertEquals(true, s.mostlyGone(ten, emptySet())); assertEquals(true, s.mostlyGone(ten, ten.take(4).toSet()))
+        assertEquals(false, s.mostlyGone(ten, ten.take(5).toSet())); assertEquals(false, s.mostlyGone(setOf("movie:tt1"), emptySet()))
+    }
+
+    /** The photo screensaver: upright and square photos whole, anything as wide as a camera's own shape fills the screen. */
+    @Test fun uprightPhotosAreShownWhole() {
+        val f = { w: Int, h: Int, on: Boolean -> com.glasslauncher.tv.saver.showsWhole(w, h, on) }
+        assertEquals(true, f(1080, 1920, true)); assertEquals(true, f(1000, 1000, true)); assertEquals(false, f(4000, 3000, true)); assertEquals(false, f(1080, 1920, false))
+    }
+
+    /** Arabic and Persian sentences stand in their reading order on pages laid out from the left; other writing is left alone. */
+    @Test fun arabicIsDrawnAsItIsRead() {
+        fun w(t: String, own: Boolean = false) = com.glasslauncher.tv.ui.written(t, own).replace('\u2067', '<').replace('\u2066', '[').replace('\u2069', ')')
+        assertEquals("TMDB token · 2024", w("TMDB token · 2024"))
+        assertEquals("<يتطلب رمز TMDB المميز.)", w("يتطلب رمز TMDB المميز."))
+        // The parts of a line stay whole; a row's dot and a value's chevron or arrows stay at their edge.
+        assertEquals(" · <<17 ديسمبر) · <موسم واحد) · [Crime))", w(" · 17 ديسمبر · موسم واحد · Crime"))
+        assertEquals("<<Apple TV: تنفتح الصورة) · <تلاشي))", w("Apple TV: تنفتح الصورة · تلاشي"))
+        assertEquals("  · <زر +)", w("  · زر +")); assertEquals("<الألمانية)  ›", w("الألمانية  ›")); assertEquals("◀ <الصوت) ▶", w("◀ الصوت ▶"))
+        assertEquals("<سطر)\nline", w("سطر\nline"))
+        assertEquals("<الإحساس [-15°))", w("الإحساس -15°")); assertEquals("15° · 20%", w("15° · 20%"))
+        // A name in Latin letters with a word of Arabic stays a Latin name; a sentence of Glassio's that begins with one doesn't.
+        assertEquals("[Blade Runner 2099 مترجم)", w("Blade Runner 2099 مترجم"))
+        val was = com.glasslauncher.tv.data.I18n.lang
+        try { com.glasslauncher.tv.data.I18n.lang = "ar"; assertEquals("<Nuvio وTrakt وSimkl)", w("Nuvio وTrakt وSimkl", own = true)) } finally { com.glasslauncher.tv.data.I18n.lang = was }
+        // And an English one around an Arabic name stays an English one.
+        assertEquals("[Remove “باب الحارة”?)", w("Remove “باب الحارة”?", own = true)); assertEquals("<شاهد VIP)", w("شاهد VIP", own = true))
+    }
+
+    /** The accounts' sync: what the person took out of Nuvio or Glassio goes from every list, and nothing else does. */
+    @Test fun syncTakesOutOnlyWhatThePersonTookOut() {
+        fun ids(s: String) = s.split(' ').filter { it.isNotBlank() }.map { "tt$it" }.toSet()
+        fun nuvio(before: String?, now: String) = com.glasslauncher.tv.data.Sync.Side(before?.let { ids(it) }, ids(now), own = true)
+        fun trakt(before: String?, now: String, left: String = "") = com.glasslauncher.tv.data.Sync.Side(before?.let { ids(it) }, ids(now), own = false, left = ids(left))
+        fun plan(n: com.glasslauncher.tv.data.Sync.Side, t: com.glasslauncher.tv.data.Sync.Side, gone: String = "") = com.glasslauncher.tv.data.Sync.plan(listOf(n, t), ids(gone))
+        // The first sync only puts the lists together.
+        plan(nuvio(null, "1 2"), trakt(null, "2 3")).let { assertEquals(listOf(ids("3"), ids("1")), it.add); assertEquals(listOf(ids(""), ids("")), it.remove) }
+        // Watched: Trakt lets go of it by itself. It stays in Nuvio, and isn't put back on Trakt, then or later.
+        plan(nuvio("1 2", "1 2"), trakt("1 2", "1")).let { assertEquals(listOf(ids(""), ids("")), it.remove); assertEquals(listOf(ids(""), ids("")), it.add); assertEquals(ids("2"), it.left[1]); assertEquals(ids(""), it.gone) }
+        plan(nuvio("1 2", "1 2"), trakt("1", "1", left = "2")).let { assertEquals(ids(""), it.add[1]); assertEquals(ids("2"), it.left[1]) }
+        // Taken out of Nuvio by the person: out of Trakt too; tried again when that failed, and not brought back meanwhile.
+        plan(nuvio("1 2", "1"), trakt("1 2", "1 2")).let { assertEquals(ids("2"), it.remove[1]); assertEquals(ids(""), it.add[0]); assertEquals(ids("2"), it.gone) }
+        plan(nuvio("1", "1"), trakt("1 2", "1 2"), gone = "2").let { assertEquals(ids("2"), it.remove[1]); assertEquals(ids(""), it.add[0]) }
+        // Saved again, in either: back in both, also one that had once left Trakt by itself.
+        plan(nuvio("1", "1"), trakt("1", "1 2"), gone = "2").let { assertEquals(ids("2"), it.add[0]); assertEquals(ids(""), it.gone) }
+        assertEquals(ids(""), plan(nuvio("1 2", "1"), trakt("1", "1", left = "2")).left[1])
+        assertEquals(ids("2"), plan(nuvio("1", "1 2"), trakt("1", "1"), gone = "2").add[1])
+        // One that left Trakt's list, or Simkl's as far as it can be seen, is asked for there when it is taken out.
+        assertEquals(ids("2"), plan(nuvio("1 2", "1"), trakt("1", "1", left = "2")).remove[1])
+        // Most of Nuvio's list gone (Sync.odd): what left it isn't put back there, nor taken out of the others.
+        plan(com.glasslauncher.tv.data.Sync.Side(ids("1"), ids("1"), own = true, left = ids("2 3")), trakt("1 2 3", "1 2 3"))
+            .let { assertEquals(listOf(ids(""), ids("")), it.add); assertEquals(listOf(ids(""), ids("")), it.remove); assertEquals(ids("2 3"), it.left[0]) }
+        // An account signed in just now is never emptied by what was taken out before.
+        plan(nuvio("1 2", "1"), trakt(null, "1 2")).let { assertEquals(listOf(ids(""), ids("")), it.remove) }
+        // Only titles the others can know are sent.
+        assertEquals(ids(""), com.glasslauncher.tv.data.Sync.plan(listOf(com.glasslauncher.tv.data.Sync.Side(null, setOf("kitsu:7"), true), trakt(null, "")), emptySet()).add[1])
+    }
+
+    /** Simkl's list: what can be taken out of "plan to watch", what has to be moved, and what stays for its rating. */
+    @Test fun simklRows() {
+        fun row(kind: String, imdb: String, list: String, rating: String = "null", seen: String = "null", of: String = "0/10", more: String = "") =
+            """{"status":"$list","user_rating":$rating,"last_watched_at":$seen,"watched_episodes_count":${of.substringBefore('/')},"total_episodes_count":${of.substringAfter('/')},$more"$kind":{"title":"T","poster":null,"ids":{"simkl":7,"imdb":"$imdb"}}}"""
+        val s = com.glasslauncher.tv.data.Simkl
+        assertEquals(0, s.rowsIn("null").size); assertEquals(0, s.rowsIn("{}").size)
+        val l = s.rowsIn("""{"movies":[${row("movie", "tt1", "plantowatch")},${row("movie", "tt2", "completed", "8")},${row("movie", "tt3", "completed")},${row("movie", "tt4", "plantowatch", "10")}],
+            "shows":[${row("show", "tt5", "plantowatch", "9", "\"2026-05-15T00:13:09Z\"", "4/10")},${row("show", "tt6", "plantowatch", seen = "\"2026-05-15T00:13:09Z\"", of = "10/10")}],
+            "anime":[${row("show", "", "plantowatch", more = "\"anime_type\":\"movie\",")}]}""")
+        assertEquals(listOf("tt1", "tt2", "tt4", "tt5", "tt6", ""), l.map { it.imdb })
+        assertEquals(listOf(false, false, true, false, false, false), l.map { it.stays })
+        assertEquals(listOf("", "", "", "2026-05-15T00:13:09Z", "2026-05-15T00:13:09Z", ""), l.map { it.seen })
+        assertEquals(listOf(false, true), l.subList(3, 5).map { it.whole })
+        assertEquals("shows" to "movie", l.last().let { it.kind to it.type }); assertEquals("", l[0].poster)
+    }
+
+    /** A long list read page by page: whole, also when a title goes from it in between. */
+    @Test fun pagesThatMove() {
+        val n = com.glasslauncher.tv.data.NuvioAccount
+        val list = (1..1200).map { "$it" }.toMutableList(); var asked = 0
+        fun read(between: (Int) -> Unit = {}) = n.overlapped(500, { it: String -> it }) { offset -> asked++; list.drop(offset).take(500).also { between(asked) } }
+        assertEquals(list, read()); assertEquals(3, asked)
+        for (size in listOf(0, 1, 499, 500, 501, 998, 999, 1000)) assertEquals(size, n.overlapped(500, { it: String -> it }) { list.take(size).drop(it).take(500) }.size)
+        // (The first title goes after the first page: without the check "501" was in neither page.)
+        asked = 0; val got = read { if (it == 1) list.removeAt(0) }
+        assertEquals(true, got.containsAll(list)); assertEquals(6, asked)
     }
 
     @Test fun atWakeAskOrGoToTheAutomaticProfile() {
@@ -192,12 +325,12 @@ class PureLogicTest {
 
     @Test fun menuGreeting() {
         fun g(icon: String, hello: String, name: String) = com.glasslauncher.tv.ui.menuGreeting(icon, hello, name)
-        assertEquals("Hello, mohammad" to true, g("sliders", "Hello", "mohammad"))
+        assertEquals("Hello, mohammad" to true, g("sliders", "Hello, {n}", "mohammad"))
         // The button already says Hello: the name finishes it.
-        assertEquals("mohammad" to true, g("hello", "Hello", " mohammad "))
-        assertEquals("Sara" to true, g("helloScript", "Hello", "Sara"))
+        assertEquals("mohammad" to true, g("hello", "Hello, {n}", " mohammad "))
+        assertEquals("Sara" to true, g("helloScript", "Hello, {n}", "Sara"))
         // The button is the profile's picture: it isn't shown a second time.
-        assertEquals("Hello, mohammad" to false, g("picture", "Hello", "mohammad"))
+        assertEquals("Hello, mohammad" to false, g("picture", "Hello, {n}", "mohammad"))
     }
 
     /** The short theme code: what goes in comes out, typed loosely too; a wrong character is no code at all. */
@@ -382,6 +515,7 @@ class PureLogicTest {
         assertEquals(2160, S.qualityOf("Torrentio\n4k HDR"))
         assertEquals(2160, S.qualityOf("Some.Film.2160p.WEB-DL.x265"))
         assertEquals(1080, S.qualityOf("[TB+] Film 1080p BluRay"))
+        assertEquals(1080, S.qualityOf("Film.1080p.UHD.BluRay.x265"))     // made from a 4K disc, not 4K
         assertEquals(720, S.qualityOf("Film.720p.HDTV"))
         assertEquals(0, S.qualityOf("Film HDRip"))
         assertEquals(0, S.qualityOf("x1080px"))                    // inside another word: not a quality
@@ -478,6 +612,27 @@ class PureLogicTest {
      * recording's lines under a wrong length. Tame Impala's "Loser": the album 223 s (singing at 0:12.56), the video
      * 268 s with 45 s before the singing; three entries of 268 s carry the album's times, one its own (0:57.86).
      */
+    /** Synopses and subtitles in the TV's own language until one is chosen (they were Arabic for everyone). */
+    @Test fun wordsFromOutsideFollowTheTv() {
+        val all = com.glasslauncher.tv.data.TMDB_LANGS.keys; val subs = com.glasslauncher.tv.data.TrailerSubs.LANGS
+        fun of(chosen: String, tag: String, among: Collection<String> = all) = com.glasslauncher.tv.data.I18n.textLang(chosen, among, java.util.Locale.forLanguageTag(tag))
+        assertEquals(listOf("en", "ar", "pt-BR", "pt", "es", "es-MX", "es-MX", "zh-TW", "zh-TW", "zh", "he", "id", "nl", "en"),
+            listOf("en-US", "ar-IQ", "pt-BR", "pt-PT", "es-ES", "es-AR", "es-US", "zh-TW", "zh-Hant-HK", "zh-CN", "he-IL", "id-ID", "nl-NL", "ms-MY").map { of("auto", it) })
+        assertEquals(listOf("pt", "es", "zh", "en", "en"), listOf("pt-BR", "es-MX", "zh-TW", "sv-SE", "en-GB").map { of("auto", it, subs) })
+        // (A language chosen for Glassio comes before the TV's; the TV's country still counts when it is the same one.)
+        assertEquals(listOf("ar", "pt-BR", "pt", "en"), listOf(of("ar", "en-US"), of("pt", "pt-BR"), of("pt", "en-US"), of("en", "ar-IQ")))
+    }
+
+    /** A service is listed once, whatever its plans are called. */
+    @Test fun serviceOncePerPlan() {
+        val of = com.glasslauncher.tv.data.TitleExtras::serviceOf
+        assertEquals(setOf("netflix"), setOf("Netflix", "Netflix Standard with Ads", "Netflix basic with Ads", "Netflix Kids").map(of).toSet())
+        assertEquals(setOf("paramount plus"), setOf("Paramount Plus", "Paramount Plus Essential", "Paramount Plus Premium", "Paramount Plus with Showtime").map(of).toSet())
+        assertEquals(setOf("peacock"), setOf("Peacock Premium", "Peacock Premium Plus").map(of).toSet())
+        assertEquals(setOf("prime video"), setOf("Amazon Prime Video", "Amazon Prime Video with Ads").map(of).toSet())
+        assertEquals(listOf("disney plus", "apple tv", "max", "hulu"), listOf("Disney Plus", "Apple TV", "Max", "Hulu").map(of))
+    }
+
     @Test fun lyricsOffsetTag() {
         val l = com.glasslauncher.tv.data.Lyrics
         // (A positive offset brings the words sooner; none changes nothing; never before the start.)
@@ -731,5 +886,198 @@ class RemoteRulesTest {
         org.junit.Assert.assertEquals("3MTE", c.stremioCodeOf("https://link.stremio.com/3MTE"))
         org.junit.Assert.assertEquals(null, c.stremioCodeOf("https://evil.example/3MTE"))
         org.junit.Assert.assertEquals(null, c.stremioCodeOf("http://link.stremio.com/3MTE"))
+    }
+
+    /** Copying add-ons: one address in all its forms is one add-on, and only what is missing goes over. */
+    @Test fun addonsToCopy() {
+        // An address can carry a password: what is shown of it never does.
+        assertEquals("host.example:8443", com.glasslauncher.tv.data.AddonCopy.Addon("https://me:secret@host.example:8443/key/x?y=1", "", false, true).host)
+        val c = com.glasslauncher.tv.data.AddonCopy
+        fun a(url: String, plugin: Boolean = false) = com.glasslauncher.tv.data.AddonCopy.Addon(if (plugin) url else c.base(url), "x", plugin, true)
+        assertEquals("https://a.example/Key", c.base(" stremio://a.example/Key/manifest.json "))
+        assertEquals("https://a.example/c?k=1/2", c.base("https://a.example/c/manifest.json?k=1/2"))
+        assertEquals("https://a.example/c/manifest.json?k=1/2", c.manifest(c.base("https://a.example/c/?k=1/2")))
+        val have = listOf(a("https://a.example/manifest.json"), a("https://b.example/k/"), a("https://B.example/k"), a("http://127.0.0.1:11470/local-addon/manifest.json"), a("https://r.example/manifest.json", true))
+        assertEquals(listOf("https://b.example/k", "https://r.example/manifest.json"), c.missing(have, listOf(a("https://A.example"))).map { it.base })
+        // (A plugin's list and an add-on at one address are two things.)
+        assertEquals(1, c.missing(listOf(a("https://a.example", true)), listOf(a("https://a.example"))).size)
+        // Stremio's apps read no add-on at all when one's version isn't three numbers.
+        assertTrue(c.fits("id", "1.2.3", "n", true, true) && c.fits("id", "0.0.1-beta.2", "n", true, true))
+        assertFalse(c.fits("id", "1.2", "n", true, true) || c.fits("id", "v1.2.3", "n", true, true) || c.fits("id", "01.2.3", "n", true, true) || c.fits("id", "1.2.3", "n", true, false))
+    }
+
+    /** Whose score is how much, from Wikidata's answer about a title. */
+    @Test fun criticsScores() {
+        fun claim(v: String, by: String, rank: String = "normal") = """{"mainsnak":{"datavalue":{"value":"$v"}},"rank":"$rank","qualifiers":{"P447":[{"datavalue":{"value":{"id":"$by"}}}]}}"""
+        val l = org.json.JSONArray("[" + listOf(claim("8.1/10", "Q105584"), claim("91 %", "Q105584"), claim("93%", "Q105584", "preferred"), claim("84/100", "Q150248"), claim("9.1/10", "Q37312"), """{"rank":"normal"}""").joinToString(",") + "]")
+        assertEquals(mapOf("rt" to "93%", "mc" to "84"), com.glasslauncher.tv.data.TitleExtras.criticsOf(l))
+        assertEquals(mapOf("rt" to "", "mc" to ""), com.glasslauncher.tv.data.TitleExtras.criticsOf(null))
+    }
+
+    /** A source's badges, from what add-ons write of it. */
+    @Test fun sourceBadges() {
+        fun r(text: String, q: Int = 2160, gb: Double = 0.0, cam: Boolean = false, dv: Boolean = true) =
+            com.glasslauncher.tv.data.SourceFacts.read(text, q, (gb * 1073741824).toLong(), cam, "Torrentio\nRD", dv).values.joinToString("|")
+        assertEquals("4K|Dolby Vision|REMUX|Dolby Atmos|HEVC|58.4 GB|Torrentio", r("Film.2014.2160p.UHD.BluRay.REMUX.DV.HDR10.HEVC.TrueHD.Atmos.7.1-X", gb = 58.4))
+        // A TV without Dolby Vision: the HDR the same file has; with nothing else in it, Dolby Vision is still what it is.
+        assertEquals("4K|HDR10+|WEB-DL|DD+ 5.1|H.264|Torrentio", r("Film 2160p WEB-DL Dolby.Vision HDR10+ DDP5.1 H.264", dv = false))
+        assertEquals("4K|Dolby Vision|WEBRip|Torrentio", r("Film 2160p WEBRip DoVi", dv = false))
+        assertEquals("1080p|BluRay|DTS-HD MA 5.1|H.264|7.1 GB|Torrentio", r("Film.1080p.BluRay.DTS-HD.MA.5.1.x264 💾 7.1 GB", 1080, 7.1))
+        // Not a sound's channels, not DTS:X, not a web release.
+        assertEquals("720p|DTS|H.264|Torrentio", r("The Dvorak Webster Story 720p DTS x264 · 5.1 GB", 720))
+        assertEquals("CAM|Torrentio", r("Film 2026 HDCAM", 0, cam = true))
+    }
+
+    /** A badge pack (made for Nuvio: patterns that look for a release's words) gives the picture of each of Glassio's own words. */
+    @Test fun badgePacks() {
+        fun f(name: String, pattern: String) = com.glasslauncher.tv.data.BadgePack.Filter(pattern, com.glasslauncher.tv.data.BadgePack.Pic(name, 0, 0))
+        val got = com.glasslauncher.tv.data.BadgePack.pictures(listOf(
+            f("uhd", "(?i)^(?=.*(?:2160[pi]?|4k|uhd))(?!.*1080)"), f("sdr", "(?i)^(?!.*(?:hdr|dolby|dv))"), f("broken", "(?i)(remux"), f("remux", "(?i)\\bremux\\b"),
+            f("hdr10plus", "(?i)\\bhdr10(?:\\+|plus)"), f("hdr", "(?i)\\bhdr\\b"), f("ddplus", "(?i)\\b(?:ddp|e-?ac-?3)"), f("dd", "(?i)\\b(?:dd5|ac-?3)\\b"), f("ma", "(?i)dts[\\s._-]?hd[\\s._-]?ma"),
+            f("dts", "(?i)\\bdts\\b"), f("hevc", "(?i)\\b(?:hevc|x265)\\b"), f("other uhd", "(?i)2160p"))).mapValues { it.value.url }
+        assertEquals("uhd", got["4K"]); assertEquals("remux", got["REMUX"]); assertEquals("hdr10plus", got["HDR10+"]); assertEquals("hdr", got["HDR"])
+        assertEquals("ddplus", got["DD+"]); assertEquals("dd", got["DD"]); assertEquals("ma", got["DTS-HD MA"]); assertEquals("dts", got["DTS-HD"])
+        // Whatever isn't called HDR is "SDR" there: not the picture of a codec or a release.
+        assertEquals("hevc", got["HEVC"]); assertEquals(null, got["BluRay"]); assertEquals(null, got["1080p"])
+    }
+
+    private val gib = 1L shl 30
+    private fun source(text: String, gb: Double = 0.0, p2p: Boolean = false, cam: Boolean = false) = Search.Source("a", "A", org.json.JSONObject(), text, Search.qualityOf(text), (gb * gib).toLong(), Regex("HDR|DV").containsMatchIn(text), cam, p2p)
+
+    /** The best source for this TV: what its screen or its line can't take comes after everything it can. */
+    @Test fun sourcesThatFitTheTv() {
+        val words = listOf("Film.2024.2160p.BluRay.REMUX.DV.HDR10.HEVC" to 60.0, "Film.2024.2160p.WEB-DL.DV.HEVC" to 20.0, "Film.2024.2160p.WEB-DL.HDR10.HEVC" to 18.0, "Film.2024.2160p.WEB-DL.AV1" to 9.0, "Film.2024.1080p.WEB-DL" to 4.0)
+        fun order(tv: Search.Fit?, r: SourceRank.Rules = SourceRank.Rules()) = words.map { (w, gb) -> source(w, gb) }.let { all -> SourceRank.sort(all, r, tv, SourceRank.Title(2024, minutes = 120)).map { all.indexOf(it) } }
+        assertEquals(listOf(0, 1, 2, 3, 4), order(null))
+        // No Dolby Vision here: the file with nothing else in it goes last. A line of 30 Mbit/s: so does the remux (72), but before that one.
+        assertEquals(listOf(2, 3, 4, 0, 1), order(Search.Fit(true, true, false, true, optimal = 30_000, most = 40_000)))
+        // A 1080p TV without HDR.
+        assertEquals(4, order(Search.Fit(false, false, false, false))[0])
+        // Three days old isn't 3D.
+        val flat = Search.Fit(true, true, true, true); assertTrue(flat.takes(source("[TB ComeTorz \u00B7 3d] Film.2160p.HDR10"))); assertFalse(flat.takes(source("Film.2012.3D.1080p"))); assertFalse(flat.takes(source("Film.2012.1080p.Half-SBS")))
+        // SBS is a broadcaster as well, and a film can have 3D in its name.
+        assertTrue(flat.takes(source("Show.S01E01.1080p.SBS.WEB-DL"))); assertTrue(flat.takes(source("Piranha.3D.2010.1080p"), "Piranha 3D")); assertFalse(flat.takes(source("Piranha.3D.2010.1080p.H-SBS"), "Piranha"))
+        // What comes first is the person's choice: a smaller file, the add-on's own order, 1080p; and HDR last.
+        assertEquals(4, order(null, SourceRank.Rules(first = "small"))[0]); assertEquals(listOf(0, 1, 2, 3, 4), order(null, SourceRank.Rules(first = "addon")))
+        assertEquals(4, order(null, SourceRank.Rules(quality = 1080))[0]); assertEquals(3, order(null, SourceRank.Rules(hdr = "avoid"))[0]); assertEquals(listOf(1, 2, 3, 4), order(null, SourceRank.Rules(maxGb = 30)))
+        // The line, from quarter seconds: the first second gets up to speed; a fast one has only what there is.
+        val D = com.glasslauncher.tv.data.DeviceFacts
+        assertEquals(50 to 20, D.lineOf(listOf(1, 5, 12, 50, 20, 60, 55, 10, 50, 58, 49, 51).mapIndexed { i, v -> 250L * (i + 2) to v.toDouble() }))
+        assertEquals(900 to 800, D.lineOf(listOf(250L to 800.0, 500L to 900.0, 750L to 950.0))); assertEquals(0 to 0, D.lineOf(emptyList()))
+        assertEquals(157, Search.minutesOf("2h 37min")); assertEquals(49, Search.minutesOf("49 min")); assertEquals(0, Search.minutesOf(""))
+    }
+
+    /** Within a resolution: the HDR, the release, the bitrate, the sound; and what can't be what it says. */
+    @Test fun theBestSource() {
+        val tv = Search.Fit(true, true, true, true, optimal = 100_000, most = 150_000)
+        fun best(t: SourceRank.Title, vararg l: Search.Source) = SourceRank.sort(l.toList(), SourceRank.Rules(), tv, t).first().text
+        val film = SourceRank.Title(2026, minutes = 120, name = "Film")
+        assertEquals("Film.2026.2160p.WEB-DL.DV.HDR10.HEVC.Atmos", best(film, source("Film.2026.2160p.WEB-DL.HEVC", 22.0), source("Film.2026.2160p.WEB-DL.DV.HDR10.HEVC.Atmos", 20.0), source("Film.2026.2160p.BluRay.HDR10.HEVC", 30.0)))
+        assertEquals("Film.2026.2160p.BluRay.HEVC", best(film, source("Film.2026.2160p.WEBRip.HEVC", 20.0), source("Film.2026.2160p.BluRay.HEVC", 20.0)))
+        // His film: 10 GB of it, not 3.8 GB that say 4K too (4.5 Mbit/s: blown up from less).
+        assertEquals("Film 2026 2160p WEB-DL H265 A", best(film, source("Film 2026 2160p WEB-DL H265 B", 3.8), source("Film 2026 2160p WEB-DL H265 A", 10.0)))
+        // Not at the person's service yet: after what is, however good; and Play never starts it.
+        val late = source("[TB download] Film.2026.2160p.REMUX.DV", 70.0); assertEquals("[TB+] Film.2026.1080p.WEB-DL", best(film, late, source("[TB+] Film.2026.1080p.WEB-DL", 5.0))); assertFalse(late.verdict!!.plays)
+        // An episode: its own file first, also out of a double one; another episode's never plays. A film: no episode's, no other year's, though a year can be its name.
+        val e6 = SourceRank.Title(season = 1, episode = 6, minutes = 50)
+        assertEquals("Show.S01E05-E06.720p", best(e6, source("Show.S01E01.2160p.DV", 12.0), source("Show.S01E05-E06.720p", 2.0)))
+        fun other(text: String, t: SourceRank.Title) = SourceRank.another(text, t)
+        assertTrue(other("Show 1x05 1080p", e6)); assertFalse(other("Show 1x06 DDP5.1x264", e6)); assertFalse(other("Show.Season.1.Complete.1080p", e6))
+        assertTrue(other("Dutton.Ranch.S01E06.1080p.WEB", film)); assertTrue(other("Film.Season 2.1080p", film)); assertTrue(other("Film.1984.1080p.BluRay", film)); assertFalse(other("Film.2025.1080p.BluRay 1920x1080", film))
+        // A film called so.
+        assertFalse(other("Open.Season.2006.1080p.BluRay", SourceRank.Title(2006, name = "Open Season"))); assertFalse(other("Open.Season.2.2008.1080p", SourceRank.Title(2008, name = "Open Season 2"))); assertTrue(other("Film.Season.2.1080p", film))
+        assertFalse(other("Film 1080p WEB\nadded 2021", film)); assertFalse(other("1917.2160p.BluRay", SourceRank.Title(2019, name = "1917"))); assertTrue(other("1917.1970.1080p.BluRay", SourceRank.Title(2019, name = "1917")))
+        // Every one another episode's: they are counted another way there (anime), and the add-on knows which was meant.
+        val anime = source("One.Piece.S21E1071.1080p", 1.4); SourceRank.sort(listOf(anime), SourceRank.Rules(), tv, SourceRank.Title(season = 22, episode = 5, minutes = 24)); assertTrue(anime.verdict!!.plays)
+        // A whole season's size says nothing of one episode; the line's words do when there is no size.
+        assertEquals(0, SourceRank.kbps("Show.S01.1080p", 1080, 200 * gib, 50)); assertEquals(18_500, SourceRank.kbps("2160p 18.5 Mbps", 2160, 0, 50)); assertEquals(0, SourceRank.kbps("12 MB/s", 2160, 0, 50))
+    }
+
+    /** The sound's language, from a release's name or an add-on's line; what is said of subtitles is not it. A dub comes after the rest. */
+    @Test fun theSoundsLanguage() {
+        val T = { w: String -> SourceRank.tongues(w).first }
+        assertEquals(setOf("it", "en"), T("Film.2026.2160p.iTA-ENG.BluRay.x265")); assertEquals(emptySet<String>(), T("Film.2026.2160p.iT.WEB-DL.DDP5.1.Atmos-FLUX")); assertEquals(setOf("multi"), T("Film.2026.MULTi.1080p"))
+        assertEquals(setOf("multi", "en", "ru"), T("Multi Audio / \uD83C\uDDEC\uD83C\uDDE7 / \uD83C\uDDF7\uD83C\uDDFA")); assertEquals(setOf("it"), T("Film iTA AC3 Subs ENG")); assertEquals(setOf("hi"), T("Film Hindi ENG Subs")); assertEquals(emptySet<String>(), T("Multi Subs / \uD83C\uDDEE\uD83C\uDDF9"))
+        // (As AIOStreams writes them. And iT and NO of a release's name are no languages.)
+        assertEquals(setOf("it", "ko"), T("\u3008\u2713 \u1D0B\u1D0F \u00B7 s\u1D1C\u0299 \u3009\nParasite.2019.2160p.BDRip.ITA.DTSHD")); assertEquals(emptySet<String>(), T("No.Film.NO.2026.DE.iT.KO")); assertEquals(setOf("fr", "en"), T("\u0493\u0280 \u00B7 \u1D07\u0274")); assertEquals(emptySet<String>(), T("\u3008\u2713 s\u1D1C\u0299 (\u1D00\u0280) \u3009"))
+        // (Egypt then Brazil: no Britain in the middle.)
+        assertEquals(setOf("ar", "pt"), T("\uD83C\uDDEA\uD83C\uDDEC\uD83C\uDDE7\uD83C\uDDF7"))
+        val film = SourceRank.Title(2003, minutes = 110, name = "The Italian Job", tongue = "en"); val own = SourceRank.Rules(); val de = SourceRank.Rules(tongue = "de")
+        fun at(w: String, r: SourceRank.Rules = own, t: SourceRank.Title = film) = SourceRank.tongue(w, r, t)
+        assertEquals(listOf(0, 0, 0, 2), listOf("The.Italian.Job.2003.2160p", "The.Italian.Job.2003.MULTi", "The.Italian.Job.2003.FRENCH.ENG", "The.Italian.Job.2003.FRENCH").map { at(it) })
+        // (The title's own word counts for nothing, once; the language right before SUB may be the sound's or the subtitles'.)
+        val patient = SourceRank.Title(1996, name = "The English Patient", tongue = "en"); val paris = SourceRank.Title(2021, name = "The French Dispatch", tongue = "en")
+        assertEquals(listOf(0, 2, 1, 2), listOf("The.English.Patient.1996.iTA-ENG", "The.English.Patient.1996.iTA", "The.English.Patient.1996.iTA.ENG.SUB.iTA.ENG", "English.Patient.1996.1080p\n🇮🇹 Italian").map { at(it, own, patient) })
+        assertEquals(listOf(0, 2), listOf("French.Dispatch.2021.1080p", "French.Dispatch.2021.FRENCH.1080p").map { at(it, own, paris) })
+        assertEquals(listOf(1, 1, 2, 0), listOf("Job.2003.2160p", "Job.2003.MULTi", "Job.2003.ENG", "Job.2003.GERMAN.DL").map { at(it, de) }); assertEquals(0, at("Job.FRENCH", own, SourceRank.Title(2003)))
+        val l = listOf(source("Film.2026.FRENCH.2160p.REMUX.DV", 60.0), source("Film.2026.1080p.WEB-DL", 5.0)); fun first(r: SourceRank.Rules) = l.indexOf(SourceRank.sort(l.onEach { it.verdict = null }, r, null, SourceRank.Title(2026, minutes = 120, tongue = "en"))[0])
+        assertEquals(1, first(own)); assertEquals(0, first(SourceRank.Rules(tongue = "fr"))); assertEquals(0, first(SourceRank.Rules(first = "addon")))
+    }
+
+    /** A story read from the right is cut after a whole word (the direction marks round it taken out). */
+    @Test fun storiesAreCutAtAWord() {
+        val cut = ::cutWords
+        assertEquals("على التعامل مع طرقه…", cut("\u2067على التعامل مع طرقه، العني…")); assertEquals("على التعامل…", cut("\u2067على التعامل مع"))
+    }
+
+    /** What Play starts. */
+    @Test fun whatPlayStarts() {
+        val S = com.glasslauncher.tv.data.Search
+        fun item(type: String, sub: String) = com.glasslauncher.tv.data.HeroItem("k", "tt1", type, "n", "", "", "", "", "", "", emptyList(), "", sub = sub)
+        assertEquals("tt1", S.videoId(item("movie", ""))); assertEquals("tt1:2:14", S.videoId(item("series", "S2 · E14"))); assertEquals(null, S.videoId(item("series", "")))
+        // What Play starts: a series not begun from its first episode, one Continue Watching knows from there.
+        assertEquals("tt1:1:1", S.startId(item("series", ""))); assertEquals("tt1", S.startId(item("movie", "")))
+        S.progressOf = { if (it == "tt1") "S3 · E2" else "" }
+        try { assertEquals("tt1:3:2", S.startId(item("series", ""))); assertEquals("tt1:2:14", S.startId(item("series", "S2 · E14"))) } finally { S.progressOf = { "" } }
+    }
+
+    @Test fun legacyPlayLink() {
+        val link = { type: String, video: String? -> com.glasslauncher.tv.data.NuvioLaunch.legacyLink(type, "tt1", video) }
+        assertEquals("nuvio-legacy://play/movie/tt1", link("movie", "tt1"))
+        assertEquals("nuvio-legacy://play/series/tt1", link("series", null))
+        assertEquals("nuvio-legacy://play/series/tt1/2/4", link("series", "tt1:2:4"))
+        // A special (season 0) isn't taken by the app: the link without it, never one it would refuse whole.
+        assertEquals("nuvio-legacy://play/series/tt1", link("series", "tt1:0:3"))
+        // A series goes by TMDB's number (by IMDb's the app may open a film that has the same one), a film by IMDb's.
+        val N = com.glasslauncher.tv.data.NuvioLaunch
+        assertEquals("nuvio-legacy://play/series/tmdb:299167/1/6", N.legacyLink("series", N.legacyId("series", "tt34991493", 299167), "tt34991493:1:6"))
+        assertEquals("tt34991493", N.legacyId("series", "tt34991493", 0)); assertEquals("tt1", N.legacyId("movie", "tt1", 603))
+        // How long the app has run, as ps tells it.
+        assertEquals(listOf(4, 1046, 7269, 273_906, 0, 0), listOf("  00:04\n", "17:26", "02:01:09", "3-04:05:06", "", "bad pid").map { N.age(it) })
+    }
+
+    /** A title the Nuvio account tells of opens in the Nuvio app that was chosen; a fork without a name here only when there is no other. */
+    @Test fun whereNuvioWatched() {
+        val N = com.glasslauncher.tv.data.NuvioLaunch; val here = setOf("legacy", "fork", "stremio")
+        assertEquals("legacy", N.nuvioApp("legacy") { it in here }); assertEquals("legacy", N.nuvioApp("stremio") { it in here }); assertEquals("legacy", N.nuvioApp("auto") { it in here })
+        assertEquals("fork", N.nuvioApp("fork") { it in here }); assertEquals("official", N.nuvioApp("arc") { it in here + "official" }); assertEquals(null, N.nuvioApp("legacy") { it == "stremio" })
+    }
+
+    /** What Stremio Origin is handed: an address, or a torrent as it writes one itself; nothing it couldn't play (a web page, headers of its own, longer than it keeps). */
+    @Test fun originAddress() {
+        fun a(url: String = "", hash: String = "", file: Int? = null, trackers: List<String> = emptyList(), headers: Boolean = false) = com.glasslauncher.tv.data.OriginLink.address(url, hash, file, trackers, headers)
+        assertEquals("https://x.test/y.mkv", a("https://x.test/y.mkv")); assertEquals(null, a("https://x.test/y.mkv", headers = true))
+        assertEquals(null, a("https://x.test/" + "a".repeat(4096))); assertEquals(null, a())
+        assertEquals("p2p://abc/2?tr=udp%3A%2F%2Fx.test%3A80&tr=http%3A%2F%2Fy", a(hash = "abc", file = 2, trackers = listOf("udp://x.test:80", "http://y"))); assertEquals("p2p://abc/?", a(hash = "abc"))
+    }
+
+    /** Where the app's own pick starts: never at the beginning of a title that may be in progress (from there on that would be its place). */
+    @Test fun originPlace() {
+        fun p(id: String, sure: Boolean = true, account: Pair<String, Int>? = null, card: Pair<String, Int>? = null) = com.glasslauncher.tv.data.OriginLink.place(id, sure, account, card)
+        // Neither the account nor the app's card says anything: not known, never 0.
+        assertEquals(null, p("tt1")); assertEquals(null, p("tt1:2:4", card = "S2 · E3" to 900))
+        assertEquals("tt1" to 0, p("tt1", account = "" to 0)); assertEquals("tt1" to 3000, p("tt1", account = "tt1" to 3000, card = "" to 40)); assertEquals("tt1" to 700, p("tt1", account = "" to 0, card = "" to 700))
+        // A series: no episode known here, the account's; one known, that one, from its own place only.
+        assertEquals("tt1:2:4" to 600, p("tt1:1:1", sure = false, account = "tt1:2:4" to 600)); assertEquals("tt1:1:1" to 0, p("tt1:1:1", sure = false, account = "" to 0))
+        assertEquals("tt1:2:5" to 0, p("tt1:2:5", account = "tt1:2:4" to 600)); assertEquals("tt1:2:4" to 300, p("tt1:2:4", card = "S2 · E4" to 300))
+    }
+
+    /** A title taken off the Library's row stays off while its app rewrites the card, and is back once it was watched again. */
+    @Test fun takenOffUntilWatchedAgain() {
+        fun t(episode: String, secs: Int, at: Long) = com.glasslauncher.tv.data.Channels.Title(com.glasslauncher.tv.data.HeroItem("series:tt1", "tt1", "series", "A", "", "", "", "", "", "", emptyList(), ""), "app",
+            com.glasslauncher.tv.data.Channels.Program(1, "A", "", "", "", true, 0.5f, episode = episode, at = at, secs = secs))
+        val off = t("S1 · E2", 600, 10); fun left(now: com.glasslauncher.tv.data.Channels.Title, gone: List<String> = listOf("${off.key}\t${off.stand}")) = com.glasslauncher.tv.data.Channels.Title.left(gone, listOf(now)).size
+        assertEquals(1, left(off, emptyList())); assertEquals(0, left(t("S1 · E2", 600, 99)))
+        assertEquals(1, left(t("S1 · E2", 700, 10))); assertEquals(1, left(t("S1 · E3", 600, 10)))
     }
 }

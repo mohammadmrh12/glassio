@@ -6,7 +6,7 @@ package com.glasslauncher.tv.data
  *
  * Only how Glassio looks: the theme and glass, colours, the dock's shape and the floating icons, the island's and the
  * large clock's look. Never an account, a key, an address, a list of apps or anything a person typed.
- * "GL1-" + the settings as JSON, deflated, in URL-safe base64.
+ * "GL1-" + the settings as JSON, deflated, in URL-safe base64; "GL2-" and "GL3-": the short ones, see below.
  */
 object ThemeCode {
     const val PREFIX = "GL1-"
@@ -59,7 +59,11 @@ object ThemeCode {
     // The same settings, packed: each one a number from [TABLE] instead of its name, its value in one to three bytes
     // (a text value as a number from [WORDS]), then letters and digits in groups of five. About 130 characters for a
     // look with forty settings set, against ~900 for the long one. Still no server: the code is the look itself.
+    // A code leaves out what is the default anyway. "GL2-": the defaults of before 6.3 (with the long code, all there was),
+    // "GL3-": today's. So an old code still gives the look it was made from, and an older Glassio refuses a new one
+    // in place of showing another look.
     const val SHORT = "GL2-"
+    const val NEW = "GL3-"
     /** Settings the one colour replaced: a new code leaves them out (an old code may still carry them). */
     private val OLD = setOf("tilesColor", "tilesGlassTint", "tilesAlpha", "tilesFocus", "tilesRimIcon", "focusPlate", "glassColor", "glassColorAmount", "bgClockDateWhite")
     /** **Only ever added to at the end**: a setting's place here is its number in every code made so far. */
@@ -79,6 +83,7 @@ object ThemeCode {
         "waterBlur", "iconRefract", "glassSheen", "tilesPanel",
         "shadeStrength", "shadeTint", "heroLayout", "comfyStyle", "comfyPos", "comfySynopsis", "heroCast", "heroCastPhotos", "heroServices",
         "fontFace", "textSize",
+        "badgeStyle", "badgeCorners", "badgeSize", "badgeKinds", "posterInfo", "posterBadgeStyle", "posterBadgeSize", "posterKinds", "posterScores", "badgePlace",
     )
     /** **Only ever added to at the end**, like [TABLE]: the text values a look usually has. */
     internal val WORDS = listOf(
@@ -88,6 +93,7 @@ object ThemeCode {
         "petrol", "sky", "blue", "navy", "indigo", "picture", "sliders", "hello", "dots", "line", "pill", "numbers",
         "compact", "comfortable", "full", "backdrop", "tl", "cl", "bl", "tr", "cr", "br", "rotate", "grouped", "each", "2", "4", "8",
         "inter", "manrope", "dmsans", "outfit", "figtree", "readex",
+        "outline", "colour", "text", "scores", "facts", "play", "services", "comfortaa",
     )
     private const val ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 
@@ -95,7 +101,7 @@ object ThemeCode {
     private fun java.io.ByteArrayOutputStream.text(s: String) { val b = s.toByteArray(Charsets.UTF_8); write(b.size.coerceAtMost(200)); write(b, 0, b.size.coerceAtMost(200)) }
 
     /** [values] as a short code: "GL2-XXXXX-XXXXX-…". */
-    fun encodeShort(values: Map<String, Any>): String {
+    fun encodeShort(values: Map<String, Any>, prefix: String = SHORT): String {
         val out = java.io.ByteArrayOutputStream()
         values.entries.sortedWith(compareBy({ e -> TABLE.indexOf(e.key).let { n -> if (n < 0) Int.MAX_VALUE else n } }, { e -> e.key })).forEach { (k, v) ->
             val kind = when (v) { is Boolean -> if (v) 1 else 0; is Int -> 2; is Float -> 3; is String -> 4; else -> return@forEach }
@@ -118,13 +124,13 @@ object ThemeCode {
         val sb = StringBuilder(); var acc = 0; var bits = 0
         for (b in all) { acc = (acc shl 8) or (b.toInt() and 0xFF); bits += 8; while (bits >= 5) { bits -= 5; sb.append(ALPHABET[(acc shr bits) and 31]) }; acc = acc and ((1 shl bits) - 1) }
         if (bits > 0) sb.append(ALPHABET[(acc shl (5 - bits)) and 31])
-        return SHORT + sb.chunked(5).joinToString("-")
+        return prefix + sb.chunked(5).joinToString("-")
     }
 
     /** A short code's settings; null when it isn't one (or a character is wrong). Typed loosely: small letters, O for 0, I or L for 1, spaces and dashes anywhere. */
     fun decodeShort(code: String): Map<String, Any>? = runCatching {
         val c = code.trim().uppercase()
-        if (!c.startsWith("GL2")) return null
+        if (c.take(3) != "GL2" && c.take(3) != "GL3") return null
         val body = c.substring(3).filter { it.isLetterOrDigit() }.map { when (it) { 'O' -> '0'; 'I', 'L' -> '1'; 'U' -> 'V'; else -> it } }
         if (body.isEmpty() || body.size > 4000) return null
         val bytes = java.io.ByteArrayOutputStream(); var acc = 0; var bits = 0
@@ -149,21 +155,33 @@ object ThemeCode {
 
     /** This TV's (this profile's) look as a code: the short one. */
     // (Without the saved values that are the default again: whoever takes the code gets the default for what it leaves out.)
-    fun make(st: Settings): String = encodeShort((st.savedOf { carries(it) && it !in OLD } + ("skinColor" to st.skinColor)).filter { (k, v) ->
-        // (The colour always: a code without it reads as one from before the one colour, and is merged from old settings.)
-        if (k == "skinColor") return@filter true
-        val d = st.defaultOf(k) ?: return@filter true
-        if (v is Float && d is Float) kotlin.math.abs(v - d) > 0.004f else v != d
-    }.ifEmpty { mapOf("theme" to st.theme) })
+    fun make(st: Settings): String = make(st.savedOf { carries(it) && it !in OLD } + ("skinColor" to st.skinColor), st::defaultOf)
+    /** [saved]: the look's settings as they are kept; [now]: today's default of one, null when it isn't known. */
+    internal fun make(saved: Map<String, Any>, now: (String) -> Any?): String {
+        // (A TV from before 6.3 has every setting saved whose default changed then: told against the defaults of before, its code stays short.)
+        val was = OldDefaults.ALL.filterKeys(::carries)
+        val old = saved.keys.containsAll(was.keys)
+        return encodeShort(saved.filter { (k, v) ->
+            // (The colour always: a code without it reads as one from before the one colour, and is merged from old settings.)
+            if (k == "skinColor") return@filter true
+            val d = (if (old) was[k] else null) ?: now(k) ?: return@filter true
+            if (v is Float && d is Float) kotlin.math.abs(v - d) > 0.004f else v != d
+        }, if (old) SHORT else NEW)
+    }
     /** The same look as the long code of before (a Glassio older than the short one only takes that). */
     fun makeLong(st: Settings): String = encode(st.savedOf(::carries))
 
-    /** Takes [code]'s look: its settings set, every other look setting back to its default (as the sender has it). How many it set, or -1. */
-    fun use(st: Settings, code: String): Int {
-        val put = decodeShort(code) ?: decode(code) ?: return -1
+    /** [code]'s whole look: its settings, and what a code from before 6.3 left out as the default was then. */
+    fun read(code: String): Map<String, Any>? {
+        val put = decodeShort(code) ?: decode(code) ?: return null
+        return if (code.trim().startsWith("GL3", true)) put else OldDefaults.missing(put.keys).filterKeys(::carries) + put
+    }
+    /** Takes [code]'s look: its settings set, every other look setting back to its default (as the sender has it). False: not a code. */
+    fun use(st: Settings, code: String): Boolean {
+        val put = read(code) ?: return false
         val remove = st.savedOf(::carries).keys - put.keys
         st.applyRemote(put, remove)
         com.glasslauncher.tv.ui.GlassTint.apply(st)
-        return put.size
+        return true
     }
 }

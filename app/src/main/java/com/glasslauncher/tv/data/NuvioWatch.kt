@@ -37,8 +37,6 @@ object NuvioWatch {
     @Volatile private var openedType = ""
     @Volatile private var openedAt = 0L
     fun opened(type: String, imdb: String) { openedId = imdb; openedType = type; openedAt = System.currentTimeMillis() }
-    /** Season and episode of a series opened from Glassio (its Continue Watching knows them), or 0/0. */
-    @Volatile var episodeOf: (String) -> Pair<Int, Int> = { 0 to 0 }
 
     // ---- Nuvio's playback now, for the controls (NuvioControl): from the same log lines.
     /** Playing (true) or paused (false), and since when (uptime ms). */

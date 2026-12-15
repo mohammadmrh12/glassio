@@ -32,6 +32,13 @@ class AppRepository(private val ctx: Context, private val settings: Settings, pr
     private val _apps = MutableStateFlow<List<AppEntry>>(emptyList())
     val apps: StateFlow<List<AppEntry>> = _apps
 
+    /** A new install's dock, the owner's own order: these first, the rest by name. ("input:": every input of the TV.) */
+    private val order by lazy { listOf(NuvioLaunch.LEGACY_PKG, NuvioLaunch.OFFICIAL_PKG, NuvioLaunch.OFFICIAL_PLAY_PKG, NuvioLaunch.ARC_PKG, NuvioLaunch.RESHAPED_PKG, NuvioLaunch.ONE_PKG, NuvioLaunch.IPTV_PKG) +
+        Search.YOUTUBE_APPS + listOf("com.google.android.apps.youtube.unplugged",
+            com.glasslauncher.tv.ui.WidgetsUi.DOCK_PKG, com.glasslauncher.tv.ui.MusicUi.DOCK_PKG, com.glasslauncher.tv.ui.SearchUi.DOCK_PKG, Inputs.DOCK_PKG, Inputs.PREFIX,
+            "com.android.vending", "com.google.android.videos", "com.apple.atve.androidtv.appletv", "com.netflix.ninja", "com.disney.disneyplus", "com.amazon.amazonvideo.livingroom",
+            NuvioLaunch.STREMIO_PKG, NuvioLaunch.ORIGIN_PKG, "net.mbc.shahidTV", "com.spotify.tv.android", "com.soundcloud.android") }
+    /** The order of before 6.3, for a TV that had Glassio then ([Settings.fromBefore]). */
     private val preferred = listOf(
         "space.nuvio.nativelegacy", "com.nuvio.tv", "com.nuvio.app", "com.nuvio.tv.test", "com.nuvioreshaped.tv", "com.apple.atve.androidtv.appletv",
         "com.google.android.youtube.tv", "com.google.android.apps.youtube.unplugged",
@@ -178,10 +185,11 @@ class AppRepository(private val ctx: Context, private val settings: Settings, pr
         val result = mutableListOf<AppEntry>()
         saved.forEach { p -> byPkg[p]?.let(result::add) }
         val rest = all.filter { a -> result.none { it.pkg == a.pkg } }
-        val rank = { a: AppEntry -> preferred.indexOf(a.pkg).let { if (it < 0) Int.MAX_VALUE else it } }
+        val first = if (settings.fromBefore) preferred else order
+        val rank = { a: AppEntry -> first.indexOf(if (a.pkg.startsWith(Inputs.PREFIX) && a.pkg != Inputs.DOCK_PKG) Inputs.PREFIX else a.pkg).let { if (it < 0) Int.MAX_VALUE else it } }
         result += rest.sortedWith(compareBy<AppEntry> { rank(it) }.thenBy { it.label.lowercase() })
-        // (A new install: the Search icon second, after the first app, as placeNearFront puts it.)
-        if (saved.isEmpty()) result.indexOfFirst { it.pkg == com.glasslauncher.tv.ui.SearchUi.DOCK_PKG }.takeIf { it > 1 }?.let { i -> result.add(1, result.removeAt(i)) }
+        // (Never arranged on a TV from before: the Search icon second, after the first app, as placeNearFront puts it.)
+        if (saved.isEmpty() && settings.fromBefore) result.indexOfFirst { it.pkg == com.glasslauncher.tv.ui.SearchUi.DOCK_PKG }.takeIf { it > 1 }?.let { i -> result.add(1, result.removeAt(i)) }
         return if (includeHidden) result else result.filter { it.pkg !in hidden }
     }
 

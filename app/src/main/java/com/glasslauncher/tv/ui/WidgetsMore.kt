@@ -211,7 +211,7 @@ private fun startTime(m: Matches.Match, h24: Boolean): String {
 private fun startDay(m: Matches.Match): String {
     val d = java.time.Instant.ofEpochMilli(m.start).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
     return when (java.time.temporal.ChronoUnit.DAYS.between(java.time.LocalDate.now(), d)) { 0L -> I18n.tr("Today"); 1L -> I18n.tr("Tomorrow")
-        else -> java.text.SimpleDateFormat("EEE d", I18n.dateLocale).format(java.util.Date(m.start)) }
+        else -> I18n.date("EEE d", java.util.Date(m.start)) }
 }
 
 private fun stateText(m: Matches.Match, h24: Boolean): String = when (m.state) {

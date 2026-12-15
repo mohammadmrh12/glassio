@@ -12,13 +12,15 @@ import java.net.URL
  * (Library). Needs a Simkl app id: the build's, or one you create at simkl.com/settings/developer and paste.
  */
 class Simkl(ctx: Context) {
-    private val sp = ctx.getSharedPreferences("glass_simkl", Context.MODE_PRIVATE)
+    private val sp = Profiles.prefs(ctx, "glass_simkl")
     var clientId: String
         get() = sp.getString("client", "").orEmpty().ifBlank { BuildConfig.SIMKL_CLIENT_ID }
         set(v) { sp.edit().putString("client", v.trim()).apply() }
     val available: Boolean get() = clientId.isNotBlank()
     val connected: Boolean get() = token.isNotBlank()
     val user: String get() = sp.getString("user", "").orEmpty()
+    /** Whose account this is, for the sync (a name that couldn't be read: the moment it was signed in). */
+    val owner: String get() = user.ifBlank { "since ${sp.getLong("since", 0L)}" }
     private val token: String get() = sp.getString("token", "").orEmpty()
     @Volatile var lastError = ""
 
@@ -29,10 +31,10 @@ class Simkl(ctx: Context) {
      */
     val blockedUntil: Long get() = sp.getLong("blockedUntil", 0L)
     val limited: Boolean get() = System.currentTimeMillis() < blockedUntil
-    private fun block(daily: Boolean) {
-        val until = if (daily) java.time.LocalDate.now(java.time.ZoneOffset.UTC).plusDays(1).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli() + 10 * 60_000L
-            else System.currentTimeMillis() + 5 * 60_000L
-        sp.edit().putLong("blockedUntil", until).apply()
+    private fun block(daily: Boolean, seconds: Long?) {
+        // (Its days end at midnight in New York.)
+        val day = java.time.ZonedDateTime.now(java.time.ZoneId.of("America/New_York")).let { java.time.Duration.between(it, it.toLocalDate().plusDays(1).atStartOfDay(it.zone)).seconds + 60 }
+        sp.edit().putLong("blockedUntil", System.currentTimeMillis() + 1000 * (seconds ?: if (daily) day else 300L)).apply()
         lastError = if (daily) "Simkl's daily limit for your account is used up; Glassio tries again tomorrow" else "Simkl asked to wait a few minutes"
     }
     @Volatile private var actAll: String? = null
@@ -51,23 +53,34 @@ class Simkl(ctx: Context) {
     @Volatile private var playbackAct: String? = null
     @Volatile private var playbackCache: List<Paused>? = null
     @Volatile private var planAct: String? = null
-    @Volatile private var planCache: List<Item>? = null
+    @Volatile private var planCache: List<Row>? = null
+    private val pace = OneASecond()
 
-    private fun call(method: String, path: String, body: JSONObject? = null, retried: Boolean = false): Pair<Int, String> {
+    private fun call(method: String, path: String, body: Any? = null, retried: Boolean = false): Pair<Int, String> =
+        if (method == "GET") send(method, path, body, retried)
+        // (Asking where titles are is a POST too, and changes nothing.)
+        else try { pace.change { send(method, path, body, retried) } } finally { if (path != "/sync/watched") changedHere() }
+
+    private fun send(method: String, path: String, body: Any?, retried: Boolean, again: Boolean = false): Pair<Int, String> {
         if (limited) return 429 to lastError
-        if (method != "GET") changedHere()
         refreshIfDue()
-        val c = URL("https://api.simkl.com$path" + (if (path.contains('?')) "&" else "?") + "client_id=$clientId").openConnection() as HttpURLConnection
+        val c = URL((AccountsTest.base?.plus("/simkl") ?: "https://api.simkl.com") + path + (if (path.contains('?')) "&" else "?") +
+            "client_id=$clientId&app-name=glassio&app-version=${BuildConfig.VERSION_NAME}").openConnection() as HttpURLConnection
         c.connectTimeout = 8000; c.readTimeout = 15000; c.requestMethod = method
+        c.setRequestProperty("User-Agent", "Glassio/" + BuildConfig.VERSION_NAME)
         c.setRequestProperty("Content-Type", "application/json")
         c.setRequestProperty("simkl-api-key", clientId)
         if (token.isNotBlank()) c.setRequestProperty("Authorization", "Bearer $token")
         try {
             if (body != null) { c.doOutput = true; c.outputStream.use { it.write(body.toString().toByteArray()) } }
             val code = c.responseCode
-            if (code == 429) {
+            // (412 with an account: asked too often for a while.)
+            if (code == 429 || code == 412 && token.isNotBlank()) {
                 val t = runCatching { c.errorStream?.bufferedReader()?.use { it.readText() } }.getOrNull().orEmpty()
-                block(daily = t.contains("user_limit") || t.contains("daily"))
+                val seconds = c.getHeaderField("Retry-After")?.trim()?.toLongOrNull()
+                // ("rate_limit": two requests too close to each other, over in a second.)
+                if (t.contains("rate_limit") && !again) { Thread.sleep((seconds ?: 1L).coerceIn(1L, 10L) * 1000 + 200); return send(method, path, body, retried, again = true) }
+                block(daily = t.contains("limit_exceeded") || t.contains("user_limit") || t.contains("daily"), seconds)
                 Glog.w("Simkl: $lastError")
                 return code to t
             }
@@ -174,6 +187,7 @@ class Simkl(ctx: Context) {
     }
 
     private fun fetchUser() {
+        sp.edit().putLong("since", System.currentTimeMillis()).apply()
         runCatching { JSONObject(call("POST", "/users/settings").second).optJSONObject("user")?.optString("name") }.getOrNull()
             ?.takeIf { it.isNotBlank() }?.let { sp.edit().putString("user", it).apply() }
     }
@@ -195,33 +209,35 @@ class Simkl(ctx: Context) {
             val at = runCatching { java.time.Instant.parse(o.optString("paused_at")).toEpochMilli() }.getOrDefault(0L)
             Paused(o.optLong("id"), imdb, ep?.optInt("season") ?: 0, ep?.optInt("episode", ep.optInt("number")) ?: 0, o.optDouble("progress", 0.0).toInt(), at)
         }.also { playbackCache = it; playbackAct = act }
-    }.getOrElse { Glog.w("Simkl playback", it); if (!limited) lastError = it.message ?: ""; null }
+    }.getOrElse { Glog.w("Simkl playback", it); if (!limited) lastError = it.why ?: ""; null }
 
     fun removePlayback(id: Long): Boolean = runCatching { call("DELETE", "/sync/playback/$id").first in 200..299 }.getOrDefault(false)
 
-    data class Item(val imdb: String, val type: String, val name: String, val poster: String)
+    /** [stays]: Glassio leaves it in the list (see [setPlanToWatch]). */
+    data class Item(val imdb: String, val type: String, val name: String, val poster: String, val stays: Boolean)
+
+    /**
+     * A title planned there, or rated by the person ([rating], 0 for none). [kind]: the list it is sent back in. [seen]: when
+     * it was last watched, "" for never; [whole]: to its end. [imdb] can be missing (much of the anime), or be that of another too
+     * (the parts of one).
+     */
+    internal class Row(val simkl: Long, val imdb: String, val kind: String, val type: String, val name: String, val poster: String,
+                       val planned: Boolean, val rating: Int, val seen: String, val whole: Boolean) {
+        /** Rated and never watched: there is no list to move it to, and taken out of this one it loses the rating for good. */
+        val stays: Boolean get() = planned && rating > 0 && seen.isBlank()
+    }
+
+    private fun rows(): List<Row> {
+        val act = activity()
+        planCache?.let { if (act != null && act == planAct) return it }
+        val (c, t) = call("GET", "/sync/all-items")
+        check(c in 200..299) { "Simkl answered HTTP $c" }
+        return rowsIn(t).also { planCache = it; planAct = act }
+    }
 
     /** "Plan to watch" (movies and shows). */
     fun planToWatch(): List<Item>? = runCatching {
-        val act = activity()
-        planCache?.let { if (act != null && act == planAct) return@runCatching it }
-        val (c, t) = call("GET", "/sync/all-items/?extended=full")
-        check(c in 200..299) { "Simkl answered HTTP $c" }
-        val o = JSONObject(t)
-        val out = ArrayList<Item>()
-        for ((k, type) in listOf("movies" to "movie", "shows" to "series", "anime" to "series")) {
-            val a = o.optJSONArray(k) ?: continue
-            for (i in 0 until a.length()) {
-                val e = a.optJSONObject(i) ?: continue
-                if (e.optString("status") != "plantowatch") continue
-                val m = e.optJSONObject(if (type == "movie") "movie" else "show") ?: continue
-                val imdb = m.optJSONObject("ids")?.optString("imdb").orEmpty()
-                if (!imdb.startsWith("tt")) continue
-                val poster = m.optString("poster").takeIf { it.isNotBlank() }?.let { "https://wsrv.nl/?url=https://simkl.in/posters/${it}_m.jpg" }.orEmpty()
-                out += Item(imdb, type, m.optString("title"), poster)
-            }
-        }
-        out.also { planCache = it; planAct = act }
+        rows().filter { it.planned && it.imdb.startsWith("tt") }.groupBy { it.imdb }.map { (imdb, l) -> l[0].let { Item(imdb, it.type, it.name, it.poster, l.any { r -> r.stays }) } }
     }.getOrElse { Glog.w("Simkl list", it); null }
 
     /** Puts a paused position on Simkl (its Continue Watching). */
@@ -234,18 +250,83 @@ class Simkl(ctx: Context) {
         c in 200..299 || c == 409
     }.getOrDefault(false)
 
-    /** "Like" on Simkl, which has no likes: a 10/10 rating (removed again when you unlike). */
-    fun setLiked(add: Boolean, imdb: String, type: String): Boolean = runCatching {
-        val key = if (type == "movie") "movies" else "shows"
-        val item = JSONObject().put("ids", JSONObject().put("imdb", imdb)).also { if (add) it.put("rating", 10) }
-        val body = JSONObject().put(key, JSONArray().put(item))
-        call("POST", if (add) "/sync/ratings" else "/sync/ratings/remove", body).first in 200..299
-    }.getOrDefault(false)
+    private fun change(path: String, body: JSONObject): Boolean = call("POST", path, body).first in 200..299
 
-    fun setPlanToWatch(add: Boolean, imdb: String, type: String): Boolean = runCatching {
-        val key = if (type == "movie") "movies" else "shows"
-        val item = JSONObject().put("ids", JSONObject().put("imdb", imdb)).apply { if (add) put("to", "plantowatch") }
-        val body = JSONObject().put(key, JSONArray().put(item))
-        call("POST", if (add) "/sync/add-to-list" else "/sync/history/remove", body).first in 200..299
-    }.getOrDefault(false)
+    /** [rows] by Simkl's own numbers: the very titles meant, whichever IMDb number they share or lack. */
+    private fun bodyOf(rows: List<Row>, more: JSONObject.(Row) -> Unit = {}) = JSONObject().apply {
+        for ((kind, l) in rows.groupBy { it.kind }) put(kind, JSONArray(l.map { r -> JSONObject().put("ids", JSONObject().put("simkl", r.simkl)).apply { more(r) } }))
+    }
+
+    /** Where each of [titles] (100 at most) is there, in the same order: "list" is null for one in none, and missing for one Simkl doesn't know. */
+    private fun whereAre(titles: List<HeroItem>): List<JSONObject> {
+        val (c, t) = call("POST", "/sync/watched", JSONArray(titles.map { JSONObject().put("ids", JSONObject().put("imdb", it.id)) }))
+        check(c in 200..299) { "Simkl answered HTTP $c" }
+        val r = JSONArray(t)
+        check(r.length() == titles.size) { "Simkl answered for ${r.length()} of ${titles.size} titles" }
+        return titles.indices.map { r.getJSONObject(it) }
+    }
+
+    /**
+     * "Like" on Simkl, which has no likes: a 10/10 rating, taken back when you unlike. A title the person rated themselves
+     * keeps that rating, whichever it is: a new one would write over it.
+     */
+    fun setLiked(add: Boolean, titles: List<HeroItem>): Boolean = runCatching {
+        val rated = rows().filter { it.rating > 0 }
+        titles.filter { t -> !add || rated.none { it.imdb == t.id } }.chunked(50).all { some ->
+            val at = whereAre(some).map { it.optLong("simkl", -1) }
+            fun of(i: Int) = rated.filter { it.imdb == some[i].id || it.simkl == at[i] }
+            if (add) some.filterIndexed { i, _ -> of(i).isEmpty() }.let { it.isEmpty() || change("/sync/ratings", titlesBody(it) { put("rating", 10) }) }
+            else some.indices.flatMap { of(it) }.filter { it.rating == 10 }.distinct().let { it.isEmpty() || change("/sync/ratings/remove", bodyOf(it)) }
+        }
+    }.getOrElse { Glog.w("Simkl like", it); false }
+
+    /**
+     * Adds titles to "Plan to watch", or takes them out of it; true when none of those to take out is in it any more.
+     *
+     * Added: only one that is in none of the lists there. One that is watched, or being watched, would be moved back to
+     * planned. Taken out: Simkl's only removal wipes the watched record with the title, and its rating for good, so one that
+     * was watched goes to where watched ones are instead (its date kept), and one only rated stays.
+     */
+    fun setPlanToWatch(add: Boolean, titles: List<HeroItem>): Boolean = runCatching {
+        if (add) return@runCatching titles.chunked(50).all { some ->
+            val at = whereAre(some)
+            some.filterIndexed { i, _ -> at[i].has("list") && at[i].isNull("list") }.let { it.isEmpty() || change("/sync/add-to-list", titlesBody(it) { put("to", "plantowatch") }) }
+        }
+        var planned = rows().filter { it.planned }
+        titles.chunked(50).map { some ->
+            val at = whereAre(some).filter { it.optString("list") == "plantowatch" }.map { it.getLong("simkl") }
+            // (Planned there, and not in the list as it was last read: it was added a moment ago.)
+            fun known() = at.all { n -> planned.any { it.simkl == n } }
+            if (!known()) { planAct = null; planned = rows().filter { it.planned } }
+            if (!known()) error("the list changed while it was read")
+            val these = planned.filter { r -> r.simkl in at || some.any { it.id == r.imdb } }
+            val (stay, go) = these.partition { it.stays }
+            val (seen, plain) = go.partition { it.seen.isNotBlank() }
+            if (stay.isNotEmpty()) Glog.i("Simkl: ${stay.size} titles stay planned, their rating there would go with them")
+            (seen.isEmpty() || change("/sync/add-to-list", bodyOf(seen) { r -> put("to", if (r.whole) "completed" else "watching"); if (r.kind == "movies") put("watched_at", r.seen) })) &&
+                (plain.isEmpty() || change("/sync/history/remove", bodyOf(plain))) && stay.isEmpty()
+        }.all { it }
+    }.getOrElse { Glog.w("Simkl plan to watch", it); false }
+
+    companion object {
+        /** The rows of /sync/all-items that Glassio needs. (App ids of before get "null" for an empty list.) */
+        internal fun rowsIn(text: String): List<Row> {
+            val o = if (text.isBlank() || text.trim() == "null") JSONObject() else JSONObject(text)
+            return listOf("movies" to "movie", "shows" to "series", "anime" to "series").flatMap { (k, type) ->
+                val a = o.optJSONArray(k) ?: JSONArray()
+                (0 until a.length()).mapNotNull { i ->
+                    val e = a.optJSONObject(i) ?: return@mapNotNull null
+                    val m = e.optJSONObject(if (type == "movie") "movie" else "show") ?: return@mapNotNull null
+                    val ids = m.optJSONObject("ids") ?: return@mapNotNull null
+                    val planned = e.optString("status") == "plantowatch"; val rating = e.optInt("user_rating")
+                    if (!planned && rating == 0) return@mapNotNull null
+                    // (An anime film is a film everywhere else.)
+                    Row(ids.optLong("simkl"), ids.optString("imdb"), if (type == "movie") "movies" else "shows", if (e.optString("anime_type") == "movie") "movie" else type,
+                        m.optString("title"), m.optString("poster").takeIf { it.isNotBlank() && !m.isNull("poster") }?.let { "https://wsrv.nl/?url=https://simkl.in/posters/${it}_m.jpg" }.orEmpty(),
+                        planned, rating, if (e.isNull("last_watched_at")) "" else e.optString("last_watched_at"),
+                        type == "movie" || e.optInt("total_episodes_count") in 1..e.optInt("watched_episodes_count"))
+                }
+            }
+        }
+    }
 }

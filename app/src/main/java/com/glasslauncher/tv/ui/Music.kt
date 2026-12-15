@@ -594,7 +594,7 @@ fun MusicIsland(app: GlassApp, s: Float, standIn: Boolean = false) {
                 val time by androidx.compose.runtime.produceState(clockText(st.clock24h), st.clock24h) { while (true) { value = clockText(st.clock24h); kotlinx.coroutines.delay(5_000) } }
                 val wx by app.weather.now.collectAsState()
                 val info = st.islandOpenInfo
-                val day = remember(time) { java.text.SimpleDateFormat("EEE d MMM", com.glasslauncher.tv.data.I18n.dateLocale).format(java.util.Date()) }
+                val day = remember(time) { com.glasslauncher.tv.data.I18n.date("EEE d MMM") }
                 val sky = wx?.let { w -> w.temp(st.weatherF) + (if (w.condition.isNotBlank()) " " + w.condition else "") }
                 val under = listOfNotNull(day, sky).joinToString("  ·  ")
                 val measure = androidx.compose.ui.text.rememberTextMeasurer()
@@ -1041,12 +1041,14 @@ private fun IslandName(name: String, ink: Color, k: Float, maxW: androidx.compos
         }
     }
     // (Material's Text with softWrap off: the name, a song's own words, is never translated.)
-    @Composable fun words(m: Modifier = Modifier) = androidx.compose.material3.Text(name, color = ink, fontSize = (size * k).sp, fontWeight = weight,
+    @Composable fun words(m: Modifier = Modifier) = androidx.compose.material3.Text(written(name), color = ink, fontSize = (size * k).sp, fontWeight = weight,
         maxLines = 1, softWrap = false, modifier = m)
-    Box(Modifier.widthIn(max = maxW).onSizeChanged { boxW = it.width }.clipToBounds()) {
-        Row(Modifier.wrapContentWidth(Alignment.Start, unbounded = true).graphicsLayer { translationX = -x.intValue.toFloat() }) {
-            words(Modifier.onSizeChanged { textW = it.width })
-            if (long) { Spacer(Modifier.width(with(density) { gap.toDp() })); words() }
+    Sliding(name) { to ->
+        Box(Modifier.widthIn(max = maxW).onSizeChanged { boxW = it.width }.clipToBounds()) {
+            Row(Modifier.wrapContentWidth(Alignment.Start, unbounded = true).graphicsLayer { translationX = to * x.intValue.toFloat() }) {
+                words(Modifier.onSizeChanged { textW = it.width })
+                if (long) { Spacer(Modifier.width(with(density) { gap.toDp() })); words() }
+            }
         }
     }
 }

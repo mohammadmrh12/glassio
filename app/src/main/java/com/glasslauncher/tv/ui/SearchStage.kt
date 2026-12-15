@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -217,7 +218,7 @@ internal fun SearchStage(app: GlassApp, s: Float, bottom: Float, leave: () -> Un
             }.orEmpty()
         }
         val jfTmdb = jfHits.mapNotNull { it.first.tmdb.ifBlank { null } }.toSet()
-        results = jfHits.map { it.second } + (got ?: emptyList()).filterNot { r -> r.id.removePrefix("tmdb:") in jfTmdb }; videos = emptyList(); songs = emptyList()
+        results = (jfHits.map { it.second } + (got ?: emptyList()).filterNot { r -> r.id.removePrefix("tmdb:") in jfTmdb }).distinctBy { it.key }; videos = emptyList(); songs = emptyList()
         tubePager[0] = tp; cloudPager[0] = cp; pages[0] = 1; busyMore.clear(); endMore.remove("titles"); endMore.remove("videos"); endMore.remove("music")
         runCatching { scroll.scrollTo(0) }
         videos = tube.await(); songs = cloud.await()
@@ -295,25 +296,12 @@ internal fun SearchStage(app: GlassApp, s: Float, bottom: Float, leave: () -> Un
     }
     fun close() { dialog = null; SearchUi.holdUntil = android.os.SystemClock.uptimeMillis() + 1500; scope.launch { delay(60); runCatching { (back[0] ?: SearchUi.entry).requestFocus() } } }
 
-    /** Stremio with its sources: the add-ons are asked, then the list (or the first that fits) goes to Stremio. */
-    fun sources(item: HeroItem) {
-        if (com.glasslauncher.tv.data.Store.PLAY) { NuvioLaunch.openIn(ctx, "stremio", item); return }
-        scope.launch {
-            note = "Asking the add-ons…"
-            SearchUi.holdUntil = android.os.SystemClock.uptimeMillis() + 20_000
-            val found = withContext(Dispatchers.IO) { runCatching { Search.sources(app.http, st, app.catalogs.allAddons(), item) }.onFailure { Glog.w("Search: sources", it) }.getOrDefault(emptyList()) }
-            note = ""
-            fun play(src: Search.Source) = Search.playInStremio(ctx, src, item)
-            when {
-                found.isEmpty() -> { toast(ctx, "No source fits: opening its page in Stremio"); NuvioLaunch.openIn(ctx, "stremio", item) }
-                st.stremioSources == "first" -> play(found.first())
-                // (On the menus' glass, like every list of the home screen: it reads the page under it.)
-                else -> dialog = PickDialog(item.name + "  ·  Stremio", "", found.take(40).map { src ->
-                    PickRow(listOfNotNull(when { src.quality >= 2160 -> "4K"; src.quality > 0 -> "${src.quality}p"; else -> null }, src.bytes.takeIf { it > 0 }?.let { Search.sizeText(it) },
-                        "HDR".takeIf { src.hdr }, "CAM".takeIf { src.cam }, "P2P".takeIf { src.p2p }).joinToString("  ·  ").ifBlank { "Source" }, src.addonName, { "" }) { close(); play(src) }
-                }, st.menuStyle)
-            }
-        }
+    /** Stremio or Stremio Origin ([to]) with its sources: the sheet with them all, or the best one at once. */
+    fun sources(item: HeroItem, to: String) {
+        if (com.glasslauncher.tv.data.Store.PLAY) { NuvioLaunch.openIn(ctx, to, item); return }
+        if (st.stremioSources != "first") { dialog = SourcesDialog(item, Search.videoId(item) ?: item.id, to); return }
+        SearchUi.holdUntil = android.os.SystemClock.uptimeMillis() + 20_000
+        if (!com.glasslauncher.tv.data.BestSource.start(ctx, st, item, to)) NuvioLaunch.openIn(ctx, to, item)
     }
 
     /** OK on a title: where it can be watched. */
@@ -332,7 +320,7 @@ internal fun SearchStage(app: GlassApp, s: Float, bottom: Float, leave: () -> Un
             return
         }
         if (found.id.startsWith("jf:")) {
-            if (!com.glasslauncher.tv.data.Jellyfin.open(ctx, found.id.removePrefix("jf:"))) toast(ctx, "Install the Jellyfin app to open ${found.name}")
+            if (!com.glasslauncher.tv.data.Jellyfin.open(ctx, found.id.removePrefix("jf:"))) toast(ctx, com.glasslauncher.tv.data.I18n.say("Install the Jellyfin app to open {n}", found.name))
             return
         }
         scope.launch {
@@ -341,11 +329,11 @@ internal fun SearchStage(app: GlassApp, s: Float, bottom: Float, leave: () -> Un
             val got = withContext(Dispatchers.IO) { runCatching { Search.resolve(app.http, st, found) } }
             if (got.isFailure) { note = ""; toast(ctx, "The search didn't answer"); return@launch }
             val item = got.getOrNull()
-            if (item == null) { note = ""; toast(ctx, "${found.name} can't be opened: it has no IMDb number"); return@launch }
+            if (item == null) { note = ""; toast(ctx, com.glasslauncher.tv.data.I18n.say("{n} can't be opened: it has no IMDb number", found.name)); return@launch }
             // (Interruptible: the places are blocking requests, a plain timeout around them never stopped them.)
-            val places = withTimeoutOrNull(6000) { kotlinx.coroutines.runInterruptible(Dispatchers.IO) { runCatching { Search.places(ctx, st, item) { sources(it) } }.onFailure { Glog.w("Search: places", it) }.getOrNull() } } ?: emptyList()
+            val places = withTimeoutOrNull(6000) { kotlinx.coroutines.runInterruptible(Dispatchers.IO) { runCatching { Search.places(ctx, st, item) { i, to -> sources(i, to) } }.onFailure { Glog.w("Search: places", it) }.getOrNull() } } ?: emptyList()
             note = ""
-            if (places.isEmpty()) { toast(ctx, "No app here can open ${item.name}"); return@launch }
+            if (places.isEmpty()) { toast(ctx, com.glasslauncher.tv.data.I18n.say("No app here can open {n}", item.name)); return@launch }
             // OK straight into a place: the first of the list, or the one app chosen (the list when that app can't open this title).
             // A held OK: always the list.
             if (!list) when (st.searchOk) {
@@ -353,7 +341,9 @@ internal fun SearchStage(app: GlassApp, s: Float, bottom: Float, leave: () -> Un
                 "list" -> {}
                 else -> places.firstOrNull { it.key == st.searchOk }?.let { it.open(); return@launch }
             }
-            val rows = places.map { p -> PickRow(if (!p.service && p.key != "stremio" && st.searchNuvioPlay) I18n.tr("Play in") + " " + p.label else p.label, "", { if (p.sources) "›" else "" }) { close(); p.open() } }.toMutableList()
+            val rows = places.map { p -> PickRow(if (!p.service && p.key != "stremio" && !p.sources && st.searchNuvioPlay) I18n.tr("Play in") + " " + p.label else p.label, "", { if (p.sources) "›" else "" }) { close(); p.open() } }.toMutableList()
+            // (All of them to choose one by hand, whatever Stremio's own row does; a series' by the episode it is at, or its first.)
+            if (places.none { it.sources } && com.glasslauncher.tv.data.BestSource.canChoose(ctx)) Search.startId(item)?.let { id -> rows += PickRow("Sources", "", { "›" }) { dialog = SourcesDialog(item, id) } }
             if (!app.library.has(item.key)) rows += PickRow("Save to the Library", "", { "" }) { app.library.toggle(item); toast(ctx, I18n.tr("Saved") + " · ${item.name}"); close() }
             dialog = PickDialog(item.name, listOf(item.year, I18n.tr(if (item.type == "movie") "Film" else "Series")).filter { it.isNotBlank() }.joinToString("  ·  "), rows, st.menuStyle)
         }
@@ -608,16 +598,20 @@ internal fun SearchStage(app: GlassApp, s: Float, bottom: Float, leave: () -> Un
                         }
                     }
                     val titlesRow: @Composable (Int) -> Unit = { pos -> if (titles.isNotEmpty() && built >= pos) {
-                        heading(if (idle) "Popular this week" else "Films and series")
+                        var sel by remember(asked, idle) { mutableIntStateOf(0) }
+                        var here by remember { mutableStateOf(false) }
+                        Box {
+                            heading(if (idle) "Popular this week" else "Films and series")
+                            if (here && st.searchInfo) titles.getOrNull(sel)?.let { item -> androidx.compose.runtime.key(item.key) { PickedFacts(app, item, s, Modifier.matchParentSize().padding(start = side + (110 * s).dp, end = side)) } }
+                        }
                         run {
                             val list = rememberLazyListState()
                             // (Kept while the row grows at its end: made again with every new page, the selection's
                             // place was forgotten.)
                             val reqs = remember(asked, idle) { ArrayList<FocusRequester>() }
                             reqs.growTo(titles.size)
-                            var sel by remember(asked, idle) { mutableIntStateOf(0) }
                             Glided(list) { g -> LazyRow(state = list, horizontalArrangement = Arrangement.spacedBy((14 * s).dp), contentPadding = PaddingValues(start = side, end = side, top = (10 * s).dp, bottom = (10 * s).dp),
-                                modifier = Modifier.fillMaxWidth().focusRequester(entry("titles")).focusProperties { enter = { reqs.getOrNull(sel.coerceAtMost(reqs.lastIndex)) ?: FocusRequester.Default } }
+                                modifier = Modifier.fillMaxWidth().onFocusChanged { here = it.hasFocus }.focusRequester(entry("titles")).focusProperties { enter = { reqs.getOrNull(sel.coerceAtMost(reqs.lastIndex)) ?: FocusRequester.Default } }
                                     .rowKeys("titles", { sel }, { titles.lastIndex }, g).focusGroup()) {
                                 itemsIndexed(titles, key = { _, it -> it.key }) { i, item ->
                                     val cw = progress[Search.nameKey(item.type, item.name)]
@@ -695,6 +689,33 @@ internal fun SearchStage(app: GlassApp, s: Float, bottom: Float, leave: () -> Un
     DialogHost(dialog) { close() }
 }
 
+/**
+ * The title selected in the search, as the carousel tells of one (his ask 2026-12-15): its line of facts and its best source's
+ * badges, at the end of its row's heading. Asked for once the selection has rested on it.
+ */
+@Composable
+private fun PickedFacts(app: GlassApp, item: HeroItem, s: Float, modifier: Modifier) {
+    val st = app.settings
+    // (With its IMDb number, which the scores and the add-ons go by.)
+    val known by androidx.compose.runtime.produceState<HeroItem?>(null) {
+        delay(350)
+        value = withContext(Dispatchers.IO) { runCatching { Search.resolve(app.http, st, item) }.getOrNull() } ?: item
+        if (st.srcBadges) { delay(350); value?.let { com.glasslauncher.tv.data.BestSource.facts(app, it) } }
+    }
+    val a by animateFloatAsState(if (known == null) 0f else 1f, tween(220), label = "facts")
+    // (As high as the heading: what is higher stands over it, and moves nothing.)
+    Row(modifier.graphicsLayer { alpha = a }.wrapContentHeight(Alignment.Bottom, unbounded = true), horizontalArrangement = Arrangement.spacedBy((12 * s).dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
+        known?.let { t ->
+            val extra by extraOf(app, t)
+            val plain = androidx.compose.material3.LocalTextStyle.current
+            CompositionLocalProvider(LocalPlainText provides plain, androidx.compose.material3.LocalTextStyle provides plain.copy(shadow = InkShadow)) {
+                Box(Modifier.weight(1f, fill = false)) { FactsLine(app, t, extra, s * 0.92f) }
+                if (st.srcBadges) SourceBadges(st, t, s * 0.92f)
+            }
+        }
+    }
+}
+
 /** An app's own icon, small and rounded. */
 @Composable
 private fun AppBadge(pkg: String, s: Float, size: Float) {
@@ -736,7 +757,7 @@ private fun SlidingName(name: String, s: Float, selected: Boolean, k: () -> Floa
     if (!long || done) {
         // (Measured here too while selected: whether it is too long is known from this very text.)
         Box(Modifier.unzoomed(k).fillMaxWidth().onSizeChanged { boxW = it.width }) {
-            if (selected && !done) androidx.compose.material3.Text(name, fontSize = (9.5f * s).sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
+            if (selected && !done) androidx.compose.material3.Text(written(name), fontSize = (9.5f * s).sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
                 modifier = Modifier.wrapContentWidth(Alignment.Start, unbounded = true).onSizeChanged { textW = it.width }.graphicsLayer { alpha = 0f })
             Plain(name, color = Color.White, fontSize = (9.5f * s).sp, fontWeight = FontWeight.Bold, style = androidx.compose.material3.LocalTextStyle.current.copy(shadow = InkShadow), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
         }
@@ -758,11 +779,13 @@ private fun SlidingName(name: String, s: Float, selected: Boolean, k: () -> Floa
         }
         delay(1200); done = true
     }
-    @Composable fun words() = androidx.compose.material3.Text(name, color = Color.White, fontSize = (9.5f * s).sp, fontWeight = FontWeight.Bold, style = androidx.compose.material3.LocalTextStyle.current.copy(shadow = InkShadow),
+    @Composable fun words() = androidx.compose.material3.Text(written(name), color = Color.White, fontSize = (9.5f * s).sp, fontWeight = FontWeight.Bold, style = androidx.compose.material3.LocalTextStyle.current.copy(shadow = InkShadow),
         maxLines = 1, softWrap = false)
-    Box(Modifier.unzoomed(k).fillMaxWidth().onSizeChanged { boxW = it.width }.clipToBounds()) {
-        Row(Modifier.wrapContentWidth(Alignment.Start, unbounded = true).graphicsLayer { translationX = -x.intValue.toFloat() }) {
-            words(); Spacer(Modifier.width(with(LocalDensity.current) { gap.toDp() })); words()
+    Sliding(name) { to ->
+        Box(Modifier.unzoomed(k).fillMaxWidth().onSizeChanged { boxW = it.width }.clipToBounds()) {
+            Row(Modifier.wrapContentWidth(Alignment.Start, unbounded = true).graphicsLayer { translationX = to * x.intValue.toFloat() }) {
+                words(); Spacer(Modifier.width(with(LocalDensity.current) { gap.toDp() })); words()
+            }
         }
     }
 }

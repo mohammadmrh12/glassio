@@ -1,11 +1,19 @@
+Left out, no right answer from them: {n}	Descartados, sem resposta válida: {n}
+That profile uses the main profile's add-ons: a switch in Nuvio	Esse perfil usa os complementos do perfil principal: uma opção no Nuvio
+That profile uses the main profile's plugins: a switch in Nuvio	Esse perfil usa os plugins do perfil principal: uma opção no Nuvio
 1080p H.264 (plays everywhere)	1080p H.264 (roda em qualquer lugar)
 Aerial	Aéreo
 Apple aerial	Aéreos da Apple
+Clouds	Nuvens
+Fireplace	Lareira
 My video	Meu vídeo
 night city	cidade à noite
+Night city	Cidade à noite
 night sky	céu noturno
 Pexels video	Vídeo do Pexels
 Pixabay video	Vídeo do Pixabay
+Underwater	Fundo do mar
+Waterfall	Cachoeira
 Done in part:	Feito em parte:
 Glassio couldn't do that	O Glassio não conseguiu fazer isso
 The board is full: take a widget off first	O painel está cheio: remova um widget primeiro
@@ -19,6 +27,8 @@ Code saved	Código salvo
 Current code	Código atual
 New code · OK saves it	Novo código · OK salva
 Unlock {n}	Desbloquear {n}
+{n} is locked: Glassio asks for the code to open it (code: Settings → System)	{n} está bloqueado: o Glassio pede o código para abrir (código: Ajustes → Sistema)
+{n} unlocked	{n} desbloqueado
 Already signing an app in	Já está entrando num app
 Not installed	Não instalado
 Nuvio couldn't be reached	Não foi possível contatar o Nuvio
@@ -51,6 +61,35 @@ Moves: every setting (theme, dock order and hidden apps, icon pack, channels, mu
 Not a Glassio backup	Não é um backup do Glassio
 Restoring replaces everything on this TV (nothing is merged). Both TVs then share the same sign-ins: a service may sign one of them out (sign in again there if it does). A remote's button mapping may need setting again for another remote. Keep the file private: it holds your sign-ins.	A restauração substitui tudo nesta TV (nada é mesclado). As duas TVs passam a compartilhar os mesmos logins: um serviço pode desconectar uma delas (nesse caso, entre de novo nela). O mapeamento dos botões pode precisar ser refeito para outro controle. Mantenha o arquivo em sigilo: ele contém seus logins.
 No backup on the TV yet	Ainda não há backup na TV
+Minimal	Minimalista
+Add-on	Complemento
+Badge look	Aparência do selo
+Beside the platforms	Ao lado das plataformas
+Black	Preto
+Capsule	Cápsula
+Colours	Em cores
+From a link…	De um link…
+Glass	Vidro
+HDR and Dolby Vision	HDR e Dolby Vision
+Opens its page	Abre a página
+Outline	Contorno
+Plain text	Só texto
+Resolution	Resolução
+Right above Play	Logo acima de Reproduzir
+Rounded	Arredondados
+See-through	Transparente
+See-through has no plate behind the words	Transparente não tem fundo atrás das palavras
+Size	Tamanho
+Sound (Atmos, DTS:X)	Som (Atmos, DTS:X)
+Square	Quadrado
+Starts the app's own pick	Inicia a que o próprio app escolher
+Under the year and genre	Sob o ano e o gênero
+Use an https:// link	Use um link https://
+White	Branco
+You choose the source	Você escolhe a fonte
+No source fits: opening its page in {n}	Nenhuma fonte serve: abrindo a página no {n}
+None of your add-ons gives sources	Nenhum dos seus complementos fornece fontes
+The add-ons didn't answer	Os complementos não responderam
 Bluetooth isn't on	O Bluetooth não está ligado
 Needs TV access (ADB): Glassio settings → System	Precisa do acesso à TV (ADB): ajustes do Glassio → Sistema
 Can't reach	Sem conexão
@@ -76,6 +115,8 @@ Allow access to all device logs?	Permitir acesso a todos os registros do disposi
 Allow USB debugging	Permitir depuração USB
 Go to … and enter CODE	Acesse … e digite o CÓDIGO
 Trakt connected	Trakt conectado
+Trakt connected as {n}	Trakt conectado como {n}
+Trakt: {n}. Try again	Trakt: {n}. Tente de novo
 A copy of the background video never came back	Uma cópia do vídeo de fundo nunca voltou
 glass copies of the video	cópias de vidro do vídeo
 YouTube doesn't give this video to other apps (videos made for children are like that)	O YouTube não fornece este vídeo a outros apps (vídeos feitos para crianças são assim)
@@ -172,12 +213,11 @@ Works out personalised ads on the TV	Calcula anúncios personalizados na TV
 Xiaomi analytics	Análises da Xiaomi
 Home button service	Serviço do botão Home
 TV access	Acesso à TV
-(TV access)	(acesso à TV)
 1 row	1 linha
 Always	Sempre
 and enter	e digite
 Automatic ·	Automático ·
-Button	Botão
+Button {n}	Botão {n}
 Cancel	Cancelar
 Close	Fechar
 Couldn't send it. Check the internet and try again	Não foi possível enviar. Verifique a internet e tente de novo
@@ -185,7 +225,6 @@ Done	Pronto
 e.g. a smaller dock and red glass · living room lights at 30 % · a heist film in space	ex.: dock menor e vidro vermelho · luzes da sala em 30 % · um filme de assalto no espaço
 e.g. calm autumn colours with a big white clock	ex.: cores de outono calmas com um relógio branco grande
 Get the key	Obter a chave
-Gift card code	Código do vale-presente
 Glassio uses Android's Accessibility API for two things: to notice the buttons of your remote, and to know which app is in front (its name only). That is how the Home button opens Glassio instead of the TV's own home screen, the remote buttons you choose do what you set, Recent apps lists the apps you used, Glassio comes back when you leave an app it opened, it waits while the TV asks you to allow USB debugging, and a camera, the doorbell, your widgets or an alert can show over another app.\n\nThe service does not read what is on the screen, does not read what you type, and collects or shares nothing: what it notices stays on this TV. It only works after you turn it on yourself in the TV's Accessibility settings, and you can turn it off there at any time.	O Glassio usa a API de Acessibilidade do Android para duas coisas: perceber os botões do seu controle e saber qual app está na frente (apenas o nome). É assim que o botão Home abre o Glassio em vez da tela inicial da própria TV, os botões do controle que você escolhe fazem o que você definiu, Apps recentes lista os apps que você usou, o Glassio volta quando você sai de um app que ele abriu, ele espera enquanto a TV pede para permitir a depuração USB, e uma câmera, a campainha, seus widgets ou um alerta podem aparecer sobre outro app.\n\nO serviço não lê o que está na tela, não lê o que você digita e não coleta nem compartilha nada: o que ele percebe fica nesta TV. Ele só funciona depois que você mesmo o ativa nos ajustes de Acessibilidade da TV, e você pode desativá-lo lá a qualquer momento.
 Glassio uses the AccessibilityService API	O Glassio usa a API AccessibilityService
 In the carousel's place	No lugar do carrossel
@@ -197,7 +236,7 @@ Its rows	Suas linhas
 Make it	Criar
 Never	Nunca
 New question	Nova pergunta
-No catalogs yet: add an add-on in Settings → Catalogs	Ainda não há catálogos: adicione um complemento em Ajustes → Catálogos
+No catalogs yet: add an add-on in Settings → Catalogs & add-ons	Ainda não há catálogos: adicione um complemento em Ajustes → Catálogos e complementos
 Not now	Agora não
 Not set	Não definido
 Nothing	Nada
@@ -234,10 +273,8 @@ Type the code first	Digite o código primeiro
 Undo	Desfazer
 Up: read it all	Para cima: ler tudo
 Wi-Fi for guests	Wi-Fi para convidados
-With a PlayStation gift card (PSN, US store). Type its 12-character code: it goes straight to me, nobody else sees it. Thank you!	Com um vale-presente PlayStation (PSN, loja dos EUA). Digite o código de 12 caracteres: ele vem direto para mim, ninguém mais vê. Obrigado!
 Your name or a message (optional)	Seu nome ou uma mensagem (opcional)
 ▲ ▼ move it · OK puts it down	▲ ▼ move · OK solta
-Black	Preto
 black on white	preto no branco
 Blue	Azul
 Brown	Marrom
@@ -259,7 +296,6 @@ Purple	Roxo
 Rose	Rosé
 Sky	Azul-celeste
 Teal	Verde-azulado
-White	Branco
 With the picture behind	Com a imagem de fundo
 With the theme	Com o tema
 Yellow	Amarelo
@@ -277,42 +313,28 @@ Play / Pause	Reproduzir / Pausar
 Power	Ligar/Desligar
 Volume down	Diminuir volume
 Volume up	Aumentar volume
-In Home Assistant as	No Home Assistant como
+In Home Assistant as {n}	No Home Assistant como {n}
 Not registered	Não registrado
-Playing	Reproduzindo
 Screen	Tela
 Above the horizon	Acima do horizonte
-Add the Home Assistant link and token first: Settings → Smart home → Doorbell → Home Assistant link	Adicione primeiro o link e o token do Home Assistant: Ajustes → Casa inteligente → Campainha → Link do Home Assistant
 Alarms	Alarmes
-At home	Em casa
 Automations	Automações
-Away	Ausente
 Below the horizon	Abaixo do horizonte
 Choices	Opções
 Climate	Climatização
-Closed	Fechado
-Closing	Fechando
 Connecting again…	Conectando de novo…
 Covers & blinds	Persianas e cortinas
-Detected	Detectado
-Disconnected	Desconectado
 Events	Eventos
 Fans	Ventiladores
-Front door	Porta da frente
-Going back	Voltando
 Humidifiers	Umidificadores
-Idle	Inativo
-Locked	Trancado
-Locking	Trancando
+Link Home Assistant first (Settings → Smart home)	Vincule o Home Assistant primeiro (Ajustes → Casa inteligente)
 Locks	Fechaduras
 Media players	Reprodutores de mídia
-Motion	Movimento
 No lights in this room	Nenhuma luz neste cômodo
 Not available	Indisponível
 Not connected	Não conectado
 Numbers	Números
 OK runs it	OK executa
-Opening	Abrindo
 People	Pessoas
 Sensors	Sensores
 Sensors (on / off)	Sensores (ligado / desligado)
@@ -321,20 +343,19 @@ Still reading the room	Ainda lendo o cômodo
 Switches	Interruptores
 That isn't a Home Assistant link	Isso não é um link do Home Assistant
 Toggles	Alternadores
-Unlocked	Destrancado
-Unlocking	Destrancando
 Unlocking asks first: hold OK on its widget, or use its options	Destrancar pede confirmação: segure OK no widget ou use as opções dele
 Vacuums	Aspiradores
 Valves	Válvulas
 Water heaters	Aquecedores de água
 Wrong token	Token incorreto
+Found {n}: scan the code with your phone and sign in	{n} encontrado: escaneie o código com o celular e entre na conta
 Glassio is linked	O Glassio está vinculado
 Home Assistant refused the session	O Home Assistant recusou a sessão
 Linking…	Vinculando…
 Looking for Home Assistant on your network…	Procurando o Home Assistant na sua rede…
-Not linked:	Não vinculado:
 Scan the code with your phone and sign in to Home Assistant	Escaneie o código com o celular e entre no Home Assistant
 Scan the code with your phone: it will ask for Home Assistant's address, then to sign in	Escaneie o código com o celular: ele pedirá o endereço do Home Assistant e depois o login
+Scan the TV's code again	Leia de novo o código da TV
 Sign in to Home Assistant on your phone…	Entre no Home Assistant pelo celular…
 This code has expired	Este código expirou
 Where is Home Assistant?	Onde está o Home Assistant?
@@ -353,6 +374,7 @@ Back to normal after safe mode	De volta ao normal após o modo de segurança
 Background work	Trabalho em segundo plano
 Caches emptied	Caches esvaziados
 Connect again	Conectar de novo
+Custom with large caches	Personalizado, com caches grandes
 Developer options or USB debugging are off on the TV	As opções do desenvolvedor ou a depuração USB estão desativadas na TV
 Empty Glassio's caches	Esvaziar os caches do Glassio
 Frames while moving, by screen:	Quadros em movimento, por tela:
@@ -365,6 +387,7 @@ GPU hang	Travamento da GPU
 Its page is up	A página está no ar
 Its page should always be up and isn't	A página deveria estar sempre no ar e não está
 Make Glassio the home app	Tornar o Glassio o app inicial
+More pictures kept ready than it can hold, and Glassio may stop answering	Há mais imagens prontas do que ela comporta, e o Glassio pode parar de responder
 Never used yet	Nunca usado ainda
 No errors	Sem erros
 No network	Sem rede
@@ -374,6 +397,7 @@ Notification access (music)	Acesso às notificações (música)
 Off: Home opens the TV's own home. Turn it on in Settings → System if you want it	Desligado: o Home abre a tela inicial da própria TV. Ligue em Ajustes → Sistema se quiser
 On and running	Ligado e funcionando
 Open the TV's page	Abrir a página da TV
+Performance is on {n}	Desempenho: {n}
 Recent apps, the TV's inputs, buttons the TV keeps for itself, Close the app in front, CPU in the menu, starting Glassio's own compile	Apps recentes, as entradas da TV, botões que a TV guarda para si, Fechar o app na tela, CPU no menu, iniciar a compilação do próprio Glassio
 Recommended for this TV is on	Recomendado para esta TV está ativado
 Safe mode: Glassio closed twice right after starting	Modo de segurança: o Glassio fechou duas vezes logo após iniciar
@@ -392,6 +416,8 @@ The TV is low on memory	A TV está com pouca memória
 The TV's graphics stalled over the video: the glass over it is now See-through (Settings → Background & screensaver → Glass over the video)	Os gráficos da TV travaram sobre o vídeo: o vidro sobre ele agora é Transparente (Ajustes → Plano de fundo e protetor de tela → Vidro sobre o vídeo)
 The TV's graphics stalled over the video: the glass over it is now See-through (Settings → System → Health)	Os gráficos da TV travaram sobre o vídeo: o vidro sobre ele agora é Transparente (Ajustes → Sistema → Saúde)
 The TV's page is open	A página da TV está aberta
+The videos are 4K	Os vídeos são em 4K
+This TV has {n} of memory	Esta TV tem {n} de memória
 TV access works	O acesso à TV funciona
 TV's screensaver	Protetor de tela da TV
 Undone:	Desfeito:
@@ -409,21 +435,19 @@ Music apps	Apps de música
 Next up	A seguir
 No music app on this TV	Nenhum app de música nesta TV
 No other pictures for {n} (add a TMDB token for more)	Sem outras imagens para {n} (adicione um token do TMDB para ter mais)
-No photo on screen yet	Ainda não há foto na tela
 No trailer for {n}	Sem trailer para {n}
 One moment: the title is still being looked up	Um momento: o título ainda está sendo buscado
 Open Catalogs	Abrir Catálogos
 Open Settings → Catalogs & add-ons to connect Nuvio and fill the carousel.	Abra Ajustes → Catálogos e complementos para conectar o Nuvio e preencher o carrossel.
 Play	Reproduzir
 Series	Série
+Sources	Fontes
 Stop trailer	Parar trailer
-Taken out of your favourite photos	Tirada das suas fotos favoritas
 This plugin has no settings screen	Este plugin não tem tela de ajustes
 Watched	Assistido
 Watching	Assistindo
 {n}  (Settings → Carousel → Hidden titles)	{n}  (Ajustes → Carrossel → Títulos ocultos)
 {n} Seasons	{n} temporadas
-Add a camera first: Glassio settings → Cameras	Adicione uma câmera primeiro: ajustes do Glassio → Câmeras
 Don't show it again	Não mostrar de novo
 Keep this video	Manter este vídeo
 Loop this video	Repetir este vídeo
@@ -474,6 +498,9 @@ No music app on this TV (Spotify, SoundCloud, Apple Music…)	Nenhum app de mús
 OK plays where {n} left off	OK toca de onde {n} parou
 Paused  ·	Pausado  ·
 Playing  ·	Reproduzindo  ·
+Can't reach the server	Não foi possível acessar o servidor
+No answer from the server	O servidor não respondeu
+The answer couldn't be read	Não foi possível ler a resposta
 Along the strip (left → top → right)	Ao longo da faixa (esquerda → topo → direita)
 Centre	Centro
 Its place in the entertainment area, else one of the picture's colours	Sua posição na área de entretenimento; senão, uma das cores da imagem
@@ -516,6 +543,9 @@ Suggested	Sugeridos
 This pack has no icons.	Este pacote não tem ícones.
 Up to date	Atualizado
 Update	Atualizar
+{n} installed: pick it on the left	{n} instalado: escolha-o à esquerda
+{n} is up to date	{n} está atualizado
+{n} updated	{n} atualizado
 Image is too large	A imagem é grande demais
 The file is not a valid image	O arquivo não é uma imagem válida
 No picture on this input yet	Ainda não há imagem nesta entrada
@@ -539,8 +569,11 @@ Retro pixels	Pixels retrô
 retro, CRT TV, 3D flips	retrô, TV de tubo, giros 3D
 Slow	Lento
 Zoom in	Aproximar
+Nuvio connected as {n}	Nuvio conectado como {n}
+Nuvio: {n}. Try again	Nuvio: {n}. Tente de novo
 Ask before removing	Perguntar antes de remover
 Continue Watching	Continuar assistindo
+It stays on Simkl: its rating there would be deleted with it	Fica no Simkl: a nota dele lá seria apagada junto
 Jellyfin · Favourites	Jellyfin · Favoritos
 Library	Biblioteca
 Nothing here yet. On the home screen, press + next to Play to save a title.	Nada aqui ainda. Na tela inicial, pressione + ao lado de Reproduzir para salvar um título.
@@ -553,12 +586,14 @@ Open in {n}	Abrir em {n}
 Remove	Remover
 Remove “{n}”?	Remover “{n}”?
 Removed from Continue Watching	Removido de Continuar assistindo
+Removed from Continue Watching and {n}	Removido de Continuar assistindo e de {n}
 Removed from Jellyfin's favourites	Removido dos favoritos do Jellyfin
 Removed from Simkl	Removido do Simkl
 Removed from the Trakt watchlist	Removido da lista de interesse do Trakt
 Removed from your Nuvio library	Removido da sua biblioteca do Nuvio
 Save to the Library	Salvar na Biblioteca
 Saved	Salvo
+Saved titles	Salvos
 Simkl · Plan to watch	Simkl · Planejo assistir
 Trakt watchlist	Lista de interesse do Trakt
 Allow USB debugging?	Permitir depuração USB?
@@ -574,6 +609,7 @@ Egypt	Egito
 England	Inglaterra
 France	França
 Germany	Alemanha
+Goal! {n}	Gol! {n}
 Half-time	Intervalo
 Indian Premier League (cricket)	Indian Premier League (críquete)
 Iraq	Iraque
@@ -592,9 +628,11 @@ Turkey	Turquia
 United-Arab-Emirates	Emirados Árabes Unidos
 World	Mundo
 World Cup	Copa do Mundo
+Back: done	Voltar: pronto
 Can't reach this camera's controls (ONVIF)	Não foi possível acessar os controles desta câmera (ONVIF)
+Checking the camera's controls…	Verificando os controles da câmera…
 No sound · hold OK: move it	Sem som · segure OK: mover
-PTZ · checking the camera…	PTZ · verificando a câmera…
+OK: move	OK: mover
 doesn't play	não reproduz
 has no session	não tem sessão
 Looking for the lyrics…	Procurando a letra…
@@ -607,7 +645,6 @@ the letters dance while the name moves	as letras tremem enquanto o nome se move
 This song again	Esta música de novo
 to its own receiver	para o seu próprio receptor
 Home Assistant has no such media folder	O Home Assistant não tem essa pasta de mídia
-Link Home Assistant first (Settings → Smart home)	Vincule o Home Assistant primeiro (Ajustes → Casa inteligente)
 No network folder yet: add one under Background & screensaver → Network folders	Nenhuma pasta de rede ainda: adicione uma em Plano de fundo e protetor de tela → Pastas de rede
 The folder's address must start with http	O endereço da pasta deve começar com http
 Business	Negócios
@@ -622,8 +659,8 @@ OK stops it	OK para-o
 Door	Porta
 Doorbell from Home Assistant	Campainha do Home Assistant
 Add the server's anon key (Supabase → Project Settings → API)	Adicione a chave anon do servidor (Supabase → Project Settings → API)
-Nuvio can't empty the whole list	O Nuvio não consegue esvaziar a lista inteira
 The code expired	O código expirou
+The code was cancelled	O código foi cancelado
 This server has no TV sign-in page: sign in with email instead	Este servidor não tem página de login para TV: entre com e-mail
 Install the Jellyfin app and sign in to open this title	Instale o app Jellyfin e entre para abrir este título
 Nuvio is not installed	O Nuvio não está instalado
@@ -640,13 +677,17 @@ High	Alta
 Add-ons & catalogs	Complementos e catálogos
 App lock & code	Bloqueio de app e código
 Cameras & doorbell	Câmeras e campainha
+Can't reach {n}	Não foi possível acessar {n}
+Can't reach {n} (asleep or off the network)	Não foi possível acessar {n} (em suspensão ou fora da rede)
 Can't reach…	Sem conexão…
+Changes waiting on {n}	Alterações pendentes: {n} tem novidades
 Channels & music	Canais e música
 Home screen & carousel	Tela inicial e carrossel
 Hue bridge	Hue Bridge
 Keys: TMDB, Unsplash, Home Assistant	Chaves: TMDB, Unsplash, Home Assistant
 Library & likes	Biblioteca e curtidas
 Look & theme	Aparência e tema
+The main TV	A TV principal
 Wrong or expired code	Código incorreto ou expirado
 Stops when you leave	Para quando você sai
 A .ttf or .otf file, used for all of Glassio's writing	Um arquivo .ttf ou .otf, usado em todo o texto do Glassio
@@ -661,23 +702,30 @@ Address	Endereço
 Address by name	Endereço pelo nome
 Addresses, names, links and keys were removed. It becomes a public issue.	Endereços, nomes, links e chaves foram removidos. Isso vira uma issue pública.
 All the videos (the collections and your videos), only your videos, or one video on a loop	Todos os vídeos (as coleções e seus vídeos), só seus vídeos ou um vídeo em loop
+Allow Glassio	Permitir o Glassio
 An mp4	Um mp4
 An mp4, or a YouTube video or playlist	Um mp4, ou um vídeo ou playlist do YouTube
 An rtsp:// or http(s):// stream	Um stream rtsp:// ou http(s)://
 Anon (public) key	Chave anon (pública)
 Another TV: download the backup here, open this page on the other TV and restore it there.	Outra TV: baixe o backup aqui, abra esta página na outra TV e restaure lá.
+Approve it there, then come back to this page	Aprove lá e volte para esta página
+Ask the TV	Perguntar à TV
 Bitcoin in dollars and its change today	Bitcoin em dólares e a variação de hoje
 Called when you open an app	Chamado quando você abre um app
 Cannot reach the TV	Não foi possível acessar a TV
 Cannot reach the TV. Is the page still open there?	Não foi possível acessar a TV. A página ainda está aberta lá?
 Catalogs, Library and Continue Watching	Catálogos, Biblioteca e Continuar assistindo
+Choose as many as you like: the screensaver then shows them one after another	Escolha quantas quiser: o protetor de tela mostra uma após a outra
 Client ID	ID do cliente
 Copy it to send this look to someone; paste one to use theirs (the look here is replaced)	Copie para enviar este visual a alguém; cole um para usar o de outra pessoa (o visual daqui é substituído)
 Copy the code below to share. To use another, replace it and save.	Copie o código abaixo para compartilhar. Para usar outro, substitua e salve.
 Delete from the TV	Apagar da TV
+Developer options	Opções do desenvolvedor
+Done. Look at your TV	Pronto. Olhe para a TV
 Doorbell words	Texto da campainha
 Download a backup	Baixar um backup
 Downloading {n}…	Baixando {n}…
+Downloads for five seconds	Baixa por cinco segundos
 Each app's icon, and whether it shows in the dock	O ícone de cada app e se ele aparece no dock
 Email	E-mail
 Empty address: the official server. The anon key is in Supabase → Project Settings → API. Without a TV sign-in page, sign in above with email and password.	Endereço vazio: o servidor oficial. A chave anon fica em Supabase → Project Settings → API. Sem página de login na TV, entre acima com e-mail e senha.
@@ -685,6 +733,7 @@ Empty if it has none	Vazio se não tiver
 Empty removes it.	Vazio remove.
 Every setting of this TV, as one file	Todos os ajustes desta TV, em um só arquivo
 Find in this list	Buscar nesta lista
+Fire TV doesn't let apps use its own ADB. Type these once on a computer connected to it with ADB	O Fire TV não permite que apps usem o próprio ADB. Digite isto uma vez em um computador conectado a ele com ADB
 For the weather in the menu and on the clock	Para o clima no menu e no relógio
 Free videos from pexels.com for your words: pexels.com/api → your key	Vídeos grátis do pexels.com para suas palavras: pexels.com/api → sua chave
 Free videos from pixabay.com for the same words: pixabay.com/api/docs → your key shows there once signed in	Vídeos grátis do pixabay.com para as mesmas palavras: pixabay.com/api/docs → sua chave aparece lá depois de entrar
@@ -693,6 +742,7 @@ Free. Sign in at pixabay.com, open the API page: your key is written there (unde
 Free. Sign in at simkl.com, make a new app (any name; Redirect URI: urn:ietf:wg:oauth:2.0:oob), then copy its Client ID.	Grátis. Entre no simkl.com, crie um app novo (qualquer nome; Redirect URI: urn:ietf:wg:oauth:2.0:oob) e copie o Client ID dele.
 Free. Sign in at themoviedb.org, open Settings → API (ask for a key once: Developer, any app name), then copy the long API Read Access Token (starts eyJ…), not the short API Key. Empty removes it.	Grátis. Entre no themoviedb.org, abra Configurações → API (peça uma chave uma vez: Developer, qualquer nome de app) e copie o longo API Read Access Token (começa com eyJ…), não a API Key curta. Vazio remove.
 Free. Sign in at unsplash.com, make a new application (accept the terms, any name), then copy its Access Key. Empty removes it.	Grátis. Entre no unsplash.com, crie um aplicativo novo (aceite os termos, qualquer nome) e copie a Access Key dele. Vazio remove.
+From a computer	De um computador
 From a link: used as it is, or saved on the TV	De um link: usado como está ou salvo na TV
 Get the key ↗	Obter a chave ↗
 Glassio watches the doorbell sensor itself	O Glassio monitora o sensor da campainha por conta própria
@@ -703,6 +753,7 @@ Library and Continue Watching	Biblioteca e Continuar assistindo
 Link and token	Link e token
 Links the screensaver and the background play with the collections	Links que o protetor de tela e o plano de fundo reproduzem junto com as coleções
 Logos, synopsis, ratings and backdrops	Logos, sinopse, avaliações e fundos
+Look and picture	Visual e imagem
 Looking for the TV by its name…	Procurando a TV pelo nome…
 mp3, m4a, ogg, flac or wav, saved on the TV	mp3, m4a, ogg, flac ou wav, salvos na TV
 Music on the screensaver	Música no protetor de tela
@@ -715,11 +766,16 @@ Nothing found for "{n}"	Nada encontrado para "{n}"
 Nothing is merged, and Glassio restarts. Icons you made, background pictures and TV access (ADB) stay as they are on this TV.	Nada é mesclado, e o Glassio reinicia. Ícones que você criou, imagens de fundo e o acesso à TV (ADB) ficam como estão nesta TV.
 Nothing saved on the TV yet.	Nada salvo na TV ainda.
 On the TV	Na TV
+One moment…	Um momento…
 Only for a self-hosted Nuvio backend. Changing it signs out	Só para um servidor Nuvio próprio. Alterar faz sair da conta
 Open on GitHub	Abrir no GitHub
+Open on the TV	Abrir na TV
 Open the issue	Abrir a issue
+Open {n}	Abrir {n}
+Opens Glassio from any app, and gives the remote's buttons their jobs	Abre o Glassio de qualquer app e dá funções aos botões do controle
 Own icon	Ícone próprio
 Own picture	Imagem própria
+Photos for the screensaver	Fotos para o protetor de tela
 Pictures and videos you uploaded or saved	Imagens e vídeos que você enviou ou salvou
 Remove this add-on	Remover este complemento
 Remove this video	Remover este vídeo
@@ -734,10 +790,12 @@ Saved on the TV	Salvo na TV
 Search every setting	Buscar em todos os ajustes
 Send a font from this phone	Enviar uma fonte deste celular
 Send music from this phone	Enviar música deste celular
+Sending photo {n}	Enviando a foto {n}
 Sent	Enviado
 Sent to Stremio only. The password is not kept.	Enviado só ao Stremio. A senha não é guardada.
 Sent to your Jellyfin server only. The password is not kept.	Enviado só ao seu servidor Jellyfin. A senha não é guardada.
 Sent to your Nuvio server only. The password is not kept.	Enviado só ao seu servidor Nuvio. A senha não é guardada.
+Sent: the screensaver shows your photos now	Enviado: o protetor de tela já mostra suas fotos
 Server	Servidor
 Show in the dock	Mostrar no dock
 Shown in the menu, the corner, multi-view and for the doorbell	Mostrado no menu, no canto, na multivisão e para a campainha
@@ -746,22 +804,28 @@ Sign in to {n}	Entrar no {n}
 Signs in with a code on the TV	Entra com um código na TV
 Simkl asks every app for its own: simkl.com/settings/developer	O Simkl pede a cada app o seu: simkl.com/settings/developer
 Simkl client ID	Client ID do Simkl
+Start Glassio on the TV	Iniciar o Glassio na TV
 Stays the same when the TV gets another IP from the router. Open it, then Share → Add to Home Screen	Continua o mesmo quando o roteador dá outro IP à TV. Abra e depois Compartilhar → Adicionar à Tela de Início
 The background plays	O plano de fundo reproduz
 The background shows	O plano de fundo mostra
 The files sent from here	Os arquivos enviados daqui
+The five below, in one go	Os cinco abaixo, de uma vez
 The Hue app shows it: Settings → Bridges. Then Connect on the TV	O app Hue mostra: Configurações → Bridges. Depois, Conectar na TV
 The name as phones list it (empty: the network the TV is on) and its password. Leave the password empty to keep the one saved.	O nome como os celulares o mostram (vazio: a rede em que a TV está) e a senha. Deixe a senha vazia para manter a que está salva.
 The round button at the top of Glassio	O botão redondo no topo do Glassio
 The title and the line shown with the camera	O título e a linha mostrados com a câmera
+The TV asks once: tick Always allow, then Allow	A TV pergunta uma vez: marque «Sempre permitir» e depois «Permitir»
 The Wi-Fi widget shows a code guests scan with a phone's camera to join: the network's name and password, kept on the TV only	O widget de Wi-Fi mostra um código que os convidados leem com a câmera do celular para entrar: o nome da rede e a senha, guardados apenas na TV
 This is what goes to GitHub	Isto é o que vai para o GitHub
 This page is already open by its name	Esta página já está aberta pelo nome
 This page on your phone	Esta página no seu celular
 This page works while Settings → System → Manage from phone keeps it on (Always: whenever Glassio runs). To keep it as an app: Share → Add to Home Screen.	Esta página funciona enquanto Ajustes → Sistema → Gerenciar pelo celular a mantiver ligada (Sempre: sempre que o Glassio estiver rodando). Para tê-la como app: Compartilhar → Adicionar à Tela de Início.
 This phone can't find the TV by its name. Give the TV a fixed address in your router instead	Este celular não encontra a TV pelo nome. Dê à TV um endereço fixo no roteador
+This TV plays	Esta TV reproduz
 Token (empty keeps the one saved)	Token (vazio mantém o salvo)
 Token: Home Assistant → your profile → Security → Long-lived access tokens. Then pick the sensor on the TV: Settings → Smart home → Doorbell.	Token: Home Assistant → seu perfil → Segurança → Tokens de acesso de longa duração. Depois escolha o sensor na TV: Ajustes → Casa inteligente → Campainha.
+Turn on	Ativar
+TV access, the Home button, your accounts: each with a tick when the TV has it	Acesso à TV, botão Home, suas contas: cada um com um visto quando a TV o tem
 TV sign-in page (optional)	Página de login na TV (opcional)
 Typed here, sent from the TV to GitHub with its log	Digitado aqui, enviado pela TV ao GitHub com o log dela
 Upload a picture from this phone	Enviar uma imagem deste celular
@@ -770,18 +834,21 @@ Upload failed	Falha no envio
 Upload from this phone	Enviar deste celular
 Uploading {n}%	Enviando {n}%
 Uploading…	Enviando…
+USB debugging	Depuração USB
 Use as the background	Usar como plano de fundo
 Use link	Usar link
 Use the link as it is, or save the picture on the TV first (it then shows without the internet).	Use o link como está ou salve a imagem na TV antes (assim ela aparece sem internet).
 Use the link as it is, or save the video on the TV first (up to 1.5 GB).	Use o link como está ou salve o vídeo na TV antes (até 1,5 GB).
 What happened, and what you did just before. You see everything before it is sent.	O que aconteceu e o que você fez logo antes. Você vê tudo antes de enviar.
 What is behind the home screen	O que fica atrás da tela inicial
+What plays in other apps shows in Glassio, with its buttons	O que toca em outros apps aparece no Glassio, com seus botões
 What the videos of Pexels and Pixabay show: aerial, ocean, forest, city, gaming…	O que os vídeos do Pexels e do Pixabay mostram: aéreo, oceano, floresta, cidade, games…
 Where the carousel's titles come from	De onde vêm os títulos do carrossel
 Where the Photos background gets its pictures	De onde o plano de fundo Fotos tira as imagens
 Wi-Fi QR code	Código QR do Wi-Fi
 With email and password here, or with a code on the TV	Com e-mail e senha aqui, ou com um código na TV
 You can open the report on GitHub from this phone instead.	Você pode abrir o relatório no GitHub por este celular.
+Your code: {n}	Seu código: {n}
 Your font is on the TV: Settings → Look, menu & widgets → Font	Sua fonte está na TV: Ajustes → Aparência, menu e widgets → Fonte
 Your music files under the screensaver, shuffled (never over a song another app plays). Volume: on the TV, Settings → Background & screensaver → Sound	Seus arquivos de música sob o protetor de tela, em ordem aleatória (nunca por cima de uma música de outro app). Volume: na TV, Ajustes → Plano de fundo e protetor de tela → Som
 Your own Nuvio server	Seu próprio servidor Nuvio
@@ -794,51 +861,153 @@ Your videos	Seus vídeos
 {n} camera	{n} câmera
 {n} cameras	{n} câmeras
 {n} of 5	{n} de 5
+{n} photos couldn't be sent	Não foi possível enviar {n} fotos
 {n} signs in with a code on the TV: Settings → Accounts & profiles	{n} entra com um código na TV: Ajustes → Contas e perfis
 {n} video	{n} vídeo
 {n} videos	{n} vídeos
 A card on the TV when a chosen device changes (chosen on the TV)	Um cartão na TV quando um dispositivo escolhido muda (escolhido na TV)
 A live notification on the phones chosen on the TV, with Play / Pause and TV off	Uma notificação ao vivo nos celulares escolhidos na TV, com Reproduzir / Pausar e Desligar TV
+Add a picture first	Adicione uma imagem primeiro
+Add a video first	Adicione um vídeo primeiro
+Already downloading {n}	{n} já está sendo baixado
 Automatic (the TV's)	Automático (o da TV)
+Back in the dock	De volta à dock
+Background changed	Plano de fundo alterado
+Between 10 and 500 characters	Entre 10 e 500 caracteres
+Camera added	Câmera adicionada
+Camera removed	Câmera removida
+Camera renamed	Câmera renomeada
+Couldn't save the file	Não foi possível salvar o arquivo
+Describe the widget	Descreva o widget
+Doorbell words saved	Texto da campainha salvo
+Download failed: {n}	O download falhou: {n}
+Downloaded {n}	{n} baixado
+Downloading to the TV… (this page shows when it's done)	Baixando para a TV… (esta página avisa quando terminar)
 Glassio's screens	As telas do Glassio
+Hidden from the dock	Ocultado da dock
 Home Assistant alerts	Alertas do Home Assistant
+Home Assistant webhook saved	Webhook do Home Assistant salvo
 Home Assistant's devices in the TV's side menu	Os dispositivos do Home Assistant no menu lateral da TV
+Hue bridge address removed	Endereço do Hue Bridge removido
+Icon reset	Ícone original restaurado
+Jellyfin connected as {n}	Jellyfin conectado como {n}
 Lite keeps the look and is lighter on memory	O Lite mantém a aparência e usa menos memória
 Manage from phone in the menu	Gerenciar pelo celular no menu
+Missing app	Falta o app
 Multi-view layout	Layout da multivisão
+Music files up to 300 MB	Arquivos de música de até 300 MB
+No favourite photos on the TV yet	Ainda não há fotos favoritas na TV
+No music on the screensaver	Sem música no protetor de tela
+Not a picture	Não é uma imagem
+Not enough space on the TV	Sem espaço suficiente na TV
+Not in this build	Não disponível nesta versão
+Not sent	Não enviado
 On the whole screen, the selected camera is heard	Em tela cheia, a câmera selecionada é ouvida
 One colour for the look: on the dock's glass and its icons (all the glass with Same colours everywhere on the TV), and the floating icons' plain plates	Uma cor para a aparência: no vidro da dock e nos ícones (todo o vidro com «Mesmas cores em todo lugar» na TV) e nas placas dos ícones flutuantes
 One look for the dock, the icons and the menu	Uma aparência para a dock, os ícones e o menu
 One row when the cameras fit, else a grid	Uma linha quando as câmeras cabem, senão uma grade
 Performance mode	Modo de desempenho
+Pexels key removed	Chave do Pexels removida
+Pexels saved	Pexels salvo
+Picture link set as the background	Link de imagem definido como plano de fundo
+Picture sent	Imagem enviada
+Pictures up to 40 MB	Imagens de até 40 MB
+Pixabay key removed	Chave do Pixabay removida
+Pixabay saved	Pixabay salvo
+Profile name: {n}	Nome do perfil: {n}
+Restored ({n} parts). Glassio restarts, open this page again from the TV	Restaurado (partes: {n}). O Glassio reinicia, abra esta página de novo pela TV
+Saved {n} on the TV	{n} salvo na TV
+Saved {n}: it plays under the screensaver	{n} salvo: toca sob o protetor de tela
+Saved. Now on the TV: Settings → Smart home → Hue Sync → Bridge → Connect	Salvo. Agora, na TV: Ajustes → Casa inteligente → Hue Sync → Bridge → Conectar
+Saved. Now pick the doorbell sensor on the TV: Settings → Smart home → Doorbell	Salvo. Agora escolha o sensor da campainha na TV: Ajustes → Casa inteligente → Campainha
+Saved: the Wi-Fi widget shows the code for guests	Salvo: o widget de Wi-Fi mostra o código para convidados
 Screensaver shows	O protetor de tela mostra
 Screensaver starts after	O protetor de tela começa após
+Sent: issue #{n}	Enviado: issue #{n}
 Shuffle the screensaver	Protetor de tela aleatório
+Simkl client ID saved. Sign in on the TV: Settings → Accounts & profiles	Client ID do Simkl salvo. Entre na conta pela TV: Ajustes → Contas e perfis
 Stable releases, or betas too	Versões estáveis, ou betas também
 Straight to the cameras page	Direto para a página das câmeras
+Stremio connected as {n}	Stremio conectado como {n}
+Stremio didn't accept that email and password	O Stremio não aceitou esse e-mail e essa senha
+That's the API Key. Paste the API Read Access Token (the long one, starting eyJ...)	Essa é a chave de API. Cole o API Read Access Token (o longo, que começa com eyJ…)
+The background now shows: {n}	O plano de fundo agora mostra: {n}
 The big glass clock over your own background	O grande relógio de vidro sobre seu próprio fundo
+The board is full: remove a widget first	O painel está cheio: remova um widget primeiro
 The carousel moves to the next title by itself	O carrossel passa sozinho para o próximo título
 The event glassio_command runs one of the remote buttons' jobs	O evento glassio_command executa uma ação dos botões do controle
 The event glassio_notify shows a card on the TV	O evento glassio_notify mostra um cartão na TV
 The Home button shows the carousel's first title again	O botão Home volta a mostrar o primeiro título do carrossel
+The link starts with http:// or https://	O link deve começar com http:// ou https://
+The profile's name is the one in Nuvio again	O nome do perfil voltou a ser o do Nuvio
 The screensaver plays on the home screen itself: back at once	O protetor de tela toca na própria tela inicial: volta na hora
+The upload stopped before the end	O envio parou antes do fim
 This page's code where the search is empty	O código desta página quando a busca está vazia
 This page's QR code in the side menu	O QR code desta página no menu lateral
 This TV as a device there: what it shows and plays, and notifications to it	Esta TV como dispositivo lá: o que ela mostra e reproduz, e notificações para ela
 Time and date in the corner of the home screen	Hora e data no canto da tela inicial
+TMDB refused this token. Copy the API Read Access Token again	O TMDB recusou este token. Copie de novo o API Read Access Token
+TMDB token removed	Token do TMDB removido
+TMDB token saved and working	Token do TMDB salvo e funcionando
+Type a city	Digite uma cidade
+Type a name	Digite um nome
+Type the server's address	Digite o endereço do servidor
+Unknown action	Ação desconhecida
+Unknown app	App desconhecido
+Unknown choice	Opção desconhecida
+Unknown mode	Modo desconhecido
+Unknown source	Fonte desconhecida
+Unsplash key removed	Chave do Unsplash removida
+Unsplash key saved: the background now shows Unsplash photos	Chave do Unsplash salva: o plano de fundo agora mostra fotos do Unsplash
+Use a music file (mp3, m4a, aac, ogg, opus, flac, wav)	Use um arquivo de música (mp3, m4a, aac, ogg, opus, flac, wav)
+Use a picture (jpg, png, webp) or a video (mp4, mkv, webm, mov)	Use uma imagem (jpg, png, webp) ou um vídeo (mp4, mkv, webm, mov)
+Use an rtsp:// or http(s):// link	Use um link rtsp:// ou http(s)://
+Video link added	Link de vídeo adicionado
+Video link set as the background	Link de vídeo definido como plano de fundo
+Videos up to 1.5 GB	Vídeos de até 1,5 GB
+Weather city: {n}	Cidade do clima: {n}
 Without a key pressed on the home screen	Sem apertar nenhuma tecla na tela inicial
+Write the report again	Escreva o relatório de novo
+Asking the TV…	Perguntando à TV…
+Fire TV doesn't let apps use its own ADB: see "From a computer"	O Fire TV não permite que apps usem o próprio ADB: veja «De um computador»
+Go back to Glassio on the TV first	Volte primeiro ao Glassio na TV
+Not allowed yet: press "Allow Glassio", then Always allow on the TV	Ainda não permitido: pressione «Permitir o Glassio» e depois «Sempre permitir» na TV
+Not in this version	Não nesta versão
+On the TV: Settings → Device Preferences → About, then OK on "Build" 7 times	Na TV: Configurações → Preferências do dispositivo → Sobre, depois OK em «Número da versão» 7 vezes
+On the TV: Settings → Device Preferences → Developer options → USB debugging (on a Shield: Network debugging)	Na TV: Configurações → Preferências do dispositivo → Opções do desenvolvedor → Depuração USB (na Shield: Depuração de rede)
+On the TV: Settings → My Fire TV → About, then OK on the TV's name 7 times	Na TV: Configurações → Meu Fire TV → Sobre, depois OK no nome da TV 7 vezes
+On the TV: Settings → My Fire TV → Developer options → ADB debugging	Na TV: Configurações → Meu Fire TV → Opções do desenvolvedor → Depuração ADB
+On the TV: Settings → System → About, then OK on "Android TV OS build" 7 times	Na TV: Configurações → Sistema → Sobre, depois OK em «Android TV OS build» 7 vezes
+On the TV: Settings → System → Developer options → USB debugging	Na TV: Configurações → Sistema → Opções do desenvolvedor → Depuração USB
+Set up this TV	Configurar esta TV
+Setting up…	Configurando…
+The TV has no page for that: open it as written here	A TV não tem uma página para isso: abra-a como indicado aqui
+The TV refused a step: try it alone	A TV recusou uma etapa: tente-a sozinha
+Turn on USB debugging first	Ative primeiro a depuração USB
+A forest	Floresta
+Abstract	Abstrato
+Animals	Animais
+Architecture	Arquitetura
 Artist	Artista
+Beach	Praia
 Bing photo of the day	Foto do dia do Bing
-No photos found	Nenhuma foto encontrada
+Cars	Carros
+Desert	Deserto
+Flowers	Flores
+Gaming	Games
+Mountains	Montanhas
+Nature	Natureza
+Night sky	Céu noturno
 Paintings (museum)	Pinturas (museu)
 Pexels needs a free key (pexels.com/api): add it in Settings	O Pexels precisa de uma chave gratuita (pexels.com/api): adicione-a em Ajustes
 Pixabay needs a free key (pixabay.com/api/docs): add it in Settings	O Pixabay precisa de uma chave gratuita (pixabay.com/api/docs): adicione-a em Ajustes
 Unsplash needs a free Access Key (unsplash.com/developers): add it in Settings	O Unsplash precisa de uma Access Key gratuita (unsplash.com/developers): adicione-a em Ajustes
+Waterfalls	Cachoeiras
 Wikimedia (featured, 4K)	Wikimedia (destaques, 4K)
 Checking…	Verificando…
 Nuvio can't be reached to check this PIN	Não foi possível acessar o Nuvio para verificar este PIN
 The remote's number keys work too · Back cancels	As teclas numéricas do controle também funcionam · Voltar cancela
-Too many wrong tries. Try again in	Muitas tentativas erradas. Tente novamente em
+Too many wrong tries. Try again in {n}	Muitas tentativas erradas. Tente novamente em {n}
 Wrong PIN	PIN incorreto
 The plugin couldn't be started	Não foi possível iniciar o plugin
 On Apple TV	No Apple TV
@@ -871,7 +1040,9 @@ Month	Mês
 Second	Segundo
 No apps used lately	Nenhum app usado recentemente
 Swipe up (▲) to close an app	Deslize para cima (▲) para fechar um app
+Closed {n}	{n} foi fechado
 Closing an app needs TV access (ADB): Glassio settings → System	Fechar um app precisa do acesso à TV (ADB): ajustes do Glassio → Sistema
+Couldn't close {n}	Não foi possível fechar {n}
 No app to close	Nenhum app para fechar
 The cameras page needs the Home button service: Glassio settings → System	A página das câmeras precisa do serviço do botão Home: ajustes do Glassio → Sistema
 The corner camera needs the Home button service: Glassio settings → System	A câmera no canto precisa do serviço do botão Home: ajustes do Glassio → Sistema
@@ -884,6 +1055,11 @@ Place	Local
 Storage	Armazenamento
 Time	Hora
 Weather	Clima
+Added to your favourite photos	Adicionada às suas fotos favoritas
+No photo on screen yet	Ainda não há foto na tela
+No photos found	Nenhuma foto encontrada
+Photos	Fotos
+Taken out of your favourite photos	Tirada das suas fotos favoritas
 Add to Library	Adicionar à Biblioteca
 Allow USB debugging for Glassio to use the TV screensaver	Permita a depuração USB para o Glassio usar o protetor de tela da TV
 Like	Curtir
@@ -894,14 +1070,12 @@ Open in Nuvio	Abrir no Nuvio
 Remove from Library	Remover da Biblioteca
 Removed from Library	Removido da Biblioteca
 Saved to Library	Salvo na Biblioteca
-Asking the add-ons…	Consultando os complementos…
 Film	Filme
 Films and series	Filmes e séries
 Install the Jellyfin app to open {n}	Instale o app Jellyfin para abrir {n}
 Its own search	Busca própria
 Looking where it can be watched…	Procurando onde assistir…
 No app here can open {n}	Nenhum app aqui consegue abrir {n}
-No source fits: opening its page in Stremio	Nenhuma fonte serve: abrindo a página no Stremio
 Nothing found	Nada encontrado
 OK types	OK digita
 OK types  ·  hold the microphone key to speak	OK digita  ·  segure a tecla do microfone para falar
@@ -909,21 +1083,21 @@ Play in	Reproduzir em
 Popular this week	Populares esta semana
 Searched before	Pesquisado antes
 Searching…	Pesquisando…
-Source	Fonte
 The search didn't answer	A busca não respondeu
+{n} can't be opened: it has no IMDb number	Não é possível abrir {n}: não tem número do IMDb
 any setting	qualquer ajuste
 app=other app	app=outro app
 Artist - Song	Artista - Música
 back to default	voltar ao padrão
 display over other apps	exibir sobre outros apps
 entity id<TAB>name to show	id da entidade<TAB>nome a mostrar
+Front door	Porta da frente
 Hello, …	Olá, …
 lock the home on the widgets	travar a tela inicial nos widgets
 Name|rtsp://…	Nome|rtsp://…
 Plan to watch	Planejo assistir
 raw button id=package	botão bruto id=pacote
 Videos · My videos	Vídeos · Meus vídeos
-(first its app id, from the phone)	(primeiro o ID do app, pelo celular)
 (not installed)	(não instalado)
 + button	Botão +
 + saves to	+ salva em
@@ -941,14 +1115,12 @@ Videos · My videos	Vídeos · Meus vídeos
 3 · Allow Glassio	3 · Permitir o Glassio
 3. Press "Allow Glassio" below. The TV asks "Allow USB debugging?": tick Always allow from this computer, then OK. It is asked only once.	3. Pressione "Permitir o Glassio" abaixo. A TV pergunta "Permitir depuração USB?": marque Sempre permitir neste computador e depois OK. Isso é pedido só uma vez.
 4 digits, 0000 at first. Asks for the current code, then the new one: OK saves it (the same code again is fine too)	4 dígitos, 0000 no início. Pede o código atual e depois o novo: OK salva (repetir o mesmo código também vale)
-: Library, add-ons and saving use it	: a Biblioteca, os complementos e o salvamento usam isso
-: Nuvio Legacy, the official Nuvio app and forks that sync with it	: Nuvio Legacy, o app oficial do Nuvio e forks que sincronizam com ele
 A .ttf or .otf file: from the TV's Download folder or a USB drive (TV access), or sent from the phone page	Um arquivo .ttf ou .otf: da pasta Downloads da TV ou de um pendrive (acesso à TV), ou enviado pela página do celular
 A board of widgets over the home screen: clock, weather, prayer times, matches, now playing, games and more	Um painel de widgets sobre a tela inicial: relógio, clima, horários de oração, partidas, tocando agora, jogos e mais
 A button of your remote (Netflix, YouTube, a colour button…) opens what you choose; Glassio's own: shuffle, multi-view, corner camera	Um botão do seu controle (Netflix, YouTube, um botão colorido…) abre o que você escolher; os do próprio Glassio: aleatório, multivisão, câmera no canto
 A card on the TV when a device changes, or when Home Assistant sends one	Um cartão na TV quando um dispositivo muda, ou quando o Home Assistant envia um
 A card over any app when a device you choose changes: a door opens, motion, a leak, someone comes home	Um cartão sobre qualquer app quando um dispositivo escolhido muda: uma porta abre, movimento, um vazamento, alguém chega em casa
-A code that starts with GL2- (or an older GL1- one). Small letters, spaces and dashes are fine	Um código que começa com GL2- (ou um GL1- mais antigo). Letras minúsculas, espaços e traços são aceitos
+A code that starts with GL. Small letters, spaces and dashes are fine	Um código que começa com GL. Letras minúsculas, espaços e traços são aceitos
 A collection of the video library, for the screensaver and the Videos background	Uma coleção da videoteca, para o protetor de tela e o plano de fundo Vídeos
 A colour each	Uma cor para cada
 A direct .mp4 / .mov link (Manage from phone can also save it to the TV)	Um link direto .mp4 / .mov (Gerenciar pelo celular também pode salvá-lo na TV)
@@ -985,7 +1157,9 @@ A row that shows the VPN on or off with its country; OK switches it (System → 
 A Search row in the side menu; a remote button can open it too (System → Remote buttons)	Uma linha Buscar no menu lateral; um botão do controle também pode abri-la (Sistema → Botões do controle)
 A short chime with the card	Um toque curto com o cartão
 A short code that holds the look (theme, colours, dock, island, clock; never accounts or apps): read it off the screen, scan it, or copy it from Manage from phone → Look, menu & widgets	Um código curto que guarda a aparência (tema, cores, dock, ilha, relógio; nunca contas ou apps): leia-o na tela, escaneie-o ou copie-o em Gerenciar pelo celular → Aparência, menu e widgets
+A short note on screen when a change from {n} arrives	Um breve aviso na tela quando {n} envia uma alteração
 A short tour of what's new and where to change it	Um passeio rápido pelas novidades e onde mudá-las
+A smaller file, sooner there	Um arquivo menor, começa antes
 A soft ding-dong when it shows	Um ding-dong suave quando aparece
 A soft light over the top of each icon's plate, like polished glass: how strong it is	Uma luz suave no topo da placa de cada ícone, como vidro polido: a intensidade
 A soft light over the top of each plate, like polished glass: how strong it is	Uma luz suave no topo de cada placa, como vidro polido: quão forte ela é
@@ -1000,6 +1174,7 @@ A tap opens	Um toque abre
 A tap opens the remote	Um toque abre o controle
 A title here opens in its own app: Nuvio Legacy, Nuvio or Stremio (Trakt and Simkl titles: Open titles in)	Um título aqui abre no próprio app: Nuvio Legacy, Nuvio ou Stremio (títulos do Trakt e Simkl: Abrir títulos em)
 A title that is on Netflix, Apple TV, Prime Video or Disney+ opens on its own page in that app, if it is installed; a title from an app's catalogs, in that app. Any other title opens as before	Um título que está na Netflix, Apple TV, Prime Video ou Disney+ abre na própria página desse app, se estiver instalado; um título dos catálogos de um app, nesse app. Qualquer outro título abre como antes
+A two-hour film of up to {n} GB plays through. In its weaker moments it gives {n} Mbit/s	Um filme de duas horas de até {n} GB roda sem pausas. Nos momentos mais fracos ela dá {n} Mbit/s
 A very soft light around the selected app or poster (also in the Library)	Uma luz bem suave ao redor do app ou pôster selecionado (também na Biblioteca)
 A very soft light around the selected card, like in the Library	Uma luz bem suave ao redor do cartão selecionado, como na Biblioteca
 A wallpaper plugin's videos	Os vídeos de um plugin de papel de parede
@@ -1020,11 +1195,9 @@ Add camera link	Adicionar link de câmera
 Add from my phone (QR)	Adicionar pelo celular (QR)
 Add or remove it in Nuvio; it updates here on the next refresh	Adicione ou remova no Nuvio; atualiza aqui na próxima atualização
 Add the Home Assistant link and token first	Adicione primeiro o link e o token do Home Assistant
-Add the Home Assistant link and token first (Doorbell → Home Assistant link)	Adicione primeiro o link e o token do Home Assistant (Campainha → Link do Home Assistant)
 Add video link	Adicionar link de vídeo
 Add your Pexels key first	Adicione primeiro a sua chave do Pexels
 Add your Pixabay key first	Adicione primeiro a sua chave do Pixabay
-Add-on	Complemento
 Add-on link	Link do complemento
 Add-on picture	Imagem do complemento
 Add-ons	Complementos
@@ -1032,7 +1205,6 @@ Add-ons asked	Complementos consultados
 Add-ons asked for sources	Complementos consultados por fontes
 Add-ons from my Nuvio account	Complementos da minha conta Nuvio
 Add-ons, tokens, icons, cameras, videos and backups from your phone's browser	Complementos, tokens, ícones, câmeras, vídeos e backups pelo navegador do celular
-Added to your favourite photos	Adicionada às suas fotos favoritas
 Added {n}	Adicionado: {n}
 Added {n} cameras from {n}	Câmeras adicionadas: {n} (de {n})
 Adjusts itself	Ajusta-se sozinho
@@ -1069,7 +1241,6 @@ Allow it on the TV's question	Permita na pergunta da TV
 Allow it on the TV's question, or allow TV access (ADB) first: Glassio settings → System	Permita na pergunta da TV, ou permita primeiro o acesso à TV (ADB): ajustes do Glassio → Sistema
 Allow reading the TV's channels	Permitir a leitura dos canais da TV
 Allow TV access (ADB) first: Glassio settings → System	Permita primeiro o acesso à TV (ADB): ajustes do Glassio → Sistema
-Allow TV access (ADB) first: TV → TV access (ADB)	Permita primeiro o acesso à TV (ADB): TV → Acesso à TV (ADB)
 Allow USB debugging for Glassio when the TV asks	Permita a depuração USB para o Glassio quando a TV perguntar
 Allow USB debugging for Glassio when the TV asks (Always allow), then try again	Permita a depuração USB para o Glassio quando a TV perguntar (Sempre permitir) e tente de novo
 Allowed	Permitido
@@ -1077,7 +1248,9 @@ Allowed: Glassio can use ADB	Permitido: o Glassio pode usar o ADB
 Also in the menu (hold OK)	Também no menu (segure OK)
 Also, if your TVs are in the same home (off unless you turn them on)	Também, se suas TVs estão na mesma casa (desligado, a menos que você ative)
 AMOLED black	Preto AMOLED
+An add-on's address can carry your own key of a service (Real-Debrid…): it is copied with it	O endereço de um complemento pode conter sua própria chave de um serviço (Real-Debrid…): ela é copiada junto
 An animation before the app comes in: zoom, fade, an old TV switching off, a 3D flip, retro pixels	Uma animação antes de o app aparecer: zoom, esmaecer, uma TV antiga desligando, um giro 3D, pixels retrô
+An app that isn't listed gives the TV no list of what you are watching.	Um app que não aparece aqui não dá à TV nenhuma lista do que você está assistindo.
 An app with its own Continue watching row (Netflix, YouTube…) shows it as cards too, instead of its rows. Per app: Music & app rows → Apps with channels	Um app com sua própria linha Continuar assistindo (Netflix, YouTube…) também a mostra como cartões, em vez de suas linhas. Por app: Música e linhas de apps → Apps com canais
 An automation fires the event glassio_notify with a title and a message (seconds, camera and tv are optional; sound: doorbell, door, motion, arrive, alarm, notify or none): the card shows over any app	Uma automação dispara o evento glassio_notify com um título e uma mensagem (segundos, câmera e tv são opcionais; sound: doorbell, door, motion, arrive, alarm, notify ou none): o cartão aparece sobre qualquer app
 An icon in the dock: select it and the search bar comes up in the carousel's place; OK types. Glassio plays nothing itself: a title opens in an app	Um ícone na dock: selecione-o e a barra de busca aparece no lugar do carrossel; OK digita. O Glassio não reproduz nada: o título abre em um app
@@ -1085,6 +1258,7 @@ Analog	Analógico
 Analog clock	Relógio analógico
 Analog clock's place	Local do relógio analógico
 Android settings	Ajustes do Android
+another TV	outra TV
 Any title your server has opens on its page in the Jellyfin app (off: only titles from the server itself)	Qualquer título que seu servidor tenha abre na página dele no app Jellyfin (desligado: só os títulos do próprio servidor)
 Anything you like (even the code itself)	O que quiser (até o próprio código)
 Anywhere: the camera in the corner (again closes it)	Em qualquer lugar: a câmera no canto (de novo, fecha)
@@ -1104,10 +1278,11 @@ Approve on your phone. This closes by itself.	Aprove no celular. Isto fecha sozi
 Apps and their catalogs	Apps e seus catálogos
 Apps folder	Pasta Apps
 Apps in a row	Apps por linha
+Apps on this TV, in the Library's row	Apps desta TV, na linha da Biblioteca
 Apps with channels	Apps com canais
 Apps without a TV launcher entry	Apps sem entrada no launcher da TV
 Apps' Continue watching	Continuar assistindo dos apps
-Aqara (through HomeKit), Frigate, Ring, Tapo… any camera Home Assistant shows. Uses the Home Assistant link and token (Doorbell → Home Assistant link)	Aqara (via HomeKit), Frigate, Ring, Tapo… qualquer câmera que o Home Assistant mostre. Usa o link e o token do Home Assistant (Campainha → Link do Home Assistant)
+Aqara (through HomeKit), Frigate, Ring, Tapo… any camera Home Assistant shows	Aqara (via HomeKit), Frigate, Ring, Tapo… qualquer câmera que o Home Assistant mostre
 Around the settings button (it fills in white when selected)	Ao redor do botão de ajustes (fica branco quando selecionado)
 Arrange apps	Organizar apps
 Artwork	Arte
@@ -1153,6 +1328,9 @@ Background & glass	Plano de fundo e vidro
 Background & screensaver	Plano de fundo e protetor de tela
 Background video	Vídeo de fundo
 Backup failed: {n}	O backup falhou: {n}
+Badge corners	Cantos do selo
+Badge size	Tamanho do selo
+Badges' place	Lugar dos selos
 Balanced	Equilibrado
 Banners fill the plate	Banners preenchem a placa
 Bar	Barra
@@ -1258,6 +1436,7 @@ Clear (matte)	Transparente (fosco)
 Clear locked videos	Limpar vídeos travados
 Clear the list	Limpar a lista
 Clear the whole list	Limpar a lista toda
+Clear the words	Limpar
 Clear this button	Limpar este botão
 Cleared	Limpo
 Clock	Relógio
@@ -1266,6 +1445,7 @@ Clock position	Posição do relógio
 Close the app in front	Fechar o app na tela
 Closes after	Fecha após
 Code	Código
+Code for the other TV:   {n}	Código para a outra TV:   {n}
 Collections	Coleções
 Colour	Cor
 Colour method	Método de cor
@@ -1297,6 +1477,9 @@ Continue Watching cards	Cartões de Continuar assistindo
 Continue Watching from Nuvio Legacy, Glassio as the TV screensaver, TV info, open apps, starting with the TV and silent updates use it. Three steps, once	Continuar assistindo do Nuvio Legacy, o Glassio como protetor de tela da TV, informações da TV, apps abertos, iniciar com a TV e atualizações silenciosas usam isto. Três passos, uma só vez
 Continue Watching in app carousels	Continuar assistindo nos carrosséis dos apps
 Continue Watching in the Library	Continuar assistindo na Biblioteca
+Copy add-ons	Copiar complementos
+Copy {n} to {n}	Copiar {n} para {n}
+Copying…	Copiando…
 Corner camera	Câmera no canto
 Corner camera button	Botão da câmera no canto
 Corner radius	Raio dos cantos
@@ -1305,6 +1488,7 @@ Couldn't show it	Não foi possível mostrar
 Couldn't sync: {n}	Não foi possível sincronizar: {n}
 Couldn't use it: {n}	Não foi possível usar: {n}
 Country	País
+Critics' scores	Notas da crítica
 Custom	Personalizado
 Custom icon	Ícone personalizado
 Dark	Escuro
@@ -1315,10 +1499,12 @@ Delete saved videos	Apagar vídeos salvos
 Deleted	Apagado
 Depth effect	Efeito de profundidade
 Details	Detalhes
+Details of the selected title	Detalhes do título selecionado
+Details on posters	Detalhes nos pôsteres
 Details shown for	Detalhes exibidos por
 Developer options are on	As opções do desenvolvedor estão ativadas
 Devices	Dispositivos
-Didn't work:	Não funcionou:
+Didn't work: {n}	Não funcionou: {n}
 Dim them	Escurecê-las
 Dock & icons	Dock e ícones
 Dock and app tiles (0 = square)	Dock e blocos de apps (0 = quadrado)
@@ -1341,12 +1527,13 @@ Dots	Pontos
 Dots per group	Pontos por grupo
 Dots size	Tamanho dos pontos
 Dots style	Estilo dos pontos
-Double press:	Toque duplo:
 Double press: nothing	Toque duplo: nada
 Double press: set	Toque duplo: definir
 Double press: something else	Toque duplo: outra coisa
+Double press: {n}	Toque duplo: {n}
 Down from the dock opens the Library	Para baixo na dock abre a Biblioteca
 Down {n}	Abaixo {n}
+Downloads for five seconds, 100 MB at most	Baixa por cinco segundos, 100 MB no máximo
 Downloads from GitHub and restarts Glass	Baixa do GitHub e reinicia o Glassio
 Dynamic Glass	Vidro dinâmico
 e.g. year we met	ex.: ano em que nos conhecemos
@@ -1363,8 +1550,9 @@ Each light · the part of the screen it follows	Cada luz · a parte da tela que 
 Each music app selected in the dock: its player or its rows, and the player with nothing playing	Cada app de música selecionado na dock: seu player ou suas linhas, e o player sem nada tocando
 Each notch moves the selection like the remote's arrows: along the dock and the carousel, up and down everywhere else	Cada clique da roda move a seleção como as setas do controle: ao longo da dock e do carrossel, para cima e para baixo em todo o resto
 Each one next to its name	Cada um ao lado do nome
+Each photo that fills the screen comes a little closer while it shows	Cada foto que preenche a tela se aproxima um pouco enquanto aparece
 Each press the next time (15 min … 2 h), then off: the TV goes to sleep when it ends	A cada toque o próximo tempo (15 min … 2 h), depois desligado: a TV entra em suspensão quando ele termina
-Each profile of your Nuvio account has its own Glassio: its look, dock, catalogs, Library and Continue Watching. Glassio starts again when you change it	Cada perfil da sua conta Nuvio tem seu próprio Glassio: aparência, dock, catálogos, Biblioteca e Continuar assistindo. O Glassio reinicia quando você troca
+Each profile of your Nuvio account has its own Glassio: its look, dock, catalogs, Library and Continue Watching, and its own Stremio, Trakt and Simkl accounts. Glassio starts again when you change it	Cada perfil da sua conta Nuvio tem seu próprio Glassio: aparência, dock, catálogos, Biblioteca e Continuar assistindo, e suas próprias contas do Stremio, Trakt e Simkl. O Glassio reinicia quando você troca
 Each title's own picture, or yours: a picture, photos or videos	A imagem de cada título, ou a sua: uma imagem, fotos ou vídeos
 Empties every app's cache and closes the apps waiting in the background (what plays stays). Needs TV access (ADB). Also a row in the menu	Esvazia o cache de todos os apps e fecha os que estão esperando em segundo plano (o que está tocando continua). Precisa de acesso à TV (ADB). Também é uma linha no menu
 Empty: automatic (	Vazio: automático (
@@ -1395,6 +1583,7 @@ Every video that's on	Todo vídeo ativado
 Every widget Glassio has, with what it shows	Todos os widgets do Glassio, com o que mostram
 Every {n} min	A cada {n} min
 Everything	Tudo
+Everything is there already	Já está tudo lá
 Everything is there: add-ons, backgrounds, icons, tokens, Stremio and Simkl, cameras (RTSP), backup and restore, and every setting.	Está tudo lá: complementos, planos de fundo, ícones, tokens, Stremio e Simkl, câmeras (RTSP), backup e restauração, e todos os ajustes.
 Everything that plays	Tudo o que é reproduzido
 Everything works. Things you turned off stay off: Glassio never turns them back on.	Tudo funciona. O que você desligou continua desligado: o Glassio nunca religa.
@@ -1434,6 +1623,7 @@ Following this TV	Seguindo esta TV
 Following {n}: its setup comes over now	Seguindo {n}: a configuração dela chega agora
 Follows	Segue
 Follows another TV	Segue outra TV
+Follows {n}	Segue {n}
 Font	Fonte
 Font files on the TV	Arquivos de fonte na TV
 Fonts: Inter (SIL OFL) · Weather: Open-Meteo · This product uses the TMDB API but is not endorsed or certified by TMDB. · Where to watch: JustWatch	Fontes: Inter (SIL OFL) · Clima: Open-Meteo · Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB. · Onde assistir: JustWatch
@@ -1460,21 +1650,27 @@ Free videos from pixabay.com for the same words. Needs your own Pixabay key	Víd
 Free: pexels.com/api → Your API key. The same key brings Pexels' videos to the screensaver. Easier to paste from your phone (Manage from phone)	Gratuita: pexels.com/api → Sua chave de API. A mesma chave traz os vídeos do Pexels para o protetor de tela. Mais fácil de colar pelo celular (Gerenciar pelo celular)
 Free: pixabay.com/api/docs shows your key once you are signed in. The same key brings Pixabay's videos to the screensaver. Easier to paste from your phone (Manage from phone)	Gratuita: pixabay.com/api/docs mostra sua chave depois que você faz login. A mesma chave traz os vídeos do Pixabay para o protetor de tela. Mais fácil de colar pelo celular (Gerenciar pelo celular)
 Free: unsplash.com/developers → New application → Access Key. Easier to paste from your phone (Manage from phone)	Grátis: unsplash.com/developers → New application → Access Key. Mais fácil colar pelo celular (Gerenciar pelo celular)
+From	De
 From Glassio (GitHub) when it is on this TV, else the newest backup in Download/Glassio. Glassio restarts after	Do Glassio (GitHub) quando ele está nesta TV, senão o backup mais recente em Download/Glassio. O Glassio reinicia depois
 From Home Assistant	Do Home Assistant
 From Home Assistant: the one its automation sends; or one of your cameras here	Do Home Assistant: a que a automação dele envia; ou uma das suas câmeras aqui
+From Nuvio to Stremio, from Stremio to Nuvio, or from one profile to another, with Nuvio's plugins	De Nuvio para o Stremio, do Stremio para o Nuvio, ou de um perfil para outro, com os plugins do Nuvio
 From the artwork	Da arte
 From the dock's last row	Da última linha da dock
 From your Nuvio account	Da sua conta Nuvio
+From your Nuvio account ({n}): Nuvio Legacy, the official Nuvio app and forks that sync with it	Da sua conta Nuvio ({n}): Nuvio Legacy, o app oficial do Nuvio e forks que sincronizam com ele
 From your Nuvio account ·	Da sua conta Nuvio ·
 From your phone (QR code)	Do seu celular (código QR)
-From {n} ·	De {n} ·
+From {n}	De {n}
 Front Door	Porta da frente
 Frosted Glass	Vidro fosco
 Full webhook URL from your Home Assistant	URL completa do webhook do seu Home Assistant
 Game previews, the weather's sky, a clock's seconds, the music's bars. Only the selected one: the rest stand still, lighter on the TV	Prévias de jogos, o céu do clima, os segundos de um relógio, as barras da música. Só o selecionado: os outros ficam parados, mais leve para a TV
 Games over other apps	Jogos sobre outros apps
 Gear	Engrenagem
+Genre	Gênero
+Genre, year and rating	Gênero, ano e avaliação
+Genre, year and rating: one line at the poster's bottom. Critics' scores: each service's score side by side, with the year at the top	Gênero, ano e avaliação: uma linha na base do pôster. Notas da crítica: a nota de cada serviço lado a lado, com o ano no alto
 Genres	Gêneros
 Genres line	Linha de gêneros
 Get apps	Obter apps
@@ -1482,12 +1678,12 @@ Give Glassio a star on GitHub	Dê uma estrela ao Glassio no GitHub
 Gives pictures	Fornece imagens
 Gives pictures and videos	Fornece imagens e vídeos
 Gives videos	Fornece vídeos
-Glass	Vidro
 Glass brightness	Brilho do vidro
 Glass detail	Detalhe do vidro
 Glass over the video	Vidro sobre o vídeo
 Glass refraction	Refração do vidro
 Glass style	Estilo do vidro
+Glassio adds a dashboard with this TV's remote to Home Assistant (the sidebar, under the TV's name): a touch pad, and a page of buttons that also works away from home. It needs an administrator's link (the QR linking gives one) and Home Assistant runs Glassio. Now: {n}	O Glassio adiciona ao Home Assistant um painel com o controle desta TV (na barra lateral, com o nome da TV): um touchpad e uma página de botões que também funciona fora de casa. Precisa de um vínculo de administrador (o feito por QR serve) e de "O Home Assistant controla o Glassio" ligado. Agora: {n}
 Glassio blur	Desfoque Glassio
 Glassio can use ADB	O Glassio pode usar o ADB
 Glassio checks itself: the Home button service, TV access, music access, the home app, memory, the screen answering; with a fix for each	O Glassio verifica a si mesmo: o serviço do botão Home, o acesso à TV, o acesso à música, o app da tela inicial, a memória, se a tela responde; com uma correção para cada
@@ -1499,7 +1695,7 @@ Glassio is now the TV screensaver	O Glassio agora é o protetor de tela da TV
 Glassio is the TV screensaver (ADB)	O Glassio é o protetor de tela da TV (ADB)
 Glassio may read the TV's music	O Glassio pode ler as músicas da TV
 Glassio opens on its own after the TV turns on. Needs "Display over other apps" for Glassio, in the TV's settings	O Glassio abre sozinho depois que a TV liga. Precisa de "Exibir sobre outros apps" para o Glassio, nos ajustes da TV
-Glassio opens on its own after the TV turns on. The right to do so is given over ADB (TV → TV access (ADB))	O Glassio abre sozinho depois que a TV liga. A permissão para isso é dada via ADB (TV → Acesso à TV (ADB))
+Glassio opens on its own after the TV turns on. The right to do so is given over ADB (System → TV access (ADB))	O Glassio abre sozinho depois que a TV liga. A permissão para isso é dada via ADB (Sistema → Acesso à TV (ADB))
 Glassio opens when the TV starts	O Glassio abre quando a TV inicia
 Glassio's buttons	Botões do Glassio
 Glassio's home screen, from any app	A tela inicial do Glassio, a partir de qualquer app
@@ -1525,7 +1721,6 @@ Grid	Grade
 Guest room	Quarto de hóspedes
 Hands and hour marks in place of the digits (its place: Large clock → Analog clock's place)	Ponteiros e marcas das horas no lugar dos dígitos (o local: Relógio grande → Local do relógio analógico)
 Hands and hour marks with nothing behind them, in place of the digits (the screensaver's is its own switch)	Ponteiros e marcas das horas sem nada atrás, no lugar dos dígitos (o do protetor de tela tem a própria chave)
-HDR and Dolby Vision	HDR e Dolby Vision
 Health	Saúde
 Hear the sounds	Ouvir os sons
 Hello	Olá
@@ -1552,10 +1747,10 @@ Hold OK asks	Segurar OK pergunta
 Hold OK on a title asks "Remove?" first	Segurar OK em um título pergunta "Remover?" antes
 Hold OK on a video you like to lock it (a glass padlock closes); hold OK again to release it	Segure OK em um vídeo de que gosta para travá-lo (um cadeado de vidro se fecha); segure OK de novo para soltá-lo
 Hold OK on Play → Hide this title. Pick one here to show it again	Segure OK em Reproduzir → Ocultar este título. Escolha um aqui para mostrar de novo
-Hold:	Segurar:
 Hold: nothing	Segurar: nada
 Hold: set	Segurar: definir
 Hold: something else	Segurar: outra coisa
+Hold: {n}	Segurar: {n}
 Holding Home shows a camera in the corner, over any app: chosen with what Hold Home does	Segurar Home mostra uma câmera no canto, sobre qualquer app: escolhida em O que Segurar Home faz
 Home Assistant answered: {n} devices	O Home Assistant respondeu: {n} dispositivos
 Home Assistant cameras	Câmeras do Home Assistant
@@ -1628,8 +1823,10 @@ In a Jellyfin app signed in to this server: your profile → Quick Connect, then
 In another app or the screensaver, the background video is let go after a few seconds and taken again on the way back: less memory used on a small TV	Em outro app ou no protetor de tela, o vídeo de fundo é liberado após alguns segundos e retomado ao voltar: menos memória em uma TV pequena
 In Auto or Lite: when moving around is slow for a while, Glassio lowers one performance setting, keeps it only if it helped, and raises it again after days of smoothness. Never a setting you set	Em Auto ou Lite: quando navegar fica lento por um tempo, o Glassio reduz um ajuste de desempenho, só a mantém se ajudou e a aumenta de novo após dias de fluidez. Nunca um ajuste que você definiu
 In Glassio's music folder. Send mp3, m4a, ogg, flac or wav files from Manage from phone → Background & screensaver → Music	Na pasta de música do Glassio. Envie arquivos mp3, m4a, ogg, flac ou wav por Gerenciar pelo celular → Plano de fundo e protetor de tela → Música
+In Home Assistant	No Home Assistant
 In its own colour	Na própria cor
 In place	No lugar
+In place of the title's page. The Nuvio apps pick the source themselves; Stremio opens its page	No lugar da página do título. Os apps do Nuvio escolhem a fonte sozinhos; o Stremio abre a própria página
 In plain words, with what to do. Sends these checks, memory and speed (no names or addresses) to Google	Em palavras simples, com o que fazer. Envia estas verificações, memória e velocidade (sem nomes ou endereços) ao Google
 In the carousel	No carrossel
 In the carousel. The Library's row: Continue Watching in the Library, below	No carrossel. A linha da Biblioteca: Continuar assistindo na Biblioteca, abaixo
@@ -1659,24 +1856,28 @@ Installed from Google Play	Instalado do Google Play
 Instant	Instantâneo
 Instead of the title's page: the Nuvio app starts it and picks the source by its own settings. A series opens its page	Em vez da página do título: o app Nuvio o inicia e escolhe a fonte pelos próprios ajustes. Uma série abre a própria página
 Intensity	Intensidade
+Internet speed	Velocidade da internet
 IP address	Endereço IP
 Island	Ilha
 It goes away on its own after this (Back or holding Home again closes it sooner)	Some sozinho depois disso (Voltar ou segurar Home de novo fecha antes)
 It is off: without it no service is found for a title	Está desligado: sem isso nenhum serviço é encontrado para um título
 It is the TV's screensaver now	Agora é o protetor de tela da TV
 It is the TV's screensaver: choose another one first	É o protetor de tela da TV: escolha outro primeiro
+It starts at once, and the app you open titles in picks the source by its own settings (Stremio Origin and the Nuvio apps; Stremio opens its page)	Começa na hora, e o app em que você abre os títulos escolhe a fonte pelos ajustes dele (Stremio Origin e os apps do Nuvio; o Stremio abre a página)
 It stays below the screen until you go down to it (the dots go down too)	Fica abaixo da tela até você descer até ela (os pontos descem junto)
+It takes a TMDB key to know a title's own language	É preciso uma chave do TMDB para saber o idioma original
 Its address (http://nas:5005/photos), then a name and password if it asks for them	O endereço dela (http://nas:5005/photos) e depois um usuário e uma senha, se ela pedir
 Its anon (public) key	Sua chave anon (pública)
 Its catalogs show instead (OK → Show)	Seus catálogos aparecem no lugar (OK → Mostrar)
 Its libraries in the carousel, what you are watching, your favourites, the search, Play	As bibliotecas dele no carrossel, o que você está assistindo, seus favoritos, a busca, Reproduzir
 its own	o próprio
-Its page in Stremio	Sua página no Stremio
+Its page there	Sua página lá
 Its picture	Imagem
 Its pictures as the background	As imagens dele como plano de fundo
 Its place in the area	Seu lugar na área
 Its player with nothing playing	Seu player sem nada tocando
 Its quality, whether it moves on to the next one, and the same video as the screensaver	A qualidade, se passa ao próximo e o mesmo vídeo do protetor de tela
+Its ratings, year, length and genre beside its row's name, as in the carousel	Notas, ano, duração e gênero ao lado do nome da fileira, como no carrossel
 Its settings	Ajustes dele
 Its size, camera, how long it shows, its words and chime	Tamanho, câmera, quanto tempo aparece, texto e sinal sonoro
 Its TV sign-in page (optional)	Sua página de login na TV (opcional)
@@ -1694,11 +1895,12 @@ Keep Glassio the same on all your TVs: one is the main TV, the others follow it 
 Keep the page on	Manter a página ligada
 Keep the words searched	Guardar as palavras pesquisadas
 Keep videos on the TV	Manter vídeos na TV
-Keeps them the same on every connected account: Nuvio, Trakt and Simkl (Stremio is read). Removing a title removes it everywhere	Mantém igual em todas as contas conectadas: Nuvio, Trakt e Simkl (o Stremio só é lido). Remover um título o remove em todos os lugares
+Keeps them the same on this profile's accounts: Nuvio, Trakt and Simkl (Stremio is read). A title taken out in Glassio or Nuvio goes from all of them; one you watched stays, even when Trakt or Simkl drops it	Mantém iguais nas contas deste perfil: Nuvio, Trakt e Simkl (o Stremio só é lido). Um título removido no Glassio ou no Nuvio sai de todas; o que você assistiu fica, mesmo que o Trakt ou o Simkl o tire da lista
 Kick-off, half-time, full-time	Início, intervalo, fim de jogo
 Kids' room	Quarto das crianças
 Kitchen	Cozinha
 Language	Idioma
+Language of the sound	Idioma do áudio
 Large	Grande
 Large clock	Relógio grande
 Large clock in this colour	Relógio grande nesta cor
@@ -1725,7 +1927,7 @@ Lights	Luzes
 Lights & areas	Luzes e áreas
 Lights back as they were	Luzes de volta como estavam
 Lights that follow the screen	Luzes que seguem a tela
-Lights, switches, the thermostat, blinds, locks, sensors… as widgets (Widget store → Shortcut → Home Assistant device), as a remote button's job, and on the menu's Home page. Now: {n}	Luzes, interruptores, o termostato, persianas, fechaduras, sensores… como widgets (Loja de widgets → Atalho → Dispositivo do Home Assistant), como ação de um botão do controle e na página Casa do menu. Agora: {n}
+Lights, switches, the thermostat, blinds, locks, sensors… as widgets (Widget store → Home Assistant), as a remote button's job, and on the menu's Home page. Now: {n}	Luzes, interruptores, o termostato, persianas, fechaduras, sensores… como widgets (Loja de widgets → Home Assistant), como ação de um botão do controle e na página Casa do menu. Agora: {n}
 Like a MacBook's notch, instead of floating below the top	Como o notch de um MacBook, em vez de flutuar abaixo do topo
 Like Apple TV	Como no Apple TV
 Like Apple TV: each title shows several of its pictures (needs the TMDB token)	Como no Apple TV: cada título mostra várias das suas imagens (precisa do token do TMDB)
@@ -1734,6 +1936,7 @@ Like Philips lights	Como as luzes Philips
 Like tvOS: icons stay white, the selected one shows its colours	Como no tvOS: os ícones ficam brancos, o selecionado mostra suas cores
 Line under the logo, in this order	Linha abaixo do logo, nesta ordem
 Lines	Linhas
+Link	Vincular
 Link Home Assistant	Vincular o Home Assistant
 Linked	Vinculado
 Liquid glass dots	Pontos de vidro líquido
@@ -1776,6 +1979,9 @@ Match alerts	Alertas de partidas
 Matches	Partidas
 Maximum	Máximo
 Maximum (original)	Máximo (original)
+Measure	Medir
+Measured by itself	Medir sozinha
+Measuring…	Medindo…
 Media folder (empty: all)	Pasta de mídia (vazio: todas)
 Memory: Glassio {n} MB (Java {n}, native {n})	Memória: Glassio {n} MB (Java {n}, nativa {n})
 Menu & themes	Menu e temas
@@ -1820,6 +2026,7 @@ Muted	Mudo
 My picture	Minha imagem
 My picture: another picture from the folder every "Change every"	Minha imagem: outra imagem da pasta a cada "Mudar a cada"
 My pictures & videos	Minhas imagens e vídeos
+My pictures: your own, sent from your phone (Manage from phone → Background & screensaver), as many at once as you like. Or a network folder, your favourite photos, or a collection	Minhas imagens: as suas, enviadas do celular (Gerenciar pelo celular → Plano de fundo e protetor de tela), quantas quiser de uma vez. Ou uma pasta de rede, suas fotos favoritas ou uma coleção
 My videos	Meus vídeos
 Name	Nome
 Name (empty: none)	Usuário (vazio: nenhum)
@@ -1846,9 +2053,11 @@ New code	Novo código
 New in Glassio {n}: used once, a setting is no longer marked	Novo no Glassio {n}: depois de usado uma vez, o ajuste deixa de ser marcado
 New mix	Nova mistura
 New mix every	Nova mistura a cada
+New photo after	Nova foto após
 New PIN	Novo PIN
 New remote code	Novo código do controle
 New settings	Novos ajustes
+New there: {n} · there already: {n}	Novos lá: {n} · já lá: {n}
 New titles first	Títulos novos primeiro
 Next arrow	Seta de próximo
 Next prayer	Próxima oração
@@ -1858,6 +2067,7 @@ Next video when one ends	Próximo vídeo ao terminar um
 No .ttf or .otf file in Download, Fonts or on a USB drive: send it from the phone page instead	Nenhum arquivo .ttf ou .otf em Downloads, Fonts ou num pendrive: envie pela página do celular
 No add-ons yet	Ainda não há complementos
 No app on this TV has published channels yet. Open YouTube, Netflix… once and come back.	Nenhum app desta TV publicou canais ainda. Abra o YouTube, a Netflix… uma vez e volte.
+No app on this TV keeps such a list now	Agora nenhum app desta TV mantém uma lista assim
 No background	Sem plano de fundo
 No backup on the TV yet (Download/Glassio)	Ainda não há backup na TV (Download/Glassio)
 No bridge found: enter its address below	Nenhum Bridge encontrado: digite o endereço abaixo
@@ -1876,6 +2086,8 @@ No music files yet: send them from Manage from phone	Ainda não há arquivos de 
 No new icons. Folder: {n}	Nenhum ícone novo. Pasta: {n}
 No Nuvio app on the TV: Get apps has them	Nenhum app Nuvio na TV: Obter apps tem
 No phone with Home Assistant's app was found	Nenhum celular com o app do Home Assistant foi encontrado
+No pictures of yours on the TV yet: the posters show until you send some	Ainda não há imagens suas na TV: os pôsteres aparecem até você enviar algumas
+No pictures yet. Copy them to: {n}	Ainda não há imagens. Copie-as para: {n}
 No plugin is installed. They are separate apps: look for Projectivy wallpaper plugins (Overflight, Daily Photos, Aerial Views…) and install one on this TV	Nenhum plugin instalado. São apps separados: procure plugins de papel de parede do Projectivy (Overflight, Daily Photos, Aerial Views…) e instale um nesta TV
 No results	Sem resultados
 No rows of its own · OK → Rows from	Sem linhas próprias · OK → Linhas de
@@ -1886,6 +2098,7 @@ No streaming service's app on this TV yet	Ainda não há app de serviço de stre
 No Stremio app on the TV: Get apps has them	Nenhuma app Stremio na TV: Obter apps tem-nas
 No TV follows this one now	Nenhuma TV segue esta agora
 No TV follows this one yet.	Nenhuma TV segue esta ainda.
+No videos yet. Copy them to: {n}	Ainda não há vídeos. Copie-os para: {n}
 No YouTube app or SmartTube on this TV	Nenhum app do YouTube nem SmartTube nesta TV
 None (original icons)	Nenhum (ícones originais)
 none installed	nenhum instalado
@@ -1907,7 +2120,9 @@ Not needed while Glassio is the TV screensaver	Não é necessário enquanto o Gl
 Not only the selected one: every icon's glass bends the picture at its rim. More work for the TV	Não só o selecionado: o vidro de cada ícone curva a imagem na borda. Mais trabalho para a TV
 Not set (the Hue app shows it: Settings → Bridges)	Não definido (o app Hue mostra: Ajustes → Bridges)
 Not synced with another TV	Não sincronizado com outra TV
+Not there yet	Ainda não está lá
 Not working	Não funciona
+Nothing in progress in it now	Nada em andamento nele agora
 Nothing playing: the app's player	Nada tocando: o player do app
 Nothing yet. Glassio only adjusts in Auto or Lite, after moves were slow for a while.	Nada ainda. O Glassio só se ajusta em Auto ou Lite, depois que a navegação ficou lenta por um tempo.
 Nothing: apps that were off before stay as they are	Nada: apps que já estavam desativados continuam como estão
@@ -1922,7 +2137,7 @@ Nuvio and Stremio first	Nuvio e Stremio primeiro
 Nuvio and Stremio keep the carousel (no rows, no music player), and a locked app's channels never show. An app's rows: press OK on it to switch them off, hide one of them or change their order.	Nuvio e Stremio mantêm o carrossel (sem linhas, sem player de música), e os canais de um app bloqueado nunca aparecem. Linhas de um app: pressione OK nele para desligá-las, ocultar uma delas ou mudar a ordem.
 Nuvio email	E-mail do Nuvio
 Nuvio Legacy's title, play / pause and position, as it happens (event glassio_nuvio): Home Assistant no longer needs to ask the TV over ADB	Título, reproduzir / pausar e posição do Nuvio Legacy, em tempo real (evento glassio_nuvio): o Home Assistant não precisa mais perguntar à TV via ADB
-Nuvio Legacy, your Nuvio account, Trakt, Stremio, Simkl and Jellyfin: which of them fill Continue Watching	Nuvio Legacy, sua conta Nuvio, Trakt, Stremio, Simkl e Jellyfin: quais deles preenchem o Continuar assistindo
+Nuvio Legacy, your Nuvio account, Trakt, Stremio, Simkl, Jellyfin, and the apps on this TV: which of them fill Continue Watching	Nuvio Legacy, sua conta Nuvio, Trakt, Stremio, Simkl, Jellyfin e os apps desta TV: quais deles preenchem o Continuar assistindo
 Nuvio password	Senha do Nuvio
 Nuvio plays at once	O Nuvio reproduz na hora
 Nuvio server	Servidor do Nuvio
@@ -1950,6 +2165,7 @@ OK picks an app up, ◀ ▶ moves it, OK puts it down. Hold OK (or Menu) for its
 OK: choose	OK: escolher
 OK: Put it back	OK: desfazer
 On	Ligado
+On a soft copy of themselves. Off: they fill the screen and lose their top and bottom	Sobre uma cópia suave delas mesmas. Desligado: preenchem a tela e perdem a parte de cima e de baixo
 On or off, and the country the TV is seen from (asked of Cloudflare while the menu is open)	Ligada ou desligada, e o país de onde a TV é vista (consultado no Cloudflare enquanto o menu está aberto)
 On pictures and photos with open sky (yours too): what stands in front (a mountain, a tower, a tree) covers the lower part of the large clock. Worked out on the TV, once per photo (a 33 MB model is downloaded the first time)	Em imagens e fotos com céu aberto (as suas também): o que está na frente (uma montanha, uma torre, uma árvore) cobre a parte de baixo do relógio grande. Calculado na TV, uma vez por foto (um modelo de 33 MB é baixado na primeira vez)
 On screen	Na tela
@@ -1973,7 +2189,8 @@ On: it starts in every app when the TV is idle, not only on the home screen	Liga
 On: its rows. Off: its player (also with nothing playing)	Ligado: suas linhas. Desligado: seu player (também sem nada tocando)
 On: only requests with X-Glassio-Token: {n}	Ligado: só solicitações com X-Glassio-Token: {n}
 On: the exact open apps, while USB debugging is on. Off, or with USB debugging off: the apps used lately, no ADB needed	Ligado: os apps abertos exatos, enquanto a depuração USB estiver ativa. Desligado, ou com a depuração USB desativada: os apps usados recentemente, sem precisar de ADB
-On: the next video when each ends, fading through black like the screensaver (the order: Screensaver · Videos → Shuffle). Off: the same video on a loop	Ligado: o próximo vídeo ao fim de cada um, com transição pelo preto como o protetor de tela (a ordem: Protetor de tela · Vídeos → Aleatório). Desligado: o mesmo vídeo em repetição
+On: the next video when each ends, fading through black like the screensaver (the order: Videos → Shuffle). Off: the same video on a loop	Ligado: o próximo vídeo ao fim de cada um, com transição pelo preto como o protetor de tela (a ordem: Vídeos → Aleatório). Desligado: o mesmo vídeo em repetição
+Once a week, while nothing plays and nobody is at the remote; never on a metered network	Uma vez por semana, quando nada está tocando e ninguém usa o controle; nunca em rede limitada
 One by one, top left (like Netflix)	Um a um, no canto superior esquerdo (como na Netflix)
 One colour	Uma cor
 One colour for the look: through all the glass (dock, icons, menus, island, panels), and the floating icons' plain plates. From the list, or the colour of the picture, video or title behind	Uma cor para a aparência: por todo o vidro (dock, ícones, menus, ilha, painéis) e nas placas lisas dos ícones flutuantes. Da lista, ou a cor da imagem, do vídeo ou do título ao fundo
@@ -2004,6 +2221,7 @@ Only the services whose app is on this TV	Só os serviços cujo app está nesta 
 Only the song's name, artist and length are sent, and only to the sources that are on.	Só o nome, o artista e a duração da música são enviados, e apenas às fontes ativadas.
 Only the trailer stays: the top bar, the island, the title and its buttons, the dots, the dock and the small widgets step aside, with any size. An arrow brings them back. Off: everything stays, also with Cinematic and Original	Só o trailer fica: a barra superior, a ilha, o título e seus botões, os pontos, a dock e os widgets pequenos saem do caminho, em qualquer tamanho. Uma seta os traz de volta. Desligado: tudo fica, também com Cinematográfico e Original
 Only titles that a service's app on this TV has. Titles that are on none of them are left out, also when Nuvio or Stremio could open them	Só títulos que o app de um serviço desta TV tem. Títulos que não estão em nenhum ficam de fora, mesmo que o Nuvio ou o Stremio pudessem abri-los
+Only what the other place doesn't have is added. Nothing there is changed or taken out	Só é adicionado o que o outro lugar não tem. Nada lá é alterado ou removido
 Only when selected	Só quando selecionado
 Open app	Abrir app
 Open Glassio when the TV starts	Abrir o Glassio quando a TV iniciar
@@ -2027,9 +2245,9 @@ Order	Ordem
 Order of the list	Ordem da lista
 Original (whole picture)	Original (imagem inteira)
 Other accounts	Outras contas
-Other apps (YouTube, Netflix, Apple TV…) keep their Continue Watching private on Google TV; only the system launcher may read it.	Outros apps (YouTube, Netflix, Apple TV…) mantêm o Continuar assistindo privado no Google TV; só o launcher do sistema pode lê-lo.
 Other TVs & backups	Outras TVs e backups
 Over a plugin's picture: Play, the Library, the trailer, its settings and the next picture, as the carousel's buttons	Sobre a imagem de um plugin: Reproduzir, a Biblioteca, o trailer, os ajustes dele e a próxima imagem, como os botões do carrossel
+Over each poster's picture: badges (4K, Dolby Vision), the year, the genre, the rating or the critics' scores, each on or off by itself	Sobre a imagem de cada pôster: selos (4K, Dolby Vision), ano, gênero, avaliação ou notas da crítica, cada um ligado ou desligado separadamente
 Over other apps	Sobre outros apps
 Over the background	Sobre o plano de fundo
 Page background	Plano de fundo da página
@@ -2049,7 +2267,6 @@ Philips Hue lights in the colours of what's on screen: the backdrop, the poster 
 Philips Hue lights in the colours of what's on screen: the backdrop, the poster or the logo, videos, the music's artwork	Luzes Philips Hue nas cores do que está na tela: o fundo, o pôster ou o logo, vídeos, a capa da música
 Photo	Foto
 Photo {n}	Foto {n}
-Photos	Fotos
 Photos (4K)	Fotos (4K)
 Photos come from these folders (Background becomes Photos)	As fotos vêm destas pastas (o plano de fundo passa a ser Fotos)
 Photos come from this plugin (Background becomes Photos)	As fotos vêm deste plugin (o plano de fundo passa a ser Fotos)
@@ -2081,6 +2298,7 @@ Plates	Placas
 Platform rows	Linhas por plataforma
 Play + Next	Reproduzir + Próximo
 Play + Next: like Apple TV, Right or OK on the round button shows the next title, Left on Play the previous one	Reproduzir + Próximo: como no Apple TV, Direita ou OK no botão redondo mostra o próximo título, Esquerda em Reproduzir o anterior
+Play and sources	Reprodução e fontes
 Play my videos	Reproduzir meus vídeos
 Play one video only	Reproduzir só um vídeo
 Play only	Só reproduzir
@@ -2088,14 +2306,13 @@ Play opens Jellyfin	Reproduzir abre o Jellyfin
 Play opens the app	Reproduzir abre o app
 Play opens the streaming app	Reproduzir abre o app de streaming
 Play or stop the trailer, and its size, starting by itself and subtitles	Tocar ou parar o trailer, seu tamanho, início automático e legendas
+Play starts it at once	Reproduzir inicia na hora
 Play trailers by themselves	Reproduzir trailers sozinhos
 Player in the menu	Player no menu
 Player size	Tamanho do player
 Plays	Reproduz
 Plays just the videos you locked (when there are some). Also in the menu's Screensaver page	Reproduz só os vídeos que você travou (quando há algum). Também na página Protetor de tela do menu
 Plays just your favourite photos (Photos from → Favourite photos)	Mostra só suas fotos favoritas (Fotos de → Fotos favoritas)
-Plays the first that fits	Reproduz o primeiro que servir
-PlayStation gift card (PSN, USA)	Vale-presente PlayStation (PSN, EUA)
 Pointer selects	O ponteiro seleciona
 Pop-up look	Aparência do pop-up
 Pop-up token (optional)	Token do pop-up (opcional)
@@ -2137,6 +2354,7 @@ Rating	Avaliação
 Rating, year, platform	Nota, ano, plataforma
 Rating, year, where it streams and genres, as on the carousel	Nota, ano, onde está disponível e gêneros, como no carrossel
 Read alerts aloud	Ler os alertas em voz alta
+Reading the add-ons…	Lendo os complementos…
 Reading the bridge…	Lendo o Bridge…
 Reading the TV's apps…	Lendo os apps da TV…
 Reading what you watch in Nuvio Legacy	Lendo o que você assiste no Nuvio Legacy
@@ -2183,7 +2401,7 @@ Row in the menu	Linha no menu
 Row size	Tamanho da fileira
 Rows	Linhas
 Rows above the dock	Linhas acima da dock
-Rows from:	Linhas de:
+Rows from: {n}	Linhas de: {n}
 Rows one above the other, or one row in the middle that ▲ / ▼ switch	Linhas uma sobre a outra, ou uma linha no meio que ▲ / ▼ alternam
 Rows per platform	Linhas por plataforma
 rtsp://user:password@ip:554/… , an HLS (.m3u8) or video link	rtsp://usuario:senha@ip:554/… , um link HLS (.m3u8) ou de vídeo
@@ -2193,9 +2411,10 @@ Runtime or seasons	Duração ou temporadas
 Same colours everywhere	Mesmas cores em tudo
 Same video as the screensaver	O mesmo vídeo do protetor de tela
 Saved. Allow TV access (ADB) so the TV lets Glassio open	Salvo. Permita o acesso à TV (ADB) para que a TV deixe o Glassio abrir
-Saved:	Salvo:
+Saved: {n}	Salvo: {n}
 Scan a code with your phone and sign in to Home Assistant: no address or token to type. The TV finds Home Assistant on your network by itself	Escaneie um código com o celular e entre no Home Assistant: sem endereço nem token para digitar. A TV encontra o Home Assistant na sua rede sozinha
 Scan a QR code with your phone and approve	Leia um código QR com o celular e aprove
+Scan a QR code with your phone and approve (first its app id, from the phone)	Leia um código QR com o celular e aprove (primeiro o ID do app, pelo celular)
 Scan a QR code with your phone and approve (signed in to Stremio there)	Leia um código QR com o celular e aprove (conectado ao Stremio lá)
 Scan a QR code with your phone and approve, like signing in to Nuvio on a TV	Leia um código QR com o celular e aprove, como ao entrar no Nuvio em uma TV
 Scan a QR code with your phone and enter a short code	Leia um código QR com o celular e digite um código curto
@@ -2207,8 +2426,10 @@ Scan the code, paste Nuvio manifest links and your TMDB token	Leia o código, co
 Scan with your phone and approve on nuvio.tv. This closes by itself once you approve.	Leia com o celular e aprove em nuvio.tv. Isto fecha sozinho depois que você aprovar.
 Scan with your phone and press Upload a picture. This closes by itself when it arrives.	Leia com o celular e pressione Enviar uma imagem. Isto fecha sozinho quando ela chegar.
 Scan, then paste the Client ID from simkl.com/settings/developer under Accounts. Sign-in follows here.	Leia o código e cole o Client ID de simkl.com/settings/developer em Contas. O login continua aqui.
+Scores at the bottom: the first three of these that a title has	Notas embaixo: as três primeiras destas que o título tiver
 Screen edges	Bordas da tela
 Screensaver	Protetor de tela
+Screensaver photos	Fotos do protetor de tela
 Screensaver · Also on it	Protetor de tela · Também nele
 Screensaver · When	Protetor de tela · Quando
 Screensaver's quality	Qualidade do protetor de tela
@@ -2219,7 +2440,6 @@ Search in the menu	Buscar no menu
 Searches your network (ONVIF: Hikvision, Dahua, Reolink, Tapo, Amcrest, Axis…)	Procura na sua rede (ONVIF: Hikvision, Dahua, Reolink, Tapo, Amcrest, Axis…)
 Second picture	Segunda imagem
 Seconds before the next title	Segundos até o próximo título
-See-through	Transparente
 Select all catalogs	Selecionar todos os catálogos
 Select none	Não selecionar nenhum
 Selected icon	Ícone selecionado
@@ -2265,6 +2485,8 @@ Show Continue Watching	Mostrar Continuar assistindo
 Show date	Mostrar data
 Show it now	Mostrar agora
 Show phone apps too	Mostrar também apps de celular
+Show photos from	Mostrar fotos de
+Show the badges	Mostrar os selos
 Show them only when the carousel is selected	Mostrar só quando o carrossel estiver selecionado
 Show this app's channels	Mostrar os canais deste app
 Show:	Mostrar:
@@ -2294,13 +2516,16 @@ Sign a Nuvio app in	Entrar num app Nuvio
 Sign a Stremio app in	Iniciar sessão numa app Stremio
 Sign in first	Entre primeiro
 Sign in to Nuvio first (Accounts & profiles)	Entre primeiro no Nuvio (Contas e perfis)
-Sign in to Nuvio first (Connections)	Entre primeiro no Nuvio (Conexões)
 Sign in with a password	Entrar com senha
 Sign in with email	Entrar com e-mail
 Sign out	Sair
 Sign out of {n}?	Sair de {n}?
 Sign-ins in backups	Logins nos backups
 Signed in	Conectado
+Signed in as {n}	Conta conectada: {n}
+Signed in as {n}. What you pause in any app that uses Trakt (official Nuvio, Nuvio Arc, Re-Shaped, Stremio…)	Conta conectada: {n}. O que você pausa em qualquer app que use o Trakt (Nuvio oficial, Nuvio Arc, Re-Shaped, Stremio…)
+Signed in as {n}: Library, add-ons and saving use it	Conta conectada: {n} (usada pela Biblioteca, pelos complementos e pelo salvamento)
+Signed in: Library, add-ons and saving use it	Conectado: a Biblioteca, os complementos e o salvamento usam esta conta
 Signed out of Jellyfin	Você saiu do Jellyfin
 Signed out of Nuvio	Desconectado do Nuvio
 Signed out of Simkl	Desconectado do Simkl
@@ -2311,7 +2536,6 @@ Simkl Client ID	Client ID do Simkl
 Simkl connected	Simkl conectado
 Simkl plan to watch	Planejo assistir do Simkl
 Simkl: add its app id	Simkl: adicione o ID do app
-Size	Tamanho
 Sleep timer	Timer de suspensão
 Slide	Deslizar
 Slide animation	Animação dos slides
@@ -2320,6 +2544,7 @@ Sliders	Controles deslizantes
 Slides at the start	Slides no início
 Slides change on their own	Os slides mudam sozinhos
 Slides loaded before you get to them	Slides carregados antes de você chegar a eles
+Slow zoom	Zoom lento
 Small at the top left, two at most · OK pins or unpins	Pequeno no canto superior esquerdo, no máximo dois · OK fixa ou desafixa
 Small cards above the dock over your own background	Pequenos cartões acima da dock sobre seu próprio plano de fundo
 Small widgets pinned at the top left of the home screen (two at most): the clock, stocks, a game's score…	Widgets pequenos fixados no canto superior esquerdo da tela inicial (no máximo dois): o relógio, ações, o placar de um jogo…
@@ -2339,14 +2564,14 @@ Sound	Som
 Sound follows the selection	O som segue a seleção
 Sound, size, logo, details and synopsis of the trailer screensaver	Som, tamanho, logo, detalhes e sinopse do protetor de tela de trailers
 SoundCloud's songs under the titles, and Spotify's own search with the words in it	Músicas do SoundCloud abaixo dos títulos e a busca própria do Spotify com as palavras digitadas
-Sources	Fontes
+Sources dubbed into another one come after the others	As fontes dubladas em outro idioma vêm depois das outras
 Sources without a direct address (marked P2P). Stremio plays them only where its streaming server runs; on most TVs they don't start	Fontes sem endereço direto (marcadas P2P). O Stremio só as reproduz onde seu servidor de streaming roda; na maioria das TVs elas não iniciam
 Space	Espaço
+Space bar	Espaço
 Space between posters	Espaço entre pôsteres
 Space for saved videos	Espaço para vídeos salvos
 Spaced by size like Apple's widgets, digits of one width (a clock or a score never shifts); or as before	Espaçamento pelo tamanho como os widgets da Apple, dígitos de mesma largura (relógio ou placar não se mexe); ou como antes
 Speed	Velocidade
-Square	Quadrado
 Square, round, a wider rectangle, or the icon alone with nothing behind it	Quadrado, redondo, um retângulo mais largo ou só o ícone, sem nada atrás
 Stable	Estável
 Stable: only finished releases	Estável: só versões finalizadas
@@ -2363,7 +2588,6 @@ Stop every TV following this one	Parar todas as TVs que seguem esta
 Stop every TV following this one?	Parar todas as TVs que seguem esta?
 Stop following	Parar de seguir
 Stops the app on screen and comes back to Glassio. Needs TV access (ADB)	Fecha o app na tela e volta ao Glassio. Precisa do acesso à TV (ADB)
-Straight from the packs' own pages (GitHub, F-Droid)	Direto das páginas dos próprios pacotes (GitHub, F-Droid)
 Streaming services	Serviços de streaming
 Stremio account	Conta Stremio
 Stremio connected	Stremio conectado
@@ -2371,7 +2595,6 @@ Stremio email	E-mail do Stremio
 Stremio for a film	Stremio para um filme
 Stremio or Stremio Origin, with this account: open its sign-in page, Glassio approves its code (TV access). The app gets a session of its own	Stremio ou Stremio Origin, com esta conta: abra a página de início de sessão e o Glassio aprova o código (acesso à TV). A app recebe uma sessão própria
 Stremio password	Senha do Stremio
-Stremio takes one exact source from Glassio: your add-ons' sources are listed here by the rules below, or the first that fits plays at once. A series opens its page in Stremio	O Stremio recebe do Glassio uma fonte exata: as fontes dos seus complementos são listadas aqui pelas regras abaixo, ou a primeira que servir toca na hora. Uma série abre a página dela no Stremio
 Stremio's sources	Fontes do Stremio
 Strength	Intensidade
 Style	Estilo
@@ -2379,6 +2602,7 @@ Style and position	Estilo e posição
 Subject	Assunto
 Subtitles	Legendas
 Subtle	Sutil
+Suited to this TV	Adequada a esta TV
 Supporters	Apoiadores
 Surprise me	Surpreenda-me
 Switch between title backdrops, your picture, your video and the screensaver	Alterne entre os fundos dos títulos, sua imagem, seu vídeo e o protetor de tela
@@ -2419,6 +2643,9 @@ The + button also adds the title on Trakt	O botão + também adiciona o título 
 The + button also adds the title to Simkl's Plan to watch	O botão + também adiciona o título a Planejo assistir do Simkl
 The + button also saves the title to your Nuvio account (Legacy, official Nuvio and forks see it)	O botão + também salva o título na sua conta Nuvio (Legacy, Nuvio oficial e forks o veem)
 The accessibility service is on	O serviço de acessibilidade está ativado
+The add-ons couldn't be read	Não foi possível ler os complementos
+The add-ons on your Nuvio account ({n}) too. One that's already here isn't added twice	Também os complementos da sua conta Nuvio ({n}). Um que já está aqui não é adicionado duas vezes
+The add-ons' own order	A ordem dos complementos
 The address must start with http	O endereço deve começar com http
 The address the Hue app shows	O endereço que o app Hue mostra
 The age rating, runtime, cast and services need the TMDB key (Catalogs & add-ons)	A classificação indicativa, a duração, o elenco e os serviços precisam da chave do TMDB (Catálogos e complementos)
@@ -2427,6 +2654,7 @@ The app's name over the rows: white, or in its icon's colour	O nome do app sobre
 The Apple TV-style menu at the settings button	O menu estilo Apple TV no botão de ajustes
 The Apps folder	A pasta Apps
 The arrow at the end of the buttons	A seta no fim dos botões
+The best picture	A melhor imagem
 The board is full: remove one or make one smaller	O painel está cheio: remova um ou diminua um
 The board is the home screen itself, always: Back stays on it, ⚙ on it opens Settings, apps open from an Apps widget or the board's ⌂	O painel é a própria tela inicial, sempre: Voltar permanece nele, ⚙ nele abre os Ajustes, os apps abrem por um widget de Apps ou pelo ⌂ do painel
 The board on OK	O painel com OK
@@ -2464,6 +2692,7 @@ The Jellyfin app isn't on this TV: install it (Google Play: Jellyfin for Android
 The large clock and its date over your own background take the colour	O relógio grande e sua data sobre o seu plano de fundo recebem a cor
 The large glass clock in the middle of the screensaver (its look: the Large clock page, above)	O grande relógio de vidro no meio do protetor de tela (o visual: a página Relógio grande, acima)
 The Library	A Biblioteca
+The light stream	Leve
 The lights follow its videos	As luzes seguem seus vídeos
 The lights that follow the screen, the part of it each one follows and how it takes its colour	As luzes que seguem a tela, a parte que cada uma segue e como ela pega a cor
 The line before each one	A linha antes de cada um
@@ -2472,6 +2701,7 @@ The link must start with http	O link deve começar com http
 The live camera in the menu is with the cameras	A câmera ao vivo no menu fica junto às câmeras
 The long token starting eyJ… (not the 32-character API Key). Easier from the phone page	O token longo que começa com eyJ… (não a chave de API de 32 caracteres). Mais fácil pela página do celular
 The main actors under the synopsis, on one line (needs the TMDB key)	Os atores principais abaixo da sinopse, em uma linha (precisa da chave do TMDB)
+the main TV	a TV principal
 The main TV: the TVs that follow it take its setup	A TV principal: as TVs que a seguem assumem a configuração dela
 The menu	O menu
 The menu, the dock and the icons with square corners	O menu, a dock e os ícones com cantos quadrados
@@ -2525,9 +2755,12 @@ The services whose app is on this TV, the ones you choose, or none	Os serviços 
 The shuffle button of the player, the island and the menu has a second press: the song playing starts again each time it ends. Off → shuffle → this song again → off. An app that takes no repeat from outside is sent back to the song's start a second before its end	O botão aleatório do player, da ilha e do menu tem um segundo toque: a música atual recomeça sempre que termina. Desativado → aleatório → esta música de novo → desativado. Um app que não aceita repetição externa volta ao início da música um segundo antes do fim
 The small player in the menu is with the music	O pequeno player no menu fica junto à música
 The song's artwork	A capa da música
+The speed couldn't be measured	Não foi possível medir a velocidade
 The text under that line	O texto abaixo dessa linha
 The title's logo	O logo do título
 The title's logo (or its name)	O logo do título (ou o nome)
+The title's own	O original do título
+The title's page in the app you open titles in	A página do título no app em que você abre os títulos
 The title's poster	O pôster do título
 The title's rating, the number alone, faint, beside the year and Film / Series	A avaliação do título, só o número, discreta, ao lado do ano e de Filme / Série
 The titles and their progress from Nuvio only, even with Trakt, Simkl and Stremio syncing too (their progress for the same title could be older or off)	Os títulos e o progresso só do Nuvio, mesmo com Trakt, Simkl e Stremio também sincronizando (o progresso deles para o mesmo título pode estar defasado ou errado)
@@ -2537,8 +2770,8 @@ The TV goes to sleep after this long, whatever is on screen (a note shows a minu
 The TV has no network address	A TV não tem endereço de rede
 The TV is not on a network	A TV não está em uma rede
 The TV is not on a network, so the phone page can't start.	A TV não está em uma rede, então a página do celular não pode iniciar.
-The TV refused:	A TV recusou:
-The TV screensaver now starts after	O protetor de tela da TV agora inicia após
+The TV refused: {n}	A TV recusou: {n}
+The TV screensaver now starts after {n}	O protetor de tela da TV agora inicia após {n}
 The TV's app	O app da TV
 The TV's Bluetooth: remotes, headphones, speakers and controllers	O Bluetooth da TV: controles, fones, alto-falantes e joysticks
 The TV's HDMI inputs and the devices plugged into them (found by themselves, by name over HDMI-CEC)	As entradas HDMI da TV e os dispositivos ligados a elas (encontrados sozinhos, pelo nome via HDMI-CEC)
@@ -2574,15 +2807,19 @@ Themes	Temas
 Then hidden until you go up to them	Depois ocultos até você subir até eles
 Then it goes away by itself	Depois some sozinho
 Then it goes away on its own (Back closes it sooner)	Depois some sozinho (Voltar fecha antes)
+They couldn't be added	Não foi possível adicioná-los
 They need a new code to follow it again	Precisam de um novo código para segui-la de novo
 This add-on has no catalogs for the carousel	Este complemento não tem catálogos para o carrossel
 This build has no Trakt app id.	Esta versão não tem ID de app do Trakt.
 This closes by itself once you approve.	Isto fecha sozinho depois que você aprovar.
 This is the main TV now. Add a TV shows the code for the other one	Esta é a TV principal agora. Adicionar uma TV mostra o código para a outra
+This needs two places: sign in to both Nuvio and Stremio (Accounts & profiles), or have more than one profile in Nuvio	São necessários dois lugares: entre no Nuvio e no Stremio (Contas e perfis), ou tenha mais de um perfil no Nuvio
 This PIN is the one in Nuvio: change it in the Nuvio app	Este PIN é o do Nuvio: altere-o no app do Nuvio
 This profile has a PIN in Nuvio: Glassio asks for the same one, and Nuvio checks it. It is changed in the Nuvio app	Este perfil tem um PIN no Nuvio: o Glassio pede o mesmo, e o Nuvio o verifica. Ele é alterado no app do Nuvio
 This screen is not available on this device	Esta tela não está disponível neste dispositivo
 This TV	Esta TV
+This TV and its internet	Esta TV e a internet dela
+This TV as a device in Home Assistant, nothing to install there: sensors for what it shows (home, the app, the screensaver), what plays and whether it plays, and notify.mobile_app_… to send it a card. Now: {n}	Esta TV como dispositivo no Home Assistant, sem instalar nada lá: sensores para o que ela mostra (a tela inicial, o app, o protetor de tela), o conteúdo atual e se ele está tocando, e notify.mobile_app_… para enviar um cartão a ela. Agora: {n}
 This TV has no Usage access screen: Recent apps still works without it	Esta TV não tem a tela de Acesso ao uso: os Apps recentes funcionam sem ela
 This TV in Home Assistant	Esta TV no Home Assistant
 This TV no longer follows {n}	Esta TV não segue mais {n}
@@ -2603,6 +2840,7 @@ Titles under posters	Títulos sob os pôsteres
 TMDB rating	Nota do TMDB
 TMDB token	Token do TMDB
 TMDB's score	A nota do TMDB
+To	Para
 To see which light this is	Para ver qual é esta luz
 To try things out: the TVs that follow keep how this TV was when you paused, and get everything changed meanwhile when you turn it off	Para experimentar: as TVs que seguem mantêm como esta TV estava quando você pausou e recebem tudo o que mudou nesse meio-tempo quando você desliga
 Together, before the names	Juntos, antes dos nomes
@@ -2622,6 +2860,7 @@ Trakt's score beside it	A nota do Trakt ao lado
 Transition speed	Velocidade da transição
 Translate into	Traduzir para
 Translate the lyrics	Traduzir a letra
+Try again	Tentar de novo
 Try it	Experimentar
 Turn back on what Glassio turned off	Reativar o que o Glassio desativou
 Turn off the TV's apps that only send reports, show ads or install other apps. Nothing is removed: a switch turns each back on	Desative os apps da TV que só enviam relatórios, mostram anúncios ou instalam outros apps. Nada é removido: um interruptor reativa cada um
@@ -2660,6 +2899,7 @@ Upcoming titles and next episodes (needs the TMDB key)	Próximos títulos e pró
 Update to	Atualizar para
 Updates	Atualizações
 Updates come from Google Play.	As atualizações vêm do Google Play.
+Upright photos whole	Fotos verticais inteiras
 Usage access for Recent apps	Acesso ao uso para Apps recentes
 USB debugging is on	A depuração USB está ativada
 Use a theme code	Usar um código de tema
@@ -2688,6 +2928,7 @@ Wallpaper plugins made for Projectivy Launcher work here too: install one (its A
 Watched badge	Selo de assistido
 Weather city	Cidade do clima
 WebDAV · with a name and password	WebDAV · com usuário e senha
+What comes first	O que vem primeiro
 What each service has differs by country	O que cada serviço tem varia de país para país
 What each service has differs by country: it sets these rows too	O que cada serviço tem varia de país para país: isso define também estas linhas
 What each service has differs by country: platform names, title links, platform rows	O que cada serviço tem varia de país para país: nomes das plataformas, links dos títulos, linhas por plataforma
@@ -2697,9 +2938,12 @@ What happened, and what you did just before	O que aconteceu e o que você fez lo
 What holding the Home button does, in any app	O que segurar o botão Home faz, em qualquer app
 What is searched	O que é pesquisado
 What it shows	O que mostra
+What its screen can't show or its internet can't carry comes last. It plays: {n}	O que a tela não mostra ou a internet não aguenta vem por último. Ela reproduz: {n}
 What its videos show: aerial, ocean, forest, city…	O que os vídeos mostram: aéreo, oceano, floresta, cidade…
 What Jellyfin brings	O que o Jellyfin traz
 What moves in the widgets for nothing: only the selected one, or none (Performance and Lite: only the selected one)	O que se move nos widgets à toa: só o selecionado, ou nenhum (Desempenho e Lite: só o selecionado)
+What Play does	O que Reproduzir faz
+What Play does, your internet's speed, and which source is the best one for this TV	O que Reproduzir faz, a velocidade da sua internet e qual fonte é a melhor para esta TV
 What plays	O que toca
 What plays, on your phone	O que está tocando, no celular
 What shows over the screensaver's videos: style, clock, date, weather, place, size	O que aparece sobre os vídeos do protetor de tela: estilo, relógio, data, clima, lugar, tamanho
@@ -2707,6 +2951,8 @@ What stands over the picture and where: style, position, the line under the logo
 What the icons are until selected: white (dark on a light plate), black, or the look's colour	Como os ícones ficam até serem selecionados: brancos (escuros em uma placa clara), pretos ou na cor da aparência
 What the lights take their colours from	De onde as luzes tiram as cores
 What the menu shows: the clock, the weather, the Library, themes, the profile, the background and more	O que o menu mostra: o relógio, o clima, a Biblioteca, temas, o perfil, o plano de fundo e mais
+What they say, in this order	O que eles dizem, nesta ordem
+What this TV takes from {n}	O que {n} compartilha com esta TV
 What went wrong?	O que deu errado?
 What Wikimedia, Unsplash, Pexels and Pixabay photos show	O que as fotos do Wikimedia, Unsplash, Pexels e Pixabay mostram
 What you are watching on the server (titles it knows by IMDb number)	O que você está assistindo no servidor (títulos que ele conhece pelo número do IMDb)
@@ -2727,6 +2973,7 @@ Where	Onde
 Where and what, at the bottom of the camera	Onde e o quê, na parte de baixo da câmera
 Where it came from	De onde veio
 Where it comes from	De onde vem
+Where its photos come from, how long each stays, and how upright ones are shown	De onde vêm as fotos, quanto tempo cada uma fica e como as verticais aparecem
 Where the logo and its text go. Rotating puts each title in a different place	Onde ficam o logo e seu texto. Rotativa põe cada título em um lugar diferente
 Where the photo or video was taken and who took it	Onde a foto ou o vídeo foi feito e por quem
 Where the photos come from, how often they change, and your favourite photos	De onde vêm as fotos, com que frequência mudam e suas fotos favoritas
@@ -2738,12 +2985,14 @@ Which catalogs the carousel takes its titles from	De quais catálogos o carrosse
 Which devices	Quais dispositivos
 Which devices the menu's Home page shows	Quais dispositivos a página Casa do menu mostra
 Which inputs show on the Inputs icon's page, and their order	Quais entradas aparecem na página do ícone de Entradas, e a ordem delas
+Which one is the best, and which are left out	Qual é a melhor e quais ficam de fora
 Which ones, in this order (up to nine). None chosen = all	Quais, nesta ordem (até nove). Nenhuma escolhida = todas
 Which phones	Quais celulares
 Which picture each title uses	Qual imagem cada título usa
 While a song plays, the carousel's place becomes the player (artwork, song, buttons). ■ stops the music. With your own picture, photos, video or the screensaver's videos as the background, the island shows instead	Enquanto uma música toca, o lugar do carrossel vira o player (capa, música, botões). ■ para a música. Com sua própria imagem, fotos, vídeo ou os vídeos do protetor de tela como plano de fundo, aparece a ilha
 While an app that has channels is selected in the dock (YouTube, Netflix, Shahid, Prime Video, Apple TV, Spotify…), its rows (Continue watching, New…) take the carousel's place. ▲ goes into them, ▼ back to the app	Enquanto um app que tem canais está selecionado na dock (YouTube, Netflix, Shahid, Prime Video, Apple TV, Spotify…), suas linhas (Continuar assistindo, Novidades…) tomam o lugar do carrossel. ▲ entra nelas, ▼ volta ao app
 While it plays: ◀ ▶ change the video, OK shows or hides this info, any other key ends it.	Enquanto toca: ◀ ▶ mudam o vídeo, OK mostra ou oculta esta informação, qualquer outra tecla o encerra.
+While it plays: ◀ ▶ the photo before or the next, OK shows or hides the clock and the words, hold OK makes the photo a favourite.	Durante a exibição: ◀ ▶ a foto anterior ou a próxima, OK mostra ou oculta o relógio e os textos, segurar OK torna a foto favorita.
 While music plays, a small island at the top of the screensaver (like the iPhone's). ▲ opens it with its buttons, ▼ closes it	Enquanto a música toca, uma pequena ilha no topo do protetor de tela (como a do iPhone). ▲ a abre com os botões, ▼ a fecha
 While nothing is typed in the search, this code is there too	Enquanto nada é digitado na busca, este código também aparece lá
 White logo	Logo branco
@@ -2778,6 +3027,7 @@ Write	Escrever
 Write a few more words, so the problem can be found	Escreva mais algumas palavras, para que o problema possa ser encontrado
 Writing size	Tamanho do texto
 Year	Ano
+your account	sua conta
 Your add-ons	Seus complementos
 Your add-ons and the catalogs chosen from them	Seus complementos e os catálogos escolhidos deles
 Your background	Seu plano de fundo
@@ -2814,13 +3064,20 @@ YouTube playlist	Playlist do YouTube
 YouTube songs by name	Músicas do YouTube pelo nome
 YouTube video	Vídeo do YouTube
 Zone	Zona
+{n} added to {n}	{n} adicionados a {n}
+{n} blinks	{n} está piscando
+{n} installed: choose it under Icon pack	{n} instalado: escolha em Pacote de ícones
+{n} is on the TV from Google Play	{n} está na TV pelo Google Play
+{n} is on the TV now	{n} já está na TV
 {n} MB used	{n} MB usados
+{n} on {n}	{n} em {n}
+{n} opens…	{n} abre…
+{n} titles in its own Continue watching. OK on one goes on in the app	{n} títulos no Continuar assistindo dele. OK em um continua no app
+{n} turns off…	{n} apaga…
+{n} used	{n} usados
 {n}: colour method	{n}: método de cor
 {n}: rows	{n}: linhas
 {n}: rows, first on top	{n}: linhas, a primeira em cima
-}} arrives	}} chega
-}}) too. One that's already here isn't added twice	}}) também. Um que já está aqui não é adicionado duas vezes
-}}. What you pause in any app that uses Trakt (official Nuvio, Nuvio Arc, Re-Shaped, Stremio…)	}}. O que você pausa em qualquer app que use o Trakt (Nuvio oficial, Nuvio Arc, Re-Shaped, Stremio…)
 ▶ at the dock's end opens the board	▶ no fim da dock abre o painel
 ▶ at the edge leaves the board	▶ na borda sai do painel
 ▶ in the menu turns it into a small player	▶ no menu o transforma em um pequeno player
@@ -2844,7 +3101,6 @@ Default home app	App inicial padrão
 Default screensaver	Protetor de tela padrão
 Each profile of your Nuvio account has its own Glassio. Pick the one this TV opens, or have it ask every time	Cada perfil da sua conta Nuvio tem seu próprio Glassio. Escolha o que esta TV abre ou peça que pergunte sempre
 Free keys for more of Glassio, and your smart home. All optional: you can add them later in Settings	Chaves gratuitas para aproveitar mais o Glassio, e sua casa inteligente. Tudo opcional: você pode adicioná-las depois nos Ajustes
-Get started	Começar
 Home button	Botão Home
 Home button, home app, screensaver and starting with the TV. Each opens the TV's own settings; the screensaver needs TV access (ADB)	Botão Home, app inicial, protetor de tela e iniciar com a TV. Cada um abre os ajustes da própria TV; o protetor de tela precisa do acesso à TV (ADB)
 Home button, home app, screensaver and starting with the TV. Uses the TV's debugging connection (ADB)	Botão Home, app inicial, protetor de tela e iniciar com a TV. Usa a conexão de depuração da TV (ADB)
@@ -2854,13 +3110,14 @@ Let's connect and customise your Glassio	Vamos conectar e personalizar o seu Gla
 Looking for a backup…	Procurando um backup…
 Making Glassio the home app	Definindo o Glassio como app inicial
 Making Glassio the screensaver	Definindo o Glassio como protetor de tela
-No backup on the TV. Restore from your phone: Settings → Manage from phone	Nenhum backup na TV. Restaure pelo celular: Ajustes → Gerenciar pelo celular
+No backup on the TV. Restore from your phone: Settings → System → Manage from phone	Nenhum backup na TV. Restaure pelo celular: Ajustes → Sistema → Gerenciar pelo celular
 OK: scan a code with your phone and sign in. Nothing to type	OK: escaneie um código com o celular e entre. Nada para digitar
 OK: where to get it (a QR code) and where to type it	OK: onde conseguir (um código QR) e onde digitar
 Open Settings → About and press OK on the build number 7 times, then turn on USB debugging	Abra Ajustes → Sobre e pressione OK no número da versão 7 vezes; depois ative a depuração USB
 Open the TV's settings → Accessibility and turn Glassio on	Abra os ajustes da TV → Acessibilidade e ative o Glassio
 Open the TV's settings → Apps → Default apps → Home app	Abra os ajustes da TV → Apps → Apps padrão → App inicial
 Or type them on your phone: Manage from phone	Ou digite no seu telefone: Gerenciar pelo telefone
+Phone	Celular
 Photos as the background. Free: a developer account, New application, the Access Key	Fotos como fundo. Grátis: uma conta de desenvolvedor, New application, a Access Key
 Photos, and videos for the background and screensaver. Free: an account, the key is on the API page	Fotos e vídeos para o fundo e o protetor de tela. Grátis: uma conta, a chave está na página da API
 Photos, and videos for the background and screensaver. Free: an account, then Your API key	Fotos e vídeos para o fundo e o protetor de tela. Grátis: uma conta, depois Your API key
@@ -2873,14 +3130,18 @@ Scan and approve, signed in to Stremio on your phone	Leia e aprove, conectado ao
 Scan and paste the Client ID from simkl.com/settings/developer under Accounts. The sign-in follows here.	Leia o código e cole o Client ID de simkl.com/settings/developer em Contas. O login continua aqui.
 Scan with your phone (same Wi-Fi) and add your add-ons with a real keyboard	Leia com o celular (mesmo Wi-Fi) e adicione seus complementos com um teclado de verdade
 Scan with your phone and approve on nuvio.tv	Leia com o celular e aprove em nuvio.tv
+Scan with your phone, on the same Wi-Fi, and go on there: the Home button, your accounts and the look	Escaneie com o celular, na mesma rede Wi-Fi, e continue por lá: o botão Home, suas contas e o visual
 Scan, then enter the code on trakt.tv	Leia e digite o código em trakt.tv
 Search, posters and pictures, platform rows. Free: an account, then Settings → API	Busca, pôsteres e imagens, linhas por serviço. Grátis: uma conta, depois Settings → API
 Set up everything	Configurar tudo
+Set up here	Configurar aqui
+Set up with your phone	Configurar com o celular
 Setting up	Configurando
 Start	Iniciar
 Start with the TV	Iniciar com a TV
 Starting with the TV	Iniciando com a TV
 The long token starting eyJ… (API Read Access Token)	O token longo que começa com eyJ… (API Read Access Token)
+The TV isn't on your home network	A TV não está na sua rede doméstica
 Turn on Developer options and USB debugging first (TV access below)	Ative primeiro as Opções do desenvolvedor e a depuração USB (acesso à TV abaixo)
 Turning on the Home button service	Ativando o serviço do botão Home
 Waiting for your phone…	Aguardando o celular…
@@ -2888,9 +3149,11 @@ You can change it any time from the menu	Você pode mudar isso a qualquer moment
 You're all set	Tudo pronto
 Your catalogs, Continue Watching and Library. Sign in with your phone	Seus catálogos, Continuar assistindo e Biblioteca. Entre pelo celular
 Your home's devices as widgets and remote buttons, alerts, this TV inside Home Assistant, and what plays on your phone with a remote	Os dispositivos da sua casa como widgets e botões do controle, alertas, esta TV dentro do Home Assistant, e o que está tocando no seu celular com um controle
+{n} key	Chave do {n}
 ▲ opens the menu  ·  ▼ from the dock opens the Library  ·  Hold OK on an app for options	▲ abre o menu  ·  ▼ na dock abre a Biblioteca  ·  Segure OK em um app para ver as opções
 ✓ Ask every time	✓ Perguntar sempre
 ✓ Connected	✓ Conectado
+✓ Your phone is here. Go on there	✓ Seu celular está aqui. Continue por lá
 1280 px pictures	Imagens de 1280 px
 Add more	Adicionar mais
 All widgets	Todos os widgets
@@ -2922,8 +3185,8 @@ Feels {n}	Sensação {n}
 Flat	Liso
 Glassio settings	Ajustes do Glassio
 Goal · Prayer	Gol · Oração
-H {n}  L {n}	Máx. {n}  Mín. {n}
 Hello, name	Olá, nome
+Hello, {n}	Olá, {n}
 Hide everything	Ocultar tudo
 Home	Casa
 Icon shape	Forma dos ícones
@@ -2952,7 +3215,6 @@ Not linked yet: OK below shows a code to scan with your phone	Ainda não vincula
 Off · light mode	Desligado · modo leve
 OK again to disconnect	OK de novo para desconectar
 OK: multi-view	OK: multivisão
-Outline	Contorno
 Outline, icon's colour	Contorno, cor do ícone
 Pair a new device	Parear um novo dispositivo
 Place name	Nome do local
@@ -2983,6 +3245,7 @@ Whole tile	Bloco inteiro
 Widgets on the screensaver	Widgets no protetor de tela
 With the picture	Com a imagem
 Won't show again · Settings → Background & screensaver → Videos → Hidden videos brings it back	Não aparece mais · Ajustes → Plano de fundo e protetor de tela → Vídeos → Vídeos ocultos o traz de volta
+{n} needs its free key first: Glassio settings → Background & screensaver → Photos, or Manage from phone	{n} precisa primeiro da sua chave gratuita: Ajustes do Glassio → Plano de fundo e protetor de tela → Fotos, ou Gerenciar pelo celular
 Add a Simkl app id first	Adicione primeiro um ID de app do Simkl
 Simkl asked to wait a few minutes	O Simkl pediu para esperar alguns minutos
 Simkl doesn't accept this app id	O Simkl não aceita este ID de app
@@ -2990,11 +3253,38 @@ Simkl's daily limit for your account is used up; Glassio tries again tomorrow	O 
 The sleep timer could not put the TV to sleep	O timer de suspensão não conseguiu suspender a TV
 The TV sleeps in a minute (sleep timer)	A TV suspende em um minuto (timer de suspensão)
 TV off	Desligar TV
+A torrent: the official Stremio plays it only where its streaming server runs	Um torrent: o Stremio oficial só o reproduz onde o servidor de streaming dele funciona
+Another episode or film, by its name	Outro episódio ou filme, pelo nome
+Asking the add-ons…	Consultando os complementos…
+Best for this TV	A melhor para esta TV
+By its name the sound is in another language	Pelo nome, o áudio está em outro idioma
+By its name this is another episode or film	Pelo nome, é outro episódio ou filme
+It may pause now and then on your internet	Pode pausar de vez em quando na sua internet
+It usually needs more than your internet gives	Costuma precisar de mais do que a sua internet dá
+Less than 1080p	Menos de 1080p
+May pause	Pode pausar
+Needs {n} Mbit/s	Precisa de {n} Mbit/s
+Needs {n} Mbit/s, more than your internet gives	Precisa de {n} Mbit/s, mais do que a sua internet dá
+Needs {n} Mbit/s: it may pause now and then	Precisa de {n} Mbit/s: pode pausar de vez em quando
+Needs {n} Mbit/s: your internet carries it	Precisa de {n} Mbit/s: a sua internet aguenta
+Not for this TV	Não para esta TV
+Other language	Outro idioma
+Resolution not said	Resolução não informada
+This TV may not play it, or show its colours wrong	Talvez esta TV não a reproduza ou mostre as cores erradas
+Too heavy	Pesada demais
+Your service doesn't have it yet: it downloads it first	Seu serviço ainda não a tem: ele a baixa primeiro
+Your service has to download it first	Seu serviço precisa baixá-la primeiro
 Sign-in failed	Falha ao entrar
 Stremio answered something else	O Stremio respondeu outra coisa
+Stremio didn't take them	O Stremio não os aceitou
 Stremio gave no session for the app	O Stremio não deu nenhuma sessão para a app
+Your Stremio add-ons couldn't be read, so nothing was changed	Não foi possível ler seus complementos do Stremio, então nada foi alterado
 No account could be synced	Nenhuma conta pôde ser sincronizada
+Simkl's requests for today are used up: tried again tomorrow	As solicitações do Simkl de hoje acabaram: nova tentativa amanhã
+Trakt asked to wait	O Trakt pediu para esperar
 Trakt isn't signed in	O Trakt não está conectado
+Trakt: your list of favorites is full	Trakt: sua lista de favoritos está cheia
+Trakt: your watchlist is full	Trakt: sua lista de interesse está cheia
 screensaver did not start	o protetor de tela não iniciou
 Arabic	Árabe
 Chinese (Simplified)	Chinês (simplificado)
@@ -3058,48 +3348,174 @@ Turn the VPN on in its app	Ligue a VPN no app dela
 Choose a city	Escolha uma cidade
 City not found	Cidade não encontrada
 Dhī Qār, Iraq	Dhi Qar, Iraque
+Action	Ação
+Action & Adventure	Ação e aventura
+Active	Ativo
+Adventure	Aventura
+All clear	Tudo certo
+Animated film	Animação
+Armed	Armado
+Armed · At home	Armado · Em casa
+Armed · Away	Armado · Fora
+Armed · Night	Armado · Noite
+Armed · Vacation	Armado · Férias
+Arming	Armando
+At home	Em casa
+Away	Ausente
+Biography	Biografia
 Broken Clouds	Nuvens dispersas
+Buffering	Armazenando em buffer
+Cleaning	Limpando
 Clear sky	Céu limpo
+Closed	Fechado
+Closing	Fechando
+Cloudy	Nublado
+Comedy	Comédia
+Cool	Resfriamento
+Detected	Detectado
+Disarmed	Desarmado
+Disarming	Desarmando
+Disconnected	Desconectado
+Docked	Na base
+Documentary	Documentário
 Drizzle	Chuvisco
+Dry	Seco
+Drying	Desumidificação
+Electric	Elétrico
+Error	Erro
+Family	Família
+Fan only	Só ventilador
+Fantasy	Fantasia
 Fog	Nevoeiro
 Freezing Drizzle	Chuvisco congelante
 Freezing Rain	Chuva congelante
+Gas	Gás
+Going back	Voltando
 Hail Storm	Tempestade de granizo
+Heat	Aquecimento
+Heat and cool	Aquecimento e resfriamento
+Heat pump	Bomba de calor
 Heavy Rain	Chuva forte
+High demand	Alta demanda
+History	História
+Horror	Terror
+Idle	Inativo
+It's open	Aberto
+Jammed	Emperrada
+Kids	Infantil
 Light Rain	Chuva fraca
+Locked	Trancado
+Locking	Trancando
+Low	Fraca
 Mostly Clear	Predominantemente limpo
+Motion	Movimento
+Mowing	Cortando a grama
+Mystery	Mistério
+News	Notícias
+No motion	Sem movimento
+Opening	Abrindo
 Partly Cloudy	Parcialmente nublado
+Paused	Pausado
+Pending	Pendente
+Playing	Reproduzindo
 Rain	Chuva
+Reality	Reality show
+Sci-Fi	Ficção científica
+Sci-Fi & Fantasy	Ficção científica e fantasia
+Science Fiction	Ficção científica
 Showers	Pancadas de chuva
 Snow	Neve
 Snow Showers	Pancadas de neve
+Soap	Novela
+Sport	Esporte
+Standby	Em espera
+Sunny	Ensolarado
+Talk	Talk show
+Thriller	Suspense
 Thunderstorm	Trovoada
+Triggered	Alarme disparado
+TV Movie	Filme para TV
+Unlocked	Destrancado
+Unlocking	Destrancando
+War	Guerra
+War & Politics	Guerra e política
+Western	Faroeste
+Wet	Molhado
+Windy	Ventando
+A card on the TV when a door opens or someone is at home, and cards your automations send.	Um cartão na TV quando uma porta abre ou alguém está em casa, e os cartões que suas automações enviam.
 A name or a line cut with dots slides by on the selected widget and Settings row.	Um nome ou uma linha cortada com pontos desliza no widget e na linha de Ajustes selecionados.
+A new install now starts with a new look. The same here: Settings → Look, menu & widgets → Use a theme code → GL3-HM15R	Uma nova instalação agora começa com um visual novo. O mesmo aqui: Ajustes → Aparência, menu e widgets → Usar um código de tema → GL3-HM15R
 A Nuvio or Stremio app is signed in with your account in Glassio: no typing. Icon packs install from Change icon too.	Uma app Nuvio ou Stremio inicia sessão com a sua conta do Glassio: sem escrever. Os pacotes de ícones também se instalam em Mudar ícone.
+A page from the TV itself: swipe to move, tap to select, volume, Play, Back, Home and power, for the whole TV.	Uma página da própria TV: deslize para mover, toque para selecionar, volume, Reproduzir, Voltar, Início e ligar/desligar, para a TV inteira.
+A remote on your phone	Um controle no seu celular
+A second layout for the carousel: a larger logo, one line with the rating, year, age rating and length, the synopsis, the cast with their pictures and where to watch.	Um segundo layout para o carrossel: um logo maior, uma linha com a nota, o ano, a classificação indicativa e a duração, a sinopse, o elenco com fotos e onde assistir.
+A settings button and an arrow above the dock, over your photos, your videos and a wallpaper plugin's pictures, in your theme's look. Each one on or off.	Um botão de ajustes e uma seta acima da dock, sobre suas fotos, seus vídeos e as imagens de um plugin de papel de parede, no visual do seu tema. Cada um ligado ou desligado.
+A stronger shade gathers under the carousel's writing, in the picture's own colour if you like.	Uma sombra mais forte se forma sob o texto do carrossel, na própria cor da imagem, se você quiser.
 A ⭐ on GitHub and sharing Glassio with friends keeps it going.	Uma ⭐ no GitHub e compartilhar o Glassio com amigos o mantêm vivo.
 Alerts when a number goes above or below a limit, or a door stays open; a sound for each kind, its volume, quiet hours, and the alert read aloud.	Alertas quando um número sobe ou desce de um limite, ou uma porta fica aberta; um som para cada tipo, o seu volume, horas de silêncio e o alerta lido em voz alta.
+Also in Glassio 6.1	Também no Glassio 6.1
 Also in Glassio 6.2	Também no Glassio 6.2
+An account for each person	Uma conta para cada pessoa
+An app that keeps its own list of what you are watching (Stremio Origin, Netflix and others) can be in the Library's Continue Watching, each by its own switch.	Um app que mantém a própria lista do que você está assistindo (Stremio Origin, Netflix e outros) pode ficar no Continuar assistindo da Biblioteca, cada um com a própria chave.
+Any time: hold OK on Play → Sources.	Quando quiser: segure OK em Reproduzir → Fontes.
+Buttons over your background	Botões sobre o seu plano de fundo
+Choose what it shows and where it stands, how dark the shades are, and find the carousel's choices in the menu's Background page.	Escolha o que ele mostra e onde fica, a intensidade das sombras, e encontre as opções do carrossel na página Plano de fundo do menu.
+Continue Watching from your apps	Continuar assistindo dos seus apps
+Copy add-ons between Nuvio, Stremio and your profiles: you see what is new there and choose. Nothing there is changed or taken out.	Copie complementos entre Nuvio, Stremio e seus perfis: você vê o que há de novo lá e escolhe. Nada lá é alterado ou removido.
+Each profile signs in to its own Trakt, Simkl and Stremio: likes, lists and signing out stay with that person.	Cada perfil entra no seu próprio Trakt, Simkl e Stremio: curtidas, listas e o sair da conta ficam com essa pessoa.
+Everything new since Glassio 6, the newest first. Your setup stays as it is: each new thing is a choice.	Tudo o que é novo desde o Glassio 6, o mais recente primeiro. Sua configuração continua igual: cada novidade é uma escolha.
 Get your apps	Obtenha as suas apps
 Glassio is free and open source. Scan the code to see every version, report a problem or ask for a feature.	O Glassio é gratuito e de código aberto. Leia o código para ver todas as versões, relatar um problema ou pedir um recurso.
+Glassio knows your screen and measures your internet: a source that is too heavy, one your service still has to download, or another episode's file comes last.	O Glassio conhece a sua tela e mede a sua internet: uma fonte pesada demais, uma que o seu serviço ainda precisa baixar ou o arquivo de outro episódio vem por último.
 Glassio on GitHub	Glassio no GitHub
+Hold OK on them to keep the photo among your favourites.	Segure OK neles para manter a foto entre suas favoritas.
+Keeping accounts in sync is safer: a list that comes back empty or half-read never removes your titles.	Manter as contas sincronizadas está mais seguro: uma lista que chega vazia ou pela metade nunca remove seus títulos.
+Link it by scanning a code with your phone: nothing to type. Your lights, switches, thermostat, blinds and sensors become widgets, remote buttons and a Home page in the menu.	Vincule escaneando um código com o celular: nada para digitar. Suas luzes, interruptores, termostato, persianas e sensores viram widgets, botões do controle e uma página Casa no menu.
+Menu → Background · Settings → Background & screensaver	Menu → Plano de fundo · Ajustes → Plano de fundo e protetor de tela
+Menu → Manage from phone · Settings → Catalogs & add-ons → Copy add-ons	Menu → Gerenciar pelo celular · Ajustes → Catálogos e complementos → Copiar complementos
 More from Home Assistant	Mais do Home Assistant
 New cards: a room (its lights, warmth, an open door), a player with its artwork, low batteries, and your scenes in a row.	Novos cartões: uma divisão (as luzes, a temperatura, uma porta aberta), um leitor com a capa, as pilhas fracas e as suas cenas numa fila.
 Nuvio and its forks, Stremio, Stremio Origin, SmartTube, Electric Eel and TizenTube, installed and updated straight from their makers' pages.	Nuvio e os seus forks, Stremio, Stremio Origin, SmartTube, Electric Eel e TizenTube, instalados e atualizados diretamente das páginas dos seus criadores.
 OK  Done	OK  Concluir
 OK  Next  ▶	OK  Próximo  ▶
+OK on a card goes on in its app, right where you stopped.	OK em um cartão continua no app dele, de onde você parou.
+Photos and videos straight from a folder on your NAS, PC or home server (WebDAV), or from Home Assistant's media library: nothing to copy to the TV.	Fotos e vídeos direto de uma pasta no seu NAS, PC ou servidor doméstico (WebDAV), ou da biblioteca de mídia do Home Assistant: nada para copiar para a TV.
+Portrait doorbell cameras keep their shape, and any Nuvio fork opens your titles.	Câmeras de campainha na vertical mantêm o formato, e qualquer fork do Nuvio abre seus títulos.
 Press ▶ to see what's new.	Pressione ▶ para ver as novidades.
+Scan one code, and your phone shows every step of the setup: each gets its tick by itself as soon as the TV has it.	Escaneie um único código e seu celular mostra cada passo da configuração: cada um é marcado sozinho assim que a TV o tem.
 Settings → About → What's new	Ajustes → Sobre → Novidades
+Settings → Accounts & profiles	Ajustes → Contas e perfis
 Settings → Accounts & profiles → Open titles in	Ajustes → Contas e perfis → Abrir títulos em
+Settings → Accounts & profiles → Play and sources	Ajustes → Contas e perfis → Reprodução e fontes
+Settings → Background & screensaver → Network folders	Ajustes → Plano de fundo e protetor de tela → Pastas de rede
+Settings → Background & screensaver → Type → Photos	Ajustes → Plano de fundo e protetor de tela → Tipo → Fotos
+Settings → Carousel · Settings → Accounts & profiles → Open titles in	Ajustes → Carrossel · Ajustes → Contas e perfis → Abrir títulos em
+Settings → Carousel → Layout · Settings → Background & screensaver → Wallpaper plugins	Ajustes → Carrossel → Layout · Ajustes → Plano de fundo e protetor de tela → Plugins de papel de parede
+Settings → Continue Watching & Library → Sources	Ajustes → Continuar assistindo e Biblioteca → Fontes
 Settings → Look, menu & widgets → Font	Ajustes → Aparência, menu e widgets → Fonte
+Settings → Smart home → Link Home Assistant	Ajustes → Casa inteligente → Vincular o Home Assistant
+Settings → Smart home → This TV in Home Assistant → Remote on your phone	Ajustes → Casa inteligente → Esta TV no Home Assistant → Controle no seu celular
 Settings → System → Get apps · Accounts & profiles	Ajustes → Sistema → Obter apps · Contas e perfis
 Six fonts to choose from, or your own font from the TV's storage or sent from your phone.	Seis fontes à escolha, ou a sua própria fonte a partir do armazenamento da TV ou enviada do telemóvel.
+Smoother slides: the glass does less work while the carousel moves.	Slides mais suaves: o vidro trabalha menos enquanto o carrossel se move.
 Something wrong? Settings → About → Report a problem.	Algo errado? Ajustes → Sobre → Relatar um problema.
 Stremio Origin can open your titles, and Recent apps shows the apps you used when none are open (#151).	O Stremio Origin pode abrir os seus títulos, e Apps recentes mostra as que usou quando nenhuma está aberta (#151).
+Tap the TV's name at the top to type on the TV with your phone's keyboard.	Toque no nome da TV no topo para digitar na TV com o teclado do celular.
 Text size makes all of Glassio's writing bigger or smaller, and Bold text works with your font too.	O tamanho do texto aumenta ou reduz tudo o que o Glassio escreve, e o texto em negrito também funciona com a sua fonte.
-Welcome to Glassio 6.2	Bem-vindo ao Glassio 6.2
-What's new in this version, page by page. Your setup stays as it is: each new thing is a choice.	As novidades desta versão, página por página. Sua configuração continua igual: cada novidade é uma escolha.
+The accounts you were signed in to stay with the main profile. In the others, sign in once.	As contas em que você já tinha entrado ficam com o perfil principal. Nos outros, entre uma vez.
+The carousel, comfortable	O carrossel, confortável
+The right source for your TV	A fonte certa para a sua TV
+The screensaver can show photos: your own, sent from your phone as many at a time as you like, a network folder, your favourites, or a collection.	O protetor de tela pode mostrar fotos: as suas, enviadas do celular quantas quiser de uma vez, uma pasta de rede, suas favoritas ou uma coleção.
+The TV shows up in Home Assistant as a device, with a remote for it there, and what plays appears on your phone with Play, Pause and TV off.	A TV aparece no Home Assistant como um dispositivo, com um controle para ela lá, e o que está tocando aparece no seu celular com Reproduzir, Pausar e Desligar TV.
+Their pictures as the background, their videos with your own videos for the background and the screensaver.	As imagens deles como plano de fundo, os vídeos deles com seus próprios vídeos para o plano de fundo e o protetor de tela.
+Under the year and genre, right above Play, or beside the platforms.	Sob o ano e o gênero, logo acima de Reproduzir ou ao lado das plataformas.
+Upright photos are shown whole. ◀ ▶ change the photo, and holding OK makes it a favourite.	Fotos verticais aparecem inteiras. ◀ ▶ trocam a foto, e segurar OK a torna favorita.
+Wallpaper plugins made for Projectivy work here too, with Play, Library and Trailer buttons over a title's picture.	Plugins de papel de parede feitos para o Projectivy também funcionam aqui, com os botões Reproduzir, Biblioteca e Trailer sobre a imagem de um título.
+Welcome to Glassio 6.3	Bem-vindo ao Glassio 6.3
 Widget store → Home Assistant · Settings → Smart home → Alerts and cards	Loja de widgets → Home Assistant · Ajustes → Casa inteligente → Alertas e cartões
 Your font, your size	A sua fonte, o seu tamanho
+Your network folders	Suas pastas de rede
+Your photos on the screensaver	Suas fotos no protetor de tela
 (not there yet: a plain ground)	(ainda não chegou: um fundo liso)
 12 hours	12 horas
 24 hours	24 horas
@@ -3130,7 +3546,7 @@ Blur	Desfoque
 Break the bricks with the ball · ◀ ▶ move the bat	Quebre os tijolos com a bola · ◀ ▶ movem a raquete
 Calendar	Calendário
 Choose apps	Escolher apps
-Connect your Hue Bridge first: Glassio settings → Hue lights	Conecte primeiro seu Hue Bridge: Ajustes do Glassio → Luzes Hue
+Connect your Hue Bridge first: Settings → Smart home → Hue Sync	Conecte primeiro seu Hue Bridge: Ajustes → Casa inteligente → Hue Sync
 Controls	Controles
 Countdown	Contagem regressiva
 Countdown · its name	Contagem regressiva · nome
@@ -3158,7 +3574,6 @@ Game	Jogo
 Game over	Fim de jogo
 Graphite	Grafite
 Guests scan it with a phone's camera and join the Wi-Fi. Needs the password below	Os convidados o leem com a câmera do celular e entram no Wi-Fi. Precisa da senha abaixo
-H:{n}  L:{n}	Máx.:{n}  Mín.:{n}
 Hard	Difícil
 Headlines in your language and country, or one topic, or a feed of your own · OK: the next ones	Manchetes no seu idioma e país, ou um tema, ou um feed seu · OK: as próximas
 Here	Aqui
@@ -3184,13 +3599,12 @@ Level	Nível
 London	Londres
 Low under	Fraca abaixo de
 Medium	Médio
-Memory	Memória
+Memory	Jogo da memória
 Midnight	Meia-noite
 Monday	Segunda-feira
 Network settings	Configurações de rede
 New Year	Ano Novo
 New York	Nova York
-News	Notícias
 Next five days	Próximos cinco dias
 No camera yet: Settings → Smart home → Cameras	Nenhuma câmera ainda: Ajustes → Casa inteligente → Câmeras
 No password	Sem senha
@@ -3348,6 +3762,7 @@ A device	Um dispositivo
 A device, a room, a player, the batteries, your scenes… live on their cards	Um dispositivo, um cômodo, um player, as baterias, suas cenas… ao vivo nos cartões
 A light, a switch, the thermostat, a sensor…	Uma luz, um interruptor, o termostato, um sensor…
 A number	Um número
+A number ({n})	Um número ({n})
 A number, please	Um número, por favor
 A player	Um player
 A room	Um cômodo
@@ -3375,7 +3790,6 @@ How many lights are on, the warmth and humidity, a door left open; OK turns its 
 Just now	Agora mesmo
 Less	Menos
 Louder	Mais alto
-Low	Fraca
 Low batteries	Baterias fracas
 More	Mais
 OK: lights off	OK: apagar luzes
@@ -3422,7 +3836,6 @@ Every match shown	Toda partida mostrada
 Favourite teams	Times favoritos
 Finding the city…	Procurando a cidade…
 football-data.org key	Chave do football-data.org
-From	De
 From the matches of your leagues · OK adds or takes away	Das partidas das suas ligas · OK adiciona ou remove
 FT	Fim
 Full-time	Fim de jogo
@@ -3462,6 +3875,7 @@ Quote of the day	Citação do dia
 Send pictures from the phone	Enviar imagens pelo celular
 Shows	Mostra
 Shuffled	Aleatório
+Source	Fonte
 Stocks · symbols	Ações · símbolos
 Symbols	Símbolos
 Take it out of the row	Tirar da fileira
@@ -3492,6 +3906,125 @@ Back closes	Voltar fecha
 launched on top of any app for a quick look, like the cameras	aberto sobre qualquer app para uma olhada rápida, como as câmeras
 No widgets in the row yet: OK adds some	Ainda não há widgets na fileira: OK adiciona alguns
 ▼ or Back closes	▼ ou Voltar fecha
+Added {n} ({n} catalogs)	Adicionado: {n} (catálogos: {n})
+already the same everywhere	já está igual em todos os lugares
+An-Nawawi's Forty	Os quarenta hadiths de an-Nawawi
+Closes the app in front	Fecha o app na tela
+Could not check: {n}	Não foi possível verificar: {n}
+Couldn't get the photos	Não foi possível obter as fotos
+Couldn't read add-ons from your {n} account. Connect it first (Accounts & profiles).	Não foi possível ler os complementos da sua conta {n}. Conecte-a primeiro (Contas e perfis).
+Downloading {n}%	Baixando {n}%
+Failed: {n}	Falhou: {n}
+Forty Hadith Qudsi	Quarenta hadiths qudsi
+Glassio is up to date ({n})	O Glassio está atualizado ({n})
+Home Assistant answered HTTP {n}	O Home Assistant respondeu HTTP {n}
+Home Assistant refused the registration (HTTP {n})	O Home Assistant recusou o registro (HTTP {n})
+Home Assistant refused to make a token	O Home Assistant se recusou a criar um token
+Home Assistant refused: {n}	O Home Assistant recusou: {n}
+Home Assistant said: {n}	O Home Assistant respondeu: {n}
+Home Assistant's Mobile App integration is off	A integração Mobile App do Home Assistant está desativada
+Imported {n} add-ons, {n} catalogs.	Importação concluída. Complementos: {n}, catálogos: {n}.
+It is the background now	Agora é o plano de fundo
+Loading {n}/{n} catalogs…	Carregando catálogos {n}/{n}…
+Memory is low	Pouca memória livre
+never	nunca
+No answer. Try again	Sem resposta. Tente novamente
+No Jellyfin server there	Nenhum servidor Jellyfin nesse endereço
+No Reolink PTZ buttons on this camera and no ONVIF cameras in Home Assistant	Esta câmera não tem botões PTZ da Reolink e não há câmeras ONVIF no Home Assistant
+Not a camera link with an address	O link da câmera não tem um endereço
+Not allowed on the TV (Cancel was pressed)	Não permitido na TV (Cancelar foi pressionado)
+Not paired with this TV	Não pareada com esta TV
+Nothing on this TV opens that	Nenhum app desta TV abre isso
+Nuvio refused the sign-in (HTTP {n})	O Nuvio recusou o login (HTTP {n})
+Only {n} MB free on the TV	Espaço livre na TV: só {n} MB
+Opens Glassio	Abre o Glassio
+Opens the Apps folder	Abre a pasta Apps
+Opens the recent apps	Abre os apps recentes
+Opens the search	Abre a busca
+Opens the widgets	Abre os widgets
+Opens {n}	Abre {n}
+Pairing failed	Falha no pareamento
+Photo: {n}	Foto: {n}
+Pick their catalogs below	Escolha os catálogos abaixo
+Pixabay didn't answer	O Pixabay não respondeu
+Red card	Cartão vermelho
+Shows multi-view	Mostra a multivisão
+Shows the cameras on the whole screen	Mostra as câmeras em tela cheia
+Shows the corner camera	Mostra a câmera no canto
+Shows the TV inputs	Mostra as entradas da TV
+Shuffles the carousel	Embaralha o carrossel
+Sleep timer: each press the next time, then off	Timer de suspensão: a cada toque, o próximo tempo, depois desligado
+Stopped answering for 5 s or more {n} times since Glassio started	Parou de responder por 5 s ou mais desde que o Glassio iniciou (vezes: {n})
+Stremio refused the code	O Stremio recusou o código
+Switches to {n}	Muda para {n}
+Sync failed: {n}	A sincronização falhou: {n}
+Synced with: {n}	Sincronizado com: {n}
+The folder can't be reached ({n})	Não foi possível acessar a pasta ({n})
+the input	a entrada
+The plugin failed: {n}	O plugin falhou: {n}
+The sleep timer needs the Home button service or TV access: Glassio settings → System	O timer de suspensão precisa do serviço do botão Home ou do acesso à TV: ajustes do Glassio → Sistema
+The TV didn't answer: tried again later by itself	A TV não respondeu: nova tentativa automática mais tarde
+the TV has {n} MB free	memória livre da TV: {n} MB
+This camera can't move	Esta câmera não se move
+Trakt refused this account (HTTP {n})	O Trakt recusou esta conta (HTTP {n})
+Turns the {n} lights off and on	Apaga e acende as luzes: {n}
+Turns Widget home on and off	Liga e desliga a Tela de widgets
+Update failed: {n}	A atualização falhou: {n}
+Works (it is only used when needed)	Funciona (só é usado quando necessário)
+Wrong email or password	E-mail ou senha incorretos
+{n} (wallpaper plugin)	{n} (plugin de papel de parede)
+{n} account add-ons off	Complementos da conta {n} desligados
+{n} add-ons from your accounts: {n} new	Complementos das suas contas: {n}, novos: {n}
+{n} added	adicionados: {n}
+{n} already here (not added twice)	{n} já estavam aqui (não adicionados de novo)
+{n} answered HTTP {n}	{n} respondeu HTTP {n}
+{n} can't open this title	{n} não consegue abrir este título
+{n} cores	Núcleos: {n}
+{n} couldn't be sent (tried again next time)	não enviados: {n} (nova tentativa na próxima vez)
+{n} days ago	há {n} d
+{n} found	Encontrados: {n}
+{n} gave no pictures	{n} não forneceu imagens
+{n} GB free	{n} GB livres
+{n} gives videos, not pictures: turn it on under Videos → Collections	{n} oferece vídeos, não imagens: ative em Vídeos → Coleções
+{n} h ago	há {n} h
+{n} has not opened this profile yet	{n} ainda não abriu este perfil
+{n} in progress sent	títulos em andamento enviados: {n}
+{n} is available	{n} está disponível
+{n} is not installed or can't open this title	{n} não está instalado ou não consegue abrir este título
+{n} jobs stopped with an error since Glassio started (in the log)	Tarefas interrompidas por erro desde que o Glassio iniciou: {n} (no registro)
+{n} left	{n} à esquerda
+{n} light	Luzes: {n}
+{n} lights	Luzes: {n}
+{n} lights off	Luzes apagadas: {n}
+{n} lights on	Luzes acesas: {n}
+{n} likes sent	curtidas enviadas: {n}
+{n} lines	{n} linhas
+{n} locked	Com trava: {n}
+{n} min ago	há {n} min
+{n} music files	Arquivos de música: {n}
+{n} no longer knows this TV: follow it again	{n} não reconhece mais esta TV: siga-a de novo
+{n} off by Glassio	{n} desativados pelo Glassio
+{n} on now	{n} ativados agora
+{n} paused on Trakt	Em pausa no Trakt: {n}
+{n} photos	Fotos: {n}
+{n} pictures	Imagens: {n}
+{n} removed	removidos: {n}
+{n} right	{n} à direita
+{n} rows	{n} linhas
+{n} sensors	Sensores: {n}
+{n} set by you	{n} definidos por você
+{n} settings differ from how Glassio comes. OK on one: back to its default, or go to it	{n} ajustes estão diferentes do padrão do Glassio. OK em um: voltar ao padrão ou ir até ele
+{n} sources	Fontes: {n}
+{n} titles	Títulos: {n}
+{n} titles from {n} catalogs	Títulos: {n}, catálogos: {n}
+{n} to look at. OK on a row fixes it where it can.	Para verificar: {n}. OK em uma linha corrige quando possível.
+{n}: couldn't read ({n})	{n}: não foi possível ler ({n})
+{n}: most of its titles were missing, nothing was removed from the others	{n}: a maioria dos títulos estava faltando, nada foi removido dos outros
+▲ zoom in  ▼ out	▲ aproximar  ▼ afastar
+◀ ▶ preset	◀ ▶ posição salva
+◀ ▶ ▲ ▼  move	◀ ▶ ▲ ▼  mover
+🔇 OK: sound · hold OK: move it	🔇 OK: som · segure OK: mover
+🔊 Sound on · OK	🔊 Som ligado · OK
 Look & menu	Aparência e menu
 Screensaver videos as background	Vídeos do protetor de tela como plano de fundo
 Info over photos	Informações sobre as fotos

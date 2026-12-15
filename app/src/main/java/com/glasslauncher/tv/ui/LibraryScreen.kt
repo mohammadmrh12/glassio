@@ -4,6 +4,7 @@ import com.glasslauncher.tv.data.Bg
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
 import androidx.compose.ui.focus.focusProperties
@@ -97,18 +98,21 @@ fun LibraryScreen(app: GlassApp, onTopUp: (() -> Unit)? = null, active: Boolean 
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val menuFn: (HeroItem, (() -> Unit)?) -> Unit = { item, remove ->
         val opts = mutableListOf<Pair<String, () -> Unit>>()
-        NuvioLaunch.installedTargets(ctx).forEach { (t, n) -> opts += "Open in $n" to { NuvioLaunch.openIn(ctx, t, item) } }
+        // (A title only its own app knows has no number another one could open it by.)
+        if (item.id.isNotBlank()) NuvioLaunch.installedTargets(ctx).forEach { (t, n) -> opts += com.glasslauncher.tv.data.I18n.say("Open in {n}", n) to { NuvioLaunch.openIn(ctx, t, item) } }
         val enriched = app.catalogs.enrichedItems.value[item.key] ?: item
         NuvioLaunch.platformApp(ctx, enriched.platform)?.let { pkg ->
             val label = runCatching { ctx.packageManager.getApplicationLabel(ctx.packageManager.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(enriched.platform)
             // The title's own page there when its link is known or found; the app's home page otherwise.
-            opts += "Open in $label" to { com.glasslauncher.tv.data.PlatformLinks.openOr(ctx, app.settings, enriched) { NuvioLaunch.openApp(ctx, pkg) } }
+            opts += com.glasslauncher.tv.data.I18n.say("Open in {n}", label) to { com.glasslauncher.tv.data.PlatformLinks.openOr(ctx, app.settings, enriched) { NuvioLaunch.openApp(ctx, pkg) } }
         }
+        // Its sources, to choose one by hand (Stremio or Stremio Origin plays it).
+        if (com.glasslauncher.tv.data.BestSource.canChoose(ctx)) com.glasslauncher.tv.data.Search.startId(item)?.let { id -> opts += "Sources" to { ask = SourcesDialog(item, id) } }
         // Its trailer, over the whole screen (Back stops it).
         if (!com.glasslauncher.tv.data.Store.PLAY && item.id.startsWith("tt")) opts += "Trailer" to {
             scope.launch {
                 val got = withContext(Trailers.background) { runCatching { Trailers.prepare(app, item.type, item.id, item.name, item.year) }.getOrNull() }
-                if (got?.second == null) toast(ctx, "No trailer for ${item.name}")
+                if (got?.second == null) toast(ctx, com.glasslauncher.tv.data.I18n.say("No trailer for {n}", item.name))
                 else Trailers.play("lib:" + item.key, got.first, got.second, overlay = true)
             }
         }
@@ -169,8 +173,10 @@ private fun LibraryPage(app: GlassApp, onTopUp: (() -> Unit)?, active: Boolean, 
             runCatching { com.glasslauncher.tv.data.AiMore.picks(app.http, st, aiSeeds) }.getOrNull().orEmpty()
                 .also { l -> com.glasslauncher.tv.ui.AskUi.picked.addAll(l.map { it.key }) } }
     }
-    val pickRow = if (picks.isEmpty()) emptyList() else listOf(com.glasslauncher.tv.data.PlatformRows.Row(
-        com.glasslauncher.tv.data.PlatformRows.Service("ai", "Picked for you", emptyList(), ""), picks))
+    // (Gemini is told 25 of the names: what it picks may be in one of the lists already.)
+    val ownKeys = remember(saved, nuvioAll, watch, simklAll) { (saved + nuvioAll + watch + simklAll).map { it.key }.toSet() }
+    val pickRow = picks.filterNot { it.key in ownKeys }.let { if (it.isEmpty()) emptyList() else listOf(com.glasslauncher.tv.data.PlatformRows.Row(
+        com.glasslauncher.tv.data.PlatformRows.Service("ai", "Picked for you", emptyList(), ""), it)) }
     val plat = pickRow + (if (st.libraryPlatforms == com.glasslauncher.tv.data.PlatformRows.OFF) emptyList() else platAll)
     val savedKeys = remember(saved) { saved.map { it.key }.toSet() }
     // The same title in several lists shows once: saved here, then Nuvio, then Trakt.
@@ -197,7 +203,15 @@ private fun LibraryPage(app: GlassApp, onTopUp: (() -> Unit)?, active: Boolean, 
         }
     }
     // Its own setting: switching Continue Watching off in the carousel leaves it here.
-    val cw = if (st.libraryCw) cwItems else emptyList()
+    // (With the apps' own lists, of those chosen as sources: the one watched last first, a title in both from where it was watched last.)
+    val rowsNow = com.glasslauncher.tv.data.Channels.all.value
+    val appTitles = remember(rowsNow, st.cwApps, st.cwAppsGone, st.lockedApps) { com.glasslauncher.tv.data.Channels.inProgress(st) }
+    // (Stremio's account knows better when a title was watched there than the app's card says: Origin writes many of them anew at once.)
+    val seen by app.cw.stremioSeen.collectAsState()
+    val cw = if (!st.libraryCw) emptyList() else remember(cwItems, cwEntries, appTitles, seen) {
+        if (appTitles.isEmpty()) cwItems else (appTitles.map { it.item to (seen[it.item.id]?.first?.takeIf { _ -> "stremio" in it.pkg } ?: it.program.at) } + cwItems.map { it to app.cw.at(it.key) }).sortedByDescending { it.second }.map { it.first }.distinctBy { it.key }
+    }
+    val appNames = remember(appTitles) { appTitles.map { it.pkg }.distinct().associateWith { com.glasslauncher.tv.data.Search.appLabel(ctx, it) } }
     val hasAny = saved.isNotEmpty() || trakt.isNotEmpty() || nuvio.isNotEmpty() || simkl.isNotEmpty() || jf.isNotEmpty() || cw.isNotEmpty() || plat.isNotEmpty()
     val ownEmpty = saved.isEmpty() && nuvio.isEmpty() && trakt.isEmpty() && simkl.isEmpty() && jf.isEmpty()
     // Opened with Down from the dock: Up from the top row goes back to the dock (like the Apple TV home page).
@@ -375,7 +389,9 @@ private fun LibraryPage(app: GlassApp, onTopUp: (() -> Unit)?, active: Boolean, 
         val sidePx = with(density) { side.toPx() }
         val pitchPx = with(density) { (posterW + gap).toPx() }
         val cardX = remember { mutableMapOf<Int, Float>() }
-        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides pivot) {
+        val shown = rememberUpdatedState(active)
+        val look = remember(st.posterInfo, posterW) { if (st.posterInfo == "off") null else PosterLook(app, posterW.value, shown) }
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides pivot, LocalPosterLook provides look) {
         LazyVerticalGrid(
             state = grid,
             columns = GridCells.Fixed(cols),
@@ -418,7 +434,8 @@ private fun LibraryPage(app: GlassApp, onTopUp: (() -> Unit)?, active: Boolean, 
                         }) {
                         items(cw.size, key = { "c:" + cw[it].key }) { i ->
                             val it = cw[i]
-                            val src = cwEntries.firstOrNull { e -> e.key == it.key }?.app.orEmpty()
+                            val mine = appTitles.firstOrNull { t -> t.item === it }
+                            val src = if (mine != null) appNames[mine.pkg].orEmpty() else cwEntries.firstOrNull { e -> e.key == it.key }?.app.orEmpty()
                             CwCard(it, src, s, wide, st.libraryCwSource, Modifier.width(cardW).then(if (i == 0) Modifier.focusRequester(first) else Modifier)
                                 .then(if (i < cwReqs.size) Modifier.focusRequester(cwReqs[i]) else Modifier)
                                 .then(keep("c", i))
@@ -432,30 +449,31 @@ private fun LibraryPage(app: GlassApp, onTopUp: (() -> Unit)?, active: Boolean, 
                                     }
                                     true
                                 },
-                                onOpen = { NuvioLaunch.open(ctx, st, app.http, it) },
-                                onRemove = { app.cw.remove(it.key); toast(ctx, "Removed from Continue Watching" + (if (src.isNotBlank() && src != "Nuvio Legacy") " and $src" else "") + " · ${it.name}") })
+                                // (An app's own card goes on in that app, right where it stands.)
+                                onOpen = { if (mine != null) com.glasslauncher.tv.data.Channels.open(ctx, mine.pkg, mine.program) else NuvioLaunch.open(ctx, st, app.http, it) },
+                                onRemove = { appTitles.filter { t -> t.item.key == it.key }.forEach { t -> com.glasslauncher.tv.data.Channels.takeOff(st, t) }; app.cw.remove(it.key); toast(ctx, (if (mine == null && src.isNotBlank() && src != "Nuvio Legacy") com.glasslauncher.tv.data.I18n.say("Removed from Continue Watching and {n}", src) else "Removed from Continue Watching") + " · ${it.name}") })
                         }
                     }
                     }
                 }
             }
             if (saved.isNotEmpty()) {
-                item(span = { GridItemSpan(maxLineSpan) }) { Section("Saved", s) }
+                item(span = { GridItemSpan(maxLineSpan) }) { Section(com.glasslauncher.tv.data.I18n.tr("Saved titles", "Saved"), s) }
                 itemsIndexed(saved, key = { _, it -> "s:" + it.key }) { i, it ->
                     Poster(it, s, st.libraryTitles, up("s", i).then(topReq("s", i)).then(keep("s", i)).then(if (i == 0 && cw.isEmpty()) Modifier.focusRequester(first) else Modifier),
                         onOpen = { NuvioLaunch.open(ctx, st, app.http, it) },
                         onRemove = { if (st.syncAll) app.library.removeEverywhere(it) else app.library.remove(it.key); toast(ctx, "Removed · ${it.name}") })
                 }
             }
-            if (st.libraryNuvio && app.library.nuvio.connected) {
+            if (st.libraryNuvio && app.library.nuvio.connected && (nuvio.isNotEmpty() || nuvioStatus.isNotBlank())) {
                 item(span = { GridItemSpan(maxLineSpan) }) { Section(if (nuvioStatus.isNotBlank()) "Nuvio library · $nuvioStatus" else "Nuvio library", s) }
                 itemsIndexed(nuvio, key = { _, it -> "n:" + it.key }) { i, it ->
                     Poster(it, s, st.libraryTitles, up("n", i).then(topReq("n", i)).then(keep("n", i)).then(if (i == 0 && saved.isEmpty() && cw.isEmpty()) Modifier.focusRequester(first) else Modifier),
                         onOpen = { NuvioLaunch.open(ctx, st, app.http, it) },
-                        onRemove = { app.library.removeFromNuvio(it) { ok -> toast(ctx.applicationContext, if (ok) "Removed from your Nuvio library · ${it.name}" else "Nuvio: couldn't remove ${it.name}") } })
+                        onRemove = { app.library.removeFromNuvio(it) { ok -> toast(ctx.applicationContext, if (ok) "Removed from your Nuvio library · ${it.name}" else com.glasslauncher.tv.data.I18n.say("Nuvio: couldn't remove {n}", it.name)) } })
                 }
             }
-            if (st.libraryTrakt && app.cw.trakt.connected) {
+            if (st.libraryTrakt && app.cw.trakt.connected && (trakt.isNotEmpty() || status.isNotBlank())) {
                 item(span = { GridItemSpan(maxLineSpan) }) { Section(if (status.isNotBlank()) "Trakt watchlist · $status" else "Trakt watchlist", s) }
                 itemsIndexed(trakt, key = { _, it -> "t:" + it.key }) { i, it ->
                     Poster(it, s, st.libraryTitles, up("t", i).then(topReq("t", i)).then(keep("t", i)).then(if (i == 0 && saved.isEmpty() && nuvio.isEmpty() && cw.isEmpty()) Modifier.focusRequester(first) else Modifier),
@@ -468,7 +486,7 @@ private fun LibraryPage(app: GlassApp, onTopUp: (() -> Unit)?, active: Boolean, 
                 itemsIndexed(simkl, key = { _, it -> "k:" + it.key }) { i, it ->
                     Poster(it, s, st.libraryTitles, up("k", i).then(topReq("k", i)).then(keep("k", i)).then(if (i == 0 && saved.isEmpty() && nuvio.isEmpty() && trakt.isEmpty() && cw.isEmpty()) Modifier.focusRequester(first) else Modifier),
                         onOpen = { NuvioLaunch.open(ctx, st, app.http, it) },
-                        onRemove = { app.library.removeFromSimkl(it); toast(ctx, "Removed from Simkl · ${it.name}") })
+                        onRemove = { toast(ctx, if (app.library.removeFromSimkl(it)) "Removed from Simkl · ${it.name}" else "It stays on Simkl: its rating there would be deleted with it · ${it.name}") })
                 }
             }
             if (jf.isNotEmpty()) {
@@ -480,7 +498,7 @@ private fun LibraryPage(app: GlassApp, onTopUp: (() -> Unit)?, active: Boolean, 
                 }
             }
             plat.forEachIndexed { r, row ->
-                item(span = { GridItemSpan(maxLineSpan) }, key = "ph:" + row.service.key) { Section(if (row.service.key == "ai") "Picked for you  ✦" else "On ${row.service.name}", s) }
+                item(span = { GridItemSpan(maxLineSpan) }, key = "ph:" + row.service.key) { Section(if (row.service.key == "ai") "Picked for you  ✦" else com.glasslauncher.tv.data.I18n.say("On {n}", row.service.name), s) }
                 itemsIndexed(row.items, key = { _, it -> "p:" + row.service.key + ":" + it.key }) { i, it ->
                     Poster(it, s, st.libraryTitles, up("p$r", i).then(topReq("p$r", i)).then(keep("p$r", i)).then(if (r == 0 && i == 0 && ownEmpty && cw.isEmpty()) Modifier.focusRequester(first) else Modifier),
                         onOpen = { NuvioLaunch.open(ctx, st, app.http, it) }, onRemove = null)
@@ -696,6 +714,7 @@ internal fun Poster(item: HeroItem, s: Float, titles: Boolean, modifier: Modifie
                 loaded = true
                 if ((glow == "color" || hueApp != null) && gc == null) { val b = r.result.image; Bg.io("glass-glow") { gc = Glow.colorOf("p:" + item.key, (b as? coil3.BitmapImage)?.bitmap) } }
             })
+            if (loaded) LocalPosterLook.current?.let { PosterInfo(it, item) }
         }
         if (titles) Plain(item.name, color = Color.White.copy(alpha = if (focused) 0.95f else 0.6f), fontSize = (9.5f * s).sp,
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = (7 * s).dp))
@@ -707,7 +726,7 @@ fun sourceColor(app: String): Color = when (app) {
     "Trakt" -> Color(0xFFED2224)
     "Simkl" -> Color(0xFF1E90FF)
     "Jellyfin" -> Color(0xFFAA5CC3)
-    "Stremio" -> Color(0xFF8A5AAB)
+    "Stremio", "Stremio Origin" -> Color(0xFF8A5AAB)
     "Nuvio", "Nuvio Legacy" -> Color(0xFF5B7CFF)
     else -> Color.White
 }
@@ -756,7 +775,7 @@ private fun CwCard(item: HeroItem, source: String, s: Float, wide: Boolean, show
         Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = (9 * s).dp, vertical = (8 * s).dp)) {
             Plain(item.name, color = Color.White, fontSize = (10.5f * s).sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val pct = (item.progress * 100).toInt().coerceIn(0, 100)
-            Text((if (item.nextUp) listOf("Next up", item.sub) else listOf(item.sub, "$pct%")).filter { it.isNotBlank() }.joinToString("  ·  "),
+            Text((if (item.nextUp) listOf("Next up", item.sub) else listOf(item.sub, if (pct > 0) "$pct%" else "")).filter { it.isNotBlank() }.joinToString("  ·  "),
                 color = Color.White.copy(alpha = 0.75f), fontSize = (8.5f * s).sp)
             if (!item.nextUp) {
                 Spacer(Modifier.height((5 * s).dp))
@@ -768,7 +787,7 @@ private fun CwCard(item: HeroItem, source: String, s: Float, wide: Boolean, show
     }
 }
 
-private object CwShade {
+internal object CwShade {
     private var img: ImageBitmap? = null
     fun get(): ImageBitmap = img ?: run {
         val b = android.graphics.Bitmap.createBitmap(8, 128, android.graphics.Bitmap.Config.ARGB_8888)

@@ -6,6 +6,8 @@ package com.glasslauncher.tv.data
  * YouTube often refuses to translate them), so they show instead of nothing.
  */
 object TrailerSubs {
+    /** The languages to choose from. */
+    val LANGS = listOf("en", "ar", "fr", "de", "es", "it", "tr", "fa", "ru", "pt", "hi", "ja", "ko", "zh")
     data class Line(val start: Long, val end: Long, val text: String)
     data class Loaded(val lang: String, val lines: List<Line>)
 

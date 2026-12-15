@@ -56,7 +56,7 @@ object Onvif {
             c.outputStream.use { it.write(env.toByteArray()) }
             val code = c.responseCode
             val text = (if (code in 200..299) c.inputStream else c.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()
-            check(code in 200..299) { if (code == 401 || text.contains("NotAuthorized")) "Wrong camera login" else "Camera answered HTTP $code" }
+            check(code in 200..299) { if (code == 401 || text.contains("NotAuthorized")) "Wrong camera login" else I18n.say("{n} answered HTTP {n}", I18n.tr("Camera"), "$code") }
             return text
         } finally { c.disconnect() }
     }

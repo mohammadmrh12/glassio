@@ -231,12 +231,12 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                 // the settings button just above and never says the same thing twice: a button that already reads
                 // "Hello" leaves the name only, and a button that is the profile's picture leaves the words only.
                 val who = remember { com.glasslauncher.tv.data.Profiles.let { P -> P.known(ctx).firstOrNull { it.id == P.active(ctx) } } }
-                val greet = if (st.menuHello && who != null && who.name.isNotBlank()) menuGreeting(st.settingsIcon, com.glasslauncher.tv.data.I18n.tr("Hello"), who.name) else null
+                val greet = if (st.menuHello && who != null && who.name.isNotBlank()) menuGreeting(st.settingsIcon, com.glasslauncher.tv.data.I18n.tr("Hello, {n}"), who.name) else null
                 if (greet != null && who != null) {
                     Row(Modifier.fillMaxWidth().padding(start = (6 * s).dp, end = (6 * s).dp, top = (2 * s).dp, bottom = (10 * s).dp), verticalAlignment = Alignment.CenterVertically) {
                         if (greet.second) { Face(app, who, Modifier.size((26 * s).dp), letter = (12 * s).sp); Spacer(Modifier.width((9 * s).dp)) }
-                        Text(greet.first, color = ink, fontSize = (15 * s).sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        Plain(greet.first, color = ink, fontSize = (15 * s).sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, own = true)
                     }
                 }
                 // Header: time and date, weather on the right.
@@ -260,13 +260,13 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                     fun t(c: Double) = if (c.isNaN()) "–" else ((if (st.weatherF) c * 9 / 5 + 32 else c).roundToInt().toString() + "°")
                     val bits = buildList {
                         if (st.menuCity) add(w.city)
-                        if (!w.hiC.isNaN()) add("H ${t(w.hiC)}  L ${t(w.loC)}")
-                        if (!w.feelsC.isNaN()) add("Feels ${t(w.feelsC)}")
+                        if (!w.hiC.isNaN()) add(highLow(t(w.hiC), t(w.loC), " "))
+                        if (!w.feelsC.isNaN()) add(com.glasslauncher.tv.data.I18n.say("Feels {n}", t(w.feelsC)))
                         if (w.humidity >= 0) add("${w.humidity}%")
                         if (!w.windKmh.isNaN()) add("${w.windKmh.roundToInt()} km/h")
                     }
                     if (bits.isNotEmpty()) Text(bits.joinToString("  ·  "), color = soft, fontSize = (8.5f * s).sp, fontWeight = FontWeight.Medium,
-                        modifier = Modifier.padding(start = (6 * s).dp, end = (6 * s).dp, top = (6 * s).dp), maxLines = 1)
+                        modifier = Modifier.padding(start = (6 * s).dp, end = (6 * s).dp, top = (6 * s).dp), maxLines = 2)
                 } else if (st.menuCity && st.menuWeather) Text(st.weatherPlace, color = soft, fontSize = (8.5f * s).sp, modifier = Modifier.padding(start = (6 * s).dp, top = (6 * s).dp))
                 // (One line under the time and the weather: the name and time are the app's own words, the rest translated.)
                 prayerLine?.let { Plain(it, color = soft, fontSize = (8.5f * s).sp, fontWeight = FontWeight.Medium, maxLines = 1,
@@ -569,8 +569,8 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                         add(Triple("Collections", "${all.count { it.first in st.saverSources }} / ${all.size} ›") {
                             pickList = PickDialog("Collections", "The screensaver and the background play the same ones", all.map { (k, name) -> PickRow(name, "", { if (k in st.saverSources) "✓" else "" }) {
                                 st.saverSources = if (k in st.saverSources) st.saverSources - k else (st.saverSources + k).distinct(); st.saverPick = "" } }, st.menuStyle) })
-                        if (keyed.any { it.first in st.saverSources }) add(Triple("Video words", st.pexelsQuery.replaceFirstChar { it.uppercase() } + " ›") {
-                            pickList = PickDialog("Video words", keyed.joinToString(" · ") { it.second }, VS.WORDS.map { w -> PickRow(w.replaceFirstChar { it.uppercase() }, "", { if (st.pexelsQuery == w) "✓" else "" }) { st.pexelsQuery = w; st.saverPick = "" } }, st.menuStyle) })
+                        if (keyed.any { it.first in st.saverSources }) add(Triple("Video words", com.glasslauncher.tv.data.Photos.topicName(st.pexelsQuery) + " ›") {
+                            pickList = PickDialog("Video words", keyed.joinToString(" · ") { it.second }, VS.WORDS.map { w -> PickRow(com.glasslauncher.tv.data.Photos.topicName(w), "", { if (st.pexelsQuery == w) "✓" else "" }) { st.pexelsQuery = w; st.saverPick = "" } }, st.menuStyle) })
                         add(Triple("My videos", if (st.saverMine) "On" else "Off") { st.saverMine = !st.saverMine; st.saverPick = "" })
                         if (!com.glasslauncher.tv.data.Store.PLAY && yts.isNotEmpty()) add(Triple("YouTube lists", "${yts.count { it !in st.saverYtOff }} / ${yts.size} ›") {
                             pickList = PickDialog("YouTube lists", "", yts.map { u -> PickRow(com.glasslauncher.tv.ui.videoName(u), "", { if (u !in st.saverYtOff) "✓" else "" }) {
@@ -619,7 +619,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                     val infoBg = st.bgMode == "photos" || st.bgMode == "aerial"
                     val small = infoBg && st.bgInfoClock
                     // Title backdrops: the carousel's own choices (his ask: its settings here, where it is chosen).
-                    val titleRows = carouselMenuRows(app)
+                    val titleRows = carouselMenuRows(app) { pickList = it }
                     val rows = (if (st.bgMode == "carousel") titleRows else buildList<Triple<String, String, () -> Unit>> {
                         // ── Where it comes from.
                         when (st.bgMode) {
@@ -629,11 +629,11 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                                         { if (st.photoSource == k) "✓" else "" }) {
                                             // (A source without its key showed nothing new and said nothing: not taken, with the reason.)
                                             val need = P.missingKey(st, k)
-                                            if (need != null) toast(ctx, "$need needs its free key first: Glassio settings → Background & screensaver → Photos, or Manage from phone")
+                                            if (need != null) toast(ctx, com.glasslauncher.tv.data.I18n.say("{n} needs its free key first: Glassio settings → Background & screensaver → Photos, or Manage from phone", need))
                                             else if (k == "favs" && P.favCount(app) == 0) toast(ctx, "No favourite photos yet: ♥ one first")
                                             else { if (k == "favs" && st.photoSource != "favs") st.photoSourceWas = st.photoSource; st.photoSource = k } } }, st.menuStyle) })
-                                if (st.photoSource in setOf("commons", "unsplash", "pexels", "pixabay")) add(Triple("Subject", st.photoTopic.replaceFirstChar { it.uppercase() } + " ›") {
-                                    pickList = PickDialog("Subject", "", P.topicsFor(st.photoSource).map { w -> PickRow(w.replaceFirstChar { it.uppercase() }, "", { if (st.photoTopic == w) "✓" else "" }) { st.photoTopic = w } }, st.menuStyle) })
+                                if (st.photoSource in setOf("commons", "unsplash", "pexels", "pixabay")) add(Triple("Subject", P.topicName(st.photoTopic) + " ›") {
+                                    pickList = PickDialog("Subject", "", P.topicsFor(st.photoSource).map { w -> PickRow(P.topicName(w), "", { if (st.photoTopic == w) "✓" else "" }) { st.photoTopic = w } }, st.menuStyle) })
                                 add(Triple("Next photo", "") { CustomBackground.nextNow(st) })
                                 // A wallpaper plugin's pictures: the buttons over them, and two of them each on or off (his ask).
                                 // (Any other source has the last two, with a switch of its own that starts off.)
@@ -838,7 +838,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                         add(Triple("Hide everything", if (st.trailerHideAll) "On" else "Off") { st.trailerHideAll = !st.trailerHideAll })
                         add(Triple("Subtitles", if (st.trailerSubs) "On" else "Off") { st.trailerSubs = !st.trailerSubs })
                         if (st.trailerSubs) add(Triple("Language", java.util.Locale(st.trailerSubLang).getDisplayLanguage(com.glasslauncher.tv.data.I18n.dateLocale)) {
-                            val o = listOf("en", "ar", "fr", "de", "es", "it", "tr", "fa", "ru", "pt", "hi", "ja", "ko", "zh")
+                            val o = com.glasslauncher.tv.data.TrailerSubs.LANGS
                             st.trailerSubLang = o[(o.indexOf(st.trailerSubLang).coerceAtLeast(0) + 1).mod(o.size)]
                         })
                         add(Triple("Sound", if (st.trailerMute) "Off" else "On") { st.trailerMute = !st.trailerMute })
@@ -858,6 +858,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                     // The screensaver's own things; the video library (shared with a video background) is its own page.
                     val opts = buildList<Triple<String, String, () -> Unit>> {
                         if (st.saverMode == "aerial") add(Triple("Sources", "›") { libFrom = "saver"; libRow = current; target = 0; libPage = true })
+                        if (st.saverMode == "photos") addAll(saverPhotoMenuRows(app) { pickList = it })
                         // The screensaver on the home screen itself (one player, back at once).
                         // (Always here: with the TV's screensaver app as the type it reads Off, and On makes the type Videos, #40.)
                         add(Triple("One player", if (st.saverInHome && st.saverMode != "system") "On" else "Off") { st.saverInHome = !(st.saverInHome && st.saverMode != "system") })
@@ -879,7 +880,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                         // What shows on it (the small clock's lines too).
                         add(Triple("Date", if (st.saverDate) "On" else "Off") { st.saverDate = !st.saverDate })
                         add(Triple("Weather", if (st.saverWeather) "On" else "Off") { st.saverWeather = !st.saverWeather; app.weather.reload() })
-                        if (st.saverMode == "aerial") add(Triple("Place name", if (st.saverPlace) "On" else "Off") { st.saverPlace = !st.saverPlace })
+                        if (st.saverMode == "aerial" || st.saverMode == "photos") add(Triple("Place name", if (st.saverPlace) "On" else "Off") { st.saverPlace = !st.saverPlace })
                         // Also on it.
                         if (st.musicOn && st.musicIsland) add(Triple("Island look", when (st.islandStyle) { "glass" -> "Glass"; "black" -> "Black"; "none" -> "No background"; else -> "With the theme" }) {
                             val o = listOf("theme", "glass", "black", "none"); st.islandStyle = o[(o.indexOf(st.islandStyle).coerceAtLeast(0) + 1).mod(o.size)] })
@@ -889,7 +890,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                         if (st.cameras.isNotEmpty() || st.widgetsOn) add(Triple("▼ on the screensaver", downName(st)) { nextDown(st) })
                         // Sound (#63): the videos' own, and your music under it (OK goes up a step, round to Off).
                         if (st.saverMode == "aerial") add(Triple("Video sound", if (st.saverSound == 0) "Off" else "${st.saverSound} %") { st.saverSound = if (st.saverSound >= 100) 0 else st.saverSound + 10 })
-                        if (st.saverMode == "aerial" || st.saverMode == "slideshow") {
+                        if (st.saverMode in setOf("aerial", "photos", "slideshow")) {
                             add(Triple("Your music", if (st.saverMusic) "On · ${com.glasslauncher.tv.saver.SaverSound.files(ctx).size}" else "Off") {
                                 st.saverMusic = !st.saverMusic
                                 if (st.saverMusic && com.glasslauncher.tv.saver.SaverSound.files(ctx).isEmpty() && !com.glasslauncher.tv.saver.SaverSound.mayReadTv(ctx))
@@ -909,9 +910,9 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                     }.let { l -> ordered("saver", l) { it.first } }
                     val saverNames = opts.map { it.first }
                     // The screensaver's kinds side by side on its first page (Videos, Posters, Trailers); the rest down it.
-                    val kinds = listOfNotNull("aerial" to "Videos", "slideshow" to "Posters", ("trailer" to "Trailers").takeIf { !com.glasslauncher.tv.data.Store.PLAY })
+                    val kinds = listOfNotNull("aerial" to "Videos", "photos" to "Photos", "slideshow" to "Posters", ("trailer" to "Trailers").takeIf { !com.glasslauncher.tv.data.Store.PLAY })
                     val m = kinds.size
-                    MenuChips(s, light, kinds.map { (key, label) -> Chip(label, st.saverMode == key) { c -> glyph(when (key) { "aerial" -> "trailer"; "slideshow" -> "library"; else -> "play" }, c) } },
+                    MenuChips(s, light, kinds.map { (key, label) -> Chip(label, st.saverMode == key) { c -> glyph(when (key) { "aerial" -> "trailer"; "photos" -> "saver"; "slideshow" -> "library"; else -> "play" }, c) } },
                         reqs, back, onFocused = { current = it }, onClick = { i -> target = i; st.saverMode = kinds[i].first; st.saverPick = "" })
                     opts.forEachIndexed { j, (label, value, act) ->
                         val at = (m + j).coerceAtMost(reqs.lastIndex)
@@ -972,7 +973,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                     rows.forEachIndexed { i, (icon, label, act) -> androidx.compose.runtime.key(icon) {
                         MenuRow(s, light, label, when (icon) { "theme" -> themeLabel(st.theme); "background" -> BG_MODES.firstOrNull { it.first == bgKey(st.bgMode) }?.second.orEmpty()
                             // What the screensaver plays, like the theme and the background beside theirs.
-                            "saver" -> when (st.saverMode) { "aerial" -> "Videos"; "slideshow" -> "Posters"; "trailer" -> "Trailers"; "system" -> "TV screensaver"; else -> "" }
+                            "saver" -> when (st.saverMode) { "aerial" -> "Videos"; "photos" -> "Photos"; "slideshow" -> "Posters"; "trailer" -> "Trailers"; "system" -> "TV screensaver"; else -> "" }
                             "sleep" -> com.glasslauncher.tv.data.SleepTimer.label()
                             "vpn" -> if (vpnBusy) "…" else vpnText(vpnOn, vpnCountry)
                             else -> "" },
@@ -1042,7 +1043,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                         if (st.dockTiles && !logo) add(Line("Icon size", "${(st.tilesSize * 100).roundToInt()}%", { c -> glyph("more", c) }) { st.tilesSize = nextOf(listOf(0.6f, 0.7f, 0.8f, 0.9f, 1f), (st.tilesSize * 10).roundToInt() / 10f) })
                         add(Line("Dock size", "${(st.dockScale * 100).roundToInt()}%", { c -> glyph("more", c) }) { st.dockScale = nextOf(listOf(0.7f, 0.8f, 0.9f, 1f), (st.dockScale * 10).roundToInt() / 10f) })
                         if (!st.dockStrip || st.dockTiles) add(Line("Apps in a row", "${st.dockColumns}", { c -> glyph("more", c) }) { st.dockColumns = if (st.dockColumns >= 10) 4 else st.dockColumns + 1 })
-                        add(Line("Corners", if (st.squareCorners) "Sharp" else "${st.cornerRadius}", { c -> glyph("more", c) }) {
+                        add(Line("Corners", if (st.squareCorners) com.glasslauncher.tv.data.I18n.tr("Sharp corners", "Sharp") else "${st.cornerRadius}", { c -> glyph("more", c) }) {
                             // (Sharp, then rounder step by step.)
                             val steps = listOf(-1, 8, 16, 24, 32)
                             val n = nextOf(steps, if (st.squareCorners) -1 else steps.minBy { kotlin.math.abs(it - st.cornerRadius) })
@@ -1119,7 +1120,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
  * button that is the picture.
  */
 internal fun menuGreeting(icon: String, hello: String, name: String): Pair<String, Boolean> =
-    (if (icon == "hello" || icon == "helloScript") name.trim() else "$hello, ${name.trim()}") to (icon != "picture")
+    (if (icon == "hello" || icon == "helloScript") name.trim() else hello.replace("{n}", name.trim())) to (icon != "picture")
 
 /** Where each row of a menu page ends (its bottom, in the page's own coordinates): the page shows whole rows only. */
 internal class MenuEdges(val map: MutableMap<String, Float>, val content: Array<androidx.compose.ui.layout.LayoutCoordinates?>) {
@@ -1194,9 +1195,10 @@ private fun MenuRow(
     ) {
         Canvas(Modifier.size((15 * s).dp)) { if (moving) moveGlyph(fg) else glyph(fg) }
         Spacer(Modifier.width((11 * s).dp))
-        Text(com.glasslauncher.tv.data.I18n.tr(label), color = fg, fontSize = (12 * s).sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-        if (moving) Text("▲ ▼", color = fg.copy(alpha = 0.75f), fontSize = (10 * s).sp, fontWeight = FontWeight.SemiBold)
-        else if (value.isNotBlank()) Text(value, color = fg.copy(alpha = 0.6f), fontSize = (10 * s).sp, fontWeight = FontWeight.Medium)
+        NameAndValue(Modifier.weight(1f), (8 * s).dp, { WidgetName(com.glasslauncher.tv.data.I18n.tr(label), fg, (12 * s).sp, weight = FontWeight.Medium, selected = focused, own = true) }) {
+            if (moving) Text("▲ ▼", color = fg.copy(alpha = 0.75f), fontSize = (10 * s).sp, fontWeight = FontWeight.SemiBold)
+            else if (value.isNotBlank()) WidgetName(com.glasslauncher.tv.data.I18n.tr(value), fg.copy(alpha = 0.6f), (10 * s).sp, weight = FontWeight.Medium, selected = focused, own = true)
+        }
         if (chevron && !moving) {
             Spacer(Modifier.width((6 * s).dp))
             Canvas(Modifier.size((8 * s).dp)) {
@@ -1351,7 +1353,7 @@ private fun open(ctx: android.content.Context, action: String) {
 }
 
 private fun longDate(): String =
-    java.text.SimpleDateFormat("EEEE, d MMMM", com.glasslauncher.tv.data.I18n.dateLocale).format(java.util.Date())
+    com.glasslauncher.tv.data.I18n.date("EEEE, d MMMM")
 
 /** Thin line glyphs, drawn in the row's colour. */
 /** The menu's line icons (also the widgets' shortcuts). */
@@ -1583,12 +1585,33 @@ private fun InputTile(app: GlassApp, input: com.glasslauncher.tv.data.Inputs.Inp
     }
 }
 
+/** The menu's Screensaver page with *Photos* chosen: that kind's own rows. (A function of its own: the menu's is at the JVM's limit.) */
+private fun saverPhotoMenuRows(app: GlassApp, pick: (PickDialog) -> Unit): List<Triple<String, String, () -> Unit>> = buildList {
+    val st = app.settings; val P = com.glasslauncher.tv.data.Photos; val src = P.saverSource(st)
+    add(Triple("Show photos from", P.nameOf(app, src).substringBefore(" (") + " ›") {
+        pick(PickDialog("Show photos from", "", P.forSaverSources(app).map { k -> PickRow(P.nameOf(app, k), "", { if (P.saverSource(st) == k) "✓" else "" }) { st.saverPhotoSource = k } }, st.menuStyle)) })
+    if (src in P.WITH_SUBJECT) add(Triple("Subject", P.topicName(st.photoTopic) + " ›") {
+        pick(PickDialog("Subject", "", P.topicsFor(src).map { w -> PickRow(P.topicName(w), "", { if (st.photoTopic == w) "✓" else "" }) { st.photoTopic = w } }, st.menuStyle)) })
+    add(Triple("New photo after", st.saverPhotoSec.let { v -> if (v < 60) "$v s" else "${v / 60} min" }) {
+        st.saverPhotoSec = P.SAVER_SECS[(P.SAVER_SECS.indexOf(st.saverPhotoSec) + 1).mod(P.SAVER_SECS.size)] })
+    add(Triple("Upright photos whole", if (st.saverPhotoWhole) "On" else "Off") { st.saverPhotoWhole = !st.saverPhotoWhole })
+    add(Triple("Slow zoom", if (st.saverPhotoZoom) "On" else "Off") { st.saverPhotoZoom = !st.saverPhotoZoom })
+    add(Triple("Shuffle photos", if (st.photoShuffle) "On" else "Off") { st.photoShuffle = !st.photoShuffle })
+}
+
 /** The menu's Background page with Title backdrops chosen: the carousel's own choices (out of the menu itself: it had grown past what one function may hold). */
-private fun carouselMenuRows(app: com.glasslauncher.tv.GlassApp): List<Triple<String, String, () -> Unit>> = buildList {
+private fun carouselMenuRows(app: com.glasslauncher.tv.GlassApp, pick: (DialogState) -> Unit): List<Triple<String, String, () -> Unit>> = buildList {
     val st = app.settings
     add(Triple("Next slide", "") { HeroSwipe.step(1) })
                         fun onOff(b: Boolean) = if (b) "On" else "Off"
                         add(Triple("Layout", if (st.heroLayout == "comfortable") "Comfortable" else "Compact") { st.heroLayout = if (st.heroLayout == "comfortable") "compact" else "comfortable" })
+                        if (!com.glasslauncher.tv.data.Store.PLAY) {
+                            add(Triple("What Play does", PLAY_DOES.getValue(st.playDoes)) { val o = PLAY_DOES.keys.toList(); st.playDoes = o[(o.indexOf(st.playDoes) + 1).mod(o.size)] })
+                            add(Triple("Source badges", onOff(st.srcBadges)) { st.srcBadges = !st.srcBadges })
+                            if (st.srcBadges) add(Triple("Badges' place", BADGE_PLACES[st.badgePlace] ?: "Under the year and genre") { val o = BADGE_PLACES.keys.toList(); st.badgePlace = o[(o.indexOf(st.badgePlace) + 1).mod(o.size)] })
+                            if (st.srcBadges) add(Triple("Badge look", com.glasslauncher.tv.data.I18n.tr(badgeLookName(st.badgeStyle)) + " ›") { pick(badgeLooks(app, { st.badgeStyle }, true, pick) { st.badgeStyle = it }) })
+                            if (st.srcBadges && hasCorners(st.badgeStyle)) add(Triple("Badge corners", BADGE_CORNERS[st.badgeCorners] ?: "Rounded") { val o = BADGE_CORNERS.keys.toList(); st.badgeCorners = o[(o.indexOf(st.badgeCorners) + 1).mod(o.size)] })
+                        }
                         if (st.heroLayout != "comfortable") add(Triple("Buttons", when (st.heroButtons) { "apple" -> "Play + Next"; "play" -> "Play only"; else -> "Hidden" }) {
                             val o = listOf("apple", "play", "hidden"); st.heroButtons = o[(o.indexOf(st.heroButtons).coerceAtLeast(0) + 1).mod(o.size)] })
                         add(Triple("+ button", onOff(st.heroPlus)) { st.heroPlus = !st.heroPlus })

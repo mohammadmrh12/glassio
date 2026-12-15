@@ -8,11 +8,16 @@ import androidx.compose.runtime.mutableIntStateOf
  * reads a property recomposes automatically when a setter bumps it.
  */
 val MENU_KEYS = listOf("library", "search", "sliders", "phone", "gear", "wifi", "bluetooth", "theme", "camera", "saver", "background", "recents", "inputs", "trailer", "profile", "sleep", "widgets", "vpn", "clean", "ask", "apps", "ha")
-/** The menu's order on a new TV. */
-val MENU_DEFAULT = listOf("profile", "inputs", "library", "apps", "search", "widgets", "camera", "sliders", "phone", "sleep", "recents", "gear", "wifi", "bluetooth", "saver", "trailer", "theme", "background", "vpn", "clean", "ask")
+/** The menu's order on a new TV, and its pages' rows (as [Settings.menuRowOrder] keeps them): the owner's own. */
+val MENU_DEFAULT = listOf("sliders", "search", "ask", "library", "camera", "recents", "wifi", "clean", "profile", "theme", "saver", "background", "sleep", "trailer", "bluetooth", "inputs", "phone", "vpn", "gear", "widgets")
+private const val MENU_ROWS = "themes\tColour|Same colours everywhere|Colour strength|Opening an app|Colour on focus|Selected icon|Floating icons|Dock from edge to edge|Dock size|Corners|Glass blur|Glass refraction|Selected icon's glow|Icon zoom|Carousel buttons|Carousel shade|Island look|Clock at the top|Bold text\n" +
+    "saver\tStarts after|Videos|One player|Clock style|24-hour clock|Date|Weather|Place name|Island look|Lyrics on it|▼ on the screensaver|Video sound|Your music|Preview now"
 val MENU_NAMES = mapOf("library" to "Library", "ha" to "Home", "sliders" to "Glassio settings", "gear" to "Android settings", "wifi" to "Wi-Fi", "bluetooth" to "Bluetooth",
     "theme" to "Themes", "camera" to "Camera", "saver" to "Screensaver", "background" to "Background", "recents" to "Recent apps", "inputs" to "Inputs", "trailer" to "Trailer", "search" to "Search", "profile" to "Profile", "phone" to "Manage from phone", "sleep" to "Sleep timer", "widgets" to "Widgets", "vpn" to "VPN", "clean" to "Clean and speed up", "apps" to "All apps") +
     (if (Store.PLAY) emptyMap() else mapOf("ask" to "Ask Glassio"))
+
+/** The doorbell pop-up's ready-made words, title to message. (Other languages: [Settings.doorbellWords].) */
+val DOORBELL_WORDS = mapOf("ar" to ("الباب الأمامي" to "يوجد شخص عند الباب"), "en" to ("Front Door" to "Someone is at the door"))
 
 class Settings(private val ctx: Context) {
     // The TV's own settings are kept once, a profile's in that profile's file (see Profiles). For the profile that
@@ -61,20 +66,42 @@ class Settings(private val ctx: Context) {
     private val defaults = java.util.concurrent.ConcurrentHashMap<String, Any>()
     /** [k]'s default, once it was read in this run; null: not known (yet). */
     fun defaultOf(k: String): Any? = defaults[k]
+
+    /** Which defaults this profile began with: 1 those of before 6.3 ([OldDefaults]), 2 today's. */
+    private val from = "defaultsFrom"
+    val fromBefore: Boolean get() = sp(from).getInt(from, 2) == 1
+    private fun kept(k: String): Any? = if (fromBefore) OldDefaults.ALL[k] else null
+    /**
+     * A TV that had Glassio before 6.3 keeps what it had: what was never set there is written as it was, so an update
+     * changes nothing on its screen. Once for each profile (and for an older backup put back), before anything else reads a setting.
+     */
+    fun keepBefore() {
+        if (sp(from).contains(from)) return
+        val had = dev.getBoolean("setupDone", dev.all.size > 8)
+        if (had) {
+            val put = HashMap(OldDefaults.missing(dumpAll().keys))
+            // (These two went by other things then.)
+            if ("widgetsMotion" in put && (lean || perfMode == "performance")) put["widgetsMotion"] = "selected"
+            if ("homeLong" in put && b("homeRecents", false)) put["homeLong"] = "recents"
+            write(put)
+            Glog.i("Defaults: ${put.size} settings never set here stay as they were")
+        }
+        sp(from).edit().putInt(from, if (had) 1 else 2).apply()
+    }
     // (A value of another kind where a switch belongs, from a code or a file made elsewhere: the default, and the
     // wrong value is taken out, never a crash at every start.)
-    private fun b(k: String, d: Boolean): Boolean { rev.intValue; defaults.putIfAbsent(k, d); if (probed(k)) return d; val p = sp(k)
+    private fun b(k: String, d: Boolean): Boolean { rev.intValue; defaults.putIfAbsent(k, d); if (probed(k)) return kept(k) as? Boolean ?: d; val p = sp(k)
         return try { p.getBoolean(k, d) } catch (e: ClassCastException) { p.edit().remove(k).apply(); d } }
     // (A number kept as the other kind of number, a whole 1 where 1.0 belongs: read as it is and written back in its
     // own kind, never a crash. A theme code's first version lost the ".0" of whole numbers and Glassio closed at the
     // next read: seen on the Streamer.)
-    private fun i(k: String, d: Int): Int { rev.intValue; defaults.putIfAbsent(k, d); if (probed(k)) return d; val p = sp(k)
+    private fun i(k: String, d: Int): Int { rev.intValue; defaults.putIfAbsent(k, d); if (probed(k)) return kept(k) as? Int ?: d; val p = sp(k)
         return try { p.getInt(k, d) } catch (e: ClassCastException) { ((p.all[k] as? Number)?.toInt() ?: d).also { p.edit().putInt(k, it).apply() } } }
-    private fun f(k: String, d: Float): Float { rev.intValue; defaults.putIfAbsent(k, d); if (probed(k)) return d; val p = sp(k)
+    private fun f(k: String, d: Float): Float { rev.intValue; defaults.putIfAbsent(k, d); if (probed(k)) return kept(k) as? Float ?: d; val p = sp(k)
         return try { p.getFloat(k, d) } catch (e: ClassCastException) { ((p.all[k] as? Number)?.toFloat() ?: d).also { p.edit().putFloat(k, it).apply() } } }
     // A value saved as another type (a list of one number set from a computer was stored as a number) is read as
     // text instead of crashing.
-    private fun s(k: String, d: String): String { rev.intValue; defaults.putIfAbsent(k, d); if (probed(k)) return d; val sp = sp(k); return runCatching { sp.getString(k, d) ?: d }.getOrElse { sp.all[k]?.toString() ?: d } }
+    private fun s(k: String, d: String): String { rev.intValue; defaults.putIfAbsent(k, d); if (probed(k)) return kept(k) as? String ?: d; val sp = sp(k); return runCatching { sp.getString(k, d) ?: d }.getOrElse { sp.all[k]?.toString() ?: d } }
     // A value written again unchanged changes nothing: every write redraws whatever read any setting (it bumps [rev]),
     // and some were written over and over with the same value.
     private fun putB(k: String, v: Boolean) { val sp = sp(k); if (sp.contains(k) && sp.getBoolean(k, !v) == v) return; noteOld(sp, k); sp.edit().putBoolean(k, v).apply(); wrote(k) }
@@ -130,9 +157,9 @@ class Settings(private val ctx: Context) {
     // artwork picks, likes, the dock — were split and trimmed on the main thread each time: ~10% of its time while
     // the carousel moved).
     private val parsed = java.util.concurrent.ConcurrentHashMap<String, Pair<String, List<String>>>()
-    private fun list(k: String): List<String> {
+    private fun list(k: String, d: String = ""): List<String> {
         if (probe === Thread.currentThread()) probeLists?.add(k)
-        val raw = s(k, "")
+        val raw = s(k, d)
         parsed[k]?.let { if (it.first == raw) return it.second }
         val l = raw.split('\n').map { it.trim() }.filter { it.isNotEmpty() }
         parsed[k] = raw to l
@@ -146,6 +173,16 @@ class Settings(private val ctx: Context) {
      * every screen redraws with them. Main thread.
      */
     fun applyRemote(put: Map<String, Any>, remove: Set<String>) {
+        // (A look that carries the settings of before the one colour and not the colour itself, from a sync with an
+        // older Glassio: this TV's own colour goes, so the merge below makes it again from what came.)
+        write(put, if ("skinColor" !in put && put.keys.any { it in OldDefaults.COLOUR }) remove + "skinColor" else remove)
+        // (A look from before the one colour, from a sync with an older Glassio or an old theme code: made from what came.)
+        mergeColours()
+        com.glasslauncher.tv.ui.Glow.amount = glowSize
+        I18n.lang = langNow
+        touch()
+    }
+    private fun write(put: Map<String, Any>, remove: Set<String> = emptySet()) {
         // (Each value into the file it belongs to: the TV's, or the profile's.)
         val eds = HashMap<android.content.SharedPreferences, android.content.SharedPreferences.Editor>()
         fun ed(k: String) = sp(k).let { p -> eds.getOrPut(p) { p.edit() } }
@@ -153,15 +190,7 @@ class Settings(private val ctx: Context) {
         @Suppress("UNCHECKED_CAST")
         put.forEach { (k, v) -> val ed = ed(k); when (v) { is Boolean -> ed.putBoolean(k, v); is Int -> ed.putInt(k, v); is Long -> ed.putLong(k, v)
             is Float -> ed.putFloat(k, v); is String -> ed.putString(k, v); is Set<*> -> ed.putStringSet(k, v as Set<String>) } }
-        // (A look that carries the settings of before the one colour and not the colour itself, from a sync with an
-        // older Glassio: this TV's own colour goes, so the merge below makes it again from what came.)
-        if ("skinColor" !in put && put.keys.any { it in OLD_COLOUR }) ed("skinColor").remove("skinColor")
         eds.values.forEach { it.apply() }
-        // (A look from before the one colour, from a sync with an older Glassio or an old theme code: made from what came.)
-        mergeColours()
-        com.glasslauncher.tv.ui.Glow.amount = glowSize
-        I18n.lang = lang
-        touch()
     }
 
     // ---- Hero / carousel
@@ -170,7 +199,7 @@ class Settings(private val ctx: Context) {
      *  then draws nothing while you sit on the dock). */
     var heroAutoplayWhere: String get() = s("heroAutoplayWhere", "always"); set(v) = putS("heroAutoplayWhere", v)
     /** The Home button shows the carousel's first title again (as always); off: the title it was on stays (his ask). */
-    var homeFirstSlide: Boolean get() = b("homeFirstSlide", true); set(v) = putB("homeFirstSlide", v)
+    var homeFirstSlide: Boolean get() = b("homeFirstSlide", false); set(v) = putB("homeFirstSlide", v)
     /** auto | performance | balanced | quality | custom */
     var perfMode: String get() = s("perfMode", "auto"); set(v) = putS("perfMode", v)
 
@@ -201,7 +230,7 @@ class Settings(private val ctx: Context) {
      * (only the widget selected; the rest stand still: nothing lost, his ask) or "off". Saved: the person's; else by
      * the performance: Performance and Lite, a small TV → "selected".
      */
-    var widgetsMotion: String get() = s("widgetsMotion", if (lean || perfMode == "performance") "selected" else "all"); set(v) = putS("widgetsMotion", v)
+    var widgetsMotion: String get() = s("widgetsMotion", "selected"); set(v) = putS("widgetsMotion", v)
     /** The tier Auto picked, for display. */
     val autoTier: String by lazy { deviceTier() }
     /** What this TV is, in a few words (memory, Android, cores, graphics). */
@@ -243,7 +272,7 @@ class Settings(private val ctx: Context) {
     var glassRes: Int get() = i("glassRes", 720); set(v) = putI("glassRes", if (v >= 720) 720 else 480)
 
     /** Which picture a title uses: main | second | best (highest resolution) | addon (the add-on's own). */
-    var artChoice: String get() = s("artChoice", "best"); set(v) = putS("artChoice", v)
+    var artChoice: String get() = s("artChoice", "main"); set(v) = putS("artChoice", v)
     /** Per-title picture picked with a long press on the carousel: "key\turl" lines. */
     fun artPick(key: String): String? {
         val l = list("artPicks")
@@ -328,7 +357,7 @@ class Settings(private val ctx: Context) {
     var heroIntervalSec: Int get() = i("heroIntervalSec", 9); set(v) = putI("heroIntervalSec", v.coerceIn(3, 60))
     /** logo | text | hidden */
     var titleMode: String get() = s("titleMode", "logo"); set(v) = putS("titleMode", v)
-    var titleScale: Float get() = f("titleScale", 0.6f); set(v) = putF("titleScale", v.coerceIn(0.5f, 2.2f))
+    var titleScale: Float get() = f("titleScale", 0.8f); set(v) = putF("titleScale", v.coerceIn(0.5f, 2.2f))
     var showMeta: Boolean get() = b("showMeta", true); set(v) = putB("showMeta", v)
     var showGenres: Boolean get() = b("showGenres", true); set(v) = putB("showGenres", v)
     var showSynopsis: Boolean get() = b("showSynopsis", true); set(v) = putB("showSynopsis", v)
@@ -336,10 +365,10 @@ class Settings(private val ctx: Context) {
     var synopsisOnFocus: Boolean get() = b("synopsisOnFocus", true); set(v) = putB("synopsisOnFocus", v)
     /** Back on the home screen starts the screensaver (like Apple TV). */
     var backSaver: Boolean get() = b("backSaver", true); set(v) = putB("backSaver", v)
-    var synopsisScale: Float get() = f("synopsisScale", 1.0f); set(v) = putF("synopsisScale", v.coerceIn(0.6f, 2.0f))
+    var synopsisScale: Float get() = f("synopsisScale", 1.1f); set(v) = putF("synopsisScale", v.coerceIn(0.6f, 2.0f))
     var synopsisLines: Int get() = i("synopsisLines", 5); set(v) = putI("synopsisLines", v.coerceIn(1, 8))
     /** window (dots on a pill) | liquid (liquid-glass drops, no pill) | progress | hidden */
-    var dotsMode: String get() = s("dotsMode", "liquid"); set(v) = putS("dotsMode", v)
+    var dotsMode: String get() = s("dotsMode", "hidden"); set(v) = putS("dotsMode", v)
     /** apple (Apple TV: the new picture opens up from the side with parallax) | slide (push) | fade */
     var slideAnim: String get() = s("slideAnim", "apple"); set(v) = putS("slideAnim", v)
     // ---- Your own background
@@ -377,7 +406,7 @@ class Settings(private val ctx: Context) {
     var widgetsDock: Boolean get() = b("widgetsDock", true); set(v) = putB("widgetsDock", v)
     var menuWidgets: Boolean get() = b("menuWidgets", true); set(v) = putB("menuWidgets", v)
     /** The widgets' size on the board: 1 standard, 0.82 smaller (default), 0.68 smallest; more fit when smaller. */
-    var widgetsScale: Float get() = f("widgetsScale", 0.82f); set(v) = putF("widgetsScale", v.coerceIn(0.6f, 1f))
+    var widgetsScale: Float get() = f("widgetsScale", 0.68f); set(v) = putF("widgetsScale", v.coerceIn(0.6f, 1f))
     /** The row above the dock's own size (also over other apps and on the screensaver); until set, the board's (his ask: one size for both before). */
     var widgetsRowScale: Float get() = if (sp("widgetsRowScale").contains("widgetsRowScale")) f("widgetsRowScale", 0.82f) else widgetsScale; set(v) = putF("widgetsRowScale", v.coerceIn(0.6f, 1f))
     /** How much larger the widgets' small writing is: standard 1, larger 1.25 (default), largest 1.45. */
@@ -387,7 +416,7 @@ class Settings(private val ctx: Context) {
     var usageCount: Boolean get() = false; set(v) = putB("usageCount", v)
     var widgetsSolid: Boolean get() = b("widgetsSolid", true); set(v) = putB("widgetsSolid", v)
     /** ▼ on the screensaver brings up the widgets' row (to use, on the theme's glass) instead of the cameras. */
-    var saverDownWidgets: Boolean get() = b("saverDownWidgets", false); set(v) = putB("saverDownWidgets", v)
+    var saverDownWidgets: Boolean get() = b("saverDownWidgets", true); set(v) = putB("saverDownWidgets", v)
     var widgetsText: Float get() = f("widgetsText", 1.25f); set(v) = putF("widgetsText", v.coerceIn(1f, 1.6f))
     /** How dark the page is behind the board (0.4-0.9). */
     /**
@@ -395,14 +424,14 @@ class Settings(private val ctx: Context) {
      * option: ◀ ▶ visit other videos, and the looped one comes back when another ends and when Glassio comes back.
      */
     var videoLoop: String get() = s("videoLoop", ""); set(v) = putS("videoLoop", v)
-    var widgetsDim: Float get() = f("widgetsDim", 0.72f); set(v) = putF("widgetsDim", v.coerceIn(0.3f, 0.95f))
+    var widgetsDim: Float get() = f("widgetsDim", 0.9f); set(v) = putF("widgetsDim", v.coerceIn(0.3f, 0.95f))
     /** The board's picture of your own (sent from the phone) in place of the wallpaper, and whether it is blurred. */
     var widgetsBg: Boolean get() = b("widgetsBg", false); set(v) = putB("widgetsBg", v)
     var widgetsBgBlur: Boolean get() = b("widgetsBgBlur", true); set(v) = putB("widgetsBgBlur", v)
     /** The look of every widget that has none of its own (Widgets.LOOKS' keys). */
-    var widgetsLook: String get() = s("widgetsLook", "theme"); set(v) = putS("widgetsLook", v)
+    var widgetsLook: String get() = s("widgetsLook", "dark"); set(v) = putS("widgetsLook", v)
     /** The board's colour (a TileColors name; "" = the look's own colour): its headings, bars and the "In the colour" plates. */
-    var widgetsColor: String get() = s("widgetsColor", ""); set(v) = putS("widgetsColor", v)
+    var widgetsColor: String get() = s("widgetsColor", "gold"); set(v) = putS("widgetsColor", v)
     /** The board's head shown only once ▲ reaches it, hidden again on the cards (his ask: the default). */
     var widgetsHeadAuto: Boolean get() = b("widgetsHeadAuto", true); set(v) = putB("widgetsHeadAuto", v)
     /** Reports of problems Glassio finds by itself (no crash): "ask" (each time, with Always and Never), "always", "never". The TV's. */
@@ -413,7 +442,7 @@ class Settings(private val ctx: Context) {
     /** How an app opens from Glassio (LaunchFx): like the carousel's slide by default (his choice). */
     var launchFx: String get() = s("launchFx", "slide"); set(v) = putS("launchFx", v)
     var launchFxMs: Int get() = i("launchFxMs", 450); set(v) = putI("launchFxMs", v.coerceIn(200, 1000))
-    var menuRowOrder: List<String> get() = list("menuRowOrder"); set(v) = putList("menuRowOrder", v)
+    var menuRowOrder: List<String> get() = list("menuRowOrder", MENU_ROWS); set(v) = putList("menuRowOrder", v)
     var menuAndroid: Boolean get() = b("menuAndroid", true); set(v) = putB("menuAndroid", v)
     var menuWifi: Boolean get() = b("menuWifi", false); set(v) = putB("menuWifi", v)
     /** Bluetooth in the menu: the TV's Bluetooth settings (remotes, headphones, speakers). */
@@ -505,9 +534,9 @@ class Settings(private val ctx: Context) {
     /** The menu's Profile row (shown when the Nuvio account has more than one profile). */
     var menuProfile: Boolean get() = b("menuProfile", true); set(v) = putB("menuProfile", v)
     /** The menu greets the profile in use by name ("Hello, …") next to its picture. */
-    var menuHello: Boolean get() = b("menuHello", false); set(v) = putB("menuHello", v)
+    var menuHello: Boolean get() = b("menuHello", true); set(v) = putB("menuHello", v)
     /** Size of the menu (0.8 – 1.3). */
-    var menuScale: Float get() = f("menuScale", 0.95f); set(v) = putF("menuScale", v.coerceIn(0.8f, 1.3f))
+    var menuScale: Float get() = f("menuScale", 1f); set(v) = putF("menuScale", v.coerceIn(0.8f, 1.3f))
     /** The TV's numbers under the weather in the menu. */
     var menuSys: Boolean get() = b("menuSys", true); set(v) = putB("menuSys", v)
     var sysIp: Boolean get() = b("sysIp", false); set(v) = putB("sysIp", v)
@@ -526,19 +555,19 @@ class Settings(private val ctx: Context) {
     /** Cameras, one per line: "Name|rtsp://…" (RTSP, HLS or a plain video link). */
     var cameras: List<String> get() = list("cameras"); set(v) = putList("cameras", v)
     var menuCamera: Boolean get() = b("menuCamera", false); set(v) = putB("menuCamera", v)
-    var menuTrailer: Boolean get() = !Store.PLAY && b("menuTrailer", true); set(v) = putB("menuTrailer", v)
+    var menuTrailer: Boolean get() = !Store.PLAY && b("menuTrailer", false); set(v) = putB("menuTrailer", v)
     var menuSaver: Boolean get() = b("menuSaver", true); set(v) = putB("menuSaver", v)
     /** Look of the menu: same choices as the dock (set by Themes). */
     var menuStyle: String get() = s("menuStyle", "water_still"); set(v) = putS("menuStyle", v)
     /** The + button next to Play (save to Library). */
-    var heroPlus: Boolean get() = b("heroPlus", false); set(v) = putB("heroPlus", v)
+    var heroPlus: Boolean get() = b("heroPlus", true); set(v) = putB("heroPlus", v)
     /** The carousel buttons' plates: "dark" (the Apple TV app's) or "theme" (the icons' plate style). */
-    var heroButtonLook: String get() = s("heroButtonLook", "theme"); set(v) = putS("heroButtonLook", v)
+    var heroButtonLook: String get() = s("heroButtonLook", "dark"); set(v) = putS("heroButtonLook", v)
     var libraryTrakt: Boolean get() = b("libraryTrakt", true); set(v) = putB("libraryTrakt", v)
     /** The Nuvio account's Library (Nuvio Legacy, official Nuvio and forks that sync with the account). */
     var libraryNuvio: Boolean get() = b("libraryNuvio", true); set(v) = putB("libraryNuvio", v)
     /** Catalogs also come from the add-ons installed on the Nuvio account (merged with the TV's own, never twice). */
-    var catalogsNuvio: Boolean get() = b("catalogsNuvio", false); set(v) = putB("catalogsNuvio", v)
+    var catalogsNuvio: Boolean get() = b("catalogsNuvio", true); set(v) = putB("catalogsNuvio", v)
     /** The + button also saves to the Nuvio account's Library. */
     var libraryToNuvio: Boolean get() = b("libraryToNuvio", true); set(v) = putB("libraryToNuvio", v)
     var libraryToTrakt: Boolean get() = b("libraryToTrakt", true); set(v) = putB("libraryToTrakt", v)
@@ -557,24 +586,44 @@ class Settings(private val ctx: Context) {
     }
 
     /** Buttons under the title: apple (Play + round Next, like Apple TV) | play (Play only, when selected) | hidden */
-    var heroButtons: String get() = s("heroButtons", "apple"); set(v) = putS("heroButtons", v)
+    var heroButtons: String get() = s("heroButtons", "play"); set(v) = putS("heroButtons", v)
     /** The carousel's writing: "compact" (as it always was) or "comfortable" (a larger logo, one line of facts, the synopsis, the cast with their pictures, the services it is on). */
-    var heroLayout: String get() = s("heroLayout", "compact"); set(v) = putS("heroLayout", v)
+    var heroLayout: String get() = s("heroLayout", "comfortable"); set(v) = putS("heroLayout", v)
     var heroCast: Boolean get() = b("heroCast", true); set(v) = putB("heroCast", v)
+    /** Under a title in the carousel, what its best source is, as badges (resolution, HDR, release, size, the add-on):
+     *  looked for by itself while the title shows ([BestSource]). The Play build asks no add-on for sources. */
+    var srcBadges: Boolean get() = !Store.PLAY && b("srcBadges", true); set(v) = putB("srcBadges", v)
+    /** Which of them (res, hdr, rel, audio, codec, size, addon), their look and corners (Badges.kt), and their size in percent. */
+    var badgeKinds: Set<String> get() = s("badgeKinds", "res,hdr,rel,size").split(',').toSet(); set(v) = putS("badgeKinds", v.filter { it.isNotBlank() }.joinToString(","))
+    /** Where they stand: "facts" (under the title's line of facts), "play" (last, right above Play) or "services" (beside *Available on*; Compact: beside the year and the platform). */
+    var badgePlace: String get() = s("badgePlace", "services"); set(v) = putS("badgePlace", v)
+    var badgeStyle: String get() = s("badgeStyle", if (Store.PLAY) "outline" else BadgePack.GLOW_BAR); set(v) = putS("badgeStyle", v)
+    var badgeCorners: String get() = s("badgeCorners", "round"); set(v) = putS("badgeCorners", v)
+    var badgeSize: Int get() = i("badgeSize", 100); set(v) = putI("badgeSize", v.coerceIn(80, 150))
+    /** Details on the Library's posters: "off", "line" (the genre, year and rating in one line) or "scores" (IMDb's, Rotten Tomatoes' and Metacritic's side by side). */
+    var posterInfo: String get() = s("posterInfo", "off"); set(v) = putS("posterInfo", v)
+    /** Each badge and each score by itself (Badges.kt: the kinds as above; whose scores: imdb, rt, mc, trakt, tmdb). The Play build asks no add-on for sources. */
+    var posterKinds: Set<String> get() = if (Store.PLAY) emptySet() else s("posterKinds", "hdr").split(',').toSet(); set(v) = putS("posterKinds", v.filter { it.isNotBlank() }.joinToString(","))
+    var posterScores: Set<String> get() = s("posterScores", "imdb,rt,mc,trakt,tmdb").split(',').toSet(); set(v) = putS("posterScores", v.filter { it.isNotBlank() }.joinToString(","))
+    var posterRating: Boolean get() = b("posterRating", true); set(v) = putB("posterRating", v)
+    var posterYear: Boolean get() = b("posterYear", false); set(v) = putB("posterYear", v)
+    var posterGenre: Boolean get() = b("posterGenre", false); set(v) = putB("posterGenre", v)
+    var posterBadgeStyle: String get() = s("posterBadgeStyle", "clear"); set(v) = putS("posterBadgeStyle", v)
+    var posterBadgeSize: Int get() = i("posterBadgeSize", 80); set(v) = putI("posterBadgeSize", v.coerceIn(80, 150))
     var heroServices: Boolean get() = b("heroServices", true); set(v) = putB("heroServices", v)
     // The Comfortable layout's own choices, in the order they stand on screen (as the wallpaper plugin he showed has them).
     /** What stands over the picture: "full" (logo, facts, synopsis, cast, services), "logo" (the logo alone), "backdrop" (nothing but the buttons). */
     var comfyStyle: String get() = s("comfyStyle", "full"); set(v) = putS("comfyStyle", v)
     /** Where the writing stands: tl / cl / bl / tr / cr / br, or "rotate" (each title in another of them). */
-    var comfyPos: String get() = s("comfyPos", "cl"); set(v) = putS("comfyPos", v)
+    var comfyPos: String get() = s("comfyPos", "tl"); set(v) = putS("comfyPos", v)
     var comfyRating: Boolean get() = b("comfyRating", true); set(v) = putB("comfyRating", v)
     /** More scores beside TMDB's: IMDb's (from Cinemeta, no key) and Trakt's. */
     /** (Not in the Play build, his decision 2026-12-12: IMDb's data is for non-commercial use.) */
-    var comfyImdb: Boolean get() = !Store.PLAY && b("comfyImdb", false); set(v) = putB("comfyImdb", v)
+    var comfyImdb: Boolean get() = !Store.PLAY && b("comfyImdb", true); set(v) = putB("comfyImdb", v)
     var comfyTrakt: Boolean get() = b("comfyTrakt", false); set(v) = putB("comfyTrakt", v)
     /** The carousel's shades: how dark (50-150 %), and black or in each picture's own dark colour. */
-    var shadeStrength: Int get() = i("shadeStrength", 100); set(v) = putI("shadeStrength", v.coerceIn(40, 150))
-    var shadeTint: Boolean get() = b("shadeTint", false); set(v) = putB("shadeTint", v)
+    var shadeStrength: Int get() = i("shadeStrength", 150); set(v) = putI("shadeStrength", v.coerceIn(40, 150))
+    var shadeTint: Boolean get() = b("shadeTint", true); set(v) = putB("shadeTint", v)
     var comfyYear: Boolean get() = b("comfyYear", true); set(v) = putB("comfyYear", v)
     var comfyCert: Boolean get() = b("comfyCert", true); set(v) = putB("comfyCert", v)
     var comfyRelease: Boolean get() = b("comfyRelease", true); set(v) = putB("comfyRelease", v)
@@ -594,7 +643,7 @@ class Settings(private val ctx: Context) {
     var trailerSize: String get() = s("trailerSize", "popup"); set(v) = putS("trailerSize", v)
     var trailerMute: Boolean get() = b("trailerMute", false); set(v) = putB("trailerMute", v)
     /** Trailers' loudness, 10–100 % (the TV's own volume stays as it is). */
-    var trailerVolume: Int get() = i("trailerVolume", 50); set(v) = putI("trailerVolume", v.coerceIn(10, 100))
+    var trailerVolume: Int get() = i("trailerVolume", 20); set(v) = putI("trailerVolume", v.coerceIn(10, 100))
     var saverTrailerVolume: Int get() = i("saverTrailerVolume", 20); set(v) = putI("saverTrailerVolume", v.coerceIn(10, 100))
     var trailerSubs: Boolean get() = b("trailerSubs", true); set(v) = putB("trailerSubs", v)
     /** While a trailer fills the page, the dock and the page dots step aside (never with the trailer in its window). */
@@ -604,14 +653,15 @@ class Settings(private val ctx: Context) {
      *  buttons and dots, the dock, the small widgets), with any size of the trailer; an arrow brings it back (#143). */
     var trailerHideAll: Boolean get() = b("trailerHideAll", false); set(v) = putB("trailerHideAll", v)
     /** "auto": H.264 up to 1080p (720p on small TVs); "full": the best this TV plays, up to its screen (4K: VP9 / AV1). */
-    var trailerSubLang: String get() = s("trailerSubLang", "ar"); set(v) = putS("trailerSubLang", v)
+    // (Not chosen: the TV's language. It was Arabic for everyone, and so were the synopses and the doorbell's words.)
+    var trailerSubLang: String get() = s("trailerSubLang", I18n.textLang(lang, TrailerSubs.LANGS)); set(v) = putS("trailerSubLang", v)
     /** Seconds on a title before its trailer starts by itself (0 = only when asked). */
     var trailerAutoSec: Int get() = if (Store.PLAY) 0 else i("trailerAutoSec", 0); set(v) = putI("trailerAutoSec", v.coerceIn(0, 60))
     /** Size of the trailer's subtitles (1 = as before). */
     var trailerSubScale: Float get() = f("trailerSubScale", 1.3f); set(v) = putF("trailerSubScale", v.coerceIn(0.6f, 2.2f))
     var trailerPopupScale: Float get() = f("trailerPopupScale", 2.0f); set(v) = putF("trailerPopupScale", v.coerceIn(0.6f, 2f))
     /** Size of the carousel's dots bar (1 = as designed). */
-    var dotsScale: Float get() = f("dotsScale", 0.8f); set(v) = putF("dotsScale", v.coerceIn(0.5f, 1.5f))
+    var dotsScale: Float get() = f("dotsScale", 0.7f); set(v) = putF("dotsScale", v.coerceIn(0.5f, 1.5f))
     var perCatalog: Int get() = i("perCatalog", 40); set(v) = putI("perCatalog", v.coerceIn(5, 500))
     /** 0 = unlimited */
     var maxItems: Int get() = i("maxItems", 0); set(v) = putI("maxItems", v.coerceAtLeast(0))
@@ -624,7 +674,7 @@ class Settings(private val ctx: Context) {
     /** Picture cache on the TV, in MB (applies after Glassio restarts). */
     var cacheMb: Int get() = i("cacheMb", 4096); set(v) = putI("cacheMb", v.coerceIn(256, 8192))
     /** Language of synopses and titles from TMDB: en | ar | … */
-    var descLang: String get() = s("descLang", "ar"); set(v) = putS("descLang", v)
+    var descLang: String get() = s("descLang", I18n.textLang(lang, TMDB_LANGS.keys)); set(v) = putS("descLang", v)
     var tmdbToken: String get() = s("tmdbToken", ""); set(v) = putS("tmdbToken", v.trim())
 
     var transitionMs: Int get() = i("transitionMs", 900); set(v) = putI("transitionMs", v.coerceIn(100, 2000))
@@ -635,13 +685,13 @@ class Settings(private val ctx: Context) {
     var topHideSec: Int get() = i("topHideSec", 2); set(v) = putI("topHideSec", v.coerceIn(2, 30))
     var cornerRadius: Int get() = i("cornerRadius", 16); set(v) = putI("cornerRadius", v.coerceIn(0, 40))
     /** Index of the Apps folder among the dock apps; -1 = after the last app. */
-    var folderPos: Int get() = i("folderPos", -1); set(v) = putI("folderPos", v)
+    var folderPos: Int get() = i("folderPos", 6); set(v) = putI("folderPos", v)
     /** Continue Watching: off | first (at the start of the carousel) | mixed (among the catalogs) */
     /** A remote button that shuffles the carousel on the home screen (its key code; 0 = none). */
     var shuffleKey: Int get() = i("shuffleKey", 0); set(v) = putI("shuffleKey", v)
     /** Titles a catalog has just added open the carousel for two days. */
     var newFirst: Boolean get() = b("newFirst", true); set(v) = putB("newFirst", v)
-    var continueMode: String get() = s("continueMode", "first"); set(v) = putS("continueMode", v)
+    var continueMode: String get() = s("continueMode", "off"); set(v) = putS("continueMode", v)
     /** Continue Watching is fetched while the carousel or the Library shows it (off in the carousel only = still in the Library). */
     val continueWanted: Boolean get() = continueMode != "off" || libraryCw
     /** Continue Watching also from the Trakt account (when one is connected). */
@@ -670,17 +720,25 @@ class Settings(private val ctx: Context) {
     /** The Library's rows per streaming service: "" = the services whose app is installed, "off", or their keys with commas. */
     var libraryPlatforms: String get() = s("libraryPlatforms", ""); set(v) = putS("libraryPlatforms", v)
     /** Rows of posters per service there. */
-    var libraryPlatformRows: Int get() = i("libraryPlatformRows", 1); set(v) = putI("libraryPlatformRows", v.coerceIn(1, 3))
+    var libraryPlatformRows: Int get() = i("libraryPlatformRows", 3); set(v) = putI("libraryPlatformRows", v.coerceIn(1, 3))
     /** The Simkl "Plan to watch" list in the Library, and + saves there too. */
     var librarySimkl: Boolean get() = b("librarySimkl", true); set(v) = putB("librarySimkl", v)
     var libraryToSimkl: Boolean get() = b("libraryToSimkl", true); set(v) = putB("libraryToSimkl", v)
     /** How many titles in progress open the carousel (0 = all); the rest mix in with the catalogs. */
     var cwLead: Int get() = i("cwLead", 1); set(v) = putI("cwLead", v)
     /** After you leave the player, the carousel opens on what you just watched. */
-    var continueJump: Boolean get() = b("continueJump", true); set(v) = putB("continueJump", v)
+    var continueJump: Boolean get() = b("continueJump", false); set(v) = putB("continueJump", v)
     /** Continue Watching is exactly Nuvio's (titles and progress), even with the other accounts syncing too. */
     var cwNuvioOnly: Boolean get() = b("cwNuvioOnly", false); set(v) = putB("cwNuvioOnly", v)
     var cwLegacy: Boolean get() = b("cwLegacy", true); set(v) = putB("cwLegacy", v)
+    /**
+     * The apps on this TV whose own "Continue watching" joins the Library's row (packages; his ask 2026-12-15). Stremio Origin from the
+     * start, in the home profile (its list is one person's): it is a source like Nuvio Legacy. Any other only once it is chosen: what
+     * an app lists there may not be for everyone.
+     */
+    var cwApps: List<String> get() = list("cwApps", if (Profiles.active(ctx) == Profiles.home(ctx)) NuvioLaunch.ORIGIN_PKG else ""); set(v) = putList("cwApps", v)
+    /** Titles of theirs taken off the row: the package and the title's key, a tab, and where it stood then; watched again, it is back. */
+    var cwAppsGone: List<String> get() = list("cwAppsGone"); set(v) = putList("cwAppsGone", v)
     var cwProgress: Boolean get() = b("cwProgress", true); set(v) = putB("cwProgress", v)
     /** The next episode after one you finished joins Continue Watching (like Nuvio's "Next up"). */
     var cwNextUp: Boolean get() = b("cwNextUp", true); set(v) = putB("cwNextUp", v)
@@ -693,7 +751,7 @@ class Settings(private val ctx: Context) {
     /** liquid | clear | amoled | bow (black on white) */
     var tileStyle: String get() = s("tileStyle", "water_still"); set(v) = putS("tileStyle", v)
     /** How far the glass rim bends the background, dp. */
-    var refraction: Int get() = i("refraction", 10); set(v) = putI("refraction", v.coerceIn(0, 40))
+    var refraction: Int get() = i("refraction", 4); set(v) = putI("refraction", v.coerceIn(0, 40))
     var metaScale: Float get() = f("metaScale", 0.9f); set(v) = putF("metaScale", v.coerceIn(0.6f, 2.0f))
     var genresScale: Float get() = f("genresScale", 0.8f); set(v) = putF("genresScale", v.coerceIn(0.6f, 2.0f))
     /** Opaque dark plate behind every icon, so transparent pack icons don't show the poster through. */
@@ -710,7 +768,7 @@ class Settings(private val ctx: Context) {
     var weatherF: Boolean get() = b("weatherF", false); set(v) = putB("weatherF", v)
     var showDate: Boolean get() = b("showDate", true); set(v) = putB("showDate", v)
     /** tvOS look: icons are white until selected, then show their colours on a light plate. */
-    var focusColor: Boolean get() = b("focusColor", false); set(v) = putB("focusColor", v)
+    var focusColor: Boolean get() = b("focusColor", true); set(v) = putB("focusColor", v)
     /** The colour of the switches (and of a setting that's set and working) in Settings: burgundy, green, purple. */
     var settingsAccent: String get() = s("settingsAccent", "burgundy"); set(v) = putS("settingsAccent", v)
     /** Plate behind the selected icon in "Colour on focus": light | dark | glass | amoled (pure black) */
@@ -729,7 +787,7 @@ class Settings(private val ctx: Context) {
     var settingsIconNuvio: Boolean get() = b("settingsIconNuvio", true); set(v) = putB("settingsIconNuvio", v)
     var settingsFrame: String get() = s("settingsFrame", "circle"); set(v) = putS("settingsFrame", v)
     var clock24h: Boolean get() = b("clock24h", false); set(v) = putB("clock24h", v)
-    var blurRadius: Int get() = i("blurRadius", 8); set(v) = putI("blurRadius", v.coerceIn(0, 80))
+    var blurRadius: Int get() = i("blurRadius", 4); set(v) = putI("blurRadius", v.coerceIn(0, 80))
     /** Still Glass and Dynamic Glass frosted too, by *Glass blur* (his ask): off, they show the picture sharp as before. */
     var waterBlur: Boolean get() = b("waterBlur", false); set(v) = putB("waterBlur", v)
     /** Every icon's glass bends at its edges, not only the selected one's (about 4-5 ms more a frame in a slide on the Streamer: off by default, his choice). */
@@ -772,7 +830,7 @@ class Settings(private val ctx: Context) {
             (sp("appCatalogsPlay").contains("appCatalogsPlay") && b("appCatalogsPlay", false) && appCatalogsOn)
         set(v) { putB("playInApp", v); if (!v && sp("appCatalogsPlay").contains("appCatalogsPlay")) putB("appCatalogsPlay", false) }
     /** Catalogs for apps (see AppCatalogs): the switch, each app's catalogs ("package<TAB>catalog"), what stands in the carousel's place per app ("package=rows|catalogs|none"). */
-    var appCatalogsOn: Boolean get() = b("appCatalogsOn", false); set(v) = putB("appCatalogsOn", v)
+    var appCatalogsOn: Boolean get() = b("appCatalogsOn", true); set(v) = putB("appCatalogsOn", v)
     var appCatalogs: List<String> get() = list("appCatalogs"); set(v) = putList("appCatalogs", v)
     var appStage: List<String> get() = list("appStage"); set(v) = putList("appStage", v)
     /** Titles in progress that belong to an app open its carousel: "start" or "off". */
@@ -788,7 +846,7 @@ class Settings(private val ctx: Context) {
     /** Apps in one row of the dock. */
     var dockColumns: Int get() = i("dockColumns", 7); set(v) = putI("dockColumns", v.coerceIn(4, 10))
     /** The dock as one strip from edge to edge: every app in it, the selected one in the middle, the strip moves. */
-    var dockStrip: Boolean get() = b("dockStrip", true); set(v) = putB("dockStrip", v)
+    var dockStrip: Boolean get() = b("dockStrip", false); set(v) = putB("dockStrip", v)
     /** No glass behind the dock: only the icons. */
     var dockGlassOff: Boolean get() = b("dockGlassOff", false); set(v) = putB("dockGlassOff", v)
     /** The dock as one row of nearly square icons, each on a plate of a colour of your choice, with nothing behind them. */
@@ -798,17 +856,17 @@ class Settings(private val ctx: Context) {
     /** How solid that plate is, 0.1 .. 1. */
     var tilesAlpha: Float get() = f("tilesAlpha", 0.45f); set(v) = putF("tilesAlpha", v.coerceIn(0.1f, 1f))
     /** A banner (a wide icon) fills its square plate, cut at the sides; off: the whole banner, smaller. */
-    var tilesFill: Boolean get() = b("tilesFill", true); set(v) = putB("tilesFill", v)
+    var tilesFill: Boolean get() = b("tilesFill", false); set(v) = putB("tilesFill", v)
     /** The square icons' offset from their place, in dp of a 960-wide screen: up, and to the right (negative: left). */
     // (Up is small on purpose, his ask: 50 at most, so the pages above the icons always keep their room.)
     var tilesUp: Int get() = i("tilesUp", 0).coerceIn(0, 50); set(v) = putI("tilesUp", v.coerceIn(0, 50))
     var tilesSide: Int get() = i("tilesSide", 0); set(v) = putI("tilesSide", v.coerceIn(-400, 400))
     /** The room between two of those icons, in dp of a 960-wide screen. */
-    var tilesGap: Int get() = i("tilesGap", 17); set(v) = putI("tilesGap", v.coerceIn(0, 60))
+    var tilesGap: Int get() = i("tilesGap", 12); set(v) = putI("tilesGap", v.coerceIn(0, 60))
     /** Their shape: "square" (nearly), "round", "wide" (more of a rectangle than the dock's usual icons) or "logo" (the icon alone, no plate). */
-    var tilesShape: String get() = s("tilesShape", "square"); set(v) = putS("tilesShape", v)
+    var tilesShape: String get() = s("tilesShape", "round"); set(v) = putS("tilesShape", v)
     /** Their size, 0.5 .. 1: smaller icons with the same room between them. */
-    var tilesSize: Float get() = f("tilesSize", 1f); set(v) = putF("tilesSize", v.coerceIn(0.5f, 1f))
+    var tilesSize: Float get() = f("tilesSize", 0.9f); set(v) = putF("tilesSize", v.coerceIn(0.5f, 1f))
     /** The selected one: "dark" (it grows and its plate deepens) or "rim" (a line round it, as the other docks' focus). */
     var tilesFocus: String get() = s("tilesFocus", "dark"); set(v) = putS("tilesFocus", v)
     /** With the line round the selected one: in the icon's own colour instead of white. */
@@ -820,19 +878,19 @@ class Settings(private val ctx: Context) {
     /** A soft light over the top of each plate, fading down, like polished glass. */
     var tilesSheen: Boolean get() = b("tilesSheen", true); set(v) = putB("tilesSheen", v)
     /** How strong that light is: 1 = as it was made, up to 2. */
-    var tilesSheenAmount: Float get() = f("tilesSheenAmount", 1f); set(v) = putF("tilesSheenAmount", v.coerceIn(0f, 2f))
+    var tilesSheenAmount: Float get() = f("tilesSheenAmount", 0.1f); set(v) = putF("tilesSheenAmount", v.coerceIn(0f, 2f))
     /** The row spans the screen whatever the icons' size: as many icons as fit whole, not only [dockColumns]. */
     var tilesFillRow: Boolean get() = b("tilesFillRow", true); set(v) = putB("tilesFillRow", v)
     /** The dock's glass (its style and colour) as a band behind the floating icons in view (his ask); off: none, as always. */
-    var tilesPanel: Boolean get() = b("tilesPanel", false); set(v) = putB("tilesPanel", v)
+    var tilesPanel: Boolean get() = b("tilesPanel", true); set(v) = putB("tilesPanel", v)
     /** The top bar's writing (clock, date, weather) and the settings button's picture background in the icons' colour. */
     var tilesTopBar: Boolean get() = b("tilesTopBar", false); set(v) = putB("tilesTopBar", v)
     /** How strong the glow of a selected floating icon is (behind a logo, or round a plate): 0 .. 2, 1 = as made. */
-    var tilesGlowAmount: Float get() = f("tilesGlowAmount", 1f); set(v) = putF("tilesGlowAmount", v.coerceIn(0f, 2f))
+    var tilesGlowAmount: Float get() = f("tilesGlowAmount", 0.1f); set(v) = putF("tilesGlowAmount", v.coerceIn(0f, 2f))
     /** Logo only: a soft glow behind the selected logo. */
     var tilesLogoGlow: Boolean get() = b("tilesLogoGlow", true); set(v) = putB("tilesLogoGlow", v)
     /** The icons' plate colour and focus look also on the island, the menu, the player's and the carousel's buttons, and the music apps' and inputs' cards. */
-    var tilesEverywhere: Boolean get() = b("tilesEverywhere", false); set(v) = putB("tilesEverywhere", v)
+    var tilesEverywhere: Boolean get() = b("tilesEverywhere", true); set(v) = putB("tilesEverywhere", v)
     /** The square icons are what the dock is now (never the column on the left, which keeps its own shape). */
     val tilesOn: Boolean get() = dockTiles && !(bgMode != "carousel" && dockPos == "left")
 
@@ -841,11 +899,11 @@ class Settings(private val ctx: Context) {
      * colour on their glass): "none", "auto" (the colour of the picture, video or title behind) or a name of
      * ui.TileColors. It goes through all the glass, whatever the dock's shape; the floating icons' plain plates are it.
      */
-    var skinColor: String get() = s("skinColor", "none"); set(v) = putS("skinColor", v)
+    var skinColor: String get() = s("skinColor", "auto"); set(v) = putS("skinColor", v)
     /** How strong that colour is, 0.1 .. 1 (on glass never more than 0.8). */
-    var skinAlpha: Float get() = f("skinAlpha", 0.4f); set(v) = putF("skinAlpha", v.coerceIn(0.1f, 1f))
+    var skinAlpha: Float get() = f("skinAlpha", 0.1f); set(v) = putF("skinAlpha", v.coerceIn(0.1f, 1f))
     /** The floating icons' plates: plain, in the colour (black with none); off: the theme's own plates, the colour through their glass. */
-    var skinPlain: Boolean get() = b("skinPlain", true); set(v) = putB("skinPlain", v)
+    var skinPlain: Boolean get() = b("skinPlain", false); set(v) = putB("skinPlain", v)
     /**
      * How the selected icon shows, one choice (it was the icons' *Selected icon plate* and the floating icons' own two):
      * "glass" (the theme's own), "light" / "dark" / "amoled" (a plate behind it, with *Colour on focus*), "deepen",
@@ -858,9 +916,9 @@ class Settings(private val ctx: Context) {
      * The settings above made from the ones they replace, once (and again after a look from before them is taken: a
      * theme code, a restore): while `skinColor` was never saved.
      */
-    private val OLD_COLOUR = setOf("glassColor", "glassColorAmount", "tilesColor", "tilesGlassTint", "tilesAlpha")
     fun mergeColours() {
-        if (sp("skinColor").contains("skinColor")) return
+        // (None of the old ones here: nothing to make it from. A new install, whose colour is the default one.)
+        if (sp("skinColor").contains("skinColor") || (OldDefaults.COLOUR + OldDefaults.FOCUS).none { sp(it).contains(it) }) return
         val tiles = tilesOn; val theme = tilesColor == "theme"
         // (The floating icons' black plate was the default, never a colour through the glass. Theme plates with no
         // colour of their own carried the glass colour, like every other glass.)
@@ -906,13 +964,18 @@ class Settings(private val ctx: Context) {
     var settingsLayout: Int get() = i("settingsLayout", 1); set(v) = putI("settingsLayout", v)
     /** How an HDMI input opens: auto (the TV's app, else Glassio's own) | tv | glassio. */
     var inputPlayer: String get() = s("inputPlayer", "auto"); set(v) = putS("inputPlayer", v)
-    var boldText: Boolean get() = b("boldText", false); set(v) = putB("boldText", v)
+    var boldText: Boolean get() = b("boldText", true); set(v) = putB("boldText", v)
     /** The size of all of Glassio's writing, in percent (80-140; Look, menu & widgets → *Text size*). */
-    var textSize: Int get() = i("textSize", 100).coerceIn(80, 140); set(v) = putI("textSize", v.coerceIn(80, 140))
+    var textSize: Int get() = i("textSize", 105).coerceIn(80, 140); set(v) = putI("textSize", v.coerceIn(80, 140))
     /** Glassio's writing's face ([com.glasslauncher.tv.ui.Faces]): inter, manrope, dmsans, outfit, figtree, readex. */
-    var fontFace: String get() = s("fontFace", "inter"); set(v) = putS("fontFace", v)
+    var fontFace: String get() = s("fontFace", "comfortaa"); set(v) = putS("fontFace", v)
     /** Videos from the start (his decision, 2026-11-27; it was the trailers). (The play build has no trailers: there they read as the posters.) */
     var saverMode: String get() = s("saverMode", "aerial").let { if (Store.PLAY && it == "trailer") "slideshow" else it }; set(v) = putS("saverMode", v)
+    /** The photo screensaver: its source ("" = the background's), how long each stays, upright photos whole (else cut to fill), a slow zoom. */
+    var saverPhotoSource: String get() = s("saverPhotoSource", "spotlight"); set(v) = putS("saverPhotoSource", v)
+    var saverPhotoSec: Int get() = i("saverPhotoSec", 30).coerceIn(5, 3600); set(v) = putI("saverPhotoSec", v.coerceIn(5, 3600))
+    var saverPhotoWhole: Boolean get() = b("saverPhotoWhole", true); set(v) = putB("saverPhotoWhole", v)
+    var saverPhotoZoom: Boolean get() = b("saverPhotoZoom", true); set(v) = putB("saverPhotoZoom", v)
     // Screensaver "Trailers": the carousel's titles' trailers, one after another.
     var saverTrailerMute: Boolean get() = b("saverTrailerMute", false); set(v) = putB("saverTrailerMute", v)
     var saverTrailerSize: String get() = s("saverTrailerSize", "cinema"); set(v) = putS("saverTrailerSize", v)
@@ -941,12 +1004,12 @@ class Settings(private val ctx: Context) {
     /** Cross-fade from one video to the next. */
     var saverFade: Boolean get() = b("saverFade", true); set(v) = putB("saverFade", v)
     /** The screensaver's videos' own sound, 0-100 (0: none, as before; #63). Never over a song another app plays. */
-    var saverSound: Int get() = i("saverSound", 0); set(v) = putI("saverSound", v.coerceIn(0, 100))
+    var saverSound: Int get() = i("saverSound", 100); set(v) = putI("saverSound", v.coerceIn(0, 100))
     /** The volume *Sound* in the held-OK menu turns it back on to (the last one used, 50 at first). */
     var saverSoundWas: Int get() = i("saverSoundWas", 50); set(v) = putI("saverSoundWas", v.coerceIn(10, 100))
     /** Music of your own under the screensaver (Glassio's music folder, the TV's music), and its volume (#63). */
     var saverMusic: Boolean get() = b("saverMusic", false); set(v) = putB("saverMusic", v)
-    var saverMusicVolume: Int get() = i("saverMusicVolume", 50); set(v) = putI("saverMusicVolume", v.coerceIn(10, 100))
+    var saverMusicVolume: Int get() = i("saverMusicVolume", 30); set(v) = putI("saverMusicVolume", v.coerceIn(10, 100))
     var saverDate: Boolean get() = b("saverDate", true); set(v) = putB("saverDate", v)
     var saverWeather: Boolean get() = b("saverWeather", true); set(v) = putB("saverWeather", v)
     /** The place the video shows (Apple, Amazon and community videos have one). */
@@ -964,11 +1027,11 @@ class Settings(private val ctx: Context) {
     /** Netflix style: the bar before each line — "red", "white", "black" or "off". */
     var saverBar: String get() = s("saverBar", "black"); set(v) = putS("saverBar", v)
     /** How far and how strong the glow is (0.4 … 1.6). */
-    var glowSize: Float get() = f("glowSize", 1.6f); set(v) { putF("glowSize", v.coerceIn(0.3f, 1.6f)); com.glasslauncher.tv.ui.Glow.amount = v.coerceIn(0.3f, 1.6f) }
+    var glowSize: Float get() = f("glowSize", 0.8f); set(v) { putF("glowSize", v.coerceIn(0.3f, 1.6f)); com.glasslauncher.tv.ui.Glow.amount = v.coerceIn(0.3f, 1.6f) }
     /** Dock: on focus the whole tile grows ("tile"), only the icon inside the glass ("icon"), or nothing ("off"). */
-    var tileZoom: String get() = s("tileZoom", "tile"); set(v) = putS("tileZoom", v)
+    var tileZoom: String get() = s("tileZoom", "icon"); set(v) = putS("tileZoom", v)
     /** A very soft glow around the selected icon / poster: "off", "color" (its own colour) or "white". */
-    var glow: String get() = s("glow", "color"); set(v) = putS("glow", v)
+    var glow: String get() = s("glow", "off"); set(v) = putS("glow", v)
     /** Hold Home: "recents", "camera" (live camera over any app), "library", "menu" or "off". */
     /** Hold Home → camera: seconds before the corner camera closes on its own (0 = stays until closed). */
     /** Hold Home → camera: which camera opens (its link; blank = the first one in the list). */
@@ -981,8 +1044,10 @@ class Settings(private val ctx: Context) {
     var doorbellText: Boolean get() = b("doorbellText", true); set(v) = putB("doorbellText", v)
     /** Optional: the doorbell pop-up only for requests carrying this (header X-Glassio-Token, or ?token=). Empty: anyone at home. */
     var doorbellToken: String get() = s("doorbellToken", ""); set(v) = putS("doorbellToken", v.trim())
-    var doorbellTitle: String get() = s("doorbellTitle", "الباب الأمامي"); set(v) = putS("doorbellTitle", v)
-    var doorbellMessage: String get() = s("doorbellMessage", "يوجد شخص عند الباب"); set(v) = putS("doorbellMessage", v)
+    /** The pop-up's ready-made words (title to message) in Glassio's language, until others are chosen. */
+    val doorbellWords: Pair<String, String> get() = DOORBELL_WORDS[langNow] ?: (I18n.tr("Front door") to I18n.tr("Someone is at the door"))
+    var doorbellTitle: String get() = s("doorbellTitle", doorbellWords.first); set(v) = putS("doorbellTitle", v)
+    var doorbellMessage: String get() = s("doorbellMessage", doorbellWords.second); set(v) = putS("doorbellMessage", v)
     /** The doorbell's camera: a saved camera's link, or "" = the one Home Assistant sends. */
     var doorbellCamera: String get() = s("doorbellCamera", ""); set(v) = putS("doorbellCamera", v)
     /** Doorbell: go round the cameras every this many seconds (0 = stay on the doorbell camera). */
@@ -1058,25 +1123,25 @@ class Settings(private val ctx: Context) {
     /** Play / Trailer / settings buttons over a wallpaper plugin's picture of a film or series ([com.glasslauncher.tv.ui.PluginButtons]). */
     var pluginButtons: Boolean get() = b("pluginButtons", true); set(v) = putB("pluginButtons", v)
     /** Among those buttons: the one that opens the plugin's own settings, and the arrow to the next picture (his ask: each on or off). */
-    var pluginSettingsBtn: Boolean get() = b("pluginSettingsBtn", true); set(v) = putB("pluginSettingsBtn", v)
+    var pluginSettingsBtn: Boolean get() = b("pluginSettingsBtn", false); set(v) = putB("pluginSettingsBtn", v)
     var pluginNextBtn: Boolean get() = b("pluginNextBtn", true); set(v) = putB("pluginNextBtn", v)
     /** The same two buttons over the other backgrounds of your own (any Photos source, Videos): his ask. Off: as before. */
-    var bgButtons: Boolean get() = b("bgButtons", false); set(v) = putB("bgButtons", v)
+    var bgButtons: Boolean get() = b("bgButtons", true); set(v) = putB("bgButtons", v)
     var haLiveArt: Boolean get() = b("haLiveArt", true); set(v) = putB("haLiveArt", v)
     var haDoorbellEntity: String get() = s("haDoorbellEntity", ""); set(v) = putS("haDoorbellEntity", v.trim())
     var doorbellSec: Int get() = i("doorbellSec", 20); set(v) = putI("doorbellSec", v.coerceIn(5, 300))
     var cameraCornerSec: Int get() = i("cameraCornerSec", 30); set(v) = putI("cameraCornerSec", v.coerceIn(0, 600))
-    var homeLong: String get() = s("homeLong", if (b("homeRecents", false)) "recents" else "off"); set(v) = putS("homeLong", v)
+    var homeLong: String get() = s("homeLong", "recents"); set(v) = putS("homeLong", v)
     /** Ask before removing a title from the Library. */
     var libraryConfirm: Boolean get() = b("libraryConfirm", true); set(v) = putB("libraryConfirm", v)
     /** Background video: a new one when each ends (else the same one loops). */
-    var bgShuffle: Boolean get() = b("bgShuffle", false); set(v) = putB("bgShuffle", v)
+    var bgShuffle: Boolean get() = b("bgShuffle", true); set(v) = putB("bgShuffle", v)
     /** Screensaver as background: "1080" (light behind the glass) or "saver" (the screensaver's quality and its saved videos). */
     var bgAerialQuality: String get() = s("bgAerialQuality", "1080"); set(v) = putS("bgAerialQuality", v)
     /** Background "Photos": where they come from (mine = the backgrounds folder, bing, wallhaven, unsplash). */
     var photoSource: String get() = s("photoSource", "bing").let { if (it == "wallhaven") "commons" else if (it == "reddit") "bing" else it }; set(v) = putS("photoSource", v)
     /** What the photos show (Wallhaven and Unsplash search for it). */
-    var photoTopic: String get() = s("photoTopic", "architecture"); set(v) = putS("photoTopic", v)
+    var photoTopic: String get() = s("photoTopic", "mountains"); set(v) = putS("photoTopic", v)
     /** A new photo every this many seconds (0 = keep the one on screen). */
     var photoEvery: Int get() = i("photoEvery", 60); set(v) = putI("photoEvery", if (v <= 0) 0 else v.coerceIn(30, 86_400))
     /** Photos in a random order (else in the source's order). */
@@ -1109,7 +1174,7 @@ class Settings(private val ctx: Context) {
     /** The Widgets remote button outside Glassio shows the widgets over the app in front (#73) instead of opening Glassio. */
     var widgetsOverApps: Boolean get() = b("widgetsOverApps", true); set(v) = putB("widgetsOverApps", v)
     /** ▶ at the widgets board's right edge goes back to the home screen (#73). */
-    var widgetsEdgeExit: Boolean get() = b("widgetsEdgeExit", true); set(v) = putB("widgetsEdgeExit", v)
+    var widgetsEdgeExit: Boolean get() = b("widgetsEdgeExit", false); set(v) = putB("widgetsEdgeExit", v)
     /** Touch on a tablet: "auto" (a touchscreen that isn't a TV), "on", "off" (read at start: Touch.decide). */
     var touchMode: String get() = s("touchMode", "auto"); set(v) = putS("touchMode", v)
     /** A mouse's pointer resting on a dock app or the carousel selects it (his ask, with an air mouse). */
@@ -1136,7 +1201,7 @@ class Settings(private val ctx: Context) {
     var widgetsEdgeEnterLeft: Boolean get() = b("widgetsEdgeEnterLeft", false); set(v) = putB("widgetsEdgeEnterLeft", v)
     var apiFootballKey: String get() = s("apiFootballKey", ""); set(v) = putS("apiFootballKey", v.trim())
     /** The screensaver starts with the video the aerial background is showing, and the background goes on with the one the screensaver ended on. */
-    var saverSameVideo: Boolean get() = b("saverSameVideo", true); set(v) = putB("saverSameVideo", v)
+    var saverSameVideo: Boolean get() = b("saverSameVideo", false); set(v) = putB("saverSameVideo", v)
     /** The screensaver drawn on the home screen itself (no screen of its own): see HomeSaver. */
     // (One player is Glassio's own screensaver: turned on while the type is the TV's screensaver app, which is another
     // process and never plays on the home screen, the type becomes Videos. Before, the row was hidden then and the
@@ -1167,11 +1232,11 @@ class Settings(private val ctx: Context) {
     var bgInfo: Boolean get() = b("bgInfo", false); set(v) = putB("bgInfo", v)
     var bgInfoPos: String get() = s("bgInfoPos", "tl"); set(v) = putS("bgInfoPos", v)
     /** Shown for this many seconds after each change (0 = always). */
-    var bgInfoSec: Int get() = i("bgInfoSec", 10); set(v) = putI("bgInfoSec", v.coerceIn(0, 600))
+    var bgInfoSec: Int get() = i("bgInfoSec", 0); set(v) = putI("bgInfoSec", v.coerceIn(0, 600))
     /** What [bgInfoSec] was before the menu's *Clock style* made the info stay for a small clock (0: nothing to put back). */
     var bgInfoSecWas: Int get() = i("bgInfoSecWas", 0); set(v) = putI("bgInfoSecWas", v.coerceIn(0, 600))
     /** Your own background: a large clock in the middle, like a phone's lock screen. */
-    var bgClock: Boolean get() = b("bgClock", true); set(v) = putB("bgClock", v)
+    var bgClock: Boolean get() = b("bgClock", false); set(v) = putB("bgClock", v)
     /** Your own background: Continue Watching as small glass cards above the dock (off: nothing there, as before). */
     var bgContinue: Boolean get() = b("bgContinue", false); set(v) = putB("bgContinue", v)
     /** With the cards on: an app's own "Continue watching" row shows as cards too, instead of its rows (but the apps in [bgContinueAppsOff]). */
@@ -1187,7 +1252,7 @@ class Settings(private val ctx: Context) {
     /** Sharp corners for the menu, the dock and the icons (no rounding). */
     var squareCorners: Boolean get() = b("squareCorners", false); set(v) = putB("squareCorners", v)
     /** Large clock: "theme" (glass numerals in the glass themes, black on Black on white) or "white". */
-    var bgClockStyle: String get() = s("bgClockStyle", "theme"); set(v) = putS("bgClockStyle", v)
+    var bgClockStyle: String get() = s("bgClockStyle", "still"); set(v) = putS("bgClockStyle", v)
     /** The large clock's digits in every look: tall and narrow like Still Glass's (off: the wide ones it had). */
     var bgClockTall: Boolean get() = b("bgClockTall", true); set(v) = putB("bgClockTall", v)
     /** The large clock as an analog one (hands and hour marks, nothing behind them): over your background, and on the screensaver. */
@@ -1197,13 +1262,13 @@ class Settings(private val ctx: Context) {
      *  background the middle), "middle" (the large clock's place), "left" or "right" (at the side, the same height). */
     var bgClockAnalogPos: String get() = s("bgClockAnalogPos", "move"); set(v) = putS("bgClockAnalogPos", v)
     /** How much of the picture the large clock's glass digits show, 10–100 % (lower: clearer glass, mostly its rim). */
-    var bgClockGlass: Int get() = i("bgClockGlass", 20); set(v) = putI("bgClockGlass", v.coerceIn(10, 100))
+    var bgClockGlass: Int get() = i("bgClockGlass", 10); set(v) = putI("bgClockGlass", v.coerceIn(10, 100))
     /** The large clock's date in white, whatever the time's look. */
     var bgClockDateWhite: Boolean get() = b("bgClockDateWhite", true); set(v) = putB("bgClockDateWhite", v)
     /** The large clock on the screensaver too (Down shows / hides it). */
     var saverBigClock: Boolean get() = b("saverBigClock", false); set(v) = putB("saverBigClock", v)
     /** Lock & release on the screensaver: hold OK on a video to keep it (and again to let it go). */
-    var saverLock: Boolean get() = b("saverLock", true); set(v) = putB("saverLock", v)
+    var saverLock: Boolean get() = b("saverLock", false); set(v) = putB("saverLock", v)
     /** The screensaver's large clock was left shown (true) or hidden (▲ on the remote). */
     var saverClockShown: Boolean get() = b("saverClockShown", false); set(v) = putB("saverClockShown", v)
     /** The music island at the top of the home screen too (when Music mode is off). */
@@ -1217,7 +1282,7 @@ class Settings(private val ctx: Context) {
     /** Only the locked videos play (when there are some). */
     var saverLockedOnly: Boolean get() = b("saverLockedOnly", false); set(v) = putB("saverLockedOnly", v)
     /** Large clock: moved up (negative) or down, as a part of the screen's height. */
-    var bgClockOffset: Float get() = f("bgClockOffset", -0.06f); set(v) = putF("bgClockOffset", v.coerceIn(-0.2f, 0.3f))
+    var bgClockOffset: Float get() = f("bgClockOffset", -0.1f); set(v) = putF("bgClockOffset", v.coerceIn(-0.2f, 0.3f))
     /** My video / My picture: go round the others in the folder (else the chosen one stays). */
     var bgVideoShuffle: Boolean get() = b("bgVideoShuffle", false); set(v) = putB("bgVideoShuffle", v)
     /**
@@ -1252,7 +1317,7 @@ class Settings(private val ctx: Context) {
         if (bgMode == "video" && bgVideoShuffle) { bgVideos = "mine"; bgMode = "aerial" }
         sp(k).edit().putBoolean(k, true).apply()
     }
-    var bgImageShuffle: Boolean get() = b("bgImageShuffle", true); set(v) = putB("bgImageShuffle", v)
+    var bgImageShuffle: Boolean get() = b("bgImageShuffle", false); set(v) = putB("bgImageShuffle", v)
     /** App lock: your own reminder under the digits (anything, the code itself too), and whether it shows. */
     var lockHintOn: Boolean get() = b("lockHintOn", false); set(v) = putB("lockHintOn", v)
     var lockHint: String get() = s("lockHint", ""); set(v) = putS("lockHint", v)
@@ -1266,7 +1331,7 @@ class Settings(private val ctx: Context) {
     /** Apps that ask for the 4-digit code when opened from Glassio. */
     var lockedApps: List<String> get() = list("lockedApps"); set(v) = putList("lockedApps", v)
     // Channels (Settings → Channels): an app's rows (Continue watching, New…) in the carousel's place while it is selected.
-    var channelsOn: Boolean get() = b("channelsOn", false); set(v) = putB("channelsOn", v)
+    var channelsOn: Boolean get() = b("channelsOn", true); set(v) = putB("channelsOn", v)
     /** Rows shown at once (1 or 2); the others come in with Up / Down. */
     var channelsRows: Int get() = i("channelsRows", 2).coerceIn(1, 2); set(v) = putI("channelsRows", v.coerceIn(1, 2))
     /** Cards that fit across a row at first (wide cards; posters are narrower, so more of them show). */
@@ -1297,11 +1362,31 @@ class Settings(private val ctx: Context) {
     var searchPlayers: Boolean get() = b("searchPlayers", true); set(v) = putB("searchPlayers", v)
     var searchPlayersOff: List<String> get() = list("searchPlayersOff"); set(v) = putList("searchPlayersOff", v)
     /** A Nuvio app from the search: its page for the title (false) or playing at once where the app can (true). */
-    var searchNuvioPlay: Boolean get() = b("searchNuvioPlay", false); set(v) = putB("searchNuvioPlay", v)
+    /** Play starts the title itself ([BestSource]): the best source for this TV in Stremio, a Nuvio app's own pick; off: its page opens. */
+    var playAtOnce: Boolean get() = b("playAtOnce", true); set(v) = putB("playAtOnce", v)
+    /** What the internet line gave when it was last measured, in Mbit/s (0: never). The TV's. */
+    var lineMbps: Int get() = i("lineMbps", 0); set(v) = putI("lineMbps", v)
+    /** What it gave in its weaker moments (four fifths of the time it was more), and when it was measured (hours since 1970). */
+    var lineLowMbps: Int get() = i("lineLowMbps", 0); set(v) = putI("lineLowMbps", v)
+    var lineAt: Int get() = i("lineAt", 0); set(v) = putI("lineAt", v)
+    /** The best source: suited to this TV (its screen, its decoders, its line), and the line measured by itself once a week. */
+    var srcFit: Boolean get() = b("srcFit", true); set(v) = putB("srcFit", v)
+    var srcLineAuto: Boolean get() = b("srcLineAuto", true); set(v) = putB("srcLineAuto", v)
+    /** What comes first among the sources ([SourceRank.Rules.first]): "best", "small" or "addon". */
+    var srcFirst: String get() = s("srcFirst", "best"); set(v) = putS("srcFirst", v)
+    /** The sound's language asked for among the sources ("": the title's own): its code in [I18n.LANGS]. */
+    var srcTongue: String get() = s("srcTongue", ""); set(v) = putS("srcTongue", v)
+    /** With [playAtOnce]: Play shows the title's sources and the person picks one (Stremio plays it), in place of the best one starting by itself. */
+    var playChoose: Boolean get() = b("playChoose", false); set(v) = putB("playChoose", v)
+    /** With [playAtOnce]: the app a title opens in picks the source by its own rules; Glassio looks for none (his ask 2026-12-15). */
+    var playApp: Boolean get() = b("playApp", false); set(v) = putB("playApp", v)
+    /** *What Play does*, in one word: "page" (the title's page opens), "best" (its best source starts), "app" (the app's own pick starts) or "choose". */
+    var playDoes: String get() = if (!playAtOnce) "page" else if (playChoose) "choose" else if (playApp) "app" else "best"; set(v) { playAtOnce = v != "page"; playChoose = v == "choose"; playApp = v == "app" }
+    var searchNuvioPlay: Boolean get() = b("searchNuvioPlay", true); set(v) = putB("searchNuvioPlay", v)
     /** Only titles that one of the services' apps on this TV has. */
     var searchMine: Boolean get() = b("searchMine", false); set(v) = putB("searchMine", v)
     /** A film or series in the search: "poster" (tall) or "card" (wide, its backdrop). The name and the rest are inside the picture either way. */
-    var searchShape: String get() = s("searchShape", "card"); set(v) = putS("searchShape", v)
+    var searchShape: String get() = s("searchShape", "poster"); set(v) = putS("searchShape", v)
     /** The bar starts empty each time the search is opened (true), or keeps what was typed last. */
     var searchFresh: Boolean get() = b("searchFresh", true); set(v) = putB("searchFresh", v)
     /** Before anything is typed: what is popular this week (needs the TMDB token). */
@@ -1309,8 +1394,10 @@ class Settings(private val ctx: Context) {
     var searchTrending: Boolean get() = b("searchTrending", !smallTv); set(v) = putB("searchTrending", v)
     /** A title's rating, the number alone, faint, in its line with the year and Film / Series. */
     var searchRating: Boolean get() = b("searchRating", true); set(v) = putB("searchRating", v)
+    /** The selected title's details beside its row's name: the carousel's line of facts and its best source's badges (his ask 2026-12-15). */
+    var searchInfo: Boolean get() = b("searchInfo", true); set(v) = putB("searchInfo", v)
     /** In the list of places: "services" first (default) or the Nuvio apps and Stremio first ("players"). */
-    var searchOrder: String get() = s("searchOrder", "services"); set(v) = putS("searchOrder", v)
+    var searchOrder: String get() = s("searchOrder", "players"); set(v) = putS("searchOrder", v)
     /** Videos from YouTube under the titles, and the app one opens in: "auto" (SmartTube when it is there, else YouTube) or a package. */
     var searchYoutube: Boolean get() = b("searchYoutube", true); set(v) = putB("searchYoutube", v)
     var searchYoutubeApp: String get() = s("searchYoutubeApp", "auto"); set(v) = putS("searchYoutubeApp", v)
@@ -1323,18 +1410,18 @@ class Settings(private val ctx: Context) {
     var searchMusicStay: Boolean get() = b("searchMusicStay", true); set(v) = putB("searchMusicStay", v)
     var searchMusicOff: List<String> get() = list("searchMusicOff"); set(v) = putList("searchMusicOff", v)
     /** A Search row in the side menu. */
-    var menuSearch: Boolean get() = b("menuSearch", true); set(v) = putB("menuSearch", v)
+    var menuSearch: Boolean get() = b("menuSearch", false); set(v) = putB("menuSearch", v)
     /** "Manage from phone" in the side menu: the phone page's QR code in two presses (#33). */
-    var menuPhone: Boolean get() = b("menuPhone", true); set(v) = putB("menuPhone", v)
+    var menuPhone: Boolean get() = b("menuPhone", false); set(v) = putB("menuPhone", v)
     /** *Sleep timer* in the side menu: OK goes to the next time (15 min … 2 h, then off). */
-    var menuSleep: Boolean get() = b("menuSleep", false); set(v) = putB("menuSleep", v)
+    var menuSleep: Boolean get() = b("menuSleep", true); set(v) = putB("menuSleep", v)
     /** The menu's *All apps* row: the Apps folder, every app on the TV (a Reddit ask, as in Projectivy). */
     var menuApps: Boolean get() = b("menuApps", false); set(v) = putB("menuApps", v)
     /** The menu's *VPN* row (on / off and its country) and *Clean and speed up* row. */
     var menuVpn: Boolean get() = b("menuVpn", false); set(v) = putB("menuVpn", v)
     var menuClean: Boolean get() = b("menuClean", false); set(v) = putB("menuClean", v)
     /** Ask Glassio in the menu (GitHub build, only with a Gemini key). */
-    var menuAsk: Boolean get() = b("menuAsk", true); set(v) = putB("menuAsk", v)
+    var menuAsk: Boolean get() = b("menuAsk", false); set(v) = putB("menuAsk", v)
     /** Gemini's helpers (GitHub build, only with a Gemini key): the search by description, Picked for you in the
      *  Library, a line on a finished match's alert. */
     var searchAi: Boolean get() = b("searchAi", true); set(v) = putB("searchAi", v)
@@ -1350,7 +1437,7 @@ class Settings(private val ctx: Context) {
     /** Largest file in GB, 0 = no limit. */
     var stremioMaxGb: Int get() = i("stremioMaxGb", 0); set(v) = putI("stremioMaxGb", v)
     /** "any", "prefer" or "avoid" HDR / Dolby Vision. */
-    var stremioHdr: String get() = s("stremioHdr", "any"); set(v) = putS("stremioHdr", v)
+    var stremioHdr: String get() = s("stremioHdr", "prefer"); set(v) = putS("stremioHdr", v)
     var stremioNoCam: Boolean get() = b("stremioNoCam", true); set(v) = putB("stremioNoCam", v)
     /** Torrents among the sources. Off by default: Stremio on a TV plays them only with its streaming server running (seen: connection refused without it). */
     var stremioP2p: Boolean get() = b("stremioP2p", false); set(v) = putB("stremioP2p", v)
@@ -1358,7 +1445,7 @@ class Settings(private val ctx: Context) {
     var stremioAddonsOff: List<String> get() = list("stremioAddonsOff"); set(v) = putList("stremioAddonsOff", v)
     /** Up to three rows one above the other ("stack"), or one row in the middle that Up / Down switch ("single"). */
     var channelsLayout: String get() = s("channelsLayout", "single"); set(v) = putS("channelsLayout", v)
-    var channelsGlowSize: Float get() = f("channelsGlowSize", 1.4f); set(v) = putF("channelsGlowSize", v.coerceIn(0.3f, 1.6f))
+    var channelsGlowSize: Float get() = f("channelsGlowSize", 0.3f); set(v) = putF("channelsGlowSize", v.coerceIn(0.3f, 1.6f))
     /** The app's name over the rows: white, or in its icon's colour ("icon"). */
     var channelsLabel: String get() = s("channelsLabel", "icon"); set(v) = putS("channelsLabel", v)
     /** Hue: the lights take the colour of the card selected in the rows. */
@@ -1398,7 +1485,7 @@ class Settings(private val ctx: Context) {
      * A song's words beside the player, in time with it (see data/Lyrics.kt). Off until asked for: the song's name
      * and artist go to LRCLIB to find them. The player's lyrics button and Settings → Music & app rows set it.
      */
-    var lyricsOn: Boolean get() = b("lyricsOn", false); set(v) = putB("lyricsOn", v)
+    var lyricsOn: Boolean get() = b("lyricsOn", true); set(v) = putB("lyricsOn", v)
     /** A YouTube app's video shows as its song and artist (the title's "Artist - Song", without "(Official Video)"), #140. */
     var ytSongNames: Boolean get() = b("ytSongNames", true); set(v) = putB("ytSongNames", v)
     /** With Lyrics on: the words also show over the video screensaver while a song plays (not the posters or trailers). */
@@ -1419,7 +1506,7 @@ class Settings(private val ctx: Context) {
     /** Backups carry the sign-ins and keys (to move them to another TV). Off: they stay on each TV. */
     var backupSignIns: Boolean get() = b("backupSignIns", true); set(v) = putB("backupSignIns", v)
     /** How bright the blurred card behind the rows is, in % (100: as it was). */
-    var channelsBlurBri: Int get() = i("channelsBlurBri", 110); set(v) = putI("channelsBlurBri", v.coerceIn(50, 150))
+    var channelsBlurBri: Int get() = i("channelsBlurBri", 150); set(v) = putI("channelsBlurBri", v.coerceIn(50, 150))
     /** A music app selected with nothing playing: its player (its icon and Play). Off: its rows, or the carousel. */
     var musicIdleOn: Boolean get() = b("musicIdleOn", true); set(v) = putB("musicIdleOn", v)
     /** Music apps without that idle player (when it is on for the others). */

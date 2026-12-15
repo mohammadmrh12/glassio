@@ -1,3 +1,4 @@
+Ask Glassio: a few words, Gemini does them	از Glassio بپرس: چند کلمه، Gemini انجامش می‌دهد
 Gemini is busy: try again in a moment	Gemini مشغول است: کمی بعد دوباره امتحان کنید
 Add your Gemini key first	ابتدا کلید Gemini را اضافه کنید
 Gemini doesn't support this language	Gemini از این زبان پشتیبانی نمی‌کند
@@ -19,33 +20,79 @@ Asking Gemini…	در حال پرسیدن از Gemini…
 Gemini didn't answer	Gemini پاسخ نداد
 Gemini didn't answer: try again in a moment	Gemini پاسخ نداد: کمی بعد دوباره امتحان کنید
 Gemini's answer is ready: ask again to read it	پاسخ Gemini آماده است: برای خواندنش دوباره بپرسید
+Badge pack's link	پیوند بستهٔ نشان
+Glassio's own (See-through has no plate behind the words), the packs people made for Nuvio, or any pack by its link	ظاهرهای خود Glassio (حالت شفاف هیچ زمینه‌ای پشت کلمات ندارد)، بسته‌هایی که مردم برای Nuvio ساخته‌اند، یا هر بسته‌ای با پیوندش
+No badges could be read from this link	هیچ نشانی از این پیوند خوانده نشد
+Release (REMUX, BluRay, WEB)	نسخه (REMUX، BluRay، WEB)
+Starts the best source	بهترین منبع را شروع می‌کند
+The badges have this pack's look now	نشان‌ها اکنون ظاهر این بسته را دارند
+The pack couldn't be read	بسته خوانده نشد
+Finding the best source…	در حال یافتن بهترین منبع…
+No source that fits	منبع مناسبی نیست
+No source was found, or none fits your rules (Settings → Accounts & profiles → Play and sources)	منبعی پیدا نشد، یا هیچ منبعی با قواعد شما جور نیست (تنظیمات ← حساب‌ها و پروفایل‌ها ← پخش و منابع)
 Ask Glassio	از Glassio بپرس
 Describe a look	یک ظاهر را توصیف کنید
 Gemini is on it…	Gemini مشغول است…
+Gift card code	کد کارت هدیه
+With a PlayStation gift card (PSN, US store). Type its 12-character code: it goes straight to me, nobody else sees it. Thank you!	با کارت هدیه‌ی PlayStation (PSN، فروشگاه آمریکا). کد 12 نویسه‌ای آن را بنویسید: مستقیم به من می‌رسد و کسی دیگر نمی‌بیند. ممنون!
 Picked for you	برگزیده برای شما
 Picked for you  ✦	برگزیده برای شما  ✦
 Previously on  ✦	در قسمت‌های قبل  ✦
 Why this one  ✦	چرا این  ✦
+Remember the four digits it shows, press Home and type them in Glassio	چهار رقمی را که نشان می‌دهد به خاطر بسپارید، Home را بزنید و در Glassio بنویسیدشان
+Stremio Origin is linked	Stremio Origin پیوند شد
+Stremio Origin takes no code now: try again in a minute	Stremio Origin اکنون کدی نمی‌پذیرد: یک دقیقه‌ی دیگر دوباره امتحان کنید
+Type the four digits it shows at the top of the screen, only this once	چهار رقمی را که بالای صفحه نشان می‌دهد بنویسید، فقط همین یک بار
+Any badge pack made for Nuvio works: copy its link (it ends in .json) and paste it here. More looks are ready on the TV: Settings → Carousel → Source badges → Badge look.	هر بستهٔ نشانی که برای Nuvio ساخته شده کار می‌کند: پیوندش را کپی کنید (به .json ختم می‌شود) و اینجا بچسبانید. ظاهرهای بیشتری روی تلویزیون آماده است: تنظیمات ← کاروسل ← نشان‌های منبع ← ظاهر نشان.
+Badge pack	بستهٔ نشان
 Describe it in your own words: Gemini designs it and it comes on the board	با کلمات خودتان توصیفش کنید: Gemini آن را طراحی می‌کند و روی تخته می‌آید
 For example: Bitcoin in dollars and its change today. The words go to Google's Gemini with your key; the widget then reads its numbers itself.	برای مثال: بیت‌کوین به دلار و تغییر امروز آن. کلمات با کلید شما به Gemini گوگل فرستاده می‌شود؛ سپس ویجت خودش اعدادش را می‌خواند.
 Free. Sign in at aistudio.google.com, press Get API key and copy it. Kept on the TV only. Empty removes it.	رایگان. در aistudio.google.com وارد شوید، Get API key را بزنید و کپی کنید. فقط روی تلویزیون نگه داشته می‌شود. خالی بگذارید تا حذف شود.
+Glassio's own look	ظاهر خود Glassio
+Make a pack ↗	ساخت بسته ↗
+The look of the badges under the titles and on the Library's posters, from a pack's link	ظاهر نشان‌ها زیر عنوان‌ها و روی پوسترهای کتابخانه، از پیوند یک بسته
 Your Gemini key	کلید Gemini شما
-Your own Gemini key, for widgets you describe in your own words: aistudio.google.com → Get API key	کلید Gemini خودتان، برای ویجت‌هایی که با کلمات خودتان توصیف می‌کنید: aistudio.google.com → Get API key
+Your own Gemini key, for widgets you describe in your own words: aistudio.google.com → Get API key	کلید Gemini خودتان، برای ویجت‌هایی که با کلمات خودتان توصیف می‌کنید: aistudio.google.com ← Get API key
+Gemini is designing it: it comes on the board in a few seconds	Gemini در حال طراحی آن است: تا چند ثانیه‌ی دیگر روی تابلو می‌آید
+Gemini key removed	کلید Gemini حذف شد
+Gemini key saved	کلید Gemini ذخیره شد
 A few words ("calm autumn colours, a big white clock") and Gemini sets the look, with Undo	چند کلمه ("رنگ‌های آرام پاییزی، ساعت سفید بزرگ") و Gemini ظاهر را تنظیم می‌کند، با واگرد
 A few words, typed or spoken: Gemini changes settings, the lights or searches	چند کلمه، نوشتاری یا گفتاری: Gemini تنظیمات یا چراغ‌ها را تغییر می‌دهد یا جستجو می‌کند
 A line by Gemini at full time	یک خط از Gemini در پایان بازی
 A row of titles Gemini picks from what you saved and are watching, once a day. Their names go to Google	ردیفی از عنوان‌هایی که Gemini از ذخیره‌ها و تماشاهای شما برمی‌گزیند، روزی یک بار. نام‌ها به Google می‌روند
+All of them in a list, and Stremio or Stremio Origin plays the one you pick (no Nuvio app takes one from outside). Nuvio Legacy can show its own list: Pick the source yourself, in its settings	همه در یک فهرست، و Stremio یا Stremio Origin همانی را که انتخاب کنید پخش می‌کند (هیچ برنامه‌ی Nuvio منبعی از بیرون نمی‌گیرد). Nuvio Legacy فهرست خودش را دارد: «Pick the source yourself» در تنظیماتش
 Ask Glassio in the menu	از Glassio بپرس در منو
+Badges at the top right. Your add-ons are asked about the titles on screen, once every two days	نشان‌ها در بالا سمت راست. دربارهٔ عنوان‌های روی صفحه، هر دو روز یک بار از افزونه‌هایتان پرسیده می‌شود
 Each line's translation under it, by Gemini with your key: the song's words go to Google once, then the translation is kept on the TV	ترجمهٔ هر سطر زیر آن، با Gemini و کلید شما: متن آهنگ یک بار به Google فرستاده می‌شود و ترجمه روی تلویزیون می‌ماند
 Each line's translation under it, by Gemini. Needs your Gemini key (Look, menu & widgets → Gemini key)	ترجمهٔ هر سطر زیر آن، با Gemini. کلید Gemini لازم است (ظاهر، منو و ابزارک‌ها ← کلید Gemini)
 Explain with Gemini	توضیح با Gemini
 For Your own widget: describe one in a few words and Gemini designs it. Free at aistudio.google.com, kept on this TV only	برای «ویجت خودتان»: ویجتی را در چند کلمه توصیف کنید و Gemini آن را طراحی می‌کند. رایگان در aistudio.google.com، فقط روی این تلویزیون نگه داشته می‌شود
+Found while you look at the title, and started in Stremio or Stremio Origin. A Nuvio app picks the source itself, by its own settings	وقتی به عنوان نگاه می‌کنید پیدا و در Stremio یا Stremio Origin شروع می‌شود. برنامه‌ی Nuvio منبع را خودش با تنظیمات خودش انتخاب می‌کند
 Gemini key	کلید Gemini
+It knows Glassio and starts the source it is given	Glassio را می‌شناسد و منبعی را که به آن داده شود شروع می‌کند
+It needs Stremio or Stremio Origin on this TV: no Nuvio app takes a source from outside	به Stremio یا Stremio Origin روی این تلویزیون نیاز دارد: هیچ برنامه‌ی Nuvio منبعی از بیرون نمی‌گیرد
+It starts a source from outside only for a device it knows: it shows four digits, type them here once	منبعی از بیرون را فقط برای دستگاهی که می‌شناسد شروع می‌کند: چهار رقم نشان می‌دهد، یک بار اینجا بنویسیدشان
+Link Stremio Origin	پیوند دادن Stremio Origin
+Plays the best source	بهترین منبع را پخش می‌کند
+PlayStation gift card (PSN, USA)	کارت هدیه‌ی PlayStation (PSN، آمریکا)
 Search by description	جستجو با توصیف
+Sign in to Stremio in Glassio too: Stremio Origin starts a title at once only where Glassio knows how far you are in it	در Glassio هم وارد Stremio شوید: Stremio Origin یک عنوان را فقط وقتی فوراً پخش می‌کند که Glassio بداند تا کجا دیده‌اید
+Source badges	نشان‌های منبع
+Straight from the packs' own pages (GitHub, F-Droid)	مستقیم از صفحه‌های خود بسته‌ها (GitHub، F-Droid)
+Stremio and Stremio Origin take one exact source from Glassio: you choose it from the list of them all, or the best one plays at once. A held OK on a title always offers the list, for a series too	Stremio و Stremio Origin یک منبع مشخص از Glassio می‌گیرند: آن را از فهرست همه‌ی منابع انتخاب می‌کنید، یا بهترین بلافاصله پخش می‌شود. نگه داشتن OK روی هر عنوان همیشه فهرست را نشان می‌دهد، برای سریال هم
+The best source	بهترین منبع
 The TV's keyboard takes only the remote: a click on the search, Ask Glassio or any place to type opens Glassio's keyboard, which takes the mouse's clicks (and the remote's arrows). Its small keyboard key goes back to the TV's	صفحه‌کلید تلویزیون فقط ریموت را می‌پذیرد: کلیک روی جستجو، «از Glassio بپرس» یا هر جای تایپ، صفحه‌کلید Glassio را باز می‌کند که کلیک‌های ماوس (و کلیدهای جهت ریموت) را می‌پذیرد. دکمه‌ی کوچک صفحه‌کلید آن به صفحه‌کلید تلویزیون برمی‌گردد
 Three words or more ("a heist film in space"): Gemini's titles first, marked ✦	سه کلمه یا بیشتر ("فیلم سرقت در فضا"): عنوان‌های Gemini اول، با نشان ✦
+Under each title, what its best source is	زیر هر عنوان، بهترین منبع آن چیست
+Under each title, what its best source is: 4K, Dolby Vision, REMUX, size, add-on. Found by itself while the title shows	زیر هر عنوان، بهترین منبع آن چیست: 4K، Dolby Vision، REMUX، حجم، افزونه. هنگام نمایش عنوان خودبه‌خود پیدا می‌شود
+Your add-ons are asked about each title that shows, once every two days. Only what the source is gets kept on the TV, never its address	دربارهٔ هر عنوانی که نمایش داده می‌شود، هر دو روز یک بار از افزونه‌هایتان پرسیده می‌شود. فقط مشخصات منبع روی تلویزیون می‌ماند، نه نشانی آن
 Search, posters and pictures, platform rows, Picked for you. Free: an account, then Settings → API	جستجو، پوستر و تصویر، ردیف سرویس‌ها، برگزیده برای شما. رایگان: یک حساب، سپس تنظیمات ← API
 Your own widget, Ask Glassio, lyrics' translation and more. Free: sign in, Get API key	ابزارک خودتان، از Glassio بپرس، ترجمهٔ متن آهنگ و بیشتر. رایگان: ورود، سپس Get API key
+Badges for every title	نشان برای هر عنوان
+Settings → Carousel → Source badges · Continue Watching & Library → Details on posters	تنظیمات ← کاروسل ← نشان‌های منبع · ادامه تماشا و کتابخانه ← جزئیات روی پوسترها
+The Library's posters can carry them too, with the year, the genre and the critics' scores. Each badge on or off, in Glassio's seven looks or a pack people made for Nuvio.	پوسترهای کتابخانه هم می‌توانند آن‌ها را داشته باشند، همراه با سال، ژانر و امتیاز منتقدان. هر نشان جداگانه روشن یا خاموش، در هفت ظاهر Glassio یا بسته‌ای که مردم برای Nuvio ساخته‌اند.
+Under each title in the carousel: what its best source is (4K, Dolby Vision, REMUX, size, add-on), found by itself while the title shows.	زیر هر عنوان در کاروسل: بهترین منبع آن چیست (4K، Dolby Vision، REMUX، حجم، افزونه)؛ هنگام نمایش عنوان خودبه‌خود پیدا می‌شود.
+What Play does is your choice: the title's page, the best source at once, what the app itself picks, or a list where you choose. Stremio and Stremio Origin play the one you choose.	کار دکمه‌ی پخش به انتخاب شماست: صفحه‌ی عنوان، بهترین منبع بلافاصله، انتخاب خود برنامه، یا فهرستی که از آن انتخاب می‌کنید. Stremio و Stremio Origin همانی را که انتخاب کنید پخش می‌کنند.
 Describe it in a few words and Gemini designs it, with your own Gemini key · OK reads it again	در چند کلمه توصیفش کنید و Gemini با کلید Gemini خودتان آن را طراحی می‌کند · OK برای خواندن دوباره
 Your own widget	ویجت خودتان
 Your own widget · AI	ابزارک اختصاصی شما · AI

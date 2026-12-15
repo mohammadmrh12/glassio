@@ -264,7 +264,7 @@ fun UpdateBanner(app: GlassApp, s: Float, modifier: Modifier) {
 }
 
 private fun dateText(): String =
-    java.text.SimpleDateFormat("d MMM ''yy", com.glasslauncher.tv.data.I18n.dateLocale).format(java.util.Date()).uppercase()
+    com.glasslauncher.tv.data.I18n.date("d MMM ''yy").uppercase()
 
 /**
  * The settings button's own picture (Settings → Menu & themes → Settings button → Your picture), or null.

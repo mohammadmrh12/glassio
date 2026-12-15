@@ -93,10 +93,10 @@ class Updater(private val ctx: Context, private val scope: CoroutineScope, priva
                 .maxWithOrNull { p, q -> if (newer(p.second.version, q.second.version)) 1 else if (newer(q.second.version, p.second.version)) -1 else 0 }
             if (best != null && newer(best.second.version, current)) {
                 available.value = best.second
-                (if (best.first.optBoolean("prerelease")) "Beta ${best.second.version}" else "Version ${best.second.version}") + " is available"
+                "${best.second.version} is available"
             } else { available.value = null; "Glassio is up to date ($current)" + if (beta) " · Beta updates on" else "" }
         }
-    } catch (e: Exception) { "Could not check: ${e.message}" }
+    } catch (e: Exception) { "Could not check: ${e.why}" }
 
     private fun toRelease(j: JSONObject): Release? {
         val tag = j.optString("tag_name").removePrefix("v")
@@ -124,7 +124,7 @@ class Updater(private val ctx: Context, private val scope: CoroutineScope, priva
                 // 2) Android's installer (asks to confirm; needs "Install unknown apps" for Glass).
                 installWithPackageInstaller(f)
             } catch (e: Exception) {
-                status.value = "Update failed: ${e.message}"
+                status.value = "Update failed: ${e.why}"
             }
         }
     }
@@ -196,8 +196,8 @@ class InstallResultReceiver : BroadcastReceiver() {
                 context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
             PackageInstaller.STATUS_SUCCESS -> Unit
-            else -> android.widget.Toast.makeText(context, I18n.tr("Update not installed") + ": " +
-                (intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: I18n.tr("Cancelled")), android.widget.Toast.LENGTH_LONG).show()
+            else -> com.glasslauncher.tv.Notice.toast(context, I18n.tr("Update not installed") + ": " +
+                (intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: I18n.tr("Cancelled")))
         }
     }
 }

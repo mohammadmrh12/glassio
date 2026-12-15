@@ -140,7 +140,7 @@ object RemoteRules {
             Health.event("tune", "For this TV: ${r.name}", made.joinToString(", ") { "${it.key} → ${it.new}" })
             named += r.name
         }
-        if (named.isNotEmpty()) android.widget.Toast.makeText(app, I18n.tr("Set for this TV: ") + named.joinToString("; ") +
-            I18n.tr(if (Store.PLAY) "" else " (Settings → System → Health)"), android.widget.Toast.LENGTH_LONG).show()
+        if (named.isNotEmpty()) com.glasslauncher.tv.Notice.toast(app, I18n.tr("Set for this TV: ") + named.joinToString("; ") +
+            I18n.tr(if (Store.PLAY) "" else " (Settings → System → Health)"))
     }
 }

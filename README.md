@@ -31,16 +31,26 @@ also on Google Play (testing).
 
 ---
 
-## What's new in 6.2
+## What's new in 6.3
 
-- **Home Assistant** — cards for a room, a player, low batteries and your scenes; alerts when a number crosses a limit
-  or a door stays open, a sound for each kind of alert, quiet hours, and the alert read aloud.
-- **Fonts** — six to choose from, or your own font; *Text size* for all of Glassio's writing.
-- **Get apps** (GitHub version) — Nuvio and its forks, Stremio, Stremio Origin, SmartTube, Electric Eel and TizenTube
-  straight from their makers; a Nuvio or Stremio app is signed in with your account in Glassio.
-- **Stremio Origin** opens your titles, and a name cut with dots slides by on the selected widget or Settings row.
+- **A new start** — a new install opens with the maker's own setup: the Comfortable carousel with badges, Play starting the
+  best source, the widgets' row and a calmer dock. A TV that has Glassio already stays as it is (for this look there, the
+  theme code is `GL3-HM15R`).
+- **Photos on the screensaver** — your own, sent many at a time from your phone, a network folder, or any photo source.
+- **Badges for every title** — 4K, Dolby Vision, REMUX, the size and the add-on under each title, found by themselves, in
+  Glassio's looks or any badge pack made for Nuvio; on the Library's posters too, with the critics' scores.
+- **Set up with your phone** — one scan, and every step gets its tick by itself.
+- **The right source for your TV** — Play opens the page, starts the best source at once, leaves the pick to the app, or lets
+  you choose from all of them; your screen and your internet's speed decide which is best (Stremio and Stremio Origin; a
+  Nuvio app makes its own pick).
+- **Continue Watching from your apps** — Stremio Origin, Netflix and others that keep such a list, in the Library's row.
+- **Copy add-ons** — between Nuvio and Stremio, or from one profile to another.
+- **An account for each person** — every profile signs in to its own Trakt, Simkl and Stremio.
+- **Safer accounts** — Glassio never wipes a watched record on Simkl, and the sync only removes what you took out
+  yourself. Please update if you use either.
+- **Arabic and Persian** sentences with names in Latin letters read in their right order.
 
-Before: **6.1** — network folders (a NAS, Home Assistant's media), buttons over your background · **6.0** — Home
+Before: **6.2** — Home Assistant cards and smarter alerts, fonts, Get apps · **6.1** — network folders (a NAS, Home Assistant's media), buttons over your background · **6.0** — Home
 Assistant linked by a code, a remote on your phone, the Comfortable carousel, wallpaper plugins. Every version is in the
 [CHANGELOG](CHANGELOG.md).
 
@@ -52,11 +62,12 @@ Assistant linked by a code, a remote on your phone, the Comfortable carousel, wa
   Jellyfin or the streaming app itself (Netflix, Apple TV, Prime Video, Disney+).
 - **Continue Watching & Library** — from Nuvio (one Glassio per profile, with its PIN), Stremio, Trakt, Simkl and
   Jellyfin, kept in step.
-- **Search** — films, series, YouTube videos and songs, opened where you can watch them.
+- **Search** — films, series, YouTube videos and songs, opened where you can watch them, with the selected title's scores
+  and its best source.
 - **Channels** — select YouTube, Shahid, Netflix… in the dock and its rows take the carousel's place.
 
 **Make it yours**
-- **Liquid glass & your look** — real refraction, six themes, one colour for the whole look, floating icons, six fonts or
+- **Liquid glass & your look** — real refraction, six themes, one colour for the whole look, floating icons, seven fonts or
   your own with its size, app-opening animations, and short theme codes to share a look.
 - **Dock & icons** — tvOS-style focus, glow and bounce, icon packs and the Apple TV icon library, an Apps folder, app lock.
 - **Widgets** — a board over the home screen (or as the home screen), a row above the dock, pinned on the home screen,
@@ -174,9 +185,12 @@ Open a guide to read it. Every path starts in Glassio's **Settings** (the button
 <summary><b><img src="docs/icons/play.svg" width="18" alt=""> Continue Watching</b> — from Nuvio, Stremio, Trakt, Simkl and Jellyfin</summary>
 
 - **Accounts & profiles**: sign in to Nuvio, Stremio, Trakt, Simkl or Jellyfin with a code or QR on your phone — no
-  password on the TV. Each Nuvio profile gets its own Glassio (with its PIN, if it has one).
+  password on the TV. Each Nuvio profile gets its own Glassio (with its PIN, if it has one) and its own Trakt, Simkl and
+  Stremio sign-ins.
 - **Nuvio Legacy** without an account: Glassio reads what it plays from the TV itself (needs *TV access*, below).
 - **Continue Watching & Library**: where it shows in the carousel, how many slides lead, Next Up, progress, clearing the list.
+- **Continue Watching & Library → Sources → Apps on this TV**: an app that gives the TV its own list (Stremio Origin, Netflix…)
+  joins the Library's row, by its own switch; OK goes on in that app.
 - A title leaves the list when you finish it or remove it — removing it here removes it where it came from.
 </details>
 
@@ -210,7 +224,7 @@ Glassio talks to the TV's adb on the TV itself; nothing leaves your home.
 1. Sign in at [aistudio.google.com](https://aistudio.google.com/) with a Google account → **Get API key** → copy it. It is free.
 2. Paste it in **Look, menu & widgets → Gemini key** (easier from *Manage from phone*; the window shows a QR to that page,
    and the first-run setup has a page for every key).
-3. **Ask Glassio** (in the menu, or a remote button): type or speak what you want — "a smaller dock in red", "open
+3. **Ask Glassio** (a row for the menu: *Add more*; or a remote button): type or speak what you want — "a smaller dock in red", "open
    Netflix", "living room lights at 30 %", "sleep in 45 minutes", "where are the screensaver's videos?". It says what it
    did, with **Undo**, and you can go on in the same window.
 4. **Your own widget**: ✨ in the widgets board's head, then a few words ("the dollar in dinars", "films in cinemas").
@@ -228,7 +242,7 @@ What goes to Google, and when, is in the [privacy policy](docs/PRIVACY.md). With
 - **Every app at once**: install a Projectivy / ADW / Nova / Blueprint pack, then **Dock & icons → Icon pack**.
 - **Many from files**: put `<package>.png` files (e.g. `com.netflix.ninja.png`) in the icon folder shown in
   **Dock & icons**, then *Import icons from the icon folder*.
-- **Fonts**: **Look, menu & widgets → Font** (Inter, Manrope, DM Sans, Outfit, Figtree, Readex Pro), *Your font* for a
+- **Fonts**: **Look, menu & widgets → Font** (Inter, Comfortaa, Manrope, DM Sans, Outfit, Figtree, Readex Pro), *Your font* for a
   .ttf / .otf from the TV's storage or sent from the phone page, and *Text size*.
 </details>
 
@@ -239,7 +253,7 @@ What goes to Google, and when, is in the [privacy policy](docs/PRIVACY.md). With
 - **Network folders**: a folder on your NAS, PC or home server over WebDAV (with its name and password), or Home
   Assistant's media library; nothing is copied to the TV.
 - **Wallpaper plugins**: Projectivy wallpaper plugins you install show up by themselves, with their pictures or videos.
-- **Screensaver → Type**: videos, posters with logos, trailers, or the TV's own screensaver app. *One player* plays it on
+- **Screensaver → Type**: videos, posters with logos, photos, trailers, or the TV's own screensaver app. *One player* plays it on
   the home screen itself. **Videos** → *Collections* (Apple tvOS, Amazon Fire TV, Jetson Creative, Robin Fourcade, Pexels
   and Pixabay with your own key) and/or **My videos**, and the *Quality* (1080p up to Dolby Vision).
 - **Glassio is the TV screensaver (ADB)** starts it in every app when the TV is idle.

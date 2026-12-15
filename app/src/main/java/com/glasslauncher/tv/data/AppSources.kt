@@ -188,7 +188,7 @@ object AppSources {
             say(s.pkg, null)
         } catch (e: Exception) {
             Glog.w("Get apps: ${s.name}", e)
-            say(s.pkg, "Failed: ${e.message}")
+            say(s.pkg, "Failed: ${e.why}")
             // (A dead address kept 6 hours would fail every try: asked again next time.)
             forget(ctx, s.pkg)
         } finally { f.delete() }

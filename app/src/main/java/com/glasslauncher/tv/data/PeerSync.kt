@@ -55,7 +55,7 @@ object PeerSync {
 
     // ---- What belongs to each TV (never synced)
     // (geminiKey: one person's key for Your own widget, kept on the TV it was typed on.)
-    private val NEVER = setOf("usageCount",
+    private val NEVER = setOf("usageCount", "lineMbps", "lineLowMbps", "lineAt", "srcLineAuto",
         // (Home Assistant's devices: each TV's own Home page, alerts and what Home Assistant may do on it. Only the
         // link and token travel with the keys.)
         "haFavs", "haAlerts", "haAlertsOn", "haAlertSec", "haAlertChime", "haAlertVolume", "haAlertQuiet", "haAlertSpeak", "haCommands", "haNotify", "haDevice", "haPhones", "haLive", "haLiveWhat", "haLiveArt", "haLiveRemote", "haLiveColor", "haDash", "haRemoteView", "geminiKey", "mouseKeyboardLayout", "touchMode", "mouseHover", "mouseEdges", "mouseWheel", "mouseKeyboard",
@@ -65,12 +65,16 @@ object PeerSync {
         "nuvioToken", "nuvioTarget", "cameraDecoder", "phoneMinutes", "phoneAlways", "photoLast", "syncAll", "nuvioPush", "aerialUrls", "netFolders", "bgImage", "bgVideo",
         // (Which of this TV's own links are off: the links stay on each TV, so does this.)
         "saverYtOff",
+        // (The apps whose own list fills Continue Watching, and the titles taken off it: each TV has its own apps.)
+        "cwApps", "cwAppsGone",
         // (Reports and self-tuning are this TV's own.)
         "autoReports", "selfTune",
         // (The widgets' own picture is a file on this TV.)
         "widgetsBg",
         // (Whether HEVC plays is this TV's own decoder.)
         "hevcFailed",
+        // (Which defaults this TV began with: what the main TV began with comes beside its settings, see state.)
+        "defaultsFrom",
         // (Favourite photos are files on this TV.)
         "photoFavs", "photoSourceWas",
     )
@@ -87,7 +91,7 @@ object PeerSync {
     )
     private val LOOK = setOf(
         "theme", "glass", "glassColor", "glassColorAmount", "glassTint", "blurRadius", "refraction", "waterBlur", "iconRefract", "glassSheen", "tileStyle", "tileBacking", "tileLift",
-        "tileZoom", "dockStyle", "menuStyle", "panelStyle", "focusColor", "focusPlate", "focusLook", "focusInk", "skinColor", "skinAlpha", "skinPlain", "heroButtonLook", "carouselShade", "shadeStrength", "shadeTint", "heroLayout", "comfyStyle", "comfyPos", "comfySynopsis", "heroCast", "heroCastPhotos", "heroServices", "stagePageBg", "glow", "glowSize", "cornerRadius", "squareCorners",
+        "tileZoom", "dockStyle", "menuStyle", "panelStyle", "focusColor", "focusPlate", "focusLook", "focusInk", "skinColor", "skinAlpha", "skinPlain", "heroButtonLook", "carouselShade", "shadeStrength", "shadeTint", "heroLayout", "comfyStyle", "comfyPos", "comfySynopsis", "heroCast", "heroCastPhotos", "heroServices", "badgePlace", "badgeStyle", "badgeCorners", "badgeSize", "badgeKinds", "posterInfo", "posterBadgeStyle", "posterBadgeSize", "posterKinds", "posterScores", "stagePageBg", "glow", "glowSize", "cornerRadius", "squareCorners",
         "boldText", "fontFace", "textSize", "settingsAccent", "settingsIcon", "settingsFrame", "logoWhite", "edgeBounce", "transitionMs", "slideAnim", "iconPack", "lang",
     )
     private val LISTS = setOf("library", "likes", "artPicks", "artChoice")
@@ -332,7 +336,8 @@ object PeerSync {
         }
         val icons = JSONObject()
         iconDir(p).listFiles().orEmpty().sortedBy { it.name }.forEach { f -> if (f.name.endsWith(".png")) icons.put(f.name.removeSuffix(".png"), "${f.length()}-${f.lastModified()}") }
-        return JSONObject().put("glassio", 1).put("name", name).put("profile", p).put("glass", glass).put("catalogs", cat).put("icons", icons)
+        // ("defaults": from 6.3 on, whose defaults stand for what isn't set here; a TV from before doesn't say.)
+        return JSONObject().put("glassio", 1).put("defaults", 2).put("name", name).put("profile", p).put("glass", glass).put("catalogs", cat).put("icons", icons)
     }
 
     private fun iconDir(p: Int) = Profiles.dir(app, "icons", p)
@@ -483,8 +488,8 @@ object PeerSync {
                     if (gen != my) break
                     if (woken) { woken = false; continue }
                     fails++
-                    setStatus(if (e.message?.contains("403") == true) "${peerName.ifBlank { "The main TV" }} no longer knows this TV: follow it again"
-                        else "Can't reach ${peerName.ifBlank { "the main TV" }} (asleep or off the network)", false)
+                    setStatus(if (e.message?.contains("403") == true) I18n.say("{n} no longer knows this TV: follow it again", peerName.ifBlank { I18n.tr("The main TV") })
+                        else I18n.say("Can't reach {n} (asleep or off the network)", peerName.ifBlank { I18n.tr("the main TV") }), false)
                     // The main TV's address may have changed (a new address from the router): found again by name.
                     if (fails % 3 == 0) runCatching { relocate() }.onFailure { Glog.w("Sync: looking for the main TV again", it) }
                     withTimeoutOrNull(if (fails < 3) 15_000L else 60_000L) { wakeUp.receive() }
@@ -510,12 +515,12 @@ object PeerSync {
     fun check() {
         val h = get("${base()}/hash?${auth()}", 5000).optString("h")
         val news = h.isNotBlank() && h != sp.getString(pk("applied"), "")
-        setStatus(if (news) "Changes waiting on ${peerName.ifBlank { "the main TV" }}" else "Up to date", news)
+        setStatus(if (news) I18n.say("Changes waiting on {n}", peerName.ifBlank { I18n.tr("the main TV") }) else "Up to date", news)
     }
 
     /** Blocking: takes the main TV's state now. Null when it worked, else what went wrong. */
     fun syncNow(): String? = runCatching { pull(announce = false); null }.getOrElse {
-        setStatus("Can't reach ${peerName.ifBlank { "the main TV" }}", false); it.message ?: "failed"
+        setStatus(I18n.say("Can't reach {n}", peerName.ifBlank { I18n.tr("the main TV") }), false); it.message ?: "failed"
     }
 
     private fun setStatus(s: String, news: Boolean) = main.post { status.value = s; waiting.value = news; rev.intValue++ }
@@ -525,7 +530,7 @@ object PeerSync {
         if (s.optBoolean("missing")) {
             // The main TV has never opened this profile: nothing of it to take (this TV keeps its own).
             sp.edit().putString(pk("applied"), s.optString("h")).apply()
-            setStatus("${peerName.ifBlank { "The main TV" }} has not opened this profile yet", false)
+            setStatus(I18n.say("{n} has not opened this profile yet", peerName.ifBlank { I18n.tr("The main TV") }), false)
             return
         }
         val g = groups
@@ -533,7 +538,7 @@ object PeerSync {
         sp.edit().putString(pk("applied"), s.optString("h")).putLong("lastAt", System.currentTimeMillis()).apply()
         setStatus("Up to date", false)
         if (announce && n > 0 && notify) main.post {
-            if (app.foreground()) android.widget.Toast.makeText(app, com.glasslauncher.tv.data.I18n.tr("Synced from ${peerName.ifBlank { "the main TV" }}"), android.widget.Toast.LENGTH_SHORT).show()
+            if (app.foreground()) com.glasslauncher.tv.Notice.toast(app, I18n.say("Synced from {n}", peerName.ifBlank { I18n.tr("the main TV") }), long = false)
         }
     }
 
@@ -550,12 +555,17 @@ object PeerSync {
             val v = dec(glass.getJSONObject(k)) ?: continue
             if (now[k] != v) put[k] = v
         }
+        // (A main TV from before 6.3: what it never set shows there as the default was then. How much the widgets move is each TV's own pace.)
+        val was = if (s.optInt("defaults") < 2) OldDefaults.missing(glass.keys().asSequence().toSet()) - "widgetsMotion" else emptyMap()
+        for ((k, v) in was) { val grp = groupOf(k) ?: continue; if (grp in g && grp !in EXTRAS && now[k] != v) put[k] = v }
         // Back to the default here where the main TV has none (it was never changed there).
         // (Not for the opt-in parts: a key or camera this TV has stays when the main TV has none.)
-        for ((k, _) in now) { val grp = groupOf(k) ?: continue; if (grp in g && grp !in EXTRAS && !glass.has(k)) remove += k }
+        for ((k, _) in now) { val grp = groupOf(k) ?: continue; if (grp in g && grp !in EXTRAS && !glass.has(k) && k !in was) remove += k }
         // A background picture or video is a file on the main TV: this TV keeps its own background then.
         // (Favourite photos are files on the main TV: a follower without any keeps its own source.)
-        if (put["photoSource"] == "favs" && com.glasslauncher.tv.data.Photos.favCount(app) == 0) put.remove("photoSource")
+        // (One's own pictures and network folders are the main TV's too: the photo screensaver then stays off here.)
+        if (com.glasslauncher.tv.data.Photos.noneHere(app, put["photoSource"])) put.remove("photoSource")
+        if (com.glasslauncher.tv.data.Photos.noneHere(app, put["saverPhotoSource"])) { put.remove("saverPhotoSource"); if (put["saverMode"] == "photos") put.remove("saverMode") }
         (put["bgMode"] as? String)?.let { m -> if (m == "image" && app.settings.bgImage.isBlank() || m == "video" && app.settings.bgVideo.isBlank()) put.remove("bgMode") }
         if (put.isNotEmpty() || remove.isNotEmpty()) {
             changed += put.size + remove.size

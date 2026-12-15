@@ -78,7 +78,7 @@ object AiWidget {
         held = Triple(key.hashCode(), until, words)
         Glog.w("Gemini: $words")
         if (fresh && !own) app?.let { a -> android.os.Handler(android.os.Looper.getMainLooper()).post {
-            runCatching { android.widget.Toast.makeText(a, I18n.tr(words), android.widget.Toast.LENGTH_LONG).show() } } }
+            runCatching { com.glasslauncher.tv.Notice.toast(a, I18n.tr(words)) } } }
         fail(words)
     }
 
@@ -180,13 +180,13 @@ object AiWidget {
         fun say(i: java.time.Instant): String {
             val z = i.atZone(zone)
             val f = if (z.year == java.time.LocalDate.now().year) "EEE d MMM, HH:mm" else "d MMM yyyy, HH:mm"
-            return java.time.format.DateTimeFormatter.ofPattern(f, I18n.dateLocale).format(z)
+            return I18n.date(f, java.util.Date.from(i))
         }
         when (v) {
             is String -> {
                 val t = v.trim()
                 if (t.length < 10 || t[4] != '-' || t[7] != '-' || !t[0].isDigit()) return null
-                if (t.length == 10) java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy", I18n.dateLocale).format(java.time.LocalDate.parse(t))
+                if (t.length == 10) I18n.date("d MMM yyyy", java.util.Date.from(java.time.LocalDate.parse(t).atStartOfDay(zone).toInstant()))
                 else runCatching { say(java.time.OffsetDateTime.parse(t.replace(' ', 'T')).toInstant()) }
                     .getOrElse { say(java.time.LocalDateTime.parse(t.replace(' ', 'T').take(19)).atZone(zone).toInstant()) }
             }
@@ -213,7 +213,7 @@ object AiWidget {
         if (t.length > 10) whenOf(v, field)?.let { return it }
         runCatching { java.time.LocalDate.parse(t.take(10)) }.getOrNull()?.let { d ->
             val f = if (d.year == java.time.LocalDate.now().year) "d MMM" else "MMM yyyy"
-            return java.time.format.DateTimeFormatter.ofPattern(f, I18n.dateLocale).format(d)
+            return I18n.date(f, java.util.Date.from(d.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant()))
         }
         val n = (v as? Number)?.toDouble() ?: t.toDoubleOrNull()
         if (n != null) return if (field.contains("vote") || field.contains("rating")) "★ " + String.format(java.util.Locale.US, "%.1f", n) else num(n, -1)
@@ -239,7 +239,7 @@ object AiWidget {
             val back = o.optString("backdrop_path").takeIf { it.startsWith("/") }?.let { "https://image.tmdb.org/t/p/w1280$it" }
             val type = when (o.optString("media_type")) { "movie" -> "movie"; "tv" -> "series"; "person" -> ""; else -> kindOf }
             val id = o.optInt("id", 0)
-            val title = if (type.isNotBlank() && id > 0) com.glasslauncher.tv.data.HeroItem("search:$type:tmdb:$id", "tmdb:$id", type, name,
+            val title = if (type.isNotBlank() && id > 0) com.glasslauncher.tv.data.HeroItem("$type:tmdb:$id", "tmdb:$id", type, name,
                 pic.orEmpty(), back.orEmpty(), "", o.optString("overview"),
                 o.optDouble("vote_average", 0.0).takeIf { it > 0 && o.optInt("vote_count", 0) >= 5 }?.let { String.format(java.util.Locale.US, "%.1f", it) }.orEmpty(), (o.optString("release_date").ifBlank { o.optString("first_air_date") }).take(4), emptyList(), "") else null
             Entry(name, back ?: pic, title)

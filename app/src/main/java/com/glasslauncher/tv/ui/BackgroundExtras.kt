@@ -297,12 +297,12 @@ fun BigClock(st: Settings, s: Float, inSaver: Boolean = false,
             // (*Moves*, the default: on the screensaver another place with each video, like Apple's clock there, which
             // also spares the screen; over the background, which is no screensaver, it stays in the middle.)
             // (Netflix's style writes its lines at the top left: the clock keeps out of that corner while any of them shows.
-            // And it only moves with videos: posters and trailers give no such beat, there it is the middle.)
+            // And it only moves with videos and photos: posters and trailers give no such beat, there it is the middle.)
             val lines = if (onSaver) st.saverStyle == "netflix" && (st.saverClock || st.saverDate || st.saverWeather || st.saverPlace)
                 else st.bgInfoStyle == "netflix" && (st.bgMode == "photos" || st.bgMode == "aerial") && (st.bgInfo || st.bgInfoClock || st.bgInfoDate || st.bgInfoWeather)
             val kept = remember { arrayOf("middle") }
             val asked = st.bgClockAnalogPos
-            val place = (if (asked != "move") asked else if (!onSaver || st.saverMode != "aerial") "middle"
+            val place = (if (asked != "move") asked else if (!onSaver || st.saverMode !in setOf("aerial", "photos")) "middle"
                 else remember(com.glasslauncher.tv.saver.SaverControl.videoRev.intValue, lines) { ((if (lines) listOf("middle", "right") else listOf("left", "middle", "right")) - kept[0]).random().also { kept[0] = it } })
                 .let { if (it == "left" && lines) "right" else it }
             val ink = TileSkin.clock.value?.copy(alpha = 1f) ?: Color.White
@@ -561,7 +561,7 @@ private fun ThemedNumerals(text: String, style: TextStyle, look: String, blurOn:
             if (pic == null || rootW <= 0) drawRect(Color.White.copy(alpha = oa * when (look) { "liquid" -> 0.55f; "clear" -> 0.45f; else -> 0.36f }))
             if (pic != null && rootW > 0) {
                 val mag = 1.06f
-                val sc0 = max(rootW / pic.width.toFloat(), rootH / pic.height.toFloat())
+                val sc0 = max(rootW / pic.width.toFloat(), rootH / pic.height.toFloat()) * (if (saver) com.glasslauncher.tv.saver.SaverFrames.still.value?.zoom?.value ?: 1f else 1f)
                 val cx = pos[0].x + this.size.width / 2f; val cy = pos[0].y + this.size.height / 2f
                 val ox = cx + ((rootW - pic.width * sc0) / 2f - cx) * mag - pos[0].x
                 val oy = cy + ((rootH - pic.height * sc0) / 2f - cy) * mag - pos[0].y
@@ -652,7 +652,7 @@ private fun pictureTint(): Color {
     }
 }
 
-private fun bigDate(): String = java.text.SimpleDateFormat("EEEE d MMMM", com.glasslauncher.tv.data.I18n.dateLocale).format(java.util.Date())
+private fun bigDate(): String = com.glasslauncher.tv.data.I18n.date("EEEE d MMMM")
 
 /**
  * [src] blurred like a GPU blur of [radiusPx] (Skia's sigma = 0.577 × radius), at half size (scaled back up when

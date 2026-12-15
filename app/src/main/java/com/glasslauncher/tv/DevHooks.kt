@@ -55,6 +55,14 @@ object DevHooks {
         if (i.getBooleanExtra("gpu_undo", false)) com.glasslauncher.tv.data.Health.gpuUndoQa(app)
         // The widgets over the app in front (#73), as the Widgets remote button shows them there.
         if (i.getBooleanExtra("widgets_over", false)) android.os.Handler(android.os.Looper.getMainLooper()).post { com.glasslauncher.tv.HomeKeyService.instance?.let { com.glasslauncher.tv.ui.WidgetsOverlay.toggle(it) } }
+        // Trakt and Simkl at a pretend server ("-": the real ones), the accounts' sync run now, and + pressed on a title: "movie|tt0111161|Its name"
+        // ("…|like": its ♥; "…|simkl": Remove in Simkl's row).
+        i.getStringExtra("accounts_test")?.let { com.glasslauncher.tv.data.AccountsTest.base = it.takeIf { u -> u != "-" } }
+        if (i.getBooleanExtra("accounts_sync", false)) app.sync.runSoon()
+        i.getStringExtra("save_title")?.split('|')?.takeIf { it.size >= 3 }?.let { w -> android.os.Handler(android.os.Looper.getMainLooper()).post {
+            val (type, id, name) = w; val t = com.glasslauncher.tv.data.HeroItem("$type:$id", id, type, name, "", "", "", "", "", "", emptyList(), "")
+            com.glasslauncher.tv.data.Glog.i("QA: $name " + when (w.getOrNull(3)) { "like" -> if (app.library.toggleLike(t)) "liked" else "not liked"; "simkl" -> if (app.library.removeFromSimkl(t)) "taken off Simkl" else "stays on Simkl"
+                else -> if (app.library.toggle(t)) "saved" else "taken out" }) } }
         // The alerts over another app (#72): a pretend goal, or any words.
         // Home Assistant's devices against a pretend server: --es ha_test "http://host:port|token" ("-" ends it; in memory),
         // --es ha_add "entity id|name|size" ("haroom:<room>", "habatt:", "hascenes:<ids>" as they are) (a widget of it, first on the board, id qa…), --ez ha_dump true (what is known).
@@ -391,7 +399,7 @@ object DevHooks {
             app.cw.items.value.forEach { c ->
                 val plat = (en[c.key] ?: c).platform
                 val src = N.cwSource(c.key)
-                android.util.Log.i("GlassAppCw", "${c.name} | source=${src ?: "-"} | platform=${plat.ifBlank { "-" }} | app=${A.appOf(N.sourceTarget(app, src)?.let { N.TARGETS[it] }, plat) { p -> N.installed(app, p) } ?: "-"}")
+                android.util.Log.i("GlassAppCw", "${c.name} | source=${src ?: "-"} | platform=${plat.ifBlank { "-" }} | app=${A.appOf(N.sourceTarget(app, src, app.settings.nuvioTarget)?.let { N.TARGETS[it] }, plat) { p -> N.installed(app, p) } ?: "-"}")
             }
             android.util.Log.i("GlassAppCw", "${app.cw.items.value.size} titles in progress; continueMode=${app.settings.continueMode} appCatalogsCw=${app.settings.appCatalogsCw}")
         }
@@ -428,13 +436,19 @@ object DevHooks {
                 android.util.Log.i("GlassSearch", "titles for \"${item.name}\": ${found.size} (${System.currentTimeMillis() - t} ms): " + found.take(5).joinToString { "${it.name} ${it.year} ${it.type}" })
                 found.firstOrNull()?.let { f -> android.util.Log.i("GlassSearch", "first: ${f.id} -> ${S.resolve(app.http, app.settings, f)?.id ?: "no IMDb id"}") }
                 t = System.currentTimeMillis()
-                val places = S.places(app, app.settings, item) { }
+                val places = S.places(app, app.settings, item) { _, _ -> }
                 android.util.Log.i("GlassSearch", "places (${System.currentTimeMillis() - t} ms): " + places.joinToString { it.label + if (it.sources) " ›" else "" }.ifBlank { "none" })
                 t = System.currentTimeMillis()
-                val src = S.sources(app.http, app.settings, app.catalogs.allAddons(), item)
+                val src = S.sources(app, app.http, app.settings, app.catalogs.allAddons(), item)
                 android.util.Log.i("GlassSearch", "sources: ${src.size} (${System.currentTimeMillis() - t} ms)")
                 src.take(6).forEach { android.util.Log.i("GlassSearch", "  " + it.line) }
+                src.forEach { android.util.Log.i("GlassSources", "${it.verdict?.tongue} " + com.glasslauncher.tv.data.SourceRank.tongues(it.text) + " | " + it.text.replace('\n', '¦').take(420)) }
             }
+        }
+        // --es sources "tt34991493:series:Dutton Ranch:1:6" opens the sheet where a title's source is chosen (nothing plays).
+        i.getStringExtra("sources")?.split(':')?.let { p ->
+            val item = com.glasslauncher.tv.data.HeroItem("qa:" + p[0], p[0], p.getOrElse(1) { "movie" }, p.getOrElse(2) { "" }, "", "", "", "", "", "", emptyList(), "")
+            com.glasslauncher.tv.ui.AskUi.home(com.glasslauncher.tv.ui.SourcesDialog(item, (listOf(p[0]) + p.drop(3)).joinToString(":")))
         }
         // Where the selection is (QA: --ez dump_focus true), one line in the log under GlassFocus.
         if (i.getBooleanExtra("dump_focus", false)) {

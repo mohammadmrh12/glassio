@@ -31,9 +31,12 @@ object Photos {
         "aerial", "animals", "flowers", "cars", "gaming", "technology", "neon", "abstract", "minimal")
     /** The subjects Wikimedia has a set of featured pictures for (any other word gave its landscapes): the only ones offered with it. */
     val COMMONS_TOPICS = listOf("nature", "mountains", "forest", "waterfalls", "city", "architecture", "space")
+    /** A subject as the lists show it. (Forest is also a colour's name.) */
+    fun topicName(w: String): String = w.replaceFirstChar { it.uppercase() }.let { if (it == "Forest") I18n.tr("A forest", it) else I18n.tr(it) }
     /** The sources there are on this TV: the fixed ones and each installed Projectivy wallpaper plugin ([PjPlugins]). */
-    fun sources(ctx: android.content.Context): List<Pair<String, String>> = SOURCES.dropLast(2).filter { it.first != "net" || (ctx.applicationContext as GlassApp).settings.netFolders.isNotEmpty() } + PjPlugins.list(ctx).filter { PjPlugins.givesPhotos(ctx, it.key) }.map { it.key to it.name + " (plugin)" } + SOURCES.takeLast(2)
-    fun nameOf(ctx: android.content.Context, key: String): String = SOURCES.firstOrNull { it.first == key }?.second ?: PjPlugins.nameOf(ctx, key) ?: key
+    fun sources(ctx: android.content.Context): List<Pair<String, String>> = SOURCES.dropLast(2).filter { it.first != "net" || (ctx.applicationContext as GlassApp).settings.netFolders.isNotEmpty() } + PjPlugins.list(ctx).filter { PjPlugins.givesPhotos(ctx, it.key) }.map { it.key to nameOf(ctx, it.key) } + SOURCES.takeLast(2)
+    /** A source's name. An app's own wallpapers say so: an icon pack that has some stood here by its name alone (his "why is it here?"). */
+    fun nameOf(ctx: android.content.Context, key: String): String = SOURCES.firstOrNull { it.first == key }?.second ?: PjPlugins.nameOf(ctx, key)?.let { I18n.say("{n} (wallpaper plugin)", it) } ?: key
     fun topicsFor(source: String) = if (source == "commons") COMMONS_TOPICS else TOPICS
     /** The source needs a key that isn't set (its name, to say so), or null. */
     fun missingKey(st: com.glasslauncher.tv.data.Settings, source: String): String? = when (source) {
@@ -77,8 +80,7 @@ object Photos {
         return app.settings.photoFavs.any { it.substringBefore('\t') == favName(f) }
     }
     /** [toggleFav] off the main thread (the copy of a 4K photo), [done] on it with the new state. */
-    fun toggleFavAsync(app: GlassApp, done: (Boolean?) -> Unit) {
-        val p = current.value
+    fun toggleFavAsync(app: GlassApp, p: Photo? = current.value, done: (Boolean?) -> Unit) {
         Bg.io("glass-photo-fav") { val r = toggleFav(app, p); android.os.Handler(android.os.Looper.getMainLooper()).post { done(r) } }
     }
     /** The photo on screen becomes a favourite, or stops being one. Returns the new state (null: nothing to keep). Blocking. */
@@ -203,10 +205,57 @@ object Photos {
     private fun keyOf(st: Settings) = listOf(st.photoSource, st.photoTopic, st.unsplashKey.isNotBlank(), st.photoShuffle, st.pexelsKey.isNotBlank(), st.pixabayKey.isNotBlank(),
         if (st.photoSource == "favs") st.photoFavs.size else 0, if (st.photoSource.startsWith(PjPlugins.PREFIX)) PjPlugins.rev.get() else 0, if (st.photoSource == "net") com.glasslauncher.tv.net.NetFolders.rev.get().toString() + st.netFolders.hashCode() else 0).joinToString("|")
 
-    /** The photo as a file on the TV: kept ones at once, others downloaded first (whole, then shown). */
-    private fun local(app: GlassApp, url: String): File {
+    /** The sources whose pictures follow the Subject. */
+    val WITH_SUBJECT = setOf("commons", "unsplash", "pexels", "pixabay")
+    val SAVER_SECS = listOf(5, 10, 15, 30, 60, 120, 300, 600)
+    /** The sources the screensaver can show now: those needing a key or favourites only when there are some. */
+    fun forSaverSources(app: GlassApp): List<String> = sources(app).map { it.first }.filter { missingKey(app.settings, it) == null && (it != "favs" || favCount(app) > 0) }
+    /** A source whose pictures are files or folders of a TV, with none on this one. */
+    fun noneHere(app: GlassApp, source: Any?): Boolean = when (source) {
+        "favs" -> favCount(app) == 0; "net" -> app.settings.netFolders.isEmpty()
+        "mine" -> com.glasslauncher.tv.ui.CustomBackground.files(app, false).isEmpty(); else -> false
+    }
+    /** Where the photo screensaver's photos come from: its own choice, else the background's. */
+    fun saverSource(st: Settings) = st.saverPhotoSource.ifBlank { st.photoSource }
+    /** The photo screensaver's list. Blocking. */
+    fun forSaver(app: GlassApp): List<Photo> {
+        val src = saverSource(app.settings)
+        // (The name of a file of one's own says nothing about the place.)
+        val l = fetch(app, src).let { l -> if (src == "mine" || src == "net") l.map { it.copy(title = "") } else l }
+        return if (app.settings.photoShuffle) l.shuffled() else l
+    }
+    /** [p] with its copy on the TV (downloaded when it isn't there yet), for the screensaver. Blocking. */
+    fun onTv(app: GlassApp, p: Photo): Photo = p.copy(url = "file://" + local(app, p.url).absolutePath).also { trim(app) }
+
+    /**
+     * The screensaver's first photo, on the TV before it starts: the one it got ready last and never showed. (Reading the list and
+     * downloading a 4K picture first left the screen black for seconds, his report.) It counts for the source it came from only.
+     */
+    private fun firstSp(app: GlassApp) = app.getSharedPreferences("photo_saver", android.content.Context.MODE_PRIVATE)
+    fun saverFirst(app: GlassApp): Photo? = firstSp(app).let { sp -> if (sp.getString("src", "") != saverSource(app.settings)) null else sp.getString("photo", "").orEmpty().split('\t') }
+        ?.takeIf { it.size >= 5 && File(it[0].removePrefix("file://")).isFile }?.let { Photo(it[0], it[1], it[2], it[3], it[4]) }
+    fun keepFirst(app: GlassApp, src: String, p: Photo) { firstSp(app).edit().putString("src", src).putString("photo", line(p)).apply() }
+    @Volatile private var firstTried = ""; @Volatile private var firstAgain = Long.MAX_VALUE
+    /** Called now and then while Glassio is idle: with the photo screensaver on and no first photo yet (or of another source), one is got. None to get, or no internet: again in ten minutes. */
+    fun readyFirst(app: GlassApp) {
+        val src = saverSource(app.settings)
+        if (app.settings.saverMode != "photos" || firstTried == src && android.os.SystemClock.elapsedRealtime() < firstAgain) return
+        firstTried = src; firstAgain = Long.MAX_VALUE
+        Bg.io("saver-first") { runCatching { if (saverFirst(app) == null) keepFirst(app, src, onTv(app, forSaver(app).first())) }
+            // (Only what kind of error: its words can name a network folder's server.)
+            .onFailure { firstAgain = android.os.SystemClock.elapsedRealtime() + 600_000; Glog.i("Photo screensaver: no first photo yet (${it.javaClass.simpleName})") } }
+    }
+    /** [here] is the TV's copy of [p] (its name is made from the address it came from). */
+    fun isCopy(here: Photo, p: Photo): Boolean = here.url == p.url || File(here.url).name.startsWith(nameOf(p.url))
+    private fun nameOf(url: String) = java.security.MessageDigest.getInstance("SHA-1").digest(url.toByteArray()).joinToString("") { "%02x".format(it) }
+
+    private val files = Any()
+    /** The photo as a file on the TV: kept ones at once, others downloaded first (whole, then shown). One at a time: the
+     *  background and the screensaver may want the same one. */
+    private fun local(app: GlassApp, url: String): File = if (url.startsWith("file://")) download(app, url) else synchronized(files) { download(app, url) }
+    private fun download(app: GlassApp, url: String): File {
         if (url.startsWith("file://")) return File(url.removePrefix("file://")).also { check(it.isFile) { "missing" } }
-        val name = java.security.MessageDigest.getInstance("SHA-1").digest(url.toByteArray()).joinToString("") { "%02x".format(it) } + ".jpg"
+        val name = nameOf(url) + ".jpg"
         val http = File(dir(app), name)
         // (A plugin's own address may stand for another picture later, "the current one": its copy is used for ten minutes.)
         // (A plugin's plain colour: a small picture of it, made once.)
@@ -292,9 +341,9 @@ object Photos {
         } finally { c.disconnect() }
     }
 
-    private fun fetch(app: GlassApp): List<Photo> {
+    private fun fetch(app: GlassApp, source: String = app.settings.photoSource): List<Photo> {
         val st = app.settings
-        return when (st.photoSource) {
+        return when (source) {
             "net" -> com.glasslauncher.tv.net.NetFolders.photos(app)
             "mine" -> com.glasslauncher.tv.ui.CustomBackground.files(app, false)
                 .map { Photo("file://" + it.absolutePath, it.nameWithoutExtension.replace('_', ' ').replace('-', ' '), "") }
@@ -307,7 +356,7 @@ object Photos {
             "pexels" -> pexels(app, st.photoTopic, st.pexelsKey)
             "pixabay" -> pixabay(app, st.photoTopic, st.pixabayKey)
             // (A plugin that isn't on this TV, its key come by a sync or a backup: Bing's pictures, the setting left as it is.)
-            else -> if (st.photoSource.startsWith(PjPlugins.PREFIX) && PjPlugins.byKey(app, st.photoSource) != null) PjPlugins.photos(app, st.photoSource) else bing(app)
+            else -> if (source.startsWith(PjPlugins.PREFIX) && PjPlugins.byKey(app, source) != null) PjPlugins.photos(app, source) else bing(app)
         }
     }
 
@@ -421,7 +470,7 @@ object Photos {
         require(key.isNotBlank()) { "Pixabay needs a free key (pixabay.com/api/docs): add it in Settings" }
         val arr = runCatching { app.http.json("https://pixabay.com/api/?key=${enc(key)}&q=${enc(topic)}&image_type=photo&orientation=horizontal&min_width=1920&safesearch=true&order=popular&per_page=150", 24 * 3600_000L) }
             // (Never the error's own words: they could carry the address asked, and the key is in it.)
-            .getOrElse { error("Pixabay didn't answer (${it.javaClass.simpleName})") }.optJSONArray("hits") ?: JSONArray()
+            .getOrElse { error("Pixabay didn't answer") }.optJSONArray("hits") ?: JSONArray()
         val out = ArrayList<Photo>()
         for (k in 0 until arr.length()) {
             val o = arr.optJSONObject(k) ?: continue

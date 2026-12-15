@@ -94,6 +94,7 @@
 | `ui/Trailer.kt` | Trailers in Glassio's own player (NewPipe extractor), screensaver trailers |
 | `saver/SaverContent.kt` | Screensaver (aerials, slideshow, trailers), its clock and island glass |
 | `data/Settings.kt` | Every setting. **Never rename a key**: `SettingsKeysTest` guards this |
+| `data/OldDefaults.kt` | The defaults of before 6.3, which a TV that had Glassio keeps (see **Defaults**) |
 | `data/Updater.kt` | Updates from GitHub Releases, stable / beta channel |
 | `data/IconPacks.kt`, `data/IconPackStore.kt` | Installed icon packs (LRU cache); installing packs from GitHub / F-Droid |
 | `data/LocalShell.kt` | The TV's own adb shell (dadb): silent installs, system toggles |
@@ -108,6 +109,7 @@
 | `data/Search.kt`, `ui/SearchStage.kt` | Search: the titles, where each can be watched, Stremio's sources; the Search icon's page above the dock (see **Search**) |
 | `data/I18n.kt`, `ui/Texts.kt`, `assets/i18n/`, `tools/i18n/` | The languages: the table, the Text every screen uses, each language's words, and the scripts that collect and merge them (see **Languages**) |
 | `data/Lyrics.kt`, `ui/LyricsView.kt` | A song's words beside the player, in time with it (see **Lyrics**) |
+| `data/BestSource.kt`, `data/SourceFacts.kt`, `data/BadgePack.kt`, `ui/Badges.kt` | A title's best source found ahead, what it is as badges, the badge packs people make for Nuvio, and how badges and the posters' details are drawn |
 | `data/Bg.kt` | `Bg.io("name") { … }`: the one scope for background work that belongs to the app (servers, watchers, a request off the main thread). No hand-made `Thread`s: only the named single-thread executors with a low priority stay (`glass-prep`, `glass-blur`, `glass-trailers`, `glass-depth`, `glass-chan-blur`, Hue's pool) |
 | `DevHooks.kt` | adb test hooks (see below) |
 
@@ -218,18 +220,19 @@ One Glassio per profile of the Nuvio account. A profile's number is Nuvio's (`pr
 - **Per profile:** everything in the `glass` settings that isn't listed as the TV's: theme and look, the dock (order,
   hidden apps, size, style), carousel and titles, background, screensaver, music and island, channels' rows, menu,
   Library and Continue Watching options, likes, hidden titles, picked artwork, language, the settings button's
-  picture. Plus the four files above (catalog choices, Continue Watching, Library, "new" titles).
+  picture. Plus the four files above (catalog choices, Continue Watching, Library, "new" titles), the sync's record (`glass_sync`)
+  and, since 2026-12-15, the person's accounts (`Profiles.ACCOUNTS`: `glass_trakt`, `glass_simkl`, `glass_stremio`).
 - **The TV's, shared by every profile** (`Profiles.isDevice`): performance and caches (`perfMode`, `pageScale`,
   `memTier`, `glassRes`, `imageQuality`, `prefetchDepth`, cache sizes, video qualities), everything `hue*`,
   `doorbell*` and `ha*`, cameras and multi-view, the remote's buttons (`keyMaps`, `homeLong`, `multiKey`,
   `cornerKey`), inputs, Nuvio's link (`nuvioPush`, `nuvioToken`, `nuvioTarget`), start-up and the Home button,
-  the phone page, `updateChannel`, sync and backup options, the system screensaver switch, app locks, and the
-  keys of outside services (`tmdbToken`, `unsplashKey`, `redditAppId`). Also every other file: the accounts
-  (`glass_nuvio`, `glass_trakt`, `glass_simkl`, `glass_stremio`), `glass_peer`, `glass_sync`, `glass_inputs`,
+  the phone page, `updateChannel`, sync between TVs and backup options (the accounts' sync, `syncAll`, is each profile's), the system screensaver switch, app locks, and the
+  keys of outside services (`tmdbToken`, `unsplashKey`, `redditAppId`). Also every other file: Nuvio's account
+  and the home's Jellyfin server (`glass_nuvio`, `glass_jellyfin`), `glass_peer`, `glass_inputs`,
   `glass_recents`, `glass_home_key`.
 - **A new profile** starts as the home profile looks (`Profiles.seed`), without what is personal (likes, hidden
-  titles, picked artwork, its picture) and with the other accounts' lists off (Trakt, Simkl, Stremio: they are one
-  person's).
+  titles, picked artwork, its picture), signed out of Trakt, Simkl and Stremio (it signs in to its own) and with
+  Jellyfin's lists off (that sign-in is one person's).
 - **Changing profile restarts Glassio** (about 2 s on the Streamer): the profile is read once at start, so no part
   has to tell profiles apart while running. `Profiles.choose(ctx, id)` then `Backup.restart`.
 - A new setting is per profile unless its key is added to `DEVICE` in `Profiles.kt` (a test checks those keys exist).
@@ -518,6 +521,22 @@ The agreed plan is `build/settings-plan.json` (not in git). All three phases are
 - Each page logs its row count (`GlassSettings: <section>|<rows>`, debug level), for QA. `--es settings_search
   "words"` (no key) opens Settings searching for them.
 
+## Defaults (`data/OldDefaults.kt`, `Settings.keepBefore`)
+
+A new install starts with his own setup (his ask, 2026-12-15); **an update never changes what a TV shows.**
+
+- `keepBefore()` (from `GlassApp`, once, right after `Settings(this)`): a TV that already had settings gets every default that changed, where it never
+  set one, written with its old value (`OldDefaults.ALL`; log "Defaults: N settings never set here stay as they were"). `defaultsFrom` (each TV's, never
+  synced): 1 = it keeps the defaults of before, 2 = today's. *Changed* in Settings compares with the ones in use (`kept`).
+- **To change a default:** change it in `Settings.kt`, and add its old value for the TVs that are there: one that has 6.3 already passed `keepBefore`, so the next change needs
+  a list and a number of its own (`defaultsFrom` 3), and the same for what follows here. `DefaultsTest` holds his values and the old ones' kinds.
+- *Theme codes* tell a look against the defaults: `GL3-` against 6.3's, `GL2-` / `GL1-` against the ones of before (`ThemeCode.read` fills those in). Changed look defaults
+  again: a new prefix. `GL3-HM15R` is the look of a new install, given in the tour and the changelog (a test holds it).
+- *Sync* carries `"defaults": 2`; from an older main TV the follower fills in the old ones.
+- Not his values, on purpose: the Widgets icon and its row show (his own are hidden; he asked for them), *Open titles in* Automatic, *Keep the page on* Always, no Inputs icon, and
+  everything that belongs to a person or a home: the city, language, accounts, keys, Hue, Home Assistant, cameras, performance, lists of apps.
+- The dock of a new install (`AppRepository.order`): the Nuvio apps, the YouTube apps, Widgets, Music, Search, the inputs, Play Store, the services, the music apps, the rest by name.
+
 ## Search (`data/Search.kt`, `ui/SearchStage.kt`)
 
 Settings → Continue Watching & Library → *Search* (`searchOn`, **on by default since after 4.1.0-beta1**, his
@@ -619,7 +638,8 @@ Glassio plays nothing itself (his decision): a title opens in an app.
     (`Search.sources`, never kept on disk: an address can carry the person's key), sorts them by the rules
     (`stremioQuality`, `stremioMaxGb`, `stremioHdr`, `stremioNoCam`, `stremioP2p`, `stremioAddonsOff`) and lists
     them or plays the first (`stremioSources`: `list` / `first` / `page`). A series opens Stremio's page.
-  - Nuvio Legacy: `nuvio-legacy://play/<type>/<id>` starts the title with Legacy's own pick when Legacy is running;
+  - Nuvio Legacy: `nuvio-legacy://play/<type>/<id>[/<season>/<episode>]` starts the title with Legacy's own pick when Legacy is running
+    **and has that title loaded** (see *Nuvio Legacy's Play* below);
     cold it stops at its "Who's watching?" (no way round it found in the app). Official Nuvio and the forks: the
     extras `launchMode=stream`, `contentId`, `contentType`, `videoId`, `name` open the sources screen (films only).
     Both behind *Nuvio plays at once* (`searchNuvioPlay`, off: the title's page as before).
@@ -643,8 +663,9 @@ Nine languages. English is the source and the key: a text is looked up by its En
 - **Where the words are:** the small table in `I18n.kt` (by hand, comes first) and
   `assets/i18n/<code>.tsv` ("English<TAB>translation", a line break as `\n`; about 1,530 a language), read when the
   language is set. A change of language bumps `I18n.rev`, which every text reads, so it shows at once.
-- **What stays English:** a sentence put together from parts (a number or a name inside it, ~360 of them), the
-  phone page, the problem report, log lines. Arabic and Persian are still laid out left to right.
+- **What stays English:** the problem report, log lines. Arabic and Persian pages are still laid out left to right; their
+  sentences read from the right (`written()` in `ui/Texts.kt`, which every `Text` / `Plain` goes through: a text drawn with
+  Material's own Text or `BasicText` must call it).
 - **Adding words:** `tools/i18n/extract.py` (collects the screens' string literals into `build/i18n/en.json`),
   translate into `build/i18n/<lang>.<n>.json` (English → translation), `tools/i18n/merge.py` (writes the assets;
   fails when a language misses a word). `PureLogicTest.languageFilesAreWhole` checks the files.
@@ -4315,7 +4336,8 @@ Run `TV=<tv>:5555 tools/qa/glassqa.py <command>`; output goes to `build/qa/`.
 - **The tour made short (2026-12-05, his ask): no support page, no apology, no old pages.** `WhatsNew.ID` 79, 8 pages
   (6 in the Play build): Welcome, Ask Glassio, More with your Gemini key (both GitHub only), Clean / VPN / the menu, Glass,
   Thirteen languages, Also in Glassio 5, GitHub. The gift-card page and the home screen's support hook from it are gone
-  (the gift card stays in About). **A new release replaces the middle pages with its own** (never piles them up again).
+  (the gift card stays in About). (Changed 2026-12-15, his ask: the tour has every version since Glassio 6, the newest first; a release puts its pages
+  after the welcome.)
   The tour's lines and its "where" box read in their own direction (`TextDirection.Content`): Arabic with English names
   came out of order. Seen on the Streamer: all 8 pages in English, page 2 in Arabic before and after.
   ▶ from the strip dock's last app opens the board when it is the Widgets icon (#73): seen (the icon moved last for the
@@ -5291,7 +5313,7 @@ Run `TV=<tv>:5555 tools/qa/glassqa.py <command>`; output goes to `build/qa/`.
   with `getUser`). Seen on the Streamer (`--ez stremio_session_test true`, broadcast, dev key; no key logged): "second
   session made, signed out of it (HTTP 200), the second one still works: false, Glassio's still works: true".
   **Stremio Origin** (`NuvioLaunch.ORIGIN_PKG`, target `origin`, read in its source: `stremioorigin:///detail/<type>/<id>`
-  for the page, `stremioorigin://play/<type>/<id>/<video>` plays a film by its own best stream; singleTask, reads links
+  for the page, `stremioorigin://play/<type>/<id>/<video>` plays what it played last, else its best stream **only with its own switch for that on** (off at first: then it lists them); singleTask, reads links
   while running): Open titles in, Search's places, Continue Watching's "where it was watched" when only Origin is here.
   Seen: the detail link opened The Shawshank Redemption's page in a running Origin. Not seen: the play link, Search's
   place, Glassio's own QR sign-in taking its own session (he signed in before that build was on the TV).
@@ -5303,6 +5325,303 @@ Run `TV=<tv>:5555 tools/qa/glassqa.py <command>`; output goes to `build/qa/`.
   Released: public `75968ba` (tree of local `beta` at `f0c9f19`, parent 2c853fb) on `origin/main`, tag `v6.2.0`, *latest*,
   `Glassio.apk` and `Glassio-6.2.0.apk` (sha256 `9af0488c…7f5bbd`, downloaded and compared, also `releases/latest`; the
   Streamer's file, its 6.2 tour left open on page 1 for him). No issue told (#151 is in it). Code 114+ next.
+- **Each profile has its own Trakt, Simkl and Stremio sign-in (2026-12-15, a Reddit report on r/NuvioForks, his "صلحهن";
+  local, not released, not answered).** They were the TV's: another profile showed the first person's account, every
+  like from any profile went to that Trakt (`toggleLike` has no switch), a sign-out signed everybody out. Now
+  `Profiles.ACCOUNTS` are per-profile files; the home profile keeps what was signed in, the others start signed out
+  (`ownAccounts`, once: the switches that were seeded off go back to their defaults). Jellyfin stays the home's.
+  - **A data loss with *Sync Library, likes and Continue Watching* on and two profiles, reproduced with 6.2.0:** the
+    record of the last sync was one file for every profile, so after a change of profile the first one's titles read
+    as "removed" and were deleted from the second one's Nuvio Library (Trakt and Simkl by the same code). The record is
+    per profile and notes whose account each list was (`who_<account>`, `Sync.sameOwner`): another person's account
+    signed in later is never compared with the old list either.
+  - Also: an account not signed in lets its titles leave Continue Watching (only Jellyfin did); a backup without
+    sign-ins leaves out `…_pN` sign-ins and a restore of one keeps them; the setup moves the accounts signed in there
+    to the profile chosen at its end (`Profiles.moveAccount`).
+  - Seen on the tablet emulator (root, a pretend Nuvio server, no outside DNS), old settings of a two-profile TV: 6.2.0
+    deleted a title ("1 removed"), the new build none in either profile; profile 2 shows *Connect Trakt* / *Connect
+    Stremio*, the home one still signed in; a title really removed still goes; the setup as the second profile moved
+    both. **Not seen: the Streamer (it was off), a real Trakt / Simkl / Stremio account, a swap of Trakt accounts**
+    (unit test only). Files pushed into an app's `shared_prefs` need the folder's own label (`chcon`), else every
+    setting reads as unset and a test "passes" for nothing; stop the app in the same shell line as the copy.
+- **A photo screensaver (2026-12-15, from a Reddit ask for Google Photos on it, his "سوي الاول"; local, not released, not
+  answered).** `saverMode` "photos" (`saver/SaverPhotos.kt`): any of Photos' sources one after another, its own choice
+  (`saverPhotoSource`, "" = the background's), `saverPhotoSec` (15), `saverPhotoWhole` (upright and square photos whole on a
+  soft copy of themselves, else cut to fill), `saverPhotoZoom`. Rows: Background & screensaver → *Screensaver photos*, the
+  menu's Screensaver page (`saverPhotoMenuRows`: the menu's own function is at the JVM's limit), the phone page
+  (*Photos for the screensaver*: many files at once, sets the type and *My pictures*), Ask Glassio. ◀ ▶ step, OK the words,
+  hold OK a favourite. Nothing to show: the posters, with no titles either the reason in words. `Photos.local` now runs
+  one download at a time (the background and the screensaver may want the same file).
+  - Google Photos itself: no way in for a launcher (the Ambient API needs Google's partner program; the Library API
+    lost reading in 2025; the Picker API needs Google's verification, its links last 60 minutes, and its scope may be
+    refused for a TV sign-in: not tried).
+  - Seen on the tablet emulator: wide, upright, camera-turned (EXIF) and 4:3 photos, a broken file passed over, the
+    timed change, hold OK, Bing with place and credit, favourites, an empty source's words, Settings, the menu, the
+    glass clock over a photo. **Not seen: the phone page's row on a real phone (its upload address was used with curl),
+    network folders, Hue.**
+  - **6.3.0 on the Streamer (2026-12-15, his ask; it was never off: its address had changed, see CLAUDE.local.md):** the update
+    changed nothing in his profile but `tourSeen`; the second profile shows *Connect Stremio*, his own stays signed in to all
+    three, his Library and Continue Watching fill with no warning in the log. Photo screensaver: Pixabay 150 photos, 426
+    frames in 7 s with none late (p50 6 ms, the slow zoom on), changing photos 3 late of 1,211 (p99 15 ms); ◀ ▶, hold OK
+    (a favourite added and taken out), three photos sent under one name (upright whole, a camera-turned one right),
+    deleted files passed over; the TV's own screensaver over another app with a plugin's photos; the tour's 14 pages in
+    his font; the Settings page. His settings put back (compared key by key). Not seen: the sync with his accounts (his
+    *Sync* switch is off), a Trakt list over 100 titles.
+  - Next `NEW_IN`: *Screensaver photos*; it and the accounts' fix make the next release 6.3.0.
+- **Review of the two changes above, with the web searched (2026-12-15, his ask; local, not released).** Fixed, each checked in
+  the code first:
+  - *Lists read half (the account sync deleted titles for it):* Trakt gives 100 titles a request unless asked (250 at
+    most; checked against its API) and Glassio read only the first page: `Trakt.whole` / `allPages` read to the end. Nuvio's
+    library answered an empty list when its sign-in couldn't be refreshed: it fails now. A list of five or more that lost
+    more than half at once (`Sync.mostlyGone`) is left alone; the same again is taken with nothing removed elsewhere, an
+    **empty one never** (Nuvio only takes whole lists: adding to one wrongly read as empty wrote a list of one title).
+  - *Backups* never carry `glass_sync*`, and a restore deletes the TV's (beside a restored Library it read as removals; it
+    also held the account's email). An account whose name couldn't be read is known by its sign-in's moment (`owner`).
+  - *Run setup again* moved profile 1's accounts to the profile chosen (it clears `setupDone` first: `tourSeen` tells).
+  - A new profile starts without "likes already sent", and without what was watched in Nuvio Legacy before the change
+    (`lastAt`). Trakt's list full (420) or 429 stops that account for the round. Trakt's tokens are written at once.
+  - *Photos:* a follower TV without pictures or network folders keeps its own screensaver; sent photos of one name all
+    stay (`bgUpload(beside)`); the words, island and cameras are reset after every kind of screensaver; fallback posters
+    lose the last photo's caption; refusing sources are asked less often; no network folder's server in the log.
+  - Seen on the emulator (a pretend Nuvio: sign-in down, an empty list twice, well again: nothing lost, nothing written),
+    *Run setup again* as profile 2, two photos of one name, Trakt's code from the new address. Not seen: a Trakt list over
+    100 titles with a real account, 420, a follower TV, the Streamer (off the network all morning).
+  - **Dates of the services (his to act on):** Trakt: the developer account must be linked to GitHub by 2027-01-01
+    (trakt/trakt-api discussion 1031): **done, linked and Verified since 2026-10-22** (his screenshot). That account holds
+    three apps where the plan allows two ("3 of 2", App limit reached), one of them in Development (one person can sign
+    in). The builds use the first, "Glassio" (created 2026-10-24, not in Development; he compared the id): never delete
+    that one, never press *Unlink and delete apps*;
+    its sign-in lives on `auth.trakt.tv` only from 2027-02-01 (done in the code, so older Glassio versions may stop signing
+    in then: the next release must be out well before). Simkl: the PIN sign-in is said to end around April 2027 and needs a
+    new app id (api.simkl.org, migrating V1 to V2; not checked further: Simkl.kt already knows the newer device flow).
+- **6.3.0 (code 114) being prepared (2026-12-15; local, not released):** version bumped, `NEW_IN` 6.3.0 (*Screensaver photos*),
+  the tour (`WhatsNew.ID` 85, 14 pages, 13 in the Play build): welcome, 6.3's two pages (*Your photos on the screensaver*,
+  *An account for each person*), then 6.2's, 6.1's and 6.0's as they were (6.0's *Also in Glassio 6* left out: widgets,
+  floating icons, theme codes and the sleep timer came before 6). All pages seen on the emulator in English, the first
+  three in Arabic (a language set by the QA broadcast only shows after a restart of Glassio). The arrows of paths in
+  Arabic and Persian pointed the wrong way in 166 texts: `merge.py` turns every → into ← there. The changelogs and the READMEs' *What's new* are written; still to do: release notes, the mapping.
+- **6.3.0 checked again, deeper (2026-12-15 noon, his "افحص بعد اكثر خاف اكو مشاكل"; local, not released).** Most of what was found is
+  in the published versions too. Each was checked in the services' own documents or in Nuvio's code first.
+  - **The + button and the accounts' sync could lose things in an account** (the first also with the sync off: `libraryToSimkl` is on
+    by default). Simkl's only removal (`/sync/history/remove`) wipes a title's watched record, and its rating for good; adding a
+    watched title moves it back to planned; rating again writes over the old rating. So `Simkl.setPlanToWatch` asks
+    `/sync/watched` first: added only what is in none of its lists; taken out, a watched title goes to where watched ones are
+    (`completed` with its date, `watching` for a series not finished), one only rated **stays** (`Item.stays`; the Library
+    says so), the rest are removed, all by Simkl's own numbers (much of the anime has no IMDb number, several parts share one).
+    `setLiked` rates 10 only what the person hasn't rated, and unlike takes back only a 10. Every + wrote Nuvio's whole list back (its first 2,000 titles, without what another device had saved meanwhile):
+    now `sync_push_library_items` / `sync_delete_library_items`, as Nuvio's own apps do (a self-hosted server without them: HTTP 404).
+  - **The sync** (`data/Sync.kt`, rewritten; its decisions are the pure `Sync.plan`, held by `PureLogicTest`): titles by IMDb number
+    alone (an anime film is a series for Simkl). Only what leaves Glassio's Saved or Nuvio (`Side.own`) goes from the others: Trakt and
+    Simkl let go of a title by themselves once it is watched, and that took it out of Nuvio. What left one of those two is kept in
+    `left_<name>` and not sent there again; what was taken out is in `gone`, so a removal that failed is tried again (a Remove
+    pressed in the Library is noted at once, `Library.takenOut`, with the lists that let go of it: saved again before the next
+    sync, it stays). Most of a list gone at once (or all of Nuvio's): left alone that time; the same again, its list is taken as
+    it is (what left it goes to `left`). `syncAll` is each profile's own switch, off at first (the home profile
+    keeps its value). `glass_sync*` is emptied while the sync is off, by a restore, and for an account signed out. One change a
+    second to Trakt and to Simkl (`OneASecond.change`, counted from the answer to the one before), many titles in each. Simkl's 429:
+    "rate_limit" is over in a second (asked again once), "…limit_exceeded" lasts till midnight in New York; every request
+    carries `app-name`, `app-version` and a User-Agent. Nuvio's list is read in pages that overlap by a row
+    (`NuvioAccount.overlapped`): another device writing meanwhile moved rows between two pages.
+  - *A title's key is "type:id" wherever it comes from*: one saved from the search had "search:" before it (his Oppenheimer showed
+    twice in the Library, and the carousel's + didn't know it was saved); old ones are read without it.
+  - **Arabic and Persian sentences stood in the wrong order** wherever a name in Latin letters or a number was in them (pages are laid out
+    from the left): `written()` in `ui/Texts.kt` gives each sentence and each part of "a · b · c" its direction with Unicode isolates;
+    every `Text` / `Plain` goes through it. A text drawn with Material's own Text or `BasicText` must call it. Names that slide by
+    start at the end they are read from (`Sliding`). `TextDirection.Content` in a style means "by its words" (`facing`), not by
+    the first letter.
+  - **Words that stayed English or meant something else** (found by a throwaway build that logged every text `I18n.tr` had no
+    words for, walked through in Arabic: Settings' 560 rows by the search, the menu, the tour, the setup, the board):
+    - One English word with two meanings has a key of its own: `I18n.tr(key, english)` (*Clear* the words / a clear sky / clear
+      glass, *Space* the key / outer space, *Open* the state / the button, *Animation* the genre / the carousel's movement).
+      `deviceWord(state)` (every Home Assistant state), `genreWord`, `weatherWord`, `highLow` are in `ui/WeatherWords.kt`.
+    - A sentence with a value: `I18n.say("Signed in as {n}", name)`; a value that is Glassio's own word comes translated.
+      `"Signed in as ${x.ifBlank { "…" }}"` is never collected (quotes inside the braces). On the way to the screen a value of
+      several words is only taken after a colon ("Sync failed: …") or with words on both sides.
+    - Dates in words: `I18n.date("EEEE, d MMMM")`, each part where the language has it.
+    - `extract.py` has the lists of sentences the data and network code builds, and reads the phone page's answers and the
+      photo subjects by itself. The log stays in English: `Sync` logs and shows the same parts, the screen translates them.
+  - *Picked for you* leaves out what is in one of the lists; no heading over an empty Nuvio or Trakt list; a photo with a very long name
+    is taken from the phone, an upload that stops half way leaves nothing.
+  - Seen: the sync's cases on the emulator against pretend servers (`build/qa/accounts/accounts.py`, kept on this Mac: first sync,
+    a watched film, removals from either side, Trakt failing in the middle, an empty answer, 2,600 titles, 200 titles known only by
+    number, a full list, likes, off and on again, a second profile, a restore). On the Streamer, reading only: his Simkl list is the
+    same by the lighter request (30 films, 15 series), his Library's rows whole. The photo screensaver: the large clock, the TV asleep
+    under it at its time, a real Home over both forms, a network folder with a password (emulator). The phone page in a real Chrome at a
+    phone's size (`build/qa/accounts/phone.mjs`).
+  - **Not seen: the sync with his real accounts** (it would write to them), an old Trakt sign-in renewed at `auth.trakt.tv`.
+  - QA (broadcast, dev key): `--es accounts_test "http://host:port"` (Trakt and Simkl at a pretend server, `-` ends), `--ez accounts_sync
+    true`, `--es save_title "movie|tt0111161|Its name"` (+ pressed on it; a fourth word `|like`: ♥, `|simkl`: Remove in Simkl's row).
+  - **Putting his settings back ran over a choice he had made a minute before** (he was trying the photo screensaver on the TV
+    while I tested; put right after: Pixabay, shuffled). Before putting anything back, look at what changed and when: the
+    `changes` list in `health.xml` (in a full copy), or the log lines through the phone page's report preview. Put back only
+    what I changed myself.
+  - **A stray file of mine, `hosted11.sql` (a copy of a public Nuvio file), went into the public repo with 6.2.0**: gone with the next
+    release. Stage files by path, and look at `git ls-files | grep -v /` before a release.
+- **His photos and another launcher's ideas (2026-12-15 evening; local, in 6.3.0).** He sent *Nuvio TV Launcher 1.2.5*
+  (`Br0ck25/NuvioTVLauncher`, GPL-3.0; its code was read, none of it taken).
+  - *Set up with your phone* (`net/PhoneSetup.kt`, the phone page's section `#setup`, `/api/setup`; the first button of the setup's
+    "Hello" page, later *Manage from phone* → System → *Set up this TV*): every step as the TV sees it now, asked every 1.5 s while the
+    page shows, so it ticks itself; the next one is lit. *Open on the TV* opens About / Developer options (only while Glassio is in
+    front: Android lets it open nothing from behind); back from About with the switch on, Developer options opens by itself once, and
+    with debugging on the TV is asked "Allow USB debugging?". *Set up everything* = Home button service, home app, screensaver, start
+    with the TV, music access. Sign-ins begin on the TV and open on the phone. *Start Glassio on the TV* ends the setup (several
+    profiles: who is watching first; Play build: its System page, the shell steps aren't on its phone page).
+    The other launcher's "No PC. No ADB." is the TV's own adb too, with a 6-digit pairing code for a TV that only has *Wireless
+    debugging*. Not built: dadb 2.0.0 can't pair (no TLS, no SPAKE2; it needs libadb + BouncyCastle + Conscrypt), and the TVs here
+    open port 5555 with plain *USB debugging* (the Streamer, Android 14: `adb_wifi_enabled=0`, `service.adb.tcp.port=5555`).
+  - *Play starts it at once* (`playAtOnce`, off; now one of the choices of *What Play does*, see *The right source* below; `data/BestSource.kt`): with the carousel selected for 0.9 s
+    on a title that opens in Stremio, the add-ons are asked and the best source stands beside the buttons; Play hands that very one
+    to Stremio. **What Play starts and what the badges say is one thing, `Search.startId`:** the film, the episode in progress (the card's
+    "S2 · E4", else Continue Watching's: `Search.progressOf`), or a series' first one (it opened the page of a series not begun, under a
+    badge of its first episode: his presses on Loki). Seen: *Sunshine Girls* from Play to Stremio playing episode 1 in ~9 s, the very
+    source of the badge. Not found yet: looked for at the press, then
+    started if Glassio is still in front. A Nuvio app starts the title by its own pick (`NuvioLaunch.play`). In memory only, 20
+    minutes. Not in the Play build.
+  - *Copy add-ons* (Catalogs & add-ons; `data/AddonCopy.kt`): between Nuvio's profiles, Nuvio and Stremio, and the Stremio
+    sign-ins of Glassio's profiles; Nuvio's plugins between its profiles. Only adds. **Nuvio's `sync_push_addons` /
+    `sync_push_plugins` replace a profile's whole list** (read in NuvioMedia/self-host): Glassio inserts rows of their own
+    (`POST /rest/v1/addons`), and only where a server refuses that sends everything that is there with the new ones. Stremio keeps
+    one list: read, sent back as it came with the new ones at its end, read again; an empty one is never written over; an add-on
+    whose manifest Stremio's apps can't read (a version that isn't three numbers…) is left out: with it they would read none.
+    A profile that uses the main one's add-ons (`uses_primary_addons`) reads those now, and is no place to copy to. Another
+    profile with a PIN isn't listed. No address is logged (it can carry a key).
+  - *What this TV plays* and *Internet speed* (`DeviceFacts.plays` / `lineSpeed`, `lineMbps`, the TV's): the Health page, the phone's
+    setup and, for `plays`, every problem report. Downloads for five seconds from `speed.cloudflare.com/__down` (how it is read: *The right source* below).
+  - *From his photos:* a pop-up row's name and value stand on one line and slide (`NameAndValue`; a long value broke over three
+    lines); every list shows whole rows (`wholeRows`); the island, the held-OK menus and the widgets' row over photos and posters take
+    the theme's glass from that picture (`saverGlass`, `SaverFrames.still`: they were black); a wallpaper plugin is listed as
+    "<app> (wallpaper plugin)". *Core Builds Icon Pack* was among the photo sources because it really gives wallpapers: its app
+    has an exported service for Projectivy's wallpaper call, named after the app.
+  - *English digits in every language* (his ask): the FORMAT locale with `nu=latn` (`GlassApp.englishDigits`), set again as each
+    activity opens: Android writes the TV's own locale back there (with it only in `onCreate` a TV in Arabic still had ٠٫٦٠).
+  - `docs/PRIVACY.md`'s table was cut in two by a paragraph in its middle (the public page too): whole again.
+  - QA: `build/qa/accounts/accounts.py` also plays Nuvio's add-ons and plugins, Stremio's list and a few add-ons with sources.
+  - Seen on the tablet emulator with pretend accounts: copying from profile to profile (one left out, a turned-off one kept off, a
+    plugin), to Stremio (nothing lost, order kept, two unreadable ones left out), a server that refuses single rows, Stremio answering
+    empty and Nuvio down (nothing sent); the phone's setup from the QR code to the home screen, in English and Arabic; Stremio handed
+    exactly the source shown beside Play; English digits with the TV in Arabic.
+  - *Nuvio Legacy's Play* (found from his own presses with the switch on, 2026-12-15 night: one of three played). Its source is public
+    (`iqui27/nuvio-native-legacy`, GPL; `docs/deeplink.md`, `deeplinkAbrir` in `src/app.c`): a `play` link plays only a title already in
+    its catalogue; any other it loads, opens and stops there. `NuvioLaunch.play` now sends the title's `meta` link and `play` 0.6 s
+    later: that one waits there until the title is in. With the episode in progress in it (a series just loaded would start at its
+    first). Also for Search's *Nuvio plays at once*. Seen on the Streamer: a film it didn't have 5 s after OK, again 1.8 s; S1 E2 of a
+    series it didn't have. Closed before: "Who's watching?" first, it keeps only the newest link, so the page only (its own to fix).
+    **Its log (`logcat -s nuvio`) says all it does** ("reproduzir pedido" = play asked, "primeiro quadro" = first picture).
+  - *Copy add-ons* read his real accounts (Nuvio's two profiles, Nuvio to Stremio): everything was there already, so nothing to copy.
+  - **Not seen:** a real phone, a real TV's debugging window in that setup, an episode in the middle of a series in Stremio from it, a
+    copy really made with real accounts. A second reader's nine findings are
+    fixed (`7b54e2b`).
+- **His four points after trying 6.3.0 on the Streamer (2026-12-15 night; local, in 6.3.0):**
+  - *Source badges* (`srcBadges`, off; github build only; Carousel → *Source badges*, the menu's Background page): under a title, what
+    its best source is. `data/SourceFacts.kt` reads the facts from the source's words (`read`, `PureLogicTest.sourceBadges`) and keeps
+    them in `source_facts` for 48 h (12 h a cinema recording or "nothing fits", half an hour when an add-on was missing), **never the address**; they
+    count and show only for the add-ons and rules of now (`Search.rules`, `SourceFacts.now`). `BestSource.facts` looks by itself: the title on screen, then four ahead;
+    a series with nothing in progress by its first episode (`Search.badgeId`). An add-on that refuses rests for automatic asks
+    (`Search.resting`: 10 min, doubling, counted once a rest), not when the title was just left or the network is down. `ui/Badges.kt`: seven looks (`BADGE_STYLES`: "clear" = See-through,
+    no plate; "text" = one line with a tick), corners, size, `badgeKinds`. With the badges on, no note beside Play.
+  - *Badge packs* (his "more shapes of them on the net"; `data/BadgePack.kt`): the JSON packs made for Nuvio ("Fusion" badges: `filters` of pattern +
+    `imageURL`). A look's setting (`badgeStyle`, `posterBadgeStyle`) is then the pack's link. Glassio doesn't run a pack over a source: it asks it once for
+    the picture of each word its own badges can say (`WORDS`, `SAY`: "DD+" → "DDP") and keeps those (`badge_packs`, two weeks), so the switches by kind stay the same;
+    a word with no picture is written. 31 ready ones (`READY`: FR-Badges 18, nuvio-badge-kit 13, both MIT, read from their own pages; the animated
+    ones left out: no animated decoder here), any other by its link (the TV's list → *From a link…*, the phone page → Look → *Badge pack*, `/api/badges`);
+    SVG pictures come through wsrv.nl. The list (`badgeLooks`, `PickRow.sample`) shows each look and opens on the one in use.
+  - *Details on posters* (`posterInfo` off / line / scores; Continue Watching & Library): `PosterInfo` on the Library's posters, every badge
+    (`posterKinds`) and every score (`posterScores`) on or off by itself (his second message). Scores: IMDb from Cinemeta (github build
+    only), Rotten Tomatoes and Metacritic from **Wikidata's ordinary API** (P444 by P447: Q105584, Q150248; no key; two requests a title, kept a month),
+    Trakt, TMDB; the first three there are. **Wikidata takes ten questions a minute from a client that doesn't say what it is, two hundred
+    from one that does**: the request carries "Glassio/1.0 (Android TV home screen)" (`Http.text(agent = …)`); measured.
+    Its SPARQL address (`PlatformLinks.wikidata`) was at one request a minute that day (an outage of theirs).
+  - *The photo screensaver's first photo* waited for the list and a 4K download (about six seconds of black): the photo got ready and never shown is
+    remembered (`photo_saver`: its file on the TV, by source) and shows at once, the list read meanwhile; `Photos.readyFirst` gets one
+    ahead when there is none. Seen on the Streamer (recording): a photo 0.8 s after the start.
+  - *The island's glass over it stood still while the photo grew:* `GlassEnv.zoom` / `prevZoom` (a State read while drawing), the photos', the
+    posters' and the large clock's digits too. Seen: the picture goes on through the glass's edge at both ends of the zoom; 426 frames
+    in 7 s, none late, 12 ms with the island open; with the large glass clock 487 in 8 s, none late, 9 ms.
+  - A second reader's 12 findings fixed: among them a 1080p file made from a 4K disc called 4K (`qualityOf`: written-out lines first), the Library's
+    posters asking while the Library only stands ready (`PosterLook.shown`; seen: 0 asked before it opens, 6 after), a score that failed kept as "none",
+    the first photo tried once only.
+  - *Comfortable:* the synopsis is measured last (`weight`): the *Available on* line stood cut in half under four Arabic lines (seen on his TV, and whole after).
+  - Seen on the Streamer with his own add-ons and Library: both arrangements, all own looks, seven packs in the carousel and one on the posters, an SVG pack
+    sent as the phone page sends it, wrong links refused, the list from Settings; he walked the menu's list himself and chose *Minimal*.
+    **Not seen:** the badges in Arabic, a title whose add-ons all refuse, the phone page's row in a browser, the Play build's posters on a TV.
+- **The right source, and titles in the right app (2026-12-15 night, his photos and list; local, in 6.3.0):**
+  - *Which source is the best* (`data/SourceRank.kt`; his "choose as Nuvio Legacy does"). Legacy's way was read in its public source
+    (`iqui27/nuvio-native-legacy`, `src/fontenota.c` and `src/streams.c`, v2.0.8). Last of all, in this order: another episode's or film's
+    file by its name, one the person's service doesn't have yet, one this screen can't show, a torrent, one the line can't carry, one
+    dubbed. Then the resolution, and within it HDR, the kind of release, the bitrate (size by length), the sound, 10 bits, the add-on's own order.
+    A name that can't be true counts as what it is (a 4K of 4.5 Mbit/s is blown up from less: the 3.8 GB one that played for him).
+    Play by itself never starts another episode's file or one not ready (`Verdict.plays`). Where every file names another episode, none counts
+    as wrong (anime counts its episodes another way).
+  - *The sound's language* (`srcTongue`, "" = the title's own, from TMDB's `original_language`: nothing is known without a token): `SourceRank.tongues`
+    reads words, flags and AIOStreams' codes in small capitals (ᴇɴ, with ғ for F); from the word for subtitles on it is they that are named. Checked over
+    694 real source texts of six films (the `search_test` hook logs them, tag `GlassSources`: names only, never an address).
+    **"3d" in an add-on's line is three days old, not 3D** (good sources stood under "Not for this TV"): 3D counts in capitals only.
+  - *The line* (`DeviceFacts.lineSpeed`): quarter-second samples for five seconds, 100 MB at most; the median, and the 20th percentile for its weaker moments
+    (`lineLowMbps`). `lineFor`: 75 % of the weaker moments plays through, up to 90 % of the usual may pause. `lineWatch` measures by itself once a week (`srcLineAuto`),
+    with nothing playing and nobody at the remote, never on a metered network. Seen: 242 Mbit/s, 210 in its weaker moments.
+  - *What Play does* (Accounts & profiles → *Play and sources*, the menu's Background page): its page / the best source / the app's own pick / *You choose the source*
+    (`playDoes`: `playAtOnce`, `playApp`, `playChoose`). The sheet (`ui/SourcesSheet.kt`): Play, hold OK on Play, a title's menu in the Library, the search (a held OK always).
+    Only Stremio and Stremio Origin take a source from outside. **Nuvio Legacy has its own switch** (*Pick the source yourself*, in its settings): with it on, Play from Glassio opens its own list.
+  - *A title opened in the wrong app:* "watched in Nuvio" took the first app with `nuvio://` links, an unnamed fork (Cinemana TV) before Legacy: now the Nuvio app
+    chosen, the named ones, a fork last (`NuvioLaunch.nuvioApp`).
+  - *A series opened as a film:* Legacy drops the link's type for an IMDb number, and **Cinemeta answers a number of the other kind too** (`movie/<a series' number>` gives
+    the film with that TMDB number, and the other way round: Fight Club is also given as a Korean series). A series goes to Legacy as `tmdb:<n>` (`numbered`, `legacyId`). What tells a made-up
+    answer: it has no `year`. By that rule `ContinueWatching.rebuildItems` leaves out such a film from a Nuvio app (checked over 248 films: none left out wrongly; 150 series: 147 caught).
+  - *Badges' place* (`badgePlace`: facts / play / services). Scores, cast and services are read ahead for seven titles (a recording of five slides: there in the slide's first frames).
+    A long Arabic synopsis is cut after a whole word (`Story`, `cutWords`: Android cut the last letter of a line read from the right).
+  - Seen on the Streamer: the three places in both layouts; the sheet from every way in, in Arabic too; a source chosen third in the list started in Stremio (its 14 sound tracks are the file's);
+    *Project Hail Mary* from his Library in Legacy, through its "Who's watching?", with the same kind of file as Glassio's best; *Dutton Ranch* by its TMDB number: its page, and S1 E1 playing 2.5 s after the link.
+    **Not seen:** a slow line (the order is unit-tested only), a series chosen in the sheet, *Measured by itself* a week later, the phone page.
+- **His setup as the defaults, the search, a second reader's findings (2026-12-15 / 16 night; local, in 6.3.0):**
+  - *Defaults:* see **Defaults**. Seen on the tablet emulator: a new install from the setup to the home screen (Comfortable without a TMDB key too); 6.2.0 updated to this build: the same
+    home screen, carousel, menu and Library; an old theme code on a new install and the new one back.
+  - *The search:* the selected title's facts and badges at the end of its row's heading (`searchInfo`, `PickedFacts`), *Sources ›* in a title's list of places (a series too).
+  - *Nuvio Legacy stopped at a series' page* (found by the reader, seen on his TV with one never opened there): it keeps a title by IMDb's number even when it was asked for by TMDB's, so a play link
+    by `tmdb:` finds nothing. The page goes by TMDB's number, Play by IMDb's: 7 s to the picture. Only while the app was running (`legacyRan`: the age of its process through TV
+    access): after a cold start only the newest link is left, and by IMDb's alone it would be a film.
+  - *Sources:* a film called "Open Season", "The English Patient" in Italian and English, SBS the broadcaster (3D only as Half-SBS / H-OU / full), a film with 3D in its name; a list already shown
+    stays until the whole new one is there. *Continue Watching:* of a film and an episode with one number the episode stays.
+  - **An app has no network before its screen is in front (Android 15 on)**: the first reading of the catalogs at a start fails there ("Unable to resolve host"), and a new install, with no copies kept, had an empty
+    carousel for half an hour. Asked again after 3, 6, 12 … s while there is nothing to show (`CatalogRepository.start`).
+  - The setup's pages stand a little above the middle: the tallest two stood on the dots.
+- **Stremio Origin takes the source too; Continue Watching from the TV's apps (2026-12-16 night, his two messages; local, in 6.3.0):**
+  - *Why the sources went away:* he had removed Stremio, the only app Glassio handed one to. Now `NuvioLaunch.taker`: Stremio or Stremio Origin, the one titles
+    open in first; neither on the TV: the choices say so.
+  - *`data/OriginLink.kt`* (Origin 1.2.1, read in its source: `cast.c`, `castlink.c`): it takes an exact source only from a phone it knows. Its receiver is a WebSocket on the
+    TV itself (127.0.0.1:8765), answering only while the app is on screen: `pair` shows four digits for two minutes, typed on Glassio's pad under them
+    (`WidgetsOverlay.open(pad = true)`; without the Home button service: Home, then in Glassio); then `play` (the very source, from the account's place) or `playbest` (its own pick, whatever
+    its own switch says). The token is in the file `origin_link`: never in a backup, a sync or a report; neither it nor an address is logged. Back on the digits (`declined`): its own
+    link from then on; choosing by hand or Settings → *Link Stremio Origin* asks again. An app that forgot Glassio ("denied") shows its digits again. A source that wants
+    headers of its own, or a link over 4,096 characters, isn't offered for it (`address`, `PureLogicTest.originAddress`).
+    - **`playbest` starts at the very second it is told, 0 being the beginning, and from there on that is the title's place** (`player.c`): so Glassio asks the person's Stremio account where the
+      film or episode stands (`Stremio.placeOf`), else Origin's own card says it (`Channels.standing`); where neither knows, Origin's own link, which goes on from the app's place
+      (`OriginLink.place`, `PureLogicTest.originPlace`). Never send it a 0 that isn't known.
+    - Nothing comes over what the person went on to: Home, another app or the TV off while it starts ends it (`Watch`), 20 s at most for its receiver. The pad goes with Home and with the screen,
+      and the next Play asks again; three wrong codes: a message, then its own link. Never linked and no Home button service: Play uses its own link at once, only a source chosen by hand asks.
+    - No source that fits found by Glassio: Origin still picks by its own add-ons. In the search, *Its page there* and a series open its page.
+  - *Continue Watching & Library → Sources → Apps on this TV* (`cwApps`, each app a switch; **only Stremio Origin's is on by itself, and only in the home profile: another app's list can be private**; `cwAppsGone`: titles taken off
+    the row, back once they stand elsewhere (another episode or second; a card's time says nothing) or the app is switched off and on; neither is synced, no other profile gets them): `Channels.inProgress` puts what an app gives the TV (Watch Next, or its own row named
+    Continue Watching) in the Library's row, by time. Origin writes many cards anew at once, so for its titles the account's time counts (`ContinueWatching.stremioSeen`). A title
+    in an account and an app shows once. An app that gives the TV no list (Nuvio's) can't be there.
+  - An app's own rows stand in the order the app gives (`weight`).
+  - Test it without an account: Origin's APK from its GitHub release on the emulator (its receiver works at its sign-in page) and `build/qa/accounts/addon.py` (a pretend add-on
+    with sources, port 8129).
+  - Seen on the emulator: wrong digits, the right ones, the best source, an episode, one chosen by hand (720p), the app's own pick (asked; it had no add-ons there), Origin closed before (8 s to the
+    picture), its data cleared, Back on the digits, no Home button service; the tour's pages in English and Arabic.
+  - Seen on the Streamer (he had linked it himself, chosen the app's own pick and switched Netflix on): the *Sources* page, the Library's row in the account's order, a title's sources from
+    his own add-ons (253) and four handed over by hand. A disc's Dolby Vision (profile 7, also in files named HYBRID) plays there after Origin's own conversion to 8.1: 8-11 s to the
+    picture, the sound as AC3 / E-AC3. **One of the four failed** ("Playback error", its decoder refused right after it was made), with another film paused in Origin for 18 minutes; the
+    very same file played a few minutes later, and once with a film paused shortly before. The cause isn't known (a decoder not free in time is a guess), so `OriginLink.play` listens
+    until it plays and asks **once more** when Origin says error (seen at work on the emulator with a source that failed for its first five seconds). One source was a service's "Couldn't fetch this release" clip: its add-on had
+    called it ready.
+  - **I first told him profile 7 was the cause and was wrong:** the same file played. One failure is no cause; play it again before saying why.
+  - **A toast of Glassio's was never seen over another app from Android 13 on** (in his Streamer's log: "Suppressing toast from package … by user request"): the TV holds back the toasts of an
+    app that isn't in front and may send no notifications, and Glassio never asks for that. What a remote button did, the sleep timer's last minute, a wrong code over Origin: all lost. Every
+    short message goes through `Notice.toast` now: the TV's own in front or below Android 13, else one line in the Home button service's window (no key, gone by itself). **No `Toast.makeText` anywhere
+    else.** Without the service there is no way over an app: say it before the app opens (as `OriginLink.go` does).
+  - Tested against a pretend Stremio account and by reading what goes to Origin's port (`build/qa/accounts/stremio.py`, `ws.py`, `origin.sh`, on this Mac only): a series in progress only in the
+    account started at its episode and second, a film at its second, one never begun at 0, an account that doesn't answer → its own link; Home and another app right after Play, two quick
+    presses, the pad with a real Home and with the screen off, three wrong codes, no service; a second profile's *Sources* without Origin. **Not seen:** a Remove of a title that is in an account and an app (from the code).
 - The next release with new rows adds its own `NEW_IN` entry; bump `WhatsNew.ID` only if the tour changes.
 - Title links, not done or not seen:
   - He must look at the TV: the apps block screenshots, so that Apple TV and Netflix land on the title's page (and

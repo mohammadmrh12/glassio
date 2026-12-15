@@ -92,12 +92,13 @@ object WidgetsOverlay : LifecycleOwner, SavedStateRegistryOwner {
     fun toggle(svc: HomeKeyService) { if (showing) close() else open(svc) }
 
     /** A key passed through the service (any key keeps it open 30 s more). */
-    fun touched() { lastKeyAt = android.os.SystemClock.uptimeMillis(); h.removeCallbacks(idle); h.removeCallbacks(idleAgain); if (showing) h.postDelayed(idle, 30_000) }
+    fun touched() { lastKeyAt = android.os.SystemClock.uptimeMillis(); h.removeCallbacks(idle); h.removeCallbacks(idleAgain); if (showing && PinUi.ask.value == null) h.postDelayed(idle, 30_000) }
 
     /** Opened over a screensaver (▼ on it, or the remote's button there): a game is always played right here over it. */
     @Volatile var overSaver = false
-    fun open(svc: HomeKeyService, overSaver: Boolean = false) {
-        if (showing) return
+    /** [pad]: the code pad ([PinUi]) in place of the widgets, under what the app in front shows at its top ([com.glasslauncher.tv.data.OriginLink]). */
+    fun open(svc: HomeKeyService, overSaver: Boolean = false, pad: Boolean = false) {
+        if (showing) { if (pad) close() else return }
         this.overSaver = overSaver || com.glasslauncher.tv.saver.HomeSaver.state.value == 1 || com.glasslauncher.tv.saver.SaverControl.inSaver ||
             com.glasslauncher.tv.saver.GlassDreamService.current != null
         val app = svc.application as GlassApp
@@ -109,13 +110,14 @@ object WidgetsOverlay : LifecycleOwner, SavedStateRegistryOwner {
         val cv = ComposeView(svc).apply {
             setViewTreeLifecycleOwner(this@WidgetsOverlay)
             setViewTreeSavedStateRegistryOwner(this@WidgetsOverlay)
-            setContent { GlassType { MouseRoot(onUse = { touched() }) { OverlayRow(app) { close() } } } }
+            setContent { GlassType { MouseRoot(onUse = { touched() }) { if (pad) PinHost(app) else OverlayRow(app) { close() } } } }
         }
         val v = object : android.widget.FrameLayout(svc) {
             override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
                 // (A TV's own Back for the mouse's right button, beside mouseRoot's: one of the two only. Two closed the row
                 // and went on to the app behind it: a reviewer's find.)
                 if (Touch.mouseKey(event)) return true
+                if (pad) return PinUi.onKey(event) || super.dispatchKeyEvent(event)
                 // A game in play takes every key itself (Back leaves the game, back to the row).
                 if (playing.value != null) { touched(); WidgetsUi.gameKey?.let { return it(event) } }
                 if (event.keyCode == android.view.KeyEvent.KEYCODE_BACK && HueLight.editing.value == null && HaCard.editing.value == null) {
@@ -124,8 +126,9 @@ object WidgetsOverlay : LifecycleOwner, SavedStateRegistryOwner {
             }
         }.apply { setViewTreeLifecycleOwner(this@WidgetsOverlay); setViewTreeSavedStateRegistryOwner(this@WidgetsOverlay); addView(cv) }
         compose = cv
-        val blur = android.os.Build.VERSION.SDK_INT >= 31 && wm.isCrossWindowBlurEnabled
-        val lp = WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT,
+        val blur = !pad && android.os.Build.VERSION.SDK_INT >= 31 && wm.isCrossWindowBlurEnabled
+        val dm = svc.resources.displayMetrics
+        val lp = WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, if (pad) dm.heightPixels - (128 * dm.density).toInt() else WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             // (Focusable: the remote's arrows and OK reach the widgets while it shows; the app behind keeps playing.)
             // (Hardware-drawn: a window a service adds is drawn in software unless asked, and the pictures (artwork, app
@@ -140,7 +143,7 @@ object WidgetsOverlay : LifecycleOwner, SavedStateRegistryOwner {
         runCatching { wm.addView(v, lp) }.onFailure { com.glasslauncher.tv.data.Glog.w("Widgets over apps", it); registry.currentState = Lifecycle.State.CREATED; return }
         view = v; up.value = true
         touched()
-        com.glasslauncher.tv.data.Glog.i("Widgets over the app in front")
+        com.glasslauncher.tv.data.Glog.i("Widgets over the app in front" + (if (pad) ": the code pad" else ""))
     }
 
     fun close() {
@@ -326,11 +329,7 @@ internal fun SaverWidgetsRow(app: GlassApp) {
         val g = Widgets.grid(st, st.widgetsRowScale)
         val ks = s * st.widgetsRowScale
         val clock = produceState(0f) { val t0 = System.nanoTime(); while (true) { value = (System.nanoTime() - t0) / 1e9f; kotlinx.coroutines.delay(66) } }
-        // (Its own glass over the screensaver's video: the live copies, as its island has.)
-        val env = remember(constraints.maxWidth, constraints.maxHeight, st.blurRadius) {
-            val none = androidx.compose.ui.graphics.ImageBitmap(1, 1)
-            GlassEnv(none, none, none, constraints.maxWidth, constraints.maxHeight, st.glassTint, st.refraction, blurDp = st.blurRadius * 0.45f)
-        }
+        val env = com.glasslauncher.tv.saver.saverGlass(st, constraints.maxWidth, constraints.maxHeight)
         val envRef = androidx.compose.runtime.rememberUpdatedState(env)
         val look = themeLook(st)
         val rowLook = TileSkin.forPanels()?.let { if (TileSkin.light(TileSkin.panel(it, false))) "clearDark" else "clear" } ?: if (look == "bow") "clearDark" else "clear"

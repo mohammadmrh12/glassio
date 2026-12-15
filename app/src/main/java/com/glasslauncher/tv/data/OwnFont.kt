@@ -23,14 +23,16 @@ object OwnFont {
         require(len <= MAX) { "Fonts up to 30 MB" }
         val f = file(app); f.parentFile?.mkdirs()
         val part = File(f.parentFile, "own.part")
-        var left = len
-        part.outputStream().buffered(64 * 1024).use { o ->
-            val buf = ByteArray(64 * 1024)
-            while (left > 0) { val n = input.read(buf, 0, minOf(buf.size.toLong(), left).toInt()); if (n < 0) break; o.write(buf, 0, n); left -= n }
-        }
-        if (left > 0) { part.delete(); error("The upload stopped before the end") }
-        if (!isFont(part)) { part.delete(); error("Not a font: use a .ttf or .otf file") }
-        f.delete(); check(part.renameTo(f)) { "Couldn't save the font" }
+        try {
+            var left = len
+            part.outputStream().buffered(64 * 1024).use { o ->
+                val buf = ByteArray(64 * 1024)
+                while (left > 0) { val n = input.read(buf, 0, minOf(buf.size.toLong(), left).toInt()); if (n < 0) break; o.write(buf, 0, n); left -= n }
+            }
+            if (left > 0) error("The upload stopped before the end")
+            if (!isFont(part)) error("Not a font: use a .ttf or .otf file")
+            f.delete(); check(part.renameTo(f)) { "Couldn't save the font" }
+        } finally { part.delete() }
         android.os.Handler(android.os.Looper.getMainLooper()).post { Faces.changed(); app.settings.fontFace = Faces.OWN }
         return "Your font is saved and in use"
     }

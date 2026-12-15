@@ -76,6 +76,7 @@ class MainActivity : ComponentActivity() {
                 while (true) {
                     delay(2_000)
                     val secs = homeIdleSeconds()
+                    com.glasslauncher.tv.data.Photos.readyFirst(app)
                     // A trailer playing counts as watching: the screensaver waits until it ends (and the full idle
                     // time after that).
                     if (com.glasslauncher.tv.ui.Trailers.playing.value != null) lastInput = System.currentTimeMillis()
@@ -285,8 +286,8 @@ class MainActivity : ComponentActivity() {
         hideBars()
         (application as GlassApp).cw.pollNow()
         com.glasslauncher.tv.data.PeerSync.resumed()
-        // An app's rows read again on the way back (what was just watched shows at once).
-        if ((application as GlassApp).settings.channelsOn) com.glasslauncher.tv.data.Channels.refresh(this)
+        // An app's rows read again on the way back (what was just watched shows at once; the first time once they are wanted, or allowed on the TV's own question).
+        if (com.glasslauncher.tv.data.Channels.wanted(this, (application as GlassApp).settings)) com.glasslauncher.tv.data.Channels.start(this)
         com.glasslauncher.tv.data.NuvioWatch.start(this)
         com.glasslauncher.tv.ui.MusicUi.resumedRev.intValue++
         resumed = true

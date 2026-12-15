@@ -71,7 +71,7 @@ object SleepTimer {
         return if (endAt == 0L) 0 else n
     }
 
-    private fun say(a: GlassApp, text: String) = main.post { runCatching { android.widget.Toast.makeText(a, I18n.tr(text), android.widget.Toast.LENGTH_LONG).show() } }
+    private fun say(a: GlassApp, text: String) = main.post { runCatching { com.glasslauncher.tv.Notice.toast(a, I18n.tr(text)) } }
 
     /** The Home button service may act (in the Play build only once the person agreed to it), on Android 9+. */
     private fun service(a: GlassApp) = com.glasslauncher.tv.HomeKeyService.instance?.takeIf { android.os.Build.VERSION.SDK_INT >= 28 && (!Store.PLAY || a.settings.a11yConsent) }

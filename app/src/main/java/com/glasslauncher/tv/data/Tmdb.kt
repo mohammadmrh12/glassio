@@ -42,6 +42,7 @@ class Tmdb(private val http: Http) {
     private fun norm(s: String) = s.lowercase(Locale.ROOT).replace(Regex("\\(.*?\\)|\\[.*?\\]"), " ")
         .replace(Regex("[^\\p{L}\\p{N}]"), " ").replace(Regex("\\s+"), " ").trim()
 
+    /** Null: TMDB doesn't know it. An IOException: there was no answer at all (no network). */
     fun enrich(item: HeroItem, token: String, lang: String, region: String = "US"): HeroItem? {
         if (token.isBlank()) return null
         val isTv = item.type.equals("series", true) || item.type.equals("tv", true)
@@ -65,11 +66,11 @@ class Tmdb(private val http: Http) {
                     if (norm(item.name) in titles) { tmdbId = c.optInt("id", 0); break }
                 }
             }
-        }
+        }.onFailure { if (it is java.io.IOException) throw it }
         if (tmdbId == 0) return null
         val d = runCatching {
             get("https://api.themoviedb.org/3/$kind/$tmdbId?language=$tmdbLang&append_to_response=images&include_image_language=en,null", token)
-        }.getOrNull() ?: return null
+        }.onFailure { if (it is java.io.IOException) throw it }.getOrNull() ?: return null
 
         var overview = d.optString("overview").trim()
         if (overview.isBlank() && lang != "en") {

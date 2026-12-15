@@ -1,5 +1,6 @@
 package com.glasslauncher.tv.net
 
+import com.glasslauncher.tv.data.why
 import com.glasslauncher.tv.GlassApp
 import com.glasslauncher.tv.data.Glog
 import com.glasslauncher.tv.data.Photos
@@ -112,7 +113,7 @@ object NetFolders {
                     404 -> error("No such folder at that address")
                     405, 501 -> error("That address isn't a WebDAV folder")
                 }
-                check(r.isSuccessful) { "The folder answered ${r.code}" }
+                check(r.isSuccessful) { "The folder can't be reached (HTTP ${r.code})" }
                 r.body?.string().orEmpty()
             }
             val dirs = ArrayList<java.net.URI>()
@@ -146,7 +147,7 @@ object NetFolders {
     // ---- Home Assistant's media ----
     private fun haLink(app: GlassApp): Pair<String, String> {
         val st = app.settings
-        check(st.haUrl.startsWith("http") && st.haToken.isNotBlank()) { "Link Home Assistant first (Settings → Smart home)" }
+        check(st.haUrl.startsWith("http") && st.haToken.isNotBlank()) { HaHome.NOT_SET }
         return st.haUrl.trimEnd('/') to st.haToken
     }
     private fun haId(f: Folder) = if (f.url.startsWith("media-source://")) f.url else (HA_ROOT + "/" + f.url.trim().trim('/')).trimEnd('/')
@@ -236,7 +237,7 @@ object NetFolders {
         val fs = folders(app.settings)
         check(fs.isNotEmpty()) { "No network folder yet: add one under Background & screensaver → Network folders" }
         var why: String? = null
-        val l = fs.flatMap { f -> runCatching { entries(app, f) }.onFailure { why = it.message }.getOrDefault(emptyList()).filter { !it.video } }
+        val l = fs.flatMap { f -> runCatching { entries(app, f) }.onFailure { why = it.why }.getOrDefault(emptyList()).filter { !it.video } }
             .map { Photos.Photo(it.url, it.name.replace('_', ' ').replace('-', ' '), "") }
         if (l.isEmpty()) error(why ?: "No pictures in the network folders")
         return l

@@ -60,9 +60,9 @@ val LocalTextLook = androidx.compose.runtime.compositionLocalOf { TextLookNow() 
  * fonts, set to each weight asked for (a step heavier with *Bold text*).
  */
 object Faces {
-    val NAMES = listOf("inter" to "Inter", "manrope" to "Manrope", "dmsans" to "DM Sans", "outfit" to "Outfit", "figtree" to "Figtree", "readex" to "Readex Pro")
+    val NAMES = listOf("inter" to "Inter", "manrope" to "Manrope", "dmsans" to "DM Sans", "outfit" to "Outfit", "figtree" to "Figtree", "readex" to "Readex Pro", "comfortaa" to "Comfortaa")
     private val RES = mapOf("manrope" to R.font.font_manrope, "dmsans" to R.font.font_dmsans, "outfit" to R.font.font_outfit,
-        "figtree" to R.font.font_figtree, "readex" to R.font.font_readex)
+        "figtree" to R.font.font_figtree, "readex" to R.font.font_readex, "comfortaa" to R.font.font_comfortaa)
     /** The person's own font ([com.glasslauncher.tv.data.OwnFont]): listed once it is on the TV. */
     const val OWN = "own"
     /** Its file (set as the app starts). */

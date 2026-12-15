@@ -94,14 +94,14 @@ object Cleaner {
         val app = ctx.applicationContext
         // (One at a time: a second press while it runs does nothing.)
         if (!running.compareAndSet(false, true)) return
-        android.widget.Toast.makeText(app, I18n.tr("Cleaning…"), android.widget.Toast.LENGTH_SHORT).show()
+        com.glasslauncher.tv.Notice.toast(app, I18n.tr("Cleaning…"), long = false)
         Bg.io("glass-clean") {
             val d = try { run(app) } catch (t: Throwable) { running.set(false); throw t }
             val msg = if (d == null) I18n.tr("Clean and speed up needs TV access (ADB): Glassio settings → System")
                 else if (d.storage < 0) I18n.tr("Apps in the background closed: {n} of memory freed. Emptying caches needs TV access (ADB)").replace("{n}", SystemInfo.gb(d.memory))
                 else I18n.tr("Freed {n} of storage and {n} of memory").let { t -> val parts = t.split("{n}"); if (parts.size == 3) parts[0] + SystemInfo.gb(d.storage) + parts[1] + SystemInfo.gb(d.memory) + parts[2] else t }
             running.set(false)
-            android.os.Handler(android.os.Looper.getMainLooper()).post { android.widget.Toast.makeText(app, msg, android.widget.Toast.LENGTH_LONG).show() }
+            android.os.Handler(android.os.Looper.getMainLooper()).post { com.glasslauncher.tv.Notice.toast(app, msg) }
         }
     }
 }

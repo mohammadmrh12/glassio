@@ -89,6 +89,11 @@ data class GlassEnv(
     /** The page is a picture of its own over a video background (the music player): the glass shows that picture,
      *  not the video's live copies (the dock showed the video under the player). */
     val ignoreVideo: Boolean = false,
+    /** The page has none of the home page's shades (a photo of the screensaver): the glass adds none either. */
+    val noShade: Boolean = false,
+    /** The page's picture grows slowly around its middle (a screensaver's slow zoom), and the one before it: the glass with it. */
+    val zoom: androidx.compose.runtime.State<Float>? = null,
+    val prevZoom: androidx.compose.runtime.State<Float>? = null,
 )
 
 const val SLIDE_PUSH = 1
@@ -280,10 +285,10 @@ private class Refractor {
 
 /** Draws the (blurred) backdrop region that sits behind this element, darkened like the scene. */
 private fun DrawScope.drawBackdropRegion(bmp: ImageBitmap, rootW: Int, rootH: Int, pos: Offset, alpha: Float = 1f, scrims: Boolean = true, shift: Float = 0f,
-                                        colorFilter: androidx.compose.ui.graphics.ColorFilter? = null) {
+                                        colorFilter: androidx.compose.ui.graphics.ColorFilter? = null, zoom: Float = 1f) {
     val bw = bmp.width.toFloat(); val bh = bmp.height.toFloat()
     if (bw < 1 || bh < 1 || rootW <= 0 || rootH <= 0) return
-    val scale = max(rootW / bw, rootH / bh)
+    val scale = max(rootW / bw, rootH / bh) * zoom
     val ox = (rootW - bw * scale) / 2f; val oy = (rootH - bh * scale) / 2f
     // [shift]: the picture is moved right by this many screen pixels (Slide animation).
     val sx = (pos.x - shift - ox) / scale; val sy = (pos.y - oy) / scale
@@ -535,11 +540,12 @@ fun LiquidSurface(
         }
         // Page pictures carry their shades (with Slide all but the side shade); small copies carry none.
         fun androidx.compose.ui.graphics.drawscope.DrawScope.shade(n: GlassNow, b: ImageBitmap) {
+            if (n.env.noShade) return
             if (!n.isPage(b)) drawScrims(n.env.rootW, n.env.rootH, pos.value, true)
             else if (n.env.pageNoSideShade) drawScrims(n.env.rootW, n.env.rootH, pos.value, false)
         }
         fun androidx.compose.ui.graphics.drawscope.DrawScope.picture(n: GlassNow, b: ImageBitmap, shift: Float, withShade: Boolean = true) {
-            if (DebugHide.intValue and 64 == 0) drawBackdropRegion(b, n.env.rootW, n.env.rootH, pos.value, scrims = false, shift = shift)
+            if (DebugHide.intValue and 64 == 0) drawBackdropRegion(b, n.env.rootW, n.env.rootH, pos.value, scrims = false, shift = shift, zoom = (if (b === n.prev) n.env.prevZoom else n.env.zoom)?.value ?: 1f)
             if (withShade && DebugHide.intValue and 128 == 0) shade(n, b)
         }
         fun androidx.compose.ui.graphics.drawscope.DrawScope.veil(n: GlassNow) {

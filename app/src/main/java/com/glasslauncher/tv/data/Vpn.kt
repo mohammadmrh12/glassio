@@ -123,7 +123,7 @@ object Vpn {
     fun toggle(ctx: Context, st: Settings) {
         val app = ctx.applicationContext
         val pkg = appOf(app, st)
-        val say = { m: String -> android.os.Handler(android.os.Looper.getMainLooper()).post { android.widget.Toast.makeText(app, I18n.tr(m), android.widget.Toast.LENGTH_LONG).show() } }
+        val say = { m: String -> android.os.Handler(android.os.Looper.getMainLooper()).post { com.glasslauncher.tv.Notice.toast(app, I18n.tr(m)) } }
         if (pkg == null) { say("No VPN app on this TV"); return }
         if (busy.value) return
         busy.value = true

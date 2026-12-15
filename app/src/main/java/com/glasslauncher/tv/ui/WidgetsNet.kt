@@ -120,9 +120,9 @@ private fun NetCard(w: Widget, s: Float, ink: Color, soft: Color, accent: Color,
 
 /** One line (or [lines]) of a card's writing: as big as [max] sp, smaller down to [min] when it doesn't fit, then cut. */
 @Composable
-private fun FitText(text: String, color: Color, max: Float, min: Float, weight: FontWeight, lines: Int, shadow: androidx.compose.ui.graphics.Shadow?, center: Boolean = false) {
+internal fun FitText(text: String, color: Color, max: Float, min: Float, weight: FontWeight, lines: Int, shadow: androidx.compose.ui.graphics.Shadow?, center: Boolean = false) {
     val big = grown(max.sp).value; val small = grown(min.sp).value.coerceAtMost(big)
-    androidx.compose.foundation.text.BasicText(text, Modifier.fillMaxWidth(),
+    androidx.compose.foundation.text.BasicText(written(text), Modifier.fillMaxWidth(),
         style = solidStyle(figures(androidx.compose.material3.LocalTextStyle.current, big.sp)).merge(TextStyle(color = color, fontWeight = solidWeight(weight, big.sp), shadow = shadow,
             textAlign = if (center) androidx.compose.ui.text.style.TextAlign.Center else androidx.compose.ui.text.style.TextAlign.Start)),
         maxLines = lines, overflow = TextOverflow.Ellipsis,

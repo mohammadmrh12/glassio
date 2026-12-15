@@ -29,7 +29,7 @@ class HomeKeyService : AccessibilityService() {
         multi?.let { if (it.showing) { it.close(); multi = null; return } }
         val app = application as GlassApp
         val cams = MultiCamOverlay.cams(app)
-        if (cams.isEmpty()) { android.widget.Toast.makeText(this, com.glasslauncher.tv.data.I18n.tr("Add a camera first: Glassio settings → Cameras"), android.widget.Toast.LENGTH_LONG).show(); return }
+        if (cams.isEmpty()) { com.glasslauncher.tv.Notice.toast(this, com.glasslauncher.tv.data.I18n.tr("Add a camera first: Settings → Smart home → Cameras")); return }
         multi = MultiCamOverlay(this, cams, bottom && !full, app.settings.multiSec, app.settings.multiScale, app.settings.multiLayout, full).also { it.show() }
     }
 
@@ -75,7 +75,7 @@ class HomeKeyService : AccessibilityService() {
     private fun toggleCamera() {
         camera?.let { if (it.showing) { it.close(); camera = null; return } }
         val cams = (application as GlassApp).settings.cameras.mapNotNull { com.glasslauncher.tv.ui.Cam.parse(it) }
-        if (cams.isEmpty()) { android.widget.Toast.makeText(this, com.glasslauncher.tv.data.I18n.tr("Add a camera first: Glassio settings → Cameras"), android.widget.Toast.LENGTH_LONG).show(); return }
+        if (cams.isEmpty()) { com.glasslauncher.tv.Notice.toast(this, com.glasslauncher.tv.data.I18n.tr("Add a camera first: Settings → Smart home → Cameras")); return }
         val st = (application as GlassApp).settings
         // The camera chosen in Settings → Cameras (the first one if none is chosen or it was removed).
         val start = cams.indexOfFirst { it.url == st.cornerCamera }.coerceAtLeast(0)

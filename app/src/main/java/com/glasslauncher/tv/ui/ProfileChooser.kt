@@ -135,7 +135,6 @@ object ProfilesUi {
     private fun go(app: GlassApp, p: Profiles.Info, quiet: Boolean = false) {
         pass(app)
         if (!Profiles.choose(app, p.id)) { open.value = false; return }
-        app.library.nuvio.setProfile(p.id, p.name)
         if (!quiet) busy.value = p.name
         Glog.i("Profile: starting again as ${p.id}")
         Bg.io("glass-restart") { delay(if (quiet) 100 else 500); Backup.restart(app) }

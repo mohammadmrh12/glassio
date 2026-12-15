@@ -1,5 +1,6 @@
 package com.glasslauncher.tv.ui
 
+import com.glasslauncher.tv.data.why
 import android.Manifest
 import android.content.ContentUris
 import android.content.pm.PackageManager
@@ -150,7 +151,7 @@ fun IconPicker(app: GlassApp, entry: AppEntry, onPhone: () -> Unit, onClose: () 
                 app.icons.setFromDrawable(entry.pkg, d)
             }
         }
-        done(if (r.isSuccess) "Icon updated" else r.exceptionOrNull()?.message ?: "Failed")
+        done(if (r.isSuccess) "Icon updated" else r.exceptionOrNull()?.why ?: "Failed")
     }
     fun applyUri(u: Uri) = scope.launch {
         val r = withContext(Dispatchers.IO) {
@@ -159,7 +160,7 @@ fun IconPicker(app: GlassApp, entry: AppEntry, onPhone: () -> Unit, onClose: () 
                 app.icons.setFromBytes(entry.pkg, bytes)
             }
         }
-        done(if (r.isSuccess) "Icon updated" else r.exceptionOrNull()?.message ?: "Failed")
+        done(if (r.isSuccess) "Icon updated" else r.exceptionOrNull()?.why ?: "Failed")
     }
 
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.82f)).padding((28 * s).dp)) {
@@ -184,7 +185,7 @@ fun IconPicker(app: GlassApp, entry: AppEntry, onPhone: () -> Unit, onClose: () 
                                             IconSource.Link -> dialog = TextEntry("Icon link · ${entry.label}", "", "https://…/icon.png") { u ->
                                                 scope.launch {
                                                     val r = withContext(Dispatchers.IO) { runCatching { app.icons.setFromUrl(entry.pkg, u.trim()) } }
-                                                    done(if (r.isSuccess) "Icon updated" else r.exceptionOrNull()?.message ?: "Failed")
+                                                    done(if (r.isSuccess) "Icon updated" else r.exceptionOrNull()?.why ?: "Failed")
                                                 }
                                             }
                                             IconSource.Phone -> { onClose(); onPhone() }
@@ -252,14 +253,14 @@ private fun PackInstallList(app: GlassApp, s: Float, onInstalled: () -> Unit) {
                 // (Until its newest release is known an installed pack just says so: "Update" for one already the newest misled.)
                 PickButton(if (busy) "…" else if (current) "Up to date" else if (have && rels == null) "Installed" else if (have) "Update" else "Install", s) {
                     if (busy) return@PickButton
-                    if (current) { toast(ctx, "${p.name} is up to date"); return@PickButton }
+                    if (current) { toast(ctx, com.glasslauncher.tv.data.I18n.say("{n} is up to date", p.name)); return@PickButton }
                     scope.launch(Dispatchers.IO) {
                         // (Only an install that happened says so: a pack already on the TV whose download failed said "installed".)
                         val r = com.glasslauncher.tv.data.IconPackStore.install(ctx, p) { f -> app.updater.installWithPackageInstaller(f, own = false) }
                         app.packs.forget()
                         withContext(Dispatchers.Main) {
                             rev++
-                            if (r == true) { toast(ctx, if (have) "${p.name} updated" else "${p.name} installed: pick it on the left"); onInstalled() }
+                            if (r == true) { toast(ctx, com.glasslauncher.tv.data.I18n.say(if (have) "{n} updated" else "{n} installed: pick it on the left", p.name)); onInstalled() }
                         }
                     }
                 }

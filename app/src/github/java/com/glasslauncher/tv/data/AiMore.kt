@@ -274,6 +274,15 @@ object AiMore {
         // The carousel.
         flag("the carousel's slides change by themselves", Settings::heroAutoplay),
         flag("the Home button goes back to the carousel's first title", Settings::homeFirstSlide),
+        flag("Play starts the title at once (the best source, in Stremio, Stremio Origin or Nuvio) in place of opening its page", Settings::playAtOnce),
+        flag("with Play starting the title: the person chooses the source from a list, and Stremio or Stremio Origin plays it", Settings::playChoose),
+        flag("with Play starting the title: the app it opens in picks the source itself, by its own settings", Settings::playApp),
+        pick("which source is the best one", Settings::srcFirst, c("best" to "the best picture", "small" to "a smaller file, sooner there", "addon" to "the add-ons' own order")),
+        flag("badges under the carousel's title: what its best source is (4K, Dolby Vision, REMUX, size, add-on)", Settings::srcBadges),
+        pick("those badges' place", Settings::badgePlace, c("facts" to "under the year and genre", "play" to "right above Play", "services" to "beside the platforms"), look = true),
+        pick("those badges' look", Settings::badgeStyle, c("outline" to "outlined", "light" to "white", "dark" to "black", "glass" to "glass", "clear" to "see-through, no plate", "colour" to "in colours", "text" to "plain writing"), look = true),
+        pick("details on the Library's posters", Settings::posterInfo, c("off" to "none", "line" to "genre, year and rating in one line", "scores" to "critics' scores side by side"), look = true),
+        pick("the look of the posters' badges", Settings::posterBadgeStyle, c("light" to "white", "dark" to "black", "glass" to "glass", "outline" to "outlined", "clear" to "see-through, no plate", "colour" to "in colours"), look = true),
         pick("where they change by themselves", Settings::heroAutoplayWhere, c("always" to "always", "carousel" to "only while the carousel is selected")),
         whole("seconds a slide stays", Settings::heroIntervalSec, 4..60, "s"),
         whole("how long a slide's change takes", Settings::transitionMs, 100..2000, "ms", look = true, own = true),
@@ -324,7 +333,7 @@ object AiMore {
         flag("an app's own rows above the dock (channels)", Settings::channelsOn),
         flag("an app's catalogs in the carousel while it is selected", Settings::appCatalogsOn),
         // The screensaver.
-        Knob("saverMode", "what the screensaver shows", c("aerial" to "videos", "slideshow" to "the titles' posters", "trailer" to "trailers", "system" to "the TV's own"),
+        Knob("saverMode", "what the screensaver shows", c("aerial" to "videos", "photos" to "photos", "slideshow" to "the titles' posters", "trailer" to "trailers", "system" to "the TV's own"),
             get = { it.saverMode }, set = { st, v -> st.saverMode = v }, look = false),
         Knob("idleSeconds", "the screensaver starts after", c("0" to "never", "30" to "30 s", "60" to "1 min", "120" to "2 min", "300" to "5 min",
             "600" to "10 min", "900" to "15 min", "1800" to "30 min"), get = { it.idleSeconds.toString() }, set = { st, v -> v.toIntOrNull()?.let { st.idleSeconds = it } }, look = false),
@@ -484,7 +493,7 @@ object AiMore {
         val talk = if (words.any { it.code > 0x24F && it.isLetter() }) "the same language as their words" else langName(st)
         val knobs = KNOBS.filter { (!lookOnly || it.look) && !(it.heavy && st.lean) }
         val list = knobs.joinToString("\n") { k ->
-            "- ${k.key}: ${k.what}; now ${k.get(st).ifBlank { "(empty)" }}; " + (when {
+            "- ${k.key}: ${k.what}; now ${k.get(st).let { if (it.startsWith("https://")) "(a look made by others)" else it }.ifBlank { "(empty)" }}; " + (when {
                 k.free -> "any short words"
                 k.choices === ON_OFF -> "true or false"
                 k.choices != null -> k.choices.entries.joinToString(", ", "one of ") { "${it.key} (${it.value})" }

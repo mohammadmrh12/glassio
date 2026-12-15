@@ -215,12 +215,12 @@ private fun PopRow(o: PopOption, s: Float, ink: Color, light: Boolean, modifier:
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val c = if (f) (if (light) Color.White else Color(0xFF111114)) else ink
-        Text(o.label, color = c, fontSize = (12.5f * s).sp, fontWeight = if (f) FontWeight.SemiBold else FontWeight.Medium,
-            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         @Suppress("UNUSED_EXPRESSION") rev
         val shown = o.value?.invoke() ?: o.trailing
-        if (shown.isNotBlank() || o.thumbs != null)
-            Text(if (o.thumbs != null) "›" else if (o.adjust != null && f) "◀ $shown ▶" else shown, color = c.copy(alpha = 0.7f), fontSize = (12.5f * s).sp, fontWeight = FontWeight.Medium)
+        NameAndValue(Modifier.weight(1f), (8 * s).dp, { WidgetName(com.glasslauncher.tv.data.I18n.tr(o.label), c, (12.5f * s).sp, weight = if (f) FontWeight.SemiBold else FontWeight.Medium, selected = f, own = true) }) {
+            if (shown.isNotBlank() || o.thumbs != null)
+                WidgetName(com.glasslauncher.tv.data.I18n.tr(if (o.thumbs != null) "›" else if (o.adjust != null && f) "◀ $shown ▶" else shown), c.copy(alpha = 0.7f), (12.5f * s).sp, weight = FontWeight.Medium, selected = f, own = true)
+        }
     }
 }
 

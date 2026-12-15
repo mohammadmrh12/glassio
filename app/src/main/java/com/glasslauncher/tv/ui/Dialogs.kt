@@ -2,6 +2,7 @@ package com.glasslauncher.tv.ui
 
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.ui.Alignment
@@ -11,7 +12,6 @@ import androidx.compose.foundation.focusable
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.border
@@ -62,7 +62,7 @@ import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.launch
 
 fun toast(ctx: Context, msg: String) {
-    Handler(Looper.getMainLooper()).post { Toast.makeText(ctx, com.glasslauncher.tv.data.I18n.tr(msg), Toast.LENGTH_LONG).show() }
+    Handler(Looper.getMainLooper()).post { com.glasslauncher.tv.Notice.toast(ctx, com.glasslauncher.tv.data.I18n.tr(msg)) }
 }
 
 sealed interface DialogState
@@ -94,7 +94,9 @@ class WifiQrDialog(val name: String, val text: String) : DialogState
 /** A list that stays open while its rows are pressed: each shows its value now ([value]) and changes it on OK. */
 class PickRow(val label: String, val sub: String = "", val value: () -> String,
     /** A dot of this colour before the name (a list of colours). */
-    val swatch: Color? = null, val onClick: () -> Unit)
+    val swatch: Color? = null,
+    /** How the choice looks, on a dark plate at the row's end (the badges' looks): at most 15 dp tall. */
+    val sample: (@Composable () -> Unit)? = null, val onClick: () -> Unit)
 /** [style]: the menus' look (Settings → Menu & themes → Look), so it is the same glass as the dock's menus and the side menu. */
 class PickDialog(val title: String, val note: String, val rows: List<PickRow>, val style: String = "liquid",
     /** [note] is something to read (Gemini's words): wider, larger and whole, not one faint line. */
@@ -122,7 +124,7 @@ fun appCatalogsDialog(app: com.glasslauncher.tv.GlassApp, pkg: String, label: St
     all.sortedBy { c -> if (c.key in ticked) 0 else if (c.key in mine) 1 else 2 }.forEach { c ->
         rows += PickRow(c.name, "${c.addonName} · ${c.type}", { if (c.key in A.keysFor(st, all, pkg)) "✓" else "" }) { A.toggle(st, all, pkg, c.key) }
     }
-    return PickDialog("$label · Catalogs", if (all.isEmpty()) "No catalogs yet: add an add-on in Settings → Catalogs" else "Shown while $label is selected in the dock",
+    return PickDialog("$label · Catalogs", if (all.isEmpty()) "No catalogs yet: add an add-on in Settings → Catalogs & add-ons" else "Shown while $label is selected in the dock",
         rows, st.menuStyle)
 }
 
@@ -175,6 +177,7 @@ fun DialogHost(state: DialogState?, onDismiss: () -> Unit) {
             is ReportDialog -> ReportDialogView(state, onDismiss)
             is PickDialog -> PickDialogView(state, onDismiss)
             is AskDialog -> if (!com.glasslauncher.tv.data.Store.PLAY) AskDialogView(state, onDismiss)
+            is SourcesDialog -> if (!com.glasslauncher.tv.data.Store.PLAY) SourcesSheet(state, onDismiss)
         }
     } }
     }
@@ -328,7 +331,7 @@ private fun MenuDialogView(d: MenuDialog, onDismiss: () -> Unit) {
             Text(d.title, color = Color.White.copy(alpha = 0.75f), fontSize = 12.sp, fontWeight = FontWeight.Medium,
                 maxLines = 1, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp))
             // Long lists (Home Assistant sensors, cameras…) scroll with the focus instead of running off the screen.
-            Column(Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState())) {
+            Column(Modifier.wholeRows(380.dp, d.options.size).verticalScroll(rememberScrollState())) {
                 d.options.forEachIndexed { i, (label, action) ->
                     DialogButton(label, Modifier.fillMaxWidth().padding(bottom = 3.dp).let { if (i == 0) it.focusRequester(fr) else it }) { onDismiss(); action() }
                 }
@@ -381,9 +384,9 @@ private fun KeyCaptureView(d: KeyCaptureDialog, onDismiss: () -> Unit) {
 fun keyName(code: Int): String = when (code) {
     0 -> "Not set"
     // (A button the TV keeps for itself, read through TV access: see RawKeys.)
-    in Int.MIN_VALUE..-com.glasslauncher.tv.data.RawKeys.BASE -> "Button " + "%06X".format(com.glasslauncher.tv.data.RawKeys.usageOf(code)) + " (TV access)"
+    in Int.MIN_VALUE..-com.glasslauncher.tv.data.RawKeys.BASE -> com.glasslauncher.tv.data.I18n.say("Button {n}", "%06X".format(com.glasslauncher.tv.data.RawKeys.usageOf(code)))
     // (A button known by its scan code only: see KeyHub.idOf.)
-    in Int.MIN_VALUE..-1 -> "Button " + -code
+    in Int.MIN_VALUE..-1 -> com.glasslauncher.tv.data.I18n.say("Button {n}", "${-code}")
     else -> android.view.KeyEvent.keyCodeToString(code).removePrefix("KEYCODE_").split('_')
         .joinToString(" ") { w -> w.lowercase().replaceFirstChar { it.uppercase() } }
 }
@@ -403,7 +406,7 @@ private fun ReorderDialogView(d: ReorderDialog, onDismiss: () -> Unit) {
             Text(d.title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(start = 4.dp))
             Text(if (held == null) "OK picks a row up · Back saves" else "▲ ▼ move it · OK puts it down", color = Color.White.copy(alpha = 0.55f), fontSize = 10.5f.sp,
                 modifier = Modifier.padding(start = 4.dp, top = 2.dp, bottom = 10.dp))
-            Column(Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState())) {
+            Column(Modifier.wholeRows(380.dp, order.size).verticalScroll(rememberScrollState())) {
             order.forEachIndexed { i, k ->
                 val fr = frs.requester(k)
                 var f by remember { mutableStateOf(false) }
@@ -567,6 +570,17 @@ private suspend fun delay100() = kotlinx.coroutines.delay(100)
  * field (opening by itself, it jumped over the window the moment it appeared). It stays open while sending and says
  * how it went.
  */
+/**
+ * A scrolling list of [rows] equal rows, at most [max] tall: as tall as the whole rows that fit, so it always stands at a
+ * row's edge. (Scrolled to its end and back, the first row in view stood cut in half under the title: his photo.)
+ */
+private fun Modifier.wholeRows(max: androidx.compose.ui.unit.Dp, rows: Int) = layout { m, c ->
+    val most = minOf(max.roundToPx(), c.maxHeight)
+    val row = m.maxIntrinsicHeight(c.maxWidth) / rows.coerceAtLeast(1)
+    val p = m.measure(c.copy(minHeight = 0, maxHeight = if (row in 1..most) most / row * row else most))
+    layout(p.width, p.height) { p.place(0, 0) }
+}
+
 @Composable
 private fun PickDialogView(d: PickDialog, onDismiss: () -> Unit) {
     val s = LocalScale.current
@@ -609,29 +623,40 @@ private fun PickDialogView(d: PickDialog, onDismiss: () -> Unit) {
                     else if (d.note.isNotBlank()) Text(d.note, color = ink.copy(alpha = 0.45f), fontSize = (8 * s).sp, maxLines = 1,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(start = (10 * s).dp, end = (10 * s).dp, top = (1 * s).dp))
                     Spacer(Modifier.height((6 * s).dp))
-                    Column(Modifier.heightIn(max = (236 * s).dp).verticalScroll(rememberScrollState())) {
+                    Column(Modifier.wholeRows((236 * s).dp, d.rows.size).verticalScroll(rememberScrollState())) {
+                        val samples = d.rows.any { it.sample != null }
+                        // (A long list of looks opens on the one in use.)
+                        val start = remember { if (samples) d.rows.indexOfFirst { it.value() == "✓" }.coerceAtLeast(0) else 0 }
                         d.rows.forEachIndexed { i, r ->
                             var focused by remember { mutableStateOf(false) }
                             val value = remember(rev) { r.value() }
                             val on = if (focused) (if (light) Color.White else Color(0xFF111114)) else ink
                             Row(Modifier.fillMaxWidth().padding(vertical = (1 * s).dp).clip(RoundedCornerShape((11 * s).dp))
                                 .background(if (focused) (if (light) Color(0xFF111114) else Color.White).copy(alpha = 0.94f) else Color.Transparent)
-                                .let { if (i == 0) it.focusRequester(fr) else it }
+                                .let { if (i == start) it.focusRequester(fr) else it }
                                 .onFocusChanged { focused = it.isFocused }
                                 .clickable { r.onClick(); rev++ }
-                                .padding(horizontal = (11 * s).dp, vertical = (6 * s).dp), verticalAlignment = Alignment.CenterVertically) {
+                                .then(if (samples) Modifier.height((30 * s).dp) else Modifier)
+                                .padding(horizontal = (11 * s).dp, vertical = (if (samples) 0f else 6 * s).dp), verticalAlignment = Alignment.CenterVertically) {
                                 r.swatch?.let { c ->
                                     androidx.compose.foundation.layout.Box(Modifier.padding(end = (9 * s).dp).size((13 * s).dp).clip(androidx.compose.foundation.shape.CircleShape)
                                         .background(c).border((0.8f * s).dp, on.copy(alpha = 0.45f), androidx.compose.foundation.shape.CircleShape))
                                 }
+                                val bold = if (value == "✓" || focused) FontWeight.SemiBold else FontWeight.Normal
+                                val label: @Composable (Modifier) -> Unit = { WidgetName(com.glasslauncher.tv.data.I18n.tr(r.label), on, (11.5f * s).sp, it, weight = bold, selected = focused, own = true) }
+                                val shown: @Composable () -> Unit = { if (value.isNotBlank()) WidgetName(com.glasslauncher.tv.data.I18n.tr(value), on.copy(alpha = if (value == "✓") 1f else 0.6f),
+                                    ((if (value == "✓") 13f else 9.5f) * s).sp, weight = if (value == "✓") FontWeight.Bold else FontWeight.Normal, selected = focused, own = true) }
                                 // The name, and what it is from in small faint letters beside it: one short line a row.
-                                Text(r.label, color = on, fontSize = (11.5f * s).sp, fontWeight = if (value == "✓" || focused) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1,
-                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = (if (r.sub.isBlank()) 190 else 170 * 1).let { (it * s).dp }))
-                                if (r.sub.isNotBlank()) Text(r.sub, color = on.copy(alpha = 0.45f), fontSize = (8 * s).sp, maxLines = 1,
-                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(start = (7 * s).dp).weight(1f))
-                                else Spacer(Modifier.weight(1f))
-                                if (value.isNotBlank()) Text(value, color = on.copy(alpha = if (value == "✓") 1f else 0.6f), fontSize = ((if (value == "✓") 13f else 9.5f) * s).sp,
-                                    fontWeight = if (value == "✓") FontWeight.Bold else FontWeight.Normal, maxLines = 1, modifier = Modifier.padding(start = (8 * s).dp))
+                                if (r.sub.isBlank()) NameAndValue(Modifier.weight(1f), (8 * s).dp, { label(Modifier) }, shown)
+                                else {
+                                    label(Modifier.widthIn(max = (170 * s).dp))
+                                    Text(r.sub, color = on.copy(alpha = 0.45f), fontSize = (8 * s).sp, maxLines = 1,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = (7 * s).dp).weight(1f))
+                                    shown()
+                                }
+                                r.sample?.let { look ->
+                                    androidx.compose.foundation.layout.Box(Modifier.padding(start = (8 * s).dp).clip(RoundedCornerShape((6 * s).dp)).background(Color(0xFF1C1C22)).padding(horizontal = (6 * s).dp, vertical = (3 * s).dp)) { look() }
+                                }
                             }
                         }
                     }
@@ -670,7 +695,7 @@ private fun ReportDialogView(d: ReportDialog, onDismiss: () -> Unit) {
             Text(if (sent?.ok == true) "Report sent" else d.title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(4.dp))
             Text(when {
-                sent?.ok == true -> (sent?.note?.takeIf { it.isNotBlank() }?.plus(" · ") ?: "") + "Thank you!" + (if ((sent?.number ?: 0) > 0) " It is issue #${sent?.number} on GitHub" else "")
+                sent?.ok == true -> (sent?.note?.takeIf { it.isNotBlank() }?.plus(" · ") ?: "") + "Thank you!" + (if ((sent?.number ?: 0) > 0) " · GitHub #${sent?.number}" else "")
                 phone && R.relay -> "It couldn't be sent from the TV (${sent?.note}). Scan the code: it opens a new issue on GitHub with a short summary, no log"
                 phone -> "Scan the code with your phone: it opens a new issue on GitHub with a short summary (this build can't send from the TV)"
                 else -> "This is everything that will be sent. It becomes a public issue on GitHub: addresses, keys, emails and names were removed"
@@ -955,7 +980,7 @@ private fun AskDialogView(d: AskDialog, onDismiss: () -> Unit) {
             // (Its words go with it as a note: "where is…" is answered by the way there and by opening the place.)
             if (o.leaves && o.error == null) {
                 onDismiss()
-                if (o.say.isNotBlank()) android.widget.Toast.makeText(app, o.say.take(220), android.widget.Toast.LENGTH_LONG).show()
+                if (o.say.isNotBlank()) com.glasslauncher.tv.Notice.toast(app, o.say.take(220))
                 return@launch
             }
             if (o.error == null) { turns += asked to (o.say + (if (o.lines.isNotEmpty()) " [" + o.lines.joinToString("; ") + "]" else "")); if (turns.size > 4) turns.removeAt(0) }

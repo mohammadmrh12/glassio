@@ -94,7 +94,7 @@ object IconPackStore {
             return if (r.isSuccess) true else null
         } catch (e: Exception) {
             Glog.w("Icon pack ${p.name}", e)
-            say(p.pkg, "Failed: ${e.message}")
+            say(p.pkg, "Failed: ${e.why}")
             AppSources.forget(ctx, "pack:" + p.pkg)
             return false
         }

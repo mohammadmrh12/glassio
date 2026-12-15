@@ -1,3 +1,4 @@
+Ask Glassio: a few words, Gemini does them	Glassio'ya sor: birkaç kelime, Gemini yapar
 Gemini is busy: try again in a moment	Gemini meşgul: biraz sonra yeniden deneyin
 Add your Gemini key first	Önce Gemini anahtarınızı ekleyin
 Gemini doesn't support this language	Gemini bu dili desteklemiyor
@@ -19,33 +20,79 @@ Asking Gemini…	Gemini'ye soruluyor…
 Gemini didn't answer	Gemini yanıt vermedi
 Gemini didn't answer: try again in a moment	Gemini yanıt vermedi: biraz sonra tekrar deneyin
 Gemini's answer is ready: ask again to read it	Gemini'nin yanıtı hazır: okumak için yeniden sorun
+Badge pack's link	Rozet paketinin bağlantısı
+Glassio's own (See-through has no plate behind the words), the packs people made for Nuvio, or any pack by its link	Glassio'nun kendi görünümleri (Saydam'da yazının arkasında zemin yoktur), insanların Nuvio için yaptığı paketler veya bağlantısıyla herhangi bir paket
+No badges could be read from this link	Bu bağlantıdan hiçbir rozet okunamadı
+Release (REMUX, BluRay, WEB)	Sürüm (REMUX, BluRay, WEB)
+Starts the best source	En iyi kaynağı başlatır
+The badges have this pack's look now	Rozetler artık bu paketin görünümünde
+The pack couldn't be read	Paket okunamadı
+Finding the best source…	En iyi kaynak aranıyor…
+No source that fits	Uygun kaynak yok
+No source was found, or none fits your rules (Settings → Accounts & profiles → Play and sources)	Kaynak bulunamadı ya da kurallarına uyan yok (Ayarlar → Hesaplar ve profiller → Oynatma ve kaynaklar)
 Ask Glassio	Glassio'ya sor
 Describe a look	Bir görünüm tarif et
 Gemini is on it…	Gemini üzerinde çalışıyor…
+Gift card code	Hediye kartı kodu
+With a PlayStation gift card (PSN, US store). Type its 12-character code: it goes straight to me, nobody else sees it. Thank you!	PlayStation hediye kartıyla (PSN, ABD mağazası). 12 karakterlik kodu yaz: doğrudan bana ulaşır, kimse görmez. Teşekkürler!
 Picked for you	Sizin için seçildi
 Picked for you  ✦	Sizin için seçildi  ✦
 Previously on  ✦	Önceki bölümlerde  ✦
 Why this one  ✦	Neden bu  ✦
+Remember the four digits it shows, press Home and type them in Glassio	Gösterdiği dört rakamı aklında tut, Home'a bas ve Glassio'ya yaz
+Stremio Origin is linked	Stremio Origin eşlendi
+Stremio Origin takes no code now: try again in a minute	Stremio Origin şu anda kod kabul etmiyor: bir dakika sonra yeniden dene
+Type the four digits it shows at the top of the screen, only this once	Ekranın üstünde gösterdiği dört rakamı yaz, yalnızca bu seferlik
+Any badge pack made for Nuvio works: copy its link (it ends in .json) and paste it here. More looks are ready on the TV: Settings → Carousel → Source badges → Badge look.	Nuvio için yapılmış her rozet paketi çalışır: bağlantısını kopyalayın (.json ile biter) ve buraya yapıştırın. TV'de hazır başka görünümler de var: Ayarlar → Karusel → Kaynak rozetleri → Rozet görünümü.
+Badge pack	Rozet paketi
 Describe it in your own words: Gemini designs it and it comes on the board	Kendi sözcüklerinizle anlatın: Gemini tasarlar ve panoda görünür
 For example: Bitcoin in dollars and its change today. The words go to Google's Gemini with your key; the widget then reads its numbers itself.	Örneğin: Dolar cinsinden Bitcoin ve bugünkü değişimi. Sözcükler anahtarınızla Google'ın Gemini'sine gider; sonra widget sayılarını kendisi okur.
 Free. Sign in at aistudio.google.com, press Get API key and copy it. Kept on the TV only. Empty removes it.	Ücretsiz. aistudio.google.com'da oturum açın, Get API key'e basın ve kopyalayın. Yalnızca TV'de saklanır. Boş bırakmak kaldırır.
+Glassio's own look	Glassio'nun kendi görünümü
+Make a pack ↗	Paket yap ↗
+The look of the badges under the titles and on the Library's posters, from a pack's link	Başlıkların altındaki ve Kitaplık afişlerindeki rozetlerin görünümü, bir paketin bağlantısından
 Your Gemini key	Gemini anahtarınız
 Your own Gemini key, for widgets you describe in your own words: aistudio.google.com → Get API key	Kendi sözcüklerinizle anlattığınız widget'lar için kendi Gemini anahtarınız: aistudio.google.com → Get API key
+Gemini is designing it: it comes on the board in a few seconds	Gemini tasarlıyor: birkaç saniye içinde panoya gelir
+Gemini key removed	Gemini anahtarı kaldırıldı
+Gemini key saved	Gemini anahtarı kaydedildi
 A few words ("calm autumn colours, a big white clock") and Gemini sets the look, with Undo	Birkaç kelime ("sakin sonbahar renkleri, büyük beyaz saat") ve Gemini görünümü ayarlar, geri almayla
 A few words, typed or spoken: Gemini changes settings, the lights or searches	Birkaç kelime, yazarak ya da söyleyerek: Gemini ayarları, ışıkları değiştirir ya da arar
 A line by Gemini at full time	Maç sonunda Gemini'den bir satır
 A row of titles Gemini picks from what you saved and are watching, once a day. Their names go to Google	Gemini'nin kaydettiklerinizden ve izlediklerinizden seçtiği bir başlık sırası, günde bir kez. Adları Google'a gider
+All of them in a list, and Stremio or Stremio Origin plays the one you pick (no Nuvio app takes one from outside). Nuvio Legacy can show its own list: Pick the source yourself, in its settings	Hepsi bir listede; seçtiğini Stremio veya Stremio Origin oynatır (hiçbir Nuvio uygulaması dışarıdan kaynak almaz). Nuvio Legacy kendi listesini gösterebilir: ayarlarında Kaynağı kendin seç
 Ask Glassio in the menu	Menüde Glassio'ya sor
+Badges at the top right. Your add-ons are asked about the titles on screen, once every two days	Sağ üstteki rozetler. Ekrandaki başlıklar için eklentilerinize iki günde bir sorulur
 Each line's translation under it, by Gemini with your key: the song's words go to Google once, then the translation is kept on the TV	Her satırın çevirisi altında, anahtarınızla Gemini tarafından: şarkı sözleri Google'a bir kez gider, çeviri TV'de saklanır
 Each line's translation under it, by Gemini. Needs your Gemini key (Look, menu & widgets → Gemini key)	Her satırın çevirisi altında, Gemini tarafından. Gemini anahtarınız gerekir (Görünüm, menü ve widget'lar → Gemini anahtarı)
 Explain with Gemini	Gemini ile açıkla
 For Your own widget: describe one in a few words and Gemini designs it. Free at aistudio.google.com, kept on this TV only	Kendi widget'ınız için: birkaç sözcükle anlatın, Gemini tasarlasın. aistudio.google.com'da ücretsiz, yalnızca bu TV'de saklanır
+Found while you look at the title, and started in Stremio or Stremio Origin. A Nuvio app picks the source itself, by its own settings	Sen başlığa bakarken bulunur ve Stremio'da veya Stremio Origin'de başlatılır. Nuvio uygulaması kaynağı kendi ayarlarına göre kendisi seçer
 Gemini key	Gemini anahtarı
+It knows Glassio and starts the source it is given	Glassio'yu tanıyor ve verilen kaynağı başlatıyor
+It needs Stremio or Stremio Origin on this TV: no Nuvio app takes a source from outside	Bu TV'de Stremio veya Stremio Origin gerekir: hiçbir Nuvio uygulaması dışarıdan kaynak almaz
+It starts a source from outside only for a device it knows: it shows four digits, type them here once	Dışarıdan bir kaynağı yalnızca tanıdığı bir cihaz için başlatır: dört rakam gösterir, onları buraya bir kez yaz
+Link Stremio Origin	Stremio Origin'i eşle
+Plays the best source	En iyi kaynağı oynatır
+PlayStation gift card (PSN, USA)	PlayStation hediye kartı (PSN, ABD)
 Search by description	Tarifle ara
+Sign in to Stremio in Glassio too: Stremio Origin starts a title at once only where Glassio knows how far you are in it	Glassio'da da Stremio'ya giriş yapın: Stremio Origin bir yapımı ancak Glassio nerede kaldığınızı bildiğinde hemen başlatır
+Source badges	Kaynak rozetleri
+Straight from the packs' own pages (GitHub, F-Droid)	Doğrudan paketlerin kendi sayfalarından (GitHub, F-Droid)
+Stremio and Stremio Origin take one exact source from Glassio: you choose it from the list of them all, or the best one plays at once. A held OK on a title always offers the list, for a series too	Stremio ve Stremio Origin, Glassio'dan belirli bir kaynağı alır: onu tüm kaynakların listesinden sen seçersin ya da en iyisi hemen oynar. Bir başlıkta OK'u basılı tutmak, dizilerde de her zaman listeyi sunar
+The best source	En iyi kaynak
 The TV's keyboard takes only the remote: a click on the search, Ask Glassio or any place to type opens Glassio's keyboard, which takes the mouse's clicks (and the remote's arrows). Its small keyboard key goes back to the TV's	TV'nin klavyesi yalnızca kumandayı alır: aramaya, Glassio'ya sor'a ya da yazı yazılacak herhangi bir yere tıklamak Glassio'nun klavyesini açar; bu klavye farenin tıklamalarını (ve kumandanın yön tuşlarını) alır. Küçük klavye tuşu TV'nin klavyesine geri döner
 Three words or more ("a heist film in space"): Gemini's titles first, marked ✦	Üç kelime veya daha fazla ("uzayda bir soygun filmi"): önce Gemini'nin başlıkları, ✦ ile işaretli
+Under each title, what its best source is	Her başlığın altında en iyi kaynağı
+Under each title, what its best source is: 4K, Dolby Vision, REMUX, size, add-on. Found by itself while the title shows	Her başlığın altında en iyi kaynağı: 4K, Dolby Vision, REMUX, boyut, eklenti. Başlık görünürken kendiliğinden bulunur
+Your add-ons are asked about each title that shows, once every two days. Only what the source is gets kept on the TV, never its address	Görünen her başlık için eklentilerinize iki günde bir sorulur. TV'de yalnızca kaynağın ne olduğu saklanır, adresi asla
 Search, posters and pictures, platform rows, Picked for you. Free: an account, then Settings → API	Arama, posterler ve resimler, platform sıraları, Sizin için seçildi. Ücretsiz: bir hesap, sonra Ayarlar → API
 Your own widget, Ask Glassio, lyrics' translation and more. Free: sign in, Get API key	Kendi widget'ınız, Glassio'ya sor, şarkı sözü çevirisi ve dahası. Ücretsiz: giriş yapın, Get API key
+Badges for every title	Her başlık için rozetler
+Settings → Carousel → Source badges · Continue Watching & Library → Details on posters	Ayarlar → Karusel → Kaynak rozetleri · İzlemeye devam ve Kitaplık → Afişlerde ayrıntılar
+The Library's posters can carry them too, with the year, the genre and the critics' scores. Each badge on or off, in Glassio's seven looks or a pack people made for Nuvio.	Kitaplığın afişleri de bunları taşıyabilir; yıl, tür ve eleştirmen puanlarıyla birlikte. Her rozet ayrı ayrı açılıp kapanır; Glassio'nun yedi görünümüyle veya insanların Nuvio için yaptığı bir paketle.
+Under each title in the carousel: what its best source is (4K, Dolby Vision, REMUX, size, add-on), found by itself while the title shows.	Karuselde her başlığın altında en iyi kaynağı (4K, Dolby Vision, REMUX, boyut, eklenti); başlık görünürken kendiliğinden bulunur.
+What Play does is your choice: the title's page, the best source at once, what the app itself picks, or a list where you choose. Stremio and Stremio Origin play the one you choose.	Oynat'ın ne yapacağını sen seçersin: başlığın sayfası, en iyi kaynak hemen, uygulamanın kendi seçtiği ya da senin seçtiğin bir liste. Seçtiğini Stremio ve Stremio Origin oynatır.
 Describe it in a few words and Gemini designs it, with your own Gemini key · OK reads it again	Birkaç sözcükle anlatın, Gemini kendi Gemini anahtarınızla tasarlasın · OK yeniden okur
 Your own widget	Kendi widget'ınız
 Your own widget · AI	Kendi widget'ınız · YZ

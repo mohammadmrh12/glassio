@@ -80,10 +80,10 @@ class Jellyfin(private val ctx: Context) {
     /** The server's own name and version, or an error in words. Blocking. */
     fun check(base: String): Result<String> = runCatching {
         val (c, t) = req(base, "/System/Info/Public", withToken = false, timeout = 6000)
-        check(c in 200..299) { "No Jellyfin server answered there (HTTP $c)" }
-        val o = JSONObject(t)
-        "${o.optString("ServerName")} · ${o.optString("Version")}"
-    }
+        check(c in 200..299) { "HTTP $c" }
+        // (Another server's answer, a web page or a list, has no version.)
+        JSONObject(t).let { "${it.optString("ServerName")} · ${it.getString("Version")}" }
+    }.recoverCatching { Glog.w("Jellyfin: the server's check", it); error("No Jellyfin server there") }
 
     private fun keep(base: String, o: JSONObject, name: String) {
         val u = o.getJSONObject("User")
@@ -97,7 +97,7 @@ class Jellyfin(private val ctx: Context) {
     fun signIn(rawServer: String, user: String, password: String): Result<Unit> = runCatching {
         val base = normalize(rawServer)
         val (c, t) = req(base, "/Users/AuthenticateByName", JSONObject().put("Username", user).put("Pw", password), withToken = false)
-        check(c in 200..299) { if (c == 401) "Wrong user name or password" else "The server answered HTTP $c" }
+        check(c in 200..299) { if (c == 401) "Wrong user name or password" else "Jellyfin answered HTTP $c" }
         keep(base, JSONObject(t), serverName(base))
     }
 
@@ -105,7 +105,7 @@ class Jellyfin(private val ctx: Context) {
     fun quickStart(rawServer: String): Result<Pair<String, String>> = runCatching {
         val base = normalize(rawServer)
         val (c, t) = req(base, "/QuickConnect/Initiate", JSONObject(), withToken = false)
-        check(c in 200..299) { if (c == 401 || c == 403) "Quick Connect is off on this server: sign in with a password" else "The server answered HTTP $c" }
+        check(c in 200..299) { if (c == 401 || c == 403) "Quick Connect is off on this server: sign in with a password" else "Jellyfin answered HTTP $c" }
         val o = JSONObject(t)
         o.getString("Code") to o.getString("Secret")
     }
@@ -120,7 +120,7 @@ class Jellyfin(private val ctx: Context) {
             val (c, t) = req(base, "/QuickConnect/Connect?secret=$s", withToken = false)
             if (c in 200..299 && JSONObject(t).optBoolean("Authenticated")) {
                 val (c2, t2) = req(base, "/Users/AuthenticateWithQuickConnect", JSONObject().put("Secret", secret), withToken = false)
-                check(c2 in 200..299) { "The server answered HTTP $c2" }
+                check(c2 in 200..299) { "Jellyfin answered HTTP $c2" }
                 keep(base, JSONObject(t2), serverName(base)); return@runCatching
             }
             if (c !in 200..299) error("The code ran out: try again")

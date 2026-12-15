@@ -3,7 +3,6 @@ package com.glasslauncher.tv.data
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.widget.Toast
 import org.json.JSONObject
 
 /**
@@ -80,33 +79,108 @@ object NuvioLaunch {
 
     fun intent(ctx: Context, s: Settings, type: String, id: String): Intent = intentFor(ctx, resolve(ctx, s), type, id)
 
+    /** The app a source found here is handed to: Stremio and Stremio Origin ([OriginLink]) take one from outside, no Nuvio app does. The one titles open in first; null: neither is on the TV. */
+    fun taker(ctx: Context, s: Settings): String? = listOf(s.nuvioTarget, "stremio", "origin").firstOrNull { (it == "stremio" || it == "origin") && has(ctx, it) }
+
+    /** Stremio Origin's link for playing: the stream it played last, its best one with its own switch for that on, else the streams of the film or episode [video] ("tt…:2:4"). */
+    fun originLink(item: HeroItem, video: String): Intent = Intent(Intent.ACTION_VIEW, Uri.parse("stremioorigin://play/${if (item.type.equals("movie", true)) "movie" else "series"}/${item.id.trim()}/$video"))
+        .setPackage(ORIGIN_PKG).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+
     /** The installed apps a title can be opened in (Nuvio's versions and Stremio), as target → name. */
     fun installedTargets(ctx: Context): List<Pair<String, String>> =
         TARGETS.keys.filter { has(ctx, it) }.map { it to NAMES.getValue(it) } + (forkPkg(ctx)?.let { listOf("fork" to forkName(ctx)) } ?: emptyList())
 
     /** Opens the title in one particular app ([target] as in [TARGETS]). */
-    fun openIn(ctx: Context, target: String, item: HeroItem): Boolean = runCatching { ctx.startActivity(intentFor(ctx, target, item.type, item.id)) }
-        .onFailure { Glog.w("Open in $target", it); Toast.makeText(ctx, com.glasslauncher.tv.data.I18n.tr("${NAMES[target]} can't open this title"), Toast.LENGTH_LONG).show() }.isSuccess
+    fun openIn(ctx: Context, target: String, item: HeroItem): Boolean = numbered(ctx, target, item.type, item.id) { runCatching { ctx.startActivity(intentFor(ctx, target, item.type, item.id)) }
+        .onFailure { Glog.w("Open in $target", it); com.glasslauncher.tv.Notice.toast(ctx, I18n.say("{n} can't open this title", NAMES[target] ?: target)) }.isSuccess }
+
+    /** TMDB's numbers of series, by IMDb's (0: it has none). */
+    private val tmdbNo = java.util.concurrent.ConcurrentHashMap<String, Int>()
+    /**
+     * What Nuvio Legacy is given to know a title by. It looks one it hasn't loaded up as a film first, whatever the link says
+     * (desc_pedir_titulo in its descoberta.c drops the type), and Cinemeta gives a film for a series' IMDb number too: the one that
+     * happens to have the series' TMDB number. Breaking Bad opened as a film of 1975 called Mirror, Dutton Ranch as another of that
+     * year with every episode's sources mixed (his report 2026-12-15). With TMDB's number the type counts there, so a series goes by that one.
+     */
+    internal fun legacyId(type: String, id: String, number: Int): String = if (type != "movie" && number > 0) "tmdb:$number" else id
+    private var legacyOpen: kotlinx.coroutines.Job? = null
+    /** [go] opens the title: at once, or, a series on its way to Nuvio Legacy, once its number is known (a second and a half at most, then without it). */
+    private fun numbered(ctx: Context, target: String, type: String, id: String, go: () -> Boolean): Boolean {
+        legacyOpen?.cancel()
+        val no = id.trim()
+        if (target != "legacy" || type.equals("movie", true) || !no.startsWith("tt") || tmdbNo.containsKey(no) || !installed(ctx, LEGACY_PKG)) return go()
+        val app = ctx.applicationContext as com.glasslauncher.tv.GlassApp
+        val known = kotlinx.coroutines.CompletableDeferred<Unit>()
+        Bg.io("tmdb-number") {
+            runCatching {
+                val day = 24L * 3600_000; val token = app.settings.tmdbToken
+                val found = if (token.isBlank()) 0 else runCatching { app.http.json("https://api.themoviedb.org/3/find/$no?external_source=imdb_id", 30 * day, token).optJSONArray("tv_results")?.optJSONObject(0)?.optInt("id", 0) ?: 0 }.getOrDefault(0)
+                tmdbNo[no] = if (found > 0) found else app.http.json("https://v3-cinemeta.strem.io/meta/series/$no.json", 7 * day).optJSONObject("meta")?.optInt("moviedb_id", 0) ?: 0
+            }.onFailure { Glog.w("A series' TMDB number", it) }
+            known.complete(Unit)
+        }
+        val here = com.glasslauncher.tv.KeyHub.glassioInFront
+        legacyOpen = Bg.io("legacy-open") {
+            kotlinx.coroutines.withTimeoutOrNull(1500) { known.await() }
+            // (Another app opened meanwhile: nothing comes over it.)
+            if (com.glasslauncher.tv.KeyHub.glassioInFront == here) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { runCatching { go() }.onFailure { Glog.w("Open $type $no in Nuvio Legacy", it) } }
+        }
+        return true
+    }
+
+    private var legacyPlay: kotlinx.coroutines.Job? = null
+    /** [video]: "tt…:2:4", the episode in progress ([Search.videoId]); without one the app plays the series' next by its own account. It takes no season 0. */
+    internal fun legacyLink(type: String, id: String, video: String?): String =
+        "nuvio-legacy://play/$type/$id" + video?.split(':')?.takeIf { v -> v.size == 3 && v.drop(1).all { (it.toIntOrNull() ?: 0) > 0 } }?.let { "/${it[1]}/${it[2]}" }.orEmpty()
+    /** How long a process has run, in seconds, from ps ("17:26", "02:01:09", "3-04:05:06"); 0: not told. */
+    internal fun age(etime: String): Int = etime.trim().split('-', ':').map { it.toIntOrNull() ?: return 0 }.let { l -> l.zip(listOf(86_400, 3600, 60, 1).takeLast(l.size)).sumOf { (n, s) -> n * s } }
+    /** Was Nuvio Legacy running before the link it was just given? Blocking, through the TV's access; null: not known. */
+    private fun legacyRan(ctx: Context): Boolean? = if (!LocalShell.worked(ctx)) null else LocalShell.run(ctx, "ps -o ETIME= -p $(pidof $LEGACY_PKG)").getOrNull()?.let { age(it) > 5 }
+    /** Android 10 and later refuse a start from behind another app without one of these. */
+    internal fun startsFromBehind(ctx: Context) = android.os.Build.VERSION.SDK_INT < 29 || com.glasslauncher.tv.HomeKeyService.instance != null || android.provider.Settings.canDrawOverlays(ctx)
 
     /**
      * Starts the title in a Nuvio app instead of showing its page, where the app has a way in for that; its page
      * otherwise. The app picks the source itself, by its own settings.
-     * - Nuvio Legacy: nuvio-legacy://play/<type>/<id> (seen on the Streamer: plays at once when it is running; from a
-     *   cold start it stops at its own "Who's watching?" first).
+     * - Nuvio Legacy: [legacyLink]. It plays only a title it has loaded; any other it loads, opens and stops there (its
+     *   docs/deeplink.md). So the title's page is asked for first and Play a moment later: that one waits in the app until the
+     *   title is in. From a cold start it asks "Who's watching?" first, keeps only the newest link, and may stop at the page.
+     *   A series' page is asked for by TMDB's number ([legacyId]), but the app keeps most of them by IMDb's alone: Play by the
+     *   number found nothing and its page opened again (seen on his TV with one never opened there). So Play goes by IMDb's, unless
+     *   the app was closed before: that link alone would look up a film.
      * - Nuvio and the forks built from it: its main screen with launchMode=stream opens the title's sources, where
      *   its own auto-play goes on (read in NuvioMedia/NuvioTV; a film only: an episode needs its own id).
+     * - Stremio Origin: it picks and starts by itself when Glassio asks it as a phone does ([OriginLink]).
      */
     fun play(ctx: Context, target: String, item: HeroItem): Boolean {
+        if (target == "origin" && !Store.PLAY) Search.startId(item)?.let { OriginLink.play(ctx, item, it, null); return true }
+        return numbered(ctx, target, item.type, item.id) { playNow(ctx, target, item) }
+    }
+    private fun playNow(ctx: Context, target: String, item: HeroItem): Boolean {
         val made = runCatching {
         val t = if (item.type.equals("movie", true)) "movie" else "series"
         val id = item.id.trim()
         val pkg = pkgOf(ctx, target)
         val i = when {
-            // (Stremio Origin plays a film with the stream it played last, else its best one; a series opens its page.)
-            target == "origin" && t == "movie" -> Intent(Intent.ACTION_VIEW, Uri.parse("stremioorigin://play/movie/$id/$id")).setPackage(pkg)
-            target == "origin" -> null
-            target == "legacy" -> { NuvioWatch.opened(t, id)
-                Intent(Intent.ACTION_VIEW, Uri.Builder().scheme("nuvio-legacy").authority("play").appendPath(t).appendPath(id).build()).setPackage(pkg) }
+            target == "origin" -> Search.startId(item)?.let { originLink(item, it) }
+            target == "legacy" -> {
+                fun play(by: String) = Intent(Intent.ACTION_VIEW, Uri.parse(legacyLink(t, by, Search.videoId(item)))).setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                val no = legacyId(t, id, tmdbNo[id] ?: 0)
+                legacyPlay?.cancel()
+                if (!startsFromBehind(ctx)) play(no).also { NuvioWatch.opened(t, id) }
+                else {
+                    val app = ctx.applicationContext
+                    legacyPlay = Bg.io("legacy-play") {
+                        val ran = kotlinx.coroutines.CompletableDeferred<Boolean?>()
+                        if (no != id) Bg.io("legacy-ran") { ran.complete(legacyRan(app)) } else ran.complete(null)
+                        kotlinx.coroutines.delay(600)
+                        val by = if (no != id && kotlinx.coroutines.withTimeoutOrNull(900) { ran.await() } == true) id else no
+                        // (Home pressed meanwhile: it doesn't come back over it.)
+                        if (!com.glasslauncher.tv.KeyHub.glassioInFront) runCatching { app.startActivity(play(by)) }.onFailure { Glog.w("Play in Nuvio Legacy", it) }
+                    }
+                    intentFor(ctx, target, t, id)
+                }
+            }
             target != "stremio" && t == "movie" -> (ctx.packageManager.getLeanbackLaunchIntentForPackage(pkg) ?: ctx.packageManager.getLaunchIntentForPackage(pkg))
                 ?.putExtra("launchMode", "stream")?.putExtra("contentId", id)?.putExtra("contentType", t)?.putExtra("videoId", id)?.putExtra("name", item.name)
                 ?.putExtra("poster", item.poster)?.putExtra("backdrop", item.background)?.putExtra("logo", item.logo)
@@ -166,7 +240,8 @@ object NuvioLaunch {
             // Stremio's own link: stremio:///detail/movie/tt0111161 (its page for the title, with your add-ons' streams).
             Uri.parse("stremio:///detail/$t/${id.trim()}/${if (t == "movie") id.trim() else ""}".trimEnd('/'))
         } else if (target == "legacy") {
-            Uri.Builder().scheme("nuvio-legacy").authority("meta").appendPath(t).appendPath(id.trim()).build()
+            // (As it is, not encoded: the app doesn't decode the colon of "tmdb:1396".)
+            Uri.parse("nuvio-legacy://meta/$t/${legacyId(t, id.trim(), tmdbNo[id.trim()] ?: 0)}")
         } else {
             // Official Nuvio TV, Nuvio Arc, Re-Shaped, Nuvio One and Nuvio+IPTV all read nuvio://meta?type=…&id=…
             Uri.Builder().scheme("nuvio").authority("meta")
@@ -178,11 +253,15 @@ object NuvioLaunch {
     /** Where a title in Continue Watching was watched ("Nuvio Legacy", "Nuvio", "Stremio", "Trakt" …), by its key; set by the app. */
     @Volatile var cwSource: (String) -> String? = { null }
 
-    /** The app a Continue Watching title opens in when it should open where it was watched; null: the usual one. */
-    fun sourceTarget(ctx: Context, source: String?): String? = when (source) {
+    /** The Nuvio apps, which all go with the Nuvio account: a fork without a name here last, it may only take the same links. */
+    private val NUVIO = listOf("official", "arc", "reshaped", "one", "iptv", "legacy", "fork")
+    /** The account says a title was watched in one of them, not in which: the one chosen when it is one, else the first that is [here]. */
+    internal fun nuvioApp(chosen: String, here: (String) -> Boolean): String? = (listOf(chosen) + NUVIO).firstOrNull { it in NUVIO && here(it) }
+
+    /** The app a Continue Watching title opens in when it should open where it was watched ([chosen]: *Open titles in*); null: the usual one. */
+    fun sourceTarget(ctx: Context, source: String?, chosen: String): String? = when (source) {
         "Nuvio Legacy" -> "legacy".takeIf { installed(ctx, LEGACY_PKG) }
-        // The Nuvio account: the official app or a fork that syncs with it, then Legacy.
-        "Nuvio" -> listOf("official", "arc", "reshaped", "one", "iptv").firstOrNull { has(ctx, it) } ?: "fork".takeIf { forkPkg(ctx) != null } ?: "legacy".takeIf { has(ctx, it) }
+        "Nuvio" -> nuvioApp(chosen) { has(ctx, it) }
         // (Stremio Origin syncs with the same Stremio account.)
         "Stremio" -> "stremio".takeIf { installed(ctx, STREMIO_PKG) } ?: "origin".takeIf { installed(ctx, ORIGIN_PKG) }
         else -> null  // Trakt, Simkl: no app of their own
@@ -207,13 +286,13 @@ object NuvioLaunch {
             if (s.playJellyfin && item.id.startsWith("tt")) jf.peek(item.id)?.let { if (Jellyfin.open(ctx, it.id)) return }
         }
         // A title only a Jellyfin server knows can't open anywhere else.
-        if (item.id.startsWith("jf:")) { Toast.makeText(ctx, I18n.tr("Install the Jellyfin app and sign in to open this title"), Toast.LENGTH_LONG).show(); return }
+        if (item.id.startsWith("jf:")) { com.glasslauncher.tv.Notice.toast(ctx, I18n.tr("Install the Jellyfin app and sign in to open this title")); return }
         openRest(ctx, s, http, item)
     }
 
     private fun openRest(ctx: Context, s: Settings, http: Http, item: HeroItem) {
         // Continue Watching (Settings → Continue Watching → Open where it was watched): that app.
-        val own = if (s.cwOpenSource) sourceTarget(ctx, cwSource(item.key)) else null
+        val own = if (s.cwOpenSource) sourceTarget(ctx, cwSource(item.key), s.nuvioTarget) else null
         // Settings → Carousel → Play opens the streaming app: the title's page in Netflix, Apple TV… when one of the
         // installed apps has it; anything else opens as before.
         if (own == null && s.playInApp) PlatformLinks.openOr(ctx, s, item) { openUsual(ctx, s, http, item, null) }
@@ -221,19 +300,28 @@ object NuvioLaunch {
     }
 
     private fun openUsual(ctx: Context, s: Settings, http: Http, item: HeroItem, own: String?) {
+        val target = own ?: resolve(ctx, s)
         try {
-            ctx.startActivity(if (own != null) intentFor(ctx, own, item.type, item.id) else intent(ctx, s, item.type, item.id))
+            val does = s.playDoes
+            // (A title in progress in a Nuvio app goes on there.)
+            if (does == "choose" && (own == null || own == "stremio" || own == "origin") && BestSource.choose(ctx, item)) return
+            if (does == "page" || !(if (does == "app") play(ctx, target, item) else BestSource.start(ctx, s, item, target)))
+                numbered(ctx, target, item.type, item.id) { ctx.startActivity(intentFor(ctx, target, item.type, item.id)); true }
         } catch (e: Exception) {
             Glog.w("Open ${item.type} ${item.id} in ${packageName(ctx, s)}", e)
-            Toast.makeText(ctx, com.glasslauncher.tv.data.I18n.tr("${NAMES[resolve(ctx, s)]} is not installed or can't open this title") + " · Settings → Accounts & profiles → Open titles in", Toast.LENGTH_LONG).show()
+            com.glasslauncher.tv.Notice.toast(ctx, I18n.say("{n} is not installed or can't open this title", NAMES[resolve(ctx, s)].orEmpty()) + " · " + I18n.tr("Settings → Accounts & profiles → Open titles in"))
             return
         }
+        launched(s, http, item, pkgOf(ctx, target))
+    }
+    /** Home Assistant's webhook is told that a title was started, and in which app. */
+    fun launched(s: Settings, http: Http, item: HeroItem, app: String) {
         if (s.haOnLaunch && s.haWebhook.startsWith("http")) {
             Bg.io("ha-hook") {
                 runCatching {
                     http.post(s.haWebhook, JSONObject()
                         .put("event", "launch").put("title", item.name).put("type", item.type)
-                        .put("id", item.id).put("app", packageName(ctx, s)))
+                        .put("id", item.id).put("app", app))
                 }.onFailure { Glog.w("Home Assistant webhook", it) }
             }
         }

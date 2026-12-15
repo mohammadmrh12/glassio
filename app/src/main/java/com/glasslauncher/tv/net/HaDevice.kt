@@ -95,7 +95,7 @@ object HaDevice {
         if (code !in 200..299 || hook.isBlank()) { status = "Home Assistant refused the registration (HTTP $code)"; Glog.w("Home Assistant: registration refused (HTTP $code)"); return false }
         sp(app).edit().putString("webhook", hook).putString("at", HaHome.url(app)).putString("name", name).putBoolean("sensors", false).apply()
         lastSent = ""
-        status = "In Home Assistant as $name"
+        status = com.glasslauncher.tv.data.I18n.say("In Home Assistant as {n}", name)
         Glog.i("Home Assistant: this TV is registered as a device")
         return true
     }
@@ -166,7 +166,7 @@ object HaDevice {
                         val r = hook(app, "update_sensor_states", arr)
                         // (Deleted in Home Assistant: registered again at the next tick.)
                         if (r?.first == 410) { forget(app); Glog.i("Home Assistant: the device was removed there, registering again") }
-                        else if (r != null && r.first in 200..299) { lastSent = sig; lastAt = now; status = "In Home Assistant as " + HaHome.tvName(app) }
+                        else if (r != null && r.first in 200..299) { lastSent = sig; lastAt = now; status = com.glasslauncher.tv.data.I18n.say("In Home Assistant as {n}", HaHome.tvName(app)) }
                     }
                 }
                 if (st.haLive) live(app)

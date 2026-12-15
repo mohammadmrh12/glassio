@@ -51,10 +51,10 @@ object RemoteMap {
 
     /** What the button does, in words. */
     fun describe(m: Map): String = when {
-        m.action.startsWith("app:") -> "Opens " + m.label.ifBlank { m.action.removePrefix("app:") }
+        m.action.startsWith("app:") -> I18n.say("Opens {n}", m.label.ifBlank { m.action.removePrefix("app:") })
         m.action == "glassio" -> "Opens Glassio"
         m.action.startsWith("ha:") -> "Home Assistant: " + m.label.ifBlank { m.action.removePrefix("ha:") }
-        m.action.startsWith("hue:") -> "Turns the ${m.label.ifBlank { "Hue" }} lights off and on"
+        m.action.startsWith("hue:") -> I18n.say("Turns the {n} lights off and on", m.label.ifBlank { "Hue" })
         m.action == "folder" -> "Opens the Apps folder"
         m.action == "recents" -> "Opens the recent apps"
         m.action == "search" -> "Opens the search"
@@ -68,7 +68,7 @@ object RemoteMap {
         m.action == "corner" -> "Shows the corner camera"
         m.action == "shuffle" -> "Shuffles the carousel"
         m.action == "inputs" || m.action == "app:" + Inputs.DOCK_PKG -> "Shows the TV inputs"
-        m.action.startsWith("input:") -> "Switches to " + m.label.ifBlank { "the input" }
+        m.action.startsWith("input:") -> I18n.say("Switches to {n}", m.label.ifBlank { I18n.tr("the input") })
         else -> m.action
     }
 
@@ -93,7 +93,7 @@ object RemoteMap {
                         val i = (pm.getLeanbackLaunchIntentForPackage(pkg) ?: pm.getLaunchIntentForPackage(pkg))
                             ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
                         if (i != null) app.startActivity(i)
-                        else android.widget.Toast.makeText(app, com.glasslauncher.tv.data.I18n.tr("${m.label.ifBlank { pkg }} isn't installed"), android.widget.Toast.LENGTH_SHORT).show()
+                        else com.glasslauncher.tv.Notice.toast(app, com.glasslauncher.tv.data.I18n.tr("${m.label.ifBlank { pkg }} isn't installed"), long = false)
                     }
                 }
                 // On the home screen the button opens the folder and closes it again; elsewhere it opens Glassio on it.
@@ -108,7 +108,7 @@ object RemoteMap {
                     // (As it is now: a toggle from an old state would go the wrong way.)
                     if (net.ready(app) && net.readNow(app, id) == null) toastMain(app, "Home Assistant didn't answer")
                     // (Shown as it is: a device's name isn't Glassio's own word.)
-                    else android.os.Handler(android.os.Looper.getMainLooper()).post { net.primary(app, id)?.let { android.widget.Toast.makeText(app, it, android.widget.Toast.LENGTH_SHORT).show() } }
+                    else android.os.Handler(android.os.Looper.getMainLooper()).post { net.primary(app, id)?.let { com.glasslauncher.tv.Notice.toast(app, it, long = false) } }
                 }
                 a == "recents" && com.glasslauncher.tv.RecentsActivity.showing?.isFinishing == false ->
                     com.glasslauncher.tv.RecentsActivity.showing?.let { r -> r.runOnUiThread { r.close() } }
@@ -139,15 +139,15 @@ object RemoteMap {
                 // Sleep timer: each press the next time (15 min … 2 h), then off; a note says which.
                 a == "sleep" -> android.os.Handler(android.os.Looper.getMainLooper()).post {
                     val n = SleepTimer.next(app)
-                    android.widget.Toast.makeText(app, I18n.tr("Sleep timer") + ": " + (if (n == 0) I18n.tr("Off") else "$n min"), android.widget.Toast.LENGTH_SHORT).show()
+                    com.glasslauncher.tv.Notice.toast(app, I18n.tr("Sleep timer") + ": " + I18n.tr(if (n == 0) "Off" else "$n min"), long = false)
                 }
                 a == "cameras" -> com.glasslauncher.tv.MultiHost.toggle(bottom = false, full = true)
-                    ?: android.widget.Toast.makeText(app, com.glasslauncher.tv.data.I18n.tr("The cameras page needs the Home button service: Glassio settings → System"), android.widget.Toast.LENGTH_LONG).show()
+                    ?: com.glasslauncher.tv.Notice.toast(app, com.glasslauncher.tv.data.I18n.tr("The cameras page needs the Home button service: Glassio settings → System"))
                 // Glassio's own three buttons as jobs too, so they can sit on a double press or a hold (#30): until now
                 // they were buttons of their own (Shuffle / Multi-view / Corner camera button), single press only.
                 a == "multiview" -> com.glasslauncher.tv.MultiHost.toggle(bottom = false)
                 a == "corner" -> com.glasslauncher.tv.HomeKeyService.instance?.toggleCorner()
-                    ?: android.widget.Toast.makeText(app, com.glasslauncher.tv.data.I18n.tr("The corner camera needs the Home button service: Glassio settings → System"), android.widget.Toast.LENGTH_LONG).show()
+                    ?: com.glasslauncher.tv.Notice.toast(app, com.glasslauncher.tv.data.I18n.tr("The corner camera needs the Home button service: Glassio settings → System"))
                 a == "shuffle" -> if (com.glasslauncher.tv.KeyHub.homeInFront) app.shuffleRev.intValue++
             }
         }.onFailure { Glog.w("Remote button ${m.code}", it) }
@@ -167,7 +167,7 @@ object RemoteMap {
             val r = LocalShell.run(app, "am force-stop $pkg")
             android.os.Handler(android.os.Looper.getMainLooper()).post { glass(app) {} }
             val name = runCatching { app.packageManager.getApplicationLabel(app.packageManager.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg)
-            toastMain(app, if (r.isSuccess) "Closed $name" else "Couldn't close $name")
+            toastMain(app, I18n.say(if (r.isSuccess) "Closed {n}" else "Couldn't close {n}", name))
         }
     }
 
@@ -175,7 +175,7 @@ object RemoteMap {
     private fun hueToggle(app: GlassApp, group: String, label: String) {
         val st = app.settings
         if (st.hueIp.isBlank() || st.hueUser.isBlank()) {
-            android.widget.Toast.makeText(app, com.glasslauncher.tv.data.I18n.tr("Connect your Hue Bridge first: Glassio settings → Hue lights"), android.widget.Toast.LENGTH_SHORT).show(); return
+            com.glasslauncher.tv.Notice.toast(app, com.glasslauncher.tv.data.I18n.tr("Connect your Hue Bridge first: Settings → Smart home → Hue Sync"), long = false); return
         }
         Bg.io("glass-hue-key") {
             // Turned off by this button last time: on again (all of them). Asking the bridge whether any light was on
@@ -191,7 +191,7 @@ object RemoteMap {
                 // (Only this room leaves the colours: the others go on.)
                 HueSync.heldOff += group
                 Hue.groupOn(st.hueIp, st.hueUser, group, false)
-                toastMain(app, label.ifBlank { "Hue" } + " lights off")
+                toastMain(app, I18n.say("{n} lights off", label.ifBlank { "Hue" }))
             } else {
                 HueSync.heldOff -= group
                 // On again exactly as they were before (each light's brightness and colour): turned on as a group
@@ -201,13 +201,13 @@ object RemoteMap {
                 else Hue.groupOn(st.hueIp, st.hueUser, group, true)
                 // (The screen's colours again only when they were following it before the lights went off.)
                 if (com.glasslauncher.tv.KeyHub.homeInFront && before?.second != false) HueSync.resume()
-                toastMain(app, label.ifBlank { "Hue" } + " lights on")
+                toastMain(app, I18n.say("{n} lights on", label.ifBlank { "Hue" }))
             }
         }
     }
 
     private fun toastMain(app: GlassApp, text: String) = android.os.Handler(android.os.Looper.getMainLooper()).post {
-        android.widget.Toast.makeText(app, I18n.tr(text), android.widget.Toast.LENGTH_SHORT).show()
+        com.glasslauncher.tv.Notice.toast(app, I18n.tr(text), long = false)
     }
 
     private fun glass(app: GlassApp, extra: (Intent) -> Unit) {

@@ -1,11 +1,19 @@
+Left out, no right answer from them: {n}	Dışarıda bırakıldı, doğru yanıt vermediler: {n}
+That profile uses the main profile's add-ons: a switch in Nuvio	Bu profil ana profilin eklentilerini kullanır: Nuvio'da bir anahtar
+That profile uses the main profile's plugins: a switch in Nuvio	Bu profil ana profilin Nuvio eklentilerini kullanır: Nuvio'da bir anahtar
 1080p H.264 (plays everywhere)	1080p H.264 (her yerde oynar)
 Aerial	Havadan görüntü
 Apple aerial	Apple havadan görüntü
+Clouds	Bulutlar
+Fireplace	Şömine
 My video	Videom
 night city	gece şehri
+Night city	Gece şehri
 night sky	gece gökyüzü
 Pexels video	Pexels videosu
 Pixabay video	Pixabay videosu
+Underwater	Su altı
+Waterfall	Şelale
 Done in part:	Kısmen yapıldı:
 Glassio couldn't do that	Glassio bunu yapamadı
 The board is full: take a widget off first	Pano dolu: önce bir widget kaldırın
@@ -21,6 +29,8 @@ Code saved	Kod kaydedildi
 Current code	Geçerli kod
 New code · OK saves it	Yeni kod · OK ile kaydet
 Unlock {n}	{n} kilidini aç
+{n} is locked: Glassio asks for the code to open it (code: Settings → System)	{n} kilitlendi: Glassio açmak için kodu sorar (kod: Ayarlar → Sistem)
+{n} unlocked	{n} kilidi açıldı
 Already signing an app in	Zaten bir uygulamada oturum açılıyor
 Not installed	Yüklü değil
 Nuvio couldn't be reached	Nuvio'ya ulaşılamadı
@@ -54,6 +64,36 @@ Moves: every setting (theme, dock order and hidden apps, icon pack, channels, mu
 Not a Glassio backup	Glassio yedeği değil
 Restoring replaces everything on this TV (nothing is merged). Both TVs then share the same sign-ins: a service may sign one of them out (sign in again there if it does). A remote's button mapping may need setting again for another remote. Keep the file private: it holds your sign-ins.	Geri yükleme bu TV'deki her şeyin yerini alır (hiçbir şey birleştirilmez). Ardından iki TV aynı girişleri paylaşır: bir hizmet birinin oturumunu kapatabilir (kapatırsa orada yeniden giriş yap). Kumanda tuş eşlemesinin başka bir kumanda için yeniden ayarlanması gerekebilir. Dosyayı gizli tut: girişlerini içerir.
 No backup on the TV yet	TV'de henüz yedek yok
+Minimal	Minimalist
+Add-on	Eklenti
+Badge look	Rozet görünümü
+Beside the platforms	Platformların yanında
+Black	Siyah
+Capsule	Kapsül
+Codec (HEVC, AV1)	Kodek (HEVC, AV1)
+Colours	Renkli
+From a link…	Bir bağlantıdan…
+Glass	Cam
+HDR and Dolby Vision	HDR ve Dolby Vision
+Opens its page	Sayfasını açar
+Outline	Çerçeve
+Plain text	Düz yazı
+Resolution	Çözünürlük
+Right above Play	Oynat düğmesinin hemen üstünde
+Rounded	Yuvarlatılmış
+See-through	Saydam
+See-through has no plate behind the words	Saydam görünümde yazının arkasında zemin yoktur
+Size	Boyut
+Sound (Atmos, DTS:X)	Ses (Atmos, DTS:X)
+Square	Kare
+Starts the app's own pick	Uygulamanın kendi seçtiğini başlatır
+Under the year and genre	Yıl ve türün altında
+Use an https:// link	https:// ile başlayan bir bağlantı kullanın
+White	Beyaz
+You choose the source	Kaynağı sen seçersin
+No source fits: opening its page in {n}	Uygun kaynak yok: sayfası açılıyor ({n})
+None of your add-ons gives sources	Eklentilerinden hiçbiri kaynak vermiyor
+The add-ons didn't answer	Eklentiler yanıt vermedi
 Bluetooth isn't on	Bluetooth açık değil
 Needs TV access (ADB): Glassio settings → System	TV erişimi (ADB) gerekir: Glassio ayarları → Sistem
 Can't reach	Ulaşılamıyor
@@ -81,6 +121,8 @@ Allow access to all device logs?	Tüm cihaz günlüklerine erişime izin verilsi
 Allow USB debugging	USB hata ayıklamaya izin ver
 Go to … and enter CODE	… adresine git ve KODU gir
 Trakt connected	Trakt bağlandı
+Trakt connected as {n}	Trakt {n} olarak bağlandı
+Trakt: {n}. Try again	Trakt: {n}. Yeniden deneyin
 A copy of the background video never came back	Arka plan videosunun bir kopyası hiç geri gelmedi
 glass copies of the video	videonun cam kopyaları
 YouTube doesn't give this video to other apps (videos made for children are like that)	YouTube bu videoyu başka uygulamalara vermiyor (çocuklar için yapılmış videolar böyledir)
@@ -177,12 +219,11 @@ Works out personalised ads on the TV	Kişiselleştirilmiş reklamları TV'de bel
 Xiaomi analytics	Xiaomi analizleri
 Home button service	Home tuşu hizmeti
 TV access	TV erişimi
-(TV access)	(TV erişimi)
 1 row	1 satır
 Always	Her zaman
 and enter	ve gir
 Automatic ·	Otomatik ·
-Button	Tuş
+Button {n}	Tuş {n}
 Cancel	İptal
 Close	Kapat
 Couldn't send it. Check the internet and try again	Gönderilemedi. İnterneti kontrol edip tekrar dene
@@ -190,7 +231,6 @@ Done	Bitti
 e.g. a smaller dock and red glass · living room lights at 30 % · a heist film in space	ör. daha küçük dock ve kırmızı cam · salon ışıkları %30 · uzayda bir soygun filmi
 e.g. calm autumn colours with a big white clock	ör. büyük beyaz saatli sakin sonbahar renkleri
 Get the key	Anahtarı al
-Gift card code	Hediye kartı kodu
 Glassio uses Android's Accessibility API for two things: to notice the buttons of your remote, and to know which app is in front (its name only). That is how the Home button opens Glassio instead of the TV's own home screen, the remote buttons you choose do what you set, Recent apps lists the apps you used, Glassio comes back when you leave an app it opened, it waits while the TV asks you to allow USB debugging, and a camera, the doorbell, your widgets or an alert can show over another app.\n\nThe service does not read what is on the screen, does not read what you type, and collects or shares nothing: what it notices stays on this TV. It only works after you turn it on yourself in the TV's Accessibility settings, and you can turn it off there at any time.	Glassio, Android'in Erişilebilirlik API'sini iki şey için kullanır: kumandanızın tuşlarını fark etmek ve hangi uygulamanın önde olduğunu bilmek (yalnızca adı). Böylece Home tuşu TV'nin kendi ana ekranı yerine Glassio'yu açar, seçtiğiniz kumanda tuşları ayarladığınız işi yapar, Son uygulamalar kullandığınız uygulamaları listeler, Glassio açtığı bir uygulamadan çıktığınızda geri gelir, TV sizden USB hata ayıklamaya izin vermenizi isterken bekler ve bir kamera, kapı zili, widget'larınız ya da bir uyarı başka bir uygulamanın üstünde görünebilir.\n\nHizmet ekranda olanı okumaz, yazdıklarınızı okumaz, hiçbir şey toplamaz ya da paylaşmaz: fark ettikleri bu TV'de kalır. Yalnızca TV'nin Erişilebilirlik ayarlarında kendiniz açtıktan sonra çalışır ve istediğiniz zaman oradan kapatabilirsiniz.
 Glassio uses the AccessibilityService API	Glassio, AccessibilityService API'yi kullanır
 In the carousel's place	Karusel yerine
@@ -202,7 +242,7 @@ Its rows	Satırları
 Make it	Oluştur
 Never	Asla
 New question	Yeni soru
-No catalogs yet: add an add-on in Settings → Catalogs	Henüz katalog yok: Ayarlar → Kataloglar'dan bir eklenti ekle
+No catalogs yet: add an add-on in Settings → Catalogs & add-ons	Henüz katalog yok: Ayarlar → Katalog ve eklentiler bölümünden bir eklenti ekle
 Not now	Şimdi değil
 Not set	Ayarlanmadı
 Nothing	Hiçbiri
@@ -239,11 +279,9 @@ Type the code first	Önce kodu yaz
 Undo	Geri al
 Up: read it all	Yukarı: hepsini oku
 Wi-Fi for guests	Misafirler için Wi-Fi
-With a PlayStation gift card (PSN, US store). Type its 12-character code: it goes straight to me, nobody else sees it. Thank you!	PlayStation hediye kartıyla (PSN, ABD mağazası). 12 karakterlik kodu yaz: doğrudan bana ulaşır, kimse görmez. Teşekkürler!
 Your name or a message (optional)	Adın ya da bir mesaj (isteğe bağlı)
 ▲ ▼ move it · OK puts it down	▲ ▼ taşı · OK bırakır
 Apps	Uygulamalar
-Black	Siyah
 black on white	beyaz üstüne siyah
 Blue	Mavi
 Brown	Kahverengi
@@ -264,7 +302,6 @@ Purple	Mor
 Rose	Gül
 Sky	Gök mavisi
 Teal	Camgöbeği
-White	Beyaz
 With the picture behind	Arkadaki resimle
 With the theme	Temayla
 Yellow	Sarı
@@ -282,42 +319,28 @@ Play / Pause	Oynat / Duraklat
 Power	Güç
 Volume down	Sesi kıs
 Volume up	Sesi aç
-In Home Assistant as	Home Assistant'taki adı
+In Home Assistant as {n}	Home Assistant'ta {n} adıyla
 Not registered	Kayıtlı değil
-Playing	Oynatılıyor
 Screen	Ekran
 Above the horizon	Ufkun üstünde
-Add the Home Assistant link and token first: Settings → Smart home → Doorbell → Home Assistant link	Önce Home Assistant bağlantısını ve belirtecini ekleyin: Ayarlar → Akıllı ev → Kapı zili → Home Assistant bağlantısı
 Alarms	Alarmlar
-At home	Evde
 Automations	Otomasyonlar
-Away	Dışarıda
 Below the horizon	Ufkun altında
 Choices	Seçimler
 Climate	İklimlendirme
-Closed	Kapalı
-Closing	Kapanıyor
 Connecting again…	Yeniden bağlanıyor…
 Covers & blinds	Panjurlar ve perdeler
-Detected	Algılandı
-Disconnected	Bağlantı kesildi
 Events	Olaylar
 Fans	Vantilatörler
-Front door	Ön kapı
-Going back	Geri dönüyor
 Humidifiers	Nemlendiriciler
-Idle	Boşta
-Locked	Kilitli
-Locking	Kilitleniyor
+Link Home Assistant first (Settings → Smart home)	Önce Home Assistant'ı eşle (Ayarlar → Akıllı ev)
 Locks	Kilitler
 Media players	Medya oynatıcılar
-Motion	Hareket
 No lights in this room	Bu odada ışık yok
 Not available	Kullanılamıyor
 Not connected	Bağlı değil
 Numbers	Sayılar
 OK runs it	OK çalıştırır
-Opening	Açılıyor
 People	Kişiler
 Scripts	Senaryolar
 Sensors	Sensörler
@@ -327,20 +350,19 @@ Still reading the room	Oda hâlâ okunuyor
 Switches	Anahtarlar
 That isn't a Home Assistant link	Bu bir Home Assistant bağlantısı değil
 Toggles	Geçiş anahtarları
-Unlocked	Kilit açık
-Unlocking	Kilit açılıyor
 Unlocking asks first: hold OK on its widget, or use its options	Kilidi açmadan önce sorulur: widget'ında OK'i basılı tutun veya seçeneklerini kullanın
 Vacuums	Süpürgeler
 Valves	Vanalar
 Water heaters	Su ısıtıcıları
 Wrong token	Yanlış belirteç
+Found {n}: scan the code with your phone and sign in	{n} bulundu: kodu telefonunuzla tarayın ve giriş yapın
 Glassio is linked	Glassio eşlendi
 Home Assistant refused the session	Home Assistant oturumu reddetti
 Linking…	Eşleniyor…
 Looking for Home Assistant on your network…	Ağınızda Home Assistant aranıyor…
-Not linked:	Eşlenmedi:
 Scan the code with your phone and sign in to Home Assistant	Kodu telefonunuzla tarayın ve Home Assistant'ta oturum açın
 Scan the code with your phone: it will ask for Home Assistant's address, then to sign in	Kodu telefonunuzla tarayın: Home Assistant'ın adresini, ardından oturum açmanızı ister
+Scan the TV's code again	TV'deki kodu tekrar tara
 Sign in to Home Assistant on your phone…	Telefonunuzda Home Assistant'ta oturum açın…
 This code has expired	Bu kodun süresi doldu
 Where is Home Assistant?	Home Assistant nerede?
@@ -359,6 +381,7 @@ Back to normal after safe mode	Güvenli moddan sonra normale dönüldü
 Background work	Arka plan işleri
 Caches emptied	Önbellekler boşaltıldı
 Connect again	Yeniden bağlan
+Custom with large caches	Özel, büyük önbelleklerle
 Developer options or USB debugging are off on the TV	TV'de Geliştirici seçenekleri ya da USB hata ayıklama kapalı
 Empty Glassio's caches	Glassio'nun önbelleklerini boşalt
 Frames while moving, by screen:	Hareket sırasındaki kareler, ekrana göre:
@@ -371,6 +394,7 @@ GPU hang	GPU takılması
 Its page is up	Sayfası açık
 Its page should always be up and isn't	Sayfası hep açık olmalı ama değil
 Make Glassio the home app	Glassio'yu ana uygulama yap
+More pictures kept ready than it can hold, and Glassio may stop answering	Taşıyabileceğinden fazla resim hazır tutuluyor; Glassio yanıt vermeyebilir
 Never used yet	Henüz hiç kullanılmadı
 No errors	Hata yok
 No network	Ağ yok
@@ -380,6 +404,7 @@ Notification access (music)	Bildirim erişimi (müzik)
 Off: Home opens the TV's own home. Turn it on in Settings → System if you want it	Kapalı: Home TV'nin kendi ana ekranını açar. İstersen Ayarlar → Sistem'den aç
 On and running	Açık ve çalışıyor
 Open the TV's page	TV'nin sayfasını aç
+Performance is on {n}	Performans: {n}
 Recent apps, the TV's inputs, buttons the TV keeps for itself, Close the app in front, CPU in the menu, starting Glassio's own compile	Son uygulamalar, TV girişleri, TV'nin kendine ayırdığı tuşlar, Öndeki uygulamayı kapat, menüde CPU, Glassio'nun kendi derlemesini başlatma
 Recommended for this TV is on	Bu TV için önerilen açık
 Safe mode: Glassio closed twice right after starting	Güvenli mod: Glassio başladıktan hemen sonra iki kez kapandı
@@ -398,6 +423,8 @@ The TV is low on memory	TV'nin belleği az
 The TV's graphics stalled over the video: the glass over it is now See-through (Settings → Background & screensaver → Glass over the video)	TV'nin grafikleri videonun üstünde takıldı: üstündeki cam artık Şeffaf (Ayarlar → Arka plan ve ekran koruyucu → Videonun üstündeki cam)
 The TV's graphics stalled over the video: the glass over it is now See-through (Settings → System → Health)	TV'nin grafikleri videonun üstünde takıldı: üstündeki cam artık Şeffaf (Ayarlar → Sistem → Sağlık)
 The TV's page is open	TV'nin sayfası açık
+The videos are 4K	Videolar 4K
+This TV has {n} of memory	Bu TV'nin belleği {n}
 TV access works	TV erişimi çalışıyor
 TV's screensaver	TV'nin ekran koruyucusu
 Undone:	Geri alındı:
@@ -415,22 +442,20 @@ Music apps	Müzik uygulamaları
 Next up	Sıradaki
 No music app on this TV	Bu TV'de müzik uygulaması yok
 No other pictures for {n} (add a TMDB token for more)	{n} için başka resim yok (daha fazlası için TMDB belirteci ekle)
-No photo on screen yet	Ekranda henüz fotoğraf yok
 No trailer for {n}	{n} için fragman yok
 One moment: the title is still being looked up	Bir dakika: içerik hâlâ aranıyor
 Open Catalogs	Katalogları aç
 Open Settings → Catalogs & add-ons to connect Nuvio and fill the carousel.	Nuvio'yu bağlamak ve karuseli doldurmak için Ayarlar → Katalog ve eklentiler'i aç.
 Play	Oynat
 Series	Dizi
+Sources	Kaynaklar
 Stop trailer	Fragmanı durdur
-Taken out of your favourite photos	Favori fotoğraflarınızdan çıkarıldı
 This plugin has no settings screen	Bu eklentinin ayar ekranı yok
 Trailer	Fragman
 Watched	İzlendi
 Watching	İzleniyor
 {n}  (Settings → Carousel → Hidden titles)	{n}  (Ayarlar → Karusel → Gizli yapımlar)
 {n} Seasons	{n} Sezon
-Add a camera first: Glassio settings → Cameras	Önce bir kamera ekle: Glassio ayarları → Kameralar
 Don't show it again	Bir daha gösterme
 Keep this video	Bu videoyu kilitle
 Loop this video	Bu videoyu döngüye al
@@ -480,6 +505,9 @@ No music app on this TV (Spotify, SoundCloud, Apple Music…)	Bu TV'de müzik uy
 OK plays where {n} left off	OK, {n} uygulamasının kaldığı yerden çalar
 Paused  ·	Duraklatıldı  ·
 Playing  ·	Çalıyor  ·
+Can't reach the server	Sunucuya ulaşılamıyor
+No answer from the server	Sunucudan yanıt yok
+The answer couldn't be read	Yanıt okunamadı
 Along the strip (left → top → right)	Şerit boyunca (sol → üst → sağ)
 Centre	Orta
 Its place in the entertainment area, else one of the picture's colours	Eğlence alanındaki yeri, yoksa resmin renklerinden biri
@@ -522,6 +550,9 @@ Suggested	Önerilen
 This pack has no icons.	Bu pakette simge yok.
 Up to date	Güncel
 Update	Güncelle
+{n} installed: pick it on the left	{n} yüklendi: soldan seçin
+{n} is up to date	{n} güncel
+{n} updated	{n} güncellendi
 Image is too large	Resim çok büyük
 The file is not a valid image	Dosya geçerli bir resim değil
 No picture on this input yet	Bu girişte henüz görüntü yok
@@ -543,8 +574,11 @@ Retro pixels	Retro pikseller
 retro, CRT TV, 3D flips	retro, tüplü TV, 3D çevirmeler
 Slow	Yavaş
 Zoom in	Yakınlaştır
+Nuvio connected as {n}	Nuvio {n} olarak bağlandı
+Nuvio: {n}. Try again	Nuvio: {n}. Yeniden deneyin
 Ask before removing	Kaldırmadan önce sor
 Continue Watching	İzlemeye devam
+It stays on Simkl: its rating there would be deleted with it	Simkl'de kalıyor: oradaki puanı da onunla birlikte silinirdi
 Jellyfin · Favourites	Jellyfin · Favoriler
 Library	Kitaplık
 Nothing here yet. On the home screen, press + next to Play to save a title.	Burada henüz bir şey yok. Ana ekranda bir yapımı kaydetmek için Oynat'ın yanındaki + tuşuna bas.
@@ -557,12 +591,14 @@ Open in {n}	{n} uygulamasında aç
 Remove	Kaldır
 Remove “{n}”?	“{n}” kaldırılsın mı?
 Removed from Continue Watching	İzlemeye devam'dan kaldırıldı
+Removed from Continue Watching and {n}	İzlemeye devam'dan ve {n} hesabından kaldırıldı
 Removed from Jellyfin's favourites	Jellyfin favorilerinden kaldırıldı
 Removed from Simkl	Simkl'den kaldırıldı
 Removed from the Trakt watchlist	Trakt izleme listesinden kaldırıldı
 Removed from your Nuvio library	Nuvio kitaplığından kaldırıldı
 Save to the Library	Kitaplık'a kaydet
 Saved	Kaydedildi
+Saved titles	Kaydedilenler
 Simkl · Plan to watch	Simkl · İzlenecekler
 Trakt watchlist	Trakt izleme listesi
 Allow USB debugging?	USB hata ayıklamaya izin verilsin mi?
@@ -578,6 +614,7 @@ Egypt	Mısır
 England	İngiltere
 France	Fransa
 Germany	Almanya
+Goal! {n}	Gol! {n}
 Half-time	Devre arası
 Indian Premier League (cricket)	Indian Premier League (kriket)
 Iraq	Irak
@@ -594,9 +631,12 @@ Test Player	Deneme Oyuncusu
 The match services didn't answer	Maç hizmetleri yanıt vermedi
 Turkey	Türkiye
 World	Dünya
+Back: done	Back: bitti
 Can't reach this camera's controls (ONVIF)	Bu kameranın kontrollerine ulaşılamıyor (ONVIF)
+Checking the camera's controls…	Kameranın kontrolleri denetleniyor…
 No sound · hold OK: move it	Ses yok · OK'a basılı tut: hareket ettir
-PTZ · checking the camera…	PTZ · kamera denetleniyor…
+OK: move	OK: hareket
+OK: zoom	OK: yakınlaştırma
 doesn't play	oynatmıyor
 has no session	oturumu yok
 Looking for the lyrics…	Şarkı sözleri aranıyor…
@@ -609,7 +649,6 @@ the letters dance while the name moves	ad kayarken harfler titriyor
 This song again	Bu şarkı tekrar
 to its own receiver	kendi alıcısına
 Home Assistant has no such media folder	Home Assistant'ta böyle bir medya klasörü yok
-Link Home Assistant first (Settings → Smart home)	Önce Home Assistant'ı eşle (Ayarlar → Akıllı ev)
 No network folder yet: add one under Background & screensaver → Network folders	Henüz ağ klasörü yok: Arka plan ve ekran koruyucu → Ağ klasörleri altından bir tane ekle
 The folder's address must start with http	Klasörün adresi http ile başlamalı
 Business	İş dünyası
@@ -624,8 +663,8 @@ OK stops it	OK durdurur
 Door	Kapı
 Doorbell from Home Assistant	Home Assistant'tan kapı zili
 Add the server's anon key (Supabase → Project Settings → API)	Sunucunun anon anahtarını ekle (Supabase → Project Settings → API)
-Nuvio can't empty the whole list	Nuvio listenin tamamını boşaltamaz
 The code expired	Kodun süresi doldu
+The code was cancelled	Kod iptal edildi
 This server has no TV sign-in page: sign in with email instead	Bu sunucunun TV giriş sayfası yok: bunun yerine e-postayla giriş yap
 Install the Jellyfin app and sign in to open this title	Bu yapımı açmak için Jellyfin uygulamasını yükle ve giriş yap
 Nuvio (official)	Nuvio (resmi)
@@ -643,13 +682,17 @@ High	Yüksek
 Add-ons & catalogs	Eklentiler ve kataloglar
 App lock & code	Uygulama kilidi ve kod
 Cameras & doorbell	Kameralar ve kapı zili
+Can't reach {n}	Ulaşılamıyor: {n}
+Can't reach {n} (asleep or off the network)	Ulaşılamıyor: {n} (uykuda ya da ağda değil)
 Can't reach…	Ulaşılamıyor…
+Changes waiting on {n}	Değişiklikler {n} üzerinde bekliyor
 Channels & music	Kanallar ve müzik
 Home screen & carousel	Ana ekran ve karusel
 Hue bridge	Hue köprüsü
 Keys: TMDB, Unsplash, Home Assistant	Anahtarlar: TMDB, Unsplash, Home Assistant
 Library & likes	Kitaplık ve beğeniler
 Look & theme	Görünüm ve tema
+The main TV	Ana TV
 Wrong or expired code	Kod yanlış ya da süresi dolmuş
 Stops when you leave	Çıktığında durur
 A .ttf or .otf file, used for all of Glassio's writing	Glassio'nun tüm yazıları için bir .ttf veya .otf dosyası
@@ -664,24 +707,31 @@ Address	Adres
 Address by name	Adla erişim
 Addresses, names, links and keys were removed. It becomes a public issue.	Adresler, adlar, bağlantılar ve anahtarlar kaldırıldı. Herkese açık bir kayıt olur.
 All the videos (the collections and your videos), only your videos, or one video on a loop	Tüm videolar (koleksiyonlar ve videolarınız), yalnızca videolarınız veya döngüde tek bir video
+Allow Glassio	Glassio'ya izin ver
 An mp4	Bir mp4
 An mp4, or a YouTube video or playlist	Bir mp4 veya bir YouTube videosu ya da oynatma listesi
 An rtsp:// or http(s):// stream	Bir rtsp:// veya http(s):// yayını
 Anon (public) key	Anon (herkese açık) anahtar
 Another TV: download the backup here, open this page on the other TV and restore it there.	Başka bir TV: yedeği buradan indirin, bu sayfayı diğer TV'de açın ve orada geri yükleyin.
+Approve it there, then come back to this page	Orada onaylayın, sonra bu sayfaya dönün
+Ask the TV	TV'ye sor
 Backup	Yedek
 Bitcoin in dollars and its change today	Dolar cinsinden Bitcoin ve bugünkü değişimi
 Called when you open an app	Bir uygulamayı açtığınızda çağrılır
 Cannot reach the TV	TV'ye ulaşılamıyor
 Cannot reach the TV. Is the page still open there?	TV'ye ulaşılamıyor. Sayfa orada hâlâ açık mı?
 Catalogs, Library and Continue Watching	Kataloglar, Kitaplık ve İzlemeye devam
+Choose as many as you like: the screensaver then shows them one after another	İstediğiniz kadar seçin: ekran koruyucu bunları art arda gösterir
 Client ID	İstemci kimliği
 Copy it to send this look to someone; paste one to use theirs (the look here is replaced)	Bu görünümü birine göndermek için kopyalayın; onunkini kullanmak için bir kod yapıştırın (buradaki görünüm değiştirilir)
 Copy the code below to share. To use another, replace it and save.	Paylaşmak için aşağıdaki kodu kopyalayın. Başkasını kullanmak için onunla değiştirip kaydedin.
 Delete from the TV	TV'den sil
+Developer options	Geliştirici seçenekleri
+Done. Look at your TV	Bitti. TV'nize bakın
 Doorbell words	Kapı zili sözleri
 Download a backup	Yedek indir
 Downloading {n}…	{n} indiriliyor…
+Downloads for five seconds	Beş saniye indirir
 Each app's icon, and whether it shows in the dock	Her uygulamanın simgesi ve dock'ta görünüp görünmediği
 Email	E-posta
 Empty address: the official server. The anon key is in Supabase → Project Settings → API. Without a TV sign-in page, sign in above with email and password.	Boş adres: resmi sunucu. Anon anahtar Supabase → Project Settings → API içindedir. TV giriş sayfası yoksa yukarıda e-posta ve parolayla giriş yapın.
@@ -689,6 +739,7 @@ Empty if it has none	Yoksa boş bırakın
 Empty removes it.	Boş bırakmak onu kaldırır.
 Every setting of this TV, as one file	Bu TV'nin tüm ayarları, tek bir dosyada
 Find in this list	Bu listede bul
+Fire TV doesn't let apps use its own ADB. Type these once on a computer connected to it with ADB	Fire TV uygulamaların kendi ADB'sini kullanmasına izin vermez. Bunları ADB ile bağlı bir bilgisayarda bir kez yazın
 For the weather in the menu and on the clock	Menüdeki ve saatteki hava durumu için
 Free videos from pexels.com for your words: pexels.com/api → your key	Sözcükleriniz için pexels.com'dan ücretsiz videolar: pexels.com/api → anahtarınız
 Free videos from pixabay.com for the same words: pixabay.com/api/docs → your key shows there once signed in	Aynı sözcükler için pixabay.com'dan ücretsiz videolar: pixabay.com/api/docs → giriş yapınca anahtarınız orada görünür
@@ -697,6 +748,7 @@ Free. Sign in at pixabay.com, open the API page: your key is written there (unde
 Free. Sign in at simkl.com, make a new app (any name; Redirect URI: urn:ietf:wg:oauth:2.0:oob), then copy its Client ID.	Ücretsiz. simkl.com'da giriş yapın, yeni bir uygulama oluşturun (herhangi bir ad; Redirect URI: urn:ietf:wg:oauth:2.0:oob), sonra Client ID'sini kopyalayın.
 Free. Sign in at themoviedb.org, open Settings → API (ask for a key once: Developer, any app name), then copy the long API Read Access Token (starts eyJ…), not the short API Key. Empty removes it.	Ücretsiz. themoviedb.org'da giriş yapın, Settings → API'yi açın (bir kez anahtar isteyin: Developer, herhangi bir uygulama adı), sonra kısa API Key'i değil, uzun API Read Access Token'ı (eyJ… ile başlar) kopyalayın. Boş bırakmak onu kaldırır.
 Free. Sign in at unsplash.com, make a new application (accept the terms, any name), then copy its Access Key. Empty removes it.	Ücretsiz. unsplash.com'da giriş yapın, yeni bir uygulama oluşturun (koşulları kabul edin, herhangi bir ad), sonra Access Key'ini kopyalayın. Boş bırakmak onu kaldırır.
+From a computer	Bilgisayardan
 From a link: used as it is, or saved on the TV	Bir bağlantıdan: olduğu gibi kullanılır veya TV'ye kaydedilir
 Get the key ↗	Anahtarı al ↗
 Glassio watches the doorbell sensor itself	Glassio kapı zili sensörünü kendisi izler
@@ -707,6 +759,7 @@ Library and Continue Watching	Kitaplık ve İzlemeye devam
 Link and token	Bağlantı ve belirteç
 Links the screensaver and the background play with the collections	Ekran koruyucunun ve arka planın koleksiyonlarla birlikte oynattığı bağlantılar
 Logos, synopsis, ratings and backdrops	Logolar, özet, puanlar ve arka plan görselleri
+Look and picture	Görünüm ve görüntü
 Looking for the TV by its name…	TV adıyla aranıyor…
 mp3, m4a, ogg, flac or wav, saved on the TV	TV'ye kaydedilmiş mp3, m4a, ogg, flac veya wav
 Music on the screensaver	Ekran koruyucuda müzik
@@ -719,11 +772,16 @@ Nothing found for "{n}"	"{n}" için bir şey bulunamadı
 Nothing is merged, and Glassio restarts. Icons you made, background pictures and TV access (ADB) stay as they are on this TV.	Hiçbir şey birleştirilmez ve Glassio yeniden başlar. Yaptığınız simgeler, arka plan resimleri ve TV erişimi (ADB) bu TV'de olduğu gibi kalır.
 Nothing saved on the TV yet.	TV'de henüz kayıtlı bir şey yok.
 On the TV	TV'de
+One moment…	Bir saniye…
 Only for a self-hosted Nuvio backend. Changing it signs out	Yalnızca kendi barındırdığınız bir Nuvio arka ucu için. Değiştirmek oturumu kapatır
 Open on GitHub	GitHub'da aç
+Open on the TV	TV'de aç
 Open the issue	Kaydı aç
+Open {n}	{n} uygulamasını aç
+Opens Glassio from any app, and gives the remote's buttons their jobs	Glassio'yu her uygulamadan açar ve kumanda tuşlarına görev verir
 Own icon	Kendi simgen
 Own picture	Kendi resmin
+Photos for the screensaver	Ekran koruyucu için fotoğraflar
 Pictures and videos you uploaded or saved	Yüklediğiniz veya kaydettiğiniz resimler ve videolar
 Remove this add-on	Bu eklentiyi kaldır
 Remove this video	Bu videoyu kaldır
@@ -738,10 +796,12 @@ Saved on the TV	TV'de kayıtlı
 Search every setting	Tüm ayarlarda ara
 Send a font from this phone	Bu telefondan yazı tipi gönder
 Send music from this phone	Bu telefondan müzik gönder
+Sending photo {n}	Fotoğraf gönderiliyor: {n}
 Sent	Gönderildi
 Sent to Stremio only. The password is not kept.	Yalnızca Stremio'ya gönderilir. Parola saklanmaz.
 Sent to your Jellyfin server only. The password is not kept.	Yalnızca Jellyfin sunucunuza gönderilir. Parola saklanmaz.
 Sent to your Nuvio server only. The password is not kept.	Yalnızca Nuvio sunucunuza gönderilir. Parola saklanmaz.
+Sent: the screensaver shows your photos now	Gönderildi: ekran koruyucu artık fotoğraflarınızı gösteriyor
 Server	Sunucu
 Show in the dock	Dock'ta göster
 Shown in the menu, the corner, multi-view and for the doorbell	Menüde, köşede, çoklu görünümde ve kapı zili için gösterilir
@@ -750,22 +810,28 @@ Sign in to {n}	{n} hesabına giriş yap
 Signs in with a code on the TV	TV'de bir kodla giriş yapar
 Simkl asks every app for its own: simkl.com/settings/developer	Simkl her uygulamadan kendi kimliğini ister: simkl.com/settings/developer
 Simkl client ID	Simkl istemci kimliği
+Start Glassio on the TV	Glassio'yu TV'de başlat
 Stays the same when the TV gets another IP from the router. Open it, then Share → Add to Home Screen	TV yönlendiriciden başka bir IP aldığında da aynı kalır. Açın, sonra Paylaş → Ana Ekrana Ekle
 The background plays	Arka planda oynatılan
 The background shows	Arka planda gösterilen
 The files sent from here	Buradan gönderilen dosyalar
+The five below, in one go	Aşağıdaki beşi birlikte
 The Hue app shows it: Settings → Bridges. Then Connect on the TV	Hue uygulaması gösterir: Settings → Bridges. Sonra TV'de Bağlan
 The name as phones list it (empty: the network the TV is on) and its password. Leave the password empty to keep the one saved.	Telefonların listelediği ad (boş: TV'nin bağlı olduğu ağ) ve şifresi. Kayıtlı şifreyi korumak için şifreyi boş bırak.
 The round button at the top of Glassio	Glassio'nun üstündeki yuvarlak düğme
 The title and the line shown with the camera	Kamerayla birlikte gösterilen başlık ve satır
+The TV asks once: tick Always allow, then Allow	TV bir kez sorar: Her zaman izin ver'i işaretleyin, sonra İzin ver
 The Wi-Fi widget shows a code guests scan with a phone's camera to join: the network's name and password, kept on the TV only	Wi-Fi widget'ı, misafirlerin katılmak için telefon kamerasıyla taradığı bir kod gösterir: ağın adı ve şifresi, yalnızca TV'de saklanır
 This is what goes to GitHub	GitHub'a giden budur
 This page is already open by its name	Bu sayfa zaten adıyla açık
 This page on your phone	Telefonunuzda bu sayfa
 This page works while Settings → System → Manage from phone keeps it on (Always: whenever Glassio runs). To keep it as an app: Share → Add to Home Screen.	Bu sayfa, Ayarlar → Sistem → Telefondan yönet onu açık tuttuğu sürece çalışır (Her zaman: Glassio çalıştıkça). Uygulama olarak saklamak için: Paylaş → Ana Ekrana Ekle.
 This phone can't find the TV by its name. Give the TV a fixed address in your router instead	Bu telefon TV'yi adıyla bulamıyor. Bunun yerine yönlendiricinizde TV'ye sabit bir adres verin
+This TV plays	Bu TV oynatır
 Token (empty keeps the one saved)	Belirteç (boş bırakılırsa kayıtlı olan kalır)
 Token: Home Assistant → your profile → Security → Long-lived access tokens. Then pick the sensor on the TV: Settings → Smart home → Doorbell.	Belirteç: Home Assistant → profiliniz → Security → Long-lived access tokens. Sonra sensörü TV'de seçin: Ayarlar → Akıllı ev → Kapı zili.
+Turn on	Aç
+TV access, the Home button, your accounts: each with a tick when the TV has it	TV erişimi, Home tuşu, hesaplarınız: TV'de olan her biri ✓ ile
 TV sign-in page (optional)	TV giriş sayfası (isteğe bağlı)
 Typed here, sent from the TV to GitHub with its log	Buraya yazılır, TV'den günlüğüyle birlikte GitHub'a gönderilir
 Upload a picture from this phone	Bu telefondan resim yükle
@@ -774,18 +840,21 @@ Upload failed	Yükleme başarısız
 Upload from this phone	Bu telefondan yükle
 Uploading {n}%	Yükleniyor %{n}
 Uploading…	Yükleniyor…
+USB debugging	USB hata ayıklama
 Use as the background	Arka plan olarak kullan
 Use link	Bağlantıyı kullan
 Use the link as it is, or save the picture on the TV first (it then shows without the internet).	Bağlantıyı olduğu gibi kullanın veya resmi önce TV'ye kaydedin (o zaman internetsiz de görünür).
 Use the link as it is, or save the video on the TV first (up to 1.5 GB).	Bağlantıyı olduğu gibi kullanın veya videoyu önce TV'ye kaydedin (1,5 GB'a kadar).
 What happened, and what you did just before. You see everything before it is sent.	Ne oldu ve hemen öncesinde ne yaptınız. Gönderilmeden önce her şeyi görürsünüz.
 What is behind the home screen	Ana ekranın arkasında ne olduğu
+What plays in other apps shows in Glassio, with its buttons	Diğer uygulamalarda oynayanlar tuşlarıyla birlikte Glassio'da görünür
 What the videos of Pexels and Pixabay show: aerial, ocean, forest, city, gaming…	Pexels ve Pixabay videolarının gösterdiği: havadan, okyanus, orman, şehir, oyun…
 Where the carousel's titles come from	Karuseldeki başlıkların nereden geldiği
 Where the Photos background gets its pictures	Fotoğraflar arka planının resimlerini nereden aldığı
 Wi-Fi QR code	Wi-Fi QR kodu
 With email and password here, or with a code on the TV	Burada e-posta ve parolayla ya da TV'de bir kodla
 You can open the report on GitHub from this phone instead.	Bunun yerine kaydı bu telefondan GitHub'da açabilirsiniz.
+Your code: {n}	Kodunuz: {n}
 Your font is on the TV: Settings → Look, menu & widgets → Font	Yazı tipiniz TV'de: Ayarlar → Görünüm, menü ve widget'lar → Yazı tipi
 Your music files under the screensaver, shuffled (never over a song another app plays). Volume: on the TV, Settings → Background & screensaver → Sound	Müzik dosyalarınız ekran koruyucunun altında, karışık sırayla (başka bir uygulamanın çaldığı bir şarkının üstünde asla). Ses düzeyi: TV'de, Ayarlar → Arka plan ve ekran koruyucu → Ses
 Your own Nuvio server	Kendi Nuvio sunucunuz
@@ -800,6 +869,7 @@ Your videos	Videolarınız
 {n} camera	{n} kamera
 {n} cameras	{n} kamera
 {n} of 5	{n} / 5
+{n} photos couldn't be sent	{n} fotoğraf gönderilemedi
 {n} signs in with a code on the TV: Settings → Accounts & profiles	{n} TV'de bir kodla giriş yapar: Ayarlar → Hesaplar ve profiller
 {n} videos	{n} video
 1 min	1 dk
@@ -810,46 +880,147 @@ Your videos	Videolarınız
 30 min	30 dk
 A card on the TV when a chosen device changes (chosen on the TV)	Seçilen bir cihaz değiştiğinde TV'de bir kart (TV'den seçilir)
 A live notification on the phones chosen on the TV, with Play / Pause and TV off	TV'den seçilen telefonlarda canlı bildirim; Oynat / Duraklat ve TV'yi kapat ile
+Add a picture first	Önce bir resim ekleyin
+Add a video first	Önce bir video ekleyin
+Already downloading {n}	{n} zaten indiriliyor
 Automatic (the TV's)	Otomatik (TV'ninki)
+Back in the dock	Yeniden dock'ta
+Background changed	Arka plan değiştirildi
+Between 10 and 500 characters	10 ile 500 karakter arasında
+Camera added	Kamera eklendi
+Camera removed	Kamera kaldırıldı
+Camera renamed	Kameranın adı değiştirildi
+Couldn't save the file	Dosya kaydedilemedi
+Describe the widget	Widget'ı anlatın
+Doorbell words saved	Kapı zili sözleri kaydedildi
+Download failed: {n}	İndirme başarısız: {n}
+Downloaded {n}	{n} indirildi
+Downloading to the TV… (this page shows when it's done)	TV'ye indiriliyor… (bittiğinde bu sayfada görünür)
 Glassio's screens	Glassio ekranları
+Hidden from the dock	Dock'tan gizlendi
 Home Assistant alerts	Home Assistant uyarıları
+Home Assistant webhook saved	Home Assistant webhook'u kaydedildi
 Home Assistant's devices in the TV's side menu	Home Assistant cihazları TV'nin yan menüsünde
+Hue bridge address removed	Hue köprü adresi kaldırıldı
+Icon reset	Simge sıfırlandı
+Jellyfin connected as {n}	Jellyfin {n} olarak bağlandı
 Lite keeps the look and is lighter on memory	Lite görünümü korur, belleği daha az kullanır
 Manage from phone in the menu	Menüde telefondan yönet
+Missing app	Uygulama belirtilmedi
 Multi-view layout	Çoklu görünüm düzeni
+Music files up to 300 MB	Müzik dosyaları en fazla 300 MB
+No favourite photos on the TV yet	TV'de henüz favori fotoğraf yok
+No music on the screensaver	Ekran koruyucuda müzik yok
+Not a picture	Bu bir resim değil
+Not enough space on the TV	TV'de yeterli yer yok
+Not in this build	Bu sürümde yok
+Not sent	Gönderilmedi
 On the whole screen, the selected camera is heard	Tam ekranda seçili kamera duyulur
 One colour for the look: on the dock's glass and its icons (all the glass with Same colours everywhere on the TV), and the floating icons' plain plates	Görünüm için tek renk: dock'un camında ve simgelerinde (TV'de «Her yerde aynı renkler» ile tüm camda) ve yüzen simgelerin düz plakalarında
 One look for the dock, the icons and the menu	Dock, simgeler ve menü için tek görünüm
 One row when the cameras fit, else a grid	Kameralar sığarsa tek sıra, yoksa ızgara
 Performance mode	Performans modu
+Pexels key removed	Pexels anahtarı kaldırıldı
+Pexels saved	Pexels ayarları kaydedildi
+Picture link set as the background	Resim bağlantısı arka plan olarak ayarlandı
+Picture sent	Resim gönderildi
+Pictures up to 40 MB	Resimler en fazla 40 MB
+Pixabay key removed	Pixabay anahtarı kaldırıldı
+Pixabay saved	Pixabay ayarları kaydedildi
+Profile name: {n}	Profil adı: {n}
+Restored ({n} parts). Glassio restarts, open this page again from the TV	Geri yüklendi ({n} bölüm). Glassio yeniden başlıyor, bu sayfayı TV'den yeniden açın
+Saved {n} on the TV	{n} TV'ye kaydedildi
+Saved {n}: it plays under the screensaver	{n} kaydedildi: ekran koruyucunun altında çalar
+Saved. Now on the TV: Settings → Smart home → Hue Sync → Bridge → Connect	Kaydedildi. Şimdi TV'de: Ayarlar → Akıllı ev → Hue Sync → Köprü → Bağlan
+Saved. Now pick the doorbell sensor on the TV: Settings → Smart home → Doorbell	Kaydedildi. Şimdi kapı zili sensörünü TV'de seçin: Ayarlar → Akıllı ev → Kapı zili
+Saved: the Wi-Fi widget shows the code for guests	Kaydedildi: Wi-Fi widget'ı kodu misafirlere gösterir
 Screensaver shows	Ekran koruyucu gösterir
 Screensaver starts after	Ekran koruyucu şu süre sonra başlar
+Sent: issue #{n}	Gönderildi: kayıt #{n}
 Shuffle the screensaver	Ekran koruyucuyu karıştır
+Simkl client ID saved. Sign in on the TV: Settings → Accounts & profiles	Simkl istemci kimliği kaydedildi. TV'de giriş yapın: Ayarlar → Hesaplar ve profiller
 Stable releases, or betas too	Kararlı sürümler veya betalar da
 Straight to the cameras page	Doğrudan kameralar sayfasına
+Stremio connected as {n}	Stremio {n} olarak bağlandı
+Stremio didn't accept that email and password	Stremio bu e-posta ve şifreyi kabul etmedi
+That's the API Key. Paste the API Read Access Token (the long one, starting eyJ...)	Bu, API Key. API Read Access Token'ı yapıştırın (eyJ... ile başlayan uzun olanı)
+The background now shows: {n}	Arka plan artık şunu gösteriyor: {n}
 The big glass clock over your own background	Kendi arka planınızın üstünde büyük cam saat
+The board is full: remove a widget first	Pano dolu: önce bir widget kaldırın
 The carousel moves to the next title by itself	Atlıkarınca kendiliğinden sonraki yapıma geçer
 The event glassio_command runs one of the remote buttons' jobs	glassio_command olayı kumanda tuşlarının işlerinden birini çalıştırır
 The event glassio_notify shows a card on the TV	glassio_notify olayı TV'de bir kart gösterir
 The Home button shows the carousel's first title again	Home tuşu karuselin ilk yapımını yeniden gösterir
+The link starts with http:// or https://	Bağlantı http:// veya https:// ile başlamalı
+The profile's name is the one in Nuvio again	Profilin adı yeniden Nuvio'daki ad oldu
 The screensaver plays on the home screen itself: back at once	Ekran koruyucu ana ekranın kendisinde oynar: anında geri dönüş
+The upload stopped before the end	Yükleme tamamlanmadan durdu
 This page's code where the search is empty	Arama boşken bu sayfanın kodu
 This page's QR code in the side menu	Bu sayfanın QR kodu yan menüde
 This TV as a device there: what it shows and plays, and notifications to it	Bu TV orada bir cihaz olarak: gösterdikleri, oynattıkları ve ona gelen bildirimler
 Time and date in the corner of the home screen	Ana ekranın köşesinde saat ve tarih
+TMDB refused this token. Copy the API Read Access Token again	TMDB bu belirteci reddetti. API Read Access Token'ı yeniden kopyalayın
+TMDB token removed	TMDB belirteci kaldırıldı
+TMDB token saved and working	TMDB belirteci kaydedildi ve çalışıyor
+Type a city	Bir şehir yazın
+Type a name	Bir ad yazın
+Type the server's address	Sunucunun adresini yazın
+Unknown action	Bilinmeyen işlem
+Unknown app	Bilinmeyen uygulama
+Unknown choice	Bilinmeyen seçenek
+Unknown mode	Bilinmeyen mod
+Unknown source	Bilinmeyen kaynak
+Unsplash key removed	Unsplash anahtarı kaldırıldı
+Unsplash key saved: the background now shows Unsplash photos	Unsplash anahtarı kaydedildi: arka plan artık Unsplash fotoğraflarını gösteriyor
+Use a music file (mp3, m4a, aac, ogg, opus, flac, wav)	Bir müzik dosyası kullanın (mp3, m4a, aac, ogg, opus, flac, wav)
+Use a picture (jpg, png, webp) or a video (mp4, mkv, webm, mov)	Bir resim (jpg, png, webp) veya video (mp4, mkv, webm, mov) kullanın
+Use an rtsp:// or http(s):// link	rtsp:// veya http(s):// bağlantısı kullanın
+Video link added	Video bağlantısı eklendi
+Video link set as the background	Video bağlantısı arka plan olarak ayarlandı
+Videos up to 1.5 GB	Videolar en fazla 1,5 GB
+Weather city: {n}	Hava durumu şehri: {n}
 Without a key pressed on the home screen	Ana ekranda hiçbir tuşa basılmadan
+Write the report again	Raporu yeniden yazın
+Asking the TV…	TV'ye soruluyor…
+Fire TV doesn't let apps use its own ADB: see "From a computer"	Fire TV uygulamaların kendi ADB'sini kullanmasına izin vermez: "Bilgisayardan" bölümüne bakın
+Go back to Glassio on the TV first	Önce TV'de Glassio'ya dönün
+Not allowed yet: press "Allow Glassio", then Always allow on the TV	Henüz izin yok: "Glassio'ya izin ver"e basın, sonra TV'de Her zaman izin ver
+Not in this version	Bu sürümde yok
+On the TV: Settings → Device Preferences → About, then OK on "Build" 7 times	TV'de: Ayarlar → Cihaz Tercihleri → Hakkında, sonra "Build" üzerinde 7 kez OK
+On the TV: Settings → Device Preferences → Developer options → USB debugging (on a Shield: Network debugging)	TV'de: Ayarlar → Cihaz Tercihleri → Geliştirici seçenekleri → USB hata ayıklama (Shield'da: Ağ hata ayıklama)
+On the TV: Settings → My Fire TV → About, then OK on the TV's name 7 times	TV'de: Ayarlar → My Fire TV → Hakkında, sonra TV'nin adı üzerinde 7 kez OK
+On the TV: Settings → My Fire TV → Developer options → ADB debugging	TV'de: Ayarlar → My Fire TV → Geliştirici seçenekleri → ADB hata ayıklama
+On the TV: Settings → System → About, then OK on "Android TV OS build" 7 times	TV'de: Ayarlar → Sistem → Hakkında, sonra "Android TV OS build" üzerinde 7 kez OK
+On the TV: Settings → System → Developer options → USB debugging	TV'de: Ayarlar → Sistem → Geliştirici seçenekleri → USB hata ayıklama
+Set up this TV	Bu TV'yi kur
+Setting up…	Kuruluyor…
+The TV has no page for that: open it as written here	TV'de bunun için sayfa yok: burada yazıldığı gibi açın
+The TV refused a step: try it alone	TV bir adımı reddetti: tek başına deneyin
+Turn on USB debugging first	Önce USB hata ayıklamayı açın
+A forest	Orman
+Abstract	Soyut
+Animals	Hayvanlar
+Architecture	Mimari
 Artist	Sanatçı
+Beach	Plaj
 Bing photo of the day	Bing günün fotoğrafı
-No photos found	Fotoğraf bulunamadı
+Cars	Arabalar
+Desert	Çöl
+Flowers	Çiçekler
+Gaming	Oyun
+Mountains	Dağlar
+Nature	Doğa
+Night sky	Gece gökyüzü
 Paintings (museum)	Tablolar (müze)
 Pexels needs a free key (pexels.com/api): add it in Settings	Pexels ücretsiz bir anahtar ister (pexels.com/api): Ayarlar'dan ekle
 Pixabay needs a free key (pixabay.com/api/docs): add it in Settings	Pixabay ücretsiz bir anahtar ister (pixabay.com/api/docs): Ayarlar'dan ekle
 Unsplash needs a free Access Key (unsplash.com/developers): add it in Settings	Unsplash ücretsiz bir Access Key ister (unsplash.com/developers): Ayarlar'dan ekle
+Waterfalls	Şelaleler
 Wikimedia (featured, 4K)	Wikimedia (seçkin, 4K)
 Checking…	Denetleniyor…
 Nuvio can't be reached to check this PIN	Bu PIN'i denetlemek için Nuvio'ya ulaşılamıyor
 The remote's number keys work too · Back cancels	Kumandanın rakam tuşları da çalışır · Geri iptal eder
-Too many wrong tries. Try again in	Çok fazla yanlış deneme. Şu süre sonra tekrar deneyin:
+Too many wrong tries. Try again in {n}	Çok fazla yanlış deneme. {n} sonra tekrar deneyin
 Wrong PIN	Yanlış PIN
 The plugin couldn't be started	Eklenti başlatılamadı
 On Apple TV	Apple TV'de
@@ -887,7 +1058,9 @@ Month	Ay
 Second	Saniye
 No apps used lately	Son zamanlarda kullanılan uygulama yok
 Swipe up (▲) to close an app	Bir uygulamayı kapatmak için yukarı kaydır (▲)
+Closed {n}	{n} kapatıldı
 Closing an app needs TV access (ADB): Glassio settings → System	Uygulama kapatmak TV erişimi (ADB) ister: Glassio ayarları → Sistem
+Couldn't close {n}	{n} kapatılamadı
 No app to close	Kapatılacak uygulama yok
 The cameras page needs the Home button service: Glassio settings → System	Kameralar sayfası Home tuşu hizmetini ister: Glassio ayarları → Sistem
 The corner camera needs the Home button service: Glassio settings → System	Köşe kamerası Home tuşu hizmetini ister: Glassio ayarları → Sistem
@@ -900,6 +1073,11 @@ Place	Yer
 Storage	Depolama
 Time	Saat
 Weather	Hava durumu
+Added to your favourite photos	Favori fotoğraflarınıza eklendi
+No photo on screen yet	Ekranda henüz fotoğraf yok
+No photos found	Fotoğraf bulunamadı
+Photos	Fotoğraflar
+Taken out of your favourite photos	Favori fotoğraflarınızdan çıkarıldı
 Add to Library	Kitaplık'a ekle
 Allow USB debugging for Glassio to use the TV screensaver	Glassio'nun TV ekran koruyucusunu kullanması için USB hata ayıklamaya izin ver
 Like	Beğen
@@ -910,13 +1088,11 @@ Open in Nuvio	Nuvio'da aç
 Remove from Library	Kitaplık'tan kaldır
 Removed from Library	Kitaplık'tan kaldırıldı
 Saved to Library	Kitaplık'a kaydedildi
-Asking the add-ons…	Eklentilere soruluyor…
 Films and series	Filmler ve diziler
 Install the Jellyfin app to open {n}	{n} yapımını açmak için Jellyfin uygulamasını yükle
 Its own search	Kendi araması
 Looking where it can be watched…	Nerede izlenebileceği aranıyor…
 No app here can open {n}	Burada {n} yapımını açabilecek uygulama yok
-No source fits: opening its page in Stremio	Uygun kaynak yok: sayfası Stremio'da açılıyor
 Nothing found	Hiçbir şey bulunamadı
 OK types	OK ile yaz
 OK types  ·  hold the microphone key to speak	OK ile yaz  ·  konuşmak için mikrofon tuşuna basılı tut
@@ -924,8 +1100,8 @@ Play in	Şurada oynat
 Popular this week	Bu hafta popüler
 Searched before	Önceki aramalar
 Searching…	Aranıyor…
-Source	Kaynak
 The search didn't answer	Arama yanıt vermedi
+{n} can't be opened: it has no IMDb number	{n} açılamıyor: IMDb numarası yok
 address pin	adres pin
 any setting	herhangi bir ayar
 app=other app	uygulama=diğer uygulama
@@ -933,13 +1109,13 @@ Artist - Song	Sanatçı - Şarkı
 back to default	varsayılana dön
 display over other apps	diğer uygulamaların üzerinde göster
 entity id<TAB>name to show	entity id<TAB>gösterilecek ad
+Front door	Ön kapı
 Hello, …	Merhaba, …
 lock the home on the widgets	ana ekranı widget'lara kilitle
 Name|rtsp://…	Ad|rtsp://…
 Plan to watch	İzlenecekler
 raw button id=package	ham düğme kimliği=paket
 Videos · My videos	Videolar · Videolarım
-(first its app id, from the phone)	(önce uygulama kimliği, telefondan)
 (not installed)	(yüklü değil)
 + button	+ düğmesi
 + saves to	+ şuraya kaydeder:
@@ -957,14 +1133,12 @@ Videos · My videos	Videolar · Videolarım
 3 · Allow Glassio	3 · Glassio'ya izin ver
 3. Press "Allow Glassio" below. The TV asks "Allow USB debugging?": tick Always allow from this computer, then OK. It is asked only once.	3. Aşağıdaki "Glassio'ya izin ver"e bas. TV "USB hata ayıklamaya izin verilsin mi?" diye sorar: Bu bilgisayardan her zaman izin ver'i işaretle, sonra OK. Yalnızca bir kez sorulur.
 4 digits, 0000 at first. Asks for the current code, then the new one: OK saves it (the same code again is fine too)	4 haneli, başta 0000. Önce geçerli kodu, sonra yenisini sorar: OK kaydeder (aynı kodu tekrar girmek de olur)
-: Library, add-ons and saving use it	: Kitaplık, eklentiler ve kaydetme bunu kullanır
-: Nuvio Legacy, the official Nuvio app and forks that sync with it	: Nuvio Legacy, resmi Nuvio uygulaması ve onunla eşitlenen çatallar
 A .ttf or .otf file: from the TV's Download folder or a USB drive (TV access), or sent from the phone page	Bir .ttf veya .otf dosyası: TV'nin İndirilenler klasöründen ya da bir USB bellekten (TV erişimi) veya telefon sayfasından gönderilir
 A board of widgets over the home screen: clock, weather, prayer times, matches, now playing, games and more	Ana ekranın üzerinde bir widget panosu: saat, hava durumu, namaz vakitleri, maçlar, çalan şarkı, oyunlar ve daha fazlası
 A button of your remote (Netflix, YouTube, a colour button…) opens what you choose; Glassio's own: shuffle, multi-view, corner camera	Kumandanın bir tuşu (Netflix, YouTube, renkli tuş…) seçtiğini açar; Glassio'nun kendi işlevleri: karıştır, çoklu görünüm, köşe kamerası
 A card on the TV when a device changes, or when Home Assistant sends one	Bir cihaz değiştiğinde veya Home Assistant bir kart gönderdiğinde TV'de bir kart
 A card over any app when a device you choose changes: a door opens, motion, a leak, someone comes home	Seçtiğiniz bir cihaz değiştiğinde her uygulamanın üzerinde bir kart: kapı açılır, hareket, sızıntı, biri eve gelir
-A code that starts with GL2- (or an older GL1- one). Small letters, spaces and dashes are fine	GL2- ile başlayan bir kod (ya da eski bir GL1- kodu). Küçük harf, boşluk ve tire olabilir
+A code that starts with GL. Small letters, spaces and dashes are fine	GL ile başlayan bir kod. Küçük harf, boşluk ve tire olabilir
 A collection of the video library, for the screensaver and the Videos background	Video kitaplığının bir koleksiyonu; ekran koruyucu ve Videolar arka planı için
 A colour each	Her biri bir renk
 A direct .mp4 / .mov link (Manage from phone can also save it to the TV)	Doğrudan bir .mp4 / .mov bağlantısı (Telefondan yönet de TV'ye kaydedebilir)
@@ -1001,7 +1175,9 @@ A row that shows the VPN on or off with its country; OK switches it (System → 
 A Search row in the side menu; a remote button can open it too (System → Remote buttons)	Yan menüde bir Arama satırı; bir kumanda tuşu da açabilir (Sistem → Kumanda tuşları)
 A short chime with the card	Kartla birlikte kısa bir ses
 A short code that holds the look (theme, colours, dock, island, clock; never accounts or apps): read it off the screen, scan it, or copy it from Manage from phone → Look, menu & widgets	Görünümü tutan kısa bir kod (tema, renkler, dock, ada, saat; hesaplar ya da uygulamalar asla): ekrandan oku, tara ya da Telefondan yönet → Görünüm, menü ve widget'lar'dan kopyala
+A short note on screen when a change from {n} arrives	Ekranda kısa bir not: {n} üzerinden bir değişiklik geldiğinde
 A short tour of what's new and where to change it	Yenilikler ve nereden değiştirileceği hakkında kısa bir tur
+A smaller file, sooner there	Daha küçük dosya, daha çabuk başlar
 A soft ding-dong when it shows	Göründüğünde yumuşak bir ding-dong
 A soft light over the top of each icon's plate, like polished glass: how strong it is	Her simgenin plakasının üstünde, cilalı cam gibi yumuşak bir ışık: ne kadar güçlü olduğu
 A soft light over the top of each plate, like polished glass: how strong it is	Her plakanın üstünde, cilalı cam gibi yumuşak bir ışık: ne kadar güçlü olduğu
@@ -1016,6 +1192,7 @@ A tap opens	Dokunma açar
 A tap opens the remote	Dokunmak kumandayı açar
 A title here opens in its own app: Nuvio Legacy, Nuvio or Stremio (Trakt and Simkl titles: Open titles in)	Buradaki yapım kendi uygulamasında açılır: Nuvio Legacy, Nuvio ya da Stremio (Trakt ve Simkl yapımları: Yapımları şurada aç)
 A title that is on Netflix, Apple TV, Prime Video or Disney+ opens on its own page in that app, if it is installed; a title from an app's catalogs, in that app. Any other title opens as before	Netflix, Apple TV, Prime Video ya da Disney+'ta olan bir yapım, uygulama yüklüyse o uygulamadaki kendi sayfasında açılır; bir uygulamanın kataloğundaki yapım da o uygulamada. Diğer yapımlar eskisi gibi açılır
+A two-hour film of up to {n} GB plays through. In its weaker moments it gives {n} Mbit/s	{n} GB'a kadar iki saatlik bir film takılmadan oynar. En zayıf anlarında {n} Mbit/s veriyor
 A very soft light around the selected app or poster (also in the Library)	Seçili uygulama ya da afişin çevresinde çok yumuşak bir ışık (Kitaplık'ta da)
 A very soft light around the selected card, like in the Library	Seçili kartın çevresinde, Kitaplık'taki gibi çok yumuşak bir ışık
 A wallpaper plugin's videos	Bir duvar kâğıdı eklentisinin videoları
@@ -1036,11 +1213,9 @@ Add camera link	Kamera bağlantısı ekle
 Add from my phone (QR)	Telefonumdan ekle (QR)
 Add or remove it in Nuvio; it updates here on the next refresh	Nuvio'da ekle ya da kaldır; sonraki yenilemede burada güncellenir
 Add the Home Assistant link and token first	Önce Home Assistant bağlantısını ve belirtecini ekle
-Add the Home Assistant link and token first (Doorbell → Home Assistant link)	Önce Home Assistant bağlantısını ve belirtecini ekle (Kapı zili → Home Assistant bağlantısı)
 Add video link	Video bağlantısı ekle
 Add your Pexels key first	Önce Pexels anahtarınızı ekleyin
 Add your Pixabay key first	Önce Pixabay anahtarınızı ekleyin
-Add-on	Eklenti
 Add-on link	Eklenti bağlantısı
 Add-on picture	Eklenti resmi
 Add-ons	Eklentiler
@@ -1048,7 +1223,6 @@ Add-ons asked	Sorulan eklentiler
 Add-ons asked for sources	Kaynak için sorulan eklentiler
 Add-ons from my Nuvio account	Nuvio hesabımdaki eklentiler
 Add-ons, tokens, icons, cameras, videos and backups from your phone's browser	Eklentiler, belirteçler, simgeler, kameralar, videolar ve yedekler telefonunun tarayıcısından
-Added to your favourite photos	Favori fotoğraflarınıza eklendi
 Added {n}	{n} eklendi
 Added {n} cameras from {n}	{n} kamera {n} üzerinden eklendi
 Adjusts itself	Kendini ayarlar
@@ -1085,7 +1259,6 @@ Allow it on the TV's question	TV sorunca izin ver
 Allow it on the TV's question, or allow TV access (ADB) first: Glassio settings → System	TV sorunca izin ver ya da önce TV erişimine (ADB) izin ver: Glassio ayarları → Sistem
 Allow reading the TV's channels	TV kanallarını okumaya izin ver
 Allow TV access (ADB) first: Glassio settings → System	Önce TV erişimine (ADB) izin ver: Glassio ayarları → Sistem
-Allow TV access (ADB) first: TV → TV access (ADB)	Önce TV erişimine (ADB) izin ver: TV → TV erişimi (ADB)
 Allow USB debugging for Glassio when the TV asks	TV sorunca Glassio için USB hata ayıklamaya izin ver
 Allow USB debugging for Glassio when the TV asks (Always allow), then try again	TV sorunca Glassio için USB hata ayıklamaya izin ver (Her zaman izin ver), sonra tekrar dene
 Allowed	İzin verildi
@@ -1093,13 +1266,16 @@ Allowed: Glassio can use ADB	İzin verildi: Glassio ADB kullanabilir
 Also in the menu (hold OK)	Menüde de (OK'a basılı tut)
 Also, if your TVs are in the same home (off unless you turn them on)	Ayrıca TV'lerin aynı evdeyse (sen açmadıkça kapalı)
 AMOLED black	AMOLED siyah
+An add-on's address can carry your own key of a service (Real-Debrid…): it is copied with it	Bir eklentinin adresi bir hizmete ait kendi anahtarınızı (Real-Debrid…) taşıyabilir: onunla birlikte kopyalanır
 An animation before the app comes in: zoom, fade, an old TV switching off, a 3D flip, retro pixels	Uygulama gelmeden önce bir animasyon: yakınlaşma, solma, kapanan eski bir TV, 3D çevirme, retro pikseller
+An app that isn't listed gives the TV no list of what you are watching.	Burada olmayan bir uygulama, izlediklerinin listesini TV'ye vermiyor.
 An app with its own Continue watching row (Netflix, YouTube…) shows it as cards too, instead of its rows. Per app: Music & app rows → Apps with channels	Kendi İzlemeye devam satırı olan bir uygulama (Netflix, YouTube…) satırları yerine onu da kartlar olarak gösterir. Uygulama başına: Müzik ve uygulama satırları → Kanalları olan uygulamalar
 An automation fires the event glassio_notify with a title and a message (seconds, camera and tv are optional; sound: doorbell, door, motion, arrive, alarm, notify or none): the card shows over any app	Bir otomasyon glassio_notify olayını bir başlık ve mesajla tetikler (saniye, kamera ve tv isteğe bağlı; sound: doorbell, door, motion, arrive, alarm, notify veya none): kart her uygulamanın üstünde görünür
 An icon in the dock: select it and the search bar comes up in the carousel's place; OK types. Glassio plays nothing itself: a title opens in an app	Dock'ta bir simge: seç, arama çubuğu karusel yerine gelir; OK ile yazılır. Glassio kendisi bir şey oynatmaz: yapım bir uygulamada açılır
 Analog clock	Analog saat
 Analog clock's place	Analog saatin yeri
 Android settings	Android ayarları
+another TV	başka bir TV
 Any title your server has opens on its page in the Jellyfin app (off: only titles from the server itself)	Sunucunuzda olan her yapım, Jellyfin uygulamasında kendi sayfasında açılır (kapalı: yalnızca sunucunun kendi yapımları)
 Anything you like (even the code itself)	İstediğin herhangi bir şey (kodun kendisi bile)
 Anywhere: the camera in the corner (again closes it)	Her yerde: köşedeki kamera (tekrar basınca kapanır)
@@ -1120,10 +1296,11 @@ Approve on your phone. This closes by itself.	Telefonunda onayla. Bu kendiliğin
 Apps and their catalogs	Uygulamalar ve kataloğları
 Apps folder	Uygulamalar klasörü
 Apps in a row	Satırdaki uygulamalar
+Apps on this TV, in the Library's row	Bu TV'deki uygulamalar, Kitaplık'ın satırında
 Apps with channels	Kanalları olan uygulamalar
 Apps without a TV launcher entry	TV başlatıcı girişi olmayan uygulamalar
 Apps' Continue watching	Uygulamaların İzlemeye devam'ı
-Aqara (through HomeKit), Frigate, Ring, Tapo… any camera Home Assistant shows. Uses the Home Assistant link and token (Doorbell → Home Assistant link)	Aqara (HomeKit üzerinden), Frigate, Ring, Tapo… Home Assistant'ın gösterdiği her kamera. Home Assistant bağlantısını ve belirtecini kullanır (Kapı zili → Home Assistant bağlantısı)
+Aqara (through HomeKit), Frigate, Ring, Tapo… any camera Home Assistant shows	Aqara (HomeKit üzerinden), Frigate, Ring, Tapo… Home Assistant'ın gösterdiği her kamera
 Around the settings button (it fills in white when selected)	Ayarlar düğmesinin çevresinde (seçilince beyaz dolar)
 Arrange apps	Uygulamaları düzenle
 Artwork	Görsel
@@ -1143,7 +1320,6 @@ At once	Hemen
 At the start	Başta
 At the top, with where each title came from	En üstte, her yapımın nereden geldiğiyle
 Auto	Otomatik
-Auto (	Otomatik (
 Auto ({n})	Oto ({n})
 Auto uses the first installed: Nuvio Legacy, Nuvio (official), Nuvio Arc, Nuvio Re-Shaped, then any other Nuvio fork	Otomatik, yüklü olan ilkini kullanır: Nuvio Legacy, Nuvio (resmi), Nuvio Arc, Nuvio Re-Shaped, ardından diğer Nuvio çatalları
 Auto ·	Otomatik ·
@@ -1173,6 +1349,9 @@ Background & glass	Arka plan ve cam
 Background & screensaver	Arka plan ve ekran koruyucu
 Background video	Arka plan videosu
 Backup failed: {n}	Yedekleme başarısız: {n}
+Badge corners	Rozet köşeleri
+Badge size	Rozet boyutu
+Badges' place	Rozetlerin yeri
 Balanced	Dengeli
 Banners fill the plate	Banner'lar plakayı doldurur
 Bar	Çubuk
@@ -1279,6 +1458,7 @@ Clear (matte)	Şeffaf (mat)
 Clear locked videos	Kilitli videoları temizle
 Clear the list	Listeyi temizle
 Clear the whole list	Tüm listeyi temizle
+Clear the words	Temizle
 Clear this button	Bu tuşu temizle
 Cleared	Temizlendi
 Clock	Saat
@@ -1287,6 +1467,7 @@ Clock position	Saat konumu
 Close the app in front	Öndeki uygulamayı kapat
 Closes after	Şu süre sonra kapanır
 Code	Kod
+Code for the other TV:   {n}	Diğer TV için kod:   {n}
 Collections	Koleksiyonlar
 Colour	Renk
 Colour method	Renk yöntemi
@@ -1318,6 +1499,9 @@ Continue Watching cards	İzlemeye devam kartları
 Continue Watching from Nuvio Legacy, Glassio as the TV screensaver, TV info, open apps, starting with the TV and silent updates use it. Three steps, once	Nuvio Legacy'den İzlemeye devam, Glassio'nun TV ekran koruyucusu olması, TV bilgisi, uygulama açma, TV ile başlama ve sessiz güncellemeler bunu kullanır. Üç adım, bir kez
 Continue Watching in app carousels	Uygulama karusellerinde İzlemeye devam
 Continue Watching in the Library	Kitaplık'ta İzlemeye devam
+Copy add-ons	Eklentileri kopyala
+Copy {n} to {n}	{n} öğesini {n} konumuna kopyala
+Copying…	Kopyalanıyor…
 Corner camera	Köşe kamerası
 Corner camera button	Köşe kamerası tuşu
 Corner radius	Köşe yarıçapı
@@ -1326,6 +1510,7 @@ Couldn't show it	Gösterilemedi
 Couldn't sync: {n}	Eşitlenemedi: {n}
 Couldn't use it: {n}	Kullanılamadı: {n}
 Country	Ülke
+Critics' scores	Eleştirmen puanları
 Custom	Özel
 Custom icon	Özel simge
 Dark	Koyu
@@ -1336,10 +1521,12 @@ Delete saved videos	Kayıtlı videoları sil
 Deleted	Silindi
 Depth effect	Derinlik efekti
 Details	Ayrıntılar
+Details of the selected title	Seçili başlığın ayrıntıları
+Details on posters	Afişlerde ayrıntılar
 Details shown for	Ayrıntıların gösterileceği süre
 Developer options are on	Geliştirici seçenekleri açık
 Devices	Cihazlar
-Didn't work:	Çalışmadı:
+Didn't work: {n}	Çalışmadı: {n}
 Dim them	Karart
 Dock & icons	Dock ve simgeler
 Dock and app tiles (0 = square)	Dock ve uygulama kutuları (0 = kare)
@@ -1362,12 +1549,13 @@ Dots	Noktalar
 Dots per group	Grup başına nokta
 Dots size	Nokta boyutu
 Dots style	Nokta stili
-Double press:	Çift basma:
 Double press: nothing	Çift basma: hiçbir şey
 Double press: set	Çift basma: ayarla
 Double press: something else	Çift basma: başka bir şey
+Double press: {n}	Çift basma: {n}
 Down from the dock opens the Library	Dock'tan aşağı Kitaplık'ı açar
 Down {n}	İndirme {n}
+Downloads for five seconds, 100 MB at most	Beş saniye indirir, en fazla 100 MB
 Downloads from GitHub and restarts Glass	GitHub'dan indirir ve Glass'ı yeniden başlatır
 Dynamic Glass	Dinamik cam
 e.g. year we met	örn. tanıştığımız yıl
@@ -1384,8 +1572,9 @@ Each light · the part of the screen it follows	Her ışık · izlediği ekran b
 Each music app selected in the dock: its player or its rows, and the player with nothing playing	Dock'ta seçili her müzik uygulaması: oynatıcısı ya da satırları ve hiçbir şey çalmazken oynatıcı
 Each notch moves the selection like the remote's arrows: along the dock and the carousel, up and down everywhere else	Her tık, seçimi kumandanın yön tuşları gibi taşır: dock ve karusel boyunca, diğer her yerde yukarı ve aşağı
 Each one next to its name	Her biri adının yanında
+Each photo that fills the screen comes a little closer while it shows	Ekranı dolduran her fotoğraf gösterilirken biraz yaklaşır
 Each press the next time (15 min … 2 h), then off: the TV goes to sleep when it ends	Her basışta sonraki süre (15 dk … 2 sa), sonra kapalı: süre bitince TV uykuya geçer
-Each profile of your Nuvio account has its own Glassio: its look, dock, catalogs, Library and Continue Watching. Glassio starts again when you change it	Nuvio hesabındaki her profilin kendi Glassio'su var: görünümü, dock'u, katalogları, Kitaplık'ı ve İzlemeye devam'ı. Değiştirince Glassio yeniden başlar
+Each profile of your Nuvio account has its own Glassio: its look, dock, catalogs, Library and Continue Watching, and its own Stremio, Trakt and Simkl accounts. Glassio starts again when you change it	Nuvio hesabındaki her profilin kendi Glassio'su var: görünümü, dock'u, katalogları, Kitaplık'ı ve İzlemeye devam'ı, ayrıca kendi Stremio, Trakt ve Simkl hesapları. Değiştirince Glassio yeniden başlar
 Each title's own picture, or yours: a picture, photos or videos	Her yapımın kendi resmi ya da sizinkiler: bir resim, fotoğraflar ya da videolar
 Empties every app's cache and closes the apps waiting in the background (what plays stays). Needs TV access (ADB). Also a row in the menu	Tüm uygulamaların önbelleğini boşaltır ve arka planda bekleyen uygulamaları kapatır (oynatılan kalır). TV erişimi (ADB) gerekir. Menüde de bir satır olarak bulunur
 Empty: automatic (	Boş: otomatik (
@@ -1416,6 +1605,7 @@ Every video that's on	Açık olan her video
 Every widget Glassio has, with what it shows	Glassio'daki her widget ve ne gösterdiği
 Every {n} min	Her {n} dk
 Everything	Her şey
+Everything is there already	Her şey zaten orada
 Everything is there: add-ons, backgrounds, icons, tokens, Stremio and Simkl, cameras (RTSP), backup and restore, and every setting.	Hepsi burada: eklentiler, arka planlar, simgeler, belirteçler, Stremio ve Simkl, kameralar (RTSP), yedekleme ve geri yükleme ile tüm ayarlar.
 Everything that plays	Oynatılan her şey
 Everything works. Things you turned off stay off: Glassio never turns them back on.	Her şey çalışıyor. Kapattığın şeyler kapalı kalır: Glassio onları asla yeniden açmaz.
@@ -1455,6 +1645,7 @@ Following this TV	Bu TV takip ediliyor
 Following {n}: its setup comes over now	{n} izleniyor: kurulumu şimdi aktarılıyor
 Follows	Takip eder
 Follows another TV	Başka bir TV'yi takip eder
+Follows {n}	Takip edilen: {n}
 Font	Yazı tipi
 Font files on the TV	TV'deki yazı tipi dosyaları
 Fonts: Inter (SIL OFL) · Weather: Open-Meteo · This product uses the TMDB API but is not endorsed or certified by TMDB. · Where to watch: JustWatch	Yazı tipleri: Inter (SIL OFL) · Hava durumu: Open-Meteo · Bu ürün TMDB API'sini kullanır ancak TMDB tarafından onaylanmamış veya sertifikalandırılmamıştır. · Nereden izlenir: JustWatch
@@ -1481,21 +1672,27 @@ Free videos from pixabay.com for the same words. Needs your own Pixabay key	Ayn�
 Free: pexels.com/api → Your API key. The same key brings Pexels' videos to the screensaver. Easier to paste from your phone (Manage from phone)	Ücretsiz: pexels.com/api → API anahtarınız. Aynı anahtar Pexels videolarını ekran koruyucuya getirir. Telefondan yapıştırmak daha kolay (Telefondan yönet)
 Free: pixabay.com/api/docs shows your key once you are signed in. The same key brings Pixabay's videos to the screensaver. Easier to paste from your phone (Manage from phone)	Ücretsiz: oturum açtığınızda pixabay.com/api/docs anahtarınızı gösterir. Aynı anahtar Pixabay videolarını ekran koruyucuya getirir. Telefondan yapıştırmak daha kolay (Telefondan yönet)
 Free: unsplash.com/developers → New application → Access Key. Easier to paste from your phone (Manage from phone)	Ücretsiz: unsplash.com/developers → New application → Access Key. Telefondan yapıştırmak daha kolay (Telefondan yönet)
+From	Kaynak
 From Glassio (GitHub) when it is on this TV, else the newest backup in Download/Glassio. Glassio restarts after	Bu TV'de varsa Glassio'dan (GitHub), yoksa Download/Glassio içindeki en yeni yedekten. Ardından Glassio yeniden başlar
 From Home Assistant	Home Assistant'tan
 From Home Assistant: the one its automation sends; or one of your cameras here	Home Assistant'tan: otomasyonunun gönderdiği ya da buradaki kameralarından biri
+From Nuvio to Stremio, from Stremio to Nuvio, or from one profile to another, with Nuvio's plugins	Nuvio'dan Stremio'ya, Stremio'dan Nuvio'ya ya da bir profilden diğerine, Nuvio eklentileriyle birlikte
 From the artwork	Görselden
 From the dock's last row	Dock'un son satırından
 From your Nuvio account	Nuvio hesabından
+From your Nuvio account ({n}): Nuvio Legacy, the official Nuvio app and forks that sync with it	Nuvio hesabından ({n}): Nuvio Legacy, resmi Nuvio uygulaması ve onunla eşitlenen çatallar
 From your Nuvio account ·	Nuvio hesabından ·
 From your phone (QR code)	Telefonundan (QR kodu)
-From {n} ·	{n} kaynağından ·
+From {n}	Kaynak: {n}
 Front Door	Ön kapı
 Frosted Glass	Buzlu cam
 Full webhook URL from your Home Assistant	Home Assistant'ından tam webhook URL'si
 Game previews, the weather's sky, a clock's seconds, the music's bars. Only the selected one: the rest stand still, lighter on the TV	Oyun önizlemeleri, hava durumunun gökyüzü, saatin saniyeleri, müziğin çubukları. Yalnızca seçili olan: diğerleri durur, TV'yi daha az yorar
 Games over other apps	Diğer uygulamaların üzerinde oyunlar
 Gear	Dişli
+Genre	Tür
+Genre, year and rating	Tür, yıl ve puan
+Genre, year and rating: one line at the poster's bottom. Critics' scores: each service's score side by side, with the year at the top	Tür, yıl ve puan: afişin altında tek satır. Eleştirmen puanları: her hizmetin puanı yan yana, yıl üstte
 Genres	Türler
 Genres line	Tür satırı
 Get apps	Uygulama al
@@ -1503,12 +1700,12 @@ Give Glassio a star on GitHub	GitHub'da Glassio'ya yıldız ver
 Gives pictures	Resim verir
 Gives pictures and videos	Resim ve video verir
 Gives videos	Video verir
-Glass	Cam
 Glass brightness	Cam parlaklığı
 Glass detail	Cam detayı
 Glass over the video	Videonun üstündeki cam
 Glass refraction	Cam kırılması
 Glass style	Cam stili
+Glassio adds a dashboard with this TV's remote to Home Assistant (the sidebar, under the TV's name): a touch pad, and a page of buttons that also works away from home. It needs an administrator's link (the QR linking gives one) and Home Assistant runs Glassio. Now: {n}	Glassio, Home Assistant'a bu TV'nin kumandasını içeren bir gösterge paneli ekler (kenar çubuğunda, TV'nin adıyla): bir dokunmatik yüzey ve evden uzaktayken de çalışan bir düğme sayfası. Yönetici hesabıyla eşleme (QR ile eşleme bunu sağlar) ve «Home Assistant, Glassio'yu yönetir» ayarının açık olması gerekir. Şimdi: {n}
 Glassio blur	Glassio bulanıklığı
 Glassio can use ADB	Glassio ADB kullanabilir
 Glassio checks itself: the Home button service, TV access, music access, the home app, memory, the screen answering; with a fix for each	Glassio kendini denetler: Home tuşu hizmeti, TV erişimi, müzik erişimi, ana ekran uygulaması, bellek, ekranın yanıt vermesi; her biri için bir çözümle
@@ -1520,7 +1717,7 @@ Glassio is now the TV screensaver	Glassio artık TV'nin ekran koruyucusu
 Glassio is the TV screensaver (ADB)	Glassio TV'nin ekran koruyucusu (ADB)
 Glassio may read the TV's music	Glassio TV'deki müziği okuyabilir
 Glassio opens on its own after the TV turns on. Needs "Display over other apps" for Glassio, in the TV's settings	Glassio, TV açıldıktan sonra kendiliğinden açılır. TV ayarlarında Glassio için "Diğer uygulamaların üzerinde göster" gerekir
-Glassio opens on its own after the TV turns on. The right to do so is given over ADB (TV → TV access (ADB))	Glassio, TV açıldıktan sonra kendiliğinden açılır. Bu yetki ADB ile verilir (TV → TV erişimi (ADB))
+Glassio opens on its own after the TV turns on. The right to do so is given over ADB (System → TV access (ADB))	Glassio, TV açıldıktan sonra kendiliğinden açılır. Bu yetki ADB ile verilir (Sistem → TV erişimi (ADB))
 Glassio opens when the TV starts	TV açılınca Glassio açılır
 Glassio's buttons	Glassio'nun düğmeleri
 Glassio's home screen, from any app	Glassio ana ekranı, her uygulamadan
@@ -1547,7 +1744,6 @@ Guest room	Misafir odası
 Hands and hour marks in place of the digits (its place: Large clock → Analog clock's place)	Rakamların yerine akrep, yelkovan ve saat işaretleri (yeri: Büyük saat → Analog saatin yeri)
 Hands and hour marks with nothing behind them, in place of the digits (the screensaver's is its own switch)	Rakamların yerine, arkasında hiçbir şey olmadan akrep, yelkovan ve saat işaretleri (ekran koruyucununki ayrı bir ayardır)
 Hardware	Donanım
-HDR and Dolby Vision	HDR ve Dolby Vision
 Health	Sağlık
 Hear the sounds	Sesleri dinle
 Hello	Merhaba
@@ -1574,10 +1770,10 @@ Hold OK asks	OK'a basılı tutunca sor
 Hold OK on a title asks "Remove?" first	Bir yapımda OK'a basılı tutmak önce "Kaldırılsın mı?" diye sorar
 Hold OK on a video you like to lock it (a glass padlock closes); hold OK again to release it	Beğendiğin videoyu kilitlemek için OK'a basılı tut (cam bir asma kilit kapanır); kilidini açmak için tekrar basılı tut
 Hold OK on Play → Hide this title. Pick one here to show it again	Oynat üzerinde OK'a basılı tut → Bu yapımı gizle. Tekrar göstermek için burada birini seç
-Hold:	Basılı tutma:
 Hold: nothing	Basılı tutma: hiçbir şey
 Hold: set	Basılı tutma: ayarla
 Hold: something else	Basılı tutma: başka bir şey
+Hold: {n}	Basılı tutma: {n}
 Holding Home shows a camera in the corner, over any app: chosen with what Hold Home does	Home'a basılı tutmak köşede, her uygulamanın üstünde bir kamera gösterir: Home'a basılı tutma'nın yaptığıyla seçilir
 Home Assistant answered: {n} devices	Home Assistant yanıt verdi: {n} cihaz
 Home Assistant cameras	Home Assistant kameraları
@@ -1649,8 +1845,10 @@ In a Jellyfin app signed in to this server: your profile → Quick Connect, then
 In another app or the screensaver, the background video is let go after a few seconds and taken again on the way back: less memory used on a small TV	Başka bir uygulamada ya da ekran koruyucudayken arka plan videosu birkaç saniye sonra bırakılır, dönüşte yeniden alınır: küçük TV'de daha az bellek
 In Auto or Lite: when moving around is slow for a while, Glassio lowers one performance setting, keeps it only if it helped, and raises it again after days of smoothness. Never a setting you set	Otomatik veya Hafif modda: gezinme bir süre yavaş kalınca Glassio bir performans ayarını düşürür, yalnızca işe yaradıysa korur ve günlerce akıcı geçtikten sonra yeniden yükseltir. Senin ayarladığın bir ayara asla dokunmaz
 In Glassio's music folder. Send mp3, m4a, ogg, flac or wav files from Manage from phone → Background & screensaver → Music	Glassio'nun müzik klasöründe. mp3, m4a, ogg, flac veya wav dosyalarını Telefondan yönet → Arka plan ve ekran koruyucu → Müzik'ten gönder
+In Home Assistant	Home Assistant'ta
 In its own colour	Kendi renginde
 In place	Yerinde
+In place of the title's page. The Nuvio apps pick the source themselves; Stremio opens its page	Başlığın sayfası yerine. Nuvio uygulamaları kaynağı kendileri seçer; Stremio kendi sayfasını açar
 In plain words, with what to do. Sends these checks, memory and speed (no names or addresses) to Google	Sade sözlerle ve ne yapılacağıyla. Bu denetimleri, belleği ve hızı (ad ya da adres olmadan) Google'a gönderir
 In the carousel	Karuselde
 In the carousel. The Library's row: Continue Watching in the Library, below	Karuselde. Kitaplık'taki satır: aşağıda, Kitaplık'taki İzlemeye devam
@@ -1680,24 +1878,28 @@ Installed from Google Play	Google Play'den yüklü
 Instant	Anında
 Instead of the title's page: the Nuvio app starts it and picks the source by its own settings. A series opens its page	Yapımın sayfası yerine: Nuvio uygulaması başlatır ve kaynağı kendi ayarlarına göre seçer. Dizi kendi sayfasını açar
 Intensity	Yoğunluk
+Internet speed	İnternet hızı
 IP address	IP adresi
 Island	Ada
 It goes away on its own after this (Back or holding Home again closes it sooner)	Bu süreden sonra kendiliğinden kaybolur (Geri ya da Home'a tekrar basılı tutmak daha erken kapatır)
 It is off: without it no service is found for a title	Kapalı: onsuz bir yapım için servis bulunamaz
 It is the TV's screensaver now	Artık TV'nin ekran koruyucusu
 It is the TV's screensaver: choose another one first	TV'nin ekran koruyucusu: önce başka birini seçin
+It starts at once, and the app you open titles in picks the source by its own settings (Stremio Origin and the Nuvio apps; Stremio opens its page)	Hemen başlar ve başlıkları açtığın uygulama kaynağı kendi ayarlarına göre seçer (Stremio Origin ve Nuvio uygulamaları; Stremio sayfasını açar)
 It stays below the screen until you go down to it (the dots go down too)	Sen aşağı inene kadar ekranın altında kalır (noktalar da iner)
+It takes a TMDB key to know a title's own language	Yapımın kendi dilini bilmek için TMDB anahtarı gerekir
 Its address (http://nas:5005/photos), then a name and password if it asks for them	Adresi (http://nas:5005/photos), sorarsa ardından ad ve şifre
 Its anon (public) key	Anon (herkese açık) anahtarı
 Its catalogs show instead (OK → Show)	Bunun yerine katalogları gösterilir (OK → Göster)
 Its libraries in the carousel, what you are watching, your favourites, the search, Play	Karuselde kitaplıkları, izledikleriniz, favorileriniz, arama, Oynat
 its own	kendi
-Its page in Stremio	Stremio'daki sayfası
+Its page there	Oradaki sayfası
 Its picture	Görseli
 Its pictures as the background	Resimleri arka plan olarak
 Its place in the area	Alandaki yeri
 Its player with nothing playing	Hiçbir şey çalmazken oynatıcısı
 Its quality, whether it moves on to the next one, and the same video as the screensaver	Kalitesi, sıradakine geçip geçmediği ve ekran koruyucuyla aynı video
+Its ratings, year, length and genre beside its row's name, as in the carousel	Puanları, yılı, süresi ve türü satırının adının yanında, karuseldeki gibi
 Its settings	Ayarları
 Its size, camera, how long it shows, its words and chime	Boyutu, kamerası, görünme süresi, yazısı ve zil sesi
 Its TV sign-in page (optional)	TV giriş sayfası (isteğe bağlı)
@@ -1715,11 +1917,12 @@ Keep Glassio the same on all your TVs: one is the main TV, the others follow it 
 Keep the page on	Sayfayı açık tut
 Keep the words searched	Aranan sözcükleri sakla
 Keep videos on the TV	Videoları TV'de sakla
-Keeps them the same on every connected account: Nuvio, Trakt and Simkl (Stremio is read). Removing a title removes it everywhere	Bağlı her hesapta aynı tutar: Nuvio, Trakt ve Simkl (Stremio okunur). Bir yapımı kaldırmak her yerden kaldırır
+Keeps them the same on this profile's accounts: Nuvio, Trakt and Simkl (Stremio is read). A title taken out in Glassio or Nuvio goes from all of them; one you watched stays, even when Trakt or Simkl drops it	Bu profilin hesaplarında aynı tutar: Nuvio, Trakt ve Simkl (Stremio okunur). Glassio'da veya Nuvio'da kaldırılan yapım hepsinden kalkar; izlediğin, Trakt veya Simkl listesinden çıkarsa bile kalır
 Kick-off, half-time, full-time	Başlama, devre arası, maç sonu
 Kids' room	Çocuk odası
 Kitchen	Mutfak
 Language	Dil
+Language of the sound	Sesin dili
 Large	Büyük
 Large clock	Büyük saat
 Large clock in this colour	Büyük saat bu renkte
@@ -1747,7 +1950,7 @@ Lights	Işıklar
 Lights & areas	Işıklar ve alanlar
 Lights back as they were	Işıklar eski haline döndü
 Lights that follow the screen	Ekranı izleyen ışıklar
-Lights, switches, the thermostat, blinds, locks, sensors… as widgets (Widget store → Shortcut → Home Assistant device), as a remote button's job, and on the menu's Home page. Now: {n}	Işıklar, anahtarlar, termostat, perdeler, kilitler, sensörler… widget olarak (Widget mağazası → Kısayol → Home Assistant cihazı), bir kumanda tuşunun işi olarak ve menünün Ev sayfasında. Şimdi: {n}
+Lights, switches, the thermostat, blinds, locks, sensors… as widgets (Widget store → Home Assistant), as a remote button's job, and on the menu's Home page. Now: {n}	Işıklar, anahtarlar, termostat, perdeler, kilitler, sensörler… widget olarak (Widget mağazası → Home Assistant), bir kumanda tuşunun işi olarak ve menünün Ev sayfasında. Şimdi: {n}
 Like a MacBook's notch, instead of floating below the top	Üstten ayrı süzülmek yerine MacBook çentiği gibi
 Like Apple TV	Apple TV gibi
 Like Apple TV: each title shows several of its pictures (needs the TMDB token)	Apple TV gibi: her yapım birkaç resmini gösterir (TMDB belirteci gerekir)
@@ -1756,6 +1959,7 @@ Like Philips lights	Philips ışıkları gibi
 Like tvOS: icons stay white, the selected one shows its colours	tvOS gibi: simgeler beyaz kalır, seçili olan renklerini gösterir
 Line under the logo, in this order	Logonun altındaki satır, bu sırayla
 Lines	Satırlar
+Link	Eşle
 Link Home Assistant	Home Assistant'ı eşle
 Linked	Eşlendi
 Liquid glass dots	Sıvı cam noktalar
@@ -1799,6 +2003,9 @@ Match alerts	Maç uyarıları
 Matches	Maçlar
 Maximum	Maksimum
 Maximum (original)	Maksimum (özgün)
+Measure	Ölç
+Measured by itself	Kendiliğinden ölçülsün
+Measuring…	Ölçülüyor…
 Media folder (empty: all)	Medya klasörü (boş: tümü)
 Memory: Glassio {n} MB (Java {n}, native {n})	Bellek: Glassio {n} MB (Java {n}, native {n})
 Menu & themes	Menü ve temalar
@@ -1843,6 +2050,7 @@ Muted	Sessiz
 My picture	Resmim
 My picture: another picture from the folder every "Change every"	Resmim: her "Değişme sıklığı" süresinde klasörden başka bir resim
 My pictures & videos	Resimlerim ve videolarım
+My pictures: your own, sent from your phone (Manage from phone → Background & screensaver), as many at once as you like. Or a network folder, your favourite photos, or a collection	Resimlerim: telefonunuzdan gönderdiğiniz kendi resimleriniz (Telefondan yönet → Arka plan ve ekran koruyucu), istediğiniz kadarı bir arada. Ya da bir ağ klasörü, favori fotoğraflarınız veya bir koleksiyon
 My videos	Videolarım
 Name	Ad
 Name (empty: none)	Ad (boş: yok)
@@ -1870,9 +2078,11 @@ New code	Yeni kod
 New in Glassio {n}: used once, a setting is no longer marked	Glassio {n} yenilikleri: bir kez kullanılan ayarın işareti kalkar
 New mix	Yeni karışım
 New mix every	Yeni karışım sıklığı
+New photo after	Yeni fotoğraf süresi
 New PIN	Yeni PIN
 New remote code	Yeni kumanda kodu
 New settings	Yeni ayarlar
+New there: {n} · there already: {n}	Orada yeni: {n} · zaten orada: {n}
 New titles first	Yeni yapımlar önce
 Next arrow	Sonraki oku
 Next prayer	Sonraki namaz
@@ -1882,6 +2092,7 @@ Next video when one ends	Biri bitince sonraki video
 No .ttf or .otf file in Download, Fonts or on a USB drive: send it from the phone page instead	İndirilenler, Fonts veya USB bellekte .ttf ya da .otf dosyası yok: bunun yerine telefon sayfasından gönderin
 No add-ons yet	Henüz eklenti yok
 No app on this TV has published channels yet. Open YouTube, Netflix… once and come back.	Bu TV'de henüz kanal yayınlayan uygulama yok. YouTube, Netflix… uygulamalarını bir kez açıp geri dön.
+No app on this TV keeps such a list now	Şu anda bu TV'de böyle bir liste tutan uygulama yok
 No background	Arka plan yok
 No backup on the TV yet (Download/Glassio)	TV'de henüz yedek yok (Download/Glassio)
 No bridge found: enter its address below	Köprü bulunamadı: adresini aşağıya gir
@@ -1900,6 +2111,8 @@ No music files yet: send them from Manage from phone	Henüz müzik dosyası yok:
 No new icons. Folder: {n}	Yeni simge yok. Klasör: {n}
 No Nuvio app on the TV: Get apps has them	TV'de Nuvio uygulaması yok: Uygulama al'da var
 No phone with Home Assistant's app was found	Home Assistant uygulaması olan telefon bulunamadı
+No pictures of yours on the TV yet: the posters show until you send some	TV'de henüz resminiz yok: siz gönderene kadar afişler gösterilir
+No pictures yet. Copy them to: {n}	Henüz resim yok. Şuraya kopyalayın: {n}
 No plugin is installed. They are separate apps: look for Projectivy wallpaper plugins (Overflight, Daily Photos, Aerial Views…) and install one on this TV	Yüklü eklenti yok. Bunlar ayrı uygulamalardır: Projectivy duvar kâğıdı eklentilerini (Overflight, Daily Photos, Aerial Views…) ara ve birini bu TV'ye yükle
 No results	Sonuç yok
 No rows of its own · OK → Rows from	Kendi satırı yok · OK → Satırların kaynağı
@@ -1910,6 +2123,7 @@ No streaming service's app on this TV yet	Bu TV'de henüz bir yayın servisinin 
 No Stremio app on the TV: Get apps has them	TV'de Stremio uygulaması yok: Uygulama al bölümünde var
 No TV follows this one now	Şu an bu TV'yi takip eden TV yok
 No TV follows this one yet.	Bu TV'yi henüz takip eden TV yok.
+No videos yet. Copy them to: {n}	Henüz video yok. Şuraya kopyalayın: {n}
 No YouTube app or SmartTube on this TV	Bu TV'de YouTube uygulaması veya SmartTube yok
 None (original icons)	Yok (özgün simgeler)
 none installed	yüklü yok
@@ -1931,7 +2145,9 @@ Not needed while Glassio is the TV screensaver	Glassio TV ekran koruyucusuyken g
 Not only the selected one: every icon's glass bends the picture at its rim. More work for the TV	Yalnızca seçili olan değil: her simgenin camı resmi kenarında büker. TV için daha fazla iş
 Not set (the Hue app shows it: Settings → Bridges)	Ayarlanmadı (Hue uygulaması gösterir: Ayarlar → Köprüler)
 Not synced with another TV	Başka bir TV ile eşitlenmiyor
+Not there yet	Henüz orada değil
 Not working	Çalışmıyor
+Nothing in progress in it now	Şu anda içinde yarım kalan bir şey yok
 Nothing playing: the app's player	Çalan yok: uygulamanın oynatıcısı
 Nothing yet. Glassio only adjusts in Auto or Lite, after moves were slow for a while.	Henüz bir şey yok. Glassio yalnızca Otomatik veya Hafif modda, gezinme bir süre yavaş kaldıktan sonra ayar yapar.
 Nothing: apps that were off before stay as they are	Hiçbir şey: önceden kapalı olan uygulamalar olduğu gibi kalır
@@ -1946,7 +2162,7 @@ Nuvio and Stremio first	Önce Nuvio ve Stremio
 Nuvio and Stremio keep the carousel (no rows, no music player), and a locked app's channels never show. An app's rows: press OK on it to switch them off, hide one of them or change their order.	Nuvio ve Stremio karuseli korur (satır yok, müzik oynatıcı yok) ve kilitli uygulamanın kanalları hiç görünmez. Bir uygulamanın satırları: kapatmak, birini gizlemek ya da sırasını değiştirmek için üzerinde OK'a bas.
 Nuvio email	Nuvio e-postası
 Nuvio Legacy's title, play / pause and position, as it happens (event glassio_nuvio): Home Assistant no longer needs to ask the TV over ADB	Nuvio Legacy'nin yapımı, oynat / duraklat ve konumu, olduğu anda (olay glassio_nuvio): Home Assistant'ın artık TV'ye ADB ile sorması gerekmez
-Nuvio Legacy, your Nuvio account, Trakt, Stremio, Simkl and Jellyfin: which of them fill Continue Watching	Nuvio Legacy, Nuvio hesabın, Trakt, Stremio, Simkl ve Jellyfin: hangilerinin İzlemeye devam'ı doldurduğu
+Nuvio Legacy, your Nuvio account, Trakt, Stremio, Simkl, Jellyfin, and the apps on this TV: which of them fill Continue Watching	Nuvio Legacy, Nuvio hesabın, Trakt, Stremio, Simkl, Jellyfin ve bu TV'deki uygulamalar: hangilerinin İzlemeye devam'ı doldurduğu
 Nuvio password	Nuvio şifresi
 Nuvio plays at once	Nuvio hemen oynatır
 Nuvio server	Nuvio sunucusu
@@ -1974,6 +2190,7 @@ OK picks an app up, ◀ ▶ moves it, OK puts it down. Hold OK (or Menu) for its
 OK: choose	OK: seç
 OK: Put it back	OK: Geri al
 On	Açık
+On a soft copy of themselves. Off: they fill the screen and lose their top and bottom	Kendi yumuşak kopyalarının üzerinde. Kapalı: ekranı doldururlar, üstleri ve altları kesilir
 On or off, and the country the TV is seen from (asked of Cloudflare while the menu is open)	Açık veya kapalı ve TV'nin göründüğü ülke (menü açıkken Cloudflare'e sorulur)
 On pictures and photos with open sky (yours too): what stands in front (a mountain, a tower, a tree) covers the lower part of the large clock. Worked out on the TV, once per photo (a 33 MB model is downloaded the first time)	Açık gökyüzü olan resim ve fotoğraflarda (seninkiler de): öndeki şey (dağ, kule, ağaç) büyük saatin alt kısmını kapatır. TV'de, fotoğraf başına bir kez hesaplanır (ilk seferde 33 MB'lık bir model indirilir)
 On screen	Ekranda
@@ -1997,7 +2214,8 @@ On: it starts in every app when the TV is idle, not only on the home screen	Aç�
 On: its rows. Off: its player (also with nothing playing)	Açık: satırları. Kapalı: oynatıcısı (hiçbir şey çalmazken de)
 On: only requests with X-Glassio-Token: {n}	Açık: yalnızca X-Glassio-Token: {n} içeren istekler
 On: the exact open apps, while USB debugging is on. Off, or with USB debugging off: the apps used lately, no ADB needed	Açık: USB hata ayıklama açıkken tam olarak açık olan uygulamalar. Kapalıyken ya da USB hata ayıklama kapalıyken: son kullanılan uygulamalar, ADB gerekmez
-On: the next video when each ends, fading through black like the screensaver (the order: Screensaver · Videos → Shuffle). Off: the same video on a loop	Açık: her video bitince sonraki, ekran koruyucu gibi siyahtan geçerek (sıra: Ekran koruyucu · Videolar → Karıştır). Kapalı: aynı video döngüde
+On: the next video when each ends, fading through black like the screensaver (the order: Videos → Shuffle). Off: the same video on a loop	Açık: her video bitince sonraki, ekran koruyucu gibi siyahtan geçerek (sıra: Videolar → Karıştır). Kapalı: aynı video döngüde
+Once a week, while nothing plays and nobody is at the remote; never on a metered network	Haftada bir, hiçbir şey oynamaz ve kimse kumandayı kullanmazken; kotalı ağda asla
 One by one, top left (like Netflix)	Tek tek, sol üstte (Netflix gibi)
 One colour	Tek renk
 One colour for the look: through all the glass (dock, icons, menus, island, panels), and the floating icons' plain plates. From the list, or the colour of the picture, video or title behind	Görünüm için tek renk: tüm camda (dock, simgeler, menüler, ada, paneller) ve yüzen simgelerin sade plakalarında. Listeden ya da arkadaki resmin, videonun veya yapımın rengi
@@ -2029,6 +2247,7 @@ Only the services whose app is on this TV	Yalnızca uygulaması bu TV'de bulunan
 Only the song's name, artist and length are sent, and only to the sources that are on.	Yalnızca şarkının adı, sanatçısı ve süresi gönderilir, o da sadece açık olan kaynaklara.
 Only the trailer stays: the top bar, the island, the title and its buttons, the dots, the dock and the small widgets step aside, with any size. An arrow brings them back. Off: everything stays, also with Cinematic and Original	Yalnızca fragman kalır: üst çubuk, ada, başlık ve düğmeleri, noktalar, dock ve küçük widget'lar her boyutta çekilir. Bir yön tuşu onları geri getirir. Kapalı: her şey kalır, Sinematik ve Özgün ile de
 Only titles that a service's app on this TV has. Titles that are on none of them are left out, also when Nuvio or Stremio could open them	Yalnızca bu TV'deki bir servis uygulamasında bulunan yapımlar. Hiçbirinde olmayan yapımlar, Nuvio veya Stremio açabilse bile gösterilmez
+Only what the other place doesn't have is added. Nothing there is changed or taken out	Yalnızca diğer yerde olmayanlar eklenir. Orada hiçbir şey değiştirilmez ya da silinmez
 Only when selected	Yalnızca seçiliyken
 Open app	Uygulamayı aç
 Open Glassio when the TV starts	TV açılınca Glassio'yu aç
@@ -2053,9 +2272,9 @@ Order of the list	Liste sırası
 Original	Özgün
 Original (whole picture)	Özgün (resmin tamamı)
 Other accounts	Diğer hesaplar
-Other apps (YouTube, Netflix, Apple TV…) keep their Continue Watching private on Google TV; only the system launcher may read it.	Diğer uygulamalar (YouTube, Netflix, Apple TV…) İzlemeye devam'larını Google TV'de gizli tutar; yalnızca sistem başlatıcısı okuyabilir.
 Other TVs & backups	Diğer TV'ler ve yedekler
 Over a plugin's picture: Play, the Library, the trailer, its settings and the next picture, as the carousel's buttons	Bir eklentinin görseli üzerinde: Play, Kitaplık, fragman, ayarları ve sonraki görsel, karusel düğmeleri gibi
+Over each poster's picture: badges (4K, Dolby Vision), the year, the genre, the rating or the critics' scores, each on or off by itself	Her afişin resminin üzerinde: rozetler (4K, Dolby Vision), yıl, tür, puan veya eleştirmen puanları; her biri ayrı ayrı açılıp kapanır
 Over other apps	Diğer uygulamaların üzerinde
 Over the background	Arka planın üstünde
 Page background	Sayfa arka planı
@@ -2075,7 +2294,6 @@ Philips Hue lights in the colours of what's on screen: the backdrop, the poster 
 Philips Hue lights in the colours of what's on screen: the backdrop, the poster or the logo, videos, the music's artwork	Philips Hue ışıkları ekrandakinin renklerinde: arka görsel, afiş ya da logo, videolar, müziğin görseli
 Photo	Fotoğraf
 Photo {n}	Fotoğraf {n}
-Photos	Fotoğraflar
 Photos (4K)	Fotoğraflar (4K)
 Photos come from these folders (Background becomes Photos)	Fotoğraflar bu klasörlerden gelir (Arka plan, Fotoğraflar olur)
 Photos come from this plugin (Background becomes Photos)	Fotoğraflar bu eklentiden gelir (Arka plan, Fotoğraflar olur)
@@ -2107,6 +2325,7 @@ Plates	Plakalar
 Platform rows	Platform satırları
 Play + Next	Oynat + Sonraki
 Play + Next: like Apple TV, Right or OK on the round button shows the next title, Left on Play the previous one	Oynat + Sonraki: Apple TV gibi, yuvarlak düğmede Sağ ya da OK sıradaki yapımı, Oynat'ta Sol öncekini gösterir
+Play and sources	Oynatma ve kaynaklar
 Play my videos	Videolarımı oynat
 Play one video only	Yalnızca tek video oynat
 Play only	Yalnızca Oynat
@@ -2114,6 +2333,7 @@ Play opens Jellyfin	Oynat Jellyfin'i açar
 Play opens the app	Oynat uygulamayı açar
 Play opens the streaming app	Oynat yayın uygulamasını açar
 Play or stop the trailer, and its size, starting by itself and subtitles	Fragmanı oynat ya da durdur; boyutu, kendiliğinden başlaması ve altyazılar
+Play starts it at once	Oynat hemen başlatır
 Play trailers by themselves	Fragmanlar kendiliğinden oynasın
 Player in the menu	Menüde oynatıcı
 Player size	Oynatıcı boyutu
@@ -2121,8 +2341,7 @@ Playlist	Oynatma listesi
 Plays	Oynatılan
 Plays just the videos you locked (when there are some). Also in the menu's Screensaver page	Yalnızca kilitlediğin videoları oynatır (varsa). Menünün Ekran koruyucu sayfasında da
 Plays just your favourite photos (Photos from → Favourite photos)	Yalnızca favori fotoğraflarınızı gösterir (Fotoğrafların kaynağı → Favori fotoğraflar)
-Plays the first that fits	Uyan ilkini oynatır
-PlayStation gift card (PSN, USA)	PlayStation hediye kartı (PSN, ABD)
+Plugin	Eklenti
 Pointer selects	İmleç seçer
 Pop-up look	Pencere görünümü
 Pop-up token (optional)	Pencere belirteci (isteğe bağlı)
@@ -2164,6 +2383,7 @@ Rating	Puan
 Rating, year, platform	Puan, yıl, platform
 Rating, year, where it streams and genres, as on the carousel	Puan, yıl, nerede yayınlandığı ve türler, karuseldeki gibi
 Read alerts aloud	Uyarıları sesli oku
+Reading the add-ons…	Eklentiler okunuyor…
 Reading the bridge…	Köprü okunuyor…
 Reading the TV's apps…	TV'nin uygulamaları okunuyor…
 Reading what you watch in Nuvio Legacy	Nuvio Legacy'de izlediklerin okunuyor
@@ -2210,7 +2430,7 @@ Row in the menu	Menüdeki satır
 Row size	Sıra boyutu
 Rows	Satırlar
 Rows above the dock	Satırlar dock'un üstünde
-Rows from:	Satırların kaynağı:
+Rows from: {n}	Satırların kaynağı: {n}
 Rows one above the other, or one row in the middle that ▲ / ▼ switch	Satırlar alt alta ya da ▲ / ▼ ile değişen ortada tek satır
 Rows per platform	Platform başına satır
 rtsp://user:password@ip:554/… , an HLS (.m3u8) or video link	rtsp://user:password@ip:554/… , bir HLS (.m3u8) ya da video bağlantısı
@@ -2220,9 +2440,10 @@ Runtime or seasons	Süre veya sezonlar
 Same colours everywhere	Her yerde aynı renkler
 Same video as the screensaver	Ekran koruyucuyla aynı video
 Saved. Allow TV access (ADB) so the TV lets Glassio open	Kaydedildi. TV'nin Glassio'yu açmasına izin vermesi için TV erişimine (ADB) izin ver
-Saved:	Kaydedildi:
+Saved: {n}	Kaydedildi: {n}
 Scan a code with your phone and sign in to Home Assistant: no address or token to type. The TV finds Home Assistant on your network by itself	Telefonunuzla bir kod tarayın ve Home Assistant'ta oturum açın: adres veya belirteç yazmak gerekmez. TV, Home Assistant'ı ağınızda kendisi bulur
 Scan a QR code with your phone and approve	Telefonunla bir QR kodu tara ve onayla
+Scan a QR code with your phone and approve (first its app id, from the phone)	Telefonunla bir QR kodu tara ve onayla (önce uygulama kimliği, telefondan)
 Scan a QR code with your phone and approve (signed in to Stremio there)	Telefonunla bir QR kodu tara ve onayla (orada Stremio'ya giriş yapılmış olmalı)
 Scan a QR code with your phone and approve, like signing in to Nuvio on a TV	Telefonunla bir QR kodu tara ve onayla, TV'de Nuvio'ya giriş yapar gibi
 Scan a QR code with your phone and enter a short code	Telefonunla bir QR kodu tara ve kısa bir kod gir
@@ -2234,8 +2455,10 @@ Scan the code, paste Nuvio manifest links and your TMDB token	Kodu tara, Nuvio m
 Scan with your phone and approve on nuvio.tv. This closes by itself once you approve.	Telefonunla tara ve nuvio.tv'de onayla. Onaylayınca bu kendiliğinden kapanır.
 Scan with your phone and press Upload a picture. This closes by itself when it arrives.	Telefonunla tara ve Resim yükle'ye bas. Resim gelince bu kendiliğinden kapanır.
 Scan, then paste the Client ID from simkl.com/settings/developer under Accounts. Sign-in follows here.	Tara, sonra simkl.com/settings/developer adresinden Accounts altındaki Client ID'yi yapıştır. Giriş burada devam eder.
+Scores at the bottom: the first three of these that a title has	Alttaki puanlar: bunlardan başlıkta bulunan ilk üçü
 Screen edges	Ekran kenarları
 Screensaver	Ekran koruyucu
+Screensaver photos	Ekran koruyucu fotoğrafları
 Screensaver · Also on it	Ekran koruyucu · Üstünde ayrıca
 Screensaver · When	Ekran koruyucu · Ne zaman
 Screensaver's quality	Ekran koruyucu kalitesi
@@ -2246,7 +2469,6 @@ Search in the menu	Menüde arama
 Searches your network (ONVIF: Hikvision, Dahua, Reolink, Tapo, Amcrest, Axis…)	Ağını arar (ONVIF: Hikvision, Dahua, Reolink, Tapo, Amcrest, Axis…)
 Second picture	İkinci resim
 Seconds before the next title	Sıradaki yapıma kalan saniye
-See-through	Saydam
 Select all catalogs	Tüm katalogları seç
 Select none	Hiçbirini seçme
 Selected icon	Seçili simge
@@ -2292,6 +2514,8 @@ Show Continue Watching	İzlemeye devam'ı göster
 Show date	Tarihi göster
 Show it now	Şimdi göster
 Show phone apps too	Telefon uygulamalarını da göster
+Show photos from	Fotoğrafları göster:
+Show the badges	Rozetleri göster
 Show them only when the carousel is selected	Yalnızca karusel seçiliyken göster
 Show this app's channels	Bu uygulamanın kanallarını göster
 Show:	Göster:
@@ -2321,13 +2545,16 @@ Sign a Nuvio app in	Bir Nuvio uygulamasında oturum aç
 Sign a Stremio app in	Bir Stremio uygulamasında oturum aç
 Sign in first	Önce giriş yap
 Sign in to Nuvio first (Accounts & profiles)	Önce Nuvio'ya giriş yap (Hesaplar ve profiller)
-Sign in to Nuvio first (Connections)	Önce Nuvio'ya giriş yap (Bağlantılar)
 Sign in with a password	Şifreyle giriş yap
 Sign in with email	E-postayla giriş yap
 Sign out	Çıkış yap
 Sign out of {n}?	{n} oturumu kapatılsın mı?
 Sign-ins in backups	Yedeklerde girişler
 Signed in	Giriş yapıldı
+Signed in as {n}	Giriş yapıldı: {n}
+Signed in as {n}. What you pause in any app that uses Trakt (official Nuvio, Nuvio Arc, Re-Shaped, Stremio…)	Giriş yapıldı: {n}. Trakt kullanan herhangi bir uygulamada duraklattıklarınız (resmi Nuvio, Nuvio Arc, Re-Shaped, Stremio…)
+Signed in as {n}: Library, add-ons and saving use it	{n} olarak giriş yapıldı: Kitaplık, eklentiler ve kaydetme bunu kullanır
+Signed in: Library, add-ons and saving use it	Giriş yapıldı: Kitaplık, eklentiler ve kaydetme bunu kullanır
 Signed out of Jellyfin	Jellyfin oturumu kapatıldı
 Signed out of Nuvio	Nuvio'dan çıkış yapıldı
 Signed out of Simkl	Simkl'den çıkış yapıldı
@@ -2337,7 +2564,6 @@ Simkl account	Simkl hesabı
 Simkl connected	Simkl bağlandı
 Simkl plan to watch	Simkl izlenecekler
 Simkl: add its app id	Simkl: uygulama kimliğini ekle
-Size	Boyut
 Sleep timer	Uyku zamanlayıcısı
 Slide	Kaydır
 Slide animation	Slayt animasyonu
@@ -2347,6 +2573,7 @@ Slides	Slaytlar
 Slides at the start	Başlangıçtaki slaytlar
 Slides change on their own	Slaytlar kendiliğinden değişir
 Slides loaded before you get to them	Sen gelmeden önce yüklenen slaytlar
+Slow zoom	Yavaş yakınlaştırma
 Small at the top left, two at most · OK pins or unpins	Sol üstte küçük, en fazla iki · OK sabitler ya da kaldırır
 Small cards above the dock over your own background	Kendi arka planınızda dock'un üstünde küçük kartlar
 Small widgets pinned at the top left of the home screen (two at most): the clock, stocks, a game's score…	Ana ekranın sol üstüne sabitlenen küçük widget'lar (en fazla iki): saat, borsa, bir oyunun skoru…
@@ -2367,14 +2594,14 @@ Sound	Ses
 Sound follows the selection	Ses seçimi izler
 Sound, size, logo, details and synopsis of the trailer screensaver	Fragman ekran koruyucusunun sesi, boyutu, logosu, ayrıntıları ve özeti
 SoundCloud's songs under the titles, and Spotify's own search with the words in it	Yapımların altında SoundCloud şarkıları ve yazdığınız sözcüklerle Spotify'ın kendi araması
-Sources	Kaynaklar
+Sources dubbed into another one come after the others	Başka dile dublajlı kaynaklar diğerlerinden sonra gelir
 Sources without a direct address (marked P2P). Stremio plays them only where its streaming server runs; on most TVs they don't start	Doğrudan adresi olmayan kaynaklar (P2P işaretli). Stremio bunları yalnızca yayın sunucusunun çalıştığı yerde oynatır; çoğu TV'de başlamazlar
-Space	Boşluk
+Space	Uzay
+Space bar	Boşluk
 Space between posters	Afişler arası boşluk
 Space for saved videos	Kayıtlı videolar için alan
 Spaced by size like Apple's widgets, digits of one width (a clock or a score never shifts); or as before	Apple widget'ları gibi boyuta göre aralık, eşit genişlikte rakamlar (saat veya skor kaymaz); ya da önceki gibi
 Speed	Hız
-Square	Kare
 Square, round, a wider rectangle, or the icon alone with nothing behind it	Kare, yuvarlak, daha geniş bir dikdörtgen ya da arkasında hiçbir şey olmadan yalnızca simge
 Stable	Kararlı
 Stable: only finished releases	Kararlı: yalnızca tamamlanmış sürümler
@@ -2391,7 +2618,6 @@ Stop every TV following this one	Bu TV'yi takip eden tüm TV'leri durdur
 Stop every TV following this one?	Bu TV'yi takip eden tüm TV'ler durdurulsun mu?
 Stop following	Takibi bırak
 Stops the app on screen and comes back to Glassio. Needs TV access (ADB)	Ekrandaki uygulamayı durdurur ve Glassio'ya döner. TV erişimi (ADB) gerekir
-Straight from the packs' own pages (GitHub, F-Droid)	Doğrudan paketlerin kendi sayfalarından (GitHub, F-Droid)
 Streaming services	Yayın servisleri
 Stremio account	Stremio hesabı
 Stremio connected	Stremio bağlandı
@@ -2399,7 +2625,6 @@ Stremio email	Stremio e-postası
 Stremio for a film	Film için Stremio
 Stremio or Stremio Origin, with this account: open its sign-in page, Glassio approves its code (TV access). The app gets a session of its own	Bu hesapla Stremio veya Stremio Origin: oturum açma sayfasını açın, Glassio kodunu onaylar (TV erişimi). Uygulama kendine ait bir oturum alır
 Stremio password	Stremio şifresi
-Stremio takes one exact source from Glassio: your add-ons' sources are listed here by the rules below, or the first that fits plays at once. A series opens its page in Stremio	Stremio, Glassio'dan tam olarak bir kaynak alır: eklentilerinin kaynakları aşağıdaki kurallara göre burada listelenir ya da uyan ilki hemen oynar. Dizi, Stremio'da kendi sayfasını açar
 Stremio's sources	Stremio kaynakları
 Strength	Güç
 Style	Stil
@@ -2407,6 +2632,7 @@ Style and position	Stil ve konum
 Subject	Konu
 Subtitles	Altyazılar
 Subtle	Hafif
+Suited to this TV	Bu TV'ye uygun
 Supporters	Destekçiler
 Surprise me	Sürpriz yap
 Switch between title backdrops, your picture, your video and the screensaver	Yapım arka görselleri, resmin, videon ve ekran koruyucu arasında geçiş yap
@@ -2447,6 +2673,9 @@ The + button also adds the title on Trakt	+ düğmesi yapımı Trakt'a da ekler
 The + button also adds the title to Simkl's Plan to watch	+ düğmesi yapımı Simkl'in İzlenecekler listesine de ekler
 The + button also saves the title to your Nuvio account (Legacy, official Nuvio and forks see it)	+ düğmesi yapımı Nuvio hesabına da kaydeder (Legacy, resmi Nuvio ve çatallar görür)
 The accessibility service is on	Erişilebilirlik hizmeti açık
+The add-ons couldn't be read	Eklentiler okunamadı
+The add-ons on your Nuvio account ({n}) too. One that's already here isn't added twice	Nuvio hesabınızdaki ({n}) eklentiler de. Zaten burada olan ikinci kez eklenmez
+The add-ons' own order	Eklentilerin kendi sırası
 The address must start with http	Adres http ile başlamalı
 The address the Hue app shows	Hue uygulamasının gösterdiği adres
 The age rating, runtime, cast and services need the TMDB key (Catalogs & add-ons)	Yaş sınırı, süre, oyuncular ve servisler için TMDB anahtarı gerekir (Katalog ve eklentiler)
@@ -2455,6 +2684,7 @@ The app's name over the rows: white, or in its icon's colour	Satırların üstü
 The Apple TV-style menu at the settings button	Ayarlar düğmesindeki Apple TV tarzı menü
 The Apps folder	Uygulamalar klasörü
 The arrow at the end of the buttons	Düğmelerin sonundaki ok
+The best picture	En iyi görüntü
 The board is full: remove one or make one smaller	Pano dolu: birini kaldır ya da birini küçült
 The board is the home screen itself, always: Back stays on it, ⚙ on it opens Settings, apps open from an Apps widget or the board's ⌂	Pano her zaman ana ekranın kendisidir: Geri onda kalır, üzerindeki ⚙ Ayarlar'ı açar, uygulamalar bir Uygulamalar widget'ından ya da panonun ⌂ simgesinden açılır
 The board on OK	OK ile pano
@@ -2492,6 +2722,7 @@ The Jellyfin app isn't on this TV: install it (Google Play: Jellyfin for Android
 The large clock and its date over your own background take the colour	Kendi arka planınızın üzerindeki büyük saat ve tarihi rengi alır
 The large glass clock in the middle of the screensaver (its look: the Large clock page, above)	Ekran koruyucunun ortasındaki büyük cam saat (görünümü: yukarıdaki Büyük saat sayfası)
 The Library	Kitaplık
+The light stream	Hafif
 The lights follow its videos	Işıklar videolarını izler
 The lights that follow the screen, the part of it each one follows and how it takes its colour	Ekranı izleyen ışıklar, her birinin izlediği bölüm ve rengi nasıl aldığı
 The line before each one	Her birinden önceki satır
@@ -2500,6 +2731,7 @@ The link must start with http	Bağlantı http ile başlamalı
 The live camera in the menu is with the cameras	Menüdeki canlı kamera, kameralarla birlikte
 The long token starting eyJ… (not the 32-character API Key). Easier from the phone page	eyJ… ile başlayan uzun belirteç (32 karakterlik API anahtarı değil). Telefon sayfasından daha kolay
 The main actors under the synopsis, on one line (needs the TMDB key)	Özetin altında, tek satırda başlıca oyuncular (TMDB anahtarı gerekir)
+the main TV	ana TV
 The main TV: the TVs that follow it take its setup	Ana TV: onu takip eden TV'ler kurulumunu alır
 The menu	Menü
 The menu, the dock and the icons with square corners	Köşeleri kare menü, dock ve simgeler
@@ -2553,9 +2785,12 @@ The services whose app is on this TV, the ones you choose, or none	Uygulaması b
 The shuffle button of the player, the island and the menu has a second press: the song playing starts again each time it ends. Off → shuffle → this song again → off. An app that takes no repeat from outside is sent back to the song's start a second before its end	Oynatıcının, adanın ve menünün karıştır düğmesinin ikinci bir basışı vardır: çalan şarkı her bittiğinde yeniden başlar. Kapalı → karıştır → bu şarkı tekrar → kapalı. Dışarıdan tekrar kabul etmeyen bir uygulama, bitmesine bir saniye kala şarkının başına döndürülür
 The small player in the menu is with the music	Menüdeki küçük oynatıcı müzikle birlikte
 The song's artwork	Şarkının kapak resmi
+The speed couldn't be measured	Hız ölçülemedi
 The text under that line	O satırın altındaki metin
 The title's logo	Yapımın logosu
 The title's logo (or its name)	Yapımın logosu (ya da adı)
+The title's own	Yapımın kendi dili
+The title's page in the app you open titles in	Başlığın, yapımları açtığın uygulamadaki sayfası
 The title's poster	Yapımın afişi
 The title's rating, the number alone, faint, beside the year and Film / Series	Yapımın puanı, yalnızca sayı, soluk, yıl ve Film / Dizi yanında
 The titles and their progress from Nuvio only, even with Trakt, Simkl and Stremio syncing too (their progress for the same title could be older or off)	Yalnızca Nuvio'dan yapımlar ve ilerlemeleri; Trakt, Simkl ve Stremio da eşitlenirken bile (aynı yapım için ilerlemeleri eski ya da hatalı olabilir)
@@ -2565,8 +2800,8 @@ The TV goes to sleep after this long, whatever is on screen (a note shows a minu
 The TV has no network address	TV'nin ağ adresi yok
 The TV is not on a network	TV bir ağa bağlı değil
 The TV is not on a network, so the phone page can't start.	TV bir ağa bağlı değil, bu yüzden telefon sayfası başlatılamıyor.
-The TV refused:	TV reddetti:
-The TV screensaver now starts after	TV ekran koruyucusu şimdi şu süre sonra başlar
+The TV refused: {n}	TV reddetti: {n}
+The TV screensaver now starts after {n}	TV ekran koruyucusu artık {n} sonra başlar
 The TV's app	TV'nin uygulaması
 The TV's Bluetooth: remotes, headphones, speakers and controllers	TV'nin Bluetooth'u: kumandalar, kulaklıklar, hoparlörler ve oyun kolları
 The TV's HDMI inputs and the devices plugged into them (found by themselves, by name over HDMI-CEC)	TV'nin HDMI girişleri ve takılı cihazlar (kendiliğinden, HDMI-CEC üzerinden adıyla bulunur)
@@ -2602,15 +2837,19 @@ Themes	Temalar
 Then hidden until you go up to them	Sonra onlara çıkana kadar gizli
 Then it goes away by itself	Sonra kendiliğinden kaybolur
 Then it goes away on its own (Back closes it sooner)	Sonra kendiliğinden kaybolur (Geri daha erken kapatır)
+They couldn't be added	Eklenemedi
 They need a new code to follow it again	Tekrar takip etmek için yeni bir koda ihtiyaç duyarlar
 This add-on has no catalogs for the carousel	Bu eklentinin karusel için kataloğu yok
 This build has no Trakt app id.	Bu sürümde Trakt uygulama kimliği yok.
 This closes by itself once you approve.	Onaylayınca bu kendiliğinden kapanır.
 This is the main TV now. Add a TV shows the code for the other one	Artık ana TV bu. TV ekle, diğeri için kodu gösterir
+This needs two places: sign in to both Nuvio and Stremio (Accounts & profiles), or have more than one profile in Nuvio	İki yer gerekir: hem Nuvio'da hem Stremio'da oturum açın (Hesaplar ve profiller) ya da Nuvio'da birden fazla profiliniz olsun
 This PIN is the one in Nuvio: change it in the Nuvio app	Bu PIN, Nuvio'dakidir: Nuvio uygulamasında değiştirin
 This profile has a PIN in Nuvio: Glassio asks for the same one, and Nuvio checks it. It is changed in the Nuvio app	Bu profilin Nuvio'da bir PIN'i var: Glassio aynısını ister ve Nuvio denetler. Nuvio uygulamasında değiştirilir
 This screen is not available on this device	Bu ekran bu cihazda yok
 This TV	Bu TV
+This TV and its internet	Bu TV ve interneti
+This TV as a device in Home Assistant, nothing to install there: sensors for what it shows (home, the app, the screensaver), what plays and whether it plays, and notify.mobile_app_… to send it a card. Now: {n}	Bu TV, Home Assistant'ta bir cihaz olarak, oraya bir şey yüklemeden: ne gösterdiği (ana ekran, uygulama, ekran koruyucu), ne oynattığı ve oynatıp oynatmadığı için sensörler ve ona kart göndermek için notify.mobile_app_… hizmeti. Şimdi: {n}
 This TV has no Usage access screen: Recent apps still works without it	Bu TV'de Kullanım erişimi ekranı yok: Son uygulamalar onsuz da çalışır
 This TV in Home Assistant	Home Assistant'ta bu TV
 This TV no longer follows {n}	Bu TV artık {n} cihazını izlemiyor
@@ -2631,6 +2870,7 @@ Titles under posters	Afişlerin altında başlıklar
 TMDB rating	TMDB puanı
 TMDB token	TMDB belirteci
 TMDB's score	TMDB puanı
+To	Hedef
 To see which light this is	Bunun hangi ışık olduğunu görmek için
 To try things out: the TVs that follow keep how this TV was when you paused, and get everything changed meanwhile when you turn it off	Denemek için: takip eden TV'ler, duraklattığında bu TV'nin halini korur ve kapattığında bu arada değişen her şeyi alır
 Together, before the names	Birlikte, adlardan önce
@@ -2653,6 +2893,7 @@ Trakt's score beside it	Yanında Trakt puanı
 Transition speed	Geçiş hızı
 Translate into	Şu dile çevir
 Translate the lyrics	Şarkı sözlerini çevir
+Try again	Tekrar dene
 Try it	Dene
 Turn back on what Glassio turned off	Glassio'nun kapattıklarını geri aç
 Turn off the TV's apps that only send reports, show ads or install other apps. Nothing is removed: a switch turns each back on	TV'nin yalnızca rapor gönderen, reklam gösteren veya başka uygulama yükleyen uygulamalarını kapatın. Hiçbir şey silinmez: bir anahtar her birini geri açar
@@ -2691,6 +2932,7 @@ Upcoming titles and next episodes (needs the TMDB key)	Yakında çıkacak içeri
 Update to	Şuna güncelle
 Updates	Güncellemeler
 Updates come from Google Play.	Güncellemeler Google Play'den gelir.
+Upright photos whole	Dikey fotoğraflar bütün
 Usage access for Recent apps	Son uygulamalar için kullanım erişimi
 USB debugging is on	USB hata ayıklama açık
 Use a theme code	Tema kodu kullan
@@ -2720,6 +2962,7 @@ Wallpaper plugins made for Projectivy Launcher work here too: install one (its A
 Watched badge	İzlendi rozeti
 Weather city	Hava durumu şehri
 WebDAV · with a name and password	WebDAV · ad ve şifreyle
+What comes first	Önce ne gelsin
 What each service has differs by country	Her servisin içeriği ülkeye göre değişir
 What each service has differs by country: it sets these rows too	Her servisin içeriği ülkeye göre değişir: bu satırları da belirler
 What each service has differs by country: platform names, title links, platform rows	Her servisin içeriği ülkeye göre değişir: platform adları, yapım bağlantıları, platform satırları
@@ -2729,9 +2972,12 @@ What happened, and what you did just before	Ne oldu ve hemen öncesinde ne yapt�
 What holding the Home button does, in any app	Home tuşuna basılı tutmanın her uygulamada yaptığı
 What is searched	Ne aranır
 What it shows	Ne gösterir
+What its screen can't show or its internet can't carry comes last. It plays: {n}	Ekranının gösteremediği ya da internetinin kaldıramadığı en sona kalır. Oynattıkları: {n}
 What its videos show: aerial, ocean, forest, city…	Videolarında ne olsun: havadan, okyanus, orman, şehir…
 What Jellyfin brings	Jellyfin'in getirdikleri
 What moves in the widgets for nothing: only the selected one, or none (Performance and Lite: only the selected one)	Widget'larda boşuna hareket edenler: yalnızca seçili olan ya da hiçbiri (Performans ve Hafif: yalnızca seçili olan)
+What Play does	Oynat ne yapar
+What Play does, your internet's speed, and which source is the best one for this TV	Oynat ne yapar, internet hızın ve bu TV için en iyi kaynak hangisi
 What plays	Ne oynar
 What plays, on your phone	Oynatılan, telefonunuzda
 What shows over the screensaver's videos: style, clock, date, weather, place, size	Ekran koruyucu videolarının üstünde görünenler: stil, saat, tarih, hava, yer, boyut
@@ -2739,6 +2985,8 @@ What stands over the picture and where: style, position, the line under the logo
 What the icons are until selected: white (dark on a light plate), black, or the look's colour	Simgelerin seçilene kadarki hali: beyaz (açık plakada koyu), siyah ya da görünümün rengi
 What the lights take their colours from	Işıkların renklerini aldığı kaynak
 What the menu shows: the clock, the weather, the Library, themes, the profile, the background and more	Menünün gösterdikleri: saat, hava durumu, Kitaplık, temalar, profil, arka plan ve daha fazlası
+What they say, in this order	Ne yazdıkları, bu sırayla
+What this TV takes from {n}	Bu TV'nin {n} üzerinden aldıkları
 What went wrong?	Ne yanlış gitti?
 What Wikimedia, Unsplash, Pexels and Pixabay photos show	Wikimedia, Unsplash, Pexels ve Pixabay fotoğraflarının gösterdiği konu
 What you are watching on the server (titles it knows by IMDb number)	Sunucuda izledikleriniz (IMDb numarasıyla bildiği yapımlar)
@@ -2759,6 +3007,7 @@ Where	Nerede
 Where and what, at the bottom of the camera	Kameranın altında nerede ve ne
 Where it came from	Nereden geldi
 Where it comes from	Nereden geliyor
+Where its photos come from, how long each stays, and how upright ones are shown	Fotoğrafların nereden geldiği, her birinin ne kadar kaldığı ve dikey olanların nasıl gösterildiği
 Where the logo and its text go. Rotating puts each title in a different place	Logonun ve metninin yeri. Dönüşümlü, her içeriği farklı bir yere koyar
 Where the photo or video was taken and who took it	Fotoğraf ya da videonun nerede ve kim tarafından çekildiği
 Where the photos come from, how often they change, and your favourite photos	Fotoğrafların nereden geldiği, ne sıklıkla değiştiği ve favori fotoğraflarınız
@@ -2770,12 +3019,14 @@ Which catalogs the carousel takes its titles from	Karuselin yapımları hangi ka
 Which devices	Hangi cihazlar
 Which devices the menu's Home page shows	Menünün Ev sayfasında gösterilecek cihazlar
 Which inputs show on the Inputs icon's page, and their order	Girişler simgesinin sayfasında hangi girişlerin görüneceği ve sırası
+Which one is the best, and which are left out	Hangisi en iyi, hangileri dışarıda kalır
 Which ones, in this order (up to nine). None chosen = all	Hangileri, bu sırayla (en fazla dokuz). Hiçbiri seçilmezse = hepsi
 Which phones	Hangi telefonlar
 Which picture each title uses	Her yapımın hangi resmi kullandığı
 While a song plays, the carousel's place becomes the player (artwork, song, buttons). ■ stops the music. With your own picture, photos, video or the screensaver's videos as the background, the island shows instead	Şarkı çalarken karuselin yeri oynatıcı olur (kapak, şarkı, düğmeler). ■ müziği durdurur. Arka plan olarak kendi resmin, fotoğrafların, videon ya da ekran koruyucu videoları varsa onun yerine ada görünür
 While an app that has channels is selected in the dock (YouTube, Netflix, Shahid, Prime Video, Apple TV, Spotify…), its rows (Continue watching, New…) take the carousel's place. ▲ goes into them, ▼ back to the app	Dock'ta kanalları olan bir uygulama seçiliyken (YouTube, Netflix, Shahid, Prime Video, Apple TV, Spotify…) satırları (İzlemeye devam, Yeni…) karuselin yerini alır. ▲ onlara girer, ▼ uygulamaya döner
 While it plays: ◀ ▶ change the video, OK shows or hides this info, any other key ends it.	Oynarken: ◀ ▶ videoyu değiştirir, OK bu bilgiyi gösterir ya da gizler, diğer tüm tuşlar bitirir.
+While it plays: ◀ ▶ the photo before or the next, OK shows or hides the clock and the words, hold OK makes the photo a favourite.	Oynarken: ◀ ▶ önceki veya sonraki fotoğraf, OK saati ve yazıları gösterir ya da gizler, OK'i basılı tutmak fotoğrafı favori yapar.
 While music plays, a small island at the top of the screensaver (like the iPhone's). ▲ opens it with its buttons, ▼ closes it	Müzik çalarken ekran koruyucunun üstünde küçük bir ada (iPhone'daki gibi). ▲ düğmeleriyle açar, ▼ kapatır
 While nothing is typed in the search, this code is there too	Aramada hiçbir şey yazılmamışken bu kod da orada
 White logo	Beyaz logo
@@ -2805,12 +3056,13 @@ With the theme: the icons' own style (its glass), the colour through it. Plain: 
 With your own background: the widgets' row stays above the dock whichever app is selected, in place of its rows or cards (the Music, Inputs and Search icons keep their own pages)	Kendi arka planınızla: widget satırı, hangi uygulama seçili olursa olsun dock'un üstünde kalır; onun satırlarının veya kartlarının yerine (Müzik, Girişler ve Arama simgeleri kendi sayfalarını korur)
 With your own picture, photos, video or screensaver as the background	Arka plan olarak kendi resmin, fotoğrafların, videon ya da ekran koruyucuyla
 With your own videos (Videos → My videos), for the screensaver and the Videos background	Kendi videolarınızla birlikte (Videolar → Videolarım), ekran koruyucu ve Videolar arka planı için
-Words	Sözler
+Words	Metin
 Words from a list	Listeden kelimeler
 Write	Yaz
 Write a few more words, so the problem can be found	Sorunun bulunabilmesi için birkaç sözcük daha yaz
 Writing size	Yazı boyutu
 Year	Yıl
+your account	hesabınız
 Your add-ons	Eklentilerin
 Your add-ons and the catalogs chosen from them	Eklentilerin ve onlardan seçilen kataloglar
 Your background	Arka planınız
@@ -2847,12 +3099,21 @@ YouTube playlist	YouTube oynatma listesi
 YouTube songs by name	YouTube şarkıları adıyla
 YouTube video	YouTube videosu
 Zone	Bölge
+{n} added to {n}	{n}, {n} konumuna eklendi
+{n} blinks	{n} yanıp sönüyor
+{n} installed: choose it under Icon pack	{n} yüklendi: Simge paketi altından seç
+{n} is on the TV from Google Play	{n} TV'de Google Play'den yüklü
+{n} is on the TV now	{n} artık TV'de
 {n} MB used	{n} MB kullanıldı
+{n} Mbit/s	{n} Mbit/sn
+{n} on {n}	{n}, {n} sunucusunda
+{n} opens…	{n} şunu açar…
+{n} titles in its own Continue watching. OK on one goes on in the app	Kendi İzlemeye devam listesinde {n} başlık. Birinde OK, uygulamada sürdürür
+{n} turns off…	{n} şunu kapatır…
+{n} used	{n} kullanıldı
 {n}: colour method	{n}: renk yöntemi
 {n}: rows	{n}: satırlar
 {n}: rows, first on top	{n}: satırlar, ilki en üstte
-}}) too. One that's already here isn't added twice	}}) de. Zaten burada olan ikinci kez eklenmez
-}}. What you pause in any app that uses Trakt (official Nuvio, Nuvio Arc, Re-Shaped, Stremio…)	}}. Trakt kullanan herhangi bir uygulamada duraklattıkların (resmi Nuvio, Nuvio Arc, Re-Shaped, Stremio…)
 ▶ at the dock's end opens the board	Dock'un sonunda ▶ panoyu açar
 ▶ at the edge leaves the board	Kenarda ▶ panodan çıkar
 ▶ in the menu turns it into a small player	Menüde ▶ onu küçük bir oynatıcıya çevirir
@@ -2875,7 +3136,6 @@ Default home app	Varsayılan ana uygulama
 Default screensaver	Varsayılan ekran koruyucu
 Each profile of your Nuvio account has its own Glassio. Pick the one this TV opens, or have it ask every time	Nuvio hesabındaki her profilin kendi Glassio'su var. Bu TV'nin açacağını seç ya da her seferinde sorsun
 Free keys for more of Glassio, and your smart home. All optional: you can add them later in Settings	Glassio'dan daha fazla yararlanmak için ücretsiz anahtarlar ve akıllı eviniz. Hepsi isteğe bağlı: daha sonra Ayarlar'dan ekleyebilirsiniz
-Get started	Başla
 Home button	Home tuşu
 Home button, home app, screensaver and starting with the TV. Each opens the TV's own settings; the screensaver needs TV access (ADB)	Home tuşu, ana uygulama, ekran koruyucu ve TV ile başlama. Her biri TV'nin kendi ayarlarını açar; ekran koruyucu için TV erişimi (ADB) gerekir
 Home button, home app, screensaver and starting with the TV. Uses the TV's debugging connection (ADB)	Home tuşu, ana uygulama, ekran koruyucu ve TV ile başlama. TV'nin hata ayıklama bağlantısını (ADB) kullanır
@@ -2885,13 +3145,14 @@ Let's connect and customise your Glassio	Hadi bağlanıp Glassio'nu kişiselleş
 Looking for a backup…	Yedek aranıyor…
 Making Glassio the home app	Glassio ana uygulama yapılıyor
 Making Glassio the screensaver	Glassio ekran koruyucu yapılıyor
-No backup on the TV. Restore from your phone: Settings → Manage from phone	TV'de yedek yok. Telefonundan geri yükle: Ayarlar → Telefondan yönet
+No backup on the TV. Restore from your phone: Settings → System → Manage from phone	TV'de yedek yok. Telefonundan geri yükle: Ayarlar → Sistem → Telefondan yönet
 OK: scan a code with your phone and sign in. Nothing to type	OK: telefonunuzla bir kod tarayın ve oturum açın. Yazmanız gerekmez
 OK: where to get it (a QR code) and where to type it	OK: nereden alınır (QR kod) ve nereye yazılır
 Open Settings → About and press OK on the build number 7 times, then turn on USB debugging	Ayarlar → Hakkında'yı aç ve derleme numarasında 7 kez OK'a bas, sonra USB hata ayıklamayı aç
 Open the TV's settings → Accessibility and turn Glassio on	TV ayarları → Erişilebilirlik'i aç ve Glassio'yu etkinleştir
 Open the TV's settings → Apps → Default apps → Home app	TV ayarları → Uygulamalar → Varsayılan uygulamalar → Ana uygulama'yı aç
 Or type them on your phone: Manage from phone	Ya da telefonunuzda yazın: Telefondan yönet
+Phone	Telefon
 Photos as the background. Free: a developer account, New application, the Access Key	Arka plan olarak fotoğraflar. Ücretsiz: geliştirici hesabı, New application, Access Key
 Photos, and videos for the background and screensaver. Free: an account, the key is on the API page	Arka plan ve ekran koruyucu için fotoğraf ve videolar. Ücretsiz: bir hesap, anahtar API sayfasında
 Photos, and videos for the background and screensaver. Free: an account, then Your API key	Arka plan ve ekran koruyucu için fotoğraf ve videolar. Ücretsiz: bir hesap, sonra Your API key
@@ -2904,14 +3165,18 @@ Scan and approve, signed in to Stremio on your phone	Tara ve onayla, telefonunda
 Scan and paste the Client ID from simkl.com/settings/developer under Accounts. The sign-in follows here.	Tara ve simkl.com/settings/developer adresinden Accounts altındaki Client ID'yi yapıştır. Giriş burada devam eder.
 Scan with your phone (same Wi-Fi) and add your add-ons with a real keyboard	Telefonunla tara (aynı Wi-Fi) ve eklentilerini gerçek klavyeyle ekle
 Scan with your phone and approve on nuvio.tv	Telefonunla tara ve nuvio.tv'de onayla
+Scan with your phone, on the same Wi-Fi, and go on there: the Home button, your accounts and the look	Aynı Wi-Fi'deki telefonunuzla tarayın ve oradan devam edin: Home tuşu, hesaplarınız ve görünüm
 Scan, then enter the code on trakt.tv	Tara, sonra kodu trakt.tv'ye gir
 Search, posters and pictures, platform rows. Free: an account, then Settings → API	Arama, afişler ve resimler, platform satırları. Ücretsiz: bir hesap, sonra Settings → API
 Set up everything	Her şeyi kur
+Set up here	Burada kur
+Set up with your phone	Telefonla kur
 Setting up	Kuruluyor
 Start	Başlat
 Start with the TV	TV ile başlat
 Starting with the TV	TV ile başlama
 The long token starting eyJ… (API Read Access Token)	eyJ… ile başlayan uzun belirteç (API Read Access Token)
+The TV isn't on your home network	TV ev ağınızda değil
 Turn on Developer options and USB debugging first (TV access below)	Önce Geliştirici seçeneklerini ve USB hata ayıklamayı aç (aşağıda TV erişimi)
 Turning on the Home button service	Home tuşu hizmeti açılıyor
 Waiting for your phone…	Telefonun bekleniyor…
@@ -2919,9 +3184,11 @@ You can change it any time from the menu	İstediğin zaman menüden değiştireb
 You're all set	Her şey hazır
 Your catalogs, Continue Watching and Library. Sign in with your phone	Kataloglarının, İzlemeye devam'ın ve Kitaplık'ın. Telefonunla giriş yap
 Your home's devices as widgets and remote buttons, alerts, this TV inside Home Assistant, and what plays on your phone with a remote	Evinizin cihazları widget ve kumanda tuşu olarak, uyarılar, Home Assistant içinde bu TV ve oynatılan içerik bir kumandayla birlikte telefonunuzda
+{n} key	{n} anahtarı
 ▲ opens the menu  ·  ▼ from the dock opens the Library  ·  Hold OK on an app for options	▲ menüyü açar  ·  dock'ta ▼ Kitaplık'ı açar  ·  seçenekler için bir uygulamada OK'a basılı tut
 ✓ Ask every time	✓ Her seferinde sor
 ✓ Connected	✓ Bağlandı
+✓ Your phone is here. Go on there	✓ Telefonunuz burada. Oradan devam edin
 1280 px pictures	1280 px resimler
 Add more	Daha fazla ekle
 All widgets	Tüm widget'lar
@@ -2953,8 +3220,8 @@ Feels {n}	Hissedilen {n}
 Flat	Düz
 Glassio settings	Glassio ayarları
 Goal · Prayer	Gol · Namaz
-H {n}  L {n}	Y {n}  D {n}
 Hello, name	Merhaba, ad
+Hello, {n}	Merhaba, {n}
 Hide everything	Her şeyi gizle
 Home	Ev
 Icon shape	Simge şekli
@@ -2983,7 +3250,6 @@ Not linked yet: OK below shows a code to scan with your phone	Henüz eşlenmedi:
 Off · light mode	Kapalı · hafif mod
 OK again to disconnect	Bağlantıyı kesmek için tekrar OK
 OK: multi-view	OK: çoklu görünüm
-Outline	Çerçeve
 Outline, icon's colour	Çerçeve, simgenin rengi
 Pair a new device	Yeni cihaz eşleştir
 Place name	Yer adı
@@ -3014,6 +3280,7 @@ Whole tile	Tüm kutu
 Widgets on the screensaver	Ekran koruyucuda widget'lar
 With the picture	Resimle
 Won't show again · Settings → Background & screensaver → Videos → Hidden videos brings it back	Bir daha gösterilmeyecek · Ayarlar → Arka plan ve ekran koruyucu → Videolar → Gizli videolar onu geri getirir
+{n} needs its free key first: Glassio settings → Background & screensaver → Photos, or Manage from phone	{n} için önce ücretsiz anahtarı gerekir: Glassio ayarları → Arka plan ve ekran koruyucu → Fotoğraflar ya da Telefondan yönet
 Add a Simkl app id first	Önce bir Simkl uygulama kimliği ekle
 Simkl asked to wait a few minutes	Simkl birkaç dakika beklenmesini istedi
 Simkl doesn't accept this app id	Simkl bu uygulama kimliğini kabul etmiyor
@@ -3021,11 +3288,38 @@ Simkl's daily limit for your account is used up; Glassio tries again tomorrow	Si
 The sleep timer could not put the TV to sleep	Uyku zamanlayıcısı TV'yi uyutamadı
 The TV sleeps in a minute (sleep timer)	TV bir dakika içinde uyuyacak (uyku zamanlayıcısı)
 TV off	TV'yi kapat
+A torrent: the official Stremio plays it only where its streaming server runs	Torrent: resmi Stremio bunu yalnızca akış sunucusunun çalıştığı yerde oynatır
+Another episode or film, by its name	Adına göre başka bölüm ya da film
+Asking the add-ons…	Eklentilere soruluyor…
+Best for this TV	Bu TV için en iyisi
+By its name the sound is in another language	Adına göre sesi başka bir dilde
+By its name this is another episode or film	Adına göre bu başka bir bölüm ya da film
+It may pause now and then on your internet	İnternetinde ara sıra duraklayabilir
+It usually needs more than your internet gives	Genellikle internetinin verdiğinden fazlasını ister
+Less than 1080p	1080p'den az
+May pause	Duraklayabilir
+Needs {n} Mbit/s	{n} Mbit/s gerekir
+Needs {n} Mbit/s, more than your internet gives	{n} Mbit/s gerekir, internetinin verdiğinden fazla
+Needs {n} Mbit/s: it may pause now and then	{n} Mbit/s gerekir: ara sıra duraklayabilir
+Needs {n} Mbit/s: your internet carries it	{n} Mbit/s gerekir: internetin kaldırır
+Not for this TV	Bu TV için değil
+Other language	Başka dil
+Resolution not said	Çözünürlük belirtilmemiş
+This TV may not play it, or show its colours wrong	Bu TV bunu oynatamayabilir ya da renklerini yanlış gösterebilir
+Too heavy	Çok ağır
+Your service doesn't have it yet: it downloads it first	Hizmetinde henüz yok: önce indirir
+Your service has to download it first	Hizmetin önce indirmesi gerekir
 Sign-in failed	Giriş başarısız
 Stremio answered something else	Stremio başka bir yanıt verdi
+Stremio didn't take them	Stremio bunları kabul etmedi
 Stremio gave no session for the app	Stremio uygulama için oturum vermedi
+Your Stremio add-ons couldn't be read, so nothing was changed	Stremio eklentileriniz okunamadı, bu yüzden hiçbir şey değişmedi
 No account could be synced	Hiçbir hesap eşitlenemedi
+Simkl's requests for today are used up: tried again tomorrow	Simkl'in bugünkü istek hakkı doldu: yarın yeniden denenir
+Trakt asked to wait	Trakt beklemenizi istedi
 Trakt isn't signed in	Trakt'a giriş yapılmadı
+Trakt: your list of favorites is full	Trakt: favori listeniz dolu
+Trakt: your watchlist is full	Trakt: izleme listeniz dolu
 screensaver did not start	ekran koruyucu başlamadı
 Arabic	Arapça
 Chinese (Simplified)	Çince (Basitleştirilmiş)
@@ -3090,48 +3384,178 @@ Turn the VPN on in its app	VPN'i kendi uygulamasından açın
 Choose a city	Bir şehir seç
 City not found	Şehir bulunamadı
 Dhī Qār, Iraq	Zikar, Irak
+Action	Aksiyon
+Action & Adventure	Aksiyon ve macera
+Active	Etkin
+Adventure	Macera
+All clear	Sorun yok
+Animated film	Animasyon
+Armed	Kurulu
+Armed · At home	Kurulu · Evde
+Armed · Away	Kurulu · Dışarıda
+Armed · Night	Kurulu · Gece
+Armed · Vacation	Kurulu · Tatil
+Arming	Kuruluyor
+At home	Evde
+Away	Dışarıda
+Biography	Biyografi
 Broken Clouds	Çok bulutlu
+Buffering	Arabelleğe alınıyor
+Cleaning	Temizliyor
 Clear sky	Açık
+Closed	Kapalı
+Closing	Kapanıyor
+Cloudy	Bulutlu
+Comedy	Komedi
+Cool	Soğutma
+Crime	Suç
+Detected	Algılandı
+Disarmed	Devre dışı
+Disarming	Devre dışı bırakılıyor
+Disconnected	Bağlantı kesildi
+Docked	Şarj istasyonunda
+Documentary	Belgesel
+Drama	Dram
 Drizzle	Çisenti
+Dry	Kuru
+Drying	Nem alma
+Eco	Eko
+Electric	Elektrikli
+Error	Hata
+Family	Aile
+Fan only	Yalnızca fan
+Fantasy	Fantastik
 Fog	Sis
 Freezing Drizzle	Dondurucu çisenti
 Freezing Rain	Dondurucu yağmur
+Gas	Gazlı
+Going back	Geri dönüyor
 Hail Storm	Dolu fırtınası
+Heat	Isıtma
+Heat and cool	Isıtma ve soğutma
+Heat pump	Isı pompası
 Heavy Rain	Şiddetli yağmur
+High demand	Yüksek talep
+History	Tarih
+Horror	Korku
+Idle	Boşta
+It's open	Açık
+Jammed	Sıkıştı
+Kids	Çocuk
 Light Rain	Hafif yağmur
+Locked	Kilitli
+Locking	Kilitleniyor
+Low	Düşük
 Mostly Clear	Çoğunlukla açık
+Motion	Hareket
+Mowing	Çim biçiyor
+Mystery	Gizem
+News	Haberler
+No motion	Hareket yok
+Opening	Açılıyor
 Partly Cloudy	Parçalı bulutlu
+Paused	Duraklatıldı
+Pending	Bekliyor
+Playing	Oynatılıyor
 Rain	Yağmur
+Reality	Reality show
+Romance	Romantik
+Sci-Fi	Bilim kurgu
+Sci-Fi & Fantasy	Bilim kurgu ve fantastik
+Science Fiction	Bilim kurgu
 Showers	Sağanak
 Snow	Kar
 Snow Showers	Kar sağanağı
+Soap	Pembe dizi
+Sport	Spor
+Standby	Bekleme
+Sunny	Güneşli
+Talk	Talk show
+Thriller	Gerilim
 Thunderstorm	Gök gürültülü fırtına
+Triggered	Alarm çalıyor
+TV Movie	TV filmi
+Unlocked	Kilit açık
+Unlocking	Kilit açılıyor
+War	Savaş
+War & Politics	Savaş ve politika
+Western	Vahşi Batı
+Wet	Islak
+Windy	Rüzgârlı
+A card on the TV when a door opens or someone is at home, and cards your automations send.	Bir kapı açıldığında veya evde biri olduğunda TV'de bir kart ve otomasyonlarınızın gönderdiği kartlar.
 A name or a line cut with dots slides by on the selected widget and Settings row.	Noktalarla kesilen bir ad ya da satır, seçili widget ve Ayarlar satırında kayar.
+A new install now starts with a new look. The same here: Settings → Look, menu & widgets → Use a theme code → GL3-HM15R	Yeni kurulum artık yeni bir görünümle başlıyor. Aynısı burada da: Ayarlar → Görünüm, menü ve widget'lar → Tema kodu kullan → GL3-HM15R
 A Nuvio or Stremio app is signed in with your account in Glassio: no typing. Icon packs install from Change icon too.	Bir Nuvio ya da Stremio uygulamasında Glassio'daki hesabınızla oturum açılır: yazmadan. Simge paketleri de Simgeyi değiştir'den yüklenir.
+A page from the TV itself: swipe to move, tap to select, volume, Play, Back, Home and power, for the whole TV.	TV'nin kendisinden gelen bir sayfa: gezinmek için kaydırın, seçmek için dokunun; ses, Play, Geri, Ana ekran ve güç, TV'nin tamamı için.
+A remote on your phone	Telefonunuzda bir kumanda
+A second layout for the carousel: a larger logo, one line with the rating, year, age rating and length, the synopsis, the cast with their pictures and where to watch.	Karusel için ikinci bir düzen: daha büyük bir logo, puan, yıl, yaş sınırı ve süreyi içeren tek satır, özet, fotoğraflarıyla oyuncular ve nereden izleneceği.
+A settings button and an arrow above the dock, over your photos, your videos and a wallpaper plugin's pictures, in your theme's look. Each one on or off.	Dock'un üstünde, fotoğraflarınızın, videolarınızın ve duvar kâğıdı eklentisinin resimlerinin üzerinde, temanızın görünümünde bir ayarlar düğmesi ve bir ok. Her biri açılıp kapatılabilir.
+A stronger shade gathers under the carousel's writing, in the picture's own colour if you like.	Karuselin yazılarının altında daha güçlü bir gölge toplanır; isterseniz resmin kendi renginde.
 A ⭐ on GitHub and sharing Glassio with friends keeps it going.	GitHub'da bir ⭐ ve Glassio'yu arkadaşlarla paylaşmak onu yaşatır.
 Alerts when a number goes above or below a limit, or a door stays open; a sound for each kind, its volume, quiet hours, and the alert read aloud.	Bir sayı bir sınırın üstüne çıkınca ya da altına inince veya bir kapı açık kalınca uyarı; her tür için bir ses, ses düzeyi, sessiz saatler ve uyarının sesli okunması.
+Also in Glassio 6.1	Glassio 6.1'de ayrıca
 Also in Glassio 6.2	Glassio 6.2'de ayrıca
+An account for each person	Herkese kendi hesabı
+An app that keeps its own list of what you are watching (Stremio Origin, Netflix and others) can be in the Library's Continue Watching, each by its own switch.	İzlediklerinin listesini kendi tutan bir uygulama (Stremio Origin, Netflix ve diğerleri), Kitaplık'ın İzlemeye devam satırında yer alabilir; her birinin kendi anahtarı var.
+Any time: hold OK on Play → Sources.	İstediğin zaman: Oynat'ta OK'u basılı tut → Kaynaklar.
+Buttons over your background	Arka planınızın üzerinde düğmeler
+Choose what it shows and where it stands, how dark the shades are, and find the carousel's choices in the menu's Background page.	Ne göstereceğini, nerede duracağını ve gölgelerin ne kadar koyu olacağını seçin; karuselin seçeneklerini menünün Arka plan sayfasında bulun.
+Continue Watching from your apps	Uygulamalarından İzlemeye devam
+Copy add-ons between Nuvio, Stremio and your profiles: you see what is new there and choose. Nothing there is changed or taken out.	Eklentileri Nuvio, Stremio ve profilleriniz arasında kopyalayın: orada yeni olanı görür ve seçersiniz. Oradaki hiçbir şey değişmez veya silinmez.
+Each profile signs in to its own Trakt, Simkl and Stremio: likes, lists and signing out stay with that person.	Her profil kendi Trakt, Simkl ve Stremio hesabına giriş yapar: beğeniler, listeler ve çıkış yapma o kişiye ait kalır.
+Everything new since Glassio 6, the newest first. Your setup stays as it is: each new thing is a choice.	Glassio 6'dan beri gelen tüm yenilikler, en yenisi önce. Ayarlarınız olduğu gibi kalır: her yenilik bir seçenektir.
 Get your apps	Uygulamalarınızı alın
 Glassio is free and open source. Scan the code to see every version, report a problem or ask for a feature.	Glassio ücretsiz ve açık kaynaktır. Tüm sürümleri görmek, sorun bildirmek ya da özellik istemek için kodu tara.
+Glassio knows your screen and measures your internet: a source that is too heavy, one your service still has to download, or another episode's file comes last.	Glassio ekranını bilir ve internetini ölçer: çok ağır bir kaynak, hizmetinin önce indirmesi gereken ya da başka bölümün dosyası olan en sona kalır.
 Glassio on GitHub	GitHub'da Glassio
+Hold OK on them to keep the photo among your favourites.	Fotoğrafı favorilerinizde tutmak için üzerlerinde OK'a basılı tutun.
+Keeping accounts in sync is safer: a list that comes back empty or half-read never removes your titles.	Hesapları eşitlemek artık daha güvenli: boş veya yarım gelen bir liste başlıklarınızı asla silmez.
+Link it by scanning a code with your phone: nothing to type. Your lights, switches, thermostat, blinds and sensors become widgets, remote buttons and a Home page in the menu.	Telefonunuzla bir kod tarayarak eşleyin: yazmanız gerekmez. Işıklarınız, anahtarlarınız, termostatınız, panjurlarınız ve sensörleriniz widget'lara, kumanda tuşlarına ve menüde bir Ev sayfasına dönüşür.
+Menu → Background · Settings → Background & screensaver	Menü → Arka plan · Ayarlar → Arka plan ve ekran koruyucu
+Menu → Manage from phone · Settings → Catalogs & add-ons → Copy add-ons	Menu → Telefondan yönet · Ayarlar → Katalog ve eklentiler → Eklentileri kopyala
 More from Home Assistant	Home Assistant'tan daha fazlası
 New cards: a room (its lights, warmth, an open door), a player with its artwork, low batteries, and your scenes in a row.	Yeni kartlar: bir oda (ışıkları, sıcaklığı, açık bir kapı), görseliyle bir oynatıcı, zayıf piller ve sahneleriniz bir sırada.
 Nuvio and its forks, Stremio, Stremio Origin, SmartTube, Electric Eel and TizenTube, installed and updated straight from their makers' pages.	Nuvio ve çatalları, Stremio, Stremio Origin, SmartTube, Electric Eel ve TizenTube, doğrudan yapımcılarının sayfalarından yüklenir ve güncellenir.
 OK  Done	OK  Bitti
 OK  Next  ▶	OK  Sonraki  ▶
+OK on a card goes on in its app, right where you stopped.	Bir kartta OK, kendi uygulamasında tam kaldığın yerden sürdürür.
+Photos and videos straight from a folder on your NAS, PC or home server (WebDAV), or from Home Assistant's media library: nothing to copy to the TV.	NAS'ınızdaki, PC'nizdeki veya ev sunucunuzdaki bir klasörden (WebDAV) ya da Home Assistant'ın medya kitaplığından doğrudan fotoğraflar ve videolar: TV'ye kopyalamaya gerek yok.
+Portrait doorbell cameras keep their shape, and any Nuvio fork opens your titles.	Dikey kapı zili kameraları şekillerini korur ve her Nuvio çatalı yapımlarınızı açar.
 Press ▶ to see what's new.	Yenilikleri görmek için ▶'ya bas.
+Scan one code, and your phone shows every step of the setup: each gets its tick by itself as soon as the TV has it.	Tek bir kodu tarayın; telefonunuz kurulumun her adımını gösterir ve her biri TV'de hazır olur olmaz kendiliğinden işaretlenir.
 Settings → About → What's new	Ayarlar → Hakkında → Yenilikler
+Settings → Accounts & profiles	Ayarlar → Hesaplar ve profiller
 Settings → Accounts & profiles → Open titles in	Ayarlar → Hesaplar ve profiller → Yapımları şurada aç
+Settings → Accounts & profiles → Play and sources	Ayarlar → Hesaplar ve profiller → Oynatma ve kaynaklar
+Settings → Background & screensaver → Network folders	Ayarlar → Arka plan ve ekran koruyucu → Ağ klasörleri
+Settings → Background & screensaver → Type → Photos	Ayarlar → Arka plan ve ekran koruyucu → Tür → Fotoğraflar
+Settings → Carousel · Settings → Accounts & profiles → Open titles in	Ayarlar → Karusel · Ayarlar → Hesaplar ve profiller → Yapımları şurada aç
+Settings → Carousel → Layout · Settings → Background & screensaver → Wallpaper plugins	Ayarlar → Karusel → Düzen · Ayarlar → Arka plan ve ekran koruyucu → Duvar kâğıdı eklentileri
+Settings → Continue Watching & Library → Sources	Ayarlar → İzlemeye devam ve Kitaplık → Kaynaklar
 Settings → Look, menu & widgets → Font	Ayarlar → Görünüm, menü ve widget'lar → Yazı tipi
+Settings → Smart home → Link Home Assistant	Ayarlar → Akıllı ev → Home Assistant'ı eşle
+Settings → Smart home → This TV in Home Assistant → Remote on your phone	Ayarlar → Akıllı ev → Home Assistant'ta bu TV → Telefonunuzda kumanda
 Settings → System → Get apps · Accounts & profiles	Ayarlar → Sistem → Uygulama al · Hesaplar ve profiller
 Six fonts to choose from, or your own font from the TV's storage or sent from your phone.	Seçilecek altı yazı tipi ya da TV'nin belleğinden veya telefonunuzdan gönderilen kendi yazı tipiniz.
+Smoother slides: the glass does less work while the carousel moves.	Daha akıcı slaytlar: karusel hareket ederken cam daha az iş yapar.
 Something wrong? Settings → About → Report a problem.	Bir sorun mu var? Ayarlar → Hakkında → Sorun bildir.
 Stremio Origin can open your titles, and Recent apps shows the apps you used when none are open (#151).	Stremio Origin yapımlarınızı açabilir; hiçbir şey açık değilken Son uygulamalar kullandığınız uygulamaları gösterir (#151).
+Tap the TV's name at the top to type on the TV with your phone's keyboard.	Telefonunuzun klavyesiyle TV'de yazmak için üstteki TV adına dokunun.
 Text size makes all of Glassio's writing bigger or smaller, and Bold text works with your font too.	Metin boyutu Glassio'nun tüm yazılarını büyütür ya da küçültür; kalın metin kendi yazı tipinizle de çalışır.
-Welcome to Glassio 6.2	Glassio 6.2'ye hoş geldiniz
-What's new in this version, page by page. Your setup stays as it is: each new thing is a choice.	Bu sürümdeki yenilikler, sayfa sayfa. Ayarlarınız olduğu gibi kalır: her yenilik bir seçenektir.
+The accounts you were signed in to stay with the main profile. In the others, sign in once.	Giriş yaptığınız hesaplar ana profilde kalır. Diğerlerinde bir kez giriş yapın.
+The carousel, comfortable	Karusel, rahat düzende
+The right source for your TV	TV'n için doğru kaynak
+The screensaver can show photos: your own, sent from your phone as many at a time as you like, a network folder, your favourites, or a collection.	Ekran koruyucu fotoğraf gösterebilir: telefonunuzdan istediğiniz kadarını bir arada gönderdiğiniz kendi fotoğraflarınız, bir ağ klasörü, favorileriniz veya bir koleksiyon.
+The TV shows up in Home Assistant as a device, with a remote for it there, and what plays appears on your phone with Play, Pause and TV off.	TV, Home Assistant'ta bir cihaz olarak görünür, orada kendi kumandası bulunur; oynatılan içerik de Oynat, Duraklat ve TV'yi kapat düğmeleriyle telefonunuzda belirir.
+Their pictures as the background, their videos with your own videos for the background and the screensaver.	Resimleri arka plan olarak, videoları ise arka plan ve ekran koruyucu için kendi videolarınızla birlikte.
+Under the year and genre, right above Play, or beside the platforms.	Yıl ve türün altında, Oynat'ın hemen üstünde ya da platformların yanında.
+Upright photos are shown whole. ◀ ▶ change the photo, and holding OK makes it a favourite.	Dikey fotoğraflar bütün olarak gösterilir. ◀ ▶ fotoğrafı değiştirir, OK'i basılı tutmak onu favori yapar.
+Wallpaper plugins made for Projectivy work here too, with Play, Library and Trailer buttons over a title's picture.	Projectivy için yapılmış duvar kâğıdı eklentileri burada da çalışır; içeriğin görseli üzerinde Play, Kitaplık ve Fragman düğmeleriyle.
+Welcome to Glassio 6.3	Glassio 6.3'e hoş geldiniz
 Widget store → Home Assistant · Settings → Smart home → Alerts and cards	Widget mağazası → Home Assistant · Ayarlar → Akıllı ev → Uyarılar ve kartlar
 Your font, your size	Yazı tipiniz, boyutunuz
+Your network folders	Ağ klasörleriniz
+Your photos on the screensaver	Fotoğraflarınız ekran koruyucuda
 (not there yet: a plain ground)	(henüz yok: düz bir zemin)
 12 hours	12 saat
 24 hours	24 saat
@@ -3162,7 +3586,7 @@ Blur	Bulanıklık
 Break the bricks with the ball · ◀ ▶ move the bat	Topla tuğlaları kır · ◀ ▶ raketi hareket ettirir
 Calendar	Takvim
 Choose apps	Uygulama seç
-Connect your Hue Bridge first: Glassio settings → Hue lights	Önce Hue Bridge'ini bağla: Glassio ayarları → Hue ışıkları
+Connect your Hue Bridge first: Settings → Smart home → Hue Sync	Önce Hue Bridge'ini bağla: Ayarlar → Akıllı ev → Hue Sync
 Controls	Kontroller
 Countdown	Geri sayım
 Countdown · its name	Geri sayım · adı
@@ -3190,7 +3614,6 @@ Game	Oyun
 Game over	Oyun bitti
 Graphite	Grafit
 Guests scan it with a phone's camera and join the Wi-Fi. Needs the password below	Misafirler telefon kamerasıyla tarar ve Wi-Fi'a katılır. Aşağıdaki şifre gerekir
-H:{n}  L:{n}	Y:{n}  D:{n}
 Hard	Zor
 Headlines in your language and country, or one topic, or a feed of your own · OK: the next ones	Dilinde ve ülkende manşetler, ya da tek bir konu, ya da kendi akışın · OK: sonrakiler
 Here	Burada
@@ -3216,12 +3639,11 @@ Level	Seviye
 London	Londra
 Low under	Düşük sınırı
 Medium	Orta
-Memory	Bellek
+Memory	Hafıza oyunu
 Midnight	Gece yarısı
 Monday	Pazartesi
 Network settings	Ağ ayarları
 New Year	Yılbaşı
-News	Haberler
 Next five days	Sonraki beş gün
 No camera yet: Settings → Smart home → Cameras	Henüz kamera yok: Ayarlar → Akıllı ev → Kameralar
 No password	Şifre yok
@@ -3381,6 +3803,7 @@ A device	Bir cihaz
 A device, a room, a player, the batteries, your scenes… live on their cards	Bir cihaz, bir oda, bir oynatıcı, piller, sahneleriniz… kartlarında canlı
 A light, a switch, the thermostat, a sensor…	Bir ışık, bir anahtar, termostat, bir sensör…
 A number	Bir sayı
+A number ({n})	Bir sayı ({n})
 A number, please	Lütfen bir sayı
 A player	Bir oynatıcı
 A room	Bir oda
@@ -3408,7 +3831,6 @@ How many lights are on, the warmth and humidity, a door left open; OK turns its 
 Just now	Az önce
 Less	Daha az
 Louder	Daha yüksek ses
-Low	Düşük
 Low batteries	Düşük piller
 More	Daha fazla
 OK: lights off	OK: ışıkları kapat
@@ -3456,7 +3878,6 @@ Every match shown	Gösterilen her maç
 Favourite teams	Favori takımlar
 Finding the city…	Şehir bulunuyor…
 football-data.org key	football-data.org anahtarı
-From	Kaynak
 From the matches of your leagues · OK adds or takes away	Liglerinin maçlarından · OK ekler ya da çıkarır
 FT	MS
 Full-time	Maç sonu
@@ -3498,6 +3919,7 @@ Quote of the day	Günün sözü
 Send pictures from the phone	Telefondan resim gönder
 Shows	Gösterir
 Shuffled	Karışık
+Source	Kaynak
 Stocks · symbols	Borsa · semboller
 Symbols	Semboller
 Take it out of the row	Sıradan çıkar
@@ -3528,6 +3950,127 @@ Back closes	Geri kapatır
 launched on top of any app for a quick look, like the cameras	hızlı bir bakış için her uygulamanın üzerinde açılır, kameralar gibi
 No widgets in the row yet: OK adds some	Sırada henüz widget yok: OK ile ekle
 ▼ or Back closes	▼ veya Geri kapatır
+Added {n} ({n} catalogs)	{n} eklendi ({n} katalog)
+already the same everywhere	zaten her yerde aynı
+An-Nawawi's Forty	Nevevî'nin Kırk Hadisi
+Closes the app in front	Öndeki uygulamayı kapatır
+Could not check: {n}	Denetlenemedi: {n}
+Couldn't get the photos	Fotoğraflar alınamadı
+Couldn't read add-ons from your {n} account. Connect it first (Accounts & profiles).	{n} hesabınızdaki eklentiler okunamadı. Önce hesabı bağlayın (Hesaplar ve profiller).
+Downloading {n}%	İndiriliyor %{n}
+Failed: {n}	Başarısız: {n}
+Forty Hadith Qudsi	Kırk Kudsî Hadis
+Glassio is up to date ({n})	Glassio güncel ({n})
+Home Assistant answered HTTP {n}	Home Assistant HTTP {n} yanıtı verdi
+Home Assistant refused the registration (HTTP {n})	Home Assistant kaydı reddetti (HTTP {n})
+Home Assistant refused to make a token	Home Assistant belirteç oluşturmayı reddetti
+Home Assistant refused: {n}	Home Assistant reddetti: {n}
+Home Assistant said: {n}	Home Assistant'ın mesajı: {n}
+Home Assistant's Mobile App integration is off	Home Assistant'ın Mobile App entegrasyonu kapalı
+Imported {n} add-ons, {n} catalogs.	{n} eklenti, {n} katalog içe aktarıldı.
+It is the background now	Artık arka plan bu
+Loading {n}/{n} catalogs…	Kataloglar yükleniyor {n}/{n}…
+Memory is low	Bellek az
+never	hiç
+No answer. Try again	Yanıt yok. Tekrar dene
+No Jellyfin server there	Bu adreste Jellyfin sunucusu yok
+No Reolink PTZ buttons on this camera and no ONVIF cameras in Home Assistant	Bu kamerada Reolink PTZ düğmeleri yok, Home Assistant'ta da ONVIF kamera yok
+Not a camera link with an address	Kamera bağlantısında adres yok
+Not allowed on the TV (Cancel was pressed)	TV'de izin verilmedi (İptal'e basıldı)
+Not paired with this TV	Bu TV ile eşleştirilmemiş
+Nothing on this TV opens that	Bu TV'de bunu açan bir şey yok
+Nuvio refused the sign-in (HTTP {n})	Nuvio girişi reddetti (HTTP {n})
+Only {n} MB free on the TV	TV'de yalnızca {n} MB boş yer var
+Opens Glassio	Glassio'yu açar
+Opens the Apps folder	Uygulamalar klasörünü açar
+Opens the recent apps	Son uygulamaları açar
+Opens the search	Aramayı açar
+Opens the widgets	Widget'ları açar
+Opens {n}	{n} uygulamasını açar
+Pairing failed	Eşleştirme başarısız
+Photo: {n}	Fotoğraf: {n}
+Pick their catalogs below	Kataloglarını aşağıdan seç
+Pixabay didn't answer	Pixabay yanıt vermedi
+Red card	Kırmızı kart
+Shows multi-view	Çoklu görünümü gösterir
+Shows the cameras on the whole screen	Kameraları tam ekranda gösterir
+Shows the corner camera	Köşe kamerasını gösterir
+Shows the TV inputs	TV girişlerini gösterir
+Shuffles the carousel	Karuseli karıştırır
+Sleep timer: each press the next time, then off	Uyku zamanlayıcısı: her basışta sonraki süre, sonra kapalı
+Stopped answering for 5 s or more {n} times since Glassio started	Glassio başladığından beri {n} kez 5 sn veya daha uzun süre yanıt vermedi
+Stremio refused the code	Stremio kodu reddetti
+Switches to {n}	{n} girişine geçer
+Sync failed: {n}	Eşitleme başarısız: {n}
+Synced with: {n}	Şunlarla eşitlendi: {n}
+The folder can't be reached ({n})	Klasöre ulaşılamıyor ({n})
+the input	TV
+The plugin failed: {n}	Eklenti başarısız oldu: {n}
+The sleep timer needs the Home button service or TV access: Glassio settings → System	Uyku zamanlayıcısı Home tuşu hizmetini ya da TV erişimini ister: Glassio ayarları → Sistem
+The TV didn't answer: tried again later by itself	TV yanıt vermedi: daha sonra kendiliğinden yeniden denenir
+the TV has {n} MB free	TV'de {n} MB boş
+This camera can't move	Bu kamera hareket edemez
+Trakt refused this account (HTTP {n})	Trakt bu hesabı reddetti (HTTP {n})
+Turns the {n} lights off and on	{n} ışıklarını kapatıp açar
+Turns Widget home on and off	Widget ana ekranını açıp kapatır
+Update failed: {n}	Güncelleme başarısız: {n}
+Works (it is only used when needed)	Çalışıyor (yalnızca gerektiğinde kullanılır)
+Wrong email or password	E-posta ya da şifre yanlış
+{n} (wallpaper plugin)	{n} (duvar kâğıdı eklentisi)
+{n} account add-ons off	{n} hesabının eklentileri kapatıldı
+{n} add-ons from your accounts: {n} new	Hesaplarınızdan {n} eklenti: {n} yeni
+{n} added	{n} eklendi
+{n} already here (not added twice)	{n} zaten burada (iki kez eklenmedi)
+{n} answered HTTP {n}	{n} HTTP {n} yanıtı verdi
+{n} can't open this title	{n} bu yapımı açamıyor
+{n} cores	{n} çekirdek
+{n} couldn't be sent (tried again next time)	{n} tanesi gönderilemedi (bir dahaki sefere yeniden denenir)
+{n} days ago	{n} gün önce
+{n} found	{n} bulundu
+{n} gave no pictures	{n} resim vermedi
+{n} GB free	{n} GB boş
+{n} gives videos, not pictures: turn it on under Videos → Collections	{n} resim değil video verir: Videolar → Koleksiyonlar altında aç
+{n} h ago	{n} sa önce
+{n} has not opened this profile yet	{n} bu profili henüz açmadı
+{n} in progress sent	{n} devam eden yapım gönderildi
+{n} is available	{n} mevcut
+{n} is not installed or can't open this title	{n} yüklü değil ya da bu yapımı açamıyor
+{n} jobs stopped with an error since Glassio started (in the log)	Glassio başladığından beri {n} iş hatayla durdu (günlükte)
+{n} km/h	{n} km/sa
+{n} left	{n} sola
+{n} light	{n} ışık
+{n} lights	{n} ışık
+{n} lights off	{n} ışıkları kapalı
+{n} lights on	{n} ışıkları açık
+{n} likes sent	{n} beğeni gönderildi
+{n} lines	{n} satır
+{n} locked	{n} kilitli
+{n} min ago	{n} dk önce
+{n} music files	{n} müzik dosyası
+{n} no longer knows this TV: follow it again	{n} bu TV'yi artık tanımıyor: yeniden takip edin
+{n} off by Glassio	Glassio {n} tanesini kapattı
+{n} on now	Şu an {n} tanesi açık
+{n} paused on Trakt	Trakt'ta duraklatılan: {n}
+{n} photos	{n} fotoğraf
+{n} pictures	{n} resim
+{n} removed	{n} kaldırıldı
+{n} right	{n} sağa
+{n} rows	{n} satır
+{n} s	{n} sn
+{n} sensors	{n} sensör
+{n} set by you	{n} tanesini sen ayarladın
+{n} settings differ from how Glassio comes. OK on one: back to its default, or go to it	{n} ayar Glassio'nun ilk halinden farklı. Birinde OK: varsayılana döner ya da ona gider
+{n} sources	{n} kaynak
+{n} titles	{n} yapım
+{n} titles from {n} catalogs	{n} yapım, {n} katalogdan
+{n} to look at. OK on a row fixes it where it can.	Bakılacak {n} şey var. Satırda OK, mümkünse düzeltir.
+{n}: couldn't read ({n})	{n}: okunamadı ({n})
+{n}: most of its titles were missing, nothing was removed from the others	{n}: yapımlarının çoğu eksikti, diğerlerinden hiçbir şey kaldırılmadı
+▲ zoom in  ▼ out	▲ yakınlaştır  ▼ uzaklaştır
+◀ ▶ preset	◀ ▶ hazır konum
+◀ ▶ ▲ ▼  move	◀ ▶ ▲ ▼  hareket
+🔇 OK: sound · hold OK: move it	🔇 OK: ses · OK'a basılı tut: hareket ettir
+🔊 Sound on · OK	🔊 Ses açık · OK
 Look & menu	Görünüm ve menü
 Screensaver videos as background	Arka plan olarak ekran koruyucu videoları
 Info over photos	Fotoğrafların üstünde bilgi

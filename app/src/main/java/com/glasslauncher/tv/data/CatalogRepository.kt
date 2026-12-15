@@ -156,9 +156,12 @@ class CatalogRepository(private val ctx: Context, private val settings: Settings
             // (Off the main thread: the external storage answered so slowly on a Xiaomi that Android closed Glassio
             // while it started, #92.)
             importSeed()
+            var soon = 3_000L
             while (true) {
                 runCatching { refresh() }.onFailure { Glog.w("Catalogs refresh", it) }
-                delay((if (settings.surprise) settings.surpriseMin else 30) * 60 * 1000L)
+                val usual = (if (settings.surprise) settings.surpriseMin else 30) * 60 * 1000L
+                    // (Nothing to show, and a new install has no copies kept: from Android 15 on an app has no network until its screen is in front, and a TV may start before its own is up. Asked again soon, each time later.)
+                delay(if (items.value.isEmpty() && allAddons().isNotEmpty()) soon.coerceAtMost(usual).also { soon *= 2 } else usual)
             }
         }
     }
@@ -367,15 +370,26 @@ class CatalogRepository(private val ctx: Context, private val settings: Settings
 
     fun resolve(item: HeroItem): HeroItem = enriched.value[item.key] ?: item
 
-    /** Fetches TMDB details for [item] in the background; no-op without a token. */
-    suspend fun enrich(item: HeroItem) {
+    /** The language and the country the details were looked up in: others chosen, they are looked up anew. */
+    @Volatile private var enrichedIn = ""
+
+    /** Fetches TMDB details for [item] in the background; no-op without a token. False: there is no network to ask with. */
+    suspend fun enrich(item: HeroItem): Boolean {
         val token = settings.tmdbToken
-        if (token.isBlank() || enriched.value.containsKey(item.key)) return
-        withContext(Dispatchers.IO) {
+        val here = settings.descLang + " " + Region.of(settings)
+        if (here != enrichedIn) { enrichedIn = here; clearEnrichment() }
+        if (token.isBlank() || enriched.value.containsKey(item.key)) return true
+        return withContext(Dispatchers.IO) {
             tmdbLock.withLock {
-                if (enriched.value.containsKey(item.key)) return@withLock
-                val r = runCatching { tmdb.enrich(item, token, settings.descLang, Region.of(settings)) }.getOrNull()
-                enriched.value = enriched.value + (item.key to (r ?: item))
+                if (enriched.value.containsKey(item.key)) return@withLock true
+                val lang = settings.descLang; val region = Region.of(settings)
+                val r = runCatching { tmdb.enrich(item, token, lang, region) }
+                // (The TV awake before its network: kept as looked up, the title stayed without its details until Glassio
+                // started again. Asked again when the network is back, see NetState.)
+                if (r.exceptionOrNull() is java.io.IOException) { NetState.failed(); return@withLock false }
+                // (Another language or country chosen meanwhile: this answer is the old one's.)
+                if (lang == settings.descLang && region == Region.of(settings)) enriched.value = enriched.value + (item.key to (r.getOrNull() ?: item))
+                true
             }
         }
     }
@@ -411,13 +425,13 @@ class CatalogRepository(private val ctx: Context, private val settings: Settings
 
     suspend fun addAddon(raw: String): String = withContext(Dispatchers.IO) {
         val url = canonical(raw)
-        val m = try { http.json(url, 0) } catch (e: Exception) { throw IllegalStateException("Could not read that add-on (${e.message})") }
+        val m = try { http.json(url, 0) } catch (e: Exception) { throw IllegalStateException("Could not read that add-on (${e.why})") }
         val refs = parseCatalogs(url, hostOf(url), m)
         sp.edit().putStringSet("manual_addons", manual + url).apply()
         saveAddons(addons + url)
         saveSelected(selectedKeys.value + refs.filter { it.type == "movie" || it.type == "series" }.map { it.key })
         refresh()
-        "Added ${m.optString("name").ifBlank { url }} (${refs.size} catalogs)"
+        I18n.say("Added {n} ({n} catalogs)", m.optString("name").ifBlank { url }, "${refs.size}")
     }
 
     suspend fun removeAddon(url: String): String = withContext(Dispatchers.IO) {
@@ -446,12 +460,12 @@ class CatalogRepository(private val ctx: Context, private val settings: Settings
             refresh(); return@withContext "$name account add-ons off"
         }
         set(true)
-        val list = account?.invoke() ?: run { set(false); return@withContext "Couldn't read add-ons from your $name account. Connect it first (Connections)." }
+        val list = account?.invoke() ?: run { set(false); return@withContext "Couldn't read add-ons from your $name account. Connect it first (Accounts & profiles)." }
         saveAccount(list)
         refresh()
         val only = accountOnly().size
         val same = list.size - only
-        "${list.size} add-ons from your accounts: $only new" + (if (same > 0) ", $same already here (not added twice)" else "") + ". Pick their catalogs below."
+        "${list.size} add-ons from your accounts: $only new" + (if (same > 0) " · $same already here (not added twice)" else "") + " · Pick their catalogs below"
     }
 
     fun addonName(url: String) = catalogs.value.firstOrNull { it.addon == url }?.addonName ?: hostOf(url)

@@ -10,7 +10,9 @@ import android.net.Uri
  * (Settings → Channels). Reading other apps' rows needs the "TV listings" right, given over ADB or asked on the TV.
  */
 object Channels {
-    class Program(val id: Long, val title: String, val sub: String, val poster: String, val intent: String, val wide: Boolean, val progress: Float)
+    class Program(val id: Long, val title: String, val sub: String, val poster: String, val intent: String, val wide: Boolean, val progress: Float,
+        /** "S2 · E4" ("": no episode), when it was last watched, and whether it is the next one to watch rather than one in progress. */
+        val episode: String = "", val at: Long = 0L, val next: Boolean = false, /** How far into it, in seconds. */ val secs: Int = 0)
     class Channel(val id: Long, val pkg: String, val name: String, val programs: List<Program>) {
         /** Kept in the settings (hidden / order): the app and the row's name (the TV's own ids change). */
         val key get() = "$pkg|$name"
@@ -46,7 +48,8 @@ object Channels {
             val iPoster = col("poster_art_uri"); val iThumb = col("thumbnail_uri"); val iIntent = col("intent_uri")
             val iAr = col("poster_art_aspect_ratio"); val iPos = col("last_playback_position_millis"); val iDur = col("duration_millis"); val iBr = col("browsable")
             val iSeen = col("last_engagement_time_utc_millis")
-            val seen = HashMap<Long, Long>()
+            val iSeason = col("season_display_number"); val iNo = col("episode_display_number"); val iNext = col("watch_next_type"); val iWeight = col("weight")
+            val weight = HashMap<Long, Int>()
             if (iKey < 0 || iIntent < 0) return out
             fun str(i: Int) = if (i >= 0 && !c.isNull(i)) c.getString(i).orEmpty() else ""
             while (c.moveToNext()) {
@@ -58,14 +61,18 @@ object Channels {
                 val dur = if (iDur >= 0 && !c.isNull(iDur)) c.getLong(iDur) else 0L
                 // Aspect ratios: 0 = 16:9, 1 = 3:2, 2 = 4:3, 3 = 1:1, 4 = 2:3, 5 = movie poster.
                 val ar = if (iAr >= 0 && !c.isNull(iAr)) c.getInt(iAr) else 0
-                if (iSeen >= 0 && !c.isNull(iSeen)) seen[c.getLong(iId)] = c.getLong(iSeen)
+                if (iWeight >= 0 && !c.isNull(iWeight)) weight[c.getLong(iId)] = c.getInt(iWeight)
                 out.getOrPut(str(iKey)) { ArrayList() } += Program(c.getLong(iId), str(iTitle), str(iEp), poster, intent,
-                    wide = ar <= 2, progress = if (dur > 0 && pos > 0) (pos.toFloat() / dur).coerceIn(0f, 1f) else 0f)
+                    wide = ar <= 2, progress = if (dur > 0 && pos > 0) (pos.toFloat() / dur).coerceIn(0f, 1f) else 0f,
+                    episode = listOf("S" to str(iSeason), "E" to str(iNo)).filter { it.second.isNotBlank() }.joinToString(" · ") { it.first + it.second },
+                    at = if (iSeen >= 0 && !c.isNull(iSeen)) c.getLong(iSeen) else 0L, next = iNext >= 0 && !c.isNull(iNext) && c.getInt(iNext) > 0, secs = (pos / 1000).toInt())
             }
             // Continue watching: what was watched last comes first, like the TV's own row (the TV hands them over oldest
             // first, so a title just watched went to the end of the row). Without a time, the newest card first.
             if (keyColumn == "package_name") for ((_, l) in out)
-                l.sortWith(compareByDescending<Program> { seen[it.id] ?: 0L }.thenByDescending { it.id })
+                l.sortWith(compareByDescending<Program> { it.at }.thenByDescending { it.id })
+            // (An app's own row in the order the app gives it: one it keeps up to date card by card stood in the order they were made.)
+            else for ((_, l) in out) l.sortByDescending { weight[it.id] ?: 0 }
         }
         return out
     }
@@ -90,6 +97,7 @@ object Channels {
     }
 
     @Volatile private var started = false
+    private val granting = java.util.concurrent.atomic.AtomicBoolean(false)
     @Volatile private var pending = false
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
 
@@ -109,7 +117,11 @@ object Channels {
     /** Starts following the TV's channels (once the right is there). Safe to call again. */
     fun start(ctx: Context) {
         val app = ctx.applicationContext
-        if (!hasAccess(app)) return
+        if (!hasAccess(app)) {
+            // (On from the start: the right is taken where the TV's access already works, and never asked for unasked.)
+            if (!Store.PLAY && LocalShell.worked(app) && granting.compareAndSet(false, true)) Bg.io("channels-right") { if (grant(app)) main.post { start(app) } }
+            return
+        }
         if (!started) runCatching {
             val obs = object : android.database.ContentObserver(main) { override fun onChange(selfChange: Boolean) { refresh(app) } }
             for (u in listOf(CHANNELS, PROGRAMS, WATCH_NEXT)) app.contentResolver.registerContentObserver(u, true, obs)
@@ -127,6 +139,37 @@ object Channels {
         val l = all.value.filter { it.pkg == pkg && it.programs.isNotEmpty() }
         return l.firstOrNull { it.name == WATCH_NEXT_NAME } ?: l.firstOrNull { it.name.trim().equals("continue watching", true) }
     }
+
+    /** A title of an app's own "Continue watching" as the Library shows it; [open] goes on with it in that app. */
+    class Title(val item: HeroItem, val pkg: String, val program: Program) {
+        val key get() = "$pkg ${item.key}"
+        /** Where it stands: another episode, or further into it, and it was watched again. (Its time doesn't tell: some rows have none, and Stremio Origin writes many anew at once.) */
+        val stand get() = "${program.episode} ${program.secs}"
+        companion object {
+            /** [titles] without the ones taken off and not watched since. */
+            fun left(gone: List<String>, titles: List<Title>): List<Title> {
+                val stood = gone.associate { it.substringBefore('\t') to it.substringAfter('\t') }
+                return titles.filter { stood[it.key] != it.stand }
+            }
+        }
+    }
+    /** What Stremio Origin's own card says of a title in progress there (by IMDb number); null: it has none. */
+    fun standing(id: String): Program? = continueOf(NuvioLaunch.ORIGIN_PKG)?.programs?.firstOrNull { IMDB.find(it.intent)?.value == id }
+
+    private val IMDB = Regex("tt\\d{6,}")
+    /** (Stremio Origin's cards carry the title's IMDb number: the same title from an account is known as the same.) */
+    internal fun titleOf(pkg: String, p: Program): HeroItem {
+        val id = IMDB.find(p.intent)?.value.orEmpty(); val type = if (p.episode.isNotBlank() || "/series/" in p.intent) "series" else "movie"
+        return HeroItem(if (id.isBlank()) "$pkg:${p.title}" else "$type:$id", id, type, p.title, poster = "", background = p.poster, logo = "", overview = "", rating = "", year = "",
+            genres = emptyList(), platform = "", progress = p.progress, sub = p.episode.ifBlank { p.sub }, nextUp = p.next && type == "series")
+    }
+    /** What the apps chosen as sources (Settings → Continue Watching → Sources) have in progress, without the titles taken off the row. */
+    fun inProgress(st: Settings): List<Title> = Title.left(st.cwAppsGone,
+        st.cwApps.filter { it !in st.lockedApps }.flatMap { pkg -> continueOf(pkg)?.programs.orEmpty().map { Title(titleOf(pkg, it), pkg, it) } })
+    /** Takes [t] off the Library's row until it is watched again (its app's own list can't be changed from here). */
+    fun takeOff(st: Settings, t: Title) { st.cwAppsGone = (st.cwAppsGone.filterNot { it.startsWith(t.key + "\t") } + "${t.key}\t${t.stand}").takeLast(100) }
+    /** Are the TV's rows read at all: for the dock's apps, or for the Library's? */
+    fun wanted(ctx: Context, st: Settings) = st.channelsOn || st.libraryCw && st.cwApps.any { NuvioLaunch.installed(ctx, it) }
 
     /** The apps that have rows (their packages). */
     fun apps(): List<String> = all.value.map { it.pkg }.distinct()

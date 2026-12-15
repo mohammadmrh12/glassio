@@ -11,8 +11,8 @@ import java.net.URL
  * Sign in with a code approved on the phone (link.stremio.com, like the Stremio TV apps) or with email and
  * password. The key stays on the TV, in its own preferences file.
  */
-class Stremio(ctx: Context) {
-    private val sp = ctx.getSharedPreferences("glass_stremio", Context.MODE_PRIVATE)
+class Stremio(ctx: Context, /** Whose sign-in: each of Glassio's profiles has its own. */ profile: Int = Profiles.active(ctx)) {
+    private val sp = Profiles.prefs(ctx, "glass_stremio", profile)
     val connected: Boolean get() = key.isNotBlank()
     val email: String get() = sp.getString("email", "").orEmpty()
     private val key: String get() = sp.getString("authKey", "").orEmpty()
@@ -30,7 +30,7 @@ class Stremio(ctx: Context) {
     }
 
     private fun api(method: String, body: JSONObject): JSONObject {
-        val (c, t) = req("https://api.strem.io/api/$method", body.put("authKey", key))
+        val (c, t) = req((AccountsTest.base?.plus("/stremio") ?: "https://api.strem.io/api") + "/$method", body.put("authKey", key))
         check(c in 200..299) { "Stremio answered HTTP $c" }
         val o = JSONObject(t)
         o.optJSONObject("error")?.let { e -> if (e.optInt("code") == 1) signOut(); error(e.optString("message", "Stremio error")) }
@@ -50,7 +50,7 @@ class Stremio(ctx: Context) {
         val r = o.getJSONObject("result")
         keep(r.getString("authKey"), r.optJSONObject("user")?.optString("email").orEmpty().ifBlank { mail.trim() })
         true
-    }.getOrElse { lastError = it.message ?: "Sign-in failed"; false }
+    }.getOrElse { lastError = it.why ?: "Sign-in failed"; false }
 
     /**
      * Blocking. Approves a Stremio app's own sign-in code with this account, as stremio.com's page does on a phone
@@ -140,10 +140,31 @@ class Stremio(ctx: Context) {
         return false
     }
 
+    /** Blocking. The account's add-ons whole, as Stremio keeps them ("transportUrl", "manifest", "flags"). An error when they couldn't be read. */
+    fun collection(): List<JSONObject> {
+        val a = api("addonCollectionGet", JSONObject().put("type", "AddonCollectionGet").put("update", true)).getJSONObject("result").getJSONArray("addons")
+        return (0 until a.length()).map { a.getJSONObject(it) }
+    }
+
+    /**
+     * Blocking. Puts [new] add-ons ("transportUrl", "manifest") after the account's own. Stremio keeps the list as one and takes it
+     * whole, as its own apps send it: read right before, sent back as it came with the new ones at its end, and read again. An
+     * empty list (every account has Stremio's own add-ons) was not read right: nothing is sent then.
+     */
+    fun addAddons(new: List<JSONObject>) {
+        val there = collection()
+        check(there.isNotEmpty()) { "Your Stremio add-ons couldn't be read, so nothing was changed" }
+        fun id(o: JSONObject) = AddonCopy.base(o.optString("transportUrl")).lowercase()
+        val have = there.mapTo(HashSet(), ::id); val add = new.filter { have.add(id(it)) }
+        if (add.isEmpty()) return
+        val flags = JSONObject().put("official", false).put("protected", false)
+        api("addonCollectionSet", JSONObject().put("type", "AddonCollectionSet").put("addons", JSONArray(there + add.map { it.put("flags", flags) })))
+        check(collection().size >= there.size + add.size) { "Stremio didn't take them" }
+    }
+
     /** The account's add-ons (manifest links). Null when it couldn't be read. */
     fun addons(): List<String>? = runCatching {
-        val a = api("addonCollectionGet", JSONObject().put("type", "AddonCollectionGet").put("update", true)).getJSONObject("result").optJSONArray("addons") ?: JSONArray()
-        (0 until a.length()).mapNotNull { a.optJSONObject(it)?.optString("transportUrl")?.takeIf { u -> u.startsWith("http") } }
+        collection().map { it.optString("transportUrl") }.filter { u -> u.startsWith("http") }
             // Stremio's own built-in add-ons give no catalogs worth showing twice.
             .filterNot { it.contains("v3-cinemeta") || it.contains("opensubtitles") || it.contains("local.strem.io") }
     }.getOrElse { Glog.w("Stremio add-ons", it); null }
@@ -165,7 +186,14 @@ class Stremio(ctx: Context) {
             val at = runCatching { java.time.Instant.parse(s.optString("lastWatched")).toEpochMilli() }.getOrDefault(0L)
             Progress(id, id.substringBefore(':'), season, ep, (100 * off / dur).toInt(), at, o)
         }
-    }.getOrElse { Glog.w("Stremio watching", it); lastError = it.message ?: ""; null }
+    }.getOrElse { Glog.w("Stremio watching", it); lastError = it.why ?: ""; null }
+
+    /** What the account has of a title now: the film or episode it is at ("tt…:2:4") and how far into it, in seconds; null: nothing. Blocking; fails when it doesn't answer. */
+    fun placeOf(imdb: String): Pair<String, Int>? {
+        val o = api("datastoreGet", JSONObject().put("collection", "libraryItem").put("ids", JSONArray().put(imdb)).put("all", false)).optJSONArray("result")?.optJSONObject(0) ?: return null
+        val s = o.optJSONObject("state")?.takeIf { !o.optBoolean("removed") || o.optBoolean("temp") } ?: return null
+        return s.optString("video_id") to (s.optLong("timeOffset") / 1000).toInt()
+    }
 
     /** Takes a title out of Stremio's Continue Watching (its position goes back to the start). */
     fun dismiss(p: Progress): Boolean = runCatching {

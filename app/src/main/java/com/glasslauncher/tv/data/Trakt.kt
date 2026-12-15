@@ -15,17 +15,28 @@ import java.net.URL
  * on the TV, in their own preferences file (not in the settings backup or the settings dump).
  */
 class Trakt(ctx: Context) {
-    private val sp = ctx.getSharedPreferences("glass_trakt", Context.MODE_PRIVATE)
+    private val sp = Profiles.prefs(ctx, "glass_trakt")
     private val clientId = BuildConfig.TRAKT_CLIENT_ID
 
     val available: Boolean get() = clientId.isNotBlank()
     val connected: Boolean get() = sp.getString("refresh", "").orEmpty().isNotBlank()
     val user: String get() = sp.getString("user", "").orEmpty()
+    /** Whose account this is, for the sync (a name that couldn't be read: the moment it was signed in). */
+    val owner: String get() = user.ifBlank { "since ${sp.getLong("since", 0L)}" }
 
     data class DeviceCode(val deviceCode: String, val userCode: String, val url: String, val expiresIn: Int, val interval: Int)
 
-    private fun call(method: String, path: String, body: JSONObject? = null, auth: Boolean = false): Pair<Int, String> {
-        val c = URL("https://api.trakt.tv$path").openConnection() as HttpURLConnection
+    /** What Trakt answered last: 420 = the account's list is full, 429 = asked too often. */
+    @Volatile var lastCode = 0; private set
+    private val pace = OneASecond()
+
+    private fun call(method: String, path: String, body: JSONObject? = null, auth: Boolean = false, oldHost: Boolean = false): Pair<Int, String> =
+        if (method == "GET" || path.startsWith("/oauth/")) send(method, path, body, auth, oldHost) else pace.change { send(method, path, body, auth, oldHost) }
+
+    /** (Signing in and refreshing have an address of their own, the only one from February 2027; blocked there, the old one.) */
+    private fun send(method: String, path: String, body: JSONObject?, auth: Boolean, oldHost: Boolean): Pair<Int, String> {
+        val login = path.startsWith("/oauth/") && !oldHost
+        val c = URL((AccountsTest.base?.plus("/trakt") ?: if (login) "https://auth.trakt.tv" else "https://api.trakt.tv") + path).openConnection() as HttpURLConnection
         c.connectTimeout = 8000; c.readTimeout = 12000
         c.requestMethod = method
         c.setRequestProperty("Content-Type", "application/json")
@@ -36,6 +47,8 @@ class Trakt(ctx: Context) {
         try {
             if (body != null) { c.doOutput = true; c.outputStream.use { it.write(body.toString().toByteArray()) } }
             val code = c.responseCode
+            lastCode = code
+            if (code == 403 && login) return call(method, path, body, auth, oldHost = true)
             val text = runCatching { (if (code in 200..299) c.inputStream else c.errorStream)?.bufferedReader()?.use { it.readText() } }.getOrNull().orEmpty()
             return code to text
         } finally { c.disconnect() }
@@ -65,7 +78,7 @@ class Trakt(ctx: Context) {
                 call("POST", "/oauth/device/token", JSONObject().put("code", dc.deviceCode).put("client_id", clientId))
             }.getOrElse { 0 to "" }
             when (code) {
-                200 -> { saveTokens(JSONObject(text)); fetchUser(); return true }
+                200 -> { saveTokens(JSONObject(text)); sp.edit().putLong("since", System.currentTimeMillis()).apply(); fetchUser(); return true }
                 400 -> {} // still waiting for approval
                 429 -> wait += 1000 // slow down
                 else -> {
@@ -86,7 +99,8 @@ class Trakt(ctx: Context) {
     private fun saveTokens(o: JSONObject) {
         val expires = (o.optLong("created_at", System.currentTimeMillis() / 1000) + o.optLong("expires_in", 7 * 86400)) * 1000
         sp.edit().putString("access", o.getString("access_token")).putString("refresh", o.getString("refresh_token"))
-            .putLong("expires", expires).apply()
+            .putLong("expires", expires).commit()
+        // (Written at once: a refresh token works one time, and a change of profile ends the process right after.)
     }
 
     private fun fetchUser() {
@@ -108,6 +122,8 @@ class Trakt(ctx: Context) {
             val r = runCatching { call("POST", "/oauth/token", body.put("redirect_uri", "http://localhost")) }.getOrNull()
             if (r != null) { code = r.first; text = r.second }
         }
+        // (Before signing the person out: a sign-in made at the old address may only be known there.)
+        if (code == 400 || code == 401) runCatching { call("POST", "/oauth/token", body, oldHost = true) }.getOrNull()?.takeIf { it.first == 200 }?.let { code = it.first; text = it.second }
         if (code == 200) { saveTokens(JSONObject(text)); return sp.getString("access", null) }
         if (code == 400 || code == 401) signOut()
         return null
@@ -143,14 +159,27 @@ class Trakt(ctx: Context) {
 
     data class Listed(val imdb: String, val type: String, val at: Long)
 
+    /** A whole list (Trakt gives 100 titles unless asked for more, 250 at most). A page that fails fails all of it: the
+     *  sync would take the titles of a half-read list for removed ones. */
+    private fun whole(path: String): List<JSONObject> = allPages { n ->
+        val (code, text) = call("GET", "${path}page=$n&limit=250", auth = true)
+        check(code == 200) { "Trakt answered HTTP $code" }
+        val a = JSONArray(text)
+        (0 until a.length()).map { a.getJSONObject(it) }
+    }
+    companion object {
+        /** Page after page until one is empty (Trakt: a short page isn't always the last). */
+        internal fun <T> allPages(page: (Int) -> List<T>): List<T> {
+            val out = ArrayList<T>()
+            for (n in 1..60) { val p = page(n); if (p.isEmpty()) return out; out += p }
+            error("the list doesn't end")
+        }
+    }
+
     /** Your Trakt watchlist (movies and shows with an IMDb id), newest first. */
     fun watchlist(): List<Listed> {
         if (!connected) return emptyList()
-        val (code, text) = call("GET", "/sync/watchlist?sort_by=added&sort_how=desc", auth = true)
-        check(code == 200) { "Trakt answered HTTP $code" }
-        val a = JSONArray(text)
-        return (0 until a.length()).mapNotNull { i ->
-            val o = a.optJSONObject(i) ?: return@mapNotNull null
+        return whole("/sync/watchlist?sort_by=added&sort_how=desc&").mapNotNull { o ->
             val at = runCatching { java.time.Instant.parse(o.optString("listed_at")).toEpochMilli() }.getOrDefault(0L)
             when (o.optString("type")) {
                 "movie" -> o.optJSONObject("movie")?.optJSONObject("ids")?.optString("imdb")?.takeIf { it.startsWith("tt") }?.let { Listed(it, "movie", at) }
@@ -160,23 +189,23 @@ class Trakt(ctx: Context) {
         }.sortedByDescending { it.at }
     }
 
-    /** Adds a title to (or removes it from) the Trakt watchlist. */
-    fun setWatchlist(add: Boolean, type: String, imdb: String): Boolean = runCatching {
-        val key = if (type == "movie") "movies" else "shows"
-        val body = JSONObject().put(key, JSONArray().put(JSONObject().put("ids", JSONObject().put("imdb", imdb))))
-        val (code, text) = call("POST", if (add) "/sync/watchlist" else "/sync/watchlist/remove", body, auth = true)
-        if (code !in 200..299) Glog.w("Trakt watchlist ${if (add) "add" else "remove"}: HTTP $code $text")
-        code in 200..299
+    /** Adds titles to the Trakt watchlist, or takes them off it. */
+    fun setWatchlist(add: Boolean, titles: List<HeroItem>): Boolean = change("/sync/watchlist", add, titles)
+
+    /** All of [titles] in as few requests as it takes (one change a second is allowed). */
+    private fun change(list: String, add: Boolean, titles: List<HeroItem>): Boolean = runCatching {
+        titles.chunked(50).all { some ->
+            val (code, text) = call("POST", if (add) list else "$list/remove", titlesBody(some), auth = true)
+            if (code !in 200..299) Glog.w("Trakt ${list.substringAfterLast('/')} ${if (add) "add" else "remove"}: HTTP $code $text")
+            // (420: more than the list has room for. One by one then, for the room there still is.)
+            if (code == 420 && some.size > 1) some.all { change(list, add, listOf(it)) } else code in 200..299
+        }
     }.getOrDefault(false)
 
     /** Your Trakt favorites (what Glassio calls likes). */
     fun favorites(): List<Listed> {
         if (!connected) return emptyList()
-        val (code, text) = call("GET", "/sync/favorites", auth = true)
-        check(code == 200) { "Trakt answered HTTP $code" }
-        val a = JSONArray(text)
-        return (0 until a.length()).mapNotNull { i ->
-            val o = a.optJSONObject(i) ?: return@mapNotNull null
+        return whole("/sync/favorites?").mapNotNull { o ->
             when (o.optString("type")) {
                 "movie" -> o.optJSONObject("movie")?.optJSONObject("ids")?.optString("imdb")?.takeIf { it.startsWith("tt") }?.let { Listed(it, "movie", 0L) }
                 "show" -> o.optJSONObject("show")?.optJSONObject("ids")?.optString("imdb")?.takeIf { it.startsWith("tt") }?.let { Listed(it, "series", 0L) }
@@ -198,14 +227,8 @@ class Trakt(ctx: Context) {
             .put("episode", JSONObject().put("season", season).put("number", episode))
         else JSONObject().put("movie", JSONObject().put("ids", JSONObject().put("imdb", imdb)))
 
-    /** Adds a title to (or removes it from) your Trakt favorites (what "Like" does). */
-    fun setFavorite(add: Boolean, type: String, imdb: String): Boolean = runCatching {
-        val key = if (type == "movie") "movies" else "shows"
-        val body = JSONObject().put(key, JSONArray().put(JSONObject().put("ids", JSONObject().put("imdb", imdb))))
-        val (code, text) = call("POST", if (add) "/sync/favorites" else "/sync/favorites/remove", body, auth = true)
-        if (code !in 200..299) Glog.w("Trakt favorites ${if (add) "add" else "remove"}: HTTP $code $text")
-        code in 200..299
-    }.getOrDefault(false)
+    /** Adds titles to your Trakt favorites, or takes them out (what "Like" does). */
+    fun setFavorite(add: Boolean, titles: List<HeroItem>): Boolean = change("/sync/favorites", add, titles)
 
     /** Removes a paused item on Trakt too, so it doesn't come back with the next sync. */
     fun removePlayback(id: Long) { runCatching { call("DELETE", "/sync/playback/$id", auth = true) }.onFailure { Glog.w("Trakt: remove from Continue Watching", it) } }

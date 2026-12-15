@@ -1,5 +1,6 @@
 package com.glasslauncher.tv.ui
 
+import com.glasslauncher.tv.data.why
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -284,7 +285,7 @@ internal fun HaBody(app: GlassApp, w: Widget, s: Float, ink: Color, soft: Color)
                     Spacer(Modifier.width((10 * s).dp))
                     Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
                         WidgetName(name, ink, nameSize, lines = if (hist != null) 1 else 2)
-                        if (words.isNotBlank()) Plain(words, color = if (adjusting) ink else soft, fontSize = wordSize, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (words.isNotBlank()) WidgetName(words, if (adjusting) ink else soft, wordSize, weight = FontWeight.Medium, own = true)
                         if (hist != null) {
                             // (The day's line takes the room left, its lowest and highest under it.)
                             Spark(hist, e!!.state.toFloat(), lit, ink, Modifier.fillMaxWidth().weight(1f, fill = false).height(boxH * 0.3f).padding(vertical = (3 * s).dp))
@@ -297,7 +298,7 @@ internal fun HaBody(app: GlassApp, w: Widget, s: Float, ink: Color, soft: Color)
                     Box(Modifier.weight(1f).fillMaxWidth()) { Fit(max = 1.6f) { Picture() } }
                     WidgetName(name, ink, nameSize, lines = 2, align = androidx.compose.ui.text.style.TextAlign.Center, lineHeight = nameSize * 1.1f)
                     if (hist != null && !adjusting) Spark(hist, e!!.state.toFloat(), lit, ink, Modifier.fillMaxWidth(0.8f).height((10 * s * k).dp))
-                    else if (words.isNotBlank()) Plain(words, color = if (adjusting) ink else soft, fontSize = wordSize, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    else if (words.isNotBlank()) WidgetName(words, if (adjusting) ink else soft, wordSize, weight = FontWeight.Medium, own = true)
                 }
             }
         }
@@ -347,14 +348,14 @@ internal fun haCards(app: GlassApp, show: (DialogState?) -> Unit, only: String? 
     fun back() = PickRow("‹ " + I18n.tr("Back"), "", { "" }) { show(top) }
     fun listed(name: String, read: (List<HaHome.Ent>) -> Unit) {
         toast(app, "Asking Home Assistant…")
-        Bg.io(name) { val r = runCatching { HaHome.all(app, fresh = true) }; main.post { r.onSuccess(read).onFailure { toast(app, it.message ?: "Can't reach Home Assistant") } } }
+        Bg.io(name) { val r = runCatching { HaHome.all(app, fresh = true) }; main.post { r.onSuccess(read).onFailure { toast(app, it.why ?: "Can't reach Home Assistant") } } }
     }
     fun roomsList() {
             toast(app, "Asking Home Assistant…")
             Bg.io("glass-ha-rooms-list") {
                 val r = runCatching { HaHome.roomNames(app) }
                 main.post {
-                    val l = r.getOrElse { toast(app, it.message ?: "Can't reach Home Assistant"); return@post }
+                    val l = r.getOrElse { toast(app, it.why ?: "Can't reach Home Assistant"); return@post }
                     if (l.isEmpty()) toast(app, "Home Assistant has no rooms: give your devices an area there")
                     else show(PickDialog("A room", "${l.size}", (if (only == null) listOf(back()) else emptyList()) + l.map { n -> PickRow(HaHome.raw(n), "", { "＋" }) { show(null); add("haroom:$n", n) } }, st.menuStyle))
                 }
@@ -402,7 +403,7 @@ internal fun haPicker(app: GlassApp, title: String, show: (DialogState?) -> Unit
     Bg.io("glass-ha-list") {
         val res = runCatching { HaHome.all(app, fresh = true) }
         main.post {
-            val all = res.getOrElse { toast(app, it.message ?: "Can't reach Home Assistant"); return@post }.filter { !only || HaHome.acts(it.id) }
+            val all = res.getOrElse { toast(app, it.why ?: "Can't reach Home Assistant"); return@post }.filter { !only || HaHome.acts(it.id) }
             if (all.isEmpty()) { toast(app, "Home Assistant has no devices to show"); return@post }
             val byKind = all.groupBy { HaHome.DOMAINS[it.domain] ?: "Other" }
             val order = HaHome.DOMAINS.values.distinct().filter { it in byKind }
@@ -460,7 +461,7 @@ internal fun haActions(app: GlassApp, id: String, show: (DialogState?) -> Unit):
     }
     if (dom == "climate") {
         val modes = first?.attrs?.optJSONArray("hvac_modes")
-        if (modes != null && modes.length() > 1) act("Mode", "", { I18n.tr((e()?.state ?: "").replace('_', ' ').replaceFirstChar { it.uppercase() }) }) {
+        if (modes != null && modes.length() > 1) act("Mode", "", { deviceWord(e()?.state.orEmpty()) }) {
             val l = (0 until modes.length()).map { modes.optString(it) }
             val next = l[(l.indexOf(e()?.state).coerceAtLeast(0) + 1).mod(l.size)]
             HaHome.send(app, id, "set_hvac_mode", org.json.JSONObject().put("hvac_mode", next), e()?.let { HaHome.Ent(id, next, it.attrs) })
@@ -584,7 +585,7 @@ internal fun HaBattBody(app: GlassApp, w: Widget, s: Float, ink: Color, soft: Co
                 Plain(if (b.level < 0) I18n.tr("Low") else "${b.level}%", color = Warn, fontSize = (8.5f * s * k).sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             }
         }
-        Column(Modifier.fillMaxSize()) {
+        FitDown { Column(Modifier.fillMaxSize()) {
             Plain(I18n.tr("Batteries").uppercase(), color = soft, fontSize = (7.5f * s * k).sp, fontWeight = FontWeight.Bold, maxLines = 1)
             Row(verticalAlignment = Alignment.Bottom) {
                 Plain(big, color = col, fontSize = (24 * s * k).sp, fontWeight = FontWeight.Light, maxLines = 1)
@@ -594,7 +595,7 @@ internal fun HaBattBody(app: GlassApp, w: Widget, s: Float, ink: Color, soft: Co
             }
             Spacer(Modifier.height((2 * s).dp))
             if (w.size != "t") Lines(if (w.size == "m") 3 else 2)
-        }
+        } }
     }
 }
 
@@ -699,10 +700,10 @@ internal fun haAlertRules(app: GlassApp, show: (DialogState?) -> Unit) {
             rows += PickRow(if (opening) "When it opens" else "When it changes", "", { mark("") }) { set("any") }
             if (number) {
                 rows += PickRow("Above a number", "Once each time it goes over it", { if (now.startsWith(">")) now.drop(1) + " " + unit else "" }) {
-                    show(TextEntry("Above", now.takeIf { it.startsWith(">") }?.drop(1).orEmpty(), "A number" + if (unit.isNotBlank()) " ($unit)" else "") { t ->
+                    show(TextEntry("Above", now.takeIf { it.startsWith(">") }?.drop(1).orEmpty(), if (unit.isNotBlank()) com.glasslauncher.tv.data.I18n.say("A number ({n})", unit) else "A number") { t ->
                         t.trim().replace(',', '.').toDoubleOrNull()?.let { set(">" + shownNumber(it)) } ?: toast(app, "A number, please") }) }
                 rows += PickRow("Below a number", "Once each time it goes under it", { if (now.startsWith("<")) now.drop(1) + " " + unit else "" }) {
-                    show(TextEntry("Below", now.takeIf { it.startsWith("<") }?.drop(1).orEmpty(), "A number" + if (unit.isNotBlank()) " ($unit)" else "") { t ->
+                    show(TextEntry("Below", now.takeIf { it.startsWith("<") }?.drop(1).orEmpty(), if (unit.isNotBlank()) com.glasslauncher.tv.data.I18n.say("A number ({n})", unit) else "A number") { t ->
                         t.trim().replace(',', '.').toDoubleOrNull()?.let { set("<" + shownNumber(it)) } ?: toast(app, "A number, please") }) }
             }
             if (opening) for (m in listOf(5, 10, 30, 60)) rows += PickRow(I18n.tr("Open for $m min"), "", { mark("open:$m") }) { set("open:$m") }

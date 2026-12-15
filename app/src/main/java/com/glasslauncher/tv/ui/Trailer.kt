@@ -398,7 +398,7 @@ private fun NativeTrailer(app: GlassApp, s: Float, req: Trailers.Req, streams: c
             .clip(shape).background(Color.Black).border((1 * s).dp, Color.White.copy(alpha = 0.35f), shape)) {
             AndroidView(factory = { c -> android.view.TextureView(c).also { tv = it; it.keepScreenOn = true; player.setVideoTextureView(it) } },
                 modifier = Modifier.align(androidx.compose.ui.Alignment.Center).requiredSize(size.first, size.first / aspect))
-            if (cues.isNotBlank()) androidx.compose.material3.Text(cues, style = subStyle,
+            if (cues.isNotBlank()) androidx.compose.material3.Text(written(cues), style = subStyle,
                 modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter).padding(horizontal = (8 * s).dp, vertical = (6 * s).dp))
         }
         return
@@ -465,7 +465,7 @@ private fun NativeTrailer(app: GlassApp, s: Float, req: Trailers.Req, streams: c
             drawImage(Scrims.side, dstSize = full, filterQuality = androidx.compose.ui.graphics.FilterQuality.Low, colorFilter = Scrims.sideFilter())
             drawImage(Scrims.bottom, dstSize = full, filterQuality = androidx.compose.ui.graphics.FilterQuality.Low)
         }
-        if (cues.isNotBlank()) androidx.compose.material3.Text(cues, style = subStyle,
+        if (cues.isNotBlank()) androidx.compose.material3.Text(written(cues), style = subStyle,
             // Above the dock while it shows, at the bottom while it is away.
             modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter).padding(start = (120 * s).dp, end = (120 * s).dp, bottom = (44 * s + dockInset).dp))
         // Under the multi-view cameras (screensaver): the paused picture blurred and dimmed (subtitles too), like the
@@ -793,22 +793,19 @@ fun SaverTrailers(app: GlassApp) {
                         }
                         val kind = if (it.type.equals("movie", true)) "Movie" else "Series"
                         androidx.compose.foundation.layout.Spacer(Modifier.size((8 * s).dp))
-                        androidx.compose.material3.Text((listOf(kind) + it.genres).joinToString("  ·  "), color = Color.White.copy(alpha = 0.7f),
+                        Plain((listOf(com.glasslauncher.tv.data.I18n.tr(kind)) + it.genres.map(::genreWord)).joinToString("  ·  "), color = Color.White.copy(alpha = 0.7f),
                             fontSize = (11 * s).sp, maxLines = 1)
                     }
                     if (st.saverTrailerSynopsis && it.overview.isNotBlank()) {
                         androidx.compose.foundation.layout.Spacer(Modifier.size((8 * s).dp))
-                        androidx.compose.material3.Text(it.overview, color = Color.White.copy(alpha = 0.75f), fontSize = (11.5f * s).sp,
+                        Plain(it.overview, color = Color.White.copy(alpha = 0.75f), fontSize = (11.5f * s).sp,
                             lineHeight = (16 * s).sp, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
                 }
             }
         }
         // The menu (held OK) in the screensaver's own glass.
-        val env = remember(constraints.maxWidth, constraints.maxHeight, st.blurRadius) {
-            val blank = androidx.compose.ui.graphics.ImageBitmap(1, 1)
-            GlassEnv(blank, blank, blank, constraints.maxWidth, constraints.maxHeight, st.glassTint, st.refraction, blurDp = st.blurRadius * 0.45f)
-        }
+        val env = com.glasslauncher.tv.saver.saverGlass(st, constraints.maxWidth, constraints.maxHeight)
         val envRef = androidx.compose.runtime.rememberUpdatedState(env)
         androidx.compose.runtime.CompositionLocalProvider(LocalGlassEnv provides env, LocalGlassEnvRef provides envRef) {
             PopMenuHost(pop, s, st.menuStyle) { pop = null }
@@ -843,7 +840,7 @@ private fun DriftingNote(text: String, s: Float) {
             }
         }
         var size by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
-        androidx.compose.material3.Text(text, color = Color.White.copy(alpha = 0.6f), fontSize = (14 * s).sp, lineHeight = (20 * s).sp,
+        Text(text, color = Color.White.copy(alpha = 0.6f), fontSize = (14 * s).sp, lineHeight = (20 * s).sp,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             modifier = Modifier.onSizeChanged { size = it }
                 .offset { IntOffset((spot.first * w - size.width / 2f).toInt().coerceIn(0, (w - size.width).toInt().coerceAtLeast(0)),

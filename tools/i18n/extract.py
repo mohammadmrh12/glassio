@@ -36,7 +36,7 @@ for f in files:
             ls=s.rfind('\n',0,m.start())+1; le=s.find('\n',m.end()); line=s[ls:le if le>=0 else len(s)]
             if noise.search(line): continue
             if not re.search(r'[A-Z]',t[:1]) or len(t)<4: continue
-            if re.search(r'[=_|]|://|^[A-Z][A-Za-z_]+/[A-Z]',t) or ('$' in t and 'Toast' not in line): continue
+            if re.search(r'[=_|]|://|^[A-Z][A-Za-z_]+/[A-Z]',t) or ('$' in t and 'oast' not in line): continue
         if '$' in t:
             # A sentence with a value inside ("$n videos", "Sign out of $name?"): its key has {n} where the value stands,
             # and I18n finds the value again on screen. Only simple values (no quotes or braces inside the braces).
@@ -79,6 +79,49 @@ for m in list(re.finditer(r'Pref\(((?:[^()]|\([^()]*\))*)\)',_ps))+list(re.findi
 for k in ("Gemini is busy: try again in a moment", "Glassio couldn't do that", "Done in part:", "The board is full: take a widget off first"):
     out.setdefault(k,'AiMore.kt')
 for k in ("EEE d MMM, HH:mm", "[the person then undid this]"): out.pop(k,None)
+# The subjects of photos and videos: lists of plain words, shown with a capital.
+for f,name in (('data/Photos.kt','TOPICS'),('saver/AerialSource.kt','WORDS')):
+    for w in re.findall(r'"([^"]+)"',re.search(r'val '+name+r' = listOf\(([^)]*)\)',open(root+f).read()).group(1)): out.setdefault(w[0].upper()+w[1:],f.split('/')[-1])
+# Sentences the data and network code puts together ("$n titles"): {n} where the value stands, as I18n finds them on screen.
+for k in ("Loading {n}/{n} catalogs…", "{n} titles from {n} catalogs", "Imported {n} add-ons, {n} catalogs.", "{n} account add-ons off",
+          "Couldn't read add-ons from your {n} account. Connect it first (Accounts & profiles).", "{n} titles", "{n} sources", "{n} locked", "{n} pictures", "{n} photos", "{n} lights", "{n} light", "{n} cores", "{n} km/h",
+          "Trakt: {n}. Try again", "Nuvio: {n}. Try again", "{n} paused on Trakt", "Sync failed: {n}", "Failed: {n}", "Downloading {n}%", "{n} answered HTTP {n}", "Home Assistant answered HTTP {n}",
+          "Synced with: {n}", "{n} added", "{n} removed", "{n} likes sent", "{n} in progress sent", "{n} couldn't be sent (tried again next time)", "already the same everywhere", "No account could be synced",
+          "{n}: couldn't read ({n})", "{n}: most of its titles were missing, nothing was removed from the others", "Trakt: your watchlist is full", "Trakt: your list of favorites is full", "Trakt asked to wait", "Trakt isn't signed in",
+          "Simkl's requests for today are used up: tried again tomorrow", "Glassio is up to date ({n})", "Could not check: {n}", "Update failed: {n}", "Closed {n}", "Couldn't close {n}", "{n} lights off", "{n} lights on", "{n} gives videos, not pictures: turn it on under Videos → Collections",
+          "{n} is available", "Scan the TV's code again", "No Jellyfin server there", "Camera",
+          "The folder can't be reached ({n})", "{n} already here (not added twice)", "Pick their catalogs below", "It is the background now", "The code was cancelled", "Pixabay didn't answer",
+          "This TV has {n} of memory", "Performance is on {n}", "The videos are 4K", "{n} GB free", "Memory is low",
+          "Red card", "Goal! {n}", "Nuvio connected as {n}", "Trakt connected as {n}",
+          # The cameras page (MultiCamOverlay.kt, Ptz.kt).
+          "🔊 Sound on · OK", "🔇 OK: sound · hold OK: move it", "◀ ▶ ▲ ▼  move", "OK: zoom", "Back: done", "▲ zoom in  ▼ out", "◀ ▶ preset", "OK: move", "Checking the camera's controls…", "Can't reach this camera's controls (ONVIF)",
+          "This camera can't move", "Not a camera link with an address", "No Reolink PTZ buttons on this camera and no ONVIF cameras in Home Assistant",
+          # Numbers in a row's value (the rule above leaves out what starts with a value and a small letter).
+          "{n} s", "{n} rows", "{n} right", "{n} left", "{n} music files", "{n} found", "{n} sensors", "{n} set by you", "{n} h ago", "{n} days ago", "never",
+          "{n} to look at. OK on a row fixes it where it can.", "{n} on now", "{n} off by Glassio", "{n} settings differ from how Glassio comes. OK on one: back to its default, or go to it", "{n} lines",
+          "{n} is not installed or can't open this title", "{n} can't be opened: it has no IMDb number", "In Home Assistant as {n}", "Home Assistant refused: {n}", "Home Assistant refused the registration (HTTP {n})",
+          "Home Assistant's Mobile App integration is off", "Home Assistant refused to make a token", "Home Assistant said: {n}", "Added {n} ({n} catalogs)", "{n} add-ons from your accounts: {n} new",
+          "{n} no longer knows this TV: follow it again", "{n} has not opened this profile yet", "Not paired with this TV", "Pairing failed", "{n} can't open this title", "{n} gave no pictures",
+          "Nothing on this TV opens that", "The plugin failed: {n}", "Couldn't get the photos", "Photo: {n}", "An-Nawawi's Forty", "Forty Hadith Qudsi",
+          "Wrong email or password", "Stremio refused the code", "Nuvio refused the sign-in (HTTP {n})", "Trakt refused this account (HTTP {n})",
+          "The sleep timer needs the Home button service or TV access: Glassio settings → System",
+          # What a remote's button does (data/RemoteMap.kt).
+          "Opens {n}", "Opens Glassio", "Turns the {n} lights off and on", "Opens the Apps folder", "Opens the recent apps", "Opens the search", "Opens the widgets", "Turns Widget home on and off",
+          "Closes the app in front", "Sleep timer: each press the next time, then off", "Shows the cameras on the whole screen", "Shows multi-view", "Shows the corner camera", "Shuffles the carousel",
+          "Shows the TV inputs", "Switches to {n}", "the input",
+          # Health's checks.
+          "Not allowed on the TV (Cancel was pressed)", "Works (it is only used when needed)", "The TV didn't answer: tried again later by itself", "Only {n} MB free on the TV", "the TV has {n} MB free",
+          "{n} jobs stopped with an error since Glassio started (in the log)", "Stopped answering for 5 s or more {n} times since Glassio started", "{n} min ago"):
+    out.setdefault(k,'data')
+out.setdefault("Ask Glassio: a few words, Gemini does them",'AiMore.kt')
+for k in ("{n} (wallpaper plugin)", "Nuvio couldn't be reached", "No answer. Try again"): out.setdefault(k,'data')
+# The phone page's answers (net/PhoneServer.kt, from the uploads to post()), sent through I18n.tr.
+_a=re.sub(r'\s//\s.*$','',_ps[_ps.index('private fun icon('):_ps.index('private fun manifest(')],flags=re.M)
+for m in lit.finditer(_a):
+    k=unesc(re.sub(r'\$\{[^{}]*\}|\$[A-Za-z_]\w*','{n}',m.group(1))).strip()
+    if k.endswith(':'): k+=' {n}'
+    if ' ' in k and re.match(r'[A-Z]',k) and '$' not in k and not re.search(r'Glog\.\w\($',_a[:m.start()]): out.setdefault(k,'PhoneServer.kt')
+out.pop("HTTP {n}",None)
 keys=sorted(out, key=lambda k:(out[k],k.lower()))
 open('build/i18n/en.json','w').write(json.dumps(keys,ensure_ascii=False,indent=0))
 print(len(keys),'strings',sum(len(k.split()) for k in keys),'words')

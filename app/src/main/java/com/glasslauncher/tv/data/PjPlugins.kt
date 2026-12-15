@@ -110,7 +110,7 @@ object PjPlugins {
     fun updated(app: GlassApp, i: Intent) {
         val key = PREFIX + (i.getStringExtra(UPDATED_ID)?.takeIf { it.length in 1..200 } ?: return)
         val st = app.settings
-        if (st.photoSource != key && key !in st.saverSources) return
+        if (st.photoSource != key && st.saverPhotoSource != key && key !in st.saverSources) return
         val now = android.os.SystemClock.elapsedRealtime()
         if (now - (refreshedAt[key] ?: -60_000L) < 10_000) return
         refreshedAt[key] = now
@@ -212,7 +212,7 @@ object PjPlugins {
         // (Pictures and drawables; a plain colour, type 5, becomes a picture of that colour: "color:<its text>".)
         val l = wallpapers(app, p).filter { it.type == 0 || it.type == 1 || it.type == 5 }.map {
             Photos.Photo(if (it.type == 5) "color:" + it.uri.trim() else it.uri, it.title, credit(p, it), it.action, it.source.takeIf { s -> s.startsWith("http") }.orEmpty()) }
-        if (l.isEmpty()) error(if (kept[p.key]?.walls?.any { it.type == 4 } == true) "${p.name} gives videos, not pictures: turn it on under Videos → Collections" else "${p.name} gave no pictures")
+        if (l.isEmpty()) error(if (kept[p.key]?.walls?.any { it.type == 4 } == true) I18n.say("{n} gives videos, not pictures: turn it on under Videos → Collections", p.name) else I18n.say("{n} gave no pictures", p.name))
         return l
     }
 
@@ -247,7 +247,7 @@ object PjPlugins {
         val kind = if (type == "movie") "movie" else "tv"
         val m = runCatching { app.http.json("https://api.themoviedb.org/3/$kind/$id?language=" + I18n.lang, 7L * 24 * 3600_000, app.settings.tmdbToken) }.getOrNull() ?: org.json.JSONObject()
         fun pic(k: String, size: String) = m.optString(k).takeIf { it.startsWith("/") }?.let { "https://image.tmdb.org/t/p/$size$it" }.orEmpty()
-        val raw = HeroItem("search:$type:tmdb:$id", "tmdb:$id", type, m.optString("title").ifBlank { m.optString("name") }.ifBlank { fallbackName }, pic("poster_path", "w342"), pic("backdrop_path", "w1280"), "",
+        val raw = HeroItem("$type:tmdb:$id", "tmdb:$id", type, m.optString("title").ifBlank { m.optString("name") }.ifBlank { fallbackName }, pic("poster_path", "w342"), pic("backdrop_path", "w1280"), "",
             m.optString("overview"), m.optDouble("vote_average", 0.0).takeIf { it > 0 }?.let { "%.1f".format(java.util.Locale.US, it) }.orEmpty(),
             m.optString("release_date").ifBlank { m.optString("first_air_date") }.take(4), emptyList(), "")
         return runCatching { Search.resolve(app.http, app.settings, raw) }.getOrNull()?.also { items[link] = it }
@@ -257,9 +257,9 @@ object PjPlugins {
     fun openTitle(app: GlassApp, p: Photos.Photo) {
         val (type, id) = tmdbOf(p.link) ?: return
         Bg.io("glass-plugin-open") {
-            val item = runCatching { Search.resolve(app.http, app.settings, HeroItem("search:$type:tmdb:$id", "tmdb:$id", type, p.title, "", "", "", "", "", "", emptyList(), "")) }.getOrNull()
+            val item = runCatching { Search.resolve(app.http, app.settings, HeroItem("$type:tmdb:$id", "tmdb:$id", type, p.title, "", "", "", "", "", "", emptyList(), "")) }.getOrNull()
             android.os.Handler(android.os.Looper.getMainLooper()).post {
-                if (item == null) com.glasslauncher.tv.ui.toast(app, "${p.title} can't be opened: it has no IMDb number")
+                if (item == null) com.glasslauncher.tv.ui.toast(app, I18n.say("{n} can't be opened: it has no IMDb number", p.title))
                 else NuvioLaunch.open(app, app.settings, app.http, item)
             }
         }

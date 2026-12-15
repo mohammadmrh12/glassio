@@ -64,7 +64,7 @@ object PinUi {
     val wrong = mutableIntStateOf(0)
 
     fun show(a: Ask) { typed.value = ""; note.value = ""; busy.value = false; sel.intValue = 0; ask.value = a }
-    private fun close() { ask.value = null; typed.value = ""; busy.value = false }
+    fun close() { ask.value = null; typed.value = ""; busy.value = false }
 
     private fun digit(d: Char) {
         val a = ask.value ?: return
@@ -85,7 +85,7 @@ object PinUi {
                     ProfilePin.Result.Wrong -> { busy.value = false; typed.value = ""; wrong.intValue++; note.value = I18n.tr("Wrong PIN") }
                     is ProfilePin.Result.Wait -> {
                         busy.value = false; typed.value = ""; wrong.intValue++
-                        note.value = I18n.tr("Too many wrong tries. Try again in") + " " + (if (r.seconds >= 120) "${(r.seconds + 59) / 60} min" else "${r.seconds} s")
+                        note.value = I18n.say("Too many wrong tries. Try again in {n}", I18n.tr(if (r.seconds >= 120) "${(r.seconds + 59) / 60} min" else "${r.seconds} s"))
                     }
                     ProfilePin.Result.Offline -> { busy.value = false; typed.value = ""; note.value = I18n.tr("Nuvio can't be reached to check this PIN") }
                 }

@@ -52,7 +52,7 @@ class NuvioAccount(ctx: Context) {
 
     data class Code(val code: String, val url: String, val nonce: String, val anon: String, val interval: Int)
 
-    private fun call(path: String, body: JSONObject, bearer: String?): Pair<Int, String> {
+    private fun call(path: String, body: Any, bearer: String?): Pair<Int, String> {
         val c = URL(base + path).openConnection() as HttpURLConnection
         c.connectTimeout = 8000; c.readTimeout = 15000
         c.requestMethod = "POST"
@@ -98,7 +98,7 @@ class NuvioAccount(ctx: Context) {
             val o = pt.trim().let { if (it.startsWith("[")) JSONArray(it).optJSONObject(0) ?: JSONObject() else JSONObject(it) }
             when (val status = o.optString("status")) {
                 "", "pending" -> continue
-                "expired", "cancelled" -> { lastError = "The code $status"; return false }
+                "expired", "cancelled" -> { lastError = if (status == "expired") "The code expired" else "The code was cancelled"; return false }
                 else -> {
                     val (ec, et) = call("/functions/v1/tv-logins-exchange", JSONObject().put("code", c.code).put("device_nonce", c.nonce), c.anon)
                     if (ec in 200..299 && keep(et)) return true
@@ -137,7 +137,7 @@ class NuvioAccount(ctx: Context) {
     fun signInWithPassword(email: String, password: String): Boolean {
         lastError = ""
         val (c, t) = runCatching { call("/auth/v1/token?grant_type=password", JSONObject().put("email", email.trim()).put("password", password), null) }
-            .getOrElse { lastError = it.message ?: "No answer"; return false }
+            .getOrElse { lastError = it.why ?: "No answer"; return false }
         if (c in 200..299 && keep(t)) {
             if (email.isNotBlank() && this.email.isBlank()) sp.edit().putString("email", email.trim()).apply()
             return true
@@ -146,8 +146,8 @@ class NuvioAccount(ctx: Context) {
         return false
     }
 
-    /** Signs out (the server chosen stays). */
-    fun signOut() { sp.edit().remove("access").remove("refresh").remove("exp").remove("email").remove("profile").remove("profileName").apply() }
+    /** Signs out (the server chosen stays, and the profile: without it, signing in again read and changed the main one's Library). */
+    fun signOut() { sp.edit().remove("access").remove("refresh").remove("exp").remove("email").apply() }
 
     /**
      * The account's profile Glassio reads and saves to (Continue Watching, Library, add-ons): 1 is the account's main
@@ -157,19 +157,31 @@ class NuvioAccount(ctx: Context) {
     val profileName: String get() = sp.getString("profileName", "").orEmpty()
     fun setProfile(id: Int, name: String) { sp.edit().putInt("profile", id).putString("profileName", name).apply() }
 
-    /** The account's profiles (its number and name, in Nuvio's order). Null on failure. */
-    fun profiles(): List<Pair<Int, String>>? = runCatching {
+    /** The account's profiles as Nuvio sends them, each with its number. Null when signed out. */
+    private fun profileRows(): List<Pair<Int, JSONObject>>? {
         var tok = access() ?: return null
         var (c, t) = call("/rest/v1/rpc/sync_pull_profiles", JSONObject(), tok)
         if (c == 401) { tok = access(force = true) ?: return null; val r = call("/rest/v1/rpc/sync_pull_profiles", JSONObject(), tok); c = r.first; t = r.second }
         check(c in 200..299) { "Nuvio answered HTTP $c" }
         val a = JSONArray(t)
-        (0 until a.length()).mapNotNull { i ->
-            val o = a.optJSONObject(i) ?: return@mapNotNull null
-            val id = o.optInt("profile_index", -1).takeIf { it > 0 } ?: return@mapNotNull null
-            id to o.optString("name").ifBlank { "Profile $id" }
-        }.sortedBy { it.first }
-    }.getOrElse { lastError = it.message.orEmpty(); null }
+        return (0 until a.length()).mapNotNull { i -> a.optJSONObject(i)?.let { o -> o.optInt("profile_index", -1).takeIf { it > 0 }?.let { it to o } } }.sortedBy { it.first }
+            .also { l -> shares = android.os.SystemClock.elapsedRealtime() to listOf("addons", "plugins").associateWith { k -> l.filter { (id, o) -> id != 1 && o.optBoolean("uses_primary_$k") }.map { it.first }.toSet() } }
+    }
+    /** Which profiles use the main one's, and when that was read. */
+    @Volatile private var shares: Pair<Long, Map<String, Set<Int>>>? = null
+    /**
+     * [profile] uses the main profile's add-ons ([kind] "addons") or plugins ("plugins") in place of its own: a switch in Nuvio,
+     * read again when it is older than five minutes. Blocking; an error when it was never read: taken for "its own", a list
+     * nobody uses was read as the profile's.
+     */
+    fun usesMain(kind: String, profile: Int): Boolean {
+        if (profile == 1) return false
+        if (shares?.let { android.os.SystemClock.elapsedRealtime() - it.first < 300_000L } != true) runCatching { profileRows() }.onFailure { Glog.w("Nuvio profiles", it) }
+        return (shares ?: error("Nuvio couldn't be reached")).second[kind]?.contains(profile) == true
+    }
+
+    /** The account's profiles (its number and name, in Nuvio's order). Null on failure. */
+    fun profiles(): List<Pair<Int, String>>? = runCatching { profileRows()?.map { (id, o) -> id to o.optString("name").ifBlank { "Profile $id" } } }.getOrElse { lastError = it.why.orEmpty(); null }
 
     /**
      * The account's profiles as the chooser shows them (name, picture, colour, PIN). Null on failure.
@@ -177,19 +189,12 @@ class NuvioAccount(ctx: Context) {
      * leaves the profile with its letter.
      */
     fun profileInfos(): List<Profiles.Info>? = runCatching {
-        var tok = access() ?: return null
-        var (c, t) = call("/rest/v1/rpc/sync_pull_profiles", JSONObject(), tok)
-        if (c == 401) { tok = access(force = true) ?: return null; val r = call("/rest/v1/rpc/sync_pull_profiles", JSONObject(), tok); c = r.first; t = r.second }
-        check(c in 200..299) { "Nuvio answered HTTP $c" }
-        val a = JSONArray(t)
-        (0 until a.length()).mapNotNull { i ->
-            val o = a.optJSONObject(i) ?: return@mapNotNull null
-            val id = o.optInt("profile_index", -1).takeIf { it > 0 } ?: return@mapNotNull null
+        profileRows()?.map { (id, o) ->
             fun text(k: String) = if (o.isNull(k)) "" else o.optString(k)
             Profiles.Info(id, text("name").ifBlank { "Profile $id" }, text("avatar_url"), text("avatar_color_hex"), o.optBoolean("pin_enabled"),
                 avatarId = text("avatar_id"))
-        }.sortedBy { it.id }.let { list -> runCatching { NuvioAvatars.fetch(appCtx, this, list) }.onFailure { Glog.w("Nuvio profile pictures", it) }.getOrDefault(list) }
-    }.getOrElse { lastError = it.message.orEmpty(); null }
+        }?.let { list -> runCatching { NuvioAvatars.fetch(appCtx, this, list) }.onFailure { Glog.w("Nuvio profile pictures", it) }.getOrDefault(list) }
+    }.getOrElse { lastError = it.why.orEmpty(); null }
 
     /**
      * Blocking. Asks Nuvio whether [pin] is the PIN of profile [profile] (`verify_profile_pin`, as Nuvio's own TV app
@@ -260,6 +265,25 @@ class NuvioAccount(ctx: Context) {
             val o = if (t.startsWith("[")) JSONArray(t).optJSONObject(0) else JSONObject(t)
             if (o == null) false to 0 else if (!o.has("unlocked")) null else o.optBoolean("unlocked") to o.optInt("retry_after_seconds", 0)
         }.getOrNull()
+        /**
+         * A list read [size] rows at a time while other devices may change it. Each page starts with the last row of the one
+         * before: when it doesn't, or has a row of an earlier page, rows moved between the two and one may be in neither. It is
+         * read again then, three times at most, and what any of them had counts.
+         */
+        internal fun <T> overlapped(size: Int, key: (T) -> String, page: (offset: Int) -> List<T>): List<T> {
+            val all = LinkedHashMap<String, T>()
+            repeat(3) {
+                val seen = LinkedHashSet<String>(); var moved = false; var offset = 0
+                do {
+                    val p = page(offset); val keys = p.map(key)
+                    if (offset > 0 && (keys.firstOrNull() != seen.last() || keys.drop(1).any { it in seen })) moved = true
+                    seen += keys; p.forEachIndexed { i, t -> all[keys[i]] = t }
+                    offset += size - 1
+                } while (p.size == size && (offset < 20_000 || error("the list doesn't end")))
+                if (!moved) return all.values.toList()
+            }
+            return all.values.toList()
+        }
         const val OFFICIAL = "https://api.nuvio.tv"
         const val OFFICIAL_LOGIN = "https://nuvio.tv/tv-login"
     }
@@ -275,45 +299,38 @@ class NuvioAccount(ctx: Context) {
 
     private val clientId: String get() = sp.getString("client", null) ?: java.util.UUID.randomUUID().toString().also { sp.edit().putString("client", it).apply() }
 
-    /**
-     * Adds a title to (or removes it from) the account's Library. The server only takes the whole list, so
-     * this reads it, changes the one title and writes it back; it never writes an empty or half-read list.
-     */
-    fun setSaved(add: Boolean, id: String, type: String, name: String, poster: String, background: String, profile: Int = this.profile): Boolean = runCatching {
-        var tok = access() ?: return false
-        val rows = ArrayList<JSONObject>()
-        var offset = 0
-        while (offset < 2000) {
+    /** The account's whole Library as the server keeps it, and the token that read it. Never an empty or half-read list for a
+     *  failure: the sync would take every title missing from it for a removed one. */
+    private fun rawLibrary(profile: Int): Pair<List<JSONObject>, String> {
+        var tok = access() ?: error("Nuvio couldn't be reached")
+        return overlapped(500, { it.optString("content_type") + ":" + it.optString("content_id") }) { offset ->
             val (a, t) = rawPage(profile, offset, tok); tok = t
-            for (i in 0 until a.length()) a.optJSONObject(i)?.let { rows += it }
-            if (a.length() < 500) break
-            offset += 500
+            (0 until a.length()).map { a.getJSONObject(it) }
+        } to tok
+    }
+
+    /**
+     * Adds titles to the account's Library, or takes them out: those alone, as Nuvio's own apps do. (The whole list was
+     * written back for each change before: whatever another TV or phone had saved meanwhile went with it, and everything
+     * after the first 2,000 titles.)
+     */
+    fun setSaved(add: Boolean, titles: List<HeroItem>, profile: Int = this.profile): Boolean = runCatching {
+        val (rows, tok) = rawLibrary(profile)
+        val there = rows.groupBy({ it.optString("content_id") }, { it.optString("content_type") })
+        val now = System.currentTimeMillis()
+        val change = if (add) titles.filter { it.id !in there }.mapIndexed { i, t ->
+            JSONObject().put("content_id", t.id).put("content_type", if (t.type.equals("movie", true)) "movie" else "series").put("name", t.name.ifBlank { "Untitled" })
+                .put("poster", t.poster.ifBlank { JSONObject.NULL }).put("poster_shape", "POSTER").put("background", t.background.ifBlank { JSONObject.NULL })
+                .put("description", "").put("release_info", "").put("imdb_rating", JSONObject.NULL).put("genres", JSONArray()).put("addon_base_url", JSONObject.NULL)
+                // (Each its own moment: the server lists them by it, page by page, and equal ones in any order.)
+                .put("added_at", now - i)
+        } else titles.flatMap { t -> there[t.id].orEmpty().map { type -> JSONObject().put("content_id", t.id).put("content_type", type) } }
+        change.chunked(500).all { some ->
+            val body = JSONObject().put("p_profile_id", profile).put("p_origin_client_id", clientId).put(if (add) "p_items" else "p_keys", JSONArray(some))
+            val (c, _) = call(if (add) "/rest/v1/rpc/sync_push_library_items" else "/rest/v1/rpc/sync_delete_library_items", body, tok)
+            if (c !in 200..299) Glog.w("Nuvio library ${if (add) "add" else "remove"}: HTTP $c")
+            c in 200..299
         }
-        val has = rows.any { it.optString("content_id") == id }
-        if (add == has) return true
-        fun ms(o: JSONObject) = o.opt("added_at").let { v ->
-            (v as? Number)?.toLong() ?: runCatching { java.time.OffsetDateTime.parse(v.toString()).toInstant().toEpochMilli() }.getOrDefault(System.currentTimeMillis())
-        }
-        val keys = listOf("content_id", "content_type", "name", "poster", "poster_shape", "background", "description", "release_info", "imdb_rating", "genres", "addon_base_url", "logo")
-        val out = JSONArray()
-        for (o in rows) {
-            if (!add && o.optString("content_id") == id) continue
-            if (o.optString("content_id").isBlank()) return false
-            val n = JSONObject()
-            for (k in keys) if (o.has(k)) n.put(k, o.get(k))
-            if (!n.has("name")) n.put("name", o.optString("title", "Untitled"))
-            n.put("added_at", ms(o))
-            out.put(n)
-        }
-        if (add) out.put(JSONObject().put("content_id", id).put("content_type", if (type == "movie") "movie" else "series").put("name", name.ifBlank { "Untitled" })
-            .put("poster", poster.ifBlank { JSONObject.NULL }).put("poster_shape", "POSTER").put("background", background.ifBlank { JSONObject.NULL })
-            .put("description", "").put("release_info", "").put("imdb_rating", JSONObject.NULL).put("genres", JSONArray()).put("addon_base_url", JSONObject.NULL)
-            .put("added_at", System.currentTimeMillis()))
-        if (out.length() == 0) { lastError = "Nuvio can't empty the whole list"; return false }
-        val body = JSONObject().put("p_profile_id", profile).put("p_origin_client_id", clientId).put("p_items", out)
-        val (c, _) = call("/rest/v1/rpc/sync_push_library", body, tok)
-        if (c !in 200..299) Glog.w("Nuvio library ${if (add) "add" else "remove"}: HTTP $c")
-        c in 200..299
     }.getOrElse { Glog.w("Nuvio library change", it); false }
 
     private fun get(pathQuery: String, bearer: String): Pair<Int, String> {
@@ -335,22 +352,50 @@ class NuvioAccount(ctx: Context) {
     }.getOrDefault("")
 
     /**
-     * The add-ons installed on the account (profile 1, in the account's order, only the ones turned on): the same
+     * Blocking. The add-ons ([kind] "addons") or plugins ("plugins") of a profile as the account keeps them, in its order, on and
+     * off ones alike; the main profile's for one that uses those. An error when they couldn't be read: never a shorter list.
+     */
+    fun rows(kind: String, profile: Int): List<JSONObject> {
+        var tok = access() ?: error("Nuvio couldn't be reached")
+        val uid = userId(tok).ifBlank { error("Nuvio couldn't be reached") }
+        val q = "/rest/v1/$kind?user_id=eq.$uid&profile_id=eq.${if (usesMain(kind, profile)) 1 else profile}&select=*&order=sort_order.asc"
+        var (c, t) = get(q, tok)
+        if (c == 401) { tok = access(force = true) ?: error("Nuvio couldn't be reached"); val r = get(q, tok); c = r.first; t = r.second }
+        check(c in 200..299) { "Nuvio answered HTTP $c" }
+        val a = JSONArray(t)
+        return (0 until a.length()).map { a.getJSONObject(it) }
+    }
+
+    /**
+     * Blocking. Puts [new] add-ons or plugins ([kind]) after the ones a profile has. Those rows alone are sent: the call Nuvio's
+     * own apps make replaces the whole list, and is only used (with everything that is there) where a server takes no row alone.
+     */
+    fun addRows(kind: String, profile: Int, new: List<JSONObject>) {
+        if (new.isEmpty()) return
+        val there = rows(kind, profile)
+        val tok = access() ?: error("Nuvio couldn't be reached")
+        fun row(o: JSONObject, at: Int) = JSONObject().put("url", o.getString("url")).put("name", o.opt("name") ?: JSONObject.NULL).put("enabled", o.optBoolean("enabled", true)).put("sort_order", at)
+            .apply { if (kind == "plugins") put("repo_type", o.opt("repo_type") ?: JSONObject.NULL) }
+        val end = (there.maxOfOrNull { it.optInt("sort_order") } ?: -1) + 1
+        val uid = userId(tok)
+        var (c, _) = call("/rest/v1/$kind", JSONArray(new.mapIndexed { i, o -> row(o, end + i).put("user_id", uid).put("profile_id", profile) }), tok)
+        if (c in setOf(401, 403, 404, 405)) {
+            Glog.w("Nuvio $kind: HTTP $c to new rows; sent as a whole list")
+            c = call("/rest/v1/rpc/sync_push_$kind", JSONObject().put("p_profile_id", profile).put("p_origin_client_id", clientId)
+                .put("p_$kind", JSONArray(there.map { row(it, it.optInt("sort_order")) } + new.mapIndexed { i, o -> row(o, end + i) })), tok).first
+        }
+        check(c in 200..299) { "Nuvio answered HTTP $c" }
+    }
+
+    /**
+     * The add-ons installed on the account's profile (in the account's order, only the ones turned on): the same
      * list Nuvio Legacy and the Nuvio web app read. Null when it couldn't be read (signed out, offline).
      */
     fun addons(profile: Int = this.profile): List<String>? = runCatching {
-        var tok = access() ?: return null
-        val uid = userId(tok).ifBlank { return null }
-        val q = "/rest/v1/addons?user_id=eq.$uid&profile_id=eq.$profile&select=*&order=sort_order.asc"
-        var (c, t) = get(q, tok)
-        if (c == 401) { tok = access(force = true) ?: return null; val r = get(q, tok); c = r.first; t = r.second }
-        if (c !in 200..299) { Glog.w("Nuvio add-ons: HTTP $c"); lastError = "Nuvio answered HTTP $c"; return null }
-        val a = JSONArray(t)
-        (0 until a.length()).mapNotNull { a.optJSONObject(it) }
-            .filter { !it.has("enabled") || it.opt("enabled").toString() != "false" }
+        rows("addons", profile).filter { !it.has("enabled") || it.opt("enabled").toString() != "false" }
             .map { it.optString("url").trim() }
             .filter { it.startsWith("http") || it.startsWith("stremio") }
-    }.getOrElse { Glog.w("Nuvio add-ons", it); null }
+    }.getOrElse { if (connected) Glog.w("Nuvio add-ons", it); lastError = it.why.orEmpty(); null }
 
     data class Progress(val key: String, val imdb: String, val season: Int, val episode: Int, val percent: Int, val at: Long)
 
@@ -422,27 +467,11 @@ class NuvioAccount(ctx: Context) {
     data class Saved(val id: String, val type: String, val name: String, val poster: String, val background: String,
                      val description: String, val year: String, val at: Long)
 
-    /** The account's Library (profile 1, newest first). */
-    fun library(profile: Int = this.profile): List<Saved> {
-        var tok = access() ?: return emptyList()
-        val out = ArrayList<Saved>()
-        var offset = 0
-        while (offset < 2000) {
-            val body = JSONObject().put("p_profile_id", profile).put("p_limit", 500).put("p_offset", offset)
-            var (c, t) = call("/rest/v1/rpc/sync_pull_library", body, tok)
-            if (c == 401) { tok = access(force = true) ?: return out; val r = call("/rest/v1/rpc/sync_pull_library", body, tok); c = r.first; t = r.second }
-            check(c in 200..299) { "Nuvio answered HTTP $c" }
-            val a = JSONArray(t)
-            for (i in 0 until a.length()) {
-                val o = a.optJSONObject(i) ?: continue
-                fun str(k: String) = o.optString(k).takeIf { it.isNotBlank() && it != "null" }.orEmpty()
-                val at = runCatching { java.time.OffsetDateTime.parse(str("added_at")).toInstant().toEpochMilli() }.getOrDefault(0L)
-                out += Saved(str("content_id"), str("content_type").ifBlank { "movie" }, str("name"), str("poster"), str("background"),
-                    str("description"), Regex("(19|20)\\d{2}").find(str("release_info"))?.value.orEmpty(), at)
-            }
-            if (a.length() < 500) break
-            offset += 500
-        }
-        return out.sortedByDescending { it.at }
-    }
+    /** The account's Library, newest first. */
+    fun library(profile: Int = this.profile): List<Saved> = rawLibrary(profile).first.map { o ->
+        fun str(k: String) = o.optString(k).takeIf { it.isNotBlank() && it != "null" }.orEmpty()
+        val at = runCatching { java.time.OffsetDateTime.parse(str("added_at")).toInstant().toEpochMilli() }.getOrDefault(0L)
+        Saved(str("content_id"), str("content_type").ifBlank { "movie" }, str("name"), str("poster"), str("background"),
+            str("description"), Regex("(19|20)\\d{2}").find(str("release_info"))?.value.orEmpty(), at)
+    }.sortedByDescending { it.at }
 }

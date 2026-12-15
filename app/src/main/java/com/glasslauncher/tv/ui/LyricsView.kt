@@ -154,7 +154,7 @@ fun LyricsPane(tr: NowPlaying.Track, song: Lyrics.Song, k: Float, modifier: Modi
                         val w by animateFloatAsState(if (level == lv) 1f else 0f, tween(380), label = "lyricSoft")
                         if (w > 0.01f) {
                             val r = SOFT[lv] * px
-                            for (sh in 0..1) Text(line.text, color = Color.Transparent, fontSize = (22 * k).sp, lineHeight = (28 * k).sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Start,
+                            for (sh in 0..1) Plain(line.text, color = Color.Transparent, fontSize = (22 * k).sp, lineHeight = (28 * k).sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Start,
                                 // (A shadow colour that isn't fully opaque keeps its own strength under clear writing.)
                                 style = base.copy(shadow = if (sh == 0) androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.55f), Offset(0f, 2f), 6f + r)
                                     else androidx.compose.ui.graphics.Shadow(Color.White.copy(alpha = 0.99f), Offset.Zero, r)),

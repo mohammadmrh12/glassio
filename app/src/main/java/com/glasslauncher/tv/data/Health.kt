@@ -231,12 +231,9 @@ object Health {
         // (4K videos on the screensaver or behind: a weak TV's GPU hung on them, #67 #68.)
         val video4k = st.saverQuality.startsWith("4K") || (st.bgMode == "aerial" && st.bgAerialQuality == "saver" && st.saverQuality.startsWith("4K"))
         val gb = "%.1f GB".format(total / 1073741824.0)
-        return when {
-            heavy && video4k -> "This TV has $gb of memory, Performance is on ${if (st.perfMode == "quality") "Quality" else "Custom with large caches"} and the videos are 4K"
-            heavy -> "This TV has $gb of memory and Performance is on ${if (st.perfMode == "quality") "Quality" else "Custom with large caches"}"
-            video4k -> "This TV has $gb of memory and the screensaver's videos are 4K"
-            else -> null
-        }
+        val mode = I18n.tr(if (st.perfMode == "quality") "Quality" else "Custom with large caches")
+        return if (!heavy && !video4k) null else listOfNotNull(I18n.say("This TV has {n} of memory", gb), if (heavy) I18n.say("Performance is on {n}", mode) else null,
+            if (video4k) I18n.tr("The videos are 4K") else null).joinToString(" · ")
     }
 
     // ---- Why Android ended Glassio last time ----
@@ -260,7 +257,7 @@ object Health {
           // Closed for memory or for not answering on a TV set heavier than it holds: a word on the screen, once (#66).
           if (x.reason == android.app.ApplicationExitInfo.REASON_ANR || x.reason == android.app.ApplicationExitInfo.REASON_LOW_MEMORY) heavyForThisTv(app, app.settings)?.let {
               if (!p.getBoolean("heavyTold", false)) { p.edit().putBoolean("heavyTold", true).apply()
-                  main.postDelayed({ android.widget.Toast.makeText(app, com.glasslauncher.tv.data.I18n.tr("Glassio ran short of memory on this TV: Settings → System → Health → Settings for this TV"), android.widget.Toast.LENGTH_LONG).show() }, 6000) }
+                  main.postDelayed({ com.glasslauncher.tv.Notice.toast(app, com.glasslauncher.tv.data.I18n.tr("Glassio ran short of memory on this TV: Settings → System → Health → Settings for this TV")) }, 6000) }
           }
           when (x.reason) {
             android.app.ApplicationExitInfo.REASON_ANR -> {
@@ -318,6 +315,7 @@ object Health {
             prefs(app).edit().putString("memParts", "${java.text.SimpleDateFormat("HH:mm", java.util.Locale.ENGLISH).format(java.util.Date())} $parts").apply()
             // (The day's problems go out when it is time: checked once a minute.)
             release(app)
+            runCatching { DeviceFacts.lineWatch(app) }.onFailure { Glog.w("Line speed", it) }
             if (mi.lowMemory && !lowSeen) { lowSeen = true; event("lowmem", "The TV is low on memory", "${m.freeMb} MB free, Glassio ${m.pssMb} MB · $parts") } else if (!mi.lowMemory) lowSeen = false
             kotlinx.coroutines.delay(60_000)
         }
@@ -525,13 +523,13 @@ object Health {
         add(if (free in 0..499) Check("Storage", "problem", "Only $free MB free on the TV", "Empty Glassio's caches") { app.cacheDir.listFiles()?.forEach { it.deleteRecursively() }; repaired(app, "storage"); "Caches emptied" }
             else Check("Storage", "ok", if (free >= 0) "${free / 1024} GB free" else "Unknown"))
         // Settings heavier than this TV holds: back to what fits it (#66).
-        heavyForThisTv(app, st)?.let { why -> add(Check("Settings for this TV", "problem", "$why: more pictures kept ready than it can hold, and Glassio may stop answering",
+        heavyForThisTv(app, st)?.let { why -> add(Check("Settings for this TV", "problem", why + " · " + I18n.tr("More pictures kept ready than it can hold, and Glassio may stop answering"),
             "Use Recommended for this TV") {
                 st.recommendedMode()
                 // (Auto keeps 4K videos on a TV of 2.6-3 GB: they go to 1080p here, kept as chosen.)
                 if (st.saverQuality.startsWith("4K")) { st.saverQuality = "1080-SDR"; st.ownPerf("saverQuality") }
                 "Recommended for this TV is on" }) }
-        memory.peekFirst()?.let { m -> add(Check("Memory", if (m.low) "problem" else "ok", "Glassio ${m.pssMb} MB · the TV has ${m.freeMb} MB free" + if (m.low) " (low)" else "")) }
+        memory.peekFirst()?.let { m -> add(Check("RAM", if (m.low) "problem" else "ok", "Glassio ${m.pssMb} MB · the TV has ${m.freeMb} MB free" + if (m.low) " · Memory is low" else "")) }
         add(Check("Background work", if (Bg.failures > 0) "info" else "ok", if (Bg.failures > 0) "${Bg.failures} jobs stopped with an error since Glassio started (in the log)" else "No errors"))
         if (stalls > 0) add(Check("The screen answering", "problem", "Stopped answering for 5 s or more $stalls times since Glassio started"))
     }
@@ -665,8 +663,8 @@ object Health {
         saveTuned(app, listOf(Tuned("videoGlass", "bent", "clear", System.currentTimeMillis(), 0f, false)) + tuned(app))
         event("tune", "Adjusted: Glass over the video bent → see-through", why)
         // (The Play build has no *What Glassio adjusted*: it says where the setting itself is.)
-        android.widget.Toast.makeText(app, com.glasslauncher.tv.data.I18n.tr(if (Store.PLAY) "The TV's graphics stalled over the video: the glass over it is now See-through (Settings → Background & screensaver → Glass over the video)"
-            else "The TV's graphics stalled over the video: the glass over it is now See-through (Settings → System → Health)"), android.widget.Toast.LENGTH_LONG).show()
+        com.glasslauncher.tv.Notice.toast(app, com.glasslauncher.tv.data.I18n.tr(if (Store.PLAY) "The TV's graphics stalled over the video: the glass over it is now See-through (Settings → Background & screensaver → Glass over the video)"
+            else "The TV's graphics stalled over the video: the glass over it is now See-through (Settings → System → Health)"))
     }
     /** QA: undoes [gpuHung] as if it never happened (not as the person's own choice). */
     fun gpuUndoQa(app: GlassApp) = main.post {

@@ -1,3 +1,4 @@
+Ask Glassio: a few words, Gemini does them	Fråga Glassio: några ord, så gör Gemini det
 Gemini is busy: try again in a moment	Gemini är upptaget: försök igen om en stund
 Add your Gemini key first	Lägg till din Gemini-nyckel först
 Gemini doesn't support this language	Gemini stöder inte det här språket
@@ -19,33 +20,79 @@ Asking Gemini…	Frågar Gemini…
 Gemini didn't answer	Gemini svarade inte
 Gemini didn't answer: try again in a moment	Gemini svarade inte: försök igen om en stund
 Gemini's answer is ready: ask again to read it	Geminis svar är klart: fråga igen för att läsa det
+Badge pack's link	Märkespaketets länk
+Glassio's own (See-through has no plate behind the words), the packs people made for Nuvio, or any pack by its link	Glassios egna (Genomskinligt har ingen platta bakom orden), paketen som folk gjort för Nuvio eller vilket paket som helst via dess länk
+No badges could be read from this link	Inga märken kunde läsas från den här länken
+Release (REMUX, BluRay, WEB)	Utgåva (REMUX, BluRay, WEB)
+Starts the best source	Startar den bästa källan
+The badges have this pack's look now	Märkena har nu det här paketets utseende
+The pack couldn't be read	Paketet kunde inte läsas
+Finding the best source…	Söker den bästa källan…
+No source that fits	Ingen passande källa
+No source was found, or none fits your rules (Settings → Accounts & profiles → Play and sources)	Ingen källa hittades, eller ingen passar dina regler (Inställningar → Konton och profiler → Uppspelning och källor)
 Ask Glassio	Fråga Glassio
 Describe a look	Beskriv ett utseende
 Gemini is on it…	Gemini jobbar på det…
+Gift card code	Presentkortskod
+With a PlayStation gift card (PSN, US store). Type its 12-character code: it goes straight to me, nobody else sees it. Thank you!	Med ett PlayStation-presentkort (PSN, amerikanska butiken). Skriv dess kod på 12 tecken: den går direkt till mig, ingen annan ser den. Tack!
 Picked for you	Utvalt för dig
 Picked for you  ✦	Utvalt för dig  ✦
 Previously on  ✦	Tidigare i  ✦
 Why this one  ✦	Varför den här  ✦
+Remember the four digits it shows, press Home and type them in Glassio	Kom ihåg de fyra siffrorna den visar, tryck på Hem och skriv dem i Glassio
+Stremio Origin is linked	Stremio Origin är länkat
+Stremio Origin takes no code now: try again in a minute	Stremio Origin tar inte emot någon kod just nu: försök igen om en minut
+Type the four digits it shows at the top of the screen, only this once	Skriv de fyra siffrorna som visas högst upp på skärmen, bara den här gången
+Any badge pack made for Nuvio works: copy its link (it ends in .json) and paste it here. More looks are ready on the TV: Settings → Carousel → Source badges → Badge look.	Alla märkespaket som gjorts för Nuvio fungerar: kopiera länken (den slutar på .json) och klistra in den här. Fler utseenden finns redo på TV:n: Inställningar → Karusell → Källans märken → Märkenas utseende.
+Badge pack	Märkespaket
 Describe it in your own words: Gemini designs it and it comes on the board	Beskriv den med egna ord: Gemini utformar den och den hamnar på tavlan
 For example: Bitcoin in dollars and its change today. The words go to Google's Gemini with your key; the widget then reads its numbers itself.	Till exempel: Bitcoin i dollar och dagens förändring. Orden skickas till Googles Gemini med din nyckel; widgeten läser sedan sina siffror själv.
 Free. Sign in at aistudio.google.com, press Get API key and copy it. Kept on the TV only. Empty removes it.	Gratis. Logga in på aistudio.google.com, tryck på Get API key och kopiera den. Sparas bara på TV:n. Tomt tar bort den.
+Glassio's own look	Glassios eget utseende
+Make a pack ↗	Gör ett paket ↗
+The look of the badges under the titles and on the Library's posters, from a pack's link	Utseendet på märkena under titlarna och på bibliotekets affischer, från ett pakets länk
 Your Gemini key	Din Gemini-nyckel
 Your own Gemini key, for widgets you describe in your own words: aistudio.google.com → Get API key	Din egen Gemini-nyckel, för widgetar som du beskriver med egna ord: aistudio.google.com → Get API key
+Gemini is designing it: it comes on the board in a few seconds	Gemini designar den: den kommer till tavlan inom några sekunder
+Gemini key removed	Gemini-nyckeln borttagen
+Gemini key saved	Gemini-nyckeln sparad
 A few words ("calm autumn colours, a big white clock") and Gemini sets the look, with Undo	Några ord ("lugna höstfärger, en stor vit klocka") och Gemini ställer in utseendet, med Ångra
 A few words, typed or spoken: Gemini changes settings, the lights or searches	Några ord, skrivna eller talade: Gemini ändrar inställningar, lamporna eller söker
 A line by Gemini at full time	En rad från Gemini vid full tid
 A row of titles Gemini picks from what you saved and are watching, once a day. Their names go to Google	En rad med titlar som Gemini väljer utifrån det du har sparat och tittar på, en gång om dagen. Deras namn skickas till Google
+All of them in a list, and Stremio or Stremio Origin plays the one you pick (no Nuvio app takes one from outside). Nuvio Legacy can show its own list: Pick the source yourself, in its settings	Alla i en lista, och Stremio eller Stremio Origin spelar den du väljer (ingen Nuvio-app tar emot en utifrån). Nuvio Legacy kan visa sin egen lista: Välj källan själv, i dess inställningar
 Ask Glassio in the menu	Fråga Glassio i menyn
+Badges at the top right. Your add-ons are asked about the titles on screen, once every two days	Märken uppe till höger. Dina tillägg tillfrågas om titlarna på skärmen, en gång varannan dag
 Each line's translation under it, by Gemini with your key: the song's words go to Google once, then the translation is kept on the TV	Varje rads översättning under den, av Gemini med din nyckel: låtens text skickas till Google en gång, sedan sparas översättningen på TV:n
 Each line's translation under it, by Gemini. Needs your Gemini key (Look, menu & widgets → Gemini key)	Varje rads översättning under den, av Gemini. Kräver din Gemini-nyckel (Utseende, meny och widgetar → Gemini-nyckel)
 Explain with Gemini	Förklara med Gemini
 For Your own widget: describe one in a few words and Gemini designs it. Free at aistudio.google.com, kept on this TV only	För Din egen widget: beskriv en med några ord så designar Gemini den. Gratis på aistudio.google.com, sparas bara på den här TV:n
+Found while you look at the title, and started in Stremio or Stremio Origin. A Nuvio app picks the source itself, by its own settings	Hittas medan du tittar på titeln och startas i Stremio eller Stremio Origin. En Nuvio-app väljer källan själv, enligt sina egna inställningar
 Gemini key	Gemini-nyckel
+It knows Glassio and starts the source it is given	Den känner till Glassio och startar källan den får
+It needs Stremio or Stremio Origin on this TV: no Nuvio app takes a source from outside	Kräver Stremio eller Stremio Origin på den här TV:n: ingen Nuvio-app tar emot en källa utifrån
+It starts a source from outside only for a device it knows: it shows four digits, type them here once	Den startar en källa utifrån bara för en enhet den känner till: den visar fyra siffror, skriv dem här en gång
+Link Stremio Origin	Länka Stremio Origin
+Plays the best source	Spelar den bästa källan
+PlayStation gift card (PSN, USA)	PlayStation-presentkort (PSN, USA)
 Search by description	Sök med beskrivning
+Sign in to Stremio in Glassio too: Stremio Origin starts a title at once only where Glassio knows how far you are in it	Logga in på Stremio i Glassio också: Stremio Origin startar en titel direkt bara när Glassio vet hur långt du har kommit
+Source badges	Källans märken
+Straight from the packs' own pages (GitHub, F-Droid)	Direkt från paketens egna sidor (GitHub, F-Droid)
+Stremio and Stremio Origin take one exact source from Glassio: you choose it from the list of them all, or the best one plays at once. A held OK on a title always offers the list, for a series too	Stremio och Stremio Origin tar emot en bestämd källa från Glassio: du väljer den i listan över alla, eller så startar den bästa direkt. Att hålla OK på en titel ger alltid listan, även för en serie
+The best source	Den bästa källan
 The TV's keyboard takes only the remote: a click on the search, Ask Glassio or any place to type opens Glassio's keyboard, which takes the mouse's clicks (and the remote's arrows). Its small keyboard key goes back to the TV's	TV:ns tangentbord tar bara emot fjärrkontrollen: ett klick på sökningen, Fråga Glassio eller var som helst där man skriver öppnar Glassios tangentbord, som tar emot musens klick (och fjärrkontrollens pilar). Dess lilla tangentbordsknapp går tillbaka till TV:ns
 Three words or more ("a heist film in space"): Gemini's titles first, marked ✦	Tre ord eller fler (”en kuppfilm i rymden”): Geminis titlar först, märkta ✦
+Under each title, what its best source is	Under varje titel, vad dess bästa källa är
+Under each title, what its best source is: 4K, Dolby Vision, REMUX, size, add-on. Found by itself while the title shows	Under varje titel, vad dess bästa källa är: 4K, Dolby Vision, REMUX, storlek, tillägg. Hittas av sig själv medan titeln visas
+Your add-ons are asked about each title that shows, once every two days. Only what the source is gets kept on the TV, never its address	Dina tillägg tillfrågas om varje titel som visas, en gång varannan dag. På TV:n sparas bara vad källan är, aldrig dess adress
 Search, posters and pictures, platform rows, Picked for you. Free: an account, then Settings → API	Sökning, affischer och bilder, plattformsrader, Utvalt för dig. Gratis: ett konto, sedan Settings → API
 Your own widget, Ask Glassio, lyrics' translation and more. Free: sign in, Get API key	Din egen widget, Fråga Glassio, översättning av låttexter med mera. Gratis: logga in, Get API key
+Badges for every title	Märken för varje titel
+Settings → Carousel → Source badges · Continue Watching & Library → Details on posters	Inställningar → Karusell → Källans märken · Fortsätt titta och Bibliotek → Uppgifter på affischer
+The Library's posters can carry them too, with the year, the genre and the critics' scores. Each badge on or off, in Glassio's seven looks or a pack people made for Nuvio.	Bibliotekets affischer kan också bära dem, med år, genre och kritikernas betyg. Varje märke på eller av för sig, i Glassios sju utseenden eller i ett paket som gjorts för Nuvio.
+Under each title in the carousel: what its best source is (4K, Dolby Vision, REMUX, size, add-on), found by itself while the title shows.	Under varje titel i karusellen: vad dess bästa källa är (4K, Dolby Vision, REMUX, storlek, tillägg), hittad av sig själv medan titeln visas.
+What Play does is your choice: the title's page, the best source at once, what the app itself picks, or a list where you choose. Stremio and Stremio Origin play the one you choose.	Vad Spela gör väljer du: titelns sida, den bästa källan direkt, det appen själv väljer, eller en lista där du väljer. Stremio och Stremio Origin spelar den du väljer.
 Describe it in a few words and Gemini designs it, with your own Gemini key · OK reads it again	Beskriv den med några ord så designar Gemini den, med din egen Gemini-nyckel · OK läser den igen
 Your own widget	Din egen widget
 Your own widget · AI	Din egen widget · AI

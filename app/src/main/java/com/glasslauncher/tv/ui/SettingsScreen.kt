@@ -1,5 +1,6 @@
 package com.glasslauncher.tv.ui
 
+import com.glasslauncher.tv.data.why
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings as AndroidSettings
@@ -109,6 +110,7 @@ private fun norm(t: String) = t.trim().removePrefix("→").trim().trimStart('·'
  * A new version's list replaces the last one's.
  */
 private val NEW_IN = mapOf(
+    "6.3.0" to listOf("Screensaver photos", "Copy add-ons", "Details on posters", "Details of the selected title", "Internet speed") + (if (com.glasslauncher.tv.data.Store.PLAY) listOf("Play starts it at once") else listOf("Play and sources", "Link Stremio Origin", "Source badges")),
     "6.2.0" to listOf("Font", "Your font", "Text size", "Get apps", "  · Sign a Nuvio app in", "  · Sign a Stremio app in",
         "  · When each one alerts", "Alert volume", "Quiet hours", "Read alerts aloud"),
     "6.1.0" to listOf("Network folders", "Buttons over the background", "  · Settings button", "  · Next arrow", "  · The plugin's settings button", "  · The next picture arrow"),
@@ -268,7 +270,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
     val catFocus = remember { List(24) { FocusRequester() } }
 
     fun io(block: suspend () -> String) = scope.launch(Dispatchers.IO) {
-        toast(ctx, runCatching { block() }.getOrElse { it.message ?: "Failed" })
+        toast(ctx, runCatching { block() }.getOrElse { it.why ?: "Failed" })
     }
     /** A video link's picture if it's made already (no waiting). */
     fun thumbOf(id: String): java.io.File? = if (!id.startsWith("http")) null
@@ -377,13 +379,13 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     add(Act(src.name, desc, value, ok = if (have != null && rel != null && com.glasslauncher.tv.data.AppSources.same(have, rel.version)) true else null) {
                         if (busy) return@Act
                         // (Nothing to get: up to date, or the same app from Google Play. Stremio's page builds are behind Play's.)
-                        if (fromPlay) { toast(ctx, "${src.name} is on the TV from Google Play"); return@Act }
-                        if (have != null && rel != null && com.glasslauncher.tv.data.AppSources.same(have, rel.version)) { toast(ctx, "${src.name} is up to date"); return@Act }
+                        if (fromPlay) { toast(ctx, com.glasslauncher.tv.data.I18n.say("{n} is on the TV from Google Play", src.name)); return@Act }
+                        if (have != null && rel != null && com.glasslauncher.tv.data.AppSources.same(have, rel.version)) { toast(ctx, com.glasslauncher.tv.data.I18n.say("{n} is up to date", src.name)); return@Act }
                         scope.launch(Dispatchers.IO) {
                             com.glasslauncher.tv.data.AppSources.install(ctx, src) { f -> app.updater.installWithPackageInstaller(f, own = false) }
                             app.apps.reload()
                             if (com.glasslauncher.tv.data.AppSources.version(ctx, src.pkg) != have) {
-                                toast(ctx, "${src.name} is on the TV now")
+                                toast(ctx, com.glasslauncher.tv.data.I18n.say("{n} is on the TV now", src.name))
                                 // (A Nuvio app new on the TV: signed in with this TV's Nuvio account right away.)
                                 com.glasslauncher.tv.data.AppSignIn.afterInstall(app, src.pkg, src.name, have == null) { line -> toast(ctx, line) }
                             }
@@ -404,6 +406,63 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
     fun link(section: String, row: String, desc: String, title: String = row): SRow = Act("→ " + com.glasslauncher.tv.data.I18n.tr(title.trim().trimStart('·', ' ')), desc, com.glasslauncher.tv.data.I18n.tr(section)) {
         val i = CATEGORY_ORDER.indexOf(section)
         if (i >= 0) { hold(); cat = i; shownCat = i; seek = i to row }
+    }
+    val measuring = remember { mutableStateOf(false) }
+    /** The internet's speed and OK to measure it (Play and sources, and Health). */
+    fun speedRow(): SRow {
+        val D = com.glasslauncher.tv.data.DeviceFacts; val I = com.glasslauncher.tv.data.I18n
+        // (A two-hour film, in the gigabytes a file's size is written in.)
+        return Act("Internet speed", if (st.lineMbps == 0) "Downloads for five seconds, 100 MB at most"
+            else I.say("A two-hour film of up to {n} GB plays through. In its weaker moments it gives {n} Mbit/s", "${D.lineFor(st).first * 7200 / 8 / 1074}", "${st.lineLowMbps.takeIf { it > 0 } ?: st.lineMbps}"),
+            if (measuring.value) "Measuring…" else if (st.lineMbps > 0) I.say("{n} Mbit/s", "${st.lineMbps}") else "Measure") {
+            if (measuring.value) return@Act
+            measuring.value = true
+            scope.launch(Dispatchers.IO) { if (D.lineSpeed(app) == 0) toast(ctx, "The speed couldn't be measured"); measuring.value = false }
+        }
+    }
+    /** What Play does, and which source is the best one: for Play, for the badges and for the search (the GitHub build). */
+    fun sourcesPage(): SRow {
+        val names = PLAY_DOES
+        return pageRow("Play and sources", "What Play does, your internet's speed, and which source is the best one for this TV", more(names.getValue(st.playDoes)), sp = SubPage("Play and sources") { buildList {
+            add(Note("Play"))
+            add(Adjust("What Play does", when (st.playDoes) {
+                "page" -> "The title's page in the app you open titles in"
+                "best" -> "Found while you look at the title, and started in Stremio or Stremio Origin. A Nuvio app picks the source itself, by its own settings"
+                "app" -> "It starts at once, and the app you open titles in picks the source by its own settings (Stremio Origin and the Nuvio apps; Stremio opens its page)"
+                else -> if (com.glasslauncher.tv.data.BestSource.canChoose(ctx)) "All of them in a list, and Stremio or Stremio Origin plays the one you pick (no Nuvio app takes one from outside). Nuvio Legacy can show its own list: Pick the source yourself, in its settings"
+                    else "It needs Stremio or Stremio Origin on this TV: no Nuvio app takes a source from outside"
+            }, { names.getValue(st.playDoes) }, { d -> st.playDoes = cycle(names.keys.toList(), st.playDoes, d) }))
+            if (st.playDoes == "app" && NuvioLaunch.resolve(ctx, st) == "origin" && !app.cw.stremio.connected)
+                add(Note("Sign in to Stremio in Glassio too: Stremio Origin starts a title at once only where Glassio knows how far you are in it"))
+            if (NuvioLaunch.has(ctx, "origin")) {
+                com.glasslauncher.tv.data.OriginLink.rev.intValue
+                val linked = com.glasslauncher.tv.data.OriginLink.linked(ctx)
+                add(Act("Link Stremio Origin", if (linked) "It knows Glassio and starts the source it is given" else "It starts a source from outside only for a device it knows: it shows four digits, type them here once",
+                    if (linked) "Linked" else "Link", linked.takeIf { it }) { com.glasslauncher.tv.data.OriginLink.link(ctx) })
+            }
+            add(Note("This TV and its internet"))
+            add(Toggle("Suited to this TV", com.glasslauncher.tv.data.I18n.say("What its screen can't show or its internet can't carry comes last. It plays: {n}", com.glasslauncher.tv.data.DeviceFacts.plays(app)), { st.srcFit }, { st.srcFit = it }))
+            add(speedRow())
+            if (st.srcFit) add(Toggle("Measured by itself", "Once a week, while nothing plays and nobody is at the remote; never on a metered network", { st.srcLineAuto }, { st.srcLineAuto = it }))
+            add(Note("The best source"))
+            add(Adjust("What comes first", "", { when (st.srcFirst) { "small" -> "A smaller file, sooner there"; "addon" -> "The add-ons' own order"; else -> "The best picture" } }, { st.srcFirst = cycle(listOf("best", "small", "addon"), st.srcFirst, it) }))
+            if (st.srcFirst != "addon") add(Adjust("Resolution", "That one first, then the nearest below it", { when (st.stremioQuality) { 0 -> "Highest"; 2160 -> "4K"; else -> "${st.stremioQuality}p" } },
+                { st.stremioQuality = cycle(listOf(0, 2160, 1080, 720), st.stremioQuality, it) }))
+            if (st.srcFirst != "addon") add(Adjust("HDR and Dolby Vision", "", { when (st.stremioHdr) { "prefer" -> "First"; "avoid" -> "Last"; else -> "Doesn't matter" } }, { st.stremioHdr = cycle(listOf("any", "prefer", "avoid"), st.stremioHdr, it) }))
+            if (st.srcFirst != "addon") add(Adjust("Language of the sound", if (st.srcTongue.isBlank() && st.tmdbToken.isBlank()) "It takes a TMDB key to know a title's own language" else "Sources dubbed into another one come after the others",
+                { com.glasslauncher.tv.data.I18n.LANGS[st.srcTongue] ?: "The title's own" }, { st.srcTongue = cycle(listOf("") + com.glasslauncher.tv.data.I18n.LANGS.keys, st.srcTongue, it) }))
+            val sizes = listOf(0, 2, 4, 6, 8, 10, 15, 20, 30, 50, 80)
+            add(Adjust("Largest file", "Bigger files are left out", { if (st.stremioMaxGb == 0) "No limit" else "${st.stremioMaxGb} GB" }, { st.stremioMaxGb = sizes[(sizes.indexOf(st.stremioMaxGb).coerceAtLeast(0) + it).coerceIn(0, sizes.lastIndex)] }))
+            add(Toggle("Leave out cinema recordings", "CAM, telesync and the like", { st.stremioNoCam }, { st.stremioNoCam = it }))
+            add(Toggle("Torrents", "Sources without a direct address (marked P2P). Stremio plays them only where its streaming server runs; on most TVs they don't start", { st.stremioP2p }, { st.stremioP2p = it }))
+            val addons = app.catalogs.allAddons(); val used = addons.count { it !in st.stremioAddonsOff }
+            add(Act("Add-ons asked", "The ones that give sources among your add-ons", more("$used / ${addons.size}")) {
+                if (addons.isNotEmpty()) dialog = PickDialog("Add-ons asked for sources", "One that gives no sources is simply skipped", addons.map { u ->
+                    PickRow(app.catalogs.hostOf(u), "", { if (u in st.stremioAddonsOff) "" else "✓" }) { st.stremioAddonsOff = if (u in st.stremioAddonsOff) st.stremioAddonsOff - u else st.stremioAddonsOff + u }
+                }, st.menuStyle)
+            })
+            add(link("Carousel", "Source badges", "Under each title, what its best source is"))
+        } })
     }
     // TMDB: the token is checked with TMDB itself whenever it changes, so "Set" means it really works.
     fun tmdbRow(): SRow {
@@ -429,7 +488,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
     fun connectStremio() {
         val sm = app.cw.stremio
         scope.launch(Dispatchers.IO) {
-            val l = runCatching { sm.startLink() }.getOrElse { toast(ctx, "Stremio: ${it.message}"); return@launch }
+            val l = runCatching { sm.startLink() }.getOrElse { toast(ctx, "Stremio: ${it.why}"); return@launch }
             val code = kotlinx.coroutines.flow.MutableStateFlow<String?>(l.code)
             dialog = QrCodeDialog("Connect Stremio", l.url, code, "Approve on your phone. This closes by itself.")
             val ok = sm.waitLink(l) { dialog == null }
@@ -448,7 +507,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
             if (raw.isBlank()) return@TextEntry
             scope.launch(Dispatchers.IO) {
                 val base = jf.normalize(raw)
-                val info = jf.check(base).getOrElse { toast(ctx, "Jellyfin: ${it.message}"); return@launch }
+                val info = jf.check(base).getOrElse { toast(ctx, "Jellyfin: ${it.why}"); return@launch }
                 com.glasslauncher.tv.data.Glog.i("Jellyfin: server found ($info)")
                 suspend fun done() {
                     toast(ctx, "Jellyfin connected")
@@ -456,18 +515,18 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     runCatching { app.catalogs.refresh() }.onFailure { com.glasslauncher.tv.data.Glog.w("Jellyfin: catalogs", it) }
                 }
                 if (quick) {
-                    val (c, secret) = jf.quickStart(base).getOrElse { toast(ctx, "Jellyfin: ${it.message}"); return@launch }
+                    val (c, secret) = jf.quickStart(base).getOrElse { toast(ctx, "Jellyfin: ${it.why}"); return@launch }
                     val code = kotlinx.coroutines.flow.MutableStateFlow<String?>(c)
                     dialog = QrCodeDialog("Connect Jellyfin", "$base/web/#/quickconnect", code,
                         "In a Jellyfin app signed in to this server: your profile → Quick Connect, then enter the code (or scan this). This closes by itself.")
                     val r = jf.quickWait(base, secret) { dialog == null }
                     code.value = null
-                    r.onSuccess { done() }.onFailure { if (it.message != "Cancelled") toast(ctx, "Jellyfin: ${it.message}") }
+                    r.onSuccess { done() }.onFailure { if (it.message != "Cancelled") toast(ctx, "Jellyfin: ${it.why}") }
                 } else {
                     kotlinx.coroutines.withContext(Dispatchers.Main) {
                         dialog = TextEntry("Jellyfin user name", jf.userName, "User name") { user ->
                             dialog = TextEntry("Jellyfin password", "", "Password (empty if it has none)") { pw ->
-                                scope.launch(Dispatchers.IO) { jf.signIn(base, user, pw).onSuccess { done() }.onFailure { toast(ctx, "Jellyfin: ${it.message}") } }
+                                scope.launch(Dispatchers.IO) { jf.signIn(base, user, pw).onSuccess { done() }.onFailure { toast(ctx, "Jellyfin: ${it.why}") } }
                             }
                         }
                     }
@@ -489,7 +548,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 if (!sk.available) return@launch
                 kotlinx.coroutines.delay(400)
             }
-            val pin = runCatching { sk.startPin() }.getOrElse { toast(ctx, "Simkl: ${it.message}"); return@launch }
+            val pin = runCatching { sk.startPin() }.getOrElse { toast(ctx, "Simkl: ${it.why}"); return@launch }
             val code = kotlinx.coroutines.flow.MutableStateFlow<String?>(pin.code)
             dialog = QrCodeDialog("Connect Simkl", pin.qr, code, "Scan and approve on simkl.com (the code is filled in). This closes by itself.")
             val ok = sk.waitPin(pin) { dialog == null }
@@ -531,7 +590,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 dialog = TextEntry("Picture link", "", "https://… (png, jpg, webp)") { u ->
                     if (u.isNotBlank()) scope.launch(Dispatchers.IO) {
                         val r = runCatching { app.icons.setFromUrl(com.glasslauncher.tv.data.SETTINGS_BUTTON_ICON, u.trim()) }
-                        kotlinx.coroutines.withContext(Dispatchers.Main) { toast(ctx, if (r.isSuccess) "Picture set" else "Couldn't use it: ${r.exceptionOrNull()?.message.orEmpty()}") }
+                        kotlinx.coroutines.withContext(Dispatchers.Main) { toast(ctx, if (r.isSuccess) "Picture set" else "Couldn't use it: ${r.exceptionOrNull()?.why.orEmpty()}") }
                     }
                 }
             })
@@ -588,9 +647,9 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
         if (!nv.connected) return emptyList()
         val P = com.glasslauncher.tv.data.Profiles
         val known = P.known(ctx)
-        fun nameOf(id: Int) = known.firstOrNull { it.id == id }?.name ?: if (id == 1) "Main profile" else "Profile $id"
+        fun nameOf(id: Int) = known.firstOrNull { it.id == id }?.name ?: if (id == 1) com.glasslauncher.tv.data.I18n.tr("Main profile") else "Profile $id"
         return listOf(
-            Act("Profile", "Each profile of your Nuvio account has its own Glassio: its look, dock, catalogs, Library and Continue Watching. Glassio starts again when you change it",
+            Act("Profile", "Each profile of your Nuvio account has its own Glassio: its look, dock, catalogs, Library and Continue Watching, and its own Stremio, Trakt and Simkl accounts. Glassio starts again when you change it",
                 nv.profileName.ifBlank { nameOf(nv.profile) }) { ProfilesUi.show(app) },
             Act("  · At start", "When the TV starts or wakes: ask who is watching, or open one profile straight away",
                 if (P.startMode(ctx) == "ask") "Ask" else "Automatic (${nameOf(P.autoId(ctx))})") {
@@ -620,7 +679,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                             app.library.nuvioUrl.value?.let { u -> dialog = QrCodeDialog("Connect Nuvio", u, nuvioShort,
                                 "Scan with your phone and approve on nuvio.tv. This closes by itself once you approve.") }
                         }
-                    } else Act("Nuvio account", "Signed in" + app.library.nuvio.email.takeIf { it.isNotBlank() }?.let { " as $it" }.orEmpty() + ": Library, add-ons and saving use it", "Sign out") { signOutAsk("Nuvio") { app.library.nuvio.signOut(); app.library.nuvioList.value = emptyList(); st.libraryNuvio = st.libraryNuvio; toast(ctx, "Signed out of Nuvio") } }
+                    } else Act("Nuvio account", app.library.nuvio.email.let { m -> if (m.isBlank()) "Signed in: Library, add-ons and saving use it" else com.glasslauncher.tv.data.I18n.say("Signed in as {n}: Library, add-ons and saving use it", m) }, "Sign out") { signOutAsk("Nuvio") { app.library.nuvio.signOut(); app.library.nuvioList.value = emptyList(); st.libraryNuvio = st.libraryNuvio; toast(ctx, "Signed out of Nuvio") } }
 
 
     // Made once: the pages read what they show when they are drawn (rebuilt with every change, the whole of
@@ -694,12 +753,14 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                         com.glasslauncher.tv.data.AppSources.install(ctx, src) { f -> app.updater.installWithPackageInstaller(f, own = false) }
                         app.apps.reload()
                         if (com.glasslauncher.tv.data.AppSources.version(ctx, pkg) != null) {
-                            toast(ctx, "${src.name} is on the TV now")
+                            toast(ctx, com.glasslauncher.tv.data.I18n.say("{n} is on the TV now", src.name))
                             com.glasslauncher.tv.data.AppSignIn.afterInstall(app, pkg, src.name, true) { line -> toast(ctx, line) }
                         }
                         kotlinx.coroutines.withContext(Dispatchers.Main) { tvRev.intValue++ }
                     }
                 } })
+                if (com.glasslauncher.tv.data.Store.PLAY) add(Toggle("Play starts it at once", "In place of the title's page. The Nuvio apps pick the source themselves; Stremio opens its page", { st.playAtOnce }, { st.playAtOnce = it }))
+                else add(sourcesPage())
                 if (!com.glasslauncher.tv.data.Store.PLAY) add(getAppsRow())
 
                 add(Note("Other accounts"))
@@ -714,7 +775,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                         }
                     })
                 } else {
-                    add(Act("Stremio account", "Signed in" + sm.email.takeIf { it.isNotBlank() }?.let { " as $it" }.orEmpty(), "Sign out", ok = true) { signOutAsk("Stremio") { sm.signOut(); tvRev.intValue++; toast(ctx, "Signed out of Stremio") } })
+                    add(Act("Stremio account", sm.email.takeIf { it.isNotBlank() }?.let { com.glasslauncher.tv.data.I18n.say("Signed in as {n}", it) } ?: "Signed in", "Sign out", ok = true) { signOutAsk("Stremio") { sm.signOut(); tvRev.intValue++; toast(ctx, "Signed out of Stremio") } })
                     // (Signed in here: a Stremio app on the TV signed in with the same account, its QR's code approved by Glassio.)
                     if (!com.glasslauncher.tv.data.Store.PLAY) add(Act("  · Sign a Stremio app in", "Stremio or Stremio Origin, with this account: open its sign-in page, Glassio approves its code (TV access). The app gets a session of its own",
                         if (com.glasslauncher.tv.data.AppSignIn.busy) "…" else "") {
@@ -740,18 +801,18 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                             if (app.cw.traktCode.value != null) dialog = QrCodeDialog("Connect Trakt", app.cw.traktUrl, app.cw.traktCode, "This closes by itself once you approve.")
                         }
                     })
-                    else add(Act("Trakt account", "Signed in as ${trakt.user.ifBlank { "your account" }}", "Sign out", ok = true) { signOutAsk("Trakt") { trakt.signOut(); st.cwTrakt = st.cwTrakt; toast(ctx, "Signed out of Trakt") } })
+                    else add(Act("Trakt account", com.glasslauncher.tv.data.I18n.say("Signed in as {n}", trakt.user.ifBlank { com.glasslauncher.tv.data.I18n.tr("your account") }), "Sign out", ok = true) { signOutAsk("Trakt") { trakt.signOut(); st.cwTrakt = st.cwTrakt; toast(ctx, "Signed out of Trakt") } })
                 } else add(Note("This build has no Trakt app id."))
                 val sk = app.cw.simkl
-                if (!sk.connected) add(Act("Connect Simkl", "Scan a QR code with your phone and approve" + (if (!sk.available) " (first its app id, from the phone)" else ""), "") { connectSimkl() })
-                else add(Act("Simkl account", "Signed in" + sk.user.takeIf { it.isNotBlank() }?.let { " as $it" }.orEmpty(), "Sign out", ok = true) { signOutAsk("Simkl") { sk.signOut(); tvRev.intValue++; toast(ctx, "Signed out of Simkl") } })
+                if (!sk.connected) add(Act("Connect Simkl", if (sk.available) "Scan a QR code with your phone and approve" else "Scan a QR code with your phone and approve (first its app id, from the phone)", "") { connectSimkl() })
+                else add(Act("Simkl account", sk.user.takeIf { it.isNotBlank() }?.let { com.glasslauncher.tv.data.I18n.say("Signed in as {n}", it) } ?: "Signed in", "Sign out", ok = true) { signOutAsk("Simkl") { sk.signOut(); tvRev.intValue++; toast(ctx, "Signed out of Simkl") } })
                 // Jellyfin (#27): your own server's films and series in Glassio, opened in the Jellyfin app.
                 val jfa = app.cw.jellyfin
                 if (!jfa.connected) {
                     add(Act("Connect Jellyfin", "Your server's address, then a code you approve in another Jellyfin app (Quick Connect)", "") { connectJellyfin(true) })
                     add(Act("  · Sign in with a password", "Your server's address, user name and password (the password isn't kept)", "") { connectJellyfin(false) })
                 } else {
-                    add(Act("Jellyfin account", "${jfa.userName} on ${jfa.serverName.ifBlank { jfa.server.substringAfter("://") }}", "Sign out", ok = true) {
+                    add(Act("Jellyfin account", com.glasslauncher.tv.data.I18n.say("{n} on {n}", jfa.userName, jfa.serverName.ifBlank { jfa.server.substringAfter("://") }), "Sign out", ok = true) {
                         signOutAsk("Jellyfin") { io { jfa.signOut(); tvRev.intValue++; runCatching { app.catalogs.refresh() }; "Signed out of Jellyfin" } }
                     })
                     val jfOn = listOf(st.catalogsJellyfin, st.cwJellyfin, st.libraryJellyfin, st.searchJellyfin, st.playJellyfin).count { it }
@@ -771,7 +832,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 nuvioProfileRows().let { if (it.isNotEmpty()) { add(Note("Profiles")); addAll(it) } }
 
                 add(Note("Keep accounts the same"))
-                add(Toggle("Sync Library, likes and Continue Watching", "Keeps them the same on every connected account: Nuvio, Trakt and Simkl (Stremio is read). Removing a title removes it everywhere",
+                add(Toggle("Sync Library, likes and Continue Watching", "Keeps them the same on this profile's accounts: Nuvio, Trakt and Simkl (Stremio is read). A title taken out in Glassio or Nuvio goes from all of them; one you watched stays, even when Trakt or Simkl drops it",
                     { st.syncAll }, { on -> st.syncAll = on; if (on) app.sync.runSoon { m -> toast(ctx, m) } }))
                 if (st.syncAll) add(Act("Sync now", syncStatus.ifBlank { "Runs on its own every 30 minutes" }, "") {
                     toast(ctx, "Syncing…"); app.sync.runSoon { m -> toast(ctx, m); tvRev.intValue++ }
@@ -788,7 +849,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 buildList {
                     val own = catalogs.filter { it.addon == u }
                     add(Note(if (own.isEmpty()) "This add-on has no catalogs for the carousel" else "Catalogs in the carousel"))
-                    own.forEach { c -> add(Toggle(c.name, c.type, { c.key in selected }, { app.catalogs.toggleCatalog(c.key) })) }
+                    own.forEach { c -> add(Toggle(c.name, c.type.replaceFirstChar { it.uppercase() }, { c.key in selected }, { app.catalogs.toggleCatalog(c.key) })) }
                     add(Note("Add-on"))
                     if (mine) add(Act("Remove add-on", hostOf(u), "Remove") {
                         dialog = MenuDialog("Remove ${app.catalogs.addonName(u)}?", listOf("Remove add-on" to { closeSub(); io { app.catalogs.removeAddon(u) }; Unit }))
@@ -822,7 +883,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                         add(Act("Select none", "", "") { app.catalogs.selectAll(false); io { app.catalogs.refresh(); "Done" } })
                         if (catalogs.isEmpty()) add(Note("No catalogs yet. Add an add-on first."))
                         fun row(c: com.glasslauncher.tv.data.CatalogRef, withAddon: Boolean) =
-                            Toggle(c.name, if (withAddon) "${c.addonName} · ${c.type}" else c.type, { c.key in selected }, { app.catalogs.toggleCatalog(c.key) })
+                            Toggle(c.name, (if (withAddon) "${c.addonName} · " else "") + c.type.replaceFirstChar { it.uppercase() }, { c.key in selected }, { app.catalogs.toggleCatalog(c.key) })
                         val top = catalogs.filter { it.key in onAtOpen }.sortedBy { it.addonName.lowercase() }
                         if (top.isNotEmpty()) { add(Note("In the carousel")); top.forEach { add(row(it, true)) } }
                         catalogs.filter { it.key !in onAtOpen }.groupBy { it.addonName }.toSortedMap(String.CASE_INSENSITIVE_ORDER).forEach { (name, list) ->
@@ -845,10 +906,11 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
             buildList {
                 add(Note("Add-ons"))
                 add(pageRow("Add-ons", all.joinToString(" · ") { app.catalogs.addonName(it) }.ifBlank { "None yet: add one from your phone, a link or Nuvio" }, more(all.size), sp = addonsPage()))
-                add(Toggle("  · Add-ons from my Nuvio account", if (app.library.nuvio.connected) "The add-ons on your Nuvio account (${app.library.nuvio.email.ifBlank { "signed in" }}) too. One that's already here isn't added twice"
-                    else "Sign in to Nuvio first (Connections)", { st.catalogsNuvio }, { on -> io { app.catalogs.useAccount(on) } }))
+                add(Toggle("  · Add-ons from my Nuvio account", if (app.library.nuvio.connected) com.glasslauncher.tv.data.I18n.say("The add-ons on your Nuvio account ({n}) too. One that's already here isn't added twice", app.library.nuvio.email.ifBlank { com.glasslauncher.tv.data.I18n.tr("Signed in") })
+                    else "Sign in to Nuvio first (Accounts & profiles)", { st.catalogsNuvio }, { on -> io { app.catalogs.useAccount(on) } }))
                 // (Only with a Stremio account signed in: there is nothing to take them from otherwise.)
                 if (app.cw.stremio.connected) add(Toggle("  · Catalogs from Stremio's add-ons", "One that's already here isn't added twice", { st.catalogsStremio }, { on -> io { app.catalogs.useAccount(on, "stremio") } }))
+                if (app.library.nuvio.connected || app.cw.stremio.connected) add(pageRow("Copy add-ons", "From Nuvio to Stremio, from Stremio to Nuvio, or from one profile to another, with Nuvio's plugins", more(""), sp = SubPage("Copy add-ons") { addonCopyRows(app) }))
                 add(Note("Carousel catalogs"))
                 add(pageRow("Catalogs in the carousel", if (catalogs.isEmpty()) "No catalogs yet. Add an add-on first" else "Which catalogs the carousel takes its titles from",
                     more("${catalogs.count { it.key in selected }} / ${catalogs.size}"), sp = carouselPage()))
@@ -926,6 +988,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                             add(Toggle("Popular this week", "Shown before anything is typed. Needs the TMDB token (Accounts & profiles)", { st.searchTrending }, { st.searchTrending = it }))
                             if (AskUi.available(app)) add(Toggle("Search by description", "Three words or more (\"a heist film in space\"): Gemini's titles first, marked ✦", { st.searchAi }, { st.searchAi = it }))
                             add(Toggle("Rating", "The title's rating, the number alone, faint, beside the year and Film / Series", { st.searchRating }, { st.searchRating = it }))
+                            add(Toggle("Details of the selected title", "Its ratings, year, length and genre beside its row's name, as in the carousel", { st.searchInfo }, { st.searchInfo = it }))
                             add(Toggle("Only on my services", "Only titles that a service's app on this TV has. Titles that are on none of them are left out, also when Nuvio or Stremio could open them",
                                 { st.searchMine }, { st.searchMine = it }))
                             // Videos and songs: found here (the github build), opened in their apps.
@@ -985,35 +1048,14 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                         }
                                     }, st.menuStyle)
                                 })
-                                if (on.any { it.first != "stremio" }) add(Toggle("  · Nuvio plays at once", "Instead of the title's page: the Nuvio app starts it and picks the source by its own settings. A series opens its page",
+                                if (on.any { it.first != "stremio" && (it.first != "origin" || com.glasslauncher.tv.data.Store.PLAY) }) add(Toggle("  · Nuvio plays at once", "Instead of the title's page: the Nuvio app starts it and picks the source by its own settings. A series opens its page",
                                     { st.searchNuvioPlay }, { st.searchNuvioPlay = it }))
-                                if (on.any { it.first == "stremio" } && !com.glasslauncher.tv.data.Store.PLAY) {
+                                if (on.any { it.first == "stremio" || it.first == "origin" } && !com.glasslauncher.tv.data.Store.PLAY) {
                                     add(Note("Stremio's sources"))
-                                    add(Adjust("Stremio for a film", "Stremio takes one exact source from Glassio: your add-ons' sources are listed here by the rules below, or the first that fits plays at once. A series opens its page in Stremio",
-                                        { when (st.stremioSources) { "first" -> "Plays the first that fits"; "page" -> "Its page in Stremio"; else -> "Lists the sources" } },
+                                    add(Adjust("Stremio for a film", "Stremio and Stremio Origin take one exact source from Glassio: you choose it from the list of them all, or the best one plays at once. A held OK on a title always offers the list, for a series too",
+                                        { when (st.stremioSources) { "first" -> "Plays the best source"; "page" -> "Its page there"; else -> "Lists the sources" } },
                                         { st.stremioSources = cycle(listOf("list", "first", "page"), st.stremioSources, it) }))
-                                    if (st.stremioSources != "page") {
-                                        add(Adjust("  · Quality", "That one first, then the nearest below it", { when (st.stremioQuality) { 0 -> "Highest"; 2160 -> "4K"; else -> "${st.stremioQuality}p" } },
-                                            { st.stremioQuality = cycle(listOf(0, 2160, 1080, 720), st.stremioQuality, it) }))
-                                        val sizes = listOf(0, 2, 4, 6, 8, 10, 15, 20, 30, 50, 80)
-                                        add(Adjust("  · Largest file", "Bigger files are left out", { if (st.stremioMaxGb == 0) "No limit" else "${st.stremioMaxGb} GB" },
-                                            { st.stremioMaxGb = sizes[(sizes.indexOf(st.stremioMaxGb).coerceAtLeast(0) + it).coerceIn(0, sizes.lastIndex)] }))
-                                        add(Adjust("  · HDR and Dolby Vision", "", { when (st.stremioHdr) { "prefer" -> "First"; "avoid" -> "Last"; else -> "Doesn't matter" } },
-                                            { st.stremioHdr = cycle(listOf("any", "prefer", "avoid"), st.stremioHdr, it) }))
-                                        add(Toggle("  · Leave out cinema recordings", "CAM, telesync and the like", { st.stremioNoCam }, { st.stremioNoCam = it }))
-                                        add(Toggle("  · Torrents", "Sources without a direct address (marked P2P). Stremio plays them only where its streaming server runs; on most TVs they don't start",
-                                            { st.stremioP2p }, { st.stremioP2p = it }))
-                                        val addons = app.catalogs.allAddons()
-                                        val used = addons.filter { it !in st.stremioAddonsOff }
-                                        add(Act("  · Add-ons asked", "The ones that give sources among your add-ons", more("${used.size} / ${addons.size}")) {
-                                            if (addons.isEmpty()) return@Act
-                                            dialog = PickDialog("Add-ons asked for sources", "One that gives no sources is simply skipped", addons.map { u ->
-                                                PickRow(u.substringAfter("://").substringBefore('/'), "", { if (u in st.stremioAddonsOff) "" else "✓" }) {
-                                                    st.stremioAddonsOff = if (u in st.stremioAddonsOff) st.stremioAddonsOff - u else st.stremioAddonsOff + u
-                                                }
-                                            }, st.menuStyle)
-                                        })
-                                    }
+                                    if (st.stremioSources != "page") add(link("Accounts & profiles", "Play and sources", "Which one is the best, and which are left out"))
                                 }
                             }
                             add(Note("Searched before"))
@@ -1055,8 +1097,13 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 add(Note("Where it comes from"))
                 val jfc = app.cw.jellyfin
                 val srcOn = listOf(st.cwLegacy, nvOn && st.cwNuvioAccount, trakt.connected && st.cwTrakt, sm.connected && st.cwStremio, sk.connected && st.cwSimkl, jfc.connected && st.cwJellyfin)
-                add(pageRow("Sources", "Nuvio Legacy, your Nuvio account, Trakt, Stremio, Simkl and Jellyfin: which of them fill Continue Watching", more("${srcOn.count { it }} / 6"), sp = SubPage("Sources") {
+                // (The apps on this TV that keep such a list of their own, and the ones chosen, whose list may be empty now.)
+                val ch = com.glasslauncher.tv.data.Channels
+                val cwApps = (ch.apps().filter { ch.continueOf(it) != null } + st.cwApps).distinct().filter { NuvioLaunch.installed(ctx, it) }
+                add(pageRow("Sources", "Nuvio Legacy, your Nuvio account, Trakt, Stremio, Simkl, Jellyfin, and the apps on this TV: which of them fill Continue Watching", more("${srcOn.count { it } + cwApps.count { it in st.cwApps }} / ${6 + cwApps.size}"), sp = SubPage("Sources") {
                         tvRev.intValue
+                        // (The apps' lists are read for this page also where nothing else wants them.)
+                        if (!LocalWalking.current) LaunchedEffect(Unit) { if (ch.hasAccess(ctx)) ch.start(app) }
                         val cwStatusCw by app.cw.status.collectAsState()
                         val tStatus by app.cw.traktStatus.collectAsState()
                         buildList {
@@ -1067,7 +1114,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                             else add(link("Accounts & profiles", "Connect Nuvio account", "Sign in first", title = "Nuvio account"))
                             if (trakt.available) {
                                 if (trakt.connected)
-                                    add(Toggle("Trakt", if (trakt.connected) "Signed in as ${trakt.user.ifBlank { "your account" }}. What you pause in any app that uses Trakt (official Nuvio, Nuvio Arc, Re-Shaped, Stremio…)" + (if (tStatus.isNotBlank()) " · $tStatus" else "")
+                                    add(Toggle("Trakt", if (trakt.connected) com.glasslauncher.tv.data.I18n.say("Signed in as {n}. What you pause in any app that uses Trakt (official Nuvio, Nuvio Arc, Re-Shaped, Stremio…)", trakt.user.ifBlank { com.glasslauncher.tv.data.I18n.tr("your account") }) + (if (tStatus.isNotBlank()) " · $tStatus" else "")
                                         else "Connect your account below to see what you paused in any app that uses Trakt", { st.cwTrakt }, { st.cwTrakt = it; app.cw.syncTraktNow() }))
                                 else add(link("Accounts & profiles", "Connect Trakt", "Sign in first", title = "Trakt"))
                             }
@@ -1080,15 +1127,53 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                             if (jfc.connected)
                                 add(Toggle("Jellyfin", "What you are watching on your Jellyfin server" + (cwStatusCw["Jellyfin"]?.let { " · $it" } ?: ""), { st.cwJellyfin }, { st.cwJellyfin = it; app.cw.pollNow() }))
                             else add(link("Accounts & profiles", "Connect Jellyfin", "Sign in first", title = "Jellyfin"))
+                            // (Each app's own list, his ask 2026-12-15: in the Library's row, every card going on in its app.)
+                            add(Note("Apps on this TV, in the Library's row"))
+                            fun allow() { scope.launch(Dispatchers.IO) {
+                                if (ch.grant(app)) ch.start(app)
+                                else kotlinx.coroutines.withContext(Dispatchers.Main) { runCatching { (ctx as? android.app.Activity)?.requestPermissions(arrayOf(ch.PERMISSION), 77) } }
+                                tvRev.intValue++
+                            } }
+                            if (!ch.hasAccess(ctx)) add(Act("Allow reading the TV's channels", "Needs TV access (ADB, System), or the TV's own question: press to try again", "Allow") { allow() })
+                            cwApps.forEach { p ->
+                                val n = ch.continueOf(p)?.programs?.size ?: 0
+                                add(Toggle(com.glasslauncher.tv.data.Search.appLabel(ctx, p), if (n == 0) "Nothing in progress in it now" else com.glasslauncher.tv.data.I18n.say("{n} titles in its own Continue watching. OK on one goes on in the app", "$n"),
+                                    { p in st.cwApps }, { on -> st.cwApps = if (on) st.cwApps + p else st.cwApps - p
+                                        // (Off and on again: the titles taken off the row are back.)
+                                        if (on) { st.cwAppsGone = st.cwAppsGone.filterNot { it.startsWith("$p ") }; allow() } }))
+                            }
+                            if (cwApps.isEmpty()) add(Note("No app on this TV keeps such a list now"))
                             add(Note("How it works: Nuvio Legacy writes what you play to the TV's log (title, episode, how far). Glassio reads that log through the TV's own debugging connection (ADB), so this needs ADB once: System → TV access (ADB). Nothing leaves the TV."))
                             add(Note("The official Nuvio app, Nuvio Arc and Re-Shaped don't write that log: connect Trakt (and turn on Trakt in that Nuvio app) and what you pause there shows up here through Trakt."))
-                            add(Note("Other apps (YouTube, Netflix, Apple TV…) keep their Continue Watching private on Google TV; only the system launcher may read it."))
+                            add(Note("An app that isn't listed gives the TV no list of what you are watching."))
                         }
                     }))
 
                 add(Note("Library look"))
                 add(Toggle("Ask before removing", "Hold OK on a title asks \"Remove?\" first", { st.libraryConfirm }, { st.libraryConfirm = it }))
                 add(Toggle("Titles under posters", "In the Library", { st.libraryTitles }, { st.libraryTitles = it }))
+                add(pageRow("Details on posters", "Over each poster's picture: badges (4K, Dolby Vision), the year, the genre, the rating or the critics' scores, each on or off by itself",
+                    more(when (st.posterInfo) { "line" -> "Genre, year and rating"; "scores" -> "Critics' scores"; else -> "Off" }), sp = SubPage("Details on posters") { buildList {
+                        add(Adjust("Layout", "Genre, year and rating: one line at the poster's bottom. Critics' scores: each service's score side by side, with the year at the top",
+                            { when (st.posterInfo) { "line" -> "Genre, year and rating"; "scores" -> "Critics' scores"; else -> "Off" } }, { st.posterInfo = cycle(listOf("off", "line", "scores"), st.posterInfo, it) }))
+                        if (st.posterInfo != "off") {
+                            add(Act("Badge look", BADGE_LOOK, badgeLookName(st.posterBadgeStyle)) { dialog = badgeLooks(app, { st.posterBadgeStyle }, false, { dialog = it }) { st.posterBadgeStyle = it } })
+                            if (hasCorners(st.posterBadgeStyle)) add(Adjust("Badge corners", "", { com.glasslauncher.tv.data.I18n.tr(BADGE_CORNERS[st.badgeCorners] ?: "Rounded") }, { st.badgeCorners = cycle(BADGE_CORNERS.keys.toList(), st.badgeCorners, it) }))
+                            add(Adjust("Badge size", "", { "${st.posterBadgeSize}%" }, { st.posterBadgeSize = st.posterBadgeSize + it * 10 }))
+                            add(Toggle("Year", "", { st.posterYear }, { st.posterYear = it }))
+                            if (st.posterInfo == "line") {
+                                add(Toggle("Genre", "", { st.posterGenre }, { st.posterGenre = it }))
+                                add(Toggle("Rating", "", { st.posterRating }, { st.posterRating = it }))
+                            } else {
+                                add(Note("Scores at the bottom: the first three of these that a title has"))
+                                SCORES.forEach { (k, name) -> add(Toggle(name, "", { k in st.posterScores }, { on -> st.posterScores = SCORES.keys.filter { if (it == k) on else it in st.posterScores }.toSet() })) }
+                            }
+                            if (!com.glasslauncher.tv.data.Store.PLAY) {
+                                add(Note("Badges at the top right. Your add-ons are asked about the titles on screen, once every two days"))
+                                BADGE_KINDS.forEach { (k, name) -> add(Toggle(name, "", { k in st.posterKinds }, { on -> st.posterKinds = BADGE_KINDS.keys.filter { if (it == k) on else it in st.posterKinds }.toSet() })) }
+                            }
+                        }
+                    } }))
                 add(Adjust("Poster size", "Smaller posters leave more room at the sides", { pct(st.libraryPosterSize) },
                     { st.libraryPosterSize = ((st.libraryPosterSize * 10).roundToInt() + it) / 10f }))
                 add(Adjust("Posters in a row", "", { "${st.libraryColumns}" }, { st.libraryColumns = st.libraryColumns + it }))
@@ -1096,7 +1181,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     { st.librarySpacing = ((st.librarySpacing * 10).roundToInt() + it) / 10f }))
 
                 add(Note("Lists in the Library"))
-                add(Toggle("Nuvio library", if (app.library.nuvio.connected) "From your Nuvio account" + (app.library.nuvio.email.takeIf { it.isNotBlank() }?.let { " ($it)" } ?: "") + ": Nuvio Legacy, the official Nuvio app and forks that sync with it"
+                add(Toggle("Nuvio library", if (app.library.nuvio.connected) com.glasslauncher.tv.data.I18n.say("From your Nuvio account ({n}): Nuvio Legacy, the official Nuvio app and forks that sync with it", app.library.nuvio.email)
                     else "Sign in to Nuvio first (Accounts & profiles)", { st.libraryNuvio }, { st.libraryNuvio = it; scope.launch(Dispatchers.IO) { app.library.refreshNuvio() } }))
                 if (trakt.connected)
                     add(Toggle("Trakt watchlist", "", { st.libraryTrakt }, { st.libraryTrakt = it; scope.launch(Dispatchers.IO) { app.library.refreshWatchlist() } }))
@@ -1208,6 +1293,16 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                         if (full) add(Toggle("Streaming services", "The services that have each title in your country, with their logos (needs the TMDB key). Where to watch: data from JustWatch, through TMDB", { st.heroServices }, { st.heroServices = it }))
                         if (full && st.heroServices) add(Toggle("Only my platforms", "Only the services whose app is on this TV", { st.heroServicesMine }, { st.heroServicesMine = it }))
                     } }))
+                if (!com.glasslauncher.tv.data.Store.PLAY) add(pageRow("Source badges", "Under each title, what its best source is: 4K, Dolby Vision, REMUX, size, add-on. Found by itself while the title shows",
+                    more(if (st.srcBadges) badgeLookName(st.badgeStyle) else "Off"), sp = SubPage("Source badges") { buildList {
+                        add(Toggle("Show the badges", "Your add-ons are asked about each title that shows, once every two days. Only what the source is gets kept on the TV, never its address", { st.srcBadges }, { st.srcBadges = it }))
+                        add(Adjust("Badges' place", "", { com.glasslauncher.tv.data.I18n.tr(BADGE_PLACES[st.badgePlace] ?: "Under the year and genre") }, { st.badgePlace = cycle(BADGE_PLACES.keys.toList(), st.badgePlace, it) }))
+                        add(Act("Badge look", BADGE_LOOK, badgeLookName(st.badgeStyle)) { dialog = badgeLooks(app, { st.badgeStyle }, true, { dialog = it }) { st.badgeStyle = it } })
+                        if (hasCorners(st.badgeStyle)) add(Adjust("Badge corners", "", { com.glasslauncher.tv.data.I18n.tr(BADGE_CORNERS[st.badgeCorners] ?: "Rounded") }, { st.badgeCorners = cycle(BADGE_CORNERS.keys.toList(), st.badgeCorners, it) }))
+                        add(Adjust("Badge size", "", { "${st.badgeSize}%" }, { st.badgeSize = st.badgeSize + it * 10 }))
+                        add(Note("What they say, in this order"))
+                        BADGE_KINDS.forEach { (k, name) -> add(Toggle(name, "", { k in st.badgeKinds }, { on -> st.badgeKinds = BADGE_KINDS.keys.filter { if (it == k) on else it in st.badgeKinds }.toSet() })) }
+                    } }))
                 add(Adjust("Title style", "Logo image, plain text, or nothing", {
                     when (st.titleMode) { "logo" -> "Logo"; "text" -> "Text"; else -> "Hidden" }
                 }, { st.titleMode = cycle(listOf("logo", "text", "hidden"), st.titleMode, it) }))
@@ -1284,7 +1379,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 add(Adjust("  · Volume", "How loud the trailers play (the TV's own volume stays as it is)", { "${st.trailerVolume} %" }, { st.trailerVolume += it * 10 }))
                 add(Toggle("Subtitles", "", { st.trailerSubs }, { st.trailerSubs = it }))
                 add(Adjust("  · Language", "", { java.util.Locale(st.trailerSubLang).getDisplayLanguage(com.glasslauncher.tv.data.I18n.dateLocale) },
-                    { st.trailerSubLang = cycle(listOf("en", "ar", "fr", "de", "es", "it", "tr", "fa", "ru", "pt", "hi", "ja", "ko", "zh"), st.trailerSubLang, it) }))
+                    { st.trailerSubLang = cycle(com.glasslauncher.tv.data.TrailerSubs.LANGS, st.trailerSubLang, it) }))
                 add(Adjust("  · Size", "", { pct(st.trailerSubScale) }, { st.trailerSubScale = ((st.trailerSubScale * 10).roundToInt() + it) / 10f }))
                 }
             }
@@ -1392,12 +1487,12 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                 val doing = packState[p.pkg]
                                 val current = have && com.glasslauncher.tv.data.IconPackStore.upToDate(ctx, p, packRels?.get(p.pkg))
                                 add(Act(p.name, doing ?: p.about, if (doing != null && !doing.startsWith("Failed")) "…" else if (current) "Up to date" else if (have && packRels == null) "Installed" else if (have) "Update" else "Install", ok = if (have) true else null) {
-                                    if (current) { toast(ctx, "${p.name} is up to date"); return@Act }
+                                    if (current) { toast(ctx, com.glasslauncher.tv.data.I18n.say("{n} is up to date", p.name)); return@Act }
                                     scope.launch(Dispatchers.IO) {
                                         val r = com.glasslauncher.tv.data.IconPackStore.install(ctx, p) { f -> app.updater.installWithPackageInstaller(f, own = false) }
                                         app.packs.forget()
                                         SettingsCache.packs.value = runCatching { app.packs.installed() }.getOrDefault(SettingsCache.packs.value.orEmpty())
-                                        if (r == true) toast(ctx, if (have) "${p.name} updated" else "${p.name} installed: choose it under Icon pack")
+                                        if (r == true) toast(ctx, com.glasslauncher.tv.data.I18n.say(if (have) "{n} updated" else "{n} installed: choose it under Icon pack", p.name))
                                         tvRev.intValue++
                                     }
                                 })
@@ -1468,9 +1563,8 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     dialog = QrCodeDialog("Theme code", com.glasslauncher.tv.data.ThemeCode.make(st), kotlinx.coroutines.flow.MutableStateFlow(""), "Only the look, nothing is uploaded. Type it on another TV (Use a theme code), scan it, or copy it from Manage from phone → Look, menu & widgets.", alone = true)
                 })
                 add(Act("Use a theme code", "Type or paste a code someone shared (also from Manage from phone → Look, menu & widgets). The look here is replaced by it", "Paste") {
-                    dialog = TextEntry("Theme code", "", "A code that starts with GL2- (or an older GL1- one). Small letters, spaces and dashes are fine") { v ->
-                        val n = com.glasslauncher.tv.data.ThemeCode.use(st, v)
-                        toast(ctx, if (n < 0) "Not a theme code" else "Theme applied")
+                    dialog = TextEntry("Theme code", "", "A code that starts with GL. Small letters, spaces and dashes are fine") { v ->
+                        toast(ctx, if (com.glasslauncher.tv.data.ThemeCode.use(st, v)) "Theme applied" else "Not a theme code")
                     }
                 })
 
@@ -1709,7 +1803,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
             val bgFolder = CustomBackground.folder(ctx).absolutePath
             fun pick(video: Boolean) {
                 val files = CustomBackground.files(ctx, video)
-                if (files.isEmpty()) { toast(ctx, "No ${if (video) "videos" else "pictures"} yet. Copy them to: $bgFolder"); return }
+                if (files.isEmpty()) { toast(ctx, com.glasslauncher.tv.data.I18n.say(if (video) "No videos yet. Copy them to: {n}" else "No pictures yet. Copy them to: {n}", bgFolder)); return }
                 dialog = ThumbDialog(if (video) "Videos in the folder" else "Pictures in the folder", files.map { f ->
                     ThumbItem(f.name, "${f.length() / 1048576} MB", f, checked = f.absolutePath == (if (video) st.bgVideo else st.bgImage)) {
                         if (video) { st.bgVideo = f.absolutePath; st.bgMode = "video" } else { st.bgImage = f.absolutePath; st.bgMode = "image" }
@@ -1764,7 +1858,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                     add(Adjust("Quality", "1080p is lightest behind the glass; the screensaver's quality also plays the videos it saved on the TV", {
                                         if (st.bgAerialQuality == "saver") "Screensaver's quality" else "1080p"
                                     }, { st.bgAerialQuality = cycle(listOf("1080", "saver"), st.bgAerialQuality, it) }))
-                                add(Toggle("Next video when one ends", "On: the next video when each ends, fading through black like the screensaver (the order: Screensaver · Videos → Shuffle). Off: the same video on a loop", { st.bgShuffle }, { st.bgShuffle = it }))
+                                add(Toggle("Next video when one ends", "On: the next video when each ends, fading through black like the screensaver (the order: Videos → Shuffle). Off: the same video on a loop", { st.bgShuffle }, { st.bgShuffle = it }))
                                     add(Toggle("Same video as the screensaver", "The screensaver starts with the video playing here, where it was, and the background goes on with the one it ended on. Lighter on a TV with little memory", { st.saverSameVideo }, { st.saverSameVideo = it }))
                             }
                                 if (st.bgMode == "video" || st.bgMode == "aerial") add(Toggle("Let the video go while away", "In another app or the screensaver, the background video is let go after a few seconds and taken again on the way back: less memory used on a small TV", { st.bgLetGo }, { st.bgLetGo = it }))
@@ -1781,7 +1875,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                 val to = cycle(srcs, st.photoSource, it)
                                 if (to == "favs" && st.photoSource != "favs") st.photoSourceWas = st.photoSource
                                 st.photoSource = to; st.bgMode = "photos" }))
-                            add(Adjust("  · Subject", "What Wikimedia, Unsplash, Pexels and Pixabay photos show", { st.photoTopic.replaceFirstChar { c -> c.uppercase() } },
+                            add(Adjust("  · Subject", "What Wikimedia, Unsplash, Pexels and Pixabay photos show", { com.glasslauncher.tv.data.Photos.topicName(st.photoTopic) },
                                 { st.photoTopic = cycle(com.glasslauncher.tv.data.Photos.topicsFor(st.photoSource), st.photoTopic, it) }))
                             if (st.photoSource == "unsplash")
                                 add(Act("  · Unsplash key", "Free: unsplash.com/developers → New application → Access Key. Easier to paste from your phone (Manage from phone)",
@@ -1868,7 +1962,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                     add(Act("  · Its settings", "Opens the plugin's own settings", "") { PJ.settingsOpened(p.key); if (!PJ.openSettings(ctx, p)) toast(ctx, "This plugin has no settings screen") })
                                     add(Act("  · Try it", "Asks the plugin now and says what it gave", "") { io {
                                         PJ.forget(p.key)
-                                        runCatching { PJ.wallpapers(app, p) }.fold({ w -> "${w.count { it.type == 0 || it.type == 1 }} pictures, ${w.count { it.type == 4 }} videos" }, { it.message ?: "The plugin failed" }) } })
+                                        runCatching { PJ.wallpapers(app, p) }.fold({ w -> "${w.count { it.type == 0 || it.type == 1 }} pictures, ${w.count { it.type == 4 }} videos" }, { it.why ?: "The plugin failed" }) } })
                                 }
                             }
                         }))
@@ -1883,7 +1977,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                 fun save(l: List<com.glasslauncher.tv.net.NetFolders.Folder>) { st.netFolders = l.map { it.line() }; NF.forget(); st.saverPick = "" }
                                 fun tryIt(f: com.glasslauncher.tv.net.NetFolders.Folder) = io {
                                     NF.forget()
-                                    runCatching { NF.entries(app, f) }.fold({ e -> "${e.count { !it.video }} pictures, ${e.count { it.video }} videos" }, { it.message ?: "The folder can't be read" }) }
+                                    runCatching { NF.entries(app, f) }.fold({ e -> "${e.count { !it.video }} pictures, ${e.count { it.video }} videos" }, { it.why ?: "The folder can't be read" }) }
                                 if (fs.isEmpty()) add(Note("No folder yet. A NAS has WebDAV among its file services (Synology, QNAP, TrueNAS, Nextcloud): turn it on there and give its folder's address here"))
                                 fs.forEachIndexed { i, f ->
                                     add(Act(com.glasslauncher.tv.net.HaHome.raw(f.label), if (f.kind == "ha") "Home Assistant's media" else if (f.user.isNotBlank()) "WebDAV · with a name and password" else "WebDAV", "Try it", ok = true) {
@@ -1916,7 +2010,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                 dialog = TextEntry("Picture link", st.bgImage.takeIf { it.startsWith("http") }.orEmpty(), "https://…") { v -> if (v.isNotBlank()) { st.bgImage = v.trim(); st.bgMode = "image" } }
                             })
                             add(Act("Picture from the folder", "", "") { pick(false) })
-                            add(Act("Video from a link", st.bgVideo.ifBlank { "https://… (mp4, webm, mkv); plays muted, on a loop" }, "") {
+                            add(Act("Video from a link", st.bgVideo.ifBlank { "https://… (mp4, webm, mkv) · Plays muted, on a loop" }, "") {
                                 dialog = TextEntry("Video link", st.bgVideo.takeIf { it.startsWith("http") }.orEmpty(), "https://…") { v -> if (v.isNotBlank()) { st.bgVideo = v.trim(); st.bgMode = "video" } }
                             })
                             add(Act("Video from the folder", "", "") { pick(true) })
@@ -1975,11 +2069,12 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 add(Adjust("Type", "What plays", {
                     when (st.saverMode) {
                         "aerial" -> "Videos"
+                        "photos" -> "Photos"
                         "system" -> "The TV's screensaver app (" + (comp.substringBefore('/').substringAfterLast('.').ifBlank { "none" }) + ")"
                         "trailer" -> "Trailers"
                         else -> "Posters with logos"
                     }
-                }, { st.saverMode = cycle(if (com.glasslauncher.tv.data.Store.PLAY) listOf("aerial", "slideshow", "system") else listOf("aerial", "slideshow", "trailer", "system"), st.saverMode, it) }))
+                }, { st.saverMode = cycle(if (com.glasslauncher.tv.data.Store.PLAY) listOf("aerial", "photos", "slideshow", "system") else listOf("aerial", "photos", "slideshow", "trailer", "system"), st.saverMode, it) }))
                 if (st.saverMode == "slideshow") add(Note("OK on a poster opens the title in Nuvio · ◀ ▶ the next or the one before"))
                 add(Act("Preview now", "") { ctx.startActivity(Intent(ctx, ScreensaverActivity::class.java)) })
                 add(Note("Screensaver · When"))
@@ -1989,7 +2084,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 }))
                 add(Toggle("One player", if (st.saverMode == "system") "Off while the type is the TV's screensaver app (another process). On: the type becomes Videos, shown on the home screen itself" else "Shown on the home screen itself instead of a screen of its own: back at once, nothing loaded again. With the aerial background it goes on with the background's own video", { st.saverInHome && st.saverMode != "system" }, { st.saverInHome = it }))
                 add(Toggle("Glassio is the TV screensaver (ADB)", if (ours) "On: it starts in every app when the TV is idle, not only on the home screen"
-                    else if (tvEnabled && comp.isNotBlank()) "Now the TV uses ${comp.substringBefore('/')}" else "Off",
+                    else if (tvEnabled && comp.isNotBlank()) com.glasslauncher.tv.data.I18n.say("Now the TV uses {n}", comp.substringBefore('/')) else "Off",
                     { ours }, { on ->
                         // The TV's "undim detector" kept the screen on for 10 minutes after a couple of quick key presses,
                         // so the screensaver often didn't start at its time: switched off here.
@@ -2005,11 +2100,11 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                             "TV screensaver off (the TV now sleeps at its own sleep time)")
                     }))
                 add(Adjust("  · TV screensaver starts after", "The TV's own idle time, in any app (ADB)", {
-                    when { tvAfter <= 0 -> "Unknown"; tvAfter < 60_000 -> "${tvAfter / 1000} s"; tvAfter >= 3_600_000 -> "${tvAfter / 3_600_000} h"; else -> "${tvAfter / 60_000} min" + (if (tvAfter % 60_000 != 0) " ${tvAfter % 60_000 / 1000} s" else "") }
+                    when { tvAfter <= 0 -> "Unknown"; tvAfter < 60_000 -> "${tvAfter / 1000} s"; tvAfter >= 3_600_000 -> "${tvAfter / 3_600_000} h"; else -> com.glasslauncher.tv.data.I18n.tr("${tvAfter / 60_000} min") + (if (tvAfter % 60_000 != 0) " " + com.glasslauncher.tv.data.I18n.tr("${tvAfter % 60_000 / 1000} s") else "") }
                 }, { d ->
                     val opts = listOf(20_000, 30_000, 60_000, 120_000, 300_000, 600_000, 900_000)
                     val next = cycle(opts, opts.minByOrNull { kotlin.math.abs(it - tvAfter) } ?: 60_000, if (tvAfter in opts) d else 0)
-                    tv("settings put system screen_off_timeout $next && settings put secure screensaver_activate_on_sleep 1; device_config put attention_manager_service keep_screen_on_enabled false 2>/dev/null; true", "The TV screensaver now starts after " + (if (next < 60_000) "${next / 1000} s" else "${next / 60_000} min"))
+                    tv("settings put system screen_off_timeout $next && settings put secure screensaver_activate_on_sleep 1; device_config put attention_manager_service keep_screen_on_enabled false 2>/dev/null; true", com.glasslauncher.tv.data.I18n.say("The TV screensaver now starts after {n}", com.glasslauncher.tv.data.I18n.tr(if (next < 60_000) "${next / 1000} s" else "${next / 60_000} min")))
                 }))
                 add(Toggle("Back on the home screen starts it", "Like Apple TV", { st.backSaver }, { st.backSaver = it }))
                 if (st.saverMode == "aerial" || st.bgMode == "aerial") add(pageRow("Videos", "One library for the screensaver and the background: collections, your videos, quality, shuffle, locked and hidden videos",
@@ -2049,7 +2144,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                                 PJ.forget(p.key); st.saverSources = if (on) (st.saverSources + p.key).distinct() else st.saverSources - p.key; st.saverPick = "" }))
                                         } }
                                         add(Act("  · Words from a list", "The words Pexels and Pixabay search for, from a list (or type your own above)", st.pexelsQuery) {
-                                            dialog = PickDialog("Video words", "", AerialSource.WORDS.map { w -> PickRow(w.replaceFirstChar { c -> c.uppercase() }, "", { if (st.pexelsQuery == w) "✓" else "" }) { st.pexelsQuery = w; st.saverPick = "" } }, st.menuStyle)
+                                            dialog = PickDialog("Video words", "", AerialSource.WORDS.map { w -> PickRow(com.glasslauncher.tv.data.Photos.topicName(w), "", { if (st.pexelsQuery == w) "✓" else "" }) { st.pexelsQuery = w; st.saverPick = "" } }, st.menuStyle)
                                         })
                                     }
                                 }))
@@ -2109,8 +2204,8 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                 }
                             })
                             add(Toggle("Fade between videos", "", { st.saverFade }, { st.saverFade = it }))
-                            add(Toggle("Keep videos on the TV", "Every video (Apple, Amazon or your link) is saved as it plays and starts at once next time" +
-                                " · ${com.glasslauncher.tv.data.SystemInfo.gb(com.glasslauncher.tv.saver.VideoCache.used(ctx))} used", { st.saverCache }, { st.saverCache = it }))
+                            add(Toggle("Keep videos on the TV", com.glasslauncher.tv.data.I18n.tr("Every video (Apple, Amazon or your link) is saved as it plays and starts at once next time") +
+                                " · " + com.glasslauncher.tv.data.I18n.say("{n} used", com.glasslauncher.tv.data.SystemInfo.gb(com.glasslauncher.tv.saver.VideoCache.used(ctx))), { st.saverCache }, { st.saverCache = it }))
                             add(Adjust("  · Space for saved videos", "Applies after Glassio restarts", { "${st.saverCacheGb} GB" }, { st.saverCacheGb = cycle(listOf(1, 2, 4, 8, 16, 32), st.saverCacheGb, it) }))
                             add(Act("  · Delete saved videos", "", "") { com.glasslauncher.tv.saver.VideoCache.clear(ctx); toast(ctx, "Deleted") })
 
@@ -2135,6 +2230,26 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                             }
                         }
                     }))
+                // The photo screensaver (the sources are the background's Photos', its choice of one its own).
+                if (st.saverMode == "photos") add(pageRow("Screensaver photos", "Where its photos come from, how long each stays, and how upright ones are shown",
+                    more(com.glasslauncher.tv.data.Photos.let { p -> p.nameOf(app, p.saverSource(st)).substringBefore(" (") }), sp = SubPage("Screensaver photos") {
+                        buildList {
+                            val P = com.glasslauncher.tv.data.Photos
+                            val src = P.saverSource(st)
+                            add(Adjust("Show photos from", "My pictures: your own, sent from your phone (Manage from phone → Background & screensaver), as many at once as you like. Or a network folder, your favourite photos, or a collection",
+                                { P.nameOf(app, src) }, { d -> st.saverPhotoSource = cycle(P.forSaverSources(app), src, d) }))
+                            if (src == "mine" && com.glasslauncher.tv.ui.CustomBackground.files(app, false).isEmpty())
+                                add(Note("No pictures of yours on the TV yet: the posters show until you send some"))
+                            if (src in P.WITH_SUBJECT) add(Adjust("  · Subject", "What Wikimedia, Unsplash, Pexels and Pixabay photos show", { com.glasslauncher.tv.data.Photos.topicName(st.photoTopic) },
+                                { st.photoTopic = cycle(P.topicsFor(src), st.photoTopic, it) }))
+                            add(Adjust("New photo after", "", { st.saverPhotoSec.let { v -> if (v < 60) "$v s" else "${v / 60} min" } },
+                                { st.saverPhotoSec = cycle(P.SAVER_SECS, st.saverPhotoSec, it) }))
+                            add(Toggle("Upright photos whole", "On a soft copy of themselves. Off: they fill the screen and lose their top and bottom", { st.saverPhotoWhole }, { st.saverPhotoWhole = it }))
+                            add(Toggle("Slow zoom", "Each photo that fills the screen comes a little closer while it shows", { st.saverPhotoZoom }, { st.saverPhotoZoom = it }))
+                            add(Toggle("  · Shuffle photos", "A random order (else the source's own order)", { st.photoShuffle }, { st.photoShuffle = it }))
+                            add(Note("While it plays: ◀ ▶ the photo before or the next, OK shows or hides the clock and the words, hold OK makes the photo a favourite."))
+                        }
+                    }))
                 if (st.saverMode != "system") add(pageRow("On screen", "What shows over the screensaver's videos: style, clock, date, weather, place, size",
                     more(if (st.saverStyle == "netflix") "Netflix" else "Apple"), sp = SubPage("On screen") {
                         buildList {
@@ -2157,7 +2272,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                         }
                     }))
                 // Sound on the screensaver (#63): the videos' own, and music of your own under it.
-                if (st.saverMode == "aerial" || st.saverMode == "slideshow") add(pageRow("Sound", "The videos' own sound, and your music under the screensaver",
+                if (st.saverMode in setOf("aerial", "photos", "slideshow")) add(pageRow("Sound", "The videos' own sound, and your music under the screensaver",
                     more(listOfNotNull(if (st.saverSound > 0) "Video ${st.saverSound} %" else null, if (st.saverMusic) "Music" else null).joinToString(" · ").ifEmpty { "Off" }), sp = SubPage("Sound") {
                         buildList {
                             val S = com.glasslauncher.tv.saver.SaverSound
@@ -2338,7 +2453,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                     val locked = pkg in st.lockedApps
                                     val src = ch.sourceOf(st, pkg)
                                     // (Another app's rows: whose, before their names.)
-                                    val from = if (src != pkg) "From ${label(src)} · " else ""
+                                    val from = if (src != pkg) com.glasslauncher.tv.data.I18n.say("From {n}", label(src)) + " · " else ""
                                     val shown = rows.count { ch.hideKey(pkg, it) !in st.channelsHidden }
                                     add(Act(label(pkg), if (locked) "Locked app: its channels don't show" else if (catsInstead) "Its catalogs show instead (OK → Show)" else if (off) "Off" else if (rows.isEmpty()) "No rows of its own · OK → Rows from" else from + rows.filter { ch.hideKey(pkg, it) !in st.channelsHidden }.joinToString(" · ") { it.name }.ifBlank { "Every row is hidden" },
                                         if (off || locked) "Off" else "On · $shown", ok = if (off || locked) null else true) {
@@ -2356,7 +2471,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                                 })
                                             }
                                             if (rows.size > 1) add("Change the order of its rows" to {
-                                                dialog = ReorderDialog("${label(pkg)}: rows, first on top", rows.map { ch.hideKey(pkg, it) to it.name }) { keys ->
+                                                dialog = ReorderDialog(com.glasslauncher.tv.data.I18n.say("{n}: rows, first on top", label(pkg)), rows.map { ch.hideKey(pkg, it) to it.name }) { keys ->
                                                     st.channelsOrder = st.channelsOrder.filterNot { o -> rows.any { ch.hideKey(pkg, it) == o } } + keys; tvRev.intValue++
                                                 }
                                             })
@@ -2368,7 +2483,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                                 })
                                             }
                                             // Whose rows it shows (also in the dock's menu).
-                                            add("Rows from: " + (if (src == pkg) "its own" else label(src)) to { dialog = rowsFromDialog(app, pkg, label(pkg)) })
+                                            add(com.glasslauncher.tv.data.I18n.say("Rows from: {n}", if (src == pkg) com.glasslauncher.tv.data.I18n.tr("its own") else label(src)) to { dialog = rowsFromDialog(app, pkg, label(pkg)) })
                                         })
                                     })
                                 }
@@ -2466,13 +2581,13 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                         val shown = if (zone == "auto" && id in placed) "Its place in the area" else hue.zoneName(zone)
                                         add(Act(l.name, (if (l.kind == "ct") "White shades only: the nearest warm or cold white · " else if (l.kind == "dim") "Brightness only · " else "") +
                                             (l.maker.takeIf { !l.philips && it.isNotBlank() }?.let { "$it · " } ?: "") + "OK: choose", shown) {
-                                            dialog = ThumbDialog(l.name, listOf(ThumbItem("Blink it", "To see which light this is", HueArt.blink()) { io { hue.identify(st.hueIp, st.hueUser, id); "${l.name} blinks" } }) +
+                                            dialog = ThumbDialog(l.name, listOf(ThumbItem("Blink it", "To see which light this is", HueArt.blink()) { io { hue.identify(st.hueIp, st.hueUser, id); com.glasslauncher.tv.data.I18n.say("{n} blinks", l.name) } }) +
                                                 zones.map { z -> ThumbItem(hue.zoneName(z), hue.zoneHint(z), HueArt.zone(z), checked = z == zone) { sync.setZone(st, id, z) } })
                                         })
                                         if (l.kind == "color" && !l.philips) {
                                             val m = sync.methods(st)[id] ?: "auto"
                                             add(Act("  · Colour method", "Hue and saturation usually match other makes better than xy", if (m == "xy") "xy" else "Hue and saturation") {
-                                                dialog = ThumbDialog("${l.name}: colour method", listOf(
+                                                dialog = ThumbDialog(com.glasslauncher.tv.data.I18n.say("{n}: colour method", l.name), listOf(
                                                     ThumbItem("Hue and saturation", "Recommended for this make", HueArt.method("hs"), checked = m != "xy") { sync.setMethod(st, id, "auto") },
                                                     ThumbItem("xy", "Like Philips lights", HueArt.method("xy"), checked = m == "xy") { sync.setMethod(st, id, "xy") }))
                                             })
@@ -2534,26 +2649,26 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                     val found = com.glasslauncher.tv.data.Onvif.discover()
                                     if (found.isEmpty()) return@io "No cameras answered. Add one with its RTSP link below"
                                     dialog = MenuDialog("Cameras found", found.map { f -> "${f.name} · ${f.ip}" to {
-                                        dialog = TextEntry("Login for ${f.name}", "admin:", "user:password (the camera's own login)") { login ->
+                                        dialog = TextEntry(com.glasslauncher.tv.data.I18n.say("Login for {n}", f.name), "admin:", "user:password (the camera's own login)") { login ->
                                             io {
                                                 val chans = com.glasslauncher.tv.data.Onvif.streamUris(f, login.substringBefore(':'), login.substringAfter(':', ""))
                                                 st.cameras = (st.cameras + chans.map { (n, uri) -> Cam(n, uri).line() }).distinct(); tvRev.intValue++
-                                                if (chans.size > 1) "Added ${chans.size} cameras from ${f.name}" else "Added ${f.name}"
+                                                if (chans.size > 1) com.glasslauncher.tv.data.I18n.say("Added {n} cameras from {n}", "${chans.size}", f.name) else com.glasslauncher.tv.data.I18n.say("Added {n}", f.name)
                                             }
                                         }
                                     } })
                                     "${found.size} found"
                                 }
                             })
-                            add(Act("Cameras from Home Assistant", "Aqara (through HomeKit), Frigate, Ring, Tapo… any camera Home Assistant shows. Uses the Home Assistant link and token (Doorbell → Home Assistant link)", "") {
+                            add(Act("Cameras from Home Assistant", "Aqara (through HomeKit), Frigate, Ring, Tapo… any camera Home Assistant shows", "") {
                                 io {
-                                    check(st.haUrl.startsWith("http") && st.haToken.isNotBlank()) { "Add the Home Assistant link and token first (Doorbell → Home Assistant link)" }
+                                    check(st.haUrl.startsWith("http") && st.haToken.isNotBlank()) { com.glasslauncher.tv.net.HaHome.NOT_SET }
                                     val list = com.glasslauncher.tv.net.HaWatch.cameras(st.haUrl, st.haToken)
                                     if (list.isEmpty()) return@io "Home Assistant has no cameras"
                                     dialog = MenuDialog("Home Assistant cameras", list.map { (id, n) ->
                                         (if (st.cameras.any { Cam.parse(it)?.url == "ha://$id" }) "✓ $n" else n) to {
                                             st.cameras = (st.cameras + Cam(n, "ha://$id").line()).distinctBy { Cam.parse(it)?.url ?: it }; tvRev.intValue++
-                                            toast(ctx, "Added $n")
+                                            toast(ctx, com.glasslauncher.tv.data.I18n.say("Added {n}", n))
                                         }
                                     })
                                     "${list.size} cameras"
@@ -2581,7 +2696,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     }))
                 add(Toggle("Camera in the menu", "Live view in the menu, like Apple TV (◀ ▶ switches camera)", { st.menuCamera }, { st.menuCamera = it }))
                 add(Adjust("Camera video", "Software keeps the TV's own video playing while a camera shows (some TVs stopped it)", {
-                    when (st.cameraDecoder) { "software" -> "Software"; "hardware" -> "Hardware"; else -> "Auto (" + (if (com.glasslauncher.tv.CamPlayer.software(ctx)) "software" else "hardware") + ")" }
+                    when (st.cameraDecoder) { "software" -> "Software"; "hardware" -> "Hardware"; else -> com.glasslauncher.tv.data.I18n.say("Auto ({n})", com.glasslauncher.tv.data.I18n.tr(if (com.glasslauncher.tv.CamPlayer.software(ctx)) "Software" else "Hardware")) }
                 }, { st.cameraDecoder = cycle(listOf("auto", "software", "hardware"), st.cameraDecoder, it) }))
 
                 add(Note("Corner camera"))
@@ -2620,7 +2735,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 add(Adjust("  · Layout", "Automatic: one row when the cameras fit at this size, else a grid (two by two, three by three past four). They never go past the screen's edges",
                     { when (st.multiLayout) { "row" -> "One row"; "grid" -> "Grid"; else -> "Automatic" } }, { st.multiLayout = cycle(listOf("auto", "row", "grid"), st.multiLayout, it) }))
                 add(Adjust("  · Picture", "Sharp: each camera's full stream. Light: its small stream (for small or older TVs). Automatic picks for this TV",
-                    { when (st.multiQuality) { "high" -> "Sharp"; "light" -> "Light"; else -> "Automatic" } }, { st.multiQuality = cycle(listOf("auto", "high", "light"), st.multiQuality, it) }))
+                    { when (st.multiQuality) { "high" -> "Sharp"; "light" -> com.glasslauncher.tv.data.I18n.tr("The light stream", "Light"); else -> "Automatic" } }, { st.multiQuality = cycle(listOf("auto", "high", "light"), st.multiQuality, it) }))
                 add(Adjust("  · Shows for", "Then it goes away by itself", { if (st.multiSec == 0) "Until closed" else if (st.multiSec < 60) "${st.multiSec} s" else "${st.multiSec / 60} min" },
                     { st.multiSec = cycle(listOf(10, 20, 30, 60, 120, 300, 0), st.multiSec, it) }))
                 add(Toggle("  · Menu's Camera opens the whole screen", "Menu → Camera goes straight to the cameras page instead of the live card",
@@ -2653,15 +2768,13 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                     { if (st.doorbellCycleSec == 0) "Off" else if (st.doorbellCycleSec < 60) "${st.doorbellCycleSec} s" else "${st.doorbellCycleSec / 60} min" },
                                     { st.doorbellCycleSec = cycle(listOf(0, 5, 10, 15, 20, 30), st.doorbellCycleSec, it) }))
                                 add(Adjust("Shows for", "Then it goes away on its own (Back closes it sooner)",
-                                    { if (st.doorbellSec < 60) "${st.doorbellSec} s" else "${st.doorbellSec / 60} min" + (if (st.doorbellSec % 60 != 0) " ${st.doorbellSec % 60} s" else "") },
+                                    { if (st.doorbellSec < 60) "${st.doorbellSec} s" else com.glasslauncher.tv.data.I18n.tr("${st.doorbellSec / 60} min") + (if (st.doorbellSec % 60 != 0) " " + com.glasslauncher.tv.data.I18n.tr("${st.doorbellSec % 60} s") else "") },
                                     { st.doorbellSec = cycle(listOf(5, 10, 15, 20, 30, 45, 60, 90, 120), st.doorbellSec, it) }))
                                 add(Toggle("Words", "Where and what, at the bottom of the camera", { st.doorbellText }, { st.doorbellText = it }))
                                 if (st.doorbellText) {
                                     // Ready-made words, or your own.
-                                    val presets = listOf(
-                                        "العربية" to ("الباب الأمامي" to "يوجد شخص عند الباب"),
-                                        "English" to ("Front Door" to "Someone is at the door"),
-                                    )
+                                    val presets = (com.glasslauncher.tv.data.DOORBELL_WORDS + (st.langNow to st.doorbellWords))
+                                        .map { (l, w) -> (com.glasslauncher.tv.data.I18n.LANGS[l] ?: l) to w }
                                     val cur = presets.firstOrNull { it.second.first == st.doorbellTitle && it.second.second == st.doorbellMessage }?.first ?: "Custom"
                                     add(Adjust("Language", "Ready-made words, or write your own below", { cur }, { d ->
                                         val names = presets.map { it.first }
@@ -2683,11 +2796,11 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                             }
                         }))
                     // Glassio watches the doorbell sensor itself: works with no automation in Home Assistant.
-                    add(pageRow("  · Home Assistant link", "Now: ${com.glasslauncher.tv.net.HaWatch.status}", more(if (st.haUrl.isBlank()) "Not set" else "Set"), sp = SubPage("Home Assistant link") {
+                    add(pageRow("  · Home Assistant link", com.glasslauncher.tv.data.I18n.say("Now: {n}", com.glasslauncher.tv.data.I18n.tr(com.glasslauncher.tv.net.HaWatch.status)), more(if (st.haUrl.isBlank()) "Not set" else "Set"), sp = SubPage("Home Assistant link") {
                             tvRev.intValue
                             val ha = com.glasslauncher.tv.net.HaWatch
                             buildList {
-                                add(Act("Home Assistant link", "Now: ${ha.status}", st.haUrl.ifBlank { "Not set" }) {
+                                add(Act("Home Assistant link", com.glasslauncher.tv.data.I18n.say("Now: {n}", com.glasslauncher.tv.data.I18n.tr(ha.status)), st.haUrl.ifBlank { "Not set" }) {
                                     dialog = TextEntry("Home Assistant link", st.haUrl.ifBlank { "http://" }, "http://homeassistant.local:8123") { u ->
                                         st.haUrl = u; ha.restart(); tvRev.intValue++
                                     }
@@ -2734,9 +2847,9 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                         buildList {
                             val set = net.ready(app)
                             add(Act("Devices", if (!set) "Needs Home Assistant linked first (Link Home Assistant)"
-                                else "Lights, switches, the thermostat, blinds, locks, sensors… as widgets (Widget store → Shortcut → Home Assistant device), as a remote button's job, and on the menu's Home page. Now: ${net.status}",
+                                else com.glasslauncher.tv.data.I18n.say("Lights, switches, the thermostat, blinds, locks, sensors… as widgets (Widget store → Home Assistant), as a remote button's job, and on the menu's Home page. Now: {n}", com.glasslauncher.tv.data.I18n.tr(net.status)),
                                 if (set) "Ready" else "Not set", ok = if (set) true else null) {
-                                if (!set) toast(ctx, net.NOT_SET) else io { runCatching { net.all(app, fresh = true) }.fold({ "Home Assistant answered: ${it.size} devices" }, { it.message ?: "Can't reach Home Assistant" }) }
+                                if (!set) toast(ctx, net.NOT_SET) else io { runCatching { net.all(app, fresh = true) }.fold({ "Home Assistant answered: ${it.size} devices" }, { it.why ?: "Can't reach Home Assistant" }) }
                             })
                             add(Toggle("Home in the menu", "A Home row in the side menu: your devices, what each does now, OK turns one on or off", { st.menuHa }, { st.menuHa = it }))
                             add(Act("On the Home page", "Which devices the menu's Home page shows", "${st.haFavs.size}") {
@@ -2779,11 +2892,11 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     add(pageRow("This TV in Home Assistant", "The TV as a device there, commands from Home Assistant, and its remote", more(if (st.haDash) 6 else 5), sp = SubPage("This TV in Home Assistant") {
                         buildList {
                             val set = net.ready(app)
-                            add(Toggle("Glassio in Home Assistant", "This TV as a device in Home Assistant, nothing to install there: sensors for what it shows (home, the app, the screensaver), what plays and whether it plays, and notify.mobile_app_… to send it a card. Now: ${com.glasslauncher.tv.net.HaDevice.status}",
+                            add(Toggle("Glassio in Home Assistant", com.glasslauncher.tv.data.I18n.say("This TV as a device in Home Assistant, nothing to install there: sensors for what it shows (home, the app, the screensaver), what plays and whether it plays, and notify.mobile_app_… to send it a card. Now: {n}", com.glasslauncher.tv.data.I18n.tr(com.glasslauncher.tv.net.HaDevice.status)),
                                 { st.haDevice }, { st.haDevice = it; if (!it) com.glasslauncher.tv.net.HaDevice.forget(app); net.restart(); net.start(app) }))
                             add(Toggle("Home Assistant runs Glassio", "The event glassio_command with job: app:<package>, sleep, cameras, widgets, search, recents, closeapp, screensaver… (the remote buttons' jobs). Anyone who can use your Home Assistant can then do these on this TV",
                                 { st.haCommands }, { st.haCommands = it; net.restart(); net.start(app) }))
-                            add(Toggle("Remote inside Home Assistant", "Glassio adds a dashboard with this TV's remote to Home Assistant (the sidebar, under the TV's name): a touch pad, and a page of buttons that also works away from home. It needs an administrator's link (the QR linking gives one) and Home Assistant runs Glassio. Now: ${com.glasslauncher.tv.net.HaDash.status.ifBlank { if (com.glasslauncher.tv.net.HaDash.ready(app)) "In Home Assistant" else "Not there yet" }}",
+                            add(Toggle("Remote inside Home Assistant", com.glasslauncher.tv.data.I18n.say("Glassio adds a dashboard with this TV's remote to Home Assistant (the sidebar, under the TV's name): a touch pad, and a page of buttons that also works away from home. It needs an administrator's link (the QR linking gives one) and Home Assistant runs Glassio. Now: {n}", com.glasslauncher.tv.data.I18n.tr(com.glasslauncher.tv.net.HaDash.status.ifBlank { if (com.glasslauncher.tv.net.HaDash.ready(app)) "In Home Assistant" else "Not there yet" })),
                                 { st.haDash }, { on -> st.haDash = on; io { if (on) { if (!st.haCommands) st.haCommands = true; if (!st.haDevice) st.haDevice = true; net.restart(); net.start(app); com.glasslauncher.tv.net.HaDevice.register(app); com.glasslauncher.tv.net.HaDash.ensure(app, force = true) } else com.glasslauncher.tv.net.HaDash.remove(app); tvRev.intValue++; if (!on) "The remote was taken out of Home Assistant" else com.glasslauncher.tv.net.HaDash.status.ifBlank { "Home Assistant didn't answer" } } }))
                             if (st.haDash) add(Adjust("  · A tap opens", "The touch pad is the TV's own page inside Home Assistant: it shows when the phone reaches Home Assistant by http, at home. The buttons work everywhere",
                                 { when (st.haRemoteView) { "touch" -> "Touch pad"; "buttons" -> "Buttons"; "page" -> "Whole screen (the TV's own page)"; else -> "Automatic" } },
@@ -2813,7 +2926,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                     if (!set) toast(ctx, net.NOT_SET) else scope.launch(Dispatchers.IO) {
                                         val res = runCatching { com.glasslauncher.tv.net.HaDevice.phones(app) }
                                         kotlinx.coroutines.withContext(Dispatchers.Main) {
-                                            val l = res.getOrElse { toast(ctx, it.message ?: "Can't reach Home Assistant"); return@withContext }
+                                            val l = res.getOrElse { toast(ctx, it.why ?: "Can't reach Home Assistant"); return@withContext }
                                             if (l.isEmpty()) toast(ctx, "No phone with Home Assistant's app was found")
                                             else dialog = PickDialog("Which phones", "Home Assistant", l.map { (svc, name) -> PickRow(net.raw(name), "", { if (st.haPhones.isEmpty() || svc in st.haPhones) "✓" else "" }) {
                                                 // (None chosen = all of them: taking one away chooses the others.)
@@ -2859,7 +2972,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 if (st.cornerKey == code) st.cornerKey = 0
                 if (st.shuffleKey == code) st.shuffleKey = 0
                 com.glasslauncher.tv.data.RemoteMap.set(st, code, action, label, chooseKind); tvRev.intValue++
-                toast(ctx, "${keyName(code)}: " + com.glasslauncher.tv.data.RemoteMap.describe(com.glasslauncher.tv.data.RemoteMap.Map(code, action, label)).lowercase())
+                toast(ctx, com.glasslauncher.tv.data.I18n.tr(keyName(code)) + ": " + com.glasslauncher.tv.data.RemoteMap.describe(com.glasslauncher.tv.data.RemoteMap.Map(code, action, label)).replaceFirstChar { it.lowercase() })
             }
             // What a button should open: an app (with its picture), the Apps folder, the recent apps or a TV input.
             fun choose(code: Int, kind: String = "") {
@@ -2874,13 +2987,13 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                             val gs = com.glasslauncher.tv.data.Hue.groups(st.hueIp, st.hueUser).filter { it.type != "Entertainment" }
                             val items = listOf(ThumbItem("All the lights", "Every Hue light", HueArt.bulbOff()) { mapTo(code, "hue:0", "All") }) +
                                 gs.map { g -> ThumbItem(g.name, (if (g.type == "Room") "Room" else "Zone") + " · ${g.lights.size} lights", HueArt.bulbOff()) { mapTo(code, "hue:" + g.id, g.name) } }
-                            kotlinx.coroutines.withContext(Dispatchers.Main) { dialog = ThumbDialog("${keyName(code)} turns off…", items) }
+                            kotlinx.coroutines.withContext(Dispatchers.Main) { dialog = ThumbDialog(com.glasslauncher.tv.data.I18n.say("{n} turns off…", com.glasslauncher.tv.data.I18n.tr(keyName(code))), items) }
                         }
                     }
                 if (com.glasslauncher.tv.net.HaHome.ready(app))
                     opts += ThumbItem("Home Assistant device", "A light or switch on and off, a scene or script run, a blind opened and closed", HueArt.home()) {
                         dialog = null
-                        haPicker(app, "${keyName(code)}: Home Assistant", { dialog = it }, only = true) { e -> dialog = null; mapTo(code, "ha:" + e.id, e.name) }
+                        haPicker(app, com.glasslauncher.tv.data.I18n.tr(keyName(code)) + ": " + "Home Assistant", { dialog = it }, only = true) { e -> dialog = null; mapTo(code, "ha:" + e.id, e.name) }
                     }
                 opts += ThumbItem("Recent apps", "The open apps, like holding Home", HueArt.recents()) { mapTo(code, "recents", "Recent apps") }
                 if (com.glasslauncher.tv.data.Inputs.list.value.isNotEmpty())
@@ -2903,11 +3016,11 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 app.apps.ordered(includeHidden = true).filter { !com.glasslauncher.tv.data.Inputs.isInput(it.pkg) && it.pkg != MusicUi.DOCK_PKG && it.pkg != SearchUi.DOCK_PKG && it.pkg != com.glasslauncher.tv.data.Inputs.DOCK_PKG }.forEach { e ->
                     opts += ThumbItem(e.label, "App", app.apps.cachedArtwork(e)?.bmp) { mapTo(code, "app:" + e.pkg, e.label) }
                 }
-                dialog = ThumbDialog("${keyName(code)} opens…", opts)
+                dialog = ThumbDialog(com.glasslauncher.tv.data.I18n.say("{n} opens…", com.glasslauncher.tv.data.I18n.tr(keyName(code))), opts)
             }
             // A set button asks first (a "Clear" row of its own was one OK away from losing it).
             fun keyRow(title: String, desc: String, get: () -> Int, set: (Int) -> Unit): List<SRow> = listOf(
-                Act(title, desc, if (get() == 0) "Set" else keyName(get()), ok = if (get() != 0) true else null) {
+                Act(title, desc, if (get() == 0) "Choose" else keyName(get()), ok = if (get() != 0) true else null) {
                     val capture = { dialog = KeyCaptureDialog(title) { code -> free(code); set(code); tvRev.intValue++; toast(ctx, "$title: ${keyName(code)}") } }
                     if (get() == 0) capture()
                     else dialog = MenuDialog("$title · ${keyName(get())}", listOf("Choose another button" to { capture() }, "Clear this button" to { set(0); tvRev.intValue++ }))
@@ -2943,8 +3056,8 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                             val RM = com.glasslauncher.tv.data.RemoteMap
                             RM.all(st).groupBy { it.code }.forEach { (code, ms) ->
                                 fun of(k: String) = ms.firstOrNull { it.kind == k }
-                                val desc = listOfNotNull(of("")?.let { RM.describe(it) }, of("double")?.let { "Double press: " + RM.describe(it).replaceFirstChar { c -> c.lowercase() } },
-                                    of("hold")?.let { "Hold: " + RM.describe(it).replaceFirstChar { c -> c.lowercase() } }).joinToString(" · ")
+                                val desc = listOfNotNull(of("")?.let { RM.describe(it) }, of("double")?.let { com.glasslauncher.tv.data.I18n.say("Double press: {n}", com.glasslauncher.tv.data.I18n.tr(RM.describe(it))) },
+                                    of("hold")?.let { com.glasslauncher.tv.data.I18n.say("Hold: {n}", com.glasslauncher.tv.data.I18n.tr(RM.describe(it))) }).joinToString(" · ")
                                 add(Act(keyName(code), desc, "Change") {
                                     dialog = MenuDialog(keyName(code), listOfNotNull(
                                         "Press: something else" to { choose(code) },
@@ -3003,12 +3116,12 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                         val direct = com.glasslauncher.tv.data.SystemSetup.secureOk(ctx) && com.glasslauncher.tv.data.SystemSetup.enableHomeKey(ctx)
                         val r = if (direct) Result.success("") else com.glasslauncher.tv.data.LocalShell.run(ctx, cmd)
                         homeKeyOn = isHomeKeyOn(ctx)
-                        toast(ctx, if (r.isSuccess && homeKeyOn) "Accessibility service turned on" else if (r.isSuccess) "Done, but the TV didn't turn it on. Try the button above" else "Allow TV access (ADB) first: TV → TV access (ADB)")
+                        toast(ctx, if (r.isSuccess && homeKeyOn) "Accessibility service turned on" else if (r.isSuccess) "Done, but the TV didn't turn it on. Try the button above" else "Allow TV access (ADB) first: Glassio settings → System")
                     }
                 })
                 add(Act("Choose default home app", "", "") { openSystem(ctx, AndroidSettings.ACTION_HOME_SETTINGS) })
                 add(Toggle("Open Glassio when the TV starts", if (com.glasslauncher.tv.data.Store.PLAY) "Glassio opens on its own after the TV turns on. Needs \"Display over other apps\" for Glassio, in the TV's settings"
-                    else "Glassio opens on its own after the TV turns on. The right to do so is given over ADB (TV → TV access (ADB))", { st.bootStart }, { on ->
+                    else "Glassio opens on its own after the TV turns on. The right to do so is given over ADB (System → TV access (ADB))", { st.bootStart }, { on ->
                     st.bootStart = on
                     // The play build never gives itself the right: the TV's own page for it opens.
                     if (com.glasslauncher.tv.data.Store.PLAY) {
@@ -3035,7 +3148,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     if (com.glasslauncher.tv.data.AppHistory.usageAccess(ctx)) "On" else "Off", ok = if (com.glasslauncher.tv.data.AppHistory.usageAccess(ctx)) true else null) {
                     val i = android.content.Intent(android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
                     if (runCatching { ctx.startActivity(i) }.isFailure)
-                        android.widget.Toast.makeText(ctx, com.glasslauncher.tv.data.I18n.tr("This TV has no Usage access screen: Recent apps still works without it"), android.widget.Toast.LENGTH_LONG).show()
+                        com.glasslauncher.tv.Notice.toast(ctx, com.glasslauncher.tv.data.I18n.tr("This TV has no Usage access screen: Recent apps still works without it"))
                 })
 
                 add(Note("Performance"))
@@ -3050,7 +3163,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     else -> "Your own mix of the settings below"
                 }, {
                     fun n(m: String) = when (m) { "performance" -> "Performance"; "quality" -> "Quality"; "balanced" -> "Balanced"; "lite" -> "Lite"; else -> "Custom" }
-                    if (st.perfMode == "auto") "Auto (${n(st.autoTier)})" else n(st.perfMode)
+                    if (st.perfMode == "auto") com.glasslauncher.tv.data.I18n.say("Auto ({n})", com.glasslauncher.tv.data.I18n.tr(n(st.autoTier))) else n(st.perfMode)
                 }, { st.applyMode(cycle(listOf("auto", "lite", "performance", "balanced", "quality"), st.perfMode.takeIf { m -> m != "custom" } ?: "auto", it)) }))
                 // What this TV is, and the way back to what suits it (also from Custom, and over your own changes).
                 add(Act("Recommended for this TV", st.tvKind, if (st.perfMode == "auto" && own.isEmpty()) "In use" else tierName(st.autoTier),
@@ -3072,7 +3185,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 add(Note("Other TVs & backups"))
                 add(pageRow("Sync between TVs", when (com.glasslauncher.tv.data.PeerSync.role) {
                     "main" -> "The main TV: the TVs that follow it take its setup"
-                    "follow" -> "Follows ${com.glasslauncher.tv.data.PeerSync.peerName.ifBlank { "another TV" }}"
+                    "follow" -> com.glasslauncher.tv.data.I18n.say("Follows {n}", com.glasslauncher.tv.data.PeerSync.peerName.ifBlank { com.glasslauncher.tv.data.I18n.tr("another TV") })
                     else -> "Keep Glassio the same on all your TVs"
                 }, more(when (com.glasslauncher.tv.data.PeerSync.role) { "main" -> "Main TV"; "follow" -> "Follows"; else -> "Off" }), sp = SubPage("Sync between TVs") {
                         tvRev.intValue
@@ -3086,7 +3199,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                 kotlinx.coroutines.withContext(Dispatchers.Main) {
                                     if (found.isEmpty()) { toast(ctx, "No main TV found. On the other TV: Settings → System → Sync between TVs → This TV → Main TV (both on the same network)"); return@withContext }
                                     dialog = MenuDialog("Follow which TV?", found.map { f -> "${f.name}  ·  ${f.host}" to {
-                                        AppLock.ask.value = AppLock.Ask("The code shown on ${f.name}", newCode = true) { code ->
+                                        AppLock.ask.value = AppLock.Ask(com.glasslauncher.tv.data.I18n.say("The code shown on {n}", f.name), newCode = true) { code ->
                                             io { ps.pair(f, code) ?: "Following ${f.name}: its setup comes over now" }
                                         }
                                     } })
@@ -3102,7 +3215,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                 "Sign-ins and HDMI inputs never move (sign in on each TV). Performance, keys, Hue, cameras, remote buttons and the lock move only if you turn them on."))
                             add(Act("This TV", when (ps.role) {
                                 "main" -> "The main TV: the TVs that follow it take its setup"
-                                "follow" -> "Follows ${ps.peerName.ifBlank { "another TV" }}"
+                                "follow" -> com.glasslauncher.tv.data.I18n.say("Follows {n}", ps.peerName.ifBlank { com.glasslauncher.tv.data.I18n.tr("another TV") })
                                 else -> "Not synced with another TV"
                             }, when (ps.role) { "main" -> "Main TV"; "follow" -> "Follows"; else -> "Off" }) {
                                 dialog = MenuDialog("This TV", listOf(
@@ -3119,11 +3232,11 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                 "main" -> {
                                     add(Act("Add a TV", "Shows a code: on the other TV choose Settings → System → Sync between TVs → This TV → Follows another TV, then type it", "Show code") {
                                         val c = ps.openPairing()
-                                        dialog = MenuDialog("Code for the other TV:   ${c.toCharArray().joinToString("  ")}", listOf("Done (the code works for 5 minutes)" to { }))
+                                        dialog = MenuDialog(com.glasslauncher.tv.data.I18n.say("Code for the other TV:   {n}", c.toCharArray().joinToString("  ")), listOf("Done (the code works for 5 minutes)" to { }))
                                     })
                                     val fl = ps.followers.entries.sortedByDescending { it.value.second }
                                     add(Note(if (fl.isEmpty()) "No TV follows this one yet." else "Following this TV"))
-                                    fl.forEach { (n, v) -> add(Act(n, "Last synced ${ago(v.second)} · ${v.first}", if (System.currentTimeMillis() - v.second < 120_000) "Online" else "", ok = System.currentTimeMillis() - v.second < 120_000) { }) }
+                                    fl.forEach { (n, v) -> add(Act(n, com.glasslauncher.tv.data.I18n.say("Last synced {n}", com.glasslauncher.tv.data.I18n.tr(ago(v.second))) + " · ${v.first}", if (System.currentTimeMillis() - v.second < 120_000) "Online" else "", ok = System.currentTimeMillis() - v.second < 120_000) { }) }
                                     add(Toggle("Pause sharing", "To try things out: the TVs that follow keep how this TV was when you paused, and get everything changed meanwhile when you turn it off",
                                         { ps.paused }, { ps.paused = it }))
                                     if (fl.isNotEmpty()) add(Act("Stop every TV following this one", "They need a new code to follow it again", "Stop") {
@@ -3132,14 +3245,14 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                 }
                                 "follow" -> {
                                     add(Act("Main TV", ps.status.value.ifBlank { "Connecting…" }, ps.peerName, ok = if (ps.status.value.startsWith("Up to date")) true else null) {
-                                        dialog = MenuDialog(ps.peerName, listOf("Follow another TV" to { follow() }, "Stop following" to { ps.unfollow(); toast(ctx, "This TV no longer follows ${ps.peerName}") }))
+                                        dialog = MenuDialog(ps.peerName, listOf("Follow another TV" to { follow() }, "Stop following" to { ps.unfollow(); toast(ctx, com.glasslauncher.tv.data.I18n.say("This TV no longer follows {n}", ps.peerName)) }))
                                     })
                                     add(Adjust("Sync", "Automatic: what you change on the main TV shows here a moment later. Manual: only when you press Sync now",
                                         { if (ps.mode == "manual") "Manual" else "Automatic" }, { ps.mode = if (ps.mode == "manual") "auto" else "manual" }))
-                                    add(Act("Sync now", "Last synced ${ago(ps.lastAt)}", if (ps.waiting.value) "Changes waiting" else "Sync", ok = if (ps.waiting.value) null else true) {
-                                        io { ps.syncNow()?.let { "Couldn't sync: $it" } ?: "Synced from ${ps.peerName}" }
+                                    add(Act("Sync now", com.glasslauncher.tv.data.I18n.say("Last synced {n}", com.glasslauncher.tv.data.I18n.tr(ago(ps.lastAt))), if (ps.waiting.value) "Changes waiting" else "Sync", ok = if (ps.waiting.value) null else true) {
+                                        io { ps.syncNow()?.let { com.glasslauncher.tv.data.I18n.say("Couldn't sync: {n}", com.glasslauncher.tv.data.I18n.tr(it)) } ?: com.glasslauncher.tv.data.I18n.say("Synced from {n}", ps.peerName) }
                                     })
-                                    add(Note("What this TV takes from ${ps.peerName.ifBlank { "the main TV" }}"))
+                                    add(Note(com.glasslauncher.tv.data.I18n.say("What this TV takes from {n}", ps.peerName.ifBlank { com.glasslauncher.tv.data.I18n.tr("the main TV") })))
                                     val g = ps.groups
                                     val desc = mapOf(
                                         "look" to "Theme, glass, colours, glow, corners, icon pack, the settings button",
@@ -3166,7 +3279,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                         add(Toggle(n, extra[k].orEmpty(), { k in g }, { on -> ps.groups = if (on) g + k else g - k }))
                                     }
                                     add(Note("Never synced: Nuvio, Stremio, Trakt and Simkl sign-ins. Each of them hands one TV a sign-in that the next use replaces: shared, the two TVs would sign each other out. Sign in on each TV once."))
-                                    add(Toggle("Show a note when synced", "A short note on screen when a change from ${ps.peerName.ifBlank { "the main TV" }} arrives", { ps.notify }, { ps.notify = it }))
+                                    add(Toggle("Show a note when synced", com.glasslauncher.tv.data.I18n.say("A short note on screen when a change from {n} arrives", ps.peerName.ifBlank { com.glasslauncher.tv.data.I18n.tr("the main TV") }), { ps.notify }, { ps.notify = it }))
                                     add(Note("One way only: what you change here in a synced part is replaced by the main TV's next change. Apps not installed on this TV are left out of its dock."))
                                 }
                             }
@@ -3174,7 +3287,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     }))
                 add(Act("Back up now", if (st.backupSignIns) "Every setting, catalog, Library, Continue Watching, account and token, saved to Download/Glassio on the TV (also from the phone page). Keep it private"
                     else "Every setting, catalog, Library and Continue Watching (no sign-ins), saved to Download/Glassio on the TV (also from the phone page)", "Back up") {
-                    scope.launch(Dispatchers.IO) { toast(ctx, runCatching { "Saved: " + com.glasslauncher.tv.data.Backup.saveToTv(ctx) }.getOrElse { "Backup failed: ${it.message}" }) }
+                    scope.launch(Dispatchers.IO) { toast(ctx, runCatching { com.glasslauncher.tv.data.I18n.say("Saved: {n}", com.glasslauncher.tv.data.Backup.saveToTv(ctx)) }.getOrElse { "Backup failed: ${it.why}" }) }
                 })
                 add(Act("Restore backup", if (com.glasslauncher.tv.data.Store.PLAY) "From Glassio (GitHub) when it is on this TV, else the newest backup in Download/Glassio. Glassio restarts after" else "The newest backup in Download/Glassio on the TV, else the settings of Glassio from Google Play on this TV. Glassio restarts after", "Restore") {
                     // Asked first: it replaces everything, and from another TV some things don't come along.
@@ -3182,7 +3295,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                         val j = com.glasslauncher.tv.data.Backup.latestOnTv(ctx)
                         if (j == null) toast(ctx, "No backup on the TV yet (Download/Glassio)")
                         else runCatching { val n = com.glasslauncher.tv.data.Backup.restore(ctx, j); toast(ctx, "Restored ($n parts). Restarting…"); kotlinx.coroutines.delay(1200); com.glasslauncher.tv.data.Backup.restart(ctx) }
-                            .onFailure { toast(ctx, "Restore failed: ${it.message}") }
+                            .onFailure { toast(ctx, "Restore failed: ${it.why}") }
                     }; Unit }, "Cancel" to { }))
                 })
                 add(Toggle("Sign-ins in backups", "On: accounts and keys (Nuvio, Trakt, Simkl, Stremio, TMDB, Home Assistant, Hue, the lock code) go into the backup too, to move them to another TV: keep the file private. Off: they stay on each TV",
@@ -3231,7 +3344,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                     val why = r.exceptionOrNull()?.let { e -> (e.cause ?: e).let { c -> c.message?.take(60) ?: c.javaClass.simpleName } }.orEmpty()
                                     toast(ctx, if (ok) "Glassio can use ADB" else if (!adbOn) "Turn on USB debugging first (step 2)"
                                         else if (com.glasslauncher.tv.data.SystemSetup.isFireTv()) "Fire TV doesn't let apps use its own ADB: see the note above (from a computer, once)"
-                                        else "Choose Always allow on the TV, then press OK here again" + if (why.isNotBlank()) " ($why)" else "")
+                                        else "Choose Always allow on the TV, then press OK here again" + if (why.isNotBlank()) " · $why" else "")
                                 }
                             })
                         }
@@ -3253,11 +3366,11 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                 val bad = l.count { it.state == "problem" }
                                 add(Note(if (bad == 0) "Everything works. Things you turned off stay off: Glassio never turns them back on." else "$bad to look at. OK on a row fixes it where it can."))
                                 l.forEach { c ->
-                                    add(Act(c.title, c.detail + (if (c.fixLabel.isNotBlank()) " · OK: " + c.fixLabel else ""),
+                                    add(Act(c.title, c.detail + (if (c.fixLabel.isNotBlank()) " · OK: " + com.glasslauncher.tv.data.I18n.tr(c.fixLabel) else ""),
                                         when (c.state) { "ok" -> "✓ OK"; "problem" -> "⚠ Problem"; "off" -> "Off"; else -> "" }) {
                                         val fix = c.fix ?: return@Act
                                         scope.launch(Dispatchers.IO) {
-                                            val r = runCatching { fix() }.getOrElse { "Didn't work: " + (it.message ?: it.javaClass.simpleName) }
+                                            val r = runCatching { fix() }.getOrElse { com.glasslauncher.tv.data.I18n.say("Didn't work: {n}", it.message ?: it.javaClass.simpleName) }
                                             toast(ctx, r)
                                             kotlinx.coroutines.withContext(Dispatchers.Main) { rev.intValue++ }
                                         }
@@ -3265,6 +3378,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                 }
                             }
                             add(Act("Check again", "", "") { rev.intValue++ })
+                            add(speedRow())
                             // Gemini explains it (GitHub build, a key): pressed, the checks and measures below go to Google.
                             if (AskUi.available(app) && l != null) add(Act("Explain with Gemini", "In plain words, with what to do. Sends these checks, memory and speed (no names or addresses) to Google", "✦") {
                                 AskUi.answer(app, "Health", { dialog = it }) {
@@ -3291,7 +3405,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                         if (t.isEmpty()) add(Note("Nothing yet. Glassio only adjusts in Auto or Lite, after moves were slow for a while."))
                                         t.forEach { s0 ->
                                             val name = s0.name.ifBlank { H.LADDER.firstOrNull { it.key == s0.key }?.name ?: s0.key }
-                                            add(Act(name, "${H.shown(s0.old)} → ${H.shown(s0.new)} · " + java.text.SimpleDateFormat("d MMM HH:mm", com.glasslauncher.tv.data.I18n.dateLocale).format(java.util.Date(s0.at)) +
+                                            add(Act(name, "${H.shown(s0.old)} → ${H.shown(s0.new)} · " + com.glasslauncher.tv.data.I18n.date("d MMM HH:mm", java.util.Date(s0.at)) +
                                                 (if (s0.trial) " · on trial" else "") + (if (s0.rule.isNotEmpty()) " · for this TV" else " · slow before: ${H.pct(s0.slowBefore)}") + " · OK: Put it back", "Put it back") { H.putBack(app, s0.key, s0.at); r2.intValue++ })
                                         }
                                     }
@@ -3300,7 +3414,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                             // What it saw: frames by place, memory, the last events.
                             val fr = H.frames.entries.sortedBy { it.key }
                             if (fr.isNotEmpty()) add(Note("Frames: " + fr.joinToString(" · ") { (k, f) -> "$k ${f.all} (slow ${if (f.all > 0) f.slow * 100 / f.all else 0} %, while moving ${if (f.moving > 0) f.movingSlow * 100 / f.moving else 0} %, worst ${f.worstMs} ms)" }))
-                            H.memory.peekFirst()?.let { m -> add(Note("Memory: Glassio ${m.pssMb} MB (Java ${m.javaMb}, native ${m.nativeMb}) · the TV ${m.freeMb} MB free")) }
+                            H.memory.peekFirst()?.let { m -> add(Note("Memory: Glassio ${m.pssMb} MB (Java ${m.javaMb}, native ${m.nativeMb}) · the TV has ${m.freeMb} MB free")) }
                             val ev = H.events.take(12)
                             if (ev.isNotEmpty()) {
                                 add(Note("Lately"))
@@ -3318,7 +3432,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                         }
                         fun flip(pkgs: List<String>, on: Boolean) = scope.launch(Dispatchers.IO) {
                             val bad = pkgs.filter { com.glasslauncher.tv.data.Debloat.set(ctx, it, on).isFailure }
-                            if (bad.isNotEmpty()) toast(ctx, "The TV refused: " + bad.joinToString(", "))
+                            if (bad.isNotEmpty()) toast(ctx, com.glasslauncher.tv.data.I18n.say("The TV refused: {n}", bad.joinToString(", ")))
                             kotlinx.coroutines.withContext(Dispatchers.Main) { rev.intValue++ }
                         }
                         buildList {
@@ -3784,11 +3898,11 @@ private fun appMenu(app: GlassApp, e: AppEntry, ctx: Context, scope: kotlinx.cor
     val opts = mutableListOf<Pair<String, () -> Unit>>()
     opts += (if (hidden) "Show in dock" else "Hide from dock") to { app.apps.toggleHidden(e.pkg) }
     opts += "Icon from a link" to {
-        show(TextEntry("Icon link for ${e.label}", "", "https://…/icon.png") { u ->
-            scope.launch(Dispatchers.IO) { toast(ctx, runCatching { app.icons.setFromUrl(e.pkg, u.trim()); "Icon updated" }.getOrElse { it.message ?: "Failed" }) }
+        show(TextEntry(com.glasslauncher.tv.data.I18n.say("Icon link for {n}", e.label), "", "https://…/icon.png") { u ->
+            scope.launch(Dispatchers.IO) { toast(ctx, runCatching { app.icons.setFromUrl(e.pkg, u.trim()); "Icon updated" }.getOrElse { it.why ?: "Failed" }) }
         })
     }
-    opts += "Icon from my phone (Manage from phone)" to { toast(ctx, "Open Settings → System → Manage from phone, scan the QR code, then pick ${e.label}") }
+    opts += "Icon from my phone (Manage from phone)" to { toast(ctx, com.glasslauncher.tv.data.I18n.say("Open Settings → System → Manage from phone, scan the QR code, then pick {n}", e.label)) }
     if (app.icons.has(e.pkg)) opts += "Reset to the original icon" to { app.icons.reset(e.pkg) }
     opts += "Open app" to { com.glasslauncher.tv.ui.AppLock.open(app, ctx, e) }
     // A locked app's menu asks for the code first (its icon and place could be changed without it).
@@ -3920,15 +4034,15 @@ private fun Label(title: String, desc: String, s: Float, modifier: Modifier) {
     Column(modifier.padding(end = (10 * s).dp)) {
         val isNew = !title.trim().startsWith("→") && norm(title) in LocalNew.current.titles
         // (Medium: the weight every other text has from GlassType; Regular goes soft on a TV scaled to 4K.)
-        if (!isNew) WidgetName(com.glasslauncher.tv.data.I18n.tr(title), ink, (14 * s).sp, weight = FontWeight.Medium, selected = sel)
+        if (!isNew) WidgetName(com.glasslauncher.tv.data.I18n.tr(title), ink, (14 * s).sp, weight = FontWeight.Medium, selected = sel, own = true)
         else Row(verticalAlignment = Alignment.CenterVertically) {
-            WidgetName(com.glasslauncher.tv.data.I18n.tr(title), ink, (14 * s).sp, Modifier.weight(1f, fill = false), weight = FontWeight.Medium, selected = sel)
+            WidgetName(com.glasslauncher.tv.data.I18n.tr(title), ink, (14 * s).sp, Modifier.weight(1f, fill = false), weight = FontWeight.Medium, selected = sel, own = true)
             Spacer(Modifier.width((7 * s).dp))
             // A small mark: a setting this version added, not used yet.
             Text(com.glasslauncher.tv.data.I18n.tr("New"), color = Color.White, fontSize = (9.5f * s).sp, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0xFF0A84FF)).padding(horizontal = (6 * s).dp, vertical = (1 * s).dp))
         }
-        if (desc.isNotBlank()) WidgetName(com.glasslauncher.tv.data.I18n.tr(desc), ink.copy(alpha = 0.5f), (10.5f * s).sp, weight = FontWeight.Medium, selected = sel)
+        if (desc.isNotBlank()) WidgetName(com.glasslauncher.tv.data.I18n.tr(desc), ink.copy(alpha = 0.5f), (10.5f * s).sp, weight = FontWeight.Medium, selected = sel, own = true)
     }
 }
 
@@ -4104,9 +4218,9 @@ private fun SearchPane(app: GlassApp, s: Float, query: String, onQuery: (String)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy((5 * s).dp)) {
-                Key(com.glasslauncher.tv.data.I18n.tr("Space"), 147.4f) { onQuery("$query ") }
+                Key(com.glasslauncher.tv.data.I18n.tr("Space bar", "Space"), 147.4f) { onQuery("$query ") }
                 Key("⌫", 71f) { onQuery(query.dropLast(1)) }
-                Key(com.glasslauncher.tv.data.I18n.tr("Clear"), 71f, edge = true) { onQuery("") }
+                Key(com.glasslauncher.tv.data.I18n.tr("Clear the words", "Clear"), 71f, edge = true) { onQuery("") }
             }
         }
         Column(Modifier.weight(1f)) {
@@ -4273,7 +4387,7 @@ private fun AboutPane(app: GlassApp, s: Float, onApp: (com.glasslauncher.tv.data
             })
             if (com.glasslauncher.tv.data.Store.PLAY) add(Note("Privacy: github.com/" + com.glasslauncher.tv.data.Updater.REPO + "/blob/main/docs/PRIVACY.md"))
             add(Note("Fonts: Inter (SIL OFL) · Weather: Open-Meteo · This product uses the TMDB API but is not endorsed or certified by TMDB. · Where to watch: JustWatch"))
-            if (crash.isNotBlank()) add(Act("Last crash", crash.take(120), "Clear") { java.io.File(ctx.filesDir, "last-crash.txt").delete(); toast(ctx, "Cleared") })
+            if (crash.isNotBlank()) add(Act("Last crash", crash.take(120), "Remove") { java.io.File(ctx.filesDir, "last-crash.txt").delete(); toast(ctx, "Cleared") })
         }
         LazyColumn(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy((4 * s).dp)) {
             items(rows.size) { i -> RowView(rows[i], s, app, onApp = onApp) }
@@ -4336,6 +4450,52 @@ private object SettingsPivot : androidx.compose.foundation.gestures.BringIntoVie
     }
 }
 
+/** *Copy add-ons* (Catalogs & add-ons): from where, to where, what is new there with a switch each, and the copying itself. */
+@Composable
+private fun addonCopyRows(app: com.glasslauncher.tv.GlassApp): List<SRow> {
+    val C = com.glasslauncher.tv.data.AddonCopy
+    val ctx = LocalContext.current
+    val walking = LocalWalking.current
+    val places = remember { C.places(app) }
+    var from by remember { mutableIntStateOf(0) }
+    var to by remember { mutableIntStateOf(1) }
+    var rev by remember { mutableIntStateOf(0) }
+    var busy by remember { mutableStateOf(false) }
+    var off by remember(from, to, rev) { mutableStateOf(emptySet<String>()) }
+    val found by androidx.compose.runtime.produceState<Result<com.glasslauncher.tv.data.AddonCopy.Found>?>(null, from, to, rev) {
+        value = null
+        // (Stepping through the places asks nothing of the accounts until it rests.)
+        if (!walking && places.size > 1) { kotlinx.coroutines.delay(500); value = runCatching { C.compare(app, places[from], places[to]) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it } }
+    }
+    return buildList {
+        if (places.size < 2) { add(Note("This needs two places: sign in to both Nuvio and Stremio (Accounts & profiles), or have more than one profile in Nuvio")); return@buildList }
+        fun step(i: Int, d: Int) = (i + d).mod(places.size)
+        add(Note("Only what the other place doesn't have is added. Nothing there is changed or taken out"))
+        add(Adjust("From", "", { places[from].name }, { d -> val was = from; from = step(from, d); if (from == to) to = was }))
+        add(Adjust("To", "", { places[to].name }, { d -> to = step(to, d); if (to == from) to = step(to, d) }))
+        val f = found; val r = f?.getOrNull()
+        if (f == null) add(Note("Reading the add-ons…"))
+        else if (r == null) { add(Act("Try again", "") { rev++ }); add(Note(f.exceptionOrNull()?.why ?: "The add-ons couldn't be read")) }
+        else {
+            val pick = r.new.filter { it.base !in off }; val there = places[to]
+            if (r.new.isNotEmpty()) add(Act(com.glasslauncher.tv.data.I18n.say("Copy {n} to {n}", "${pick.size}", there.name), "An add-on's address can carry your own key of a service (Real-Debrid…): it is copied with it", if (busy) "Copying…" else "") {
+                if (busy || pick.isEmpty()) return@Act
+                busy = true
+                // (The app's own work: leaving the page doesn't stop it half way, and it still says how it ended.)
+                com.glasslauncher.tv.data.Bg.io("addon-copy") {
+                    val done = runCatching { C.copy(app, there, pick) }.onFailure { com.glasslauncher.tv.data.Glog.w("Copying add-ons", it) }
+                    toast(ctx, done.fold({ com.glasslauncher.tv.data.I18n.say("{n} added to {n}", "$it", there.name) }, { it.why ?: "They couldn't be added" }))
+                    busy = false; rev++
+                    if (done.isSuccess) app.catalogs.refresh()
+                }
+            })
+            add(Note(if (r.new.isEmpty() && r.left.isEmpty()) "Everything is there already" else com.glasslauncher.tv.data.I18n.say("New there: {n} · there already: {n}", "${r.new.size}", "${r.there}")))
+            r.new.forEach { x -> add(Toggle(com.glasslauncher.tv.net.HaHome.raw(x.name), com.glasslauncher.tv.data.I18n.tr(if (x.plugin) "Plugin" else "Add-on") + " · " + x.host, { x.base !in off }, { on -> off = if (on) off - x.base else off + x.base })) }
+            r.left.forEach { add(Note(it)) }
+        }
+    }
+}
+
 /**
  * Settings → Music and Settings → Channels: for each music app, its player (selected in the dock: its song, or an
  * idle player) or its rows like other apps.
@@ -4345,7 +4505,7 @@ private fun musicRowsChoice(ctx: android.content.Context, st: com.glasslauncher.
     if (apps.isEmpty()) return@buildList
     add(Note("Music apps selected in the dock: their player, or their rows (Channels) like other apps"))
     apps.forEach { (pkg, name) ->
-        add(Toggle("$name: rows", "On: its rows. Off: its player (also with nothing playing)", { pkg in st.channelsMusicRowApps }, { on ->
+        add(Toggle(com.glasslauncher.tv.data.I18n.say("{n}: rows", name), "On: its rows. Off: its player (also with nothing playing)", { pkg in st.channelsMusicRowApps }, { on ->
             st.channelsMusicRowApps = if (on) (st.channelsMusicRowApps - pkg) + pkg else st.channelsMusicRowApps - pkg; changed()
         }))
     }

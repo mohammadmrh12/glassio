@@ -1,3 +1,4 @@
+Ask Glassio: a few words, Gemini does them	Pergunte ao Glassio: algumas palavras e o Gemini resolve
 Gemini is busy: try again in a moment	O Gemini está ocupado: tente de novo em instantes
 Add your Gemini key first	Adicione primeiro sua chave do Gemini
 Gemini doesn't support this language	O Gemini não oferece suporte a este idioma
@@ -19,33 +20,79 @@ Asking Gemini…	Perguntando ao Gemini…
 Gemini didn't answer	O Gemini não respondeu
 Gemini didn't answer: try again in a moment	O Gemini não respondeu: tente de novo em instantes
 Gemini's answer is ready: ask again to read it	A resposta do Gemini está pronta: pergunte de novo para ler
+Badge pack's link	Link do pacote de selos
+Glassio's own (See-through has no plate behind the words), the packs people made for Nuvio, or any pack by its link	Os do Glassio (Transparente não tem fundo atrás das palavras), os pacotes feitos para o Nuvio ou qualquer pacote pelo link
+No badges could be read from this link	Nenhum selo pôde ser lido deste link
+Release (REMUX, BluRay, WEB)	Versão (REMUX, BluRay, WEB)
+Starts the best source	Inicia a melhor fonte
+The badges have this pack's look now	Os selos agora têm a aparência deste pacote
+The pack couldn't be read	Não foi possível ler o pacote
+Finding the best source…	Procurando a melhor fonte…
+No source that fits	Nenhuma fonte adequada
+No source was found, or none fits your rules (Settings → Accounts & profiles → Play and sources)	Nenhuma fonte foi encontrada, ou nenhuma atende às suas regras (Ajustes → Contas e perfis → Reprodução e fontes)
 Ask Glassio	Pergunte ao Glassio
 Describe a look	Descreva um visual
 Gemini is on it…	O Gemini está nisso…
+Gift card code	Código do vale-presente
+With a PlayStation gift card (PSN, US store). Type its 12-character code: it goes straight to me, nobody else sees it. Thank you!	Com um vale-presente PlayStation (PSN, loja dos EUA). Digite o código de 12 caracteres: ele vem direto para mim, ninguém mais vê. Obrigado!
 Picked for you	Escolhidos para você
 Picked for you  ✦	Escolhidos para você  ✦
 Previously on  ✦	Anteriormente  ✦
 Why this one  ✦	Por que este  ✦
+Remember the four digits it shows, press Home and type them in Glassio	Guarde os quatro dígitos que ele mostra, aperte Home e digite-os no Glassio
+Stremio Origin is linked	O Stremio Origin está vinculado
+Stremio Origin takes no code now: try again in a minute	O Stremio Origin não aceita código agora: tente de novo em um minuto
+Type the four digits it shows at the top of the screen, only this once	Digite os quatro dígitos que ele mostra no alto da tela, só desta vez
+Any badge pack made for Nuvio works: copy its link (it ends in .json) and paste it here. More looks are ready on the TV: Settings → Carousel → Source badges → Badge look.	Qualquer pacote de selos feito para o Nuvio funciona: copie o link (termina em .json) e cole aqui. Há mais aparências prontas na TV: Ajustes → Carrossel → Selos da fonte → Aparência do selo.
+Badge pack	Pacote de selos
 Describe it in your own words: Gemini designs it and it comes on the board	Descreva com suas palavras: o Gemini cria o design e ele aparece no painel
 For example: Bitcoin in dollars and its change today. The words go to Google's Gemini with your key; the widget then reads its numbers itself.	Por exemplo: Bitcoin em dólares e a variação de hoje. As palavras vão para o Gemini do Google com sua chave; depois o widget lê os números sozinho.
 Free. Sign in at aistudio.google.com, press Get API key and copy it. Kept on the TV only. Empty removes it.	Grátis. Entre em aistudio.google.com, toque em Get API key e copie. Guardada só na TV. Vazio remove.
+Glassio's own look	Aparência do Glassio
+Make a pack ↗	Criar um pacote ↗
+The look of the badges under the titles and on the Library's posters, from a pack's link	A aparência dos selos sob os títulos e nos pôsteres da biblioteca, pelo link de um pacote
 Your Gemini key	Sua chave do Gemini
 Your own Gemini key, for widgets you describe in your own words: aistudio.google.com → Get API key	Sua própria chave do Gemini, para widgets que você descreve com suas palavras: aistudio.google.com → Get API key
+Gemini is designing it: it comes on the board in a few seconds	O Gemini está criando o widget: ele aparece no painel em alguns segundos
+Gemini key removed	Chave do Gemini removida
+Gemini key saved	Chave do Gemini salva
 A few words ("calm autumn colours, a big white clock") and Gemini sets the look, with Undo	Algumas palavras ("cores de outono calmas, um relógio branco grande") e o Gemini ajusta o visual, com Desfazer
 A few words, typed or spoken: Gemini changes settings, the lights or searches	Algumas palavras, digitadas ou faladas: o Gemini muda configurações, as luzes ou pesquisa
 A line by Gemini at full time	Uma linha do Gemini no fim do jogo
 A row of titles Gemini picks from what you saved and are watching, once a day. Their names go to Google	Uma fileira de títulos que o Gemini escolhe pelo que você salvou e está assistindo, uma vez por dia. Os nomes vão ao Google
+All of them in a list, and Stremio or Stremio Origin plays the one you pick (no Nuvio app takes one from outside). Nuvio Legacy can show its own list: Pick the source yourself, in its settings	Todas em uma lista, e o Stremio ou o Stremio Origin reproduz a que você escolher (nenhum app do Nuvio aceita uma de fora). O Nuvio Legacy pode mostrar a própria lista: Escolher a fonte você mesmo, nos ajustes dele
 Ask Glassio in the menu	Pergunte ao Glassio no menu
+Badges at the top right. Your add-ons are asked about the titles on screen, once every two days	Selos no alto à direita. Seus complementos são consultados sobre os títulos na tela, uma vez a cada dois dias
 Each line's translation under it, by Gemini with your key: the song's words go to Google once, then the translation is kept on the TV	A tradução de cada linha embaixo dela, pelo Gemini com sua chave: a letra vai ao Google uma vez e a tradução fica guardada na TV
 Each line's translation under it, by Gemini. Needs your Gemini key (Look, menu & widgets → Gemini key)	A tradução de cada linha embaixo dela, pelo Gemini. Precisa da sua chave do Gemini (Aparência, menu e widgets → Chave do Gemini)
 Explain with Gemini	Explicar com o Gemini
 For Your own widget: describe one in a few words and Gemini designs it. Free at aistudio.google.com, kept on this TV only	Para Seu próprio widget: descreva um em poucas palavras e o Gemini cria o design. Grátis em aistudio.google.com, guardada só nesta TV
+Found while you look at the title, and started in Stremio or Stremio Origin. A Nuvio app picks the source itself, by its own settings	Encontrada enquanto você olha o título e iniciada no Stremio ou no Stremio Origin. Um app do Nuvio escolhe a fonte sozinho, pelos ajustes dele
 Gemini key	Chave do Gemini
+It knows Glassio and starts the source it is given	Ele conhece o Glassio e inicia a fonte que recebe
+It needs Stremio or Stremio Origin on this TV: no Nuvio app takes a source from outside	Precisa do Stremio ou do Stremio Origin nesta TV: nenhum app do Nuvio aceita uma fonte de fora
+It starts a source from outside only for a device it knows: it shows four digits, type them here once	Ele só inicia uma fonte de fora para um aparelho que conhece: mostra quatro dígitos, digite-os aqui uma vez
+Link Stremio Origin	Vincular o Stremio Origin
+Plays the best source	Reproduz a melhor fonte
+PlayStation gift card (PSN, USA)	Vale-presente PlayStation (PSN, EUA)
 Search by description	Pesquisa por descrição
+Sign in to Stremio in Glassio too: Stremio Origin starts a title at once only where Glassio knows how far you are in it	Inicie sessão no Stremio também no Glassio: o Stremio Origin só inicia um título na hora quando o Glassio sabe onde você parou
+Source badges	Selos da fonte
+Straight from the packs' own pages (GitHub, F-Droid)	Direto das páginas dos próprios pacotes (GitHub, F-Droid)
+Stremio and Stremio Origin take one exact source from Glassio: you choose it from the list of them all, or the best one plays at once. A held OK on a title always offers the list, for a series too	O Stremio e o Stremio Origin aceitam uma fonte exata do Glassio: você a escolhe na lista de todas, ou a melhor começa na hora. Segurar OK em um título sempre oferece a lista, em séries também
+The best source	A melhor fonte
 The TV's keyboard takes only the remote: a click on the search, Ask Glassio or any place to type opens Glassio's keyboard, which takes the mouse's clicks (and the remote's arrows). Its small keyboard key goes back to the TV's	O teclado da TV só aceita o controle: um clique na busca, no Pergunte ao Glassio ou em qualquer lugar de digitar abre o teclado do Glassio, que aceita os cliques do mouse (e as setas do controle). A pequena tecla de teclado dele volta para o da TV
 Three words or more ("a heist film in space"): Gemini's titles first, marked ✦	Três palavras ou mais ("um filme de assalto no espaço"): primeiro os títulos do Gemini, marcados com ✦
+Under each title, what its best source is	Sob cada título, qual é a melhor fonte dele
+Under each title, what its best source is: 4K, Dolby Vision, REMUX, size, add-on. Found by itself while the title shows	Sob cada título, qual é a sua melhor fonte: 4K, Dolby Vision, REMUX, tamanho, complemento. Encontrada sozinha enquanto o título aparece
+Your add-ons are asked about each title that shows, once every two days. Only what the source is gets kept on the TV, never its address	Seus complementos são consultados sobre cada título que aparece, uma vez a cada dois dias. Na TV fica só o que é a fonte, nunca o endereço dela
 Search, posters and pictures, platform rows, Picked for you. Free: an account, then Settings → API	Pesquisa, pôsteres e imagens, fileiras de plataformas, Escolhidos para você. Grátis: uma conta, depois Configurações → API
 Your own widget, Ask Glassio, lyrics' translation and more. Free: sign in, Get API key	Seu próprio widget, Pergunte ao Glassio, tradução de letras e mais. Grátis: entre, Get API key
+Badges for every title	Selos para cada título
+Settings → Carousel → Source badges · Continue Watching & Library → Details on posters	Ajustes → Carrossel → Selos da fonte · Continuar assistindo e Biblioteca → Detalhes nos pôsteres
+The Library's posters can carry them too, with the year, the genre and the critics' scores. Each badge on or off, in Glassio's seven looks or a pack people made for Nuvio.	Os pôsteres da biblioteca também podem levá-los, com o ano, o gênero e as notas da crítica. Cada selo ligado ou desligado, nas sete aparências do Glassio ou em um pacote feito para o Nuvio.
+Under each title in the carousel: what its best source is (4K, Dolby Vision, REMUX, size, add-on), found by itself while the title shows.	Sob cada título do carrossel: qual é a sua melhor fonte (4K, Dolby Vision, REMUX, tamanho, complemento), encontrada sozinha enquanto o título aparece.
+What Play does is your choice: the title's page, the best source at once, what the app itself picks, or a list where you choose. Stremio and Stremio Origin play the one you choose.	O que Reproduzir faz é você quem escolhe: a página do título, a melhor fonte na hora, a que o próprio app escolher, ou uma lista em que você escolhe. O Stremio e o Stremio Origin reproduzem a que você escolher.
 Describe it in a few words and Gemini designs it, with your own Gemini key · OK reads it again	Descreva em poucas palavras e o Gemini cria o design, com sua própria chave do Gemini · OK lê de novo
 Your own widget	Seu próprio widget
 Your own widget · AI	Seu próprio widget · IA

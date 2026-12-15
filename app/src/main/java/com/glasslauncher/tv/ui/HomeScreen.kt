@@ -1444,7 +1444,7 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                     LaunchedEffect(appsShow) {
                         if (appsShow && MusicUi.stageFocused) { delay(60); runCatching { tileOf(MusicUi.DOCK_PKG)?.requestFocus() } }
                     }
-                    HeroSection(app, s, hidden = dockVeils || folderOpen || chanPage || appsPage || inputsPage || wRowPage || searchPage || (otherPageNow && !heroOwn), keepHidden = dockVeils || folderOpen || chanPage || appsPage || inputsPage || searchPage, quickHide = (chanPage || appsPage || inputsPage || searchPage || (otherPageNow && !heroOwn)) && !musicWas[0] && settings.bgMode == "carousel", paused = screen != Screen.Home || pop != null || WhatsNew.open.value || chanPage || appsPage || inputsPage, metrics = metrics, shownUrl = shownUrl, dockShown = dockShown,
+                    HeroSection(app, s, hidden = dockVeils || folderOpen || chanPage || appsPage || inputsPage || wRowPage || searchPage || (otherPageNow && !heroOwn), keepHidden = dockVeils || folderOpen || chanPage || appsPage || inputsPage || searchPage, quickHide = (chanPage || appsPage || inputsPage || searchPage || (otherPageNow && !heroOwn)) && !musicWas[0] && settings.bgMode == "carousel", paused = screen != Screen.Home || pop != null || dialog is SourcesDialog || WhatsNew.open.value || chanPage || appsPage || inputsPage, metrics = metrics, shownUrl = shownUrl, dockShown = dockShown,
                         // (Showing an app's catalogs: Down from the carousel goes back to that app, so its titles stay.)
                         heroFocus = heroFocus, firstTile = tileOf(com.glasslauncher.tv.data.AppCatalogs.pkg.value) ?: firstTile, onBackdrop = { backdrop = it },
                         onPop = { popReturn = heroFocus; pop = it },
@@ -1524,7 +1524,7 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                             PopOption("Hide from the dock") {
                                 settings.showFolder = false
                                 scope.launch { delay(80); runCatching { firstTile.requestFocus() } }
-                                android.widget.Toast.makeText(ctx, com.glasslauncher.tv.data.I18n.tr("Apps folder hidden. Show it again: Settings → Dock & icons"), android.widget.Toast.LENGTH_LONG).show()
+                                com.glasslauncher.tv.Notice.toast(ctx, com.glasslauncher.tv.data.I18n.tr("Apps folder hidden. Show it again: Settings → Dock & icons"))
                             },
                         ), PopAnchors.tiles[FOLDER])
                     },
@@ -1747,7 +1747,7 @@ private fun appMenu(
         opts += (if (off) "Show its rows" else "Hide its rows") to {
             if (off) { st.channelsOffApps = st.channelsOffApps - e.pkg; if (catsInstead) AC.setStage(st, e.pkg, "") }
             else st.channelsOffApps = st.channelsOffApps + e.pkg
-            toast(ctx, if (off) "${e.label}: its rows show again" else "${e.label}: the carousel stays in place of its rows")
+            toast(ctx, com.glasslauncher.tv.data.I18n.say(if (off) "{n}: its rows show again" else "{n}: the carousel stays in place of its rows", e.label))
         }
     }
     // Another app's rows on this app's icon (TubeRows' rows on TizenTube's, #30).

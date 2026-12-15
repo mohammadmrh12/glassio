@@ -1,5 +1,6 @@
 package com.glasslauncher.tv.net
 
+import com.glasslauncher.tv.data.why
 import android.content.Context
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
@@ -58,7 +59,7 @@ object HaLink {
         if (p.ha.isBlank()) Bg.io("glass-ha-find") {
             val f = runCatching { discover(app, 7_000) }.onFailure { Glog.w("Home Assistant: looking on the network", it) }.getOrNull()
             if (pending === p && status.value != null) {
-                if (f != null) { p.ha = f.first; found = f; status.value = "Found ${f.second.ifBlank { "Home Assistant" }}: scan the code with your phone and sign in" }
+                if (f != null) { p.ha = f.first; found = f; status.value = com.glasslauncher.tv.data.I18n.say("Found {n}: scan the code with your phone and sign in", f.second.ifBlank { "Home Assistant" }) }
                 else status.value = "Scan the code with your phone: it will ask for Home Assistant's address, then to sign in"
             }
         }
@@ -140,8 +141,8 @@ button{width:100%;padding:13px;border:0;border-radius:12px;background:#8c1c3a;co
             Answer(200, "text/html", html("Glassio is linked", "<p>The TV is connected to Home Assistant. You can close this page.</p>"))
         }, { e ->
             Glog.w("Home Assistant: linking", e)
-            status.value = "Not linked: " + (e.message ?: "Home Assistant didn't answer") + ". Scan the code again"
-            Answer(200, "text/html", html("Not linked", "<p>${esc(e.message ?: "Home Assistant didn't answer")}.</p><p>Scan the TV's code again.</p>"))
+            status.value = com.glasslauncher.tv.data.I18n.tr("Not linked") + " · " + com.glasslauncher.tv.data.I18n.tr(e.why ?: "Home Assistant didn't answer") + " · " + com.glasslauncher.tv.data.I18n.tr("Scan the TV's code again")
+            Answer(200, "text/html", html("Not linked", "<p>${esc(e.why ?: "Home Assistant didn't answer")}.</p><p>Scan the TV's code again.</p>"))
         })
     }
 
@@ -152,7 +153,7 @@ button{width:100%;padding:13px;border:0;border-radius:12px;background:#8c1c3a;co
         val body = FormBody.Builder().add("grant_type", "authorization_code").add("code", code).add("client_id", p.base).build()
         val access = http.newCall(Request.Builder().url(p.ha + "/auth/token").post(body).build()).execute().use { r ->
             val t = r.body?.string().orEmpty()
-            check(r.isSuccessful) { "Home Assistant refused the sign-in (HTTP ${r.code})" }
+            check(r.isSuccessful) { "Home Assistant refused: HTTP ${r.code}" }
             JSONObject(t).optString("access_token").also { check(it.isNotBlank()) { "Home Assistant gave no session" } }
         }
         val token = longLived(p.ha, access, "Glassio · " + HaHome.tvName(app))

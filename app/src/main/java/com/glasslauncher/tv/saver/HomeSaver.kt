@@ -207,10 +207,7 @@ private fun OnBackgroundSaver(app: GlassApp) {
     com.glasslauncher.tv.ui.GlassType {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val sc = maxWidth.value / 960f
-            val env = remember(constraints.maxWidth, constraints.maxHeight, st.blurRadius) {
-                val none = androidx.compose.ui.graphics.ImageBitmap(1, 1)
-                com.glasslauncher.tv.ui.GlassEnv(none, none, none, constraints.maxWidth, constraints.maxHeight, st.glassTint, st.refraction, blurDp = st.blurRadius * 0.45f)
-            }
+            val env = saverGlass(st, constraints.maxWidth, constraints.maxHeight)
             val envRef = androidx.compose.runtime.rememberUpdatedState(env)
             androidx.compose.runtime.CompositionLocalProvider(com.glasslauncher.tv.ui.LocalGlassEnv provides env, com.glasslauncher.tv.ui.LocalGlassEnvRef provides envRef) {
                 // Going: its words fade with the home page coming in; the island stays as it is when the home

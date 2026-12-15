@@ -1,3 +1,4 @@
+Ask Glassio: a few words, Gemini does them	Glassio に聞く: 言葉で伝えると Gemini が実行します
 Gemini is busy: try again in a moment	Gemini が混み合っています: 少ししてからもう一度お試しください
 Add your Gemini key first	先に Gemini キーを追加してください
 Gemini doesn't support this language	Gemini はこの言語に対応していません
@@ -19,33 +20,79 @@ Asking Gemini…	Gemini に問い合わせ中…
 Gemini didn't answer	Gemini が応答しませんでした
 Gemini didn't answer: try again in a moment	Gemini が応答しませんでした。少し後でもう一度
 Gemini's answer is ready: ask again to read it	Gemini の回答ができました: 読むにはもう一度聞いてください
+Badge pack's link	バッジパックのリンク
+Glassio's own (See-through has no plate behind the words), the packs people made for Nuvio, or any pack by its link	Glassio のもの (「シースルー」は文字の後ろに背景がありません)、Nuvio 用に作られたパック、またはリンクで指定した任意のパック
+No badges could be read from this link	このリンクからバッジを読み込めませんでした
+Release (REMUX, BluRay, WEB)	リリース (REMUX、BluRay、WEB)
+Starts the best source	最適なソースで開始
+The badges have this pack's look now	バッジがこのパックの見た目になりました
+The pack couldn't be read	パックを読み込めませんでした
+Finding the best source…	最適なソースを探しています…
+No source that fits	条件に合うソースなし
+No source was found, or none fits your rules (Settings → Accounts & profiles → Play and sources)	ソースが見つからないか、条件に合うものがありません（設定 → アカウントとプロフィール → 再生とソース）
 Ask Glassio	Glassio に聞く
 Describe a look	見た目を説明
 Gemini is on it…	Gemini が対応中…
+Gift card code	ギフトカードのコード
+With a PlayStation gift card (PSN, US store). Type its 12-character code: it goes straight to me, nobody else sees it. Thank you!	PlayStation ギフトカード(PSN、米国ストア)で支援できます。12 桁のコードを入力すると、開発者に直接届き、他の誰にも見えません。ありがとうございます!
 Picked for you	あなたへのおすすめ
 Picked for you  ✦	あなたへのおすすめ  ✦
 Previously on  ✦	前回までのあらすじ  ✦
 Why this one  ✦	おすすめの理由  ✦
+Remember the four digits it shows, press Home and type them in Glassio	表示される 4 桁の数字を覚え、ホームボタンを押して Glassio に入力してください
+Stremio Origin is linked	Stremio Origin をリンクしました
+Stremio Origin takes no code now: try again in a minute	Stremio Origin は今コードを受け付けません。1 分後にもう一度お試しください
+Type the four digits it shows at the top of the screen, only this once	画面上部に表示される 4 桁の数字を入力してください（今回だけ）
+Any badge pack made for Nuvio works: copy its link (it ends in .json) and paste it here. More looks are ready on the TV: Settings → Carousel → Source badges → Badge look.	Nuvio 用に作られたバッジパックならどれでも使えます。リンク (末尾が .json) をコピーして、ここに貼り付けてください。テレビにも他の見た目が用意されています: 設定 → カルーセル → ソースのバッジ → バッジの見た目。
+Badge pack	バッジパック
 Describe it in your own words: Gemini designs it and it comes on the board	ご自身の言葉で説明してください。Gemini が設計し、ボードに表示されます
 For example: Bitcoin in dollars and its change today. The words go to Google's Gemini with your key; the widget then reads its numbers itself.	例: ビットコインのドル価格と今日の変動。言葉はあなたのキーで Google の Gemini に送られ、その後ウィジェット自身が数値を読み取ります。
 Free. Sign in at aistudio.google.com, press Get API key and copy it. Kept on the TV only. Empty removes it.	無料です。aistudio.google.com にサインインし、Get API key を押してコピーしてください。テレビ内にのみ保存されます。空にすると削除されます。
+Glassio's own look	Glassio の見た目
+Make a pack ↗	パックを作る ↗
+The look of the badges under the titles and on the Library's posters, from a pack's link	作品の下とライブラリのポスターに付くバッジの見た目 (パックのリンクから)
 Your Gemini key	あなたの Gemini キー
 Your own Gemini key, for widgets you describe in your own words: aistudio.google.com → Get API key	ご自身の言葉で説明するウィジェット用の、あなた自身の Gemini キー: aistudio.google.com → Get API key
+Gemini is designing it: it comes on the board in a few seconds	Gemini が設計しています: 数秒でボードに表示されます
+Gemini key removed	Gemini キーを削除しました
+Gemini key saved	Gemini キーを保存しました
 A few words ("calm autumn colours, a big white clock") and Gemini sets the look, with Undo	数語（「落ち着いた秋の色、大きな白い時計」）で Gemini が見た目を設定。元に戻せます
 A few words, typed or spoken: Gemini changes settings, the lights or searches	数語を入力または音声で：Gemini が設定や照明を変えたり検索したりします
 A line by Gemini at full time	試合終了時に Gemini の一文
 A row of titles Gemini picks from what you saved and are watching, once a day. Their names go to Google	保存・視聴中の作品から Gemini が選ぶ作品の列（1 日 1 回）。作品名は Google に送られます
+All of them in a list, and Stremio or Stremio Origin plays the one you pick (no Nuvio app takes one from outside). Nuvio Legacy can show its own list: Pick the source yourself, in its settings	すべてを一覧で表示し、選んだものを Stremio または Stremio Origin が再生します（Nuvio 系アプリは外部からソースを受け取れません）。Nuvio Legacy は自分の一覧を表示できます: 設定の「ソースを自分で選ぶ」
 Ask Glassio in the menu	メニューに Glassio に聞く
+Badges at the top right. Your add-ons are asked about the titles on screen, once every two days	右上のバッジ。画面上の作品について、2 日に 1 回アドオンに問い合わせます
 Each line's translation under it, by Gemini with your key: the song's words go to Google once, then the translation is kept on the TV	各行の訳をその下に表示（あなたのキーで Gemini が翻訳）：歌詞は一度だけ Google に送られ、訳は TV に保存されます
 Each line's translation under it, by Gemini. Needs your Gemini key (Look, menu & widgets → Gemini key)	各行の訳をその下に表示（Gemini が翻訳）。Gemini キーが必要です（外観、メニュー、ウィジェット → Gemini キー）
 Explain with Gemini	Gemini で説明
 For Your own widget: describe one in a few words and Gemini designs it. Free at aistudio.google.com, kept on this TV only	「自分だけのウィジェット」用: 数語で説明すると Gemini が設計します。aistudio.google.com で無料、このテレビ内にのみ保存されます
+Found while you look at the title, and started in Stremio or Stremio Origin. A Nuvio app picks the source itself, by its own settings	作品を見ている間に探し、Stremio または Stremio Origin で再生を始めます。Nuvio 系アプリは自分の設定でソースを選びます
 Gemini key	Gemini キー
+It knows Glassio and starts the source it is given	Glassio を認識しており、渡されたソースを再生します
+It needs Stremio or Stremio Origin on this TV: no Nuvio app takes a source from outside	このテレビに Stremio または Stremio Origin が必要です: Nuvio 系アプリは外部からソースを受け取れません
+It starts a source from outside only for a device it knows: it shows four digits, type them here once	外部からのソースは、認識している機器のものだけを再生します。表示される 4 桁の数字を、ここに一度だけ入力してください
+Link Stremio Origin	Stremio Origin をリンク
+Plays the best source	最適なソースを再生
+PlayStation gift card (PSN, USA)	PlayStation ギフトカード(PSN、米国)
 Search by description	説明で検索
+Sign in to Stremio in Glassio too: Stremio Origin starts a title at once only where Glassio knows how far you are in it	Glassio でも Stremio にサインインしてください: Glassio が視聴位置を知っている場合だけ、Stremio Origin は作品をすぐに再生します
+Source badges	ソースのバッジ
+Straight from the packs' own pages (GitHub, F-Droid)	パックの配布ページから直接入手(GitHub、F-Droid)
+Stremio and Stremio Origin take one exact source from Glassio: you choose it from the list of them all, or the best one plays at once. A held OK on a title always offers the list, for a series too	Stremio と Stremio Origin は、Glassio から特定のソースを受け取れます。全ソースの一覧から選ぶか、最適なものをすぐに再生します。作品で OK を長押しすると、シリーズでもいつでも一覧が出ます
+The best source	最適なソース
 The TV's keyboard takes only the remote: a click on the search, Ask Glassio or any place to type opens Glassio's keyboard, which takes the mouse's clicks (and the remote's arrows). Its small keyboard key goes back to the TV's	テレビのキーボードはリモコンでしか操作できません。検索、Glassio に聞く、または入力欄をクリックすると Glassio のキーボードが開き、マウスのクリック (とリモコンの矢印) で入力できます。小さなキーボードキーでテレビのキーボードに戻ります
 Three words or more ("a heist film in space"): Gemini's titles first, marked ✦	3 語以上（「宇宙での強盗映画」）：Gemini の作品を先頭に ✦ 付きで
+Under each title, what its best source is	各作品の下に、最適なソースの内容を表示
+Under each title, what its best source is: 4K, Dolby Vision, REMUX, size, add-on. Found by itself while the title shows	各作品の下に、いちばん良いソースの内容を表示します: 4K、Dolby Vision、REMUX、サイズ、アドオン。作品の表示中に自動で見つけます
+Your add-ons are asked about each title that shows, once every two days. Only what the source is gets kept on the TV, never its address	表示された作品ごとに、2 日に 1 回アドオンに問い合わせます。テレビに保存するのはソースの内容だけで、アドレスは保存しません
 Search, posters and pictures, platform rows, Picked for you. Free: an account, then Settings → API	検索、ポスターと画像、サービス別の列、あなたへのおすすめ。無料：アカウント、次に設定 → API
 Your own widget, Ask Glassio, lyrics' translation and more. Free: sign in, Get API key	自分のウィジェット、Glassio に聞く、歌詞の翻訳など。無料：サインインして Get API key
+Badges for every title	すべての作品にバッジ
+Settings → Carousel → Source badges · Continue Watching & Library → Details on posters	設定 → カルーセル → ソースのバッジ · 続きを見るとライブラリ → ポスターに情報を表示
+The Library's posters can carry them too, with the year, the genre and the critics' scores. Each badge on or off, in Glassio's seven looks or a pack people made for Nuvio.	ライブラリのポスターにも、年、ジャンル、批評家のスコアと一緒に表示できます。バッジは個別にオン / オフでき、Glassio の 7 種類の見た目か、Nuvio 用に作られたパックを選べます。
+Under each title in the carousel: what its best source is (4K, Dolby Vision, REMUX, size, add-on), found by itself while the title shows.	カルーセルの各作品の下に、いちばん良いソースの内容 (4K、Dolby Vision、REMUX、サイズ、アドオン) を表示します。作品の表示中に自動で見つけます。
+What Play does is your choice: the title's page, the best source at once, what the app itself picks, or a list where you choose. Stremio and Stremio Origin play the one you choose.	再生ボタンの動作は選べます: 作品ページを開く、最適なソースをすぐに再生する、アプリ自身に選ばせる、または一覧から自分で選ぶ。選んだものは Stremio と Stremio Origin が再生します。
 Describe it in a few words and Gemini designs it, with your own Gemini key · OK reads it again	数語で説明すると、あなた自身の Gemini キーで Gemini が設計します · OK で再読み込み
 Your own widget	自分だけのウィジェット
 Your own widget · AI	自分だけのウィジェット · AI

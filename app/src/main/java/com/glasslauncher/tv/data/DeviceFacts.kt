@@ -30,6 +30,7 @@ object DeviceFacts {
             "ram ${gb(mi.totalMem)} (free ${gb(mi.availMem)}, Glassio ${pss} MB)",
             "storage free ${gb(free)}",
             "video ${decoders()}",
+            "plays ${plays(ctx)}",
             "home app $home",
             "TV screensaver $saver",
             "Home button service " + (if (com.glasslauncher.tv.HomeKeyService.instance != null) "on" else "off"),
@@ -38,6 +39,73 @@ object DeviceFacts {
             "from $from",
         ).joinToString(" · ")
     }.getOrElse { "(not read: ${it.javaClass.simpleName})" }
+
+    @Volatile private var playsKept: String? = null
+
+    /** What this TV shows, in the words on a film's box ("4K · Dolby Vision · HDR10 · AV1"): its screen together with its decoders. */
+    @Suppress("DEPRECATION") @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+    fun plays(ctx: Context): String = playsKept ?: runCatching {
+        val d = ctx.getSystemService(android.hardware.display.DisplayManager::class.java).getDisplay(android.view.Display.DEFAULT_DISPLAY)
+        val codecs = android.media.MediaCodecList(android.media.MediaCodecList.REGULAR_CODECS).codecInfos.filter { !it.isEncoder && (android.os.Build.VERSION.SDK_INT < 29 || it.isHardwareAccelerated) }
+        fun has(mime: String) = codecs.any { c -> c.supportedTypes.any { it.equals(mime, true) } }
+        // (Some 4K TVs list only their interface's 1080p mode: Media3 knows where those say their panel's size.)
+        val k4 = (d.supportedModes.any { maxOf(it.physicalWidth, it.physicalHeight) >= 3840 } || androidx.media3.common.util.Util.getCurrentDisplayModeSize(ctx, d).x >= 3840) &&
+            codecs.any { c -> c.supportedTypes.any { t -> t.startsWith("video/", true) && runCatching { c.getCapabilitiesForType(t).videoCapabilities?.isSizeSupported(3840, 2160) }.getOrNull() == true } }
+        val hdr = d.hdrCapabilities?.supportedHdrTypes?.toSet().orEmpty()
+        listOfNotNull(if (k4) "4K" else "1080p",
+            "Dolby Vision".takeIf { android.view.Display.HdrCapabilities.HDR_TYPE_DOLBY_VISION in hdr && has("video/dolby-vision") },
+            "HDR10+".takeIf { 4 in hdr }, "HDR10".takeIf { android.view.Display.HdrCapabilities.HDR_TYPE_HDR10 in hdr },
+            "AV1".takeIf { has("video/av01") }).joinToString(" · ")
+    }.getOrDefault("").also { playsKept = it }
+
+    /**
+     * Blocking, five seconds at most: what the line gives, in Mbit/s (0: it couldn't be measured), and what it gives in its weaker
+     * moments, which is what a film has to get through. Four downloads at once from Cloudflare's own speed test (no key), 100 MB in
+     * all at most: a fast line is known sooner.
+     */
+    fun lineSpeed(app: com.glasslauncher.tv.GlassApp): Int {
+        val got = java.util.concurrent.atomic.AtomicLong(); val over = java.util.concurrent.atomic.AtomicBoolean(); val t0 = android.os.SystemClock.elapsedRealtime()
+        fun at() = android.os.SystemClock.elapsedRealtime() - t0
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(4)
+        repeat(4) { pool.execute { runCatching {
+            com.glasslauncher.tv.net.Net.ok.newCall(okhttp3.Request.Builder().url("https://speed.cloudflare.com/__down?bytes=25000000").build()).execute().use { r ->
+                check(r.isSuccessful) { "HTTP ${r.code}" }
+                val i = r.body!!.byteStream(); val buf = ByteArray(64 * 1024)
+                while (at() < 5_000 && !over.get()) { val n = i.read(buf); if (n < 0) break; got.addAndGet(n.toLong()) }
+                // (One of them is through: the others alone would look like a slower line.)
+                over.set(true)
+            }
+        }.onFailure { Glog.w("Line speed", it) } } }
+        pool.shutdown()
+        val parts = ArrayList<Pair<Long, Double>>(); var bytes = 0L; var last = at()
+        while (!pool.awaitTermination(250, java.util.concurrent.TimeUnit.MILLISECONDS) && !over.get() && last < 5_000) {
+            val b = got.get(); val now = at()
+            parts += now to (b - bytes) * 8 / 1000.0 / (now - last).coerceAtLeast(1); bytes = b; last = now
+        }
+        val (usual, low) = lineOf(parts)
+        Glog.i("Line speed: $usual Mbit/s, $low in its weaker moments (${bytes / 1_000_000} MB)")
+        if (usual > 0) { app.settings.lineMbps = usual; app.settings.lineLowMbps = low; app.settings.lineAt = (System.currentTimeMillis() / 3600_000).toInt() }
+        return usual
+    }
+    /** From quarter seconds (when, Mbit/s): the middle one, and the one four fifths of them are better than. The first second doesn't count when there is enough after it: a download gets up to speed. */
+    internal fun lineOf(parts: List<Pair<Long, Double>>): Pair<Int, Int> {
+        val l = (parts.filter { it.first > 1_000 }.takeIf { it.size >= 3 } ?: parts.takeLast(3)).map { it.second }.sorted()
+        if (l.isEmpty() || l.last() <= 0.0) return 0 to 0
+        return l[l.size / 2].toInt().coerceAtLeast(1) to l[l.size / 5].toInt().coerceAtLeast(1)
+    }
+
+    /** What a file may need to play through, and what at most, with a pause now and then, in Mbit/s (0: not measured): three quarters of the weaker moments, nine tenths of the usual. */
+    fun lineFor(s: Settings): Pair<Int, Int> = s.lineMbps.let { m -> if (m == 0) 0 to 0 else ((s.lineLowMbps.takeIf { it > 0 } ?: (m * 3 / 4)) * 3 / 4).coerceAtLeast(1) to (m * 9 / 10).coerceAtLeast(1) }
+
+    private var triedAt = 0L
+    /** Once a minute ([Health]): the line measured by itself once a week (`srcLineAuto`), while sources are chosen by it, nobody is at the remote, nothing plays and the network isn't a metered one. */
+    fun lineWatch(app: com.glasslauncher.tv.GlassApp) {
+        val st = app.settings; val now = android.os.SystemClock.elapsedRealtime()
+        if (SourceFacts.now.intValue == 0 || !st.srcFit || !st.srcLineAuto || System.currentTimeMillis() / 3600_000 - st.lineAt < 7 * 24 || triedAt != 0L && now - triedAt < 6 * 3600_000L) return
+        if (!com.glasslauncher.tv.KeyHub.glassioInFront || com.glasslauncher.tv.saver.HomeSaver.state.value != 0 || android.os.SystemClock.uptimeMillis() - Health.keyAt < 15_000 || NowPlaying.track.value?.playing == true || com.glasslauncher.tv.ui.Trailers.playing.value != null) return
+        if (app.getSystemService(android.net.ConnectivityManager::class.java)?.isActiveNetworkMetered != false) return
+        triedAt = now; lineSpeed(app)
+    }
 
     /** The hardware video decoders: for H.264 and HEVC how many videos at once and whether 4K. */
     private fun decoders(): String {

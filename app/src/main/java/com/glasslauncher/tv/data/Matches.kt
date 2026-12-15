@@ -311,7 +311,7 @@ object Matches {
             if (soccer && a.goals && (now.second.first > was.second.first || now.second.second > was.second.second)) {
                 val home = now.second.first > was.second.first
                 val g = m.events.lastOrNull { it.kind == "goal" && it.home == home }
-                say("Goal! " + (if (home) m.home.name else m.away.name), g?.let { "${it.who} ${it.minute}".trim() } ?: "")
+                say(I18n.say("Goal! {n}", if (home) m.home.name else m.away.name), g?.let { "${it.who} ${it.minute}".trim() } ?: "")
             }
             if (soccer && a.reds && reds > was.third) m.events.lastOrNull { it.kind == "red" }?.let { r -> say("Red card · " + (if (r.home) m.home.name else m.away.name), listOf(r.who, r.minute).filter { it.isNotBlank() }.joinToString(" · ")) }
             if (a.startEnd && was.first != "half" && m.state == "half") say("Half-time", "")

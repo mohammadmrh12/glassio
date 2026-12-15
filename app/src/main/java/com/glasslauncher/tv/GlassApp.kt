@@ -156,8 +156,23 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
     lateinit var platformRows: com.glasslauncher.tv.data.PlatformRows; private set
     lateinit var sync: com.glasslauncher.tv.data.Sync; private set
 
+    /**
+     * Numbers are written in English digits on a TV in any language, as they are in Glassio's own (his ask). Android puts the TV's own
+     * way of writing them back as each screen opens and when its language changes: set again there.
+     */
+    private fun englishDigits() {
+        val f = java.util.Locale.Category.FORMAT; val now = java.util.Locale.getDefault(f)
+        if (now.getUnicodeLocaleType("nu") != "latn") java.util.Locale.setDefault(f, java.util.Locale.Builder().setLocale(now).setUnicodeLocaleKeyword("nu", "latn").build())
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        englishDigits()
+    }
+
     override fun onCreate() {
         super.onCreate()
+        englishDigits()
         // (Every state kept outside a screen, made before anything is drawn: see warmStates, #39.)
         com.glasslauncher.tv.ui.warmStates()
         com.glasslauncher.tv.ui.Faces.own = com.glasslauncher.tv.data.OwnFont.file(this)
@@ -175,6 +190,8 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
             previous?.uncaughtException(t, e)
         }
         settings = Settings(this)
+        // (Before anything reads or writes a setting: what tells a new install from an updated one.)
+        runCatching { settings.keepBefore() }.onFailure { com.glasslauncher.tv.data.Glog.w("Defaults: keeping the ones of before", it) }
         // (After the settings are read: called above them since 4.3.0, it threw at every start and never merged.)
         runCatching { settings.fixAutoplayWhere() }.onFailure { com.glasslauncher.tv.data.Glog.w("Carousel: Where", it) }
         runCatching { settings.mergeVideos() }.onFailure { com.glasslauncher.tv.data.Glog.w("Videos: merging the old choice", it) }
@@ -191,8 +208,8 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
                 // Glassio left for an app or a film: the Hue lights go back as they were (or as chosen).
                 if (shown == 0 && android.os.SystemClock.uptimeMillis() - screenOffAt > 5000) com.glasslauncher.tv.data.HueSync.leave(settings, settings.hueLeave)
             }
-            override fun onActivityCreated(a: android.app.Activity, b: android.os.Bundle?) {}
-            override fun onActivityResumed(a: android.app.Activity) {}
+            override fun onActivityCreated(a: android.app.Activity, b: android.os.Bundle?) = englishDigits()
+            override fun onActivityResumed(a: android.app.Activity) = englishDigits()
             override fun onActivityPaused(a: android.app.Activity) {}
             override fun onActivitySaveInstanceState(a: android.app.Activity, b: android.os.Bundle) {}
             override fun onActivityDestroyed(a: android.app.Activity) {}
@@ -202,7 +219,7 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
         // drew with them, they held the main thread for 5 s at the start on a slow TV (#70: Typeface from its file).
         com.glasslauncher.tv.data.Bg.io("glass-fonts") {
             val r = androidx.compose.ui.text.font.createFontFamilyResolver(this@GlassApp)
-            listOf(com.glasslauncher.tv.ui.Inter, com.glasslauncher.tv.ui.BoldInter, com.glasslauncher.tv.ui.ClockTall).forEach { f ->
+            listOf(com.glasslauncher.tv.ui.Faces.family(settings.fontFace, settings.boldText), com.glasslauncher.tv.ui.Inter, com.glasslauncher.tv.ui.BoldInter, com.glasslauncher.tv.ui.ClockTall).forEach { f ->
                 runCatching { r.preload(f) }.onFailure { com.glasslauncher.tv.data.Glog.w("Fonts read ahead", it) }
             }
         }
@@ -218,12 +235,12 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
                     java.text.NumberFormat.getInstance(l).format(1234.5)
                     java.time.format.DateTimeFormatter.ofPattern("EEE d MMM HH:mm", l).format(java.time.LocalDateTime.now())
                 }
+                com.glasslauncher.tv.data.I18n.date("EEEE, d MMMM")
             }.onFailure { com.glasslauncher.tv.data.Glog.w("Formats read ahead", it) }
         }
         settings.firstRun()
-        com.glasslauncher.tv.data.NuvioWatch.episodeOf = { id ->
-            if (this::cw.isInitialized) cw.entries.value.firstOrNull { it.imdb == id }?.let { it.season to it.episode } ?: (0 to 0) else (0 to 0)
-        }
+        com.glasslauncher.tv.data.Search.progressOf = { id -> if (!this::cw.isInitialized) "" else cw.items.value.firstOrNull { it.id == id }?.sub.orEmpty()
+            .ifBlank { cw.stremioSeen.value[id]?.second.orEmpty() }.ifBlank { com.glasslauncher.tv.data.Channels.standing(id)?.episode.orEmpty() } }
         com.glasslauncher.tv.data.NuvioWatch.start(this)
         com.glasslauncher.tv.net.NuvioControl.start(this)
         // The TV turning off: the Hue lights go back as they were (or as chosen).
@@ -261,6 +278,7 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
             else @Suppress("UnspecifiedRegisterReceiverFlag") registerReceiver(pr, pf)
         }
         Bg.io("glass-start") { runCatching { DevHooks.key(this) } }
+        if (!com.glasslauncher.tv.data.Store.PLAY) Bg.io("glass-start") { com.glasslauncher.tv.data.SourceFacts.load(this) }
         // Wallpaper plugins never asked yet (a new install): what each gives (pictures, videos) is learnt once, a little after
         // the start, so the lists offer it in the right place. Also asked again whenever the plugins' page lists them.
         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ runCatching { com.glasslauncher.tv.data.PjPlugins.learn(this) } }, 9000)
@@ -314,7 +332,7 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
         com.glasslauncher.tv.net.HaHome.start(this)
         com.glasslauncher.tv.data.Photos.start(this)
         // Music: follows what any music app plays (its listener is switched on when Music is turned on).
-        if (settings.channelsOn) com.glasslauncher.tv.data.Channels.start(this)
+        if (com.glasslauncher.tv.data.Channels.wanted(this, settings)) com.glasslauncher.tv.data.Channels.start(this)
         // Settings → Sync: the main TV's server, or following the main TV.
         com.glasslauncher.tv.data.PeerSync.start(this)
         if (settings.musicOn) Bg.io("glass-start") { runCatching { com.glasslauncher.tv.data.NowPlaying.grant(this); com.glasslauncher.tv.data.NowPlaying.start(this) }.onFailure { com.glasslauncher.tv.data.Glog.w("Music: following other apps", it) } }

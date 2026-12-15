@@ -1,11 +1,19 @@
+Left out, no right answer from them: {n}	Пропущено, нет подходящего ответа: {n}
+That profile uses the main profile's add-ons: a switch in Nuvio	Этот профиль использует дополнения основного профиля: переключатель в Nuvio
+That profile uses the main profile's plugins: a switch in Nuvio	Этот профиль использует плагины основного профиля: переключатель в Nuvio
 1080p H.264 (plays everywhere)	1080p H.264 (работает везде)
 Aerial	Аэросъёмка
 Apple aerial	Аэросъёмка Apple
+Clouds	Облака
+Fireplace	Камин
 My video	Моё видео
 night city	ночной город
+Night city	Ночной город
 night sky	ночное небо
 Pexels video	Видео с Pexels
 Pixabay video	Видео Pixabay
+Underwater	Под водой
+Waterfall	Водопад
 Done in part:	Сделано частично:
 Glassio couldn't do that	Glassio не смог это сделать
 The board is full: take a widget off first	Доска заполнена: сначала уберите виджет
@@ -19,6 +27,8 @@ Code saved	Код сохранён
 Current code	Текущий код
 New code · OK saves it	Новый код · OK сохранит его
 Unlock {n}	Разблокировать {n}
+{n} is locked: Glassio asks for the code to open it (code: Settings → System)	{n}: заблокировано, Glassio спросит код при открытии (код: Настройки → Система)
+{n} unlocked	Разблокировано: {n}
 Already signing an app in	Вход в приложение уже выполняется
 Not installed	Не установлено
 Nuvio couldn't be reached	Не удалось связаться с Nuvio
@@ -51,6 +61,37 @@ Moves: every setting (theme, dock order and hidden apps, icon pack, channels, mu
 Not a Glassio backup	Это не резервная копия Glassio
 Restoring replaces everything on this TV (nothing is merged). Both TVs then share the same sign-ins: a service may sign one of them out (sign in again there if it does). A remote's button mapping may need setting again for another remote. Keep the file private: it holds your sign-ins.	Восстановление заменяет всё на этом ТВ (ничего не объединяется). После этого оба ТВ используют одни и те же входы: сервис может выйти на одном из них (тогда войдите там снова). Кнопки пульта, возможно, придётся настроить заново для другого пульта. Храните файл в тайне: в нём ваши входы.
 No backup on the TV yet	На ТВ пока нет резервной копии
+Minimal	Минимализм
+Neon	Неон
+Add-on	Дополнение
+Badge look	Вид значков
+Beside the platforms	Рядом с платформами
+Black	Чёрный
+Capsule	Капсула
+Codec (HEVC, AV1)	Кодек (HEVC, AV1)
+Colours	Цветные
+From a link…	По ссылке…
+Glass	Стекло
+HDR and Dolby Vision	HDR и Dolby Vision
+Opens its page	Открывает страницу
+Outline	Контур
+Plain text	Только текст
+Resolution	Разрешение
+Right above Play	Прямо над кнопкой воспроизведения
+Rounded	Скруглённые
+See-through	Сквозное
+See-through has no plate behind the words	«Сквозное»: за словами нет подложки
+Size	Размер
+Sound (Atmos, DTS:X)	Звук (Atmos, DTS:X)
+Square	Квадрат
+Starts the app's own pick	Запускает то, что выберет само приложение
+Under the year and genre	Под годом и жанром
+Use an https:// link	Используйте ссылку https://
+White	Белый
+You choose the source	Вы выбираете источник
+No source fits: opening its page in {n}	Подходящего источника нет: открываем страницу в {n}
+None of your add-ons gives sources	Ни одно из ваших дополнений не даёт источников
+The add-ons didn't answer	Дополнения не ответили
 Bluetooth isn't on	Bluetooth выключен
 Needs TV access (ADB): Glassio settings → System	Нужен доступ к ТВ (ADB): настройки Glassio → Система
 Can't reach	Нет связи
@@ -76,6 +117,8 @@ Allow access to all device logs?	Разрешить доступ ко всем �
 Allow USB debugging	Разрешить отладку по USB
 Go to … and enter CODE	Откройте … и введите КОД
 Trakt connected	Trakt подключён
+Trakt connected as {n}	Trakt подключён как {n}
+Trakt: {n}. Try again	Trakt: {n}. Попробуйте ещё раз
 A copy of the background video never came back	Копия фонового видео так и не вернулась
 glass copies of the video	стеклянные копии видео
 YouTube doesn't give this video to other apps (videos made for children are like that)	YouTube не отдаёт это видео другим приложениям (так бывает с видео для детей)
@@ -173,12 +216,11 @@ Works out personalised ads on the TV	Подбирает персонализир
 Xiaomi analytics	Аналитика Xiaomi
 Home button service	Служба кнопки Home
 TV access	Доступ к ТВ
-(TV access)	(доступ к ТВ)
 1 row	1 ряд
 Always	Всегда
 and enter	и введите
 Automatic ·	Автоматически ·
-Button	Кнопка
+Button {n}	Кнопка {n}
 Cancel	Отмена
 Close	Закрыть
 Couldn't send it. Check the internet and try again	Не удалось отправить. Проверьте интернет и повторите
@@ -186,7 +228,6 @@ Done	Готово
 e.g. a smaller dock and red glass · living room lights at 30 % · a heist film in space	напр.: док поменьше и красное стекло · свет в гостиной на 30 % · фильм об ограблении в космосе
 e.g. calm autumn colours with a big white clock	напр.: спокойные осенние цвета и большие белые часы
 Get the key	Получить ключ
-Gift card code	Код подарочной карты
 Glassio uses Android's Accessibility API for two things: to notice the buttons of your remote, and to know which app is in front (its name only). That is how the Home button opens Glassio instead of the TV's own home screen, the remote buttons you choose do what you set, Recent apps lists the apps you used, Glassio comes back when you leave an app it opened, it waits while the TV asks you to allow USB debugging, and a camera, the doorbell, your widgets or an alert can show over another app.\n\nThe service does not read what is on the screen, does not read what you type, and collects or shares nothing: what it notices stays on this TV. It only works after you turn it on yourself in the TV's Accessibility settings, and you can turn it off there at any time.	Glassio использует API специальных возможностей Android для двух вещей: чтобы замечать кнопки вашего пульта и знать, какое приложение на экране (только его название). Благодаря этому кнопка Home открывает Glassio вместо собственного главного экрана ТВ, выбранные вами кнопки пульта делают то, что вы задали, «Недавние приложения» показывают приложения, которыми вы пользовались, Glassio возвращается, когда вы выходите из открытого им приложения, ждёт, пока ТВ спрашивает разрешение на отладку по USB, а камера, дверной звонок, ваши виджеты или уведомление могут показываться поверх другого приложения.\n\nСлужба не читает то, что на экране, не читает то, что вы вводите, ничего не собирает и не передаёт: всё, что она замечает, остаётся на этом ТВ. Она работает только после того, как вы сами включите её в настройках специальных возможностей ТВ, и там же её можно выключить в любой момент.
 Glassio uses the AccessibilityService API	Glassio использует AccessibilityService API
 In the carousel's place	На месте карусели
@@ -198,7 +239,7 @@ Its rows	Его ряды
 Make it	Создать
 Never	Никогда
 New question	Новый вопрос
-No catalogs yet: add an add-on in Settings → Catalogs	Каталогов пока нет: добавьте дополнение в Настройки → Каталоги
+No catalogs yet: add an add-on in Settings → Catalogs & add-ons	Каталогов пока нет: добавьте дополнение в Настройки → Каталоги и дополнения
 Not now	Не сейчас
 Not set	Не задано
 Nothing	Ничего
@@ -235,11 +276,9 @@ Type the code first	Сначала введите код
 Undo	Отменить
 Up: read it all	Вверх: читать всё
 Wi-Fi for guests	Wi-Fi для гостей
-With a PlayStation gift card (PSN, US store). Type its 12-character code: it goes straight to me, nobody else sees it. Thank you!	Подарочной картой PlayStation (PSN, магазин США). Введите её 12-значный код: он придёт прямо мне, больше его никто не увидит. Спасибо!
 Your name or a message (optional)	Ваше имя или сообщение (необязательно)
 ▲ ▼ move it · OK puts it down	▲ ▼ переместить · OK поставить
 Apps	Приложения
-Black	Чёрный
 black on white	чёрное на белом
 Blue	Синий
 Brown	Коричневый
@@ -261,7 +300,6 @@ Purple	Фиолетовый
 Rose	Пыльно-розовый
 Sky	Небесный
 Teal	Бирюзовый
-White	Белый
 With the picture behind	По картинке позади
 With the theme	Как тема
 Yellow	Жёлтый
@@ -279,42 +317,28 @@ Play / Pause	Воспроизведение / Пауза
 Power	Питание
 Volume down	Тише
 Volume up	Громче
-In Home Assistant as	В Home Assistant как
+In Home Assistant as {n}	В Home Assistant как {n}
 Not registered	Не зарегистрировано
-Playing	Воспроизведение
 Screen	Экран
 Above the horizon	Над горизонтом
-Add the Home Assistant link and token first: Settings → Smart home → Doorbell → Home Assistant link	Сначала добавьте ссылку и токен Home Assistant: Настройки → Умный дом → Дверной звонок → Ссылка Home Assistant
 Alarms	Сигнализации
-At home	Дома
 Automations	Автоматизации
-Away	Не дома
 Below the horizon	За горизонтом
 Choices	Варианты
 Climate	Климат
-Closed	Закрыто
-Closing	Закрывается
 Connecting again…	Повторное подключение…
 Covers & blinds	Шторы и жалюзи
-Detected	Обнаружено
-Disconnected	Отключено
 Events	События
 Fans	Вентиляторы
-Front door	Входная дверь
-Going back	Возвращается
 Humidifiers	Увлажнители
-Idle	Ожидание
-Locked	Заперто
-Locking	Запирается
+Link Home Assistant first (Settings → Smart home)	Сначала свяжите Home Assistant (Настройки → Умный дом)
 Locks	Замки
 Media players	Медиаплееры
-Motion	Движение
 No lights in this room	В этой комнате нет света
 Not available	Недоступно
 Not connected	Не подключено
 Numbers	Числа
 OK runs it	OK запускает
-Opening	Открывается
 People	Люди
 Scripts	Скрипты
 Sensors	Датчики
@@ -324,20 +348,19 @@ Still reading the room	Комната ещё читается
 Switches	Выключатели
 That isn't a Home Assistant link	Это не ссылка Home Assistant
 Toggles	Переключатели
-Unlocked	Отперто
-Unlocking	Отпирается
 Unlocking asks first: hold OK on its widget, or use its options	Перед отпиранием будет вопрос: удерживайте OK на виджете или откройте его параметры
 Vacuums	Пылесосы
 Valves	Клапаны
 Water heaters	Водонагреватели
 Wrong token	Неверный токен
+Found {n}: scan the code with your phone and sign in	Найдено: {n}. Отсканируйте код телефоном и войдите
 Glassio is linked	Glassio связан
 Home Assistant refused the session	Home Assistant отклонил сеанс
 Linking…	Связывание…
 Looking for Home Assistant on your network…	Поиск Home Assistant в вашей сети…
-Not linked:	Не связано:
 Scan the code with your phone and sign in to Home Assistant	Отсканируйте код телефоном и войдите в Home Assistant
 Scan the code with your phone: it will ask for Home Assistant's address, then to sign in	Отсканируйте код телефоном: он спросит адрес Home Assistant, затем попросит войти
+Scan the TV's code again	Отсканируйте код на ТВ ещё раз
 Sign in to Home Assistant on your phone…	Войдите в Home Assistant на телефоне…
 This code has expired	Срок действия кода истёк
 Where is Home Assistant?	Где находится Home Assistant?
@@ -356,6 +379,7 @@ Back to normal after safe mode	Возврат к обычной работе п�
 Background work	Фоновая работа
 Caches emptied	Кэши очищены
 Connect again	Подключить снова
+Custom with large caches	Свой, с большими кэшами
 Developer options or USB debugging are off on the TV	На ТВ выключены параметры разработчика или отладка по USB
 Empty Glassio's caches	Очистить кэши Glassio
 Frames while moving, by screen:	Кадры при движении, по экранам:
@@ -368,6 +392,7 @@ GPU hang	Зависание графического процессора
 Its page is up	Его страница работает
 Its page should always be up and isn't	Его страница должна работать всегда, но не работает
 Make Glassio the home app	Сделать Glassio главным приложением
+More pictures kept ready than it can hold, and Glassio may stop answering	Наготове больше картинок, чем вмещает память, и Glassio может перестать отвечать
 Never used yet	Ещё не использовался
 No errors	Ошибок нет
 No network	Нет сети
@@ -377,6 +402,7 @@ Notification access (music)	Доступ к уведомлениям (музык
 Off: Home opens the TV's own home. Turn it on in Settings → System if you want it	Выкл.: Home открывает собственный главный экран ТВ. Включите в Настройки → Система, если нужно
 On and running	Включено и работает
 Open the TV's page	Открыть страницу ТВ
+Performance is on {n}	Производительность: {n}
 Recent apps, the TV's inputs, buttons the TV keeps for itself, Close the app in front, CPU in the menu, starting Glassio's own compile	Недавние приложения, входы ТВ, кнопки, которые ТВ оставляет себе, «Закрыть приложение на экране», процессор в меню, запуск собственной компиляции Glassio
 Recommended for this TV is on	«Рекомендуется для этого ТВ» включено
 Safe mode: Glassio closed twice right after starting	Безопасный режим: Glassio дважды закрылся сразу после запуска
@@ -395,6 +421,8 @@ The TV is low on memory	На ТВ мало памяти
 The TV's graphics stalled over the video: the glass over it is now See-through (Settings → Background & screensaver → Glass over the video)	Графика ТВ зависла над видео: стекло над ним теперь сквозное (Настройки → Фон и заставка → Стекло над видео)
 The TV's graphics stalled over the video: the glass over it is now See-through (Settings → System → Health)	Графика ТВ зависла над видео: стекло над ним теперь сквозное (Настройки → Система → Состояние)
 The TV's page is open	Страница ТВ открыта
+The videos are 4K	Видео в 4K
+This TV has {n} of memory	Память этого ТВ: {n}
 TV access works	Доступ к ТВ работает
 TV's screensaver	Заставка ТВ
 Undone:	Отменено:
@@ -412,22 +440,20 @@ Music apps	Музыкальные приложения
 Next up	Далее
 No music app on this TV	На этом ТВ нет музыкальных приложений
 No other pictures for {n} (add a TMDB token for more)	Других изображений для {n} нет (добавьте токен TMDB, чтобы было больше)
-No photo on screen yet	На экране пока нет фото
 No trailer for {n}	Нет трейлера для {n}
 One moment: the title is still being looked up	Минутку: информация о фильме ещё загружается
 Open Catalogs	Открыть каталоги
 Open Settings → Catalogs & add-ons to connect Nuvio and fill the carousel.	Откройте Настройки → Каталоги и дополнения, чтобы подключить Nuvio и наполнить карусель.
 Play	Смотреть
 Series	Сериал
+Sources	Источники
 Stop trailer	Остановить трейлер
-Taken out of your favourite photos	Убрано из избранных фото
 This plugin has no settings screen	У этого плагина нет экрана настроек
 Trailer	Трейлер
 Watched	Просмотрено
 Watching	Смотрю
 {n}  (Settings → Carousel → Hidden titles)	{n}  (Настройки → Карусель → Скрытые фильмы)
 {n} Seasons	Сезонов: {n}
-Add a camera first: Glassio settings → Cameras	Сначала добавьте камеру: настройки Glassio → Камеры
 Don't show it again	Больше не показывать
 Keep this video	Закрепить это видео
 Loop this video	Повторять это видео
@@ -478,6 +504,9 @@ No music app on this TV (Spotify, SoundCloud, Apple Music…)	На этом ТВ
 OK plays where {n} left off	OK продолжает с того места, где остановился {n}
 Paused  ·	Пауза  ·
 Playing  ·	Играет  ·
+Can't reach the server	Не удаётся связаться с сервером
+No answer from the server	Сервер не отвечает
+The answer couldn't be read	Не удалось прочитать ответ
 Along the strip (left → top → right)	Вдоль полосы (слева → сверху → справа)
 Centre	Центр
 Its place in the entertainment area, else one of the picture's colours	Её место в зоне развлечений, иначе один из цветов изображения
@@ -520,6 +549,9 @@ Suggested	Предложенные
 This pack has no icons.	В этом наборе нет значков.
 Up to date	Обновлений нет
 Update	Обновить
+{n} installed: pick it on the left	{n} установлен: выберите его слева
+{n} is up to date	{n} — последняя версия
+{n} updated	{n} обновлён
 Image is too large	Изображение слишком большое
 The file is not a valid image	Файл не является изображением
 No picture on this input yet	На этом входе пока нет изображения
@@ -544,8 +576,11 @@ Retro pixels	Ретро-пиксели
 retro, CRT TV, 3D flips	ретро, ЭЛТ-телевизор, 3D-перевороты
 Slow	Медленно
 Zoom in	Приближение
+Nuvio connected as {n}	Nuvio подключён как {n}
+Nuvio: {n}. Try again	Nuvio: {n}. Попробуйте ещё раз
 Ask before removing	Спрашивать перед удалением
 Continue Watching	Продолжить просмотр
+It stays on Simkl: its rating there would be deleted with it	Остаётся в Simkl: вместе с ним удалилась бы и его оценка
 Jellyfin · Favourites	Jellyfin · Избранное
 Library	Библиотека
 Nothing here yet. On the home screen, press + next to Play to save a title.	Здесь пока пусто. На главном экране нажмите + рядом с «Смотреть», чтобы сохранить фильм.
@@ -558,12 +593,14 @@ Open in {n}	Открыть в {n}
 Remove	Удалить
 Remove “{n}”?	Удалить «{n}»?
 Removed from Continue Watching	Удалено из «Продолжить просмотр»
+Removed from Continue Watching and {n}	Удалено из «Продолжить просмотр» и из {n}
 Removed from Jellyfin's favourites	Удалено из избранного Jellyfin
 Removed from Simkl	Удалено из Simkl
 Removed from the Trakt watchlist	Удалено из списка Trakt
 Removed from your Nuvio library	Удалено из вашей библиотеки Nuvio
 Save to the Library	Сохранить в Библиотеку
 Saved	Сохранено
+Saved titles	Сохранённое
 Simkl · Plan to watch	Simkl · Буду смотреть
 Trakt watchlist	Список Trakt
 Allow USB debugging?	Разрешить отладку по USB?
@@ -579,6 +616,7 @@ Egypt	Египет
 England	Англия
 France	Франция
 Germany	Германия
+Goal! {n}	Гол! {n}
 Half-time	Перерыв
 Indian Premier League (cricket)	Indian Premier League (крикет)
 Iraq	Ирак
@@ -598,9 +636,12 @@ Turkey	Турция
 United-Arab-Emirates	Объединённые Арабские Эмираты
 World	Мир
 World Cup	Чемпионат мира
+Back: done	Назад: готово
 Can't reach this camera's controls (ONVIF)	Нет связи с управлением этой камеры (ONVIF)
+Checking the camera's controls…	Проверка управления камерой…
 No sound · hold OK: move it	Нет звука · удерживайте OK: двигать
-PTZ · checking the camera…	PTZ · проверка камеры…
+OK: move	OK: движение
+OK: zoom	OK: зум
 doesn't play	не воспроизводит
 has no session	нет сеанса
 Looking for the lyrics…	Ищем текст песни…
@@ -613,7 +654,6 @@ the letters dance while the name moves	буквы дрожат, пока наз�
 This song again	Эта песня снова
 to its own receiver	на собственный приёмник
 Home Assistant has no such media folder	В Home Assistant нет такой папки медиа
-Link Home Assistant first (Settings → Smart home)	Сначала свяжите Home Assistant (Настройки → Умный дом)
 No network folder yet: add one under Background & screensaver → Network folders	Сетевых папок пока нет: добавьте папку в разделе Фон и заставка → Сетевые папки
 The folder's address must start with http	Адрес папки должен начинаться с http
 Business	Бизнес
@@ -629,8 +669,8 @@ Door	Дверь
 Doorbell from Home Assistant	Дверной звонок из Home Assistant
 Podcasts	Подкасты
 Add the server's anon key (Supabase → Project Settings → API)	Добавьте anon-ключ сервера (Supabase → Project Settings → API)
-Nuvio can't empty the whole list	Nuvio не может очистить весь список
 The code expired	Срок действия кода истёк
+The code was cancelled	Код отменён
 This server has no TV sign-in page: sign in with email instead	На этом сервере нет страницы входа для ТВ: войдите по email
 Install the Jellyfin app and sign in to open this title	Установите приложение Jellyfin и войдите, чтобы открыть этот фильм
 Nuvio is not installed	Nuvio не установлен
@@ -647,13 +687,17 @@ High	Высокое
 Add-ons & catalogs	Дополнения и каталоги
 App lock & code	Блокировка приложений и код
 Cameras & doorbell	Камеры и дверной звонок
+Can't reach {n}	Нет ответа от {n}
+Can't reach {n} (asleep or off the network)	Нет ответа от {n} (спит или не в сети)
 Can't reach…	Нет связи…
+Changes waiting on {n}	Ожидают изменения с {n}
 Channels & music	Каналы и музыка
 Home screen & carousel	Главный экран и карусель
 Hue bridge	Мост Hue
 Keys: TMDB, Unsplash, Home Assistant	Ключи: TMDB, Unsplash, Home Assistant
 Library & likes	Библиотека и отметки «Нравится»
 Look & theme	Вид и тема
+The main TV	Главный ТВ
 Wrong or expired code	Неверный или просроченный код
 Stops when you leave	Останавливается при уходе
 A .ttf or .otf file, used for all of Glassio's writing	Файл .ttf или .otf для всего текста Glassio
@@ -668,24 +712,31 @@ Address	Адрес
 Address by name	Адрес по имени
 Addresses, names, links and keys were removed. It becomes a public issue.	Адреса, имена, ссылки и ключи удалены. Это станет публичным issue.
 All the videos (the collections and your videos), only your videos, or one video on a loop	Все видео (коллекции и ваши видео), только ваши видео или одно видео по кругу
+Allow Glassio	Разрешить Glassio
 An mp4	Файл mp4
 An mp4, or a YouTube video or playlist	Файл mp4 или видео либо плейлист YouTube
 An rtsp:// or http(s):// stream	Поток rtsp:// или http(s)://
 Anon (public) key	Анонимный (публичный) ключ
 Another TV: download the backup here, open this page on the other TV and restore it there.	Другой ТВ: скачайте копию здесь, откройте эту страницу на другом ТВ и восстановите её там.
+Approve it there, then come back to this page	Подтвердите там и вернитесь на эту страницу
+Ask the TV	Спросить ТВ
 Backup	Резервная копия
 Bitcoin in dollars and its change today	Биткоин в долларах и его изменение сегодня
 Called when you open an app	Вызывается при открытии приложения
 Cannot reach the TV	Нет связи с ТВ
 Cannot reach the TV. Is the page still open there?	Нет связи с ТВ. Страница там всё ещё включена?
 Catalogs, Library and Continue Watching	Каталоги, Библиотека и Продолжить просмотр
+Choose as many as you like: the screensaver then shows them one after another	Выберите сколько угодно: заставка покажет их одно за другим
 Client ID	ID клиента
 Copy it to send this look to someone; paste one to use theirs (the look here is replaced)	Скопируйте, чтобы отправить этот стиль другому; вставьте чужой, чтобы использовать его (текущий стиль будет заменён)
 Copy the code below to share. To use another, replace it and save.	Скопируйте код ниже, чтобы поделиться. Чтобы использовать другой, замените его и сохраните.
 Delete from the TV	Удалить с ТВ
+Developer options	Для разработчиков
+Done. Look at your TV	Готово. Посмотрите на ТВ
 Doorbell words	Текст дверного звонка
 Download a backup	Скачать резервную копию
 Downloading {n}…	Загрузка: {n}…
+Downloads for five seconds	Загрузка в течение пяти секунд
 Each app's icon, and whether it shows in the dock	Значок каждого приложения и показ в доке
 Email	Эл. почта
 Empty address: the official server. The anon key is in Supabase → Project Settings → API. Without a TV sign-in page, sign in above with email and password.	Пустой адрес: официальный сервер. Анонимный ключ находится в Supabase → Project Settings → API. Без страницы входа на ТВ войдите выше по почте и паролю.
@@ -693,6 +744,7 @@ Empty if it has none	Пусто, если нет
 Empty removes it.	Пустое значение удаляет его.
 Every setting of this TV, as one file	Все настройки этого ТВ одним файлом
 Find in this list	Найти в этом списке
+Fire TV doesn't let apps use its own ADB. Type these once on a computer connected to it with ADB	Fire TV не позволяет приложениям использовать собственный ADB. Введите это один раз на компьютере, подключённом к нему по ADB
 For the weather in the menu and on the clock	Для погоды в меню и на часах
 Free videos from pexels.com for your words: pexels.com/api → your key	Бесплатные видео с pexels.com по вашим словам: pexels.com/api → ваш ключ
 Free videos from pixabay.com for the same words: pixabay.com/api/docs → your key shows there once signed in	Бесплатные видео с pixabay.com по тем же словам: pixabay.com/api/docs → ключ виден там после входа
@@ -701,6 +753,7 @@ Free. Sign in at pixabay.com, open the API page: your key is written there (unde
 Free. Sign in at simkl.com, make a new app (any name; Redirect URI: urn:ietf:wg:oauth:2.0:oob), then copy its Client ID.	Бесплатно. Войдите на simkl.com, создайте новое приложение (любое имя; Redirect URI: urn:ietf:wg:oauth:2.0:oob) и скопируйте его Client ID.
 Free. Sign in at themoviedb.org, open Settings → API (ask for a key once: Developer, any app name), then copy the long API Read Access Token (starts eyJ…), not the short API Key. Empty removes it.	Бесплатно. Войдите на themoviedb.org, откройте Настройки → API (один раз запросите ключ: Developer, любое имя приложения) и скопируйте длинный API Read Access Token (начинается с eyJ…), а не короткий API Key. Пустое значение удаляет его.
 Free. Sign in at unsplash.com, make a new application (accept the terms, any name), then copy its Access Key. Empty removes it.	Бесплатно. Войдите на unsplash.com, создайте новое приложение (примите условия, любое имя) и скопируйте его Access Key. Пустое значение удаляет его.
+From a computer	С компьютера
 From a link: used as it is, or saved on the TV	По ссылке: используется как есть или сохраняется на ТВ
 Get the key ↗	Получить ключ ↗
 Glassio watches the doorbell sensor itself	Glassio сам следит за датчиком звонка
@@ -711,6 +764,7 @@ Library and Continue Watching	Библиотека и Продолжить пр�
 Link and token	Ссылка и токен
 Links the screensaver and the background play with the collections	Ссылки, которые заставка и фон воспроизводят вместе с коллекциями
 Logos, synopsis, ratings and backdrops	Логотипы, описания, рейтинги и фоны
+Look and picture	Вид и изображение
 Looking for the TV by its name…	Поиск ТВ по имени…
 mp3, m4a, ogg, flac or wav, saved on the TV	mp3, m4a, ogg, flac или wav, сохранённые на ТВ
 Music on the screensaver	Музыка на заставке
@@ -723,11 +777,16 @@ Nothing found for "{n}"	Ничего не найдено по запросу "{n
 Nothing is merged, and Glassio restarts. Icons you made, background pictures and TV access (ADB) stay as they are on this TV.	Ничего не объединяется, и Glassio перезапускается. Созданные вами значки, фоновые изображения и доступ к ТВ (ADB) остаются на этом ТВ как есть.
 Nothing saved on the TV yet.	На ТВ пока ничего не сохранено.
 On the TV	На телевизоре
+One moment…	Минутку…
 Only for a self-hosted Nuvio backend. Changing it signs out	Только для собственного сервера Nuvio. Изменение выполняет выход
 Open on GitHub	Открыть на GitHub
+Open on the TV	Открыть на ТВ
 Open the issue	Открыть issue
+Open {n}	Открыть {n}
+Opens Glassio from any app, and gives the remote's buttons their jobs	Открывает Glassio из любого приложения и назначает задачи кнопкам пульта
 Own icon	Свой значок
 Own picture	Своё изображение
+Photos for the screensaver	Фото для заставки
 Pictures and videos you uploaded or saved	Загруженные или сохранённые вами изображения и видео
 Remove this add-on	Удалить это дополнение
 Remove this video	Удалить это видео
@@ -742,10 +801,12 @@ Saved on the TV	Сохранено на ТВ
 Search every setting	Искать во всех настройках
 Send a font from this phone	Отправить шрифт с этого телефона
 Send music from this phone	Отправить музыку с этого телефона
+Sending photo {n}	Отправка фото {n}
 Sent	Отправлено
 Sent to Stremio only. The password is not kept.	Отправляется только в Stremio. Пароль не сохраняется.
 Sent to your Jellyfin server only. The password is not kept.	Отправляется только на ваш сервер Jellyfin. Пароль не сохраняется.
 Sent to your Nuvio server only. The password is not kept.	Отправляется только на ваш сервер Nuvio. Пароль не сохраняется.
+Sent: the screensaver shows your photos now	Отправлено: заставка теперь показывает ваши фото
 Server	Сервер
 Show in the dock	Показывать в доке
 Shown in the menu, the corner, multi-view and for the doorbell	Показывается в меню, в углу, в мультипросмотре и для дверного звонка
@@ -754,22 +815,28 @@ Sign in to {n}	Вход в {n}
 Signs in with a code on the TV	Вход с кодом на ТВ
 Simkl asks every app for its own: simkl.com/settings/developer	Simkl требует отдельный ID для каждого приложения: simkl.com/settings/developer
 Simkl client ID	Client ID Simkl
+Start Glassio on the TV	Запустить Glassio на ТВ
 Stays the same when the TV gets another IP from the router. Open it, then Share → Add to Home Screen	Не меняется, когда роутер даёт ТВ другой IP. Откройте его, затем Поделиться → На экран «Домой»
 The background plays	Фон воспроизводит
 The background shows	Фон показывает
 The files sent from here	Файлы, отправленные отсюда
+The five below, in one go	Пять ниже за один раз
 The Hue app shows it: Settings → Bridges. Then Connect on the TV	Его показывает приложение Hue: Настройки → Мосты. Затем Подключить на ТВ
 The name as phones list it (empty: the network the TV is on) and its password. Leave the password empty to keep the one saved.	Имя, как его показывают телефоны (пусто: сеть, к которой подключён телевизор), и пароль. Оставьте пароль пустым, чтобы сохранить прежний.
 The round button at the top of Glassio	Круглая кнопка вверху Glassio
 The title and the line shown with the camera	Название и строка, показываемые с камерой
+The TV asks once: tick Always allow, then Allow	ТВ спросит один раз: отметьте «Всегда разрешать», затем «Разрешить»
 The Wi-Fi widget shows a code guests scan with a phone's camera to join: the network's name and password, kept on the TV only	Виджет Wi-Fi показывает код, который гости сканируют камерой телефона, чтобы подключиться: имя сети и пароль хранятся только на телевизоре
 This is what goes to GitHub	Вот что отправится на GitHub
 This page is already open by its name	Эта страница уже открыта по имени
 This page on your phone	Эта страница на вашем телефоне
 This page works while Settings → System → Manage from phone keeps it on (Always: whenever Glassio runs). To keep it as an app: Share → Add to Home Screen.	Страница работает, пока Настройки → Система → Управление с телефона держат её включённой (Всегда: пока работает Glassio). Чтобы сохранить как приложение: Поделиться → На экран «Домой».
 This phone can't find the TV by its name. Give the TV a fixed address in your router instead	Этот телефон не находит ТВ по имени. Вместо этого задайте ТВ постоянный адрес в роутере
+This TV plays	Это воспроизводит этот ТВ
 Token (empty keeps the one saved)	Токен (пусто — оставить сохранённый)
 Token: Home Assistant → your profile → Security → Long-lived access tokens. Then pick the sensor on the TV: Settings → Smart home → Doorbell.	Токен: Home Assistant → ваш профиль → Безопасность → Долгосрочные токены доступа. Затем выберите датчик на ТВ: Настройки → Умный дом → Дверной звонок.
+Turn on	Включить
+TV access, the Home button, your accounts: each with a tick when the TV has it	Доступ к ТВ, кнопка Home, ваши аккаунты: у каждого галочка, если ТВ его имеет
 TV sign-in page (optional)	Страница входа на ТВ (необязательно)
 Typed here, sent from the TV to GitHub with its log	Вводится здесь, отправляется с ТВ на GitHub вместе с журналом
 Upload a picture from this phone	Загрузить изображение с этого телефона
@@ -778,18 +845,21 @@ Upload failed	Не удалось загрузить
 Upload from this phone	Загрузить с этого телефона
 Uploading {n}%	Загрузка: {n}%
 Uploading…	Загрузка…
+USB debugging	Отладка по USB
 Use as the background	Сделать фоном
 Use link	Использовать ссылку
 Use the link as it is, or save the picture on the TV first (it then shows without the internet).	Используйте ссылку как есть или сначала сохраните изображение на ТВ (тогда оно показывается без интернета).
 Use the link as it is, or save the video on the TV first (up to 1.5 GB).	Используйте ссылку как есть или сначала сохраните видео на ТВ (до 1,5 ГБ).
 What happened, and what you did just before. You see everything before it is sent.	Что произошло и что вы сделали прямо перед этим. Вы увидите всё перед отправкой.
 What is behind the home screen	Что находится за главным экраном
+What plays in other apps shows in Glassio, with its buttons	То, что играет в других приложениях, видно в Glassio вместе с кнопками
 What the videos of Pexels and Pixabay show: aerial, ocean, forest, city, gaming…	Что показывают видео Pexels и Pixabay: съёмка с воздуха, океан, лес, город, игры…
 Where the carousel's titles come from	Откуда берутся названия в карусели
 Where the Photos background gets its pictures	Откуда фон «Фото» берёт изображения
 Wi-Fi QR code	QR-код Wi-Fi
 With email and password here, or with a code on the TV	Здесь по почте и паролю или с кодом на ТВ
 You can open the report on GitHub from this phone instead.	Вместо этого можно открыть отчёт на GitHub с этого телефона.
+Your code: {n}	Ваш код: {n}
 Your font is on the TV: Settings → Look, menu & widgets → Font	Ваш шрифт на телевизоре: Настройки → Вид, меню и виджеты → Шрифт
 Your music files under the screensaver, shuffled (never over a song another app plays). Volume: on the TV, Settings → Background & screensaver → Sound	Ваши музыкальные файлы под заставкой, вперемешку (никогда поверх песни другого приложения). Громкость: на ТВ, Настройки → Фон и заставка → Звук
 Your own Nuvio server	Ваш собственный сервер Nuvio
@@ -804,6 +874,7 @@ Your videos	Ваши видео
 {n} camera	Камер: {n}
 {n} cameras	Камер: {n}
 {n} of 5	{n} из 5
+{n} photos couldn't be sent	Не удалось отправить фото: {n}
 {n} signs in with a code on the TV: Settings → Accounts & profiles	{n}: вход с кодом на ТВ: Настройки → Аккаунты и профили
 {n} video	Видео: {n}
 {n} videos	Видео: {n}
@@ -815,46 +886,147 @@ Your videos	Ваши видео
 30 min	30 мин
 A card on the TV when a chosen device changes (chosen on the TV)	Карточка на ТВ, когда меняется выбранное устройство (выбирается на ТВ)
 A live notification on the phones chosen on the TV, with Play / Pause and TV off	Живое уведомление на телефонах, выбранных на ТВ, с кнопками «Пуск / Пауза» и «Выключить ТВ»
+Add a picture first	Сначала добавьте картинку
+Add a video first	Сначала добавьте видео
+Already downloading {n}	Уже загружается: {n}
 Automatic (the TV's)	Автоматически (как на ТВ)
+Back in the dock	Снова в доке
+Background changed	Фон изменён
+Between 10 and 500 characters	От 10 до 500 символов
+Camera added	Камера добавлена
+Camera removed	Камера удалена
+Camera renamed	Камера переименована
+Couldn't save the file	Не удалось сохранить файл
+Describe the widget	Опишите виджет
+Doorbell words saved	Текст дверного звонка сохранён
+Download failed: {n}	Не удалось скачать: {n}
+Downloaded {n}	Скачано: {n}
+Downloading to the TV… (this page shows when it's done)	Загрузка на ТВ… (эта страница покажет, когда всё будет готово)
 Glassio's screens	Экраны Glassio
+Hidden from the dock	Скрыто из дока
 Home Assistant alerts	Оповещения Home Assistant
+Home Assistant webhook saved	Вебхук Home Assistant сохранён
 Home Assistant's devices in the TV's side menu	Устройства Home Assistant в боковом меню ТВ
+Hue bridge address removed	Адрес моста Hue удалён
+Icon reset	Значок сброшен
+Jellyfin connected as {n}	Jellyfin подключён как {n}
 Lite keeps the look and is lighter on memory	Lite сохраняет вид и тратит меньше памяти
 Manage from phone in the menu	Управление с телефона в меню
+Missing app	Приложение не указано
 Multi-view layout	Раскладка мультипросмотра
+Music files up to 300 MB	Музыкальные файлы до 300 MB
+No favourite photos on the TV yet	На ТВ пока нет избранных фото
+No music on the screensaver	Без музыки на заставке
+Not a picture	Это не картинка
+Not enough space on the TV	Недостаточно места на ТВ
+Not in this build	Нет в этой сборке
+Not sent	Не отправлено
 On the whole screen, the selected camera is heard	На весь экран слышна выбранная камера
 One colour for the look: on the dock's glass and its icons (all the glass with Same colours everywhere on the TV), and the floating icons' plain plates	Один цвет для вида: на стекле дока и его значках (всё стекло при «Одни цвета везде» на ТВ) и на подложках плавающих значков
 One look for the dock, the icons and the menu	Один вид для дока, значков и меню
 One row when the cameras fit, else a grid	Один ряд, если камеры помещаются, иначе сетка
 Performance mode	Режим производительности
+Pexels key removed	Ключ Pexels удалён
+Pexels saved	Pexels: сохранено
+Picture link set as the background	Картинка по ссылке установлена как фон
+Picture sent	Картинка отправлена
+Pictures up to 40 MB	Картинки до 40 MB
+Pixabay key removed	Ключ Pixabay удалён
+Pixabay saved	Pixabay: сохранено
+Profile name: {n}	Имя профиля: {n}
+Restored ({n} parts). Glassio restarts, open this page again from the TV	Восстановлено (частей: {n}). Glassio перезапускается, откройте эту страницу снова с ТВ
+Saved {n} on the TV	Сохранено на ТВ: {n}
+Saved {n}: it plays under the screensaver	Сохранено: {n}. Играет под заставкой
+Saved. Now on the TV: Settings → Smart home → Hue Sync → Bridge → Connect	Сохранено. Теперь на ТВ: Настройки → Умный дом → Hue Sync → Мост → Подключить
+Saved. Now pick the doorbell sensor on the TV: Settings → Smart home → Doorbell	Сохранено. Теперь выберите датчик дверного звонка на ТВ: Настройки → Умный дом → Дверной звонок
+Saved: the Wi-Fi widget shows the code for guests	Сохранено: виджет Wi-Fi показывает код для гостей
 Screensaver shows	Заставка показывает
 Screensaver starts after	Заставка запускается через
+Sent: issue #{n}	Отправлено: issue #{n}
 Shuffle the screensaver	Заставка в случайном порядке
+Simkl client ID saved. Sign in on the TV: Settings → Accounts & profiles	Client ID Simkl сохранён. Войдите на ТВ: Настройки → Аккаунты и профили
 Stable releases, or betas too	Стабильные версии или также бета
 Straight to the cameras page	Сразу на страницу камер
+Stremio connected as {n}	Stremio подключён как {n}
+Stremio didn't accept that email and password	Stremio не принял эту почту и пароль
+That's the API Key. Paste the API Read Access Token (the long one, starting eyJ...)	Это API Key. Вставьте API Read Access Token (длинный, начинается с eyJ...)
+The background now shows: {n}	Теперь фон показывает: {n}
 The big glass clock over your own background	Большие стеклянные часы поверх вашего фона
+The board is full: remove a widget first	Панель заполнена: сначала уберите виджет
 The carousel moves to the next title by itself	Карусель сама переходит к следующему фильму
 The event glassio_command runs one of the remote buttons' jobs	Событие glassio_command выполняет одно из действий кнопок пульта
 The event glassio_notify shows a card on the TV	Событие glassio_notify показывает карточку на ТВ
 The Home button shows the carousel's first title again	Кнопка Home снова показывает первый фильм карусели
+The link starts with http:// or https://	Ссылка должна начинаться с http:// или https://
+The profile's name is the one in Nuvio again	Имя профиля снова как в Nuvio
 The screensaver plays on the home screen itself: back at once	Заставка идёт на самом главном экране: возврат сразу
+The upload stopped before the end	Загрузка прервалась до завершения
 This page's code where the search is empty	Код этой страницы, когда поиск пуст
 This page's QR code in the side menu	QR-код этой страницы в боковом меню
 This TV as a device there: what it shows and plays, and notifications to it	Этот ТВ как устройство там: что он показывает и воспроизводит, и уведомления на него
 Time and date in the corner of the home screen	Время и дата в углу главного экрана
+TMDB refused this token. Copy the API Read Access Token again	TMDB отклонил этот токен. Скопируйте API Read Access Token ещё раз
+TMDB token removed	Токен TMDB удалён
+TMDB token saved and working	Токен TMDB сохранён и работает
+Type a city	Введите город
+Type a name	Введите название
+Type the server's address	Введите адрес сервера
+Unknown action	Неизвестное действие
+Unknown app	Неизвестное приложение
+Unknown choice	Неизвестный вариант
+Unknown mode	Неизвестный режим
+Unknown source	Неизвестный источник
+Unsplash key removed	Ключ Unsplash удалён
+Unsplash key saved: the background now shows Unsplash photos	Ключ Unsplash сохранён: фон теперь показывает фото Unsplash
+Use a music file (mp3, m4a, aac, ogg, opus, flac, wav)	Используйте музыкальный файл (mp3, m4a, aac, ogg, opus, flac, wav)
+Use a picture (jpg, png, webp) or a video (mp4, mkv, webm, mov)	Используйте картинку (jpg, png, webp) или видео (mp4, mkv, webm, mov)
+Use an rtsp:// or http(s):// link	Используйте ссылку rtsp:// или http(s)://
+Video link added	Ссылка на видео добавлена
+Video link set as the background	Видео по ссылке установлено как фон
+Videos up to 1.5 GB	Видео до 1,5 ГБ
+Weather city: {n}	Город для погоды: {n}
 Without a key pressed on the home screen	Без нажатия клавиш на главном экране
+Write the report again	Напишите отчёт ещё раз
+Asking the TV…	Запрос к ТВ…
+Fire TV doesn't let apps use its own ADB: see "From a computer"	Fire TV не позволяет приложениям использовать собственный ADB: см. «С компьютера»
+Go back to Glassio on the TV first	Сначала вернитесь в Glassio на ТВ
+Not allowed yet: press "Allow Glassio", then Always allow on the TV	Ещё не разрешено: нажмите «Разрешить Glassio», затем «Всегда разрешать» на ТВ
+Not in this version	Нет в этой версии
+On the TV: Settings → Device Preferences → About, then OK on "Build" 7 times	На ТВ: Настройки → Настройки устройства → О системе, затем 7 раз нажмите OK на «Build»
+On the TV: Settings → Device Preferences → Developer options → USB debugging (on a Shield: Network debugging)	На ТВ: Настройки → Настройки устройства → Для разработчиков → Отладка по USB (на Shield: Отладка по сети)
+On the TV: Settings → My Fire TV → About, then OK on the TV's name 7 times	На ТВ: Настройки → Мой Fire TV → О системе, затем 7 раз нажмите OK на названии ТВ
+On the TV: Settings → My Fire TV → Developer options → ADB debugging	На ТВ: Настройки → Мой Fire TV → Для разработчиков → Отладка ADB
+On the TV: Settings → System → About, then OK on "Android TV OS build" 7 times	На ТВ: Настройки → Система → О системе, затем 7 раз нажмите OK на «Android TV OS build»
+On the TV: Settings → System → Developer options → USB debugging	На ТВ: Настройки → Система → Для разработчиков → Отладка по USB
+Set up this TV	Настроить этот ТВ
+Setting up…	Настройка…
+The TV has no page for that: open it as written here	На ТВ нет такой страницы: откройте её, как здесь написано
+The TV refused a step: try it alone	ТВ отклонил шаг: попробуйте его отдельно
+Turn on USB debugging first	Сначала включите отладку по USB
+A forest	Лес
+Abstract	Абстракция
+Animals	Животные
+Architecture	Архитектура
 Artist	Исполнитель
+Beach	Пляж
 Bing photo of the day	Фото дня Bing
-No photos found	Фото не найдены
+Cars	Автомобили
+Desert	Пустыня
+Flowers	Цветы
+Gaming	Игры
+Mountains	Горы
+Nature	Природа
+Night sky	Ночное небо
 Paintings (museum)	Картины (музей)
 Pexels needs a free key (pexels.com/api): add it in Settings	Для Pexels нужен бесплатный ключ (pexels.com/api): добавьте его в Настройках
 Pixabay needs a free key (pixabay.com/api/docs): add it in Settings	Для Pixabay нужен бесплатный ключ (pixabay.com/api/docs): добавьте его в Настройках
 Unsplash needs a free Access Key (unsplash.com/developers): add it in Settings	Для Unsplash нужен бесплатный Access Key (unsplash.com/developers): добавьте его в Настройках
+Waterfalls	Водопады
 Wikimedia (featured, 4K)	Wikimedia (избранное, 4K)
 Checking…	Проверка…
 Nuvio can't be reached to check this PIN	Не удаётся связаться с Nuvio для проверки этого PIN
 The remote's number keys work too · Back cancels	Цифровые кнопки пульта тоже работают · «Назад» отменяет
-Too many wrong tries. Try again in	Слишком много неверных попыток. Повторите через
+Too many wrong tries. Try again in {n}	Слишком много неверных попыток. Повторите через {n}
 Wrong PIN	Неверный PIN
 The plugin couldn't be started	Не удалось запустить плагин
 On Apple TV	На Apple TV
@@ -892,7 +1064,9 @@ Month	Месяц
 Second	Секунда
 No apps used lately	В последнее время приложения не использовались
 Swipe up (▲) to close an app	Смахните вверх (▲), чтобы закрыть приложение
+Closed {n}	Закрыто: {n}
 Closing an app needs TV access (ADB): Glassio settings → System	Для закрытия приложения нужен доступ к ТВ (ADB): настройки Glassio → Система
+Couldn't close {n}	Не удалось закрыть {n}
 No app to close	Нет приложения для закрытия
 The cameras page needs the Home button service: Glassio settings → System	Странице камер нужна служба кнопки Home: настройки Glassio → Система
 The corner camera needs the Home button service: Glassio settings → System	Камере в углу нужна служба кнопки Home: настройки Glassio → Система
@@ -905,6 +1079,11 @@ Place	Место
 Storage	Хранилище
 Time	Время
 Weather	Погода
+Added to your favourite photos	Добавлено в избранные фото
+No photo on screen yet	На экране пока нет фото
+No photos found	Фото не найдены
+Photos	Фото
+Taken out of your favourite photos	Убрано из избранных фото
 Add to Library	В Библиотеку
 Allow USB debugging for Glassio to use the TV screensaver	Разрешите отладку по USB, чтобы Glassio мог стать заставкой ТВ
 Like	Нравится
@@ -915,14 +1094,12 @@ Open in Nuvio	Открыть в Nuvio
 Remove from Library	Убрать из Библиотеки
 Removed from Library	Удалено из Библиотеки
 Saved to Library	Сохранено в Библиотеку
-Asking the add-ons…	Опрашиваем дополнения…
 Film	Фильм
 Films and series	Фильмы и сериалы
 Install the Jellyfin app to open {n}	Установите приложение Jellyfin, чтобы открыть {n}
 Its own search	Собственный поиск
 Looking where it can be watched…	Ищем, где можно посмотреть…
 No app here can open {n}	Здесь нет приложения, которое может открыть {n}
-No source fits: opening its page in Stremio	Подходящего источника нет: открываем страницу в Stremio
 Nothing found	Ничего не найдено
 OK types	OK — ввод
 OK types  ·  hold the microphone key to speak	OK — ввод  ·  удерживайте кнопку микрофона, чтобы говорить
@@ -930,19 +1107,19 @@ Play in	Воспроизвести в
 Popular this week	Популярное на этой неделе
 Searched before	Искали раньше
 Searching…	Поиск…
-Source	Источник
 The search didn't answer	Поиск не ответил
+{n} can't be opened: it has no IMDb number	Не удаётся открыть {n}: нет номера IMDb
 any setting	любая настройка
 Artist - Song	Исполнитель - Песня
 back to default	вернуть по умолчанию
 display over other apps	отображение поверх других приложений
 entity id<TAB>name to show	entity id<TAB>отображаемое имя
+Front door	Входная дверь
 Hello, …	Здравствуйте, …
 lock the home on the widgets	закрепить главный экран на виджетах
 Name|rtsp://…	Название|rtsp://…
 Plan to watch	Буду смотреть
 Videos · My videos	Видео · Мои видео
-(first its app id, from the phone)	(сначала его id приложения, с телефона)
 (not installed)	(не установлено)
 + button	Кнопка +
 + saves to	+ сохраняет в
@@ -960,14 +1137,12 @@ Videos · My videos	Видео · Мои видео
 3 · Allow Glassio	3 · Разрешить Glassio
 3. Press "Allow Glassio" below. The TV asks "Allow USB debugging?": tick Always allow from this computer, then OK. It is asked only once.	3. Нажмите «Разрешить Glassio» ниже. ТВ спросит «Разрешить отладку по USB?»: отметьте «Всегда разрешать с этого компьютера», затем OK. Это спрашивается один раз.
 4 digits, 0000 at first. Asks for the current code, then the new one: OK saves it (the same code again is fine too)	4 цифры, сначала 0000. Спросит текущий код, затем новый: OK сохраняет (тот же код тоже подойдёт)
-: Library, add-ons and saving use it	: его используют Библиотека, дополнения и сохранение
-: Nuvio Legacy, the official Nuvio app and forks that sync with it	: Nuvio Legacy, официальное приложение Nuvio и форки, синхронизирующиеся с ним
 A .ttf or .otf file: from the TV's Download folder or a USB drive (TV access), or sent from the phone page	Файл .ttf или .otf: из папки «Загрузки» телевизора или с USB-накопителя (доступ к ТВ), либо отправленный со страницы телефона
 A board of widgets over the home screen: clock, weather, prayer times, matches, now playing, games and more	Панель виджетов поверх главного экрана: часы, погода, время намаза, матчи, что играет, игры и многое другое
 A button of your remote (Netflix, YouTube, a colour button…) opens what you choose; Glassio's own: shuffle, multi-view, corner camera	Кнопка пульта (Netflix, YouTube, цветная кнопка…) открывает выбранное вами; свои у Glassio: случайный выбор, мультипросмотр, камера в углу
 A card on the TV when a device changes, or when Home Assistant sends one	Карточка на ТВ, когда устройство меняет состояние или когда её присылает Home Assistant
 A card over any app when a device you choose changes: a door opens, motion, a leak, someone comes home	Карточка поверх любого приложения, когда меняется выбранное устройство: открылась дверь, движение, протечка, кто-то пришёл домой
-A code that starts with GL2- (or an older GL1- one). Small letters, spaces and dashes are fine	Код, начинающийся с GL2- (или более старый GL1-). Строчные буквы, пробелы и дефисы допустимы
+A code that starts with GL. Small letters, spaces and dashes are fine	Код, начинающийся с GL. Строчные буквы, пробелы и дефисы допустимы
 A collection of the video library, for the screensaver and the Videos background	Коллекция видеотеки: для заставки и фона «Видео»
 A colour each	Свой цвет для каждого
 A direct .mp4 / .mov link (Manage from phone can also save it to the TV)	Прямая ссылка на .mp4 / .mov (через «Управление с телефона» её тоже можно сохранить на ТВ)
@@ -1004,7 +1179,9 @@ A row that shows the VPN on or off with its country; OK switches it (System → 
 A Search row in the side menu; a remote button can open it too (System → Remote buttons)	Строка «Поиск» в боковом меню; её может открыть и кнопка пульта (Система → Кнопки пульта)
 A short chime with the card	Короткий сигнал вместе с карточкой
 A short code that holds the look (theme, colours, dock, island, clock; never accounts or apps): read it off the screen, scan it, or copy it from Manage from phone → Look, menu & widgets	Короткий код, хранящий вид (тема, цвета, док, островок, часы; никогда не аккаунты и не приложения): прочитайте его с экрана, отсканируйте или скопируйте из раздела «Управление с телефона → Вид, меню и виджеты»
+A short note on screen when a change from {n} arrives	Короткое сообщение на экране, когда приходит изменение с {n}
 A short tour of what's new and where to change it	Краткий обзор новинок и где их менять
+A smaller file, sooner there	Файл поменьше, запустится быстрее
 A soft ding-dong when it shows	Тихий звонок при появлении
 A soft light over the top of each icon's plate, like polished glass: how strong it is	Мягкий свет в верхней части подложки каждого значка, как у полированного стекла: его сила
 A soft light over the top of each plate, like polished glass: how strong it is	Мягкий свет по верху каждой подложки, как на полированном стекле: насколько он сильный
@@ -1019,6 +1196,7 @@ A tap opens	Нажатие открывает
 A tap opens the remote	Касание открывает пульт
 A title here opens in its own app: Nuvio Legacy, Nuvio or Stremio (Trakt and Simkl titles: Open titles in)	Фильм отсюда открывается в своём приложении: Nuvio Legacy, Nuvio или Stremio (фильмы Trakt и Simkl: «Открывать фильмы в»)
 A title that is on Netflix, Apple TV, Prime Video or Disney+ opens on its own page in that app, if it is installed; a title from an app's catalogs, in that app. Any other title opens as before	Фильм из Netflix, Apple TV, Prime Video или Disney+ открывается на своей странице в этом приложении, если оно установлено; фильм из каталогов приложения — в этом приложении. Остальные открываются как раньше
+A two-hour film of up to {n} GB plays through. In its weaker moments it gives {n} Mbit/s	Двухчасовой фильм до {n} ГБ идёт без остановок. В слабые моменты интернет даёт {n} Мбит/с
 A very soft light around the selected app or poster (also in the Library)	Очень мягкое свечение вокруг выбранного приложения или постера (и в Библиотеке)
 A very soft light around the selected card, like in the Library	Очень мягкое свечение вокруг выбранной карточки, как в Библиотеке
 A wallpaper plugin's videos	Видео плагина обоев
@@ -1039,11 +1217,9 @@ Add camera link	Добавить ссылку на камеру
 Add from my phone (QR)	Добавить с телефона (QR)
 Add or remove it in Nuvio; it updates here on the next refresh	Добавьте или удалите его в Nuvio; здесь оно обновится при следующем обновлении
 Add the Home Assistant link and token first	Сначала добавьте ссылку и токен Home Assistant
-Add the Home Assistant link and token first (Doorbell → Home Assistant link)	Сначала добавьте ссылку и токен Home Assistant (Дверной звонок → Ссылка Home Assistant)
 Add video link	Добавить ссылку на видео
 Add your Pexels key first	Сначала добавьте ключ Pexels
 Add your Pixabay key first	Сначала добавьте ключ Pixabay
-Add-on	Дополнение
 Add-on link	Ссылка на дополнение
 Add-on picture	Картинка дополнения
 Add-ons	Дополнения
@@ -1051,7 +1227,6 @@ Add-ons asked	Опрошено дополнений
 Add-ons asked for sources	Дополнения опрошены об источниках
 Add-ons from my Nuvio account	Дополнения из моего аккаунта Nuvio
 Add-ons, tokens, icons, cameras, videos and backups from your phone's browser	Дополнения, токены, значки, камеры, видео и резервные копии из браузера телефона
-Added to your favourite photos	Добавлено в избранные фото
 Added {n}	Добавлено: {n}
 Added {n} cameras from {n}	Добавлено камер: {n} (из {n})
 Adjusts itself	Настраивается сам
@@ -1088,7 +1263,6 @@ Allow it on the TV's question	Разрешите на запрос ТВ
 Allow it on the TV's question, or allow TV access (ADB) first: Glassio settings → System	Разрешите на запрос ТВ или сначала включите доступ к ТВ (ADB): настройки Glassio → Система
 Allow reading the TV's channels	Разрешить чтение каналов ТВ
 Allow TV access (ADB) first: Glassio settings → System	Сначала включите доступ к ТВ (ADB): настройки Glassio → Система
-Allow TV access (ADB) first: TV → TV access (ADB)	Сначала включите доступ к ТВ (ADB): ТВ → Доступ к ТВ (ADB)
 Allow USB debugging for Glassio when the TV asks	Разрешите отладку по USB для Glassio, когда ТВ спросит
 Allow USB debugging for Glassio when the TV asks (Always allow), then try again	Разрешите отладку по USB для Glassio, когда ТВ спросит (Всегда разрешать), затем повторите
 Allowed	Разрешено
@@ -1096,7 +1270,9 @@ Allowed: Glassio can use ADB	Разрешено: Glassio может исполь
 Also in the menu (hold OK)	Также в меню (удерживайте OK)
 Also, if your TVs are in the same home (off unless you turn them on)	Также, если ваши ТВ дома в одной сети (выкл., пока не включите)
 AMOLED black	Чёрный AMOLED
+An add-on's address can carry your own key of a service (Real-Debrid…): it is copied with it	Адрес дополнения может содержать ваш личный ключ сервиса (Real-Debrid…): он копируется вместе с ним
 An animation before the app comes in: zoom, fade, an old TV switching off, a 3D flip, retro pixels	Анимация перед появлением приложения: приближение, затухание, выключение старого ТВ, 3D-переворот, ретро-пиксели
+An app that isn't listed gives the TV no list of what you are watching.	Приложение, которого здесь нет, не передаёт телевизору список того, что вы смотрите.
 An app with its own Continue watching row (Netflix, YouTube…) shows it as cards too, instead of its rows. Per app: Music & app rows → Apps with channels	Приложение со своим рядом «Продолжить просмотр» (Netflix, YouTube…) тоже показывает его карточками вместо своих рядов. Для каждого приложения: Музыка и ряды приложений → Приложения с каналами
 An automation fires the event glassio_notify with a title and a message (seconds, camera and tv are optional; sound: doorbell, door, motion, arrive, alarm, notify or none): the card shows over any app	Автоматизация вызывает событие glassio_notify с заголовком и сообщением (секунды, камера и tv необязательны; sound: doorbell, door, motion, arrive, alarm, notify или none): карточка появляется поверх любого приложения
 An icon in the dock: select it and the search bar comes up in the carousel's place; OK types. Glassio plays nothing itself: a title opens in an app	Значок в доке: выберите его, и строка поиска появится на месте карусели; OK — ввод. Glassio сам ничего не воспроизводит: фильм открывается в приложении
@@ -1104,6 +1280,7 @@ Analog	Стрелочные
 Analog clock	Стрелочные часы
 Analog clock's place	Место стрелочных часов
 Android settings	Настройки Android
+another TV	другим ТВ
 Any title your server has opens on its page in the Jellyfin app (off: only titles from the server itself)	Любой фильм или сериал с вашего сервера открывается на своей странице в приложении Jellyfin (выкл.: только те, что с самого сервера)
 Anything you like (even the code itself)	Что угодно (даже сам код)
 Anywhere: the camera in the corner (again closes it)	Везде: камера в углу (повторное нажатие закрывает)
@@ -1124,10 +1301,11 @@ Approve on your phone. This closes by itself.	Подтвердите на тел
 Apps and their catalogs	Приложения и их каталоги
 Apps folder	Папка приложений
 Apps in a row	Приложений в ряду
+Apps on this TV, in the Library's row	Приложения на этом телевизоре, в ряду Библиотеки
 Apps with channels	Приложения с каналами
 Apps without a TV launcher entry	Приложения без значка на ТВ
 Apps' Continue watching	«Продолжить просмотр» приложений
-Aqara (through HomeKit), Frigate, Ring, Tapo… any camera Home Assistant shows. Uses the Home Assistant link and token (Doorbell → Home Assistant link)	Aqara (через HomeKit), Frigate, Ring, Tapo… любая камера, которую показывает Home Assistant. Использует ссылку и токен Home Assistant (Дверной звонок → Ссылка Home Assistant)
+Aqara (through HomeKit), Frigate, Ring, Tapo… any camera Home Assistant shows	Aqara (через HomeKit), Frigate, Ring, Tapo… любая камера, которую показывает Home Assistant
 Around the settings button (it fills in white when selected)	Вокруг кнопки настроек (при выборе заливается белым)
 Arrange apps	Расположить приложения
 Artwork	Изображение
@@ -1147,7 +1325,6 @@ At once	Сразу
 At the start	В начале
 At the top, with where each title came from	Сверху, с указанием источника каждого фильма
 Auto	Авто
-Auto (	Авто (
 Auto ({n})	Авто ({n})
 Auto uses the first installed: Nuvio Legacy, Nuvio (official), Nuvio Arc, Nuvio Re-Shaped, then any other Nuvio fork	Автоматически выбирается первое установленное: Nuvio Legacy, Nuvio (official), Nuvio Arc, Nuvio Re-Shaped, затем любой другой форк Nuvio
 Auto ·	Авто ·
@@ -1177,6 +1354,9 @@ Background & glass	Фон и стекло
 Background & screensaver	Фон и заставка
 Background video	Видео фона
 Backup failed: {n}	Сбой резервного копирования: {n}
+Badge corners	Углы значков
+Badge size	Размер значков
+Badges' place	Место значков
 Balanced	Баланс
 Banners fill the plate	Баннеры заполняют подложку
 Bar	Панель
@@ -1284,6 +1464,7 @@ Clear (matte)	Прозрачное (матовое)
 Clear locked videos	Очистить закреплённые видео
 Clear the list	Очистить список
 Clear the whole list	Очистить весь список
+Clear the words	Очистить
 Clear this button	Сбросить эту кнопку
 Cleared	Очищено
 Clock	Часы
@@ -1292,6 +1473,7 @@ Clock position	Положение часов
 Close the app in front	Закрыть приложение на экране
 Closes after	Закрывается через
 Code	Код
+Code for the other TV:   {n}	Код для другого ТВ:   {n}
 Collections	Коллекции
 Colour	Цвет
 Colour method	Способ окраски
@@ -1323,6 +1505,9 @@ Continue Watching cards	Карточки «Продолжить просмотр
 Continue Watching from Nuvio Legacy, Glassio as the TV screensaver, TV info, open apps, starting with the TV and silent updates use it. Three steps, once	Его используют: Продолжить просмотр из Nuvio Legacy, Glassio как заставка ТВ, сведения о ТВ, открытие приложений, запуск вместе с ТВ и тихие обновления. Три шага, один раз
 Continue Watching in app carousels	Продолжить просмотр в каруселях приложений
 Continue Watching in the Library	Продолжить просмотр в Библиотеке
+Copy add-ons	Копировать дополнения
+Copy {n} to {n}	Копировать {n} в {n}
+Copying…	Копирование…
 Corner camera	Камера в углу
 Corner camera button	Кнопка камеры в углу
 Corner radius	Скругление углов
@@ -1331,6 +1516,7 @@ Couldn't show it	Не удалось показать
 Couldn't sync: {n}	Не удалось синхронизировать: {n}
 Couldn't use it: {n}	Не удалось использовать: {n}
 Country	Страна
+Critics' scores	Оценки критиков
 Custom	Свой
 Custom icon	Свой значок
 Dark	Тёмный
@@ -1341,10 +1527,12 @@ Delete saved videos	Удалить сохранённые видео
 Deleted	Удалено
 Depth effect	Эффект глубины
 Details	Подробности
+Details of the selected title	Сведения о выбранном названии
+Details on posters	Сведения на постерах
 Details shown for	Время показа подробностей
 Developer options are on	Режим разработчика включён
 Devices	Устройства
-Didn't work:	Не сработало:
+Didn't work: {n}	Не сработало: {n}
 Dim them	Приглушить
 Dock & icons	Док и значки
 Dock and app tiles (0 = square)	Док и плитки приложений (0 = квадрат)
@@ -1367,12 +1555,13 @@ Dots	Точки
 Dots per group	Точек в группе
 Dots size	Размер точек
 Dots style	Стиль точек
-Double press:	Двойное нажатие:
 Double press: nothing	Двойное нажатие: ничего
 Double press: set	Двойное нажатие: назначить
 Double press: something else	Двойное нажатие: другое действие
+Double press: {n}	Двойное нажатие: {n}
 Down from the dock opens the Library	Вниз из дока открывает Библиотеку
 Down {n}	Вниз {n}
+Downloads for five seconds, 100 MB at most	Загрузка в течение пяти секунд, не больше 100 МБ
 Downloads from GitHub and restarts Glass	Загружает с GitHub и перезапускает Glass
 Dynamic Glass	Динамическое стекло
 e.g. year we met	напр. год знакомства
@@ -1389,8 +1578,9 @@ Each light · the part of the screen it follows	Каждая лампа · ча�
 Each music app selected in the dock: its player or its rows, and the player with nothing playing	Каждое музыкальное приложение, выбранное в доке: его плеер или ряды, и плеер, когда ничего не играет
 Each notch moves the selection like the remote's arrows: along the dock and the carousel, up and down everywhere else	Каждый щелчок колеса двигает выбор, как стрелки пульта: вдоль дока и карусели, вверх и вниз во всех остальных местах
 Each one next to its name	Каждый рядом со своим названием
+Each photo that fills the screen comes a little closer while it shows	Каждое фото во весь экран медленно приближается, пока показывается
 Each press the next time (15 min … 2 h), then off: the TV goes to sleep when it ends	Каждое нажатие — следующее время (15 мин … 2 ч), затем выкл.: по его окончании ТВ засыпает
-Each profile of your Nuvio account has its own Glassio: its look, dock, catalogs, Library and Continue Watching. Glassio starts again when you change it	У каждого профиля аккаунта Nuvio свой Glassio: внешний вид, док, каталоги, Библиотека и Продолжить просмотр. При смене Glassio запускается заново
+Each profile of your Nuvio account has its own Glassio: its look, dock, catalogs, Library and Continue Watching, and its own Stremio, Trakt and Simkl accounts. Glassio starts again when you change it	У каждого профиля аккаунта Nuvio свой Glassio: внешний вид, док, каталоги, Библиотека и Продолжить просмотр, а также свои аккаунты Stremio, Trakt и Simkl. При смене Glassio запускается заново
 Each title's own picture, or yours: a picture, photos or videos	Собственная картинка каждого фильма или ваша: картинка, фото или видео
 Empties every app's cache and closes the apps waiting in the background (what plays stays). Needs TV access (ADB). Also a row in the menu	Очищает кэш всех приложений и закрывает приложения, ожидающие в фоне (то, что воспроизводится, остаётся). Нужен доступ к ТВ (ADB). Также есть строка в меню
 Empty: automatic (	Пусто: автоматически (
@@ -1421,6 +1611,7 @@ Every video that's on	Каждое включённое видео
 Every widget Glassio has, with what it shows	Все виджеты Glassio и что они показывают
 Every {n} min	Каждые {n} мин
 Everything	Всё
+Everything is there already	Всё уже есть
 Everything is there: add-ons, backgrounds, icons, tokens, Stremio and Simkl, cameras (RTSP), backup and restore, and every setting.	Здесь есть всё: дополнения, фоны, значки, токены, Stremio и Simkl, камеры (RTSP), резервные копии и восстановление, все настройки.
 Everything that plays	Всё, что воспроизводится
 Everything works. Things you turned off stay off: Glassio never turns them back on.	Всё работает. То, что вы выключили, остаётся выключенным: Glassio никогда не включает это обратно.
@@ -1461,6 +1652,7 @@ Following this TV	Следует за этим ТВ
 Following {n}: its setup comes over now	Следует за {n}: его настройки переносятся сейчас
 Follows	Следует за
 Follows another TV	Следует за другим ТВ
+Follows {n}	Следует за {n}
 Font	Шрифт
 Font files on the TV	Файлы шрифтов на телевизоре
 Fonts: Inter (SIL OFL) · Weather: Open-Meteo · This product uses the TMDB API but is not endorsed or certified by TMDB. · Where to watch: JustWatch	Шрифты: Inter (SIL OFL) · Погода: Open-Meteo · Этот продукт использует TMDB API, но не одобрен и не сертифицирован TMDB. · Где смотреть: JustWatch
@@ -1487,15 +1679,18 @@ Free videos from pixabay.com for the same words. Needs your own Pixabay key	Бе
 Free: pexels.com/api → Your API key. The same key brings Pexels' videos to the screensaver. Easier to paste from your phone (Manage from phone)	Бесплатно: pexels.com/api → Your API key. Тот же ключ добавляет видео Pexels в заставку. Проще вставить с телефона (Управление с телефона)
 Free: pixabay.com/api/docs shows your key once you are signed in. The same key brings Pixabay's videos to the screensaver. Easier to paste from your phone (Manage from phone)	Бесплатно: pixabay.com/api/docs показывает ваш ключ после входа. Тот же ключ добавляет видео Pixabay в заставку. Проще вставить с телефона (Управление с телефона)
 Free: unsplash.com/developers → New application → Access Key. Easier to paste from your phone (Manage from phone)	Бесплатно: unsplash.com/developers → New application → Access Key. Проще вставить с телефона (Управление с телефона)
+From	Источник
 From Glassio (GitHub) when it is on this TV, else the newest backup in Download/Glassio. Glassio restarts after	Из Glassio (GitHub), если он есть на этом ТВ, иначе из новейшей резервной копии в Download/Glassio. После этого Glassio перезапускается
 From Home Assistant	Из Home Assistant
 From Home Assistant: the one its automation sends; or one of your cameras here	Из Home Assistant: та, что присылает его автоматизация; или одна из ваших камер здесь
+From Nuvio to Stremio, from Stremio to Nuvio, or from one profile to another, with Nuvio's plugins	Из Nuvio в Stremio, из Stremio в Nuvio или из одного профиля в другой, вместе с плагинами Nuvio
 From the artwork	Из обложки
 From the dock's last row	Из последнего ряда дока
 From your Nuvio account	Из вашего аккаунта Nuvio
+From your Nuvio account ({n}): Nuvio Legacy, the official Nuvio app and forks that sync with it	Из вашего аккаунта Nuvio ({n}): Nuvio Legacy, официальное приложение Nuvio и форки, синхронизирующиеся с ним
 From your Nuvio account ·	Из вашего аккаунта Nuvio ·
 From your phone (QR code)	С телефона (QR-код)
-From {n} ·	Из {n} ·
+From {n}	Из {n}
 Front Door	Входная дверь
 Frosted Glass	Матовое стекло
 Full webhook URL from your Home Assistant	Полный URL вебхука из вашего Home Assistant
@@ -1503,6 +1698,9 @@ Game previews, the weather's sky, a clock's seconds, the music's bars. Only the 
 Games over other apps	Игры поверх других приложений
 GB	ГБ
 Gear	Шестерёнка
+Genre	Жанр
+Genre, year and rating	Жанр, год и рейтинг
+Genre, year and rating: one line at the poster's bottom. Critics' scores: each service's score side by side, with the year at the top	Жанр, год и рейтинг: одна строка внизу постера. Оценки критиков: оценка каждого сервиса рядом, год вверху
 Genres	Жанры
 Genres line	Строка жанров
 Get apps	Получить приложения
@@ -1510,12 +1708,12 @@ Give Glassio a star on GitHub	Поставьте Glassio звезду на GitHu
 Gives pictures	Даёт картинки
 Gives pictures and videos	Даёт картинки и видео
 Gives videos	Даёт видео
-Glass	Стекло
 Glass brightness	Яркость стекла
 Glass detail	Детали стекла
 Glass over the video	Стекло над видео
 Glass refraction	Преломление стекла
 Glass style	Стиль стекла
+Glassio adds a dashboard with this TV's remote to Home Assistant (the sidebar, under the TV's name): a touch pad, and a page of buttons that also works away from home. It needs an administrator's link (the QR linking gives one) and Home Assistant runs Glassio. Now: {n}	Glassio добавляет в Home Assistant панель управления с пультом этого ТВ (в боковом меню, под именем ТВ): сенсорная панель и страница с кнопками, которая работает и вне дома. Нужна связь с правами администратора (её даёт вход по QR-коду) и включённое «Home Assistant управляет Glassio». Сейчас: {n}
 Glassio blur	Размытие Glassio
 Glassio can use ADB	Glassio может использовать ADB
 Glassio checks itself: the Home button service, TV access, music access, the home app, memory, the screen answering; with a fix for each	Glassio проверяет себя: служба кнопки Home, доступ к ТВ, доступ к музыке, приложение главного экрана, память, отклик экрана; для каждого — исправление
@@ -1527,7 +1725,7 @@ Glassio is now the TV screensaver	Теперь Glassio — заставка ТВ
 Glassio is the TV screensaver (ADB)	Glassio — заставка ТВ (ADB)
 Glassio may read the TV's music	Glassio может читать музыку на ТВ
 Glassio opens on its own after the TV turns on. Needs "Display over other apps" for Glassio, in the TV's settings	Glassio сам открывается после включения ТВ. Нужно разрешение «Поверх других приложений» для Glassio в настройках ТВ
-Glassio opens on its own after the TV turns on. The right to do so is given over ADB (TV → TV access (ADB))	Glassio сам открывается после включения ТВ. Право на это даётся через ADB (ТВ → Доступ к ТВ (ADB))
+Glassio opens on its own after the TV turns on. The right to do so is given over ADB (System → TV access (ADB))	Glassio сам открывается после включения ТВ. Право на это даётся через ADB (Система → Доступ к ТВ (ADB))
 Glassio opens when the TV starts	Glassio открывается при включении ТВ
 Glassio's buttons	Кнопки Glassio
 Glassio's home screen, from any app	Главный экран Glassio из любого приложения
@@ -1554,7 +1752,6 @@ Guest room	Гостевая
 Hands and hour marks in place of the digits (its place: Large clock → Analog clock's place)	Стрелки и часовые метки вместо цифр (место: Большие часы → Место стрелочных часов)
 Hands and hour marks with nothing behind them, in place of the digits (the screensaver's is its own switch)	Стрелки и часовые метки без фона, вместо цифр (у заставки свой переключатель)
 Hardware	Оборудование
-HDR and Dolby Vision	HDR и Dolby Vision
 Health	Состояние
 Hear the sounds	Прослушать звуки
 Hello	Здравствуйте
@@ -1581,10 +1778,10 @@ Hold OK asks	Удержание OK спрашивает
 Hold OK on a title asks "Remove?" first	Удержание OK на фильме сначала спрашивает «Удалить?»
 Hold OK on a video you like to lock it (a glass padlock closes); hold OK again to release it	Удерживайте OK на понравившемся видео, чтобы закрепить его (закроется стеклянный замок); ещё раз — чтобы открепить
 Hold OK on Play → Hide this title. Pick one here to show it again	Удерживайте OK на «Смотреть» → Скрыть этот фильм. Выберите здесь, чтобы показать снова
-Hold:	Удержание:
 Hold: nothing	Удержание: ничего
 Hold: set	Удержание: назначить
 Hold: something else	Удержание: другое действие
+Hold: {n}	Удержание: {n}
 Holding Home shows a camera in the corner, over any app: chosen with what Hold Home does	Удержание Home показывает камеру в углу поверх любого приложения: выбирается в действии удержания Home
 Home Assistant answered: {n} devices	Home Assistant ответил: устройств — {n}
 Home Assistant cameras	Камеры Home Assistant
@@ -1657,8 +1854,10 @@ In a Jellyfin app signed in to this server: your profile → Quick Connect, then
 In another app or the screensaver, the background video is let go after a few seconds and taken again on the way back: less memory used on a small TV	В другом приложении или в заставке видео фона освобождается через несколько секунд и загружается снова при возврате: меньше памяти на слабом ТВ
 In Auto or Lite: when moving around is slow for a while, Glassio lowers one performance setting, keeps it only if it helped, and raises it again after days of smoothness. Never a setting you set	В режимах Авто и Лёгкий: если перемещение какое-то время идёт медленно, Glassio понижает одну настройку производительности, оставляет её, только если это помогло, и повышает снова после нескольких дней плавной работы. Никогда не трогает настройки, заданные вами
 In Glassio's music folder. Send mp3, m4a, ogg, flac or wav files from Manage from phone → Background & screensaver → Music	В музыкальной папке Glassio. Отправьте файлы mp3, m4a, ogg, flac или wav из Управление с телефона → Фон и заставка → Музыка
+In Home Assistant	В Home Assistant
 In its own colour	Своим цветом
 In place	На месте
+In place of the title's page. The Nuvio apps pick the source themselves; Stremio opens its page	Вместо страницы фильма. Приложения Nuvio выбирают источник сами; Stremio открывает свою страницу
 In plain words, with what to do. Sends these checks, memory and speed (no names or addresses) to Google	Простыми словами и что делать. Отправляет эти проверки, память и скорость (без имён и адресов) в Google
 In the carousel	В карусели
 In the carousel. The Library's row: Continue Watching in the Library, below	В карусели. Ряд Библиотеки: «Продолжить просмотр» в Библиотеке, ниже
@@ -1688,24 +1887,28 @@ Installed from Google Play	Установлено из Google Play
 Instant	Мгновенно
 Instead of the title's page: the Nuvio app starts it and picks the source by its own settings. A series opens its page	Вместо страницы фильма: приложение Nuvio запускает его и выбирает источник по своим настройкам. Сериал открывает свою страницу
 Intensity	Интенсивность
+Internet speed	Скорость интернета
 IP address	IP-адрес
 Island	Островок
 It goes away on its own after this (Back or holding Home again closes it sooner)	Исчезает само через это время («Назад» или повторное удержание Home закроет раньше)
 It is off: without it no service is found for a title	Выключено: без этого сервис для фильма не находится
 It is the TV's screensaver now	Теперь это заставка ТВ
 It is the TV's screensaver: choose another one first	Это заставка ТВ: сначала выберите другую
+It starts at once, and the app you open titles in picks the source by its own settings (Stremio Origin and the Nuvio apps; Stremio opens its page)	Запускается сразу, а приложение, в котором вы открываете названия, выбирает источник по своим настройкам (Stremio Origin и приложения Nuvio; Stremio открывает страницу)
 It stays below the screen until you go down to it (the dots go down too)	Остаётся под экраном, пока вы не спуститесь к нему (точки тоже опускаются)
+It takes a TMDB key to know a title's own language	Чтобы знать язык оригинала, нужен ключ TMDB
 Its address (http://nas:5005/photos), then a name and password if it asks for them	Его адрес (http://nas:5005/photos), затем имя и пароль, если он их спросит
 Its anon (public) key	Его анонимный (публичный) ключ
 Its catalogs show instead (OK → Show)	Вместо этого показаны его каталоги (OK → Показать)
 Its libraries in the carousel, what you are watching, your favourites, the search, Play	Его библиотеки в карусели, то, что вы смотрите, ваше избранное, поиск, «Смотреть»
 its own	собственный
-Its page in Stremio	Его страница в Stremio
+Its page there	Его страница там
 Its picture	Изображение
 Its pictures as the background	Его картинки как фон
 Its place in the area	Его место в зоне
 Its player with nothing playing	Его плеер, когда ничего не играет
 Its quality, whether it moves on to the next one, and the same video as the screensaver	Его качество, переходит ли оно к следующему и то же видео, что у заставки
+Its ratings, year, length and genre beside its row's name, as in the carousel	Его оценки, год, длительность и жанр рядом с названием ряда, как в карусели
 Its settings	Его настройки
 Its size, camera, how long it shows, its words and chime	Размер, камера, время показа, текст и звонок
 Its TV sign-in page (optional)	Его страница входа на ТВ (необязательно)
@@ -1723,11 +1926,12 @@ Keep Glassio the same on all your TVs: one is the main TV, the others follow it 
 Keep the page on	Держать страницу включённой
 Keep the words searched	Запоминать поисковые запросы
 Keep videos on the TV	Хранить видео на ТВ
-Keeps them the same on every connected account: Nuvio, Trakt and Simkl (Stremio is read). Removing a title removes it everywhere	Делает их одинаковыми во всех подключённых аккаунтах: Nuvio, Trakt и Simkl (Stremio только читается). Удаление фильма удаляет его везде
+Keeps them the same on this profile's accounts: Nuvio, Trakt and Simkl (Stremio is read). A title taken out in Glassio or Nuvio goes from all of them; one you watched stays, even when Trakt or Simkl drops it	Делает их одинаковыми в аккаунтах этого профиля: Nuvio, Trakt и Simkl (Stremio только читается). Фильм, убранный в Glassio или Nuvio, убирается отовсюду; просмотренный остаётся, даже если Trakt или Simkl убирает его из своего списка
 Kick-off, half-time, full-time	Начало, перерыв, конец матча
 Kids' room	Детская
 Kitchen	Кухня
 Language	Язык
+Language of the sound	Язык звука
 Large	Крупный
 Large clock	Большие часы
 Large clock in this colour	Большие часы в этом цвете
@@ -1755,7 +1959,7 @@ Lights	Лампы
 Lights & areas	Лампы и зоны
 Lights back as they were	Лампы возвращены как были
 Lights that follow the screen	Лампы, следующие за экраном
-Lights, switches, the thermostat, blinds, locks, sensors… as widgets (Widget store → Shortcut → Home Assistant device), as a remote button's job, and on the menu's Home page. Now: {n}	Лампы, выключатели, термостат, шторы, замки, датчики… как виджеты (Магазин виджетов → Ярлык → Устройство Home Assistant), как действие кнопки пульта и на странице «Дом» в меню. Сейчас: {n}
+Lights, switches, the thermostat, blinds, locks, sensors… as widgets (Widget store → Home Assistant), as a remote button's job, and on the menu's Home page. Now: {n}	Лампы, выключатели, термостат, шторы, замки, датчики… как виджеты (Магазин виджетов → Home Assistant), как действие кнопки пульта и на странице «Дом» в меню. Сейчас: {n}
 Like a MacBook's notch, instead of floating below the top	Как вырез MacBook, а не парящий под верхним краем
 Like Apple TV	Как в Apple TV
 Like Apple TV: each title shows several of its pictures (needs the TMDB token)	Как в Apple TV: каждый фильм показывает несколько своих картинок (нужен токен TMDB)
@@ -1764,6 +1968,7 @@ Like Philips lights	Как лампы Philips
 Like tvOS: icons stay white, the selected one shows its colours	Как в tvOS: значки остаются белыми, выбранный показывает свои цвета
 Line under the logo, in this order	Строка под логотипом, в этом порядке
 Lines	Линии
+Link	Связать
 Link Home Assistant	Связать Home Assistant
 Linked	Связано
 Liquid glass dots	Точки из жидкого стекла
@@ -1809,6 +2014,9 @@ Match alerts	Оповещения о матчах
 Matches	Матчи
 Maximum	Максимум
 Maximum (original)	Максимум (оригинал)
+Measure	Измерить
+Measured by itself	Измерять самостоятельно
+Measuring…	Измерение…
 Media folder (empty: all)	Папка медиа (пусто: все)
 Memory: Glassio {n} MB (Java {n}, native {n})	Память: Glassio {n} МБ (Java {n}, нативная {n})
 Menu & themes	Меню и темы
@@ -1853,6 +2061,7 @@ Muted	Без звука
 My picture	Моя картинка
 My picture: another picture from the folder every "Change every"	Моя картинка: другая картинка из папки через каждые «Менять каждые»
 My pictures & videos	Мои картинки и видео
+My pictures: your own, sent from your phone (Manage from phone → Background & screensaver), as many at once as you like. Or a network folder, your favourite photos, or a collection	Мои картинки: ваши собственные, отправленные с телефона (Управление с телефона → Фон и заставка), сколько угодно за раз. Или сетевая папка, избранные фото или коллекция
 My videos	Мои видео
 Name	Имя
 Name (empty: none)	Имя (пусто: нет)
@@ -1880,9 +2089,11 @@ New code	Новый код
 New in Glassio {n}: used once, a setting is no longer marked	Новое в Glassio {n}: после первого использования настройка больше не помечается
 New mix	Новая подборка
 New mix every	Новая подборка каждые
+New photo after	Новое фото через
 New PIN	Новый PIN
 New remote code	Новый код пульта
 New settings	Новые настройки
+New there: {n} · there already: {n}	Новых там: {n} · уже есть: {n}
 New titles first	Сначала новинки
 Next arrow	Стрелка вперёд
 Next prayer	Следующий намаз
@@ -1892,6 +2103,7 @@ Next video when one ends	Следующее видео по окончании
 No .ttf or .otf file in Download, Fonts or on a USB drive: send it from the phone page instead	В «Загрузках», Fonts или на USB-накопителе нет файлов .ttf или .otf: отправьте шрифт со страницы телефона
 No add-ons yet	Дополнений пока нет
 No app on this TV has published channels yet. Open YouTube, Netflix… once and come back.	Ни одно приложение на этом ТВ ещё не опубликовало каналы. Откройте YouTube, Netflix… один раз и вернитесь.
+No app on this TV keeps such a list now	Сейчас ни одно приложение на этом телевизоре не ведёт такой список
 No background	Без фона
 No backup on the TV yet (Download/Glassio)	На ТВ пока нет резервной копии (Download/Glassio)
 No bridge found: enter its address below	Мост не найден: введите его адрес ниже
@@ -1910,6 +2122,8 @@ No music files yet: send them from Manage from phone	Музыкальных фа
 No new icons. Folder: {n}	Новых значков нет. Папка: {n}
 No Nuvio app on the TV: Get apps has them	На ТВ нет приложений Nuvio: они есть в «Получить приложения»
 No phone with Home Assistant's app was found	Телефон с приложением Home Assistant не найден
+No pictures of yours on the TV yet: the posters show until you send some	На телевизоре ещё нет ваших картинок: пока вы их не отправите, показываются постеры
+No pictures yet. Copy them to: {n}	Картинок пока нет. Скопируйте их в: {n}
 No plugin is installed. They are separate apps: look for Projectivy wallpaper plugins (Overflight, Daily Photos, Aerial Views…) and install one on this TV	Плагины не установлены. Это отдельные приложения: найдите плагины обоев для Projectivy (Overflight, Daily Photos, Aerial Views…) и установите один на этот ТВ
 No results	Нет результатов
 No rows of its own · OK → Rows from	Нет своих рядов · OK → Ряды из
@@ -1920,6 +2134,7 @@ No streaming service's app on this TV yet	На этом ТВ пока нет п�
 No Stremio app on the TV: Get apps has them	На телевизоре нет приложения Stremio: оно есть в разделе «Получить приложения»
 No TV follows this one now	Сейчас ни один ТВ не следует за этим
 No TV follows this one yet.	Пока ни один ТВ не следует за этим.
+No videos yet. Copy them to: {n}	Видео пока нет. Скопируйте их в: {n}
 No YouTube app or SmartTube on this TV	На этом ТВ нет приложения YouTube или SmartTube
 None (original icons)	Нет (исходные значки)
 none installed	ничего не установлено
@@ -1941,7 +2156,9 @@ Not needed while Glassio is the TV screensaver	Не нужно, пока Glassio
 Not only the selected one: every icon's glass bends the picture at its rim. More work for the TV	Не только выбранный: стекло каждого значка преломляет изображение по краю. Больше нагрузки на ТВ
 Not set (the Hue app shows it: Settings → Bridges)	Не задано (его показывает приложение Hue: Настройки → Мосты)
 Not synced with another TV	Не синхронизируется с другим ТВ
+Not there yet	Пока нет
 Not working	Не работает
+Nothing in progress in it now	Сейчас в нём нет ничего начатого
 Nothing playing: the app's player	Ничего не играет: плеер приложения
 Nothing yet. Glassio only adjusts in Auto or Lite, after moves were slow for a while.	Пока ничего. Glassio подстраивается только в режимах Авто и Лёгкий, после того как перемещение какое-то время было медленным.
 Nothing: apps that were off before stay as they are	Ничего: приложения, которые были выключены раньше, остаются как есть
@@ -1956,7 +2173,7 @@ Nuvio and Stremio first	Сначала Nuvio и Stremio
 Nuvio and Stremio keep the carousel (no rows, no music player), and a locked app's channels never show. An app's rows: press OK on it to switch them off, hide one of them or change their order.	Nuvio и Stremio сохраняют карусель (без рядов и музыкального плеера), а каналы заблокированного приложения не показываются. Ряды приложения: нажмите на нём OK, чтобы выключить их, скрыть один или изменить порядок.
 Nuvio email	Почта Nuvio
 Nuvio Legacy's title, play / pause and position, as it happens (event glassio_nuvio): Home Assistant no longer needs to ask the TV over ADB	Название, пуск / пауза и позиция в Nuvio Legacy в реальном времени (событие glassio_nuvio): Home Assistant больше не нужно опрашивать ТВ через ADB
-Nuvio Legacy, your Nuvio account, Trakt, Stremio, Simkl and Jellyfin: which of them fill Continue Watching	Nuvio Legacy, ваш аккаунт Nuvio, Trakt, Stremio, Simkl и Jellyfin: какие из них наполняют «Продолжить просмотр»
+Nuvio Legacy, your Nuvio account, Trakt, Stremio, Simkl, Jellyfin, and the apps on this TV: which of them fill Continue Watching	Nuvio Legacy, ваш аккаунт Nuvio, Trakt, Stremio, Simkl, Jellyfin и приложения на этом телевизоре: какие из них наполняют «Продолжить просмотр»
 Nuvio password	Пароль Nuvio
 Nuvio plays at once	Nuvio сразу воспроизводит
 Nuvio server	Сервер Nuvio
@@ -1984,6 +2201,7 @@ OK picks an app up, ◀ ▶ moves it, OK puts it down. Hold OK (or Menu) for its
 OK: choose	OK: выбрать
 OK: Put it back	OK: вернуть
 On	Вкл.
+On a soft copy of themselves. Off: they fill the screen and lose their top and bottom	На размытой копии самих себя. Выкл.: они заполняют экран, верх и низ обрезаются
 On or off, and the country the TV is seen from (asked of Cloudflare while the menu is open)	Включён или нет, и страна, из которой виден телевизор (запрашивается у Cloudflare, пока открыто меню)
 On pictures and photos with open sky (yours too): what stands in front (a mountain, a tower, a tree) covers the lower part of the large clock. Worked out on the TV, once per photo (a 33 MB model is downloaded the first time)	На картинках и фото с открытым небом (и ваших): то, что стоит впереди (гора, башня, дерево), закрывает нижнюю часть больших часов. Вычисляется на ТВ, один раз для каждого фото (в первый раз загружается модель 33 МБ)
 On screen	На экране
@@ -2007,7 +2225,8 @@ On: it starts in every app when the TV is idle, not only on the home screen	Вк
 On: its rows. Off: its player (also with nothing playing)	Вкл.: его ряды. Выкл.: его плеер (и когда ничего не играет)
 On: only requests with X-Glassio-Token: {n}	Вкл.: только запросы с X-Glassio-Token: {n}
 On: the exact open apps, while USB debugging is on. Off, or with USB debugging off: the apps used lately, no ADB needed	Вкл.: точный список открытых приложений, пока включена отладка по USB. Выкл. или при выключенной отладке: недавно использованные приложения, ADB не нужен
-On: the next video when each ends, fading through black like the screensaver (the order: Screensaver · Videos → Shuffle). Off: the same video on a loop	Вкл.: следующее видео по окончании каждого, через затемнение, как в заставке (порядок: Заставка · Видео → Вперемешку). Выкл.: одно и то же видео по кругу
+On: the next video when each ends, fading through black like the screensaver (the order: Videos → Shuffle). Off: the same video on a loop	Вкл.: следующее видео по окончании каждого, через затемнение, как в заставке (порядок: Видео → Вперемешку). Выкл.: одно и то же видео по кругу
+Once a week, while nothing plays and nobody is at the remote; never on a metered network	Раз в неделю, когда ничего не играет и пультом никто не пользуется; никогда в сети с лимитом трафика
 One by one, top left (like Netflix)	По одному, вверху слева (как в Netflix)
 One colour	Один цвет
 One colour for the look: through all the glass (dock, icons, menus, island, panels), and the floating icons' plain plates. From the list, or the colour of the picture, video or title behind	Один цвет для всего вида: во всём стекле (док, значки, меню, островок, панели) и на простых подложках парящих значков. Из списка или цвет картинки, видео или фильма позади
@@ -2039,6 +2258,7 @@ Only the services whose app is on this TV	Только сервисы, прил�
 Only the song's name, artist and length are sent, and only to the sources that are on.	Отправляются только название, исполнитель и длительность песни, и только включённым источникам.
 Only the trailer stays: the top bar, the island, the title and its buttons, the dots, the dock and the small widgets step aside, with any size. An arrow brings them back. Off: everything stays, also with Cinematic and Original	Остаётся только трейлер: верхняя панель, островок, название с кнопками, точки, док и маленькие виджеты уходят при любом размере. Стрелка возвращает их. Выкл.: всё остаётся, также с «Кино» и «Оригинал»
 Only titles that a service's app on this TV has. Titles that are on none of them are left out, also when Nuvio or Stremio could open them	Только то, что есть в приложении сервиса на этом ТВ. Фильмы, которых нет ни в одном, пропускаются, даже если их мог бы открыть Nuvio или Stremio
+Only what the other place doesn't have is added. Nothing there is changed or taken out	Добавляется только то, чего нет в другом месте. Там ничего не меняется и не удаляется
 Only when selected	Только при выборе
 Open app	Открыть приложение
 Open Glassio when the TV starts	Открывать Glassio при включении ТВ
@@ -2063,9 +2283,9 @@ Order of the list	Порядок списка
 Original	Оригинал
 Original (whole picture)	Оригинал (вся картинка)
 Other accounts	Другие аккаунты
-Other apps (YouTube, Netflix, Apple TV…) keep their Continue Watching private on Google TV; only the system launcher may read it.	Другие приложения (YouTube, Netflix, Apple TV…) хранят свой список «Продолжить просмотр» закрытым на Google TV; читать его может только системный лаунчер.
 Other TVs & backups	Другие ТВ и копии
 Over a plugin's picture: Play, the Library, the trailer, its settings and the next picture, as the carousel's buttons	Поверх картинки плагина: «Смотреть», библиотека, трейлер, его настройки и следующая картинка — как кнопки карусели
+Over each poster's picture: badges (4K, Dolby Vision), the year, the genre, the rating or the critics' scores, each on or off by itself	Поверх каждого постера: значки (4K, Dolby Vision), год, жанр, рейтинг или оценки критиков — каждое включается отдельно
 Over other apps	Поверх других приложений
 Over the background	Поверх фона
 Page background	Фон страницы
@@ -2085,7 +2305,6 @@ Philips Hue lights in the colours of what's on screen: the backdrop, the poster 
 Philips Hue lights in the colours of what's on screen: the backdrop, the poster or the logo, videos, the music's artwork	Лампы Philips Hue в цветах происходящего на экране: фон, постер или логотип, видео, обложка музыки
 Photo	Фото
 Photo {n}	Фото {n}
-Photos	Фото
 Photos (4K)	Фото (4K)
 Photos come from these folders (Background becomes Photos)	Фото берутся из этих папок (Фон становится «Фото»)
 Photos come from this plugin (Background becomes Photos)	Фото берутся из этого плагина (фон становится «Фото»)
@@ -2117,6 +2336,7 @@ Plates	Подложки
 Platform rows	Ряды сервисов
 Play + Next	Смотреть + Далее
 Play + Next: like Apple TV, Right or OK on the round button shows the next title, Left on Play the previous one	Смотреть + Далее: как в Apple TV, Вправо или OK на круглой кнопке показывает следующий фильм, Влево на «Смотреть» — предыдущий
+Play and sources	Воспроизведение и источники
 Play my videos	Воспроизводить мои видео
 Play one video only	Воспроизводить только одно видео
 Play only	Только «Смотреть»
@@ -2124,6 +2344,7 @@ Play opens Jellyfin	«Смотреть» открывает Jellyfin
 Play opens the app	Смотреть открывает приложение
 Play opens the streaming app	Смотреть открывает стриминговое приложение
 Play or stop the trailer, and its size, starting by itself and subtitles	Запуск и остановка трейлера, его размер, автозапуск и субтитры
+Play starts it at once	Воспроизведение начинается сразу
 Play trailers by themselves	Запускать трейлеры сами
 Player in the menu	Плеер в меню
 Player size	Размер плеера
@@ -2131,8 +2352,7 @@ Playlist	Плейлист
 Plays	Показывает
 Plays just the videos you locked (when there are some). Also in the menu's Screensaver page	Воспроизводит только закреплённые видео (если они есть). Также на странице «Заставка» в меню
 Plays just your favourite photos (Photos from → Favourite photos)	Показывает только ваши избранные фото (Фото из → Избранные фото)
-Plays the first that fits	Воспроизводит первый подходящий
-PlayStation gift card (PSN, USA)	Подарочная карта PlayStation (PSN, США)
+Plugin	Плагин
 Pointer selects	Указатель выбирает
 Pop-up look	Вид окна
 Pop-up token (optional)	Токен окна (необязательно)
@@ -2174,6 +2394,7 @@ Rating	Рейтинг
 Rating, year, platform	Рейтинг, год, сервис
 Rating, year, where it streams and genres, as on the carousel	Рейтинг, год, где идёт и жанры, как в карусели
 Read alerts aloud	Читать оповещения вслух
+Reading the add-ons…	Чтение дополнений…
 Reading the bridge…	Читаем данные моста…
 Reading the TV's apps…	Чтение приложений ТВ…
 Reading what you watch in Nuvio Legacy	Читаем, что вы смотрите в Nuvio Legacy
@@ -2220,7 +2441,7 @@ Row in the menu	Строка в меню
 Row size	Размер ряда
 Rows	Ряды
 Rows above the dock	Ряды над доком
-Rows from:	Ряды из:
+Rows from: {n}	Ряды из: {n}
 Rows one above the other, or one row in the middle that ▲ / ▼ switch	Ряды друг над другом или один ряд посередине, который переключают ▲ / ▼
 Rows per platform	Рядов на сервис
 rtsp://user:password@ip:554/… , an HLS (.m3u8) or video link	rtsp://user:password@ip:554/… , HLS (.m3u8) или ссылка на видео
@@ -2230,9 +2451,10 @@ Runtime or seasons	Длительность или сезоны
 Same colours everywhere	Одни цвета везде
 Same video as the screensaver	То же видео, что в заставке
 Saved. Allow TV access (ADB) so the TV lets Glassio open	Сохранено. Разрешите доступ к ТВ (ADB), чтобы ТВ позволил Glassio открываться
-Saved:	Сохранено:
+Saved: {n}	Сохранено: {n}
 Scan a code with your phone and sign in to Home Assistant: no address or token to type. The TV finds Home Assistant on your network by itself	Отсканируйте код телефоном и войдите в Home Assistant: вводить адрес и токен не нужно. ТВ сам найдёт Home Assistant в вашей сети
 Scan a QR code with your phone and approve	Отсканируйте QR-код телефоном и подтвердите
+Scan a QR code with your phone and approve (first its app id, from the phone)	Отсканируйте QR-код телефоном и подтвердите (сначала его id приложения, с телефона)
 Scan a QR code with your phone and approve (signed in to Stremio there)	Отсканируйте QR-код телефоном и подтвердите (там должен быть выполнен вход в Stremio)
 Scan a QR code with your phone and approve, like signing in to Nuvio on a TV	Отсканируйте QR-код телефоном и подтвердите, как при входе в Nuvio на ТВ
 Scan a QR code with your phone and enter a short code	Отсканируйте QR-код телефоном и введите короткий код
@@ -2244,8 +2466,10 @@ Scan the code, paste Nuvio manifest links and your TMDB token	Отсканиру
 Scan with your phone and approve on nuvio.tv. This closes by itself once you approve.	Отсканируйте телефоном и подтвердите на nuvio.tv. Окно закроется само после подтверждения.
 Scan with your phone and press Upload a picture. This closes by itself when it arrives.	Отсканируйте телефоном и нажмите «Загрузить картинку». Окно закроется само, когда она придёт.
 Scan, then paste the Client ID from simkl.com/settings/developer under Accounts. Sign-in follows here.	Отсканируйте, затем вставьте Client ID с simkl.com/settings/developer в разделе Accounts. Вход продолжится здесь.
+Scores at the bottom: the first three of these that a title has	Оценки внизу: первые три из этих, которые есть у названия
 Screen edges	Края экрана
 Screensaver	Заставка
+Screensaver photos	Фото заставки
 Screensaver · Also on it	Заставка · Также на ней
 Screensaver · When	Заставка · Когда
 Screensaver's quality	Качество заставки
@@ -2256,7 +2480,6 @@ Search in the menu	Поиск в меню
 Searches your network (ONVIF: Hikvision, Dahua, Reolink, Tapo, Amcrest, Axis…)	Ищет в вашей сети (ONVIF: Hikvision, Dahua, Reolink, Tapo, Amcrest, Axis…)
 Second picture	Вторая картинка
 Seconds before the next title	Секунд до следующего фильма
-See-through	Сквозное
 Select all catalogs	Выбрать все каталоги
 Select none	Снять выбор
 Selected icon	Выбранный значок
@@ -2302,6 +2525,8 @@ Show Continue Watching	Показывать «Продолжить просмо�
 Show date	Показывать дату
 Show it now	Показать сейчас
 Show phone apps too	Показывать и приложения для телефона
+Show photos from	Показывать фото из
+Show the badges	Показывать значки
 Show them only when the carousel is selected	Показывать только при выборе карусели
 Show this app's channels	Показывать каналы этого приложения
 Show:	Показывать:
@@ -2331,13 +2556,16 @@ Sign a Nuvio app in	Войти в приложение Nuvio
 Sign a Stremio app in	Войти в приложение Stremio
 Sign in first	Сначала войдите
 Sign in to Nuvio first (Accounts & profiles)	Сначала войдите в Nuvio (Аккаунты и профили)
-Sign in to Nuvio first (Connections)	Сначала войдите в Nuvio (Подключения)
 Sign in with a password	Войти с паролем
 Sign in with email	Войти по почте
 Sign out	Выйти
 Sign out of {n}?	Выйти из {n}?
 Sign-ins in backups	Входы в резервных копиях
 Signed in	Вход выполнен
+Signed in as {n}	Вход выполнен: {n}
+Signed in as {n}. What you pause in any app that uses Trakt (official Nuvio, Nuvio Arc, Re-Shaped, Stremio…)	Вход выполнен: {n}. Что вы ставите на паузу в любом приложении с Trakt (официальный Nuvio, Nuvio Arc, Re-Shaped, Stremio…)
+Signed in as {n}: Library, add-ons and saving use it	Вход выполнен: {n}. Этот аккаунт используют Библиотека, дополнения и сохранение
+Signed in: Library, add-ons and saving use it	Вход выполнен: этот аккаунт используют Библиотека, дополнения и сохранение
 Signed out of Jellyfin	Выход из Jellyfin выполнен
 Signed out of Nuvio	Выход из Nuvio выполнен
 Signed out of Simkl	Выход из Simkl выполнен
@@ -2347,7 +2575,6 @@ Simkl account	Аккаунт Simkl
 Simkl connected	Simkl подключён
 Simkl plan to watch	Simkl: Буду смотреть
 Simkl: add its app id	Simkl: добавьте id приложения
-Size	Размер
 Sleep timer	Таймер сна
 Slide	Сдвиг
 Slide animation	Анимация слайдов
@@ -2357,6 +2584,7 @@ Slides	Слайды
 Slides at the start	Слайды при запуске
 Slides change on their own	Слайды меняются сами
 Slides loaded before you get to them	Слайды загружаются заранее
+Slow zoom	Медленное приближение
 Small at the top left, two at most · OK pins or unpins	Маленькие слева вверху, не больше двух · OK закрепляет или открепляет
 Small cards above the dock over your own background	Маленькие карточки над доком поверх собственного фона
 Small widgets pinned at the top left of the home screen (two at most): the clock, stocks, a game's score…	Маленькие виджеты, закреплённые слева вверху главного экрана (не больше двух): часы, акции, счёт игры…
@@ -2377,14 +2605,14 @@ Sound	Звук
 Sound follows the selection	Звук следует за выбором
 Sound, size, logo, details and synopsis of the trailer screensaver	Звук, размер, логотип, сведения и описание заставки с трейлерами
 SoundCloud's songs under the titles, and Spotify's own search with the words in it	Песни SoundCloud под фильмами и собственный поиск Spotify по введённым словам
-Sources	Источники
+Sources dubbed into another one come after the others	Источники, дублированные на другой язык, идут после остальных
 Sources without a direct address (marked P2P). Stremio plays them only where its streaming server runs; on most TVs they don't start	Источники без прямого адреса (помечены P2P). Stremio воспроизводит их только там, где работает его сервер потоковой передачи; на большинстве ТВ они не запускаются
-Space	Отступ
+Space	Космос
+Space bar	Пробел
 Space between posters	Отступ между постерами
 Space for saved videos	Место для сохранённых видео
 Spaced by size like Apple's widgets, digits of one width (a clock or a score never shifts); or as before	Интервал по размеру, как в виджетах Apple, цифры одной ширины (часы и счёт не сдвигаются); или как раньше
 Speed	Скорость
-Square	Квадрат
 Square, round, a wider rectangle, or the icon alone with nothing behind it	Квадрат, круг, более широкий прямоугольник или один значок без фона
 Stable	Стабильная
 Stable: only finished releases	Стабильная: только готовые релизы
@@ -2401,7 +2629,6 @@ Stop every TV following this one	Остановить все ТВ, следую�
 Stop every TV following this one?	Остановить все ТВ, следующие за этим?
 Stop following	Перестать следовать
 Stops the app on screen and comes back to Glassio. Needs TV access (ADB)	Останавливает приложение на экране и возвращает в Glassio. Нужен доступ к ТВ (ADB)
-Straight from the packs' own pages (GitHub, F-Droid)	Прямо со страниц самих наборов (GitHub, F-Droid)
 Streaming services	Стриминговые сервисы
 Stremio account	Аккаунт Stremio
 Stremio connected	Stremio подключён
@@ -2409,7 +2636,6 @@ Stremio email	Почта Stremio
 Stremio for a film	Stremio для фильма
 Stremio or Stremio Origin, with this account: open its sign-in page, Glassio approves its code (TV access). The app gets a session of its own	Stremio или Stremio Origin с этим аккаунтом: откройте страницу входа, Glassio подтвердит код (доступ к ТВ). Приложение получает собственный сеанс
 Stremio password	Пароль Stremio
-Stremio takes one exact source from Glassio: your add-ons' sources are listed here by the rules below, or the first that fits plays at once. A series opens its page in Stremio	Stremio получает от Glassio один точный источник: источники ваших дополнений перечисляются здесь по правилам ниже, или сразу воспроизводится первый подходящий. Сериал открывает свою страницу в Stremio
 Stremio's sources	Источники Stremio
 Strength	Сила
 Style	Стиль
@@ -2417,6 +2643,7 @@ Style and position	Стиль и положение
 Subject	Тема
 Subtitles	Субтитры
 Subtle	Едва заметно
+Suited to this TV	Подходит этому телевизору
 Supporters	Поддержавшие
 Surprise me	Удиви меня
 Switch between title backdrops, your picture, your video and the screensaver	Переключение между фонами фильмов, вашей картинкой, вашим видео и заставкой
@@ -2457,6 +2684,9 @@ The + button also adds the title on Trakt	Кнопка + также добавл
 The + button also adds the title to Simkl's Plan to watch	Кнопка + также добавляет фильм в «Буду смотреть» Simkl
 The + button also saves the title to your Nuvio account (Legacy, official Nuvio and forks see it)	Кнопка + также сохраняет фильм в ваш аккаунт Nuvio (его видят Legacy, официальный Nuvio и форки)
 The accessibility service is on	Служба специальных возможностей включена
+The add-ons couldn't be read	Не удалось прочитать дополнения
+The add-ons on your Nuvio account ({n}) too. One that's already here isn't added twice	Дополнения из вашего аккаунта Nuvio ({n}) тоже. Уже имеющееся не добавляется повторно
+The add-ons' own order	Порядок самих дополнений
 The address must start with http	Адрес должен начинаться с http
 The address the Hue app shows	Адрес, который показывает приложение Hue
 The age rating, runtime, cast and services need the TMDB key (Catalogs & add-ons)	Для возрастного рейтинга, длительности, актёров и сервисов нужен ключ TMDB (Каталоги и дополнения)
@@ -2465,6 +2695,7 @@ The app's name over the rows: white, or in its icon's colour	Название п
 The Apple TV-style menu at the settings button	Меню в стиле Apple TV у кнопки настроек
 The Apps folder	Папка приложений
 The arrow at the end of the buttons	Стрелка в конце кнопок
+The best picture	Лучшая картинка
 The board is full: remove one or make one smaller	Панель заполнена: уберите один или уменьшите какой-нибудь
 The board is the home screen itself, always: Back stays on it, ⚙ on it opens Settings, apps open from an Apps widget or the board's ⌂	Панель всегда сама является главным экраном: «Назад» остаётся на ней, ⚙ на ней открывает Настройки, приложения открываются из виджета «Приложения» или по ⌂ на панели
 The board on OK	Панель по OK
@@ -2502,6 +2733,7 @@ The Jellyfin app isn't on this TV: install it (Google Play: Jellyfin for Android
 The large clock and its date over your own background take the colour	Большие часы и их дата поверх собственного фона берут этот цвет
 The large glass clock in the middle of the screensaver (its look: the Large clock page, above)	Большие стеклянные часы в центре заставки (их вид: страница «Большие часы» выше)
 The Library	Библиотека
+The light stream	Лёгкое
 The lights follow its videos	Лампы следуют за его видео
 The lights that follow the screen, the part of it each one follows and how it takes its colour	Лампы, следующие за экраном, часть экрана для каждой и способ получения цвета
 The line before each one	Строка перед каждым
@@ -2510,6 +2742,7 @@ The link must start with http	Ссылка должна начинаться с 
 The live camera in the menu is with the cameras	Живая камера в меню находится среди камер
 The long token starting eyJ… (not the 32-character API Key). Easier from the phone page	Длинный токен, начинающийся с eyJ… (не 32-значный API Key). Проще со страницы на телефоне
 The main actors under the synopsis, on one line (needs the TMDB key)	Главные актёры под описанием, в одну строку (нужен ключ TMDB)
+the main TV	главного ТВ
 The main TV: the TVs that follow it take its setup	Главный ТВ: следующие за ним ТВ берут его настройки
 The menu	Меню
 The menu, the dock and the icons with square corners	Меню, док и значки с квадратными углами
@@ -2563,9 +2796,12 @@ The services whose app is on this TV, the ones you choose, or none	Сервис�
 The shuffle button of the player, the island and the menu has a second press: the song playing starts again each time it ends. Off → shuffle → this song again → off. An app that takes no repeat from outside is sent back to the song's start a second before its end	У кнопки перемешивания в плеере, на островке и в меню есть второе нажатие: играющая песня начинается заново каждый раз, когда заканчивается. Выкл. → перемешивание → эта песня снова → выкл. Приложению, не принимающему повтор извне, команда возвращает песню к началу за секунду до конца
 The small player in the menu is with the music	Маленький плеер в меню находится в настройках музыки
 The song's artwork	Обложка песни
+The speed couldn't be measured	Не удалось измерить скорость
 The text under that line	Текст под этой строкой
 The title's logo	Логотип фильма
 The title's logo (or its name)	Логотип фильма (или его название)
+The title's own	Язык оригинала
+The title's page in the app you open titles in	Страница фильма в приложении, в котором вы их открываете
 The title's poster	Постер фильма
 The title's rating, the number alone, faint, beside the year and Film / Series	Рейтинг фильма, только число, приглушённо, рядом с годом и «Фильм / Сериал»
 The titles and their progress from Nuvio only, even with Trakt, Simkl and Stremio syncing too (their progress for the same title could be older or off)	Фильмы и их прогресс только из Nuvio, даже если синхронизируются Trakt, Simkl и Stremio (их прогресс по тому же фильму может быть старее или неточным)
@@ -2575,8 +2811,8 @@ The TV goes to sleep after this long, whatever is on screen (a note shows a minu
 The TV has no network address	У ТВ нет сетевого адреса
 The TV is not on a network	ТВ не подключён к сети
 The TV is not on a network, so the phone page can't start.	ТВ не подключён к сети, поэтому страница для телефона не запустится.
-The TV refused:	ТВ отклонил:
-The TV screensaver now starts after	Заставка ТВ теперь запускается через
+The TV refused: {n}	ТВ отклонил: {n}
+The TV screensaver now starts after {n}	Заставка ТВ теперь запускается через {n}
 The TV's app	Приложение ТВ
 The TV's Bluetooth: remotes, headphones, speakers and controllers	Bluetooth ТВ: пульты, наушники, колонки и контроллеры
 The TV's HDMI inputs and the devices plugged into them (found by themselves, by name over HDMI-CEC)	Входы HDMI ТВ и подключённые к ним устройства (находятся сами, по имени через HDMI-CEC)
@@ -2612,15 +2848,19 @@ Themes	Темы
 Then hidden until you go up to them	Затем скрыты, пока вы не поднимитесь к ним
 Then it goes away by itself	Затем исчезает само
 Then it goes away on its own (Back closes it sooner)	Затем исчезает само («Назад» закроет раньше)
+They couldn't be added	Не удалось добавить
 They need a new code to follow it again	Им нужен новый код, чтобы снова следовать за ним
 This add-on has no catalogs for the carousel	У этого дополнения нет каталогов для карусели
 This build has no Trakt app id.	В этой сборке нет id приложения Trakt.
 This closes by itself once you approve.	Окно закроется само после подтверждения.
 This is the main TV now. Add a TV shows the code for the other one	Теперь это главный ТВ. «Добавить ТВ» покажет код для другого
+This needs two places: sign in to both Nuvio and Stremio (Accounts & profiles), or have more than one profile in Nuvio	Для этого нужно два места: войдите и в Nuvio, и в Stremio (Аккаунты и профили) или заведите в Nuvio больше одного профиля
 This PIN is the one in Nuvio: change it in the Nuvio app	Это PIN из Nuvio: измените его в приложении Nuvio
 This profile has a PIN in Nuvio: Glassio asks for the same one, and Nuvio checks it. It is changed in the Nuvio app	У этого профиля есть PIN в Nuvio: Glassio запрашивает тот же, а проверяет его Nuvio. Он меняется в приложении Nuvio
 This screen is not available on this device	Этот экран недоступен на этом устройстве
 This TV	Этот ТВ
+This TV and its internet	Этот телевизор и его интернет
+This TV as a device in Home Assistant, nothing to install there: sensors for what it shows (home, the app, the screensaver), what plays and whether it plays, and notify.mobile_app_… to send it a card. Now: {n}	Этот ТВ как устройство в Home Assistant, устанавливать там ничего не нужно: датчики того, что он показывает (главный экран, приложение, заставка), что играет и играет ли, и notify.mobile_app_…, чтобы отправить на него карточку. Сейчас: {n}
 This TV has no Usage access screen: Recent apps still works without it	На этом ТВ нет экрана «Доступ к данным об использовании»: недавние приложения работают и без него
 This TV in Home Assistant	Этот ТВ в Home Assistant
 This TV no longer follows {n}	Этот ТВ больше не следует за {n}
@@ -2641,6 +2881,7 @@ Titles under posters	Названия под постерами
 TMDB rating	Рейтинг TMDB
 TMDB token	Токен TMDB
 TMDB's score	Оценка TMDB
+To	Куда
 To see which light this is	Чтобы увидеть, какая это лампа
 To try things out: the TVs that follow keep how this TV was when you paused, and get everything changed meanwhile when you turn it off	Для проб: следующие ТВ сохраняют состояние этого ТВ на момент паузы и получают все изменения за это время, когда вы выключите паузу
 Together, before the names	Вместе, перед названиями
@@ -2663,6 +2904,7 @@ Trakt's score beside it	Оценка Trakt рядом
 Transition speed	Скорость переходов
 Translate into	Перевести на
 Translate the lyrics	Переводить тексты песен
+Try again	Повторить
 Try it	Попробовать
 Turn back on what Glassio turned off	Включить обратно то, что выключил Glassio
 Turn off the TV's apps that only send reports, show ads or install other apps. Nothing is removed: a switch turns each back on	Отключите приложения ТВ, которые только отправляют отчёты, показывают рекламу или устанавливают другие приложения. Ничего не удаляется: переключатель включает каждое обратно
@@ -2702,6 +2944,7 @@ Upcoming titles and next episodes (needs the TMDB key)	Скорые премье
 Update to	Обновить до
 Updates	Обновления
 Updates come from Google Play.	Обновления приходят из Google Play.
+Upright photos whole	Вертикальные фото целиком
 Usage access for Recent apps	Доступ к данным об использовании для недавних приложений
 USB debugging is on	Отладка по USB включена
 Use a theme code	Использовать код темы
@@ -2731,6 +2974,7 @@ Wallpaper plugins made for Projectivy Launcher work here too: install one (its A
 Watched badge	Значок «Просмотрено»
 Weather city	Город для погоды
 WebDAV · with a name and password	WebDAV · с именем и паролем
+What comes first	Что идёт первым
 What each service has differs by country	Содержимое каждого сервиса зависит от страны
 What each service has differs by country: it sets these rows too	Содержимое каждого сервиса зависит от страны: это задаёт и эти ряды
 What each service has differs by country: platform names, title links, platform rows	Содержимое каждого сервиса зависит от страны: названия сервисов, ссылки на фильмы, ряды сервисов
@@ -2740,9 +2984,12 @@ What happened, and what you did just before	Что произошло и что 
 What holding the Home button does, in any app	Что делает удержание кнопки Home в любом приложении
 What is searched	Что ищется
 What it shows	Что она показывает
+What its screen can't show or its internet can't carry comes last. It plays: {n}	То, чего экран не покажет или интернет не потянет, идёт последним. Телевизор воспроизводит: {n}
 What its videos show: aerial, ocean, forest, city…	Что показывают его видео: с воздуха, океан, лес, город…
 What Jellyfin brings	Что даёт Jellyfin
 What moves in the widgets for nothing: only the selected one, or none (Performance and Lite: only the selected one)	Что движется в виджетах без дела: только выбранный или ничего (Производительность и Лёгкий: только выбранный)
+What Play does	Что делает кнопка воспроизведения
+What Play does, your internet's speed, and which source is the best one for this TV	Что делает кнопка воспроизведения, скорость интернета и какой источник лучший для этого телевизора
 What plays	Что воспроизводится
 What plays, on your phone	Что воспроизводится — на телефоне
 What shows over the screensaver's videos: style, clock, date, weather, place, size	Что показывается поверх видео заставки: стиль, часы, дата, погода, место, размер
@@ -2750,6 +2997,8 @@ What stands over the picture and where: style, position, the line under the logo
 What the icons are until selected: white (dark on a light plate), black, or the look's colour	Какими значки остаются до выбора: белыми (тёмными на светлой подложке), чёрными или в цвете вида
 What the lights take their colours from	Откуда лампы берут цвета
 What the menu shows: the clock, the weather, the Library, themes, the profile, the background and more	Что показывает меню: часы, погоду, Библиотеку, темы, профиль, фон и другое
+What they say, in this order	Что они показывают, в этом порядке
+What this TV takes from {n}	Что этот ТВ берёт с {n}
 What went wrong?	Что пошло не так?
 What Wikimedia, Unsplash, Pexels and Pixabay photos show	Что показывают фото Wikimedia, Unsplash, Pexels и Pixabay
 What you are watching on the server (titles it knows by IMDb number)	Что вы смотрите на сервере (фильмы и сериалы, известные ему по номеру IMDb)
@@ -2770,6 +3019,7 @@ Where	Где
 Where and what, at the bottom of the camera	Где и что, внизу камеры
 Where it came from	Откуда это
 Where it comes from	Откуда это берётся
+Where its photos come from, how long each stays, and how upright ones are shown	Откуда берутся фото, сколько показывается каждое и как показываются вертикальные
 Where the logo and its text go. Rotating puts each title in a different place	Где находятся логотип и его текст. «По очереди» ставит каждый фильм в новое место
 Where the photo or video was taken and who took it	Где снято фото или видео и кто автор
 Where the photos come from, how often they change, and your favourite photos	Откуда берутся фото, как часто они меняются и ваши избранные фото
@@ -2781,12 +3031,14 @@ Which catalogs the carousel takes its titles from	Из каких каталог
 Which devices	Какие устройства
 Which devices the menu's Home page shows	Какие устройства показывает страница «Дом» в меню
 Which inputs show on the Inputs icon's page, and their order	Какие входы показываются на странице значка входов и их порядок
+Which one is the best, and which are left out	Какой лучший и какие не учитываются
 Which ones, in this order (up to nine). None chosen = all	Какие именно, в этом порядке (до девяти). Ничего не выбрано = все
 Which phones	Какие телефоны
 Which picture each title uses	Какую картинку использует каждый фильм
 While a song plays, the carousel's place becomes the player (artwork, song, buttons). ■ stops the music. With your own picture, photos, video or the screensaver's videos as the background, the island shows instead	Пока играет песня, на месте карусели появляется плеер (обложка, песня, кнопки). ■ останавливает музыку. Если фон — ваша картинка, фото, видео или видео заставки, вместо этого показывается островок
 While an app that has channels is selected in the dock (YouTube, Netflix, Shahid, Prime Video, Apple TV, Spotify…), its rows (Continue watching, New…) take the carousel's place. ▲ goes into them, ▼ back to the app	Пока в доке выбрано приложение с каналами (YouTube, Netflix, Shahid, Prime Video, Apple TV, Spotify…), его ряды (Продолжить просмотр, Новое…) занимают место карусели. ▲ входит в них, ▼ возвращает к приложению
 While it plays: ◀ ▶ change the video, OK shows or hides this info, any other key ends it.	Во время показа: ◀ ▶ меняют видео, OK показывает или скрывает эту информацию, любая другая кнопка завершает.
+While it plays: ◀ ▶ the photo before or the next, OK shows or hides the clock and the words, hold OK makes the photo a favourite.	Во время показа: ◀ ▶ предыдущее или следующее фото, OK показывает или скрывает часы и надписи, удержание OK добавляет фото в избранное.
 While music plays, a small island at the top of the screensaver (like the iPhone's). ▲ opens it with its buttons, ▼ closes it	Пока играет музыка, вверху заставки небольшой островок (как на iPhone). ▲ открывает его с кнопками, ▼ закрывает
 While nothing is typed in the search, this code is there too	Пока в поиск ничего не введено, этот код тоже показывается там
 White logo	Белый логотип
@@ -2822,6 +3074,7 @@ Write	Написать
 Write a few more words, so the problem can be found	Напишите ещё несколько слов, чтобы можно было найти проблему
 Writing size	Размер текста
 Year	Год
+your account	ваш аккаунт
 Your add-ons	Ваши дополнения
 Your add-ons and the catalogs chosen from them	Ваши дополнения и выбранные из них каталоги
 Your background	Ваш фон
@@ -2858,15 +3111,23 @@ YouTube playlist	Плейлист YouTube
 YouTube songs by name	Песни YouTube по названию
 YouTube video	Видео YouTube
 Zone	Зона
+{n} added to {n}	Добавлено {n} в {n}
+{n} blinks	Мигает: {n}
 {n} GB	{n} ГБ
+{n} installed: choose it under Icon pack	{n}: установлено, выберите его в «Набор значков»
+{n} is on the TV from Google Play	{n} установлен на ТВ из Google Play
+{n} is on the TV now	{n} теперь на ТВ
 {n} MB	{n} МБ
 {n} MB used	Занято {n} МБ
+{n} Mbit/s	{n} Мбит/с
+{n} on {n}	{n} на {n}
+{n} opens…	{n} открывает…
+{n} titles in its own Continue watching. OK on one goes on in the app	Названий в его собственном списке «Продолжить просмотр»: {n}. OK на одном из них продолжает в приложении
+{n} turns off…	{n} выключает…
+{n} used	Занято {n}
 {n}: colour method	{n}: способ окраски
 {n}: rows	{n}: ряды
 {n}: rows, first on top	{n}: ряды, первый сверху
-}} arrives	}} поступает
-}}) too. One that's already here isn't added twice	}}) тоже. Уже имеющийся не добавляется повторно
-}}. What you pause in any app that uses Trakt (official Nuvio, Nuvio Arc, Re-Shaped, Stremio…)	}}. Что вы ставите на паузу в любом приложении с Trakt (официальный Nuvio, Nuvio Arc, Re-Shaped, Stremio…)
 ▶ at the dock's end opens the board	▶ в конце дока открывает панель
 ▶ at the edge leaves the board	▶ у края уводит с панели
 ▶ in the menu turns it into a small player	▶ в меню превращает его в маленький плеер
@@ -2890,7 +3151,6 @@ Default home app	Главное приложение по умолчанию
 Default screensaver	Заставка по умолчанию
 Each profile of your Nuvio account has its own Glassio. Pick the one this TV opens, or have it ask every time	У каждого профиля аккаунта Nuvio свой Glassio. Выберите тот, что открывает этот ТВ, или пусть спрашивает каждый раз
 Free keys for more of Glassio, and your smart home. All optional: you can add them later in Settings	Бесплатные ключи, чтобы Glassio умел больше, и ваш умный дом. Всё по желанию: можно добавить позже в настройках
-Get started	Начать
 Home button	Кнопка Home
 Home button, home app, screensaver and starting with the TV. Each opens the TV's own settings; the screensaver needs TV access (ADB)	Кнопка Home, главное приложение, заставка и запуск вместе с ТВ. Каждое открывает собственные настройки ТВ; для заставки нужен доступ к ТВ (ADB)
 Home button, home app, screensaver and starting with the TV. Uses the TV's debugging connection (ADB)	Кнопка Home, главное приложение, заставка и запуск вместе с ТВ. Использует отладочное соединение ТВ (ADB)
@@ -2900,13 +3160,14 @@ Let's connect and customise your Glassio	Давайте подключим и н
 Looking for a backup…	Ищем резервную копию…
 Making Glassio the home app	Делаем Glassio главным приложением
 Making Glassio the screensaver	Делаем Glassio заставкой
-No backup on the TV. Restore from your phone: Settings → Manage from phone	На ТВ нет резервной копии. Восстановите с телефона: Настройки → Управление с телефона
+No backup on the TV. Restore from your phone: Settings → System → Manage from phone	На ТВ нет резервной копии. Восстановите с телефона: Настройки → Система → Управление с телефона
 OK: scan a code with your phone and sign in. Nothing to type	OK: отсканируйте код телефоном и войдите. Ничего не нужно вводить
 OK: where to get it (a QR code) and where to type it	OK: где получить (QR-код) и где ввести
 Open Settings → About and press OK on the build number 7 times, then turn on USB debugging	Откройте Настройки → О системе и нажмите OK на номере сборки 7 раз, затем включите отладку по USB
 Open the TV's settings → Accessibility and turn Glassio on	Откройте настройки ТВ → Специальные возможности и включите Glassio
 Open the TV's settings → Apps → Default apps → Home app	Откройте настройки ТВ → Приложения → Приложения по умолчанию → Главное приложение
 Or type them on your phone: Manage from phone	Или введите их на телефоне: Управление с телефона
+Phone	Телефон
 Photos as the background. Free: a developer account, New application, the Access Key	Фото на фоне. Бесплатно: аккаунт разработчика, New application, Access Key
 Photos, and videos for the background and screensaver. Free: an account, the key is on the API page	Фото и видео для фона и заставки. Бесплатно: аккаунт, ключ на странице API
 Photos, and videos for the background and screensaver. Free: an account, then Your API key	Фото и видео для фона и заставки. Бесплатно: аккаунт, затем Your API key
@@ -2919,14 +3180,18 @@ Scan and approve, signed in to Stremio on your phone	Отсканируйте и
 Scan and paste the Client ID from simkl.com/settings/developer under Accounts. The sign-in follows here.	Отсканируйте и вставьте Client ID с simkl.com/settings/developer в разделе Accounts. Вход продолжится здесь.
 Scan with your phone (same Wi-Fi) and add your add-ons with a real keyboard	Отсканируйте телефоном (та же сеть Wi-Fi) и добавьте дополнения с настоящей клавиатуры
 Scan with your phone and approve on nuvio.tv	Отсканируйте телефоном и подтвердите на nuvio.tv
+Scan with your phone, on the same Wi-Fi, and go on there: the Home button, your accounts and the look	Отсканируйте телефоном в той же сети Wi-Fi и продолжите там: кнопка Home, ваши аккаунты и вид
 Scan, then enter the code on trakt.tv	Отсканируйте, затем введите код на trakt.tv
 Search, posters and pictures, platform rows. Free: an account, then Settings → API	Поиск, постеры и изображения, ряды сервисов. Бесплатно: аккаунт, затем Settings → API
 Set up everything	Настроить всё
+Set up here	Настроить здесь
+Set up with your phone	Настроить с телефона
 Setting up	Настройка
 Start	Начать
 Start with the TV	Запуск вместе с ТВ
 Starting with the TV	Запуск вместе с ТВ
 The long token starting eyJ… (API Read Access Token)	Длинный токен, начинающийся с eyJ… (API Read Access Token)
+The TV isn't on your home network	ТВ не в вашей домашней сети
 Turn on Developer options and USB debugging first (TV access below)	Сначала включите режим разработчика и отладку по USB (доступ к ТВ ниже)
 Turning on the Home button service	Включаем службу кнопки Home
 Waiting for your phone…	Ждём ваш телефон…
@@ -2934,9 +3199,11 @@ You can change it any time from the menu	Это можно изменить в �
 You're all set	Всё готово
 Your catalogs, Continue Watching and Library. Sign in with your phone	Ваши каталоги, Продолжить просмотр и Библиотека. Войдите с помощью телефона
 Your home's devices as widgets and remote buttons, alerts, this TV inside Home Assistant, and what plays on your phone with a remote	Устройства вашего дома как виджеты и кнопки пульта, оповещения, этот ТВ внутри Home Assistant и то, что играет, на телефоне с пультом
+{n} key	Ключ {n}
 ▲ opens the menu  ·  ▼ from the dock opens the Library  ·  Hold OK on an app for options	▲ открывает меню  ·  ▼ из дока открывает Библиотеку  ·  Удерживайте OK на приложении для параметров
 ✓ Ask every time	✓ Спрашивать каждый раз
 ✓ Connected	✓ Подключено
+✓ Your phone is here. Go on there	✓ Ваш телефон здесь. Продолжайте там
 1280 px pictures	Картинки 1280 px
 Add more	Добавить ещё
 All widgets	Все виджеты
@@ -2968,8 +3235,8 @@ Feels {n}	Ощущается как {n}
 Flat	Плоский
 Glassio settings	Настройки Glassio
 Goal · Prayer	Гол · Намаз
-H {n}  L {n}	Макс. {n}  Мин. {n}
 Hello, name	Здравствуйте, name
+Hello, {n}	Здравствуйте, {n}
 Hide everything	Скрывать всё
 Home	Дом
 Icon shape	Форма значков
@@ -2998,7 +3265,6 @@ Not linked yet: OK below shows a code to scan with your phone	Ещё не свя
 Off · light mode	Выкл. · лёгкий режим
 OK again to disconnect	Ещё раз OK, чтобы отключить
 OK: multi-view	OK: мультипросмотр
-Outline	Контур
 Outline, icon's colour	Контур, цвет значка
 Pair a new device	Подключить новое устройство
 Place name	Название места
@@ -3029,6 +3295,7 @@ Whole tile	Вся плитка
 Widgets on the screensaver	Виджеты на заставке
 With the picture	По картинке
 Won't show again · Settings → Background & screensaver → Videos → Hidden videos brings it back	Больше не будет показано · вернуть можно в Настройки → Фон и заставка → Видео → Скрытые видео
+{n} needs its free key first: Glassio settings → Background & screensaver → Photos, or Manage from phone	Для {n} сначала нужен бесплатный ключ: Настройки Glassio → Фон и заставка → Фото или Управление с телефона
 Add a Simkl app id first	Сначала добавьте идентификатор приложения Simkl
 Simkl asked to wait a few minutes	Simkl просит подождать несколько минут
 Simkl doesn't accept this app id	Simkl не принимает этот идентификатор приложения
@@ -3036,11 +3303,38 @@ Simkl's daily limit for your account is used up; Glassio tries again tomorrow	Д
 The sleep timer could not put the TV to sleep	Таймер сна не смог перевести ТВ в сон
 The TV sleeps in a minute (sleep timer)	ТВ уснёт через минуту (таймер сна)
 TV off	Выключить ТВ
+A torrent: the official Stremio plays it only where its streaming server runs	Торрент: официальный Stremio запускает его только там, где работает его сервер трансляции
+Another episode or film, by its name	Другая серия или фильм, судя по имени
+Asking the add-ons…	Опрашиваем дополнения…
+Best for this TV	Лучший для этого телевизора
+By its name the sound is in another language	Судя по имени, звук на другом языке
+By its name this is another episode or film	Судя по имени, это другая серия или фильм
+It may pause now and then on your internet	На вашем интернете может иногда останавливаться
+It usually needs more than your internet gives	Обычно ему нужно больше, чем даёт ваш интернет
+Less than 1080p	Меньше 1080p
+May pause	Возможны паузы
+Needs {n} Mbit/s	Нужно {n} Мбит/с
+Needs {n} Mbit/s, more than your internet gives	Нужно {n} Мбит/с, больше, чем даёт ваш интернет
+Needs {n} Mbit/s: it may pause now and then	Нужно {n} Мбит/с: может иногда останавливаться
+Needs {n} Mbit/s: your internet carries it	Нужно {n} Мбит/с: ваш интернет потянет
+Not for this TV	Не для этого телевизора
+Other language	Другой язык
+Resolution not said	Разрешение не указано
+This TV may not play it, or show its colours wrong	Этот телевизор может его не воспроизвести или показать неверные цвета
+Too heavy	Слишком тяжёлый
+Your service doesn't have it yet: it downloads it first	У вашего сервиса его ещё нет: сначала он его загрузит
+Your service has to download it first	Вашему сервису нужно сначала его загрузить
 Sign-in failed	Не удалось войти
 Stremio answered something else	Stremio ответил что-то другое
+Stremio didn't take them	Stremio не принял их
 Stremio gave no session for the app	Stremio не выдал сеанс для приложения
+Your Stremio add-ons couldn't be read, so nothing was changed	Не удалось прочитать ваши дополнения Stremio, поэтому ничего не изменено
 No account could be synced	Ни один аккаунт не удалось синхронизировать
+Simkl's requests for today are used up: tried again tomorrow	Запросы к Simkl на сегодня исчерпаны: новая попытка завтра
+Trakt asked to wait	Trakt просит подождать
 Trakt isn't signed in	Вход в Trakt не выполнен
+Trakt: your list of favorites is full	Trakt: ваш список избранного заполнен
+Trakt: your watchlist is full	Trakt: ваш список к просмотру заполнен
 screensaver did not start	заставка не запустилась
 Arabic	Арабский
 Chinese (Simplified)	Китайский (упрощённый)
@@ -3106,48 +3400,178 @@ Turn the VPN on in its app	Включите VPN в его приложении
 Choose a city	Выберите город
 City not found	Город не найден
 Dhī Qār, Iraq	Ди-Кар, Ирак
+Action	Боевик
+Action & Adventure	Боевик и приключения
+Active	Активно
+Adventure	Приключения
+All clear	Всё в порядке
+Animated film	Мультфильм
+Armed	Под охраной
+Armed · At home	Под охраной · Дома
+Armed · Away	Под охраной · Никого нет
+Armed · Night	Под охраной · Ночь
+Armed · Vacation	Под охраной · Отпуск
+Arming	Постановка на охрану
+At home	Дома
+Away	Не дома
+Biography	Биография
 Broken Clouds	Облачно с прояснениями
+Buffering	Буферизация
+Cleaning	Уборка
 Clear sky	Ясно
+Closed	Закрыто
+Closing	Закрывается
+Cloudy	Облачно
+Comedy	Комедия
+Cool	Охлаждение
+Crime	Криминал
+Detected	Обнаружено
+Disarmed	Снято с охраны
+Disarming	Снятие с охраны
+Disconnected	Отключено
+Docked	На базе
+Documentary	Документальный
+Drama	Драма
 Drizzle	Морось
+Dry	Сухо
+Drying	Осушение
+Eco	Эко
+Electric	Электричество
+Error	Ошибка
+Family	Семейный
+Fan only	Только вентилятор
+Fantasy	Фэнтези
 Fog	Туман
 Freezing Drizzle	Ледяная морось
 Freezing Rain	Ледяной дождь
+Gas	Газ
+Going back	Возвращается
 Hail Storm	Гроза с градом
+Heat	Обогрев
+Heat and cool	Обогрев и охлаждение
+Heat pump	Тепловой насос
 Heavy Rain	Сильный дождь
+High demand	Повышенный расход
+History	История
+Horror	Ужасы
+Idle	Ожидание
+It's open	Открыто
+Jammed	Заклинило
+Kids	Детский
 Light Rain	Небольшой дождь
+Locked	Заперто
+Locking	Запирается
+Low	Низкий
 Mostly Clear	Преимущественно ясно
+Motion	Движение
+Mowing	Стрижка газона
+Mystery	Детектив
+News	Новости
+No motion	Нет движения
+Opening	Открывается
 Partly Cloudy	Переменная облачность
+Paused	Пауза
+Pending	Ожидание
+Playing	Воспроизведение
 Rain	Дождь
+Reality	Реалити-шоу
+Romance	Мелодрама
+Sci-Fi	Фантастика
+Sci-Fi & Fantasy	Фантастика и фэнтези
+Science Fiction	Фантастика
 Showers	Ливень
 Snow	Снег
 Snow Showers	Снегопад
+Soap	Мыльная опера
+Sport	Спорт
+Standby	Режим ожидания
+Sunny	Солнечно
+Talk	Ток-шоу
+Thriller	Триллер
 Thunderstorm	Гроза
+Triggered	Тревога
+TV Movie	Телефильм
+Unlocked	Отперто
+Unlocking	Отпирается
+War	Военный
+War & Politics	Война и политика
+Western	Вестерн
+Wet	Влажно
+Windy	Ветрено
+A card on the TV when a door opens or someone is at home, and cards your automations send.	Карточка на ТВ, когда открывается дверь или кто-то дома, и карточки, которые присылают ваши автоматизации.
 A name or a line cut with dots slides by on the selected widget and Settings row.	Имя или строка, обрезанные многоточием, прокручиваются на выбранном виджете и строке настроек.
+A new install now starts with a new look. The same here: Settings → Look, menu & widgets → Use a theme code → GL3-HM15R	Новая установка теперь начинается с нового вида. Такой же здесь: Настройки → Вид, меню и виджеты → Использовать код темы → GL3-HM15R
 A Nuvio or Stremio app is signed in with your account in Glassio: no typing. Icon packs install from Change icon too.	В приложение Nuvio или Stremio выполняется вход вашим аккаунтом из Glassio, без ввода. Наборы значков тоже ставятся из «Сменить значок».
+A page from the TV itself: swipe to move, tap to select, volume, Play, Back, Home and power, for the whole TV.	Страница с самого ТВ: проведите, чтобы двигаться, коснитесь, чтобы выбрать; громкость, «Смотреть», «Назад», «Дом» и питание — для всего ТВ.
+A remote on your phone	Пульт на телефоне
+A second layout for the carousel: a larger logo, one line with the rating, year, age rating and length, the synopsis, the cast with their pictures and where to watch.	Вторая раскладка карусели: крупный логотип, одна строка с рейтингом, годом, возрастным рейтингом и длительностью, описание, актёры с фотографиями и где смотреть.
+A settings button and an arrow above the dock, over your photos, your videos and a wallpaper plugin's pictures, in your theme's look. Each one on or off.	Кнопка настроек и стрелка над доком, поверх ваших фото, видео и картинок плагина обоев, в стиле вашей темы. Каждую можно включить или выключить.
+A stronger shade gathers under the carousel's writing, in the picture's own colour if you like.	Под текстом карусели собирается более сильное затенение, по желанию — в цвете самой картинки.
 A ⭐ on GitHub and sharing Glassio with friends keeps it going.	⭐ на GitHub и рассказ о Glassio друзьям помогают проекту жить.
 Alerts when a number goes above or below a limit, or a door stays open; a sound for each kind, its volume, quiet hours, and the alert read aloud.	Оповещения, когда число выходит за предел вверх или вниз или дверь остаётся открытой; свой звук для каждого вида, его громкость, тихие часы и чтение оповещения вслух.
+Also in Glassio 6.1	Ещё в Glassio 6.1
 Also in Glassio 6.2	Ещё в Glassio 6.2
+An account for each person	Аккаунт для каждого
+An app that keeps its own list of what you are watching (Stremio Origin, Netflix and others) can be in the Library's Continue Watching, each by its own switch.	Приложение, которое ведёт свой список того, что вы смотрите (Stremio Origin, Netflix и другие), может быть в ряду «Продолжить просмотр» Библиотеки, у каждого свой переключатель.
+Any time: hold OK on Play → Sources.	В любой момент: удерживайте OK на кнопке воспроизведения → Источники.
+Buttons over your background	Кнопки поверх вашего фона
+Choose what it shows and where it stands, how dark the shades are, and find the carousel's choices in the menu's Background page.	Выберите, что она показывает и где стоит, насколько тёмные затенения, а настройки карусели есть на странице «Фон» в меню.
+Continue Watching from your apps	«Продолжить просмотр» из ваших приложений
+Copy add-ons between Nuvio, Stremio and your profiles: you see what is new there and choose. Nothing there is changed or taken out.	Копируйте дополнения между Nuvio, Stremio и профилями: видно, что там нового, и вы выбираете. Там ничего не меняется и не удаляется.
+Each profile signs in to its own Trakt, Simkl and Stremio: likes, lists and signing out stay with that person.	Каждый профиль входит в свои Trakt, Simkl и Stremio: лайки, списки и выход из аккаунта остаются за этим человеком.
+Everything new since Glassio 6, the newest first. Your setup stays as it is: each new thing is a choice.	Всё новое со времён Glassio 6, сначала самое свежее. Ваши настройки остаются как есть: всё новое — это выбор.
 Get your apps	Получите свои приложения
 Glassio is free and open source. Scan the code to see every version, report a problem or ask for a feature.	Glassio бесплатный и с открытым кодом. Отсканируйте код, чтобы увидеть все версии, сообщить о проблеме или предложить функцию.
+Glassio knows your screen and measures your internet: a source that is too heavy, one your service still has to download, or another episode's file comes last.	Glassio знает ваш экран и измеряет ваш интернет: слишком тяжёлый источник, тот, что сервис ещё должен загрузить, или файл другой серии идёт последним.
 Glassio on GitHub	Glassio на GitHub
+Hold OK on them to keep the photo among your favourites.	Удерживайте на них OK, чтобы сохранить фото в избранном.
+Keeping accounts in sync is safer: a list that comes back empty or half-read never removes your titles.	Синхронизация аккаунтов стала безопаснее: список, пришедший пустым или неполным, никогда не удалит ваши фильмы и сериалы.
+Link it by scanning a code with your phone: nothing to type. Your lights, switches, thermostat, blinds and sensors become widgets, remote buttons and a Home page in the menu.	Свяжите его, отсканировав код телефоном: ничего не нужно вводить. Свет, выключатели, термостат, жалюзи и датчики становятся виджетами, кнопками пульта и страницей «Дом» в меню.
+Menu → Background · Settings → Background & screensaver	Меню → Фон · Настройки → Фон и заставка
+Menu → Manage from phone · Settings → Catalogs & add-ons → Copy add-ons	Menu → Управление с телефона · Настройки → Каталоги и дополнения → Копировать дополнения
 More from Home Assistant	Больше Home Assistant
 New cards: a room (its lights, warmth, an open door), a player with its artwork, low batteries, and your scenes in a row.	Новые карточки: комната (свет, температура, открытая дверь), плеер с обложкой, разряженные батареи и ваши сцены в ряд.
 Nuvio and its forks, Stremio, Stremio Origin, SmartTube, Electric Eel and TizenTube, installed and updated straight from their makers' pages.	Nuvio и его форки, Stremio, Stremio Origin, SmartTube, Electric Eel и TizenTube устанавливаются и обновляются прямо со страниц их авторов.
 OK  Done	OK  Готово
 OK  Next  ▶	OK  Далее  ▶
+OK on a card goes on in its app, right where you stopped.	OK на карточке продолжает в её приложении, с того места, где вы остановились.
+Photos and videos straight from a folder on your NAS, PC or home server (WebDAV), or from Home Assistant's media library: nothing to copy to the TV.	Фото и видео прямо из папки на вашем NAS, PC или домашнем сервере (WebDAV) либо из медиатеки Home Assistant: ничего не нужно копировать на ТВ.
+Portrait doorbell cameras keep their shape, and any Nuvio fork opens your titles.	Вертикальные камеры дверного звонка сохраняют пропорции, а любой форк Nuvio открывает ваши фильмы.
 Press ▶ to see what's new.	Нажмите ▶, чтобы увидеть, что нового.
+Scan one code, and your phone shows every step of the setup: each gets its tick by itself as soon as the TV has it.	Отсканируйте один код — и телефон покажет все шаги настройки: каждый отмечается сам, как только готов на телевизоре.
 Settings → About → What's new	Настройки → О программе → Что нового
+Settings → Accounts & profiles	Настройки → Аккаунты и профили
 Settings → Accounts & profiles → Open titles in	Настройки → Аккаунты и профили → Открывать фильмы в
+Settings → Accounts & profiles → Play and sources	Настройки → Аккаунты и профили → Воспроизведение и источники
+Settings → Background & screensaver → Network folders	Настройки → Фон и заставка → Сетевые папки
+Settings → Background & screensaver → Type → Photos	Настройки → Фон и заставка → Тип → Фото
+Settings → Carousel · Settings → Accounts & profiles → Open titles in	Настройки → Карусель · Настройки → Аккаунты и профили → Открывать фильмы в
+Settings → Carousel → Layout · Settings → Background & screensaver → Wallpaper plugins	Настройки → Карусель → Расположение · Настройки → Фон и заставка → Плагины обоев
+Settings → Continue Watching & Library → Sources	Настройки → Продолжить просмотр и Библиотека → Источники
 Settings → Look, menu & widgets → Font	Настройки → Вид, меню и виджеты → Шрифт
+Settings → Smart home → Link Home Assistant	Настройки → Умный дом → Связать Home Assistant
+Settings → Smart home → This TV in Home Assistant → Remote on your phone	Настройки → Умный дом → Этот ТВ в Home Assistant → Пульт на телефоне
 Settings → System → Get apps · Accounts & profiles	Настройки → Система → Получить приложения · Аккаунты и профили
 Six fonts to choose from, or your own font from the TV's storage or sent from your phone.	Шесть шрифтов на выбор или ваш собственный шрифт из памяти телевизора или присланный с телефона.
+Smoother slides: the glass does less work while the carousel moves.	Более плавные слайды: стекло работает меньше, пока карусель движется.
 Something wrong? Settings → About → Report a problem.	Что-то не так? Настройки → О программе → Сообщить о проблеме.
 Stremio Origin can open your titles, and Recent apps shows the apps you used when none are open (#151).	Stremio Origin может открывать ваши фильмы, а «Недавние приложения» показывают использованные, когда ничего не открыто (#151).
+Tap the TV's name at the top to type on the TV with your phone's keyboard.	Коснитесь названия ТВ вверху, чтобы вводить текст на ТВ с клавиатуры телефона.
 Text size makes all of Glassio's writing bigger or smaller, and Bold text works with your font too.	Размер текста увеличивает или уменьшает весь текст Glassio, а жирный текст работает и с вашим шрифтом.
-Welcome to Glassio 6.2	Добро пожаловать в Glassio 6.2
-What's new in this version, page by page. Your setup stays as it is: each new thing is a choice.	Что нового в этой версии, страница за страницей. Ваши настройки остаются как есть: всё новое — это выбор.
+The accounts you were signed in to stay with the main profile. In the others, sign in once.	Аккаунты, в которые вы уже вошли, остаются у основного профиля. В остальных войдите один раз.
+The carousel, comfortable	Карусель, просторная
+The right source for your TV	Подходящий источник для вашего телевизора
+The screensaver can show photos: your own, sent from your phone as many at a time as you like, a network folder, your favourites, or a collection.	Заставка может показывать фото: ваши собственные, отправленные с телефона сколько угодно за раз, сетевую папку, избранное или коллекцию.
+The TV shows up in Home Assistant as a device, with a remote for it there, and what plays appears on your phone with Play, Pause and TV off.	ТВ появляется в Home Assistant как устройство с пультом для него, а то, что играет, видно на телефоне с кнопками «Смотреть», «Пауза» и «Выключить ТВ».
+Their pictures as the background, their videos with your own videos for the background and the screensaver.	Их картинки — как фон, их видео — вместе с вашими для фона и заставки.
+Under the year and genre, right above Play, or beside the platforms.	Под годом и жанром, прямо над кнопкой воспроизведения или рядом с платформами.
+Upright photos are shown whole. ◀ ▶ change the photo, and holding OK makes it a favourite.	Вертикальные фото показываются целиком. ◀ ▶ меняют фото, удержание OK добавляет его в избранное.
+Wallpaper plugins made for Projectivy work here too, with Play, Library and Trailer buttons over a title's picture.	Плагины обоев, сделанные для Projectivy, работают и здесь — с кнопками «Смотреть», «Библиотека» и «Трейлер» поверх картинки фильма.
+Welcome to Glassio 6.3	Добро пожаловать в Glassio 6.3
 Widget store → Home Assistant · Settings → Smart home → Alerts and cards	Магазин виджетов → Home Assistant · Настройки → Умный дом → Оповещения и карточки
 Your font, your size	Ваш шрифт, ваш размер
+Your network folders	Ваши сетевые папки
+Your photos on the screensaver	Ваши фото на заставке
 (not there yet: a plain ground)	(ещё нет: простой фон)
 12 hours	12 часов
 24 hours	24 часа
@@ -3181,7 +3605,7 @@ Breakout	Арканоид
 Calendar	Календарь
 Chicago	Чикаго
 Choose apps	Выбрать приложения
-Connect your Hue Bridge first: Glassio settings → Hue lights	Сначала подключите мост Hue: Настройки Glassio → Лампы Hue
+Connect your Hue Bridge first: Settings → Smart home → Hue Sync	Сначала подключите мост Hue: Настройки → Умный дом → Hue Sync
 Controls	Управление
 Countdown	Обратный отсчёт
 Countdown · its name	Обратный отсчёт · название
@@ -3211,7 +3635,6 @@ Game	Игра
 Game over	Игра окончена
 Graphite	Графит
 Guests scan it with a phone's camera and join the Wi-Fi. Needs the password below	Гости сканируют его камерой телефона и подключаются к Wi-Fi. Нужен пароль ниже
-H:{n}  L:{n}	Макс.:{n}  Мин.:{n}
 Hard	Сложно
 Headlines in your language and country, or one topic, or a feed of your own · OK: the next ones	Заголовки на вашем языке и для вашей страны, или одна тема, или ваша собственная лента · OK: следующие
 Here	Здесь
@@ -3238,13 +3661,12 @@ London	Лондон
 Los Angeles	Лос-Анджелес
 Low under	Низкий ниже
 Medium	Средние
-Memory	Память
+Memory	Найди пару
 Midnight	Полночь
 Monday	Понедельник
 Network settings	Настройки сети
 New Year	Новый год
 New York	Нью-Йорк
-News	Новости
 Next five days	Следующие пять дней
 No camera yet: Settings → Smart home → Cameras	Камер пока нет: Настройки → Умный дом → Камеры
 No password	Без пароля
@@ -3408,6 +3830,7 @@ A device	Устройство
 A device, a room, a player, the batteries, your scenes… live on their cards	Устройство, комната, плеер, батареи, ваши сцены… вживую на карточках
 A light, a switch, the thermostat, a sensor…	Свет, выключатель, термостат, датчик…
 A number	Число
+A number ({n})	Число ({n})
 A number, please	Введите число
 A player	Плеер
 A room	Комната
@@ -3435,7 +3858,6 @@ How many lights are on, the warmth and humidity, a door left open; OK turns its 
 Just now	Только что
 Less	Меньше
 Louder	Громче
-Low	Низкий
 Low batteries	Разряженные батареи
 More	Больше
 OK: lights off	OK: выключить свет
@@ -3483,7 +3905,6 @@ Every match shown	Все показанные матчи
 Favourite teams	Любимые команды
 Finding the city…	Ищем город…
 football-data.org key	Ключ football-data.org
-From	Источник
 From the matches of your leagues · OK adds or takes away	Из матчей ваших лиг · OK добавляет или убирает
 FT	Конец
 Full-time	Конец матча
@@ -3525,6 +3946,7 @@ Quote of the day	Цитата дня
 Send pictures from the phone	Отправить картинки с телефона
 Shows	Показывает
 Shuffled	Вперемешку
+Source	Источник
 Stocks · symbols	Акции · тикеры
 Symbols	Тикеры
 Take it out of the row	Убрать из ряда
@@ -3556,6 +3978,127 @@ Back closes	«Назад» закрывает
 launched on top of any app for a quick look, like the cameras	открывается поверх любого приложения, чтобы быстро взглянуть, как камеры
 No widgets in the row yet: OK adds some	В ряду пока нет виджетов: OK — добавить
 ▼ or Back closes	▼ или «Назад» закрывает
+Added {n} ({n} catalogs)	Добавлено: {n} (каталогов: {n})
+already the same everywhere	везде уже одинаково
+An-Nawawi's Forty	Сорок хадисов ан-Навави
+Closes the app in front	Закрывает приложение на экране
+Could not check: {n}	Не удалось проверить: {n}
+Couldn't get the photos	Не удалось получить фото
+Couldn't read add-ons from your {n} account. Connect it first (Accounts & profiles).	Не удалось прочитать дополнения из вашего аккаунта {n}. Сначала подключите его (Аккаунты и профили).
+Downloading {n}%	Загрузка {n}%
+Failed: {n}	Не удалось: {n}
+Forty Hadith Qudsi	Сорок хадисов кудси
+Glassio is up to date ({n})	Установлена последняя версия Glassio ({n})
+Home Assistant answered HTTP {n}	Home Assistant ответил: HTTP {n}
+Home Assistant refused the registration (HTTP {n})	Home Assistant отклонил регистрацию (HTTP {n})
+Home Assistant refused to make a token	Home Assistant отказался создать токен
+Home Assistant refused: {n}	Home Assistant отказал: {n}
+Home Assistant said: {n}	Home Assistant сообщил: {n}
+Home Assistant's Mobile App integration is off	Интеграция «Mobile App» в Home Assistant выключена
+Imported {n} add-ons, {n} catalogs.	Импортировано: дополнений — {n}, каталогов — {n}.
+It is the background now	Теперь это фон
+Loading {n}/{n} catalogs…	Загрузка каталогов: {n}/{n}…
+Memory is low	Мало памяти
+never	никогда
+No answer. Try again	Нет ответа. Повторите
+No Jellyfin server there	По этому адресу нет сервера Jellyfin
+No Reolink PTZ buttons on this camera and no ONVIF cameras in Home Assistant	У этой камеры нет кнопок Reolink PTZ, а в Home Assistant нет камер ONVIF
+Not a camera link with an address	В ссылке камеры нет адреса
+Not allowed on the TV (Cancel was pressed)	Не разрешено на ТВ (нажата «Отмена»)
+Not paired with this TV	Не связан с этим ТВ
+Nothing on this TV opens that	На этом ТВ нечем это открыть
+Nuvio refused the sign-in (HTTP {n})	Nuvio отклонил вход (HTTP {n})
+Only {n} MB free on the TV	На ТВ свободно всего {n} MB
+Opens Glassio	Открывает Glassio
+Opens the Apps folder	Открывает папку приложений
+Opens the recent apps	Открывает недавние приложения
+Opens the search	Открывает поиск
+Opens the widgets	Открывает виджеты
+Opens {n}	Открывает {n}
+Pairing failed	Не удалось связать ТВ
+Photo: {n}	Фото: {n}
+Pick their catalogs below	Выберите их каталоги ниже
+Pixabay didn't answer	Pixabay не ответил
+Red card	Красная карточка
+Shows multi-view	Показывает мультипросмотр
+Shows the cameras on the whole screen	Показывает камеры на весь экран
+Shows the corner camera	Показывает камеру в углу
+Shows the TV inputs	Показывает входы ТВ
+Shuffles the carousel	Перемешивает карусель
+Sleep timer: each press the next time, then off	Таймер сна: каждое нажатие — следующее время, затем выкл.
+Stopped answering for 5 s or more {n} times since Glassio started	Зависаний на 5 с и дольше с запуска Glassio: {n}
+Stremio refused the code	Stremio отклонил код
+Switches to {n}	Переключает на {n}
+Sync failed: {n}	Сбой синхронизации: {n}
+Synced with: {n}	Синхронизировано с: {n}
+The folder can't be reached ({n})	Папка недоступна ({n})
+the input	вход
+The plugin failed: {n}	Сбой плагина: {n}
+The sleep timer needs the Home button service or TV access: Glassio settings → System	Таймеру сна нужна служба кнопки Home или доступ к ТВ: настройки Glassio → Система
+The TV didn't answer: tried again later by itself	ТВ не ответил: позже попытка повторится сама
+the TV has {n} MB free	на ТВ свободно {n} MB
+This camera can't move	Эта камера не двигается
+Trakt refused this account (HTTP {n})	Trakt отклонил этот аккаунт (HTTP {n})
+Turns the {n} lights off and on	Выключает и включает свет: {n}
+Turns Widget home on and off	Включает и выключает «Виджеты как главный экран»
+Update failed: {n}	Не удалось обновить: {n}
+Works (it is only used when needed)	Работает (используется только при необходимости)
+Wrong email or password	Неверная почта или пароль
+{n} (wallpaper plugin)	{n} (плагин обоев)
+{n} account add-ons off	Дополнения из аккаунта {n} выключены
+{n} add-ons from your accounts: {n} new	Дополнений из ваших аккаунтов: {n}, из них новых: {n}
+{n} added	добавлено: {n}
+{n} already here (not added twice)	Уже есть: {n} (повторно не добавлены)
+{n} answered HTTP {n}	{n}: ответ HTTP {n}
+{n} can't open this title	{n} не может открыть этот фильм
+{n} cores	Ядер: {n}
+{n} couldn't be sent (tried again next time)	не отправлено: {n} (повтор в следующий раз)
+{n} days ago	{n} дн. назад
+{n} found	Найдено: {n}
+{n} gave no pictures	{n}: плагин не дал картинок
+{n} GB free	Свободно {n} ГБ
+{n} gives videos, not pictures: turn it on under Videos → Collections	{n} даёт видео, а не картинки: включите в Видео → Коллекции
+{n} h ago	{n} ч назад
+{n} has not opened this profile yet	{n}: этот профиль там ещё не открывали
+{n} in progress sent	отправлено начатых фильмов: {n}
+{n} is available	Доступно: {n}
+{n} is not installed or can't open this title	{n} не установлен или не может открыть этот фильм
+{n} jobs stopped with an error since Glassio started (in the log)	Задач, прерванных ошибкой с запуска Glassio: {n} (в журнале)
+{n} km/h	{n} км/ч
+{n} left	{n} влево
+{n} light	Ламп: {n}
+{n} lights	Ламп: {n}
+{n} lights off	Свет выключен: {n}
+{n} lights on	Свет включён: {n}
+{n} likes sent	отправлено отметок «Нравится»: {n}
+{n} lines	Строк: {n}
+{n} locked	Под замком: {n}
+{n} min ago	{n} мин назад
+{n} music files	Музыкальных файлов: {n}
+{n} no longer knows this TV: follow it again	{n} больше не знает этот ТВ: начните следовать за ним снова
+{n} off by Glassio	Отключено Glassio: {n}
+{n} on now	Сейчас включено: {n}
+{n} paused on Trakt	На паузе в Trakt: {n}
+{n} photos	Фото: {n}
+{n} pictures	Картинок: {n}
+{n} removed	удалено: {n}
+{n} right	{n} вправо
+{n} rows	Рядов: {n}
+{n} s	{n} с
+{n} sensors	Датчиков: {n}
+{n} set by you	Задано вами: {n}
+{n} settings differ from how Glassio comes. OK on one: back to its default, or go to it	Настроек, отличающихся от исходных: {n}. OK на одной: вернуть по умолчанию или перейти к ней
+{n} sources	Источников: {n}
+{n} titles	Фильмов: {n}
+{n} titles from {n} catalogs	Фильмов: {n}, каталогов: {n}
+{n} to look at. OK on a row fixes it where it can.	Требует внимания: {n}. OK на строке исправит, где это возможно.
+{n}: couldn't read ({n})	{n}: не удалось прочитать ({n})
+{n}: most of its titles were missing, nothing was removed from the others	{n}: большинство фильмов отсутствовало, из остальных аккаунтов ничего не удалено
+▲ zoom in  ▼ out	▲ приблизить  ▼ отдалить
+◀ ▶ preset	◀ ▶ позиция
+◀ ▶ ▲ ▼  move	◀ ▶ ▲ ▼  двигать
+🔇 OK: sound · hold OK: move it	🔇 OK: звук · удерживайте OK: двигать
+🔊 Sound on · OK	🔊 Звук включён · OK
 Look & menu	Вид и меню
 Screensaver videos as background	Видео заставки как фон
 Info over photos	Информация поверх фото
