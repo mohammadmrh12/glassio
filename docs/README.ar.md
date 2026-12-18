@@ -95,6 +95,8 @@ Google TV Streamer (4K) وعلى TCL بـ 2 GB، وموجود هم [على Googl
 
 ## التثبيت
 
+<p align="center"><a href="https://play.google.com/store/apps/details?id=com.glasslauncher.tv.play"><img height="84" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play"></a></p>
+
 <a href="https://aftv.news/8383651"><img src="brand/downloader_code.png" width="100%" alt="كود داونلودر 8383651"></a>
 
 ### بالداونلودر — أسهل طريقة (الكود: **8383651**)
@@ -240,6 +242,10 @@ Home Assistant webhook. المثال الكامل بالـ [README الإنكل�
 التلفزيون نفسه: للسكرين سيفر، سجل Nuvio Legacy، معلومات التلفزيون، التطبيقات الأخيرة، أزرار الريموت اللي يحجزها التلفزيون،
 التشغيل ويه التلفزيون، تثبيت التحديثات والتطبيقات اللي تختارها بـ Get apps، وقراءة QR تسجيل الدخول من تطلب تسجيل تطبيق.
 [سياسة الخصوصية](PRIVACY.md).
+
+## ادعم Glassio
+Glassio مجاني، بدون إعلانات وبدون أي شي ينباع. إذا تحب تساعده يستمر، تگدر ترسل **بطاقة هدايا PlayStation (PSN، أمريكي)** من داخل Glassio:
+الإعدادات ← About ← *Support me* ← اكتب كود البطاقة ودوس Send، ويوصل مباشرة للمطوّر (نسخة GitHub). ونجمة للمستودع، أو تقرير عن مشكلة، أو تخبر صديق، كلها تساعد بنفس القدر.
 
 ## الداعمين
 شكرًا للي يدعمون Glassio ويخلّونه يستمر: **EB** ([EbM-Tech](https://github.com/EbM-Tech))، و**Narmeen**، و**Azad**. أسماؤهم موجودة هم داخل Glassio بالإعدادات ← About.

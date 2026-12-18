@@ -111,6 +111,8 @@ Assistant linked by a code, a remote on your phone, the Comfortable carousel, wa
 
 <a id="install"></a>
 
+<p align="center"><a href="https://play.google.com/store/apps/details?id=com.glasslauncher.tv.play"><img height="84" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play"></a></p>
+
 ### <img src="docs/icons/download.svg" width="22" alt=""> Install with Downloader
 
 | Step | On the TV |
@@ -452,6 +454,12 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for testing from a computer and the setti
   The TV's adb is used on the TV itself: for the screensaver, Nuvio Legacy's playback, TV info, recent apps, remote
   buttons the TV keeps, starting with the TV, installing updates and the apps you pick in Get apps, and reading an app's
   sign-in QR code when you ask Glassio to sign it in.
+
+## Support Glassio
+
+Glassio is free, with no ads and nothing sold. If you'd like to help it keep going, you can send a **PlayStation gift card (PSN, USA)**
+from inside Glassio: Settings → About → *Support me* → type the card's code and press Send. It comes straight to the developer
+(GitHub version). A star on this repository, a report of what broke, or telling a friend helps just as much.
 
 ## Supporters
 
