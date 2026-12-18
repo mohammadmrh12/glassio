@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -71,15 +73,21 @@ internal fun NoticeCard(app: com.glasslauncher.tv.GlassApp, s: Float, modifier: 
                 MatchTile(c.match, s, ink, soft, st.clock24h, Modifier.fillMaxWidth().height((62 * s).dp).padding(vertical = (2 * s).dp), big = 1.6f)
                 if (c.line.isNotBlank()) Plain(c.line, color = soft, fontSize = (9 * s).sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (c.alarm) Text("OK stops it", color = soft, fontSize = (7.5f * s).sp) else if (c.onOk != null) Text("OK opens it", color = soft, fontSize = (7.5f * s).sp)
-            } else
+            } else Column {
+            c.photoSize?.let { (w, h) ->
+                val p = androidx.compose.runtime.remember(c) { c.photo!!.asImageBitmap() }
+                androidx.compose.foundation.Image(p, null, Modifier.align(Alignment.CenterHorizontally).padding(start = (6 * s).dp, top = (6 * s).dp, end = (6 * s).dp).size((w * s).dp, (h * s).dp).clip(androidx.compose.foundation.shape.RoundedCornerShape((10 * s).dp)),
+                    contentScale = androidx.compose.ui.layout.ContentScale.FillBounds)
+            }
             Row(Modifier.padding(horizontal = (9 * s).dp, vertical = (6 * s).dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy((7 * s).dp)) {
                 for (p in c.pictures.filter { it.isNotBlank() }.take(2)) coil3.compose.AsyncImage(model = p, contentDescription = null, modifier = Modifier.size((24 * s).dp))
                 Column {
                     Text(c.head.uppercase(), color = soft, fontSize = (8.5f * s).sp, fontWeight = FontWeight.Bold, maxLines = 1)
                     Plain(c.title, color = ink, fontSize = (12.5f * s).sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (c.line.isNotBlank()) Plain(c.line, color = soft, fontSize = (9 * s).sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (c.line.isNotBlank()) Plain(c.line, color = soft, fontSize = (9 * s).sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     if (c.alarm) Text("OK stops it", color = soft, fontSize = (7.5f * s).sp) else if (c.onOk != null) Text("OK opens it", color = soft, fontSize = (7.5f * s).sp)
                 }
+            }
             }
         }
     }

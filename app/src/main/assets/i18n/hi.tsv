@@ -83,6 +83,7 @@ Rounded	गोल कोने
 See-through	आर-पार
 See-through has no plate behind the words	«आर-पार»: शब्दों के पीछे कोई बैकग्राउंड नहीं
 Size	साइज़
+Smoked glass	धुएँदार काँच
 Sound (Atmos, DTS:X)	साउंड (Atmos, DTS:X)
 Square	चौकोर
 Starts the app's own pick	ऐप का अपना चुना हुआ शुरू करता है
@@ -226,6 +227,7 @@ Couldn't send it. Check the internet and try again	भेजा नहीं ज
 Done	हो गया
 e.g. a smaller dock and red glass · living room lights at 30 % · a heist film in space	जैसे: छोटा डॉक और लाल ग्लास · बैठक की लाइटें 30 % · अंतरिक्ष में डकैती वाली फ़िल्म
 e.g. calm autumn colours with a big white clock	जैसे: बड़ी सफ़ेद घड़ी के साथ शांत पतझड़ के रंग
+Film	फ़िल्म
 Get the key	कुंजी पाएं
 Glassio uses Android's Accessibility API for two things: to notice the buttons of your remote, and to know which app is in front (its name only). That is how the Home button opens Glassio instead of the TV's own home screen, the remote buttons you choose do what you set, Recent apps lists the apps you used, Glassio comes back when you leave an app it opened, it waits while the TV asks you to allow USB debugging, and a camera, the doorbell, your widgets or an alert can show over another app.\n\nThe service does not read what is on the screen, does not read what you type, and collects or shares nothing: what it notices stays on this TV. It only works after you turn it on yourself in the TV's Accessibility settings, and you can turn it off there at any time.	Glassio, Android के Accessibility API का इस्तेमाल दो चीज़ों के लिए करता है: आपके रिमोट के बटन पहचानने के लिए, और यह जानने के लिए कि कौन-सा ऐप सामने है (सिर्फ़ उसका नाम)। इसी से Home बटन टीवी की अपनी होम स्क्रीन की जगह Glassio खोलता है, आपके चुने हुए रिमोट बटन वही करते हैं जो आपने सेट किया है, ‘हाल के ऐप’ में आपके इस्तेमाल किए हुए ऐप दिखते हैं, Glassio के खोले हुए ऐप से निकलने पर Glassio वापस आता है, जब टीवी USB डीबगिंग की अनुमति मांगता है तब यह रुकता है, और कैमरा, डोरबेल, आपके विजेट या कोई अलर्ट किसी दूसरे ऐप के ऊपर दिख सकता है।\n\nयह सेवा स्क्रीन पर मौजूद चीज़ें नहीं पढ़ती, आपका टाइप किया हुआ नहीं पढ़ती, और कुछ भी इकट्ठा या शेयर नहीं करती: जो यह पहचानती है वह इसी टीवी पर रहता है। यह तभी काम करती है जब आप खुद इसे टीवी की सुलभता सेटिंग में चालू करें, और आप इसे वहां कभी भी बंद कर सकते हैं।
 Glassio uses the AccessibilityService API	Glassio AccessibilityService API का उपयोग करता है
@@ -243,6 +245,7 @@ Not now	अभी नहीं
 Not set	सेट नहीं है
 Nothing	कुछ नहीं
 OK picks a row up · Back saves	OK से पंक्ति उठाएं · Back से सेव करें
+Open in {n}	{n} में खोलें
 Play/Pause	चलाएं/रोकें
 Press OK to type	टाइप करने के लिए OK दबाएं
 Press OK to type it (XXXX-XXXX-XXXX)	टाइप करने के लिए OK दबाएं (XXXX-XXXX-XXXX)
@@ -250,10 +253,12 @@ Press the button on the remote you want to use (Back cancels)	रिमोट �
 Press the button you want	जो बटन चाहिए उसे दबाएं
 Put back	वापस किया
 Red	लाल
+Remove	हटाएं
 Report a problem	समस्या की रिपोर्ट करें
 Report sent	रिपोर्ट भेज दी गई
 Rows from	पंक्तियां यहां से
 Save	सेव करें
+Save to the Library	लाइब्रेरी में सेव करें
 Scan the code with your phone: it opens a new issue on GitHub with a short summary (this build can't send from the TV)	अपने फ़ोन से कोड स्कैन करें: इससे GitHub पर एक छोटे सारांश के साथ नया issue खुलता है (यह बिल्ड टीवी से नहीं भेज सकता)
 Scan with a phone's camera to join	जुड़ने के लिए फ़ोन के कैमरे से स्कैन करें
 Scan with your phone	अपने फ़ोन से स्कैन करें
@@ -262,7 +267,9 @@ Scan with your phone: it opens the page where the key is made	अपने फ�
 Send	भेजें
 Sending…	भेजा जा रहा है…
 Sent. Thank you so much for your support!	भेज दिया गया। आपके सहयोग के लिए बहुत-बहुत धन्यवाद!
+Series	सीरीज़
 Shown while {n} is selected in the dock	डॉक में {n} चुने होने पर दिखता है
+Sources	सोर्स
 Support Glassio	Glassio को सपोर्ट करें
 Support me	मुझे सपोर्ट करें
 Thank you!	धन्यवाद!
@@ -270,10 +277,13 @@ That isn't a PSN code: 12 letters and digits	यह PSN कोड नहीं �
 The arrows and OK move around Glassio: pick another button	तीर और OK से Glassio में चला जाता है: कोई दूसरा बटन चुनें
 This button sends nothing Glassio can tell apart: pick another button	यह बटन ऐसा कुछ नहीं भेजता जिसे Glassio अलग पहचान सके: कोई दूसरा बटन चुनें
 This is everything that will be sent. It becomes a public issue on GitHub: addresses, keys, emails and names were removed	यही सब कुछ भेजा जाएगा। यह GitHub पर एक सार्वजनिक issue बनता है: पते, कुंजियां, ईमेल और नाम हटा दिए गए हैं
+Trailer	ट्रेलर
 Type or speak… (OK)	लिखें या बोलें… (OK)
 Type the code first	पहले कोड टाइप करें
 Undo	पूर्ववत करें
 Up: read it all	ऊपर: पूरा पढ़ें
+Watched	देखा हुआ
+Watched mark removed	«देखा गया» निशान हटाया गया
 Wi-Fi for guests	मेहमानों के लिए Wi-Fi
 Your name or a message (optional)	आपका नाम या कोई संदेश (ज़रूरी नहीं)
 ▲ ▼ move it · OK puts it down	▲ ▼ से खिसकाएं · OK से रख दें
@@ -304,6 +314,8 @@ With the theme	थीम के साथ
 Yellow	पीला
 Glass blur	ग्लास ब्लर
 Glass like glass	कांच जैसा ग्लास
+Holding Home needs it. Turn it on again in Settings → System	Home दबाए रखने के लिए यह चाहिए। सेटिंग → सिस्टम में इसे फिर चालू करें
+The Home button service is off	Home बटन सेवा बंद है
 UI hidden	UI छिपा है
 When you leave	जब आप बाहर जाएं
 Glassio is the TV screensaver	Glassio टीवी का स्क्रीनसेवर है
@@ -321,7 +333,6 @@ Not registered	रजिस्टर नहीं है
 Screen	स्क्रीन
 Above the horizon	क्षितिज के ऊपर
 Alarms	अलार्म
-Automations	ऑटोमेशन
 Below the horizon	क्षितिज के नीचे
 Choices	विकल्प
 Climate	क्लाइमेट
@@ -434,6 +445,7 @@ Change artwork	आर्टवर्क बदलें
 Continue	जारी रखें
 Hide this title	यह टाइटल छिपाएं
 Loading…	लोड हो रहा है…
+More…	और…
 Movie	फ़िल्म
 Music apps	म्यूज़िक ऐप
 Next up	अगला
@@ -444,12 +456,8 @@ One moment: the title is still being looked up	एक पल: टाइटल �
 Open Catalogs	कैटलॉग खोलें
 Open Settings → Catalogs & add-ons to connect Nuvio and fill the carousel.	Nuvio कनेक्ट करने और कैरोसेल भरने के लिए सेटिंग → कैटलॉग और ऐड-ऑन खोलें।
 Play	चलाएं
-Series	सीरीज़
-Sources	सोर्स
 Stop trailer	ट्रेलर रोकें
 This plugin has no settings screen	इस प्लगइन की कोई सेटिंग स्क्रीन नहीं है
-Trailer	ट्रेलर
-Watched	देखा हुआ
 Watching	देख रहे हैं
 {n}  (Settings → Carousel → Hidden titles)	{n}  (सेटिंग → कैरोसेल → छिपाए गए टाइटल)
 {n} Seasons	{n} सीज़न
@@ -575,19 +583,20 @@ Slow	धीमा
 Zoom in	ज़ूम इन
 Nuvio connected as {n}	Nuvio {n} के रूप में कनेक्ट हो गया
 Nuvio: {n}. Try again	Nuvio: {n}। फिर कोशिश करें
+All	सभी
 Ask before removing	हटाने से पहले पूछें
 Continue Watching	देखना जारी रखें
 It stays on Simkl: its rating there would be deleted with it	यह Simkl पर रहेगा: हटाने पर वहाँ की रेटिंग भी मिट जाएगी
 Jellyfin · Favourites	Jellyfin · पसंदीदा
 Library	लाइब्रेरी
+Movies	फ़िल्में
 Nothing here yet. On the home screen, press + next to Play to save a title.	यहां अभी कुछ नहीं है। होम स्क्रीन पर, टाइटल सेव करने के लिए ‘चलाएं’ के पास + दबाएं।
+Nothing in this tab yet	इस टैब में अभी कुछ नहीं है
 Nuvio library	Nuvio लाइब्रेरी
 Nuvio: couldn't remove {n}	Nuvio: {n} को हटाया नहीं जा सका
 OK opens · hold OK for its trailer and more	OK से खुलता है · ट्रेलर और अन्य विकल्पों के लिए OK दबाए रखें
 OK opens · hold OK for more	OK से खुलता है · अन्य विकल्पों के लिए OK दबाए रखें
 On {n}	{n} पर
-Open in {n}	{n} में खोलें
-Remove	हटाएं
 Remove “{n}”?	“{n}” हटाएं?
 Removed from Continue Watching	‘देखना जारी रखें’ से हटा दिया गया
 Removed from Continue Watching and {n}	‘देखना जारी रखें’ और {n} से हटा दिया गया
@@ -595,7 +604,6 @@ Removed from Jellyfin's favourites	Jellyfin के पसंदीदा से 
 Removed from Simkl	Simkl से हटा दिया गया
 Removed from the Trakt watchlist	Trakt वॉचलिस्ट से हटा दिया गया
 Removed from your Nuvio library	आपकी Nuvio लाइब्रेरी से हटा दिया गया
-Save to the Library	लाइब्रेरी में सेव करें
 Saved	सेव किया गया
 Saved titles	सेव किए गए टाइटल
 Simkl · Plan to watch	Simkl · देखने की योजना
@@ -1091,7 +1099,6 @@ Open in Nuvio	Nuvio में खोलें
 Remove from Library	लाइब्रेरी से हटाएं
 Removed from Library	लाइब्रेरी से हटा दिया गया
 Saved to Library	लाइब्रेरी में सेव हो गया
-Film	फ़िल्म
 Films and series	फ़िल्में और सीरीज़
 Install the Jellyfin app to open {n}	{n} खोलने के लिए Jellyfin ऐप इंस्टॉल करें
 Its own search	इसकी अपनी खोज
@@ -1152,7 +1159,7 @@ A list of the places it can be watched in, the first of them at once (services f
 A list of your earlier searches under the bar while it is empty: OK on one searches it again	बार खाली होने पर उसके नीचे आपकी पिछली खोजों की सूची: किसी पर OK दबाने से वह दोबारा खोजी जाती है
 A live camera in the corner, over any app	कोने में लाइव कैमरा, किसी भी ऐप के ऊपर
 A live notification on your phone (Home Assistant's app) with the title, its progress and Play / Pause, Next and TV off. Live Activities on iPhone and Live Updates on Android need Home Assistant 2026.7 or newer	आपके फ़ोन (Home Assistant के ऐप) पर लाइव नोटिफ़िकेशन: टाइटल, उसकी प्रगति और चलाएँ / रोकें, अगला और टीवी बंद। iPhone पर Live Activities और Android पर Live Updates के लिए Home Assistant 2026.7 या नया चाहिए
-A live notification on your phone with the title, its progress and buttons	आपके फ़ोन पर टाइटल, उसकी प्रगति और बटन वाली लाइव नोटिफ़िकेशन
+A live notification on your phone with the title, its progress and buttons, and events for your automations	आपके फ़ोन पर शीर्षक, उसकी प्रगति और बटनों के साथ एक लाइव सूचना, और आपके ऑटोमेशन के लिए इवेंट
 A mouse on the home screen: pushed up against the top the menu opens; pushed down against the bottom, the dock's other rows, then the Library; resting at the left or right end, the dock's apps go by	होम स्क्रीन पर माउस: स्क्रीन के ऊपरी किनारे से सटाने पर मेन्यू खुलता है; निचले किनारे से सटाने पर डॉक की दूसरी पंक्तियां, फिर लाइब्रेरी; बाएं या दाएं छोर पर रोकने पर डॉक के ऐप एक-एक करके आगे बढ़ते हैं
 A mouse's pointer resting on an app in the dock, or on the carousel, selects it; a click opens it	माउस का पॉइंटर डॉक के किसी ऐप या कैरोसेल पर रुकने पर उसे चुन लेता है; क्लिक करने पर वह खुलता है
 A music app selected in the dock with nothing playing: its icon and Play. Off: its rows, or the carousel (its player still comes while its song is on)	डॉक में चुना गया म्यूज़िक ऐप जब कुछ नहीं चला रहा: उसका आइकॉन और ‘चलाएं’। बंद: उसकी पंक्तियां, या कैरोसेल (गाना चलने पर उसका प्लेयर फिर भी आता है)
@@ -1190,12 +1197,14 @@ A tall poster or a wide card with the title's backdrop. The name, the year and t
 A tap on the notification opens the TV's remote: inside Home Assistant's app when the remote is there (the row under these), else in the phone's browser	नोटिफ़िकेशन पर टैप करने से TV का रिमोट खुलता है: Home Assistant के ऐप के अंदर, अगर रिमोट वहाँ है (इनके नीचे की पंक्ति), वरना फ़ोन के ब्राउज़र में
 A tap opens	टैप खोलता है
 A tap opens the remote	टैप करने से रिमोट खुलता है
+A tick on the posters and cards of the titles you marked as watched: hold OK on a title → Watched. It shows with the details off too	जिन शीर्षकों को आपने देखा हुआ चिह्नित किया है उनके पोस्टर और कार्ड पर एक टिक: किसी शीर्षक पर OK दबाए रखें → देखा गया। यह विवरण बंद होने पर भी दिखता है
 A title here opens in its own app: Nuvio Legacy, Nuvio or Stremio (Trakt and Simkl titles: Open titles in)	यहां का टाइटल अपने ही ऐप में खुलता है: Nuvio Legacy, Nuvio या Stremio (Trakt और Simkl के टाइटल: ‘टाइटल इसमें खोलें’)
 A title that is on Netflix, Apple TV, Prime Video or Disney+ opens on its own page in that app, if it is installed; a title from an app's catalogs, in that app. Any other title opens as before	जो टाइटल Netflix, Apple TV, Prime Video या Disney+ पर है, वह उस ऐप में अपने पेज पर खुलता है, अगर ऐप इंस्टॉल है; किसी ऐप के कैटलॉग का टाइटल, उसी ऐप में। बाकी टाइटल पहले की तरह खुलते हैं
 A two-hour film of up to {n} GB plays through. In its weaker moments it gives {n} Mbit/s	{n} GB तक की दो घंटे की फ़िल्म बिना रुके चलती है। कमज़ोर पलों में यह {n} Mbit/s देता है
 A very soft light around the selected app or poster (also in the Library)	चुने गए ऐप या पोस्टर के चारों ओर बहुत हल्की रोशनी (लाइब्रेरी में भी)
 A very soft light around the selected card, like in the Library	चुने गए कार्ड के चारों ओर बहुत हल्की रोशनी, लाइब्रेरी की तरह
 A wallpaper plugin's videos	किसी वॉलपेपर प्लगइन के वीडियो
+A webhook when a title opens from Glassio, and Nuvio Legacy's playback as an event, for your Home Assistant automations	Glassio से कोई शीर्षक खुलने पर एक webhook, और Nuvio Legacy का प्लेबैक एक इवेंट के रूप में, आपके Home Assistant ऑटोमेशन के लिए
 A wide icon fills its plate, cut a little at the sides. Off: the whole icon	चौड़ा आइकॉन अपनी प्लेट भर देता है, किनारों से थोड़ा कटकर। बंद: पूरा आइकॉन
 About	जानकारी
 Above the dock, over your photos or videos: a button to the menu's Background page and an arrow to the next one. Hold OK on them to make the photo a favourite	डॉक के ऊपर, आपकी फ़ोटो या वीडियो पर: मेन्यू के बैकग्राउंड पेज का बटन और अगले पर जाने का तीर। फ़ोटो को पसंदीदा बनाने के लिए उन पर OK दबाए रखें
@@ -1239,7 +1248,6 @@ Alert volume	सूचनाओं की आवाज़
 Alerts	अलर्ट
 Alerts and cards	अलर्ट और कार्ड
 Alerts for	इनके अलर्ट
-All	सभी
 All apps	सभी ऐप
 All of Glassio's writing a step bolder	Glassio की पूरी लिखावट एक दर्जा ज़्यादा बोल्ड
 All of Glassio's writing larger or smaller	Glassio का सारा लेखन बड़ा या छोटा
@@ -1333,6 +1341,7 @@ Automatic: one row when the cameras fit at this size, else a grid (two by two, t
 Automatic: what you change on the main TV shows here a moment later. Manual: only when you press Sync now	अपने-आप: मुख्य टीवी पर आप जो बदलते हैं वह पल भर बाद यहां दिखता है। मैन्युअल: सिर्फ़ तब जब आप ‘अभी सिंक करें’ दबाएं
 Automatic: your background with see-through glass over a video, else the song's artwork. Your background: your video or picture stays behind the player. The song's artwork: its picture fills the page	अपने-आप: वीडियो पर आर-पार ग्लास हो तो आपका बैकग्राउंड, नहीं तो गाने का आर्टवर्क। आपका बैकग्राउंड: आपका वीडियो या तस्वीर प्लेयर के पीछे रहती है। गाने का आर्टवर्क: उसकी तस्वीर पूरे पेज पर
 Automatic: {n}	अपने-आप: {n}
+Automations	ऑटोमेशन
 Back as they were	जैसे थे वैसे वापस
 Back from Nuvio, the carousel shows that title first	Nuvio से लौटने पर कैरोसेल पहले वही टाइटल दिखाता है
 Back on the home screen starts it	होम स्क्रीन पर Back से यह शुरू होता है
@@ -1582,6 +1591,7 @@ Empty: automatic (	खाली: अपने-आप (
 Empty: the name in Nuvio	खाली: Nuvio वाला नाम
 Entertainment	मनोरंजन
 Entertainment area	एंटरटेनमेंट एरिया
+Events for automations	ऑटोमेशन के लिए इवेंट
 Every	हर
 Every alert's sound	हर सूचना की आवाज़
 Every alert's sound: Home Assistant's, the doorbell's, matches and prayer times	हर सूचना की आवाज़: Home Assistant, डोरबेल, मैच और नमाज़ के समय
@@ -1777,6 +1787,7 @@ Hold: set	दबाए रखना: सेट है
 Hold: something else	दबाए रखना: कुछ और
 Hold: {n}	दबाए रखना: {n}
 Holding Home shows a camera in the corner, over any app: chosen with what Hold Home does	Home दबाए रखने पर किसी भी ऐप के ऊपर कोने में कैमरा दिखता है: ‘Home दबाए रखें’ क्या करे, उसी से चुना जाता है
+Holding volume keeps changing it	वॉल्यूम दबाए रखने पर वह बदलता रहता है
 Home Assistant answered: {n} devices	Home Assistant ने जवाब दिया: {n} डिवाइस
 Home Assistant cameras	Home Assistant के कैमरे
 Home Assistant device	Home Assistant डिवाइस
@@ -1888,6 +1899,7 @@ It goes away on its own after this (Back or holding Home again closes it sooner)
 It is off: without it no service is found for a title	यह बंद है: इसके बिना किसी टाइटल के लिए कोई सर्विस नहीं मिलती
 It is the TV's screensaver now	यह अब टीवी का स्क्रीनसेवर है
 It is the TV's screensaver: choose another one first	यह टीवी का स्क्रीनसेवर है: पहले कोई दूसरा चुनें
+It needs the Home button service, which is off now: turn it on above	इसके लिए Home बटन सेवा चाहिए, जो अभी बंद है: ऊपर उसे चालू करें
 It starts at once, and the app you open titles in picks the source by its own settings (Stremio Origin and the Nuvio apps; Stremio opens its page)	तुरंत शुरू होता है, और जिस ऐप में आप टाइटल खोलते हैं वह अपनी सेटिंग से सोर्स चुनता है (Stremio Origin और Nuvio ऐप; Stremio इसका पेज खोलता है)
 It stays below the screen until you go down to it (the dots go down too)	जब तक आप नीचे इस तक न जाएं, यह स्क्रीन के नीचे रहता है (डॉट भी नीचे चले जाते हैं)
 It takes a TMDB key to know a title's own language	टाइटल की अपनी भाषा जानने के लिए TMDB कुंजी चाहिए
@@ -2024,6 +2036,7 @@ Middle	बीच में
 Mixed with catalogs	कैटलॉग के साथ मिला हुआ
 Mode	मोड
 More apps make the icons smaller	ज़्यादा ऐप होने पर आइकॉन छोटे हो जाते हैं
+More button	और बटन
 More results	और नतीजे
 Mouse wheel	माउस व्हील
 Move, hide and change it like an app	इसे ऐप की तरह खिसकाएं, छिपाएं और बदलें
@@ -2591,6 +2604,7 @@ Smoothest: lighter pictures, quick fades, flat glass	सबसे स्मू�
 Software	सॉफ़्टवेयर
 Software keeps the TV's own video playing while a camera shows (some TVs stopped it)	सॉफ़्टवेयर से कैमरा दिखते समय टीवी का अपना वीडियो चलता रहता है (कुछ टीवी इसे रोक देते थे)
 Solid writing	गाढ़ी लिखावट
+Some TVs change the volume by one step however long the button is held while the Home button service is on. On: Glassio reads the remote through TV access (ADB) and makes the other steps	कुछ टीवी, होम बटन सेवा चालू रहने पर, बटन कितनी भी देर दबाए रखने पर वॉल्यूम केवल एक चरण बदलते हैं। चालू: Glassio टीवी एक्सेस (ADB) से रिमोट पढ़ता है और बाकी चरण खुद करता है
 Someone is at the door	दरवाज़े पर कोई है
 Song and artist	गाना और कलाकार
 Songs and videos	गाने और वीडियो
@@ -2599,6 +2613,7 @@ Sound	आवाज़
 Sound follows the selection	आवाज़ चुनाव के साथ चलती है
 Sound, size, logo, details and synopsis of the trailer screensaver	ट्रेलर स्क्रीनसेवर की आवाज़, साइज़, लोगो, ब्योरा और सारांश
 SoundCloud's songs under the titles, and Spotify's own search with the words in it	टाइटल के नीचे SoundCloud के गाने, और उन्हीं शब्दों के साथ Spotify की अपनी खोज
+Source	सोर्स
 Sources dubbed into another one come after the others	किसी और भाषा में डब किए सोर्स बाकी के बाद आते हैं
 Sources without a direct address (marked P2P). Stremio plays them only where its streaming server runs; on most TVs they don't start	बिना सीधे पते वाले सोर्स (P2P मार्क किए हुए)। Stremio इन्हें सिर्फ़ वहीं चलाता है जहां उसका स्ट्रीमिंग सर्वर चलता है; ज़्यादातर टीवी पर ये शुरू नहीं होते
 Space	अंतरिक्ष
@@ -2653,12 +2668,12 @@ Synopsis	सारांश
 Synopsis and cast	सारांश और कलाकार
 Synopsis language	सारांश की भाषा
 System	सिस्टम
+Tabs	टैब
 Take back my agreement	मेरी सहमति वापस लें
 Take it out	इसे निकालें
 Taken back	वापस ले ली गई
 Tall digits	लंबे अंक
 Tall, narrow digits in every style, like Still Glass's. Off: the wide ones	हर स्टाइल में लंबे, पतले अंक, स्टिल ग्लास की तरह। बंद: चौड़े अंक
-Tell Home Assistant	Home Assistant को बताएं
 Tell it when a title opens	टाइटल खुलने पर इसे बताएं
 Temperature	तापमान
 Temperature + city	तापमान + शहर
@@ -2731,6 +2746,7 @@ The light stream	हल्का
 The lights follow its videos	लाइटें इसके वीडियो के साथ चलती हैं
 The lights that follow the screen, the part of it each one follows and how it takes its colour	स्क्रीन के साथ चलने वाली लाइटें, हर लाइट स्क्रीन के किस हिस्से के साथ चलती है और अपना रंग कैसे लेती है
 The line before each one	हर एक से पहले की लाइन
+The line's and the scores' colour. Grey: softer and heavier letters, as the lines some add-ons draw into their posters	पंक्ति और स्कोर का रंग। स्लेटी: नरम और भारी अक्षर, जैसी पंक्तियाँ कुछ ऐड-ऑन अपने पोस्टर में बनाते हैं
 The lines go away 4 s after the last one comes in	आखिरी लाइन आने के 4 s बाद लाइनें चली जाती हैं
 The link must start with http	लिंक http से शुरू होना चाहिए
 The live camera in the menu is with the cameras	मेन्यू का लाइव कैमरा कैमरों के साथ है
@@ -2764,6 +2780,7 @@ The performance mode and what it sets: picture quality, glass detail and refract
 The phone must be on the same network as the TV.	फ़ोन उसी नेटवर्क पर होना चाहिए जिस पर टीवी है।
 The phone page's QR code: change settings from your phone	फ़ोन वाले पेज का QR कोड: अपने फ़ोन से सेटिंग बदलें
 The photo on screen now (also in the menu's Background page)	अभी स्क्रीन पर दिख रही फ़ोटो (मेन्यू के बैकग्राउंड पेज में भी)
+The picture a notification names (image: what the doorbell saw) above its words	सूचना में बताई गई तस्वीर (image: डोरबेल ने जो देखा) उसके शब्दों के ऊपर
 The picture's colour	तस्वीर का रंग
 The place, credit, time, date and weather over your photos or videos	आपकी फ़ोटो या वीडियो के ऊपर जगह, क्रेडिट, समय, तारीख और मौसम
 The plugin failed	प्लगइन विफल रहा
@@ -2832,6 +2849,7 @@ The words Pexels and Pixabay search for, from a list (or type your own above)	�
 Their look	इनका लुक
 Their order in the dock, the hidden ones, and each app's options	डॉक में इनका क्रम, छिपाए गए ऐप, और हर ऐप के विकल्प
 Their own colour, at 20 %	इनका अपना रंग, 20 % पर
+Their pictures	उनकी तस्वीरें
 Their pictures as the background	उनकी तस्वीरें बैकग्राउंड के रूप में
 Their videos among the videos	उनके वीडियो बाकी वीडियो के साथ
 Theme	थीम
@@ -2860,6 +2878,7 @@ This TV in Home Assistant	Home Assistant में यह टीवी
 This TV no longer follows {n}	यह टीवी अब {n} को फ़ॉलो नहीं करता
 This TV's name	इस टीवी का नाम
 Three dots	तीन डॉट
+Three dots before Next: the apps the title opens in, and more about it	«अगला» से पहले तीन बिंदु: वे ऐप जिनमें शीर्षक खुलता है, और उसके बारे में और
 Three lines	तीन लाइनें
 Time, date and weather when open	खुला होने पर समय, तारीख और मौसम
 Title	टाइटल
@@ -2925,6 +2944,7 @@ Type or paste a code someone shared (also from Manage from phone → Look, menu 
 Type the code and press Send: it comes straight to me. Thank you!	कोड टाइप करें और ‘भेजें’ दबाएं: यह सीधे मुझ तक पहुंचता है। धन्यवाद!
 Type with the keys below	नीचे दिए बटनों से टाइप करें
 Under the clock, like Apple TV	घड़ी के नीचे, Apple TV की तरह
+Under the Library's heading: All, Movies, Series and one for each of your lists · ◀ ▶ choose, and the one chosen is remembered	लाइब्रेरी के शीर्षक के नीचे: सभी, फ़िल्में, सीरीज़ और आपकी हर सूची के लिए एक · ◀ ▶ चुनते हैं, और चुना हुआ याद रहता है
 Under the weather in the menu: IP, CPU, GPU, RAM, storage, network, VPN, Bluetooth	मेन्यू में मौसम के नीचे: IP, CPU, GPU, RAM, स्टोरेज, नेटवर्क, VPN, Bluetooth
 Under the weather: IP, CPU, GPU, RAM, storage (CPU and GPU need TV access (ADB))	मौसम के नीचे: IP, CPU, GPU, RAM, स्टोरेज (CPU और GPU के लिए टीवी एक्सेस (ADB) चाहिए)
 Unknown	अज्ञात
@@ -2966,6 +2986,7 @@ Waiting…	इंतज़ार हो रहा है…
 Wallpaper plugins	वॉलपेपर प्लगइन
 Wallpaper plugins made for Projectivy Launcher work here too: install one (its APK), and its pictures become a source of Photos, its videos a collection of Videos	Projectivy Launcher के लिए बने वॉलपेपर प्लगइन यहां भी चलते हैं: एक इंस्टॉल करें (उसका APK), फिर उसकी तस्वीरें फ़ोटो का एक सोर्स बनती हैं और उसके वीडियो, वीडियो का एक कलेक्शन
 Watched badge	देखा हुआ बैज
+Watched mark	देखा गया निशान
 Weather city	मौसम का शहर
 WebDAV · with a name and password	WebDAV · नाम और पासवर्ड के साथ
 What comes first	पहले क्या आए
@@ -3018,6 +3039,7 @@ Where the logo and its text go. Rotating puts each title in a different place	�
 Where the photo or video was taken and who took it	फ़ोटो या वीडियो कहां लिया गया और किसने लिया
 Where the photos come from, how often they change, and your favourite photos	फ़ोटो कहां से आती हैं, कितनी बार बदलती हैं, और आपकी पसंदीदा फ़ोटो
 Where the video was filmed	वीडियो कहां फ़िल्माया गया
+Where the weather is read from, none needs a key. One that doesn't answer hands over to the others by itself	मौसम कहाँ से पढ़ा जाता है; किसी को कुंजी नहीं चाहिए। जो जवाब नहीं देता उसकी जगह बाकी अपने आप ले लेते हैं
 Where the words are looked for. All are asked at once and the best answer is kept: word by word before line by line, the song's own writing before Latin letters	बोल कहां खोजे जाते हैं। सबसे एक साथ पूछा जाता है और सबसे अच्छा जवाब रखा जाता है: शब्द-दर-शब्द वाला लाइन-दर-लाइन वाले से पहले, गाने की अपनी लिपि वाला लैटिन अक्षरों से पहले
 Which apps are locked, the code and its reminder	कौन-से ऐप लॉक हैं, कोड और उसका संकेत
 Which camera opens when you hold Home	Home दबाए रखने पर कौन-सा कैमरा खुलता है
@@ -3066,6 +3088,7 @@ Words	शब्द
 Words from a list	सूची से शब्द
 Write	लिखें
 Write a few more words, so the problem can be found	कुछ और शब्द लिखें, ताकि समस्या ढूंढी जा सके
+Writing	लिखावट
 Writing size	लिखावट का साइज़
 Year	साल
 your account	आपके अकाउंट
@@ -3328,6 +3351,7 @@ Trakt isn't signed in	Trakt में साइन इन नहीं है
 Trakt: your list of favorites is full	Trakt: आपकी पसंदीदा सूची भर गई है
 Trakt: your watchlist is full	Trakt: आपकी वॉचलिस्ट भर गई है
 screensaver did not start	स्क्रीनसेवर शुरू नहीं हुआ
+Musical	म्यूज़िकल
 Arabic	अरबी
 Chinese (Simplified)	चीनी (सरलीकृत)
 Chinese (Traditional)	चीनी (पारंपरिक)
@@ -3936,7 +3960,6 @@ Quote of the day	आज का उद्धरण
 Send pictures from the phone	फ़ोन से तस्वीरें भेजें
 Shows	दिखाता है
 Shuffled	शफ़ल किया हुआ
-Source	सोर्स
 Stocks · symbols	स्टॉक · सिंबल
 Symbols	सिंबल
 Take it out of the row	इसे पंक्ति से निकालें

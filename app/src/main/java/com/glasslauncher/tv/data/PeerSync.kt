@@ -58,15 +58,15 @@ object PeerSync {
     private val NEVER = setOf("usageCount", "lineMbps", "lineLowMbps", "lineAt", "srcLineAuto",
         // (Home Assistant's devices: each TV's own Home page, alerts and what Home Assistant may do on it. Only the
         // link and token travel with the keys.)
-        "haFavs", "haAlerts", "haAlertsOn", "haAlertSec", "haAlertChime", "haAlertVolume", "haAlertQuiet", "haAlertSpeak", "haCommands", "haNotify", "haDevice", "haPhones", "haLive", "haLiveWhat", "haLiveArt", "haLiveRemote", "haLiveColor", "haDash", "haRemoteView", "geminiKey", "mouseKeyboardLayout", "touchMode", "mouseHover", "mouseEdges", "mouseWheel", "mouseKeyboard",
+        "haFavs", "haAlerts", "haAlertsOn", "haAlertSec", "haAlertChime", "haAlertVolume", "haAlertQuiet", "haAlertSpeak", "haCommands", "haNotify", "haPicture", "haDevice", "haPhones", "haLive", "haLiveWhat", "haLiveArt", "haLiveRemote", "haLiveColor", "haDash", "haRemoteView", "geminiKey", "mouseKeyboardLayout", "touchMode", "mouseHover", "mouseEdges", "mouseWheel", "mouseKeyboard",
         // (The Wi-Fi widget's code for guests: the network of the home this TV is in.)
         "wifiQrName", "wifiQrPass", "wifiQrSec",
-        "interceptHome", "a11yConsent", "a11yAsked", "inputs", "inputPlayer", "setupDone", "tourSeen", "musicLastPkg", "bootStart", "recentsAdb",
+        "interceptHome", "volumeHold", "a11yConsent", "a11yAsked", "inputs", "inputPlayer", "setupDone", "tourSeen", "musicLastPkg", "bootStart", "recentsAdb",
         "nuvioToken", "nuvioTarget", "cameraDecoder", "phoneMinutes", "phoneAlways", "photoLast", "syncAll", "nuvioPush", "aerialUrls", "netFolders", "bgImage", "bgVideo",
         // (Which of this TV's own links are off: the links stay on each TV, so does this.)
         "saverYtOff",
         // (The apps whose own list fills Continue Watching, and the titles taken off it: each TV has its own apps.)
-        "cwApps", "cwAppsGone",
+        "cwApps", "cwAppsGone", "libraryTab",
         // (Reports and self-tuning are this TV's own.)
         "autoReports", "selfTune",
         // (The widgets' own picture is a file on this TV.)
@@ -91,10 +91,10 @@ object PeerSync {
     )
     private val LOOK = setOf(
         "theme", "glass", "glassColor", "glassColorAmount", "glassTint", "blurRadius", "refraction", "waterBlur", "iconRefract", "glassSheen", "tileStyle", "tileBacking", "tileLift",
-        "tileZoom", "dockStyle", "menuStyle", "panelStyle", "focusColor", "focusPlate", "focusLook", "focusInk", "skinColor", "skinAlpha", "skinPlain", "heroButtonLook", "carouselShade", "shadeStrength", "shadeTint", "heroLayout", "comfyStyle", "comfyPos", "comfySynopsis", "heroCast", "heroCastPhotos", "heroServices", "badgePlace", "badgeStyle", "badgeCorners", "badgeSize", "badgeKinds", "posterInfo", "posterBadgeStyle", "posterBadgeSize", "posterKinds", "posterScores", "stagePageBg", "glow", "glowSize", "cornerRadius", "squareCorners",
+        "tileZoom", "dockStyle", "menuStyle", "panelStyle", "focusColor", "focusPlate", "focusLook", "focusInk", "skinColor", "skinAlpha", "skinPlain", "heroButtonLook", "carouselShade", "shadeStrength", "shadeTint", "heroLayout", "comfyStyle", "comfyPos", "comfySynopsis", "heroCast", "heroCastPhotos", "heroServices", "badgePlace", "badgeStyle", "badgeCorners", "badgeSize", "badgeKinds", "posterInfo", "posterBadgeStyle", "posterBadgeSize", "posterKinds", "posterScores", "posterInk", "stagePageBg", "glow", "glowSize", "cornerRadius", "squareCorners",
         "boldText", "fontFace", "textSize", "settingsAccent", "settingsIcon", "settingsFrame", "logoWhite", "edgeBounce", "transitionMs", "slideAnim", "iconPack", "lang",
     )
-    private val LISTS = setOf("library", "likes", "artPicks", "artChoice")
+    private val LISTS = setOf("library", "likes", "watched", "artPicks", "artChoice")
 
     /** The group a setting syncs with, or null for one that stays on each TV. */
     fun groupOf(k: String): String? = when {

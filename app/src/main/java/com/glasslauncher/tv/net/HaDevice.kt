@@ -52,10 +52,33 @@ object HaDevice {
     @Volatile private var labels = HashMap<String, String>()
     private fun label(ctx: Context, pkg: String) = labels[pkg] ?: runCatching { ctx.packageManager.getApplicationLabel(ctx.packageManager.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg).also {
         labels = HashMap(labels).apply { put(pkg, it) } }
+    private const val LEGACY = com.glasslauncher.tv.data.NuvioLaunch.LEGACY_PKG
+    private class Named(val key: String, val name: String, val poster: String, val art: android.graphics.Bitmap?, val at: Long)
+    @Volatile private var named: Named? = null
+    @Volatile private var watchAt = 0L
+    /** Nuvio Legacy's title as the notification shows any other: its name and poster by its IMDb number (looked up once, again a minute later when that failed). */
+    private fun legacy(ctx: Context, n: com.glasslauncher.tv.data.NuvioWatch.Now): Media {
+        val series = n.season > 0 || n.episode > 0
+        val key = (if (series) "series:" else "movie:") + n.imdb
+        val now = android.os.SystemClock.uptimeMillis()
+        var k = named?.takeIf { it.key == key && (it.name.isNotBlank() || now - it.at < 60_000) }
+        // (Never from the main thread: this is also read for a line of the log.)
+        if (k == null && android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
+            val meta = runCatching { (ctx.applicationContext as GlassApp).http.json("https://v3-cinemeta.strem.io/meta/" + (if (series) "series" else "movie") + "/" + n.imdb + ".json", 7L * 24 * 3600_000).optJSONObject("meta") }.getOrNull()
+            val poster = meta?.optString("poster").orEmpty().takeIf { it.startsWith("https://") }.orEmpty()
+            val art = if (poster.isBlank()) null else runCatching { http.newCall(Request.Builder().url(poster).build()).execute().use { r -> r.body?.byteStream()?.let { android.graphics.BitmapFactory.decodeStream(it) } } }.getOrNull()
+            k = Named(key, meta?.optString("name").orEmpty().trim(), poster, art, now); named = k
+        }
+        val app = label(ctx, LEGACY)
+        return Media(LEGACY, app, k?.name.orEmpty().ifBlank { app }, if (series) "S" + n.season + " · E" + n.episode else "", n.playing, n.durationS, n.positionS, null, k?.poster.orEmpty().ifBlank { null }, k?.art)
+    }
     fun media(ctx: Context): Media? = runCatching {
         val all = com.glasslauncher.tv.data.NowPlaying.sessions(ctx).filter { it.packageName != ctx.packageName }
         fun st(c: MediaController) = c.playbackState?.state
-        val c = all.firstOrNull { st(it) == PlaybackState.STATE_PLAYING || st(it) == PlaybackState.STATE_BUFFERING } ?: all.firstOrNull { st(it) == PlaybackState.STATE_PAUSED }
+        fun plays(c: MediaController) = st(c) == PlaybackState.STATE_PLAYING || st(c) == PlaybackState.STATE_BUFFERING
+        // (Nuvio Legacy has no media session: what plays in it is read from its own log. It comes before a session only paused; the GitHub build's.)
+        val nv = if (Store.PLAY) null else com.glasslauncher.tv.data.NuvioWatch.now()
+        val c = all.firstOrNull { plays(it) && (nv == null || it.packageName != LEGACY) } ?: nv?.let { return legacy(ctx, it) } ?: all.firstOrNull { st(it) == PlaybackState.STATE_PAUSED }
             // (No session to read (no notification access): the song Glassio's own player shows, when it has one.)
             ?: return com.glasslauncher.tv.data.NowPlaying.track.value?.let { t -> Media(t.pkg, label(ctx, t.pkg), t.title, t.artist, t.playing, t.duration / 1000, t.positionNow() / 1000, null, art = t.art) }
         val m = c.metadata
@@ -204,8 +227,7 @@ object HaDevice {
         val secs = (data.optInt("duration", 0).takeIf { it > 0 } ?: data.optInt("seconds", 0)).takeIf { it in 3..120 } ?: app.settings.haAlertSec
         Glog.i("Home Assistant: a notification for this TV")
         val (sound, chime) = HaHome.soundAsked(app, data)
-        com.glasslauncher.tv.Notice.show(app, com.glasslauncher.tv.Notice.Card("Home Assistant", (title.ifBlank { msg }).take(80), (if (title.isBlank()) "" else msg).take(200), emptyList(), secs, onOk, sound = sound),
-            chime)
+        HaHome.show(app, data, chime) { p -> com.glasslauncher.tv.Notice.Card("Home Assistant", (title.ifBlank { msg }).take(80), (if (title.isBlank()) "" else msg).take(200), emptyList(), secs, onOk, sound = sound, photo = p) }
     }
 
     /** One of the commands above; [what] without its "command_". Also the phones' buttons and Home Assistant's event. */
@@ -215,6 +237,10 @@ object HaDevice {
             "media" -> Bg.io("glass-ha-media") {
                 val m = media(app) ?: return@io
                 val NP = com.glasslauncher.tv.data.NowPlaying
+                // (Nuvio Legacy takes no media key: its own checked key press.)
+                if (m.ctl == null && m.pkg == LEGACY) {
+                    when (data.optString("media_command").ifBlank { data.optString("command") }) { "play" -> NuvioControl.play(app, true); "pause" -> NuvioControl.play(app, false); "play_pause" -> NuvioControl.play(app, null) }
+                    lastAt = 0L; liveSig = ""; return@io }
                 val t = m.ctl?.transportControls ?: run {
                     when (data.optString("media_command").ifBlank { data.optString("command") }) { "play", "pause", "play_pause" -> main.post { NP.playPause() }; "next" -> NP.next(); "previous" -> NP.previous(); "stop" -> NP.stop() }
                     lastAt = 0L; return@io }
@@ -393,13 +419,15 @@ object HaDevice {
      */
     private fun live(app: GlassApp) {
         val st = app.settings
+        // (Nuvio Legacy's log is followed once the notification or the device is on, from wherever it was switched on.)
+        android.os.SystemClock.uptimeMillis().let { if (it - watchAt > 60_000) { watchAt = it; com.glasslauncher.tv.data.NuvioWatch.start(app) } }
         val phones = livePhones(app)
         if (phones.isEmpty()) { if (notifyWarned.add("nophones")) Glog.w("Home Assistant: no phone with Home Assistant's app found for the live notification"); return }
         // (Glassio ended with a notification up (an update, a power cut): the phones still show it with its timer running.
         // It is taken away once at the start; what plays now brings a new one.)
         if (!liveChecked) { liveChecked = true; if (sp(app).getBoolean("liveUp", false)) endLive(app, phones) }
         val awake = runCatching { app.getSystemService(android.os.PowerManager::class.java)?.isInteractive != false }.getOrDefault(true)
-        val m = if (!awake) null else media(app)?.takeIf { it.title.isNotBlank() && (st.haLiveWhat == "all" || com.glasslauncher.tv.data.NowPlaying.track.value?.pkg == it.pkg || it.durationS > 0) }
+        val m = if (!awake) null else media(app)?.takeIf { it.title.isNotBlank() && (st.haLiveWhat == "all" || com.glasslauncher.tv.data.NowPlaying.track.value?.pkg == it.pkg || it.durationS > 0 || (it.ctl == null && it.pkg == LEGACY)) }
         val now = android.os.SystemClock.uptimeMillis()
         if (m == null) {
             pausedAt = 0L
@@ -439,8 +467,9 @@ object HaDevice {
         val data = JSONObject().put("tag", tag(app)).put("live_update", true).put("silent", true).put("alert_once", true).put("sticky", true)
             .put("notification_icon", if (m.playing) liveIcon(m) else "mdi:pause-circle")
             .put("critical_text", if (m.playing) "Playing" else "Paused")
+            // (Nuvio Legacy has no Next.)
             .put("actions", JSONArray().put(JSONObject().put("action", pre + "PLAYPAUSE").put("title", if (m.playing) "Pause" else "Play"))
-                .put(JSONObject().put("action", pre + "NEXT").put("title", "Next")).put(JSONObject().put("action", pre + "OFF").put("title", "TV off")))
+                .apply { if (m.ctl != null || m.pkg != LEGACY) put(JSONObject().put("action", pre + "NEXT").put("title", "Next")) }.put(JSONObject().put("action", pre + "OFF").put("title", "TV off")))
         if (m.durationS > 0) {
             data.put("progress", m.positionS.coerceAtMost(m.durationS)).put("progress_max", m.durationS)
             if (m.playing) data.put("chronometer", true).put("when", endsAt).put("when_relative", false)

@@ -84,6 +84,7 @@ Rounded	Yuvarlatılmış
 See-through	Saydam
 See-through has no plate behind the words	Saydam görünümde yazının arkasında zemin yoktur
 Size	Boyut
+Smoked glass	Füme cam
 Sound (Atmos, DTS:X)	Ses (Atmos, DTS:X)
 Square	Kare
 Starts the app's own pick	Uygulamanın kendi seçtiğini başlatır
@@ -247,6 +248,7 @@ Not now	Şimdi değil
 Not set	Ayarlanmadı
 Nothing	Hiçbiri
 OK picks a row up · Back saves	OK satırı alır · Geri kaydeder
+Open in {n}	{n} uygulamasında aç
 Play/Pause	Oynat/Duraklat
 Press OK to type	Yazmak için OK'a bas
 Press OK to type it (XXXX-XXXX-XXXX)	Yazmak için OK'a bas (XXXX-XXXX-XXXX)
@@ -254,10 +256,12 @@ Press the button on the remote you want to use (Back cancels)	Kullanmak istediğ
 Press the button you want	İstediğin tuşa bas
 Put back	Geri alındı
 Red	Kırmızı
+Remove	Kaldır
 Report a problem	Sorun bildir
 Report sent	Rapor gönderildi
 Rows from	Satırların kaynağı
 Save	Kaydet
+Save to the Library	Kitaplık'a kaydet
 Scan the code with your phone: it opens a new issue on GitHub with a short summary (this build can't send from the TV)	Kodu telefonunla tara: GitHub'da kısa bir özetle yeni bir konu açar (bu sürüm TV'den gönderemez)
 Scan with a phone's camera to join	Katılmak için telefonun kamerasıyla tara
 Scan with your phone	Telefonunla tara
@@ -266,7 +270,9 @@ Scan with your phone: it opens the page where the key is made	Telefonunla tara: 
 Send	Gönder
 Sending…	Gönderiliyor…
 Sent. Thank you so much for your support!	Gönderildi. Desteğin için çok teşekkürler!
+Series	Dizi
 Shown while {n} is selected in the dock	Dock'ta {n} seçiliyken gösterilir
+Sources	Kaynaklar
 Support Glassio	Glassio'yu destekle
 Support me	Beni destekle
 Thank you!	Teşekkürler!
@@ -274,10 +280,13 @@ That isn't a PSN code: 12 letters and digits	Bu bir PSN kodu değil: 12 harf ve 
 The arrows and OK move around Glassio: pick another button	Oklar ve OK Glassio'da gezinmek içindir: başka bir tuş seç
 This button sends nothing Glassio can tell apart: pick another button	Bu tuş Glassio'nun ayırt edebileceği bir şey göndermiyor: başka bir tuş seçin
 This is everything that will be sent. It becomes a public issue on GitHub: addresses, keys, emails and names were removed	Gönderilecek her şey bu. GitHub'da herkese açık bir konu olur: adresler, anahtarlar, e-postalar ve adlar çıkarıldı
+Trailer	Fragman
 Type or speak… (OK)	Yazın ya da konuşun… (OK)
 Type the code first	Önce kodu yaz
 Undo	Geri al
 Up: read it all	Yukarı: hepsini oku
+Watched	İzlendi
+Watched mark removed	İzlendi işareti kaldırıldı
 Wi-Fi for guests	Misafirler için Wi-Fi
 Your name or a message (optional)	Adın ya da bir mesaj (isteğe bağlı)
 ▲ ▼ move it · OK puts it down	▲ ▼ taşı · OK bırakır
@@ -307,6 +316,8 @@ With the theme	Temayla
 Yellow	Sarı
 Glass blur	Cam bulanıklığı
 Glass like glass	Cam gibi cam
+Holding Home needs it. Turn it on again in Settings → System	Home'a basılı tutmak için gerekli. Ayarlar → Sistem bölümünden yeniden açın
+The Home button service is off	Home tuşu hizmeti kapalı
 UI hidden	Arayüz gizli
 When you leave	Çıktığında
 Glassio is the TV screensaver	Glassio TV'nin ekran koruyucusu
@@ -324,7 +335,6 @@ Not registered	Kayıtlı değil
 Screen	Ekran
 Above the horizon	Ufkun üstünde
 Alarms	Alarmlar
-Automations	Otomasyonlar
 Below the horizon	Ufkun altında
 Choices	Seçimler
 Climate	İklimlendirme
@@ -437,6 +447,7 @@ Change artwork	Görseli değiştir
 Continue	Devam et
 Hide this title	Bu yapımı gizle
 Loading…	Yükleniyor…
+More…	Daha fazla…
 Movie	Film
 Music apps	Müzik uygulamaları
 Next up	Sıradaki
@@ -447,12 +458,8 @@ One moment: the title is still being looked up	Bir dakika: içerik hâlâ aranı
 Open Catalogs	Katalogları aç
 Open Settings → Catalogs & add-ons to connect Nuvio and fill the carousel.	Nuvio'yu bağlamak ve karuseli doldurmak için Ayarlar → Katalog ve eklentiler'i aç.
 Play	Oynat
-Series	Dizi
-Sources	Kaynaklar
 Stop trailer	Fragmanı durdur
 This plugin has no settings screen	Bu eklentinin ayar ekranı yok
-Trailer	Fragman
-Watched	İzlendi
 Watching	İzleniyor
 {n}  (Settings → Carousel → Hidden titles)	{n}  (Ayarlar → Karusel → Gizli yapımlar)
 {n} Seasons	{n} Sezon
@@ -576,19 +583,20 @@ Slow	Yavaş
 Zoom in	Yakınlaştır
 Nuvio connected as {n}	Nuvio {n} olarak bağlandı
 Nuvio: {n}. Try again	Nuvio: {n}. Yeniden deneyin
+All	Tümü
 Ask before removing	Kaldırmadan önce sor
 Continue Watching	İzlemeye devam
 It stays on Simkl: its rating there would be deleted with it	Simkl'de kalıyor: oradaki puanı da onunla birlikte silinirdi
 Jellyfin · Favourites	Jellyfin · Favoriler
 Library	Kitaplık
+Movies	Filmler
 Nothing here yet. On the home screen, press + next to Play to save a title.	Burada henüz bir şey yok. Ana ekranda bir yapımı kaydetmek için Oynat'ın yanındaki + tuşuna bas.
+Nothing in this tab yet	Bu sekmede henüz bir şey yok
 Nuvio library	Nuvio kitaplığı
 Nuvio: couldn't remove {n}	Nuvio: {n} kaldırılamadı
 OK opens · hold OK for its trailer and more	OK açar · fragman ve daha fazlası için OK'a basılı tut
 OK opens · hold OK for more	OK açar · daha fazlası için OK'a basılı tut
 On {n}	{n} üzerinde
-Open in {n}	{n} uygulamasında aç
-Remove	Kaldır
 Remove “{n}”?	“{n}” kaldırılsın mı?
 Removed from Continue Watching	İzlemeye devam'dan kaldırıldı
 Removed from Continue Watching and {n}	İzlemeye devam'dan ve {n} hesabından kaldırıldı
@@ -596,7 +604,6 @@ Removed from Jellyfin's favourites	Jellyfin favorilerinden kaldırıldı
 Removed from Simkl	Simkl'den kaldırıldı
 Removed from the Trakt watchlist	Trakt izleme listesinden kaldırıldı
 Removed from your Nuvio library	Nuvio kitaplığından kaldırıldı
-Save to the Library	Kitaplık'a kaydet
 Saved	Kaydedildi
 Saved titles	Kaydedilenler
 Simkl · Plan to watch	Simkl · İzlenecekler
@@ -1152,7 +1159,7 @@ A list of the places it can be watched in, the first of them at once (services f
 A list of your earlier searches under the bar while it is empty: OK on one searches it again	Çubuk boşken altında önceki aramalarınızın listesi: birinde OK onu yeniden arar
 A live camera in the corner, over any app	Köşede, her uygulamanın üstünde canlı kamera
 A live notification on your phone (Home Assistant's app) with the title, its progress and Play / Pause, Next and TV off. Live Activities on iPhone and Live Updates on Android need Home Assistant 2026.7 or newer	Telefonunuzda (Home Assistant uygulaması) başlığı, ilerlemesi ve Oynat / Duraklat, Sonraki ve TV'yi kapat ile canlı bildirim. iPhone'da Live Activities ve Android'de Live Updates için Home Assistant 2026.7 veya üstü gerekir
-A live notification on your phone with the title, its progress and buttons	Telefonunuzda içeriğin adını, ilerlemesini ve düğmeleri gösteren canlı bildirim
+A live notification on your phone with the title, its progress and buttons, and events for your automations	Telefonunuzda başlık, ilerleme ve düğmelerle canlı bir bildirim ve otomasyonlarınız için olaylar
 A mouse on the home screen: pushed up against the top the menu opens; pushed down against the bottom, the dock's other rows, then the Library; resting at the left or right end, the dock's apps go by	Ana ekranda fare: ekranın üstüne doğru itilince menü açılır; altına doğru itilince dock'un diğer satırları, sonra Kitaplık; sol ya da sağ uçta bekletilince dock'un uygulamaları tek tek geçer
 A mouse's pointer resting on an app in the dock, or on the carousel, selects it; a click opens it	Farenin imleci dock'taki bir uygulamanın ya da karuselin üzerinde durunca onu seçer; tıklama onu açar
 A music app selected in the dock with nothing playing: its icon and Play. Off: its rows, or the carousel (its player still comes while its song is on)	Dock'ta seçili, hiçbir şey çalmayan bir müzik uygulaması: simgesi ve Oynat. Kapalıyken: satırları ya da karusel (şarkısı çalarken oynatıcısı yine gelir)
@@ -1190,12 +1197,14 @@ A tall poster or a wide card with the title's backdrop. The name, the year and t
 A tap on the notification opens the TV's remote: inside Home Assistant's app when the remote is there (the row under these), else in the phone's browser	Bildirime dokunmak TV'nin kumandasını açar: kumanda oradaysa Home Assistant uygulamasının içinde (bunların altındaki satır), değilse telefonun tarayıcısında
 A tap opens	Dokunma açar
 A tap opens the remote	Dokunmak kumandayı açar
+A tick on the posters and cards of the titles you marked as watched: hold OK on a title → Watched. It shows with the details off too	İzlendi olarak işaretlediğiniz başlıkların afiş ve kartlarında bir onay işareti: bir başlıkta OK'e basılı tutun → İzlendi. Ayrıntılar kapalıyken de görünür
 A title here opens in its own app: Nuvio Legacy, Nuvio or Stremio (Trakt and Simkl titles: Open titles in)	Buradaki yapım kendi uygulamasında açılır: Nuvio Legacy, Nuvio ya da Stremio (Trakt ve Simkl yapımları: Yapımları şurada aç)
 A title that is on Netflix, Apple TV, Prime Video or Disney+ opens on its own page in that app, if it is installed; a title from an app's catalogs, in that app. Any other title opens as before	Netflix, Apple TV, Prime Video ya da Disney+'ta olan bir yapım, uygulama yüklüyse o uygulamadaki kendi sayfasında açılır; bir uygulamanın kataloğundaki yapım da o uygulamada. Diğer yapımlar eskisi gibi açılır
 A two-hour film of up to {n} GB plays through. In its weaker moments it gives {n} Mbit/s	{n} GB'a kadar iki saatlik bir film takılmadan oynar. En zayıf anlarında {n} Mbit/s veriyor
 A very soft light around the selected app or poster (also in the Library)	Seçili uygulama ya da afişin çevresinde çok yumuşak bir ışık (Kitaplık'ta da)
 A very soft light around the selected card, like in the Library	Seçili kartın çevresinde, Kitaplık'taki gibi çok yumuşak bir ışık
 A wallpaper plugin's videos	Bir duvar kâğıdı eklentisinin videoları
+A webhook when a title opens from Glassio, and Nuvio Legacy's playback as an event, for your Home Assistant automations	Glassio'dan bir başlık açıldığında webhook ve Nuvio Legacy'nin oynatması olay olarak, Home Assistant otomasyonlarınız için
 A wide icon fills its plate, cut a little at the sides. Off: the whole icon	Geniş bir simge plakasını doldurur, yanlardan biraz kesilir. Kapalı: simgenin tamamı
 About	Hakkında
 Above the dock, over your photos or videos: a button to the menu's Background page and an arrow to the next one. Hold OK on them to make the photo a favourite	Dock'un üstünde, fotoğraflarınızın veya videolarınızın üzerinde: menünün Arka plan sayfasına bir düğme ve sonrakine bir ok. Fotoğrafı favorilere eklemek için üzerlerinde OK'a basılı tut
@@ -1240,7 +1249,6 @@ Alert volume	Uyarı sesi düzeyi
 Alerts	Uyarılar
 Alerts and cards	Uyarılar ve kartlar
 Alerts for	Uyarılar:
-All	Tümü
 All apps	Tüm uygulamalar
 All of Glassio's writing a step bolder	Glassio'daki tüm yazılar bir kademe daha kalın
 All of Glassio's writing larger or smaller	Glassio'nun tüm yazıları daha büyük ya da küçük
@@ -1333,6 +1341,7 @@ Automatic: one row when the cameras fit at this size, else a grid (two by two, t
 Automatic: what you change on the main TV shows here a moment later. Manual: only when you press Sync now	Otomatik: ana TV'de yaptığın değişiklik burada biraz sonra görünür. Elle: yalnızca Şimdi eşitle'ye basınca
 Automatic: your background with see-through glass over a video, else the song's artwork. Your background: your video or picture stays behind the player. The song's artwork: its picture fills the page	Otomatik: video üzerinde saydam camla kendi arka planınız, aksi halde şarkının kapak resmi. Arka planınız: videonuz veya resminiz oynatıcının arkasında kalır. Şarkının kapak resmi: resmi sayfayı doldurur
 Automatic: {n}	Otomatik: {n}
+Automations	Otomasyonlar
 Back as they were	Eski haline döndü
 Back from Nuvio, the carousel shows that title first	Nuvio'dan dönünce karusel önce o yapımı gösterir
 Back on the home screen starts it	Ana ekranda Geri bunu başlatır
@@ -1581,6 +1590,7 @@ Empty: automatic (	Boş: otomatik (
 Empty: the name in Nuvio	Boşsa: Nuvio'daki ad
 Entertainment	Eğlence
 Entertainment area	Eğlence alanı
+Events for automations	Otomasyonlar için olaylar
 Every	Her
 Every alert's sound	Her uyarının sesi
 Every alert's sound: Home Assistant's, the doorbell's, matches and prayer times	Her uyarının sesi: Home Assistant, kapı zili, maçlar ve namaz vakitleri
@@ -1775,6 +1785,7 @@ Hold: set	Basılı tutma: ayarla
 Hold: something else	Basılı tutma: başka bir şey
 Hold: {n}	Basılı tutma: {n}
 Holding Home shows a camera in the corner, over any app: chosen with what Hold Home does	Home'a basılı tutmak köşede, her uygulamanın üstünde bir kamera gösterir: Home'a basılı tutma'nın yaptığıyla seçilir
+Holding volume keeps changing it	Ses tuşunu basılı tutmak değiştirmeyi sürdürür
 Home Assistant answered: {n} devices	Home Assistant yanıt verdi: {n} cihaz
 Home Assistant cameras	Home Assistant kameraları
 Home Assistant device	Home Assistant cihazı
@@ -1885,6 +1896,7 @@ It goes away on its own after this (Back or holding Home again closes it sooner)
 It is off: without it no service is found for a title	Kapalı: onsuz bir yapım için servis bulunamaz
 It is the TV's screensaver now	Artık TV'nin ekran koruyucusu
 It is the TV's screensaver: choose another one first	TV'nin ekran koruyucusu: önce başka birini seçin
+It needs the Home button service, which is off now: turn it on above	Home tuşu hizmetine ihtiyaç duyar, o da şu an kapalı: yukarıdan açın
 It starts at once, and the app you open titles in picks the source by its own settings (Stremio Origin and the Nuvio apps; Stremio opens its page)	Hemen başlar ve başlıkları açtığın uygulama kaynağı kendi ayarlarına göre seçer (Stremio Origin ve Nuvio uygulamaları; Stremio sayfasını açar)
 It stays below the screen until you go down to it (the dots go down too)	Sen aşağı inene kadar ekranın altında kalır (noktalar da iner)
 It takes a TMDB key to know a title's own language	Yapımın kendi dilini bilmek için TMDB anahtarı gerekir
@@ -2018,6 +2030,7 @@ Middle	Orta
 Mixed with catalogs	Kataloglarla karışık
 Mode	Mod
 More apps make the icons smaller	Uygulama arttıkça simgeler küçülür
+More button	Daha fazla düğmesi
 More results	Daha fazla sonuç
 Mouse wheel	Fare tekerleği
 Move, hide and change it like an app	Uygulama gibi taşı, gizle, değiştir
@@ -2586,6 +2599,7 @@ Smoothest: lighter pictures, quick fades, flat glass	En akıcı: daha hafif resi
 Software	Yazılım
 Software keeps the TV's own video playing while a camera shows (some TVs stopped it)	Yazılım, kamera görünürken TV'nin kendi videosunu oynatmaya devam ettirir (bazı TV'ler durduruyordu)
 Solid writing	Belirgin yazı
+Some TVs change the volume by one step however long the button is held while the Home button service is on. On: Glassio reads the remote through TV access (ADB) and makes the other steps	Bazı TV'ler, Ana Sayfa düğmesi hizmeti açıkken düğme ne kadar basılı tutulursa tutulsun sesi tek adım değiştirir. Açık: Glassio kumandayı TV erişimi (ADB) üzerinden okur ve diğer adımları kendisi yapar
 Someone is at the door	Kapıda biri var
 Song and artist	Şarkı ve sanatçı
 Songs and videos	Şarkılar ve videolar
@@ -2594,6 +2608,7 @@ Sound	Ses
 Sound follows the selection	Ses seçimi izler
 Sound, size, logo, details and synopsis of the trailer screensaver	Fragman ekran koruyucusunun sesi, boyutu, logosu, ayrıntıları ve özeti
 SoundCloud's songs under the titles, and Spotify's own search with the words in it	Yapımların altında SoundCloud şarkıları ve yazdığınız sözcüklerle Spotify'ın kendi araması
+Source	Kaynak
 Sources dubbed into another one come after the others	Başka dile dublajlı kaynaklar diğerlerinden sonra gelir
 Sources without a direct address (marked P2P). Stremio plays them only where its streaming server runs; on most TVs they don't start	Doğrudan adresi olmayan kaynaklar (P2P işaretli). Stremio bunları yalnızca yayın sunucusunun çalıştığı yerde oynatır; çoğu TV'de başlamazlar
 Space	Uzay
@@ -2648,12 +2663,12 @@ Synopsis	Özet
 Synopsis and cast	Özet ve oyuncular
 Synopsis language	Özet dili
 System	Sistem
+Tabs	Sekmeler
 Take back my agreement	Onayımı geri al
 Take it out	Çıkar
 Taken back	Geri alındı
 Tall digits	Uzun rakamlar
 Tall, narrow digits in every style, like Still Glass's. Off: the wide ones	Her stilde Sabit cam'daki gibi uzun, dar rakamlar. Kapalı: geniş olanlar
-Tell Home Assistant	Home Assistant'a bildir
 Tell it when a title opens	Bir yapım açılınca ona bildir
 Temperature	Sıcaklık
 Temperature + city	Sıcaklık + şehir
@@ -2726,6 +2741,7 @@ The light stream	Hafif
 The lights follow its videos	Işıklar videolarını izler
 The lights that follow the screen, the part of it each one follows and how it takes its colour	Ekranı izleyen ışıklar, her birinin izlediği bölüm ve rengi nasıl aldığı
 The line before each one	Her birinden önceki satır
+The line's and the scores' colour. Grey: softer and heavier letters, as the lines some add-ons draw into their posters	Satırın ve puanların rengi. Gri: bazı eklentilerin afişlerine çizdiği satırlar gibi daha yumuşak ve daha kalın harfler
 The lines go away 4 s after the last one comes in	Satırlar, sonuncusu geldikten 4 sn sonra kaybolur
 The link must start with http	Bağlantı http ile başlamalı
 The live camera in the menu is with the cameras	Menüdeki canlı kamera, kameralarla birlikte
@@ -2759,6 +2775,7 @@ The performance mode and what it sets: picture quality, glass detail and refract
 The phone must be on the same network as the TV.	Telefon, TV ile aynı ağda olmalıdır.
 The phone page's QR code: change settings from your phone	Telefon sayfasının QR kodu: ayarları telefonunuzdan değiştirin
 The photo on screen now (also in the menu's Background page)	Şu an ekrandaki fotoğraf (menünün Arka plan sayfasında da)
+The picture a notification names (image: what the doorbell saw) above its words	Bildirimin belirttiği görsel (image: kapı zilinin gördüğü) yazısının üstünde
 The picture's colour	Görselin rengi
 The place, credit, time, date and weather over your photos or videos	Fotoğraf veya videolarınızın üstünde yer, künye, saat, tarih ve hava durumu
 The plugin failed	Eklenti başarısız oldu
@@ -2827,6 +2844,7 @@ The words Pexels and Pixabay search for, from a list (or type your own above)	Pe
 Their look	Görünümleri
 Their order in the dock, the hidden ones, and each app's options	Dock'taki sıraları, gizli olanlar ve her uygulamanın seçenekleri
 Their own colour, at 20 %	Kendi renkleri, %20'de
+Their pictures	Görselleri
 Their pictures as the background	Resimleri arka plan olarak
 Their videos among the videos	Videoları videolar arasında
 Theme	Tema
@@ -2855,6 +2873,7 @@ This TV in Home Assistant	Home Assistant'ta bu TV
 This TV no longer follows {n}	Bu TV artık {n} cihazını izlemiyor
 This TV's name	Bu TV'nin adı
 Three dots	Üç nokta
+Three dots before Next: the apps the title opens in, and more about it	Sonraki'nden önce üç nokta: başlığın açıldığı uygulamalar ve hakkında daha fazlası
 Three lines	Üç çizgi
 Time, date and weather when open	Açıkken saat, tarih ve hava durumu
 Title	Başlık
@@ -2919,6 +2938,7 @@ Type or paste a code someone shared (also from Manage from phone → Look, menu 
 Type the code and press Send: it comes straight to me. Thank you!	Kodu yaz ve Gönder'e bas: doğrudan bana ulaşır. Teşekkürler!
 Type with the keys below	Aşağıdaki tuşlarla yaz
 Under the clock, like Apple TV	Saatin altında, Apple TV gibi
+Under the Library's heading: All, Movies, Series and one for each of your lists · ◀ ▶ choose, and the one chosen is remembered	Kitaplık başlığının altında: Tümü, Filmler, Diziler ve her listeniz için bir sekme · ◀ ▶ seçer ve seçilen hatırlanır
 Under the weather in the menu: IP, CPU, GPU, RAM, storage, network, VPN, Bluetooth	Menüde hava durumunun altında: IP, CPU, GPU, RAM, depolama, ağ, VPN, Bluetooth
 Under the weather: IP, CPU, GPU, RAM, storage (CPU and GPU need TV access (ADB))	Hava durumunun altında: IP, CPU, GPU, RAM, depolama (CPU ve GPU için TV erişimi (ADB) gerekir)
 Unknown	Bilinmiyor
@@ -2960,6 +2980,7 @@ Waiting…	Bekleniyor…
 Wallpaper plugins	Duvar kâğıdı eklentileri
 Wallpaper plugins made for Projectivy Launcher work here too: install one (its APK), and its pictures become a source of Photos, its videos a collection of Videos	Projectivy Launcher için yapılmış duvar kâğıdı eklentileri burada da çalışır: birini (APK'sını) yükle; resimleri Fotoğraflar için bir kaynak, videoları Videolar'da bir koleksiyon olur
 Watched badge	İzlendi rozeti
+Watched mark	İzlendi işareti
 Weather city	Hava durumu şehri
 WebDAV · with a name and password	WebDAV · ad ve şifreyle
 What comes first	Önce ne gelsin
@@ -3012,6 +3033,7 @@ Where the logo and its text go. Rotating puts each title in a different place	Lo
 Where the photo or video was taken and who took it	Fotoğraf ya da videonun nerede ve kim tarafından çekildiği
 Where the photos come from, how often they change, and your favourite photos	Fotoğrafların nereden geldiği, ne sıklıkla değiştiği ve favori fotoğraflarınız
 Where the video was filmed	Videonun nerede çekildiği
+Where the weather is read from, none needs a key. One that doesn't answer hands over to the others by itself	Hava durumunun okunduğu yer; hiçbiri anahtar gerektirmez. Yanıt vermeyen kaynağın yerini diğerleri kendiliğinden alır
 Where the words are looked for. All are asked at once and the best answer is kept: word by word before line by line, the song's own writing before Latin letters	Sözlerin nerede aranacağı. Hepsine aynı anda sorulur ve en iyi yanıt tutulur: satır satırdan önce kelime kelime, Latin harflerinden önce şarkının kendi yazısı
 Which apps are locked, the code and its reminder	Hangi uygulamalar kilitli, kod ve hatırlatması
 Which camera opens when you hold Home	Home'a basılı tutunca hangi kamera açılır
@@ -3060,6 +3082,7 @@ Words	Metin
 Words from a list	Listeden kelimeler
 Write	Yaz
 Write a few more words, so the problem can be found	Sorunun bulunabilmesi için birkaç sözcük daha yaz
+Writing	Yazı
 Writing size	Yazı boyutu
 Year	Yıl
 your account	hesabınız
@@ -3321,6 +3344,7 @@ Trakt isn't signed in	Trakt'a giriş yapılmadı
 Trakt: your list of favorites is full	Trakt: favori listeniz dolu
 Trakt: your watchlist is full	Trakt: izleme listeniz dolu
 screensaver did not start	ekran koruyucu başlamadı
+Musical	Müzikal
 Arabic	Arapça
 Chinese (Simplified)	Çince (Basitleştirilmiş)
 Chinese (Traditional)	Çince (Geleneksel)
@@ -3919,7 +3943,6 @@ Quote of the day	Günün sözü
 Send pictures from the phone	Telefondan resim gönder
 Shows	Gösterir
 Shuffled	Karışık
-Source	Kaynak
 Stocks · symbols	Borsa · semboller
 Symbols	Semboller
 Take it out of the row	Sıradan çıkar

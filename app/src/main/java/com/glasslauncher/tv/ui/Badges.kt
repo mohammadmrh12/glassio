@@ -69,7 +69,7 @@ import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
 
 /** A badge's looks and corners (his ask 2026-12-15: several shapes to choose from, one with no plate at all), and what there can be a badge of. */
-internal val BADGE_STYLES = linkedMapOf("outline" to "Outline", "light" to "White", "dark" to "Black", "glass" to "Glass", "clear" to "See-through", "colour" to "Colours", "text" to "Plain text")
+internal val BADGE_STYLES = linkedMapOf("outline" to "Outline", "light" to "White", "dark" to "Black", "glass" to "Glass", "smoke" to "Smoked glass", "clear" to "See-through", "colour" to "Colours", "text" to "Plain text")
 internal val NO_PLATE = setOf("clear", "text")
 /** A look's name: one of Glassio's own, or a pack's (a pack is its link, see [BadgePack]). */
 internal fun badgeLookName(look: String) = if (BadgePack.isPack(look)) BadgePack.nameOf(look) else BADGE_STYLES[look] ?: "Outline"
@@ -85,6 +85,8 @@ internal val BADGE_KINDS: Map<String, String> = if (com.glasslauncher.tv.data.St
 internal val SCORES = listOf("imdb" to "IMDb", "rt" to "Rotten Tomatoes", "mc" to "Metacritic", "trakt" to "Trakt", "tmdb" to "TMDB").filter { it.first != "imdb" || !com.glasslauncher.tv.data.Store.PLAY }.toMap()
 
 private val Night = Color(0xFF14141A)
+/** Under the grey writing of a poster's line: tight, where InkShadow's halo is as wide as such small letters' strokes and washes their edges. */
+private val LineShadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.9f), Offset(0f, 1.5f), 3f)
 private fun colourOf(kind: String, text: String): Pair<Color, Color> = when (kind) {
     "res" -> (if (text == "4K") Color(0xFFF2C14E) else Color(0xFF9CC3FF)) to Night
     "hdr" -> if (text == "Dolby Vision") Color(0xFF6C5CE7) to Color.White else Color(0xFFFF9F45) to Night
@@ -102,12 +104,14 @@ private fun Modifier.plate(kind: String, text: String, style: String, shape: Rou
         "light" -> Color.White.copy(alpha = 0.94f) to Night
         "dark" -> Color.Black.copy(alpha = 0.66f) to Color.White
         "glass" -> Color.White.copy(alpha = 0.2f) to Color.White
+        // (His ask for the posters: Glass with a deeper line, less see-through and leaning to grey.)
+        "smoke" -> Color(0xFF50525A).copy(alpha = 0.78f) to Color(0xFFECECF0)
         "colour" -> colourOf(kind, text)
         else -> Color.Transparent to Color.White
     }
-    val edge = when (style) { "outline" -> 0.85f; "glass" -> 0.32f; "dark" -> 0.16f; else -> 0f }
+    val edge = when (style) { "outline" -> 0.85f; "glass" -> 0.32f; "smoke" -> 0.6f; "dark" -> 0.16f; else -> 0f }
     return then(if (fill.alpha > 0f) Modifier.background(fill, shape) else Modifier)
-        .then(if (edge > 0f) Modifier.border((0.9f * u).dp.coerceAtLeast(1.dp), Color.White.copy(alpha = edge), shape) else Modifier) to ink
+        .then(if (edge > 0f) Modifier.border(((if (style == "smoke") 1.3f else 0.9f) * u).dp.coerceAtLeast(1.dp), (if (style == "smoke") Color(0xFFC4C6CE) else Color.White).copy(alpha = edge), shape) else Modifier) to ink
 }
 /** (Writing with no plate under it carries a soft shadow, the rest none.) */
 @Composable private fun inkStyle(style: String) = LocalTextStyle.current.copy(shadow = if (style == "outline" || style in NO_PLATE) InkShadow else null)
@@ -179,16 +183,20 @@ private fun OwnBadge(kind: String, text: String, style: String, corners: String,
     }
 }
 
+/** A tick on a green disc: before the plain-text badges, and on a title marked watched. */
+@Composable
+internal fun Tick(size: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier) = Canvas(modifier.size(size)) {
+    drawCircle(Color(0xFF35C77B))
+    val w = this.size.width
+    drawPath(Path().apply { moveTo(w * 0.28f, w * 0.52f); lineTo(w * 0.44f, w * 0.67f); lineTo(w * 0.73f, w * 0.35f) }, Color.White, style = Stroke(w * 0.11f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+}
+
 /** The carousel's badges ([badges]: kind to words) in a row; one that doesn't fit is left out whole. As plain text: one line with a tick before it. */
 @Composable
 private fun BadgeRow(badges: List<Pair<String, String>>, style: String, corners: String, u: Float) {
     if (style != "text") FlowRow(horizontalArrangement = Arrangement.spacedBy(((if (style == "clear") 8 else 5) * u).dp), itemVerticalAlignment = Alignment.CenterVertically, maxLines = 1) { badges.forEach { (k, t) -> BadgeBox(k, t, style, corners, u) } }
     else Row(horizontalArrangement = Arrangement.spacedBy((5 * u).dp), verticalAlignment = Alignment.CenterVertically) {
-        Canvas(Modifier.size((11 * u).dp)) {
-            drawCircle(Color(0xFF35C77B))
-            val w = size.width
-            drawPath(Path().apply { moveTo(w * 0.28f, w * 0.52f); lineTo(w * 0.44f, w * 0.67f); lineTo(w * 0.73f, w * 0.35f) }, Color.White, style = Stroke(w * 0.11f, cap = StrokeCap.Round, join = StrokeJoin.Round))
-        }
+        Tick((11 * u).dp)
         Plain(badges.joinToString("  ·  ") { it.second }, color = Color.White, fontSize = (10.5f * u).sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -227,6 +235,8 @@ internal class PosterLook(val app: GlassApp, val width: Float, val shown: State<
 /** [ask], [wait] ms after the poster came on screen; stopped as it goes, and again the next time the Library opens. */
 private suspend fun PosterLook.whileShown(wait: Long, ask: suspend () -> Unit) = snapshotFlow { shown.value }.collectLatest { if (it) { delay(wait); ask() } }
 internal val LocalPosterLook = androidx.compose.runtime.staticCompositionLocalOf<PosterLook?> { null }
+/** The keys of the titles marked watched, for the Library's posters and cards (empty with the switch off). */
+internal val LocalWatched = androidx.compose.runtime.staticCompositionLocalOf<Set<String>> { emptySet() }
 
 private val ScoreWork = Dispatchers.IO.limitedParallelism(2)
 
@@ -237,7 +247,7 @@ private val ScoreWork = Dispatchers.IO.limitedParallelism(2)
  * only passes by asks nothing.
  */
 @Composable
-internal fun BoxScope.PosterInfo(look: PosterLook, item: HeroItem) {
+internal fun BoxScope.PosterInfo(look: PosterLook, item: HeroItem, seen: Boolean) {
     val st = look.app.settings
     val u = look.width / 140f; val ub = u * st.posterBadgeSize / 100f
     val scores = st.posterInfo == "scores"
@@ -251,7 +261,7 @@ internal fun BoxScope.PosterInfo(look: PosterLook, item: HeroItem) {
     val whose = if (scores) SCORES.keys.filter { it in st.posterScores } else if (st.posterRating && item.rating.isBlank()) SCORES.keys.filter { it == "imdb" || it == "tmdb" } else emptyList()
     val c by remember(item.key) { derivedStateOf { TitleExtras.cardOf(item) } }
     if (whose.isNotEmpty() || st.posterYear && item.year.isBlank() || !scores && st.posterGenre && item.genres.isEmpty()) LaunchedEffect(item.key, whose) {
-        look.whileShown(400) { runInterruptible(ScoreWork) { runCatching { TitleExtras.loadCard(look.app, item, whose, if (scores) 3 else 1) } } }
+        look.whileShown(400) { runInterruptible(ScoreWork) { runCatching { TitleExtras.loadCard(look.app, item, whose, if (scores) 3 else 1, genre = !scores && st.posterGenre && item.genres.isEmpty()) } } }
     }
     val style = st.posterBadgeStyle; val corners = st.badgeCorners
     // (A pack has no pictures of the critics' names: those are written.)
@@ -262,7 +272,9 @@ internal fun BoxScope.PosterInfo(look: PosterLook, item: HeroItem) {
     // (A badge without a plate of its own reads over a soft shade.)
     if ((facts.isNotEmpty() || topLeft.isNotBlank()) && (own in NO_PLATE || own == "outline" || own == "glass"))
         Image(CwShade.get(), null, Modifier.align(Alignment.TopCenter).fillMaxWidth().fillMaxHeight(0.26f).graphicsLayer { scaleY = -1f }, contentScale = ContentScale.FillBounds)
-    if (facts.isNotEmpty() || topLeft.isNotBlank()) Row(Modifier.align(Alignment.TopCenter).fillMaxWidth().padding((6 * u).dp), horizontalArrangement = Arrangement.spacedBy((4 * u).dp)) {
+    if (facts.isNotEmpty() || topLeft.isNotBlank() || seen) Row(Modifier.align(Alignment.TopCenter).fillMaxWidth().padding((6 * u).dp), horizontalArrangement = Arrangement.spacedBy((4 * u).dp)) {
+        // (Marked as watched: the tick first, on its own disc.)
+        if (seen) Tick((14 * ub).dp)
         if (topLeft.isNotBlank()) BadgeBox("year", topLeft, style, corners, ub)
         // (From the right corner inwards, the first one in the corner; more than a line holds go under it.)
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -271,18 +283,20 @@ internal fun BoxScope.PosterInfo(look: PosterLook, item: HeroItem) {
             }
         }
     }
-    val line = if (scores) "" else listOf(if (st.posterGenre) (item.genres.firstOrNull() ?: c?.genre.orEmpty()).let { if (it.isBlank()) "" else genreWord(it) } else "", year,
+    // (Grey: softer and heavier, as the lines some add-ons draw into their posters.)
+    val grey = st.posterInk == "grey"; val ink = if (grey) Color(0xFFC4C6CE) else Color.White
+    val line = if (scores) "" else listOf(if (st.posterGenre) TitleExtras.mainGenre(item.genres).ifBlank { c?.genre.orEmpty() }.let { if (it.isBlank()) "" else genreWord(it) } else "", year,
         if (st.posterRating) item.rating.ifBlank { whose.firstNotNullOfOrNull { w -> c?.scores?.get(w)?.takeIf { it.isNotBlank() } }.orEmpty() }.let { if (it.isBlank()) "" else "★ $it" } else "").filter { it.isNotBlank() }.joinToString(" · ")
     val marks = if (scores) whose.mapNotNull { w -> c?.scores?.get(w)?.takeIf { it.isNotBlank() }?.let { w to it } }.take(3) else emptyList()
     if (line.isNotBlank() || marks.isNotEmpty()) Image(CwShade.get(), null, Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(0.4f), contentScale = ContentScale.FillBounds)
-    if (line.isNotBlank()) Box(Modifier.align(Alignment.BottomCenter).padding(horizontal = (6 * u).dp, vertical = (8 * u).dp)) { FitText(line, Color.White, 10.5f * ub, 6.5f * u, FontWeight.SemiBold, 1, InkShadow, center = true) }
+    if (line.isNotBlank()) Box(Modifier.align(Alignment.BottomCenter).padding(horizontal = (6 * u).dp, vertical = (8 * u).dp)) { FitText(line, ink, 10.5f * ub, 6.5f * u, if (grey) FontWeight.ExtraBold else FontWeight.SemiBold, 1, if (grey) LineShadow else InkShadow, center = true) }
     if (marks.isNotEmpty()) Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = (7 * u).dp, vertical = (9 * u).dp),
         // (Three of them fill the poster's width at their usual size: larger only while there is room.)
         horizontalArrangement = if (marks.size == 3) Arrangement.SpaceBetween else Arrangement.spacedBy((14 * u).dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
         val um = if (marks.size == 3) u * (st.posterBadgeSize / 100f).coerceAtMost(1f) else ub
         marks.forEach { (w, how) -> Row(verticalAlignment = Alignment.CenterVertically) {
             ScoreMark(w, how, own, um); Spacer(Modifier.width((3.5f * um).dp))
-            Plain(how, color = Color.White, fontSize = (10 * um).sp, fontWeight = FontWeight.Bold, maxLines = 1, style = inkStyle("clear"))
+            Plain(how, color = ink, fontSize = (10 * um).sp, fontWeight = if (grey) FontWeight.ExtraBold else FontWeight.Bold, maxLines = 1, style = if (grey) LocalTextStyle.current.copy(shadow = LineShadow) else inkStyle("clear"))
         } }
     }
 }

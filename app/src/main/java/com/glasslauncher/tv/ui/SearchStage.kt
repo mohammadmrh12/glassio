@@ -344,6 +344,9 @@ internal fun SearchStage(app: GlassApp, s: Float, bottom: Float, leave: () -> Un
             val rows = places.map { p -> PickRow(if (!p.service && p.key != "stremio" && !p.sources && st.searchNuvioPlay) I18n.tr("Play in") + " " + p.label else p.label, "", { if (p.sources) "›" else "" }) { close(); p.open() } }.toMutableList()
             // (All of them to choose one by hand, whatever Stremio's own row does; a series' by the episode it is at, or its first.)
             if (places.none { it.sources } && com.glasslauncher.tv.data.BestSource.canChoose(ctx)) Search.startId(item)?.let { id -> rows += PickRow("Sources", "", { "›" }) { dialog = SourcesDialog(item, id) } }
+            // (About this movie / series, as in the Library's and the carousel's menu: Gemini, with a key.)
+            aboutTitle(app, item) { d -> if (d == null) close() else dialog = d }?.let { (label, act) -> rows += PickRow(label, "", { "" }) { close(); act() } }
+            rows += PickRow("Watched", "", { if (st.watched(item.key)) "✓" else "" }) { close(); markWatched(app, ctx, item, !st.watched(item.key)) }
             if (!app.library.has(item.key)) rows += PickRow("Save to the Library", "", { "" }) { app.library.toggle(item); toast(ctx, I18n.tr("Saved") + " · ${item.name}"); close() }
             dialog = PickDialog(item.name, listOf(item.year, I18n.tr(if (item.type == "movie") "Film" else "Series")).filter { it.isNotBlank() }.joinToString("  ·  "), rows, st.menuStyle)
         }

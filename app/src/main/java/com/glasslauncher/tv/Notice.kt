@@ -50,8 +50,12 @@ object Notice {
                /** A game's alert: shown as the Matches widget shows it (the badges, the names, the score). */
                val match: com.glasslauncher.tv.data.Matches.Match? = null,
                /** Its sound ([Chime]'s kinds); an alarm rings again until OK or Back. */
-               val sound: String = Chime.NOTIFY) {
+               val sound: String = Chime.NOTIFY,
+               /** A picture of its own above the words: what a doorbell saw (Home Assistant's "image"). */
+               val photo: android.graphics.Bitmap? = null) {
         val alarm get() = sound == Chime.ALARM
+        /** The picture's width and height on the card (in 1/960 of the screen's width), in its own shape. */
+        val photoSize get() = photo?.let { p -> minOf(264f / p.width, 240f / p.height).let { k -> p.width * k to p.height * k } }
     }
 
     private val h = Handler(Looper.getMainLooper())
@@ -145,10 +149,19 @@ object Notice {
             tile.addView(side(m.away), LinearLayout.LayoutParams(d(84f).toInt(), -2))
             col.addView(tile)
         }
-        if (c.line.isNotBlank()) col.addView(tv(c.line, 9f, lk.soft, false))
+        if (c.line.isNotBlank()) col.addView(tv(c.line, 9f, lk.soft, false).apply { if (m == null) maxLines = 2 })
         if (c.alarm) col.addView(tv(com.glasslauncher.tv.data.I18n.tr("OK stops it"), 9f, lk.soft, false))
         else if (c.onOk != null) col.addView(tv(com.glasslauncher.tv.data.I18n.tr("OK opens it"), 9f, lk.soft, false))
         row.addView(col)
+        val size = c.photoSize
+        val body: View = if (size == null) row else LinearLayout(svc).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
+            addView(ImageView(svc).apply {
+                setImageBitmap(c.photo); scaleType = ImageView.ScaleType.FIT_XY; clipToOutline = true
+                outlineProvider = object : android.view.ViewOutlineProvider() { override fun getOutline(v: View, o: android.graphics.Outline) = o.setRoundRect(0, 0, v.width, v.height, d(10f)) }
+            }, LinearLayout.LayoutParams(d(size.first).toInt(), d(size.second).toInt()).apply { d(6f).toInt().let { setMargins(it, it, it, 0) } })
+            addView(row, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.START })
+        }
         // Over another app: a small window of its own with the TV's blur of what is behind it (Android 12+, where the TV
         // allows it), in the menu's colours: the menu's glass as near as a window over another app can be. Without the
         // blur, the card is a little darker so it reads.
@@ -157,7 +170,7 @@ object Notice {
         val fill = if (blur) intArrayOf(glassy(lk.top, 0.62f), glassy(lk.bottom, 0.70f)) else intArrayOf(lk.top, lk.bottom)
         val dlg = android.app.Dialog(svc, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar)
         dlg.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
-        dlg.setContentView(row)
+        dlg.setContentView(body)
         val w = dlg.window ?: return false
         w.setType(WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY)
         w.addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED)

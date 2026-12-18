@@ -140,11 +140,22 @@ class PureLogicTest {
         for (k in keys) assertEquals("\"$k\" is not a key in Settings.kt", true, settings.contains("\"$k\""))
     }
 
+    /** The carousel's badge: a mark by hand says Watched only where nothing is in progress. */
+    @Test fun watchedBadgeWord() {
+        fun w(on: Boolean, nextUp: Boolean, progress: Float, marked: Boolean) = com.glasslauncher.tv.ui.watchedWord(on, nextUp, progress, marked)
+        assertEquals("", w(false, true, 0.95f, true))
+        assertEquals("Next up", w(true, true, 0.4f, true))
+        assertEquals("Watched", w(true, false, 0.95f, false))
+        assertEquals("Watching", w(true, false, 0.4f, true))
+        assertEquals("Watched", w(true, false, -1f, true))
+        assertEquals("", w(true, false, -1f, false))
+    }
+
     @Test fun aNewProfileStartsWithTheLookNotThePerson() {
-        val seed = com.glasslauncher.tv.data.Profiles.seed(mapOf("theme" to "water", "dockOrder" to "a\nb", "likes" to "x", "hiddenTitles" to "y",
+        val seed = com.glasslauncher.tv.data.Profiles.seed(mapOf("theme" to "water", "dockOrder" to "a\nb", "likes" to "x", "watched" to "x", "hiddenTitles" to "y",
             "hueIp" to "192.0.2.5", "cwTrakt" to true, "syncAll" to true, "settingsIcon" to "photo", "dockScale" to 0.9f))
         assertEquals("water", seed["theme"]); assertEquals("a\nb", seed["dockOrder"]); assertEquals(0.9f, seed["dockScale"])
-        assertEquals(false, seed.containsKey("likes")); assertEquals(false, seed.containsKey("hiddenTitles")); assertEquals(false, seed.containsKey("settingsIcon"))
+        assertEquals(false, seed.containsKey("likes")); assertEquals(false, seed.containsKey("watched")); assertEquals(false, seed.containsKey("hiddenTitles")); assertEquals(false, seed.containsKey("settingsIcon"))
         assertEquals(false, seed.containsKey("hueIp"))
         // Its own accounts' switches start at their defaults; the home's Jellyfin lists are off.
         assertEquals(false, seed.containsKey("cwTrakt")); assertEquals(false, seed.containsKey("syncAll")); assertEquals(false, seed["cwJellyfin"]); assertEquals(false, com.glasslauncher.tv.data.Profiles.seed(mapOf("likeSent_trakt" to "movie:tt1")).containsKey("likeSent_trakt"))
@@ -914,6 +925,16 @@ class RemoteRulesTest {
         assertEquals(mapOf("rt" to "", "mc" to ""), com.glasslauncher.tv.data.TitleExtras.criticsOf(null))
     }
 
+    /** The one genre a poster says: a list by the alphabet (IMDb's) gives its most telling, one in its own order (TMDB's) its first. */
+    @Test fun mainGenre() {
+        fun g(vararg l: String) = com.glasslauncher.tv.data.TitleExtras.mainGenre(l.toList())
+        assertEquals("Horror", g("Action", "Horror", "Mystery")); assertEquals("Romance", g("Comedy", "Romance")); assertEquals("Horror", g("Drama", "Horror"))
+        assertEquals("Sci-Fi", g("Action", "Sci-Fi")); assertEquals("Sci-Fi", g("Action", "Drama", "Sci-Fi")); assertEquals("Mystery", g("Crime", "Drama", "Mystery"))
+        assertEquals("Crime", g("Crime", "Drama")); assertEquals("Adventure", g("Action", "Adventure", "Drama")); assertEquals("Animation", g("Animation", "Adventure", "Family"))
+        assertEquals("Horror", g("Horror", "Science Fiction", "Action")); assertEquals("Mystery", g("Mystery", "Drama", "Sci-Fi & Fantasy")); assertEquals("Romance", g("Romance", "Comedy")); assertEquals("Drama", g("Drama", "Crime"))
+        assertEquals("", g()); assertEquals("Horror", g("", " Horror ")); assertEquals("Horror", g("Horror")); assertEquals("Drama", g("Drama", "Zzz unknown")); assertEquals("Comedy", g("Comedy", "Comedy"))
+    }
+
     /** A source's badges, from what add-ons write of it. */
     @Test fun sourceBadges() {
         fun r(text: String, q: Int = 2160, gb: Double = 0.0, cam: Boolean = false, dv: Boolean = true) =
@@ -1034,6 +1055,7 @@ class RemoteRulesTest {
     @Test fun legacyPlayLink() {
         val link = { type: String, video: String? -> com.glasslauncher.tv.data.NuvioLaunch.legacyLink(type, "tt1", video) }
         assertEquals("nuvio-legacy://play/movie/tt1", link("movie", "tt1"))
+        assertEquals("nuviofy://play/series/tt1/2/4", com.glasslauncher.tv.data.NuvioLaunch.legacyLink("series", "tt1", "tt1:2:4", "nuviofy"))
         assertEquals("nuvio-legacy://play/series/tt1", link("series", null))
         assertEquals("nuvio-legacy://play/series/tt1/2/4", link("series", "tt1:2:4"))
         // A special (season 0) isn't taken by the app: the link without it, never one it would refuse whole.
@@ -1079,5 +1101,46 @@ class RemoteRulesTest {
         val off = t("S1 · E2", 600, 10); fun left(now: com.glasslauncher.tv.data.Channels.Title, gone: List<String> = listOf("${off.key}\t${off.stand}")) = com.glasslauncher.tv.data.Channels.Title.left(gone, listOf(now)).size
         assertEquals(1, left(off, emptyList())); assertEquals(0, left(t("S1 · E2", 600, 99)))
         assertEquals(1, left(t("S1 · E2", 700, 10))); assertEquals(1, left(t("S1 · E3", 600, 10)))
+    }
+
+    /** A notification's picture: Home Assistant's token goes to Home Assistant alone, whatever address the notification names. */
+    @Test fun haImageAddress() {
+        fun a(at: String) = com.glasslauncher.tv.net.haImage("http://ha.test:8123", at)?.let { it.first.toString() to it.second }
+        assertEquals("http://ha.test:8123/api/image_proxy/image.door" to true, a("/api/image_proxy/image.door")); assertEquals("http://ha.test:8123/local/a.jpg" to true, a("http://ha.test:8123/local/a.jpg"))
+        for (other in listOf("https://ha.test:8123/a.jpg", "http://ha.test/a.jpg", "http://ha.test.example.com:8123/a.jpg", "http://ha.test:8123@example.com/a.jpg")) assertEquals(other, false, a(other)?.second)
+        assertEquals(null, a("media-source://x/y")); assertEquals(null, a("a.jpg"))
+    }
+
+    /** A place on Trakt is the sync's own when it is what the sync sent: 79 stands for anything it sent above that. */
+    @Test fun syncsOwnPausedPlace() {
+        assertEquals(listOf("cw|trakt|tt1:0:0:15"), com.glasslauncher.tv.data.sentMarks("trakt", "tt1", 0, 0, 77))
+        assertEquals(listOf(15, 16, 17, 18).map { "cw|simkl|tt1:2:4:$it" }, com.glasslauncher.tv.data.sentMarks("simkl", "tt1", 2, 4, 79))
+    }
+
+    /** A held volume button: Glassio steps only where the TV made one step and stopped (#155). */
+    @Test fun heldVolumeSteps() {
+        val R = com.glasslauncher.tv.data.RawKeys
+        assertTrue(R.volumeStep(true, 12, 12, -1, 100, false, 600)); assertFalse(R.volumeStep(true, 15, 12, -1, 100, false, 600))
+        assertTrue(R.volumeStep(false, 13, 12, 12, 100, false, 700)); assertFalse(R.volumeStep(false, 13, 12, 13, 100, false, 700))
+        assertFalse(R.volumeStep(true, 100, 100, -1, 100, false, 600)); assertFalse(R.volumeStep(true, 12, 12, -1, 100, true, 600)); assertFalse(R.volumeStep(true, 12, 12, -1, 100, false, 9000))
+    }
+
+    /** The crash file's threads by kind: a thread named after a link never shows a piece of its address (#156). */
+    @Test fun threadKindsOfACrash() {
+        val F = com.glasslauncher.tv.data.DeviceFacts
+        val names = listOf("DefaultDispatch", "DefaultDispatch", "DefaultDispatch", "OkHttp Dispatch", "OkHttp TaskRunn", "Thread-7", "Thread-12", "Binder:4321_2", "glass-prep", "pool-3-thread-1", "e.example/...", "0.20:8096/...")
+        assertEquals("DefaultDispatch ×3, (address) ×2, OkHttp ×2 · 4 other kinds", F.threadKinds(names, top = 3))
+        val all = F.threadKinds(names)
+        assertTrue("example" !in all && "8096" !in all && "Binder ×1" in all && "pool ×1" in all && "glass-prep ×1" in all)
+        assertEquals("", F.threadKinds(emptyList()))
+    }
+
+    /** The weather: asked again soon after a failure, and the other services' skies as the numbers used here. */
+    @Test fun weatherSourcesAndRetry() {
+        val W = com.glasslauncher.tv.data.Weather
+        assertEquals(15 * 60_000L, W.retryMs(0)); assertEquals(20_000L, W.retryMs(1)); assertEquals(40_000L, W.retryMs(2)); assertEquals(15 * 60_000L, W.retryMs(30))
+        assertEquals(0, W.metCode("clearsky_night")); assertEquals(80, W.metCode("lightrainshowers_day")); assertEquals(65, W.metCode("heavyrain"))
+        assertEquals(95, W.metCode("rainandthunder")); assertEquals(67, W.metCode("lightsleet")); assertEquals(85, W.metCode("snowshowers_day")); assertEquals(3, W.metCode("cloudy"))
+        assertEquals(0, W.wttrCode(113)); assertEquals(3, W.wttrCode(122)); assertEquals(63, W.wttrCode(302)); assertEquals(95, W.wttrCode(389)); assertEquals(3, W.wttrCode(-1))
     }
 }

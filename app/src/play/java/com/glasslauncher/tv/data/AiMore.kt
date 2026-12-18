@@ -8,6 +8,7 @@ object AiMore {
     fun searchTitles(http: Http, st: Settings, q: String): List<HeroItem>? = null
     fun picks(http: Http, st: Settings, seeds: List<String>): List<HeroItem>? = null
     fun recap(st: Settings, name: String, year: String, sub: String): String? = null
+    fun about(st: Settings, name: String, year: String, series: Boolean, known: String): String? = null
     fun songAbout(st: Settings, title: String, artist: String, words: String): String? = null
     fun matchLine(st: Settings, m: Matches.Match, league: String): String? = null
     fun health(st: Settings, facts: String): String? = null

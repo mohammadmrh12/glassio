@@ -82,6 +82,7 @@ Rounded	Rundade
 See-through	Genomskinligt
 See-through has no plate behind the words	Genomskinligt har ingen platta bakom orden
 Size	Storlek
+Smoked glass	Rökfärgat glas
 Sound (Atmos, DTS:X)	Ljud (Atmos, DTS:X)
 Square	Kvadratisk
 Starts the app's own pick	Startar det appen själv väljer
@@ -241,6 +242,7 @@ Not now	Inte nu
 Not set	Inte inställt
 Nothing	Ingenting
 OK picks a row up · Back saves	OK lyfter en rad · Bakåt sparar
+Open in {n}	Öppna i {n}
 Play/Pause	Spela/Pausa
 Press OK to type	Tryck på OK för att skriva
 Press OK to type it (XXXX-XXXX-XXXX)	Tryck på OK för att skriva den (XXXX-XXXX-XXXX)
@@ -248,10 +250,12 @@ Press the button on the remote you want to use (Back cancels)	Tryck på den knap
 Press the button you want	Tryck på den knapp du vill ha
 Put back	Återställ
 Red	Röd
+Remove	Ta bort
 Report a problem	Rapportera ett problem
 Report sent	Rapporten skickad
 Rows from	Rader från
 Save	Spara
+Save to the Library	Spara i Biblioteket
 Scan the code with your phone: it opens a new issue on GitHub with a short summary (this build can't send from the TV)	Skanna koden med telefonen: den öppnar ett nytt ärende på GitHub med en kort sammanfattning (den här versionen kan inte skicka från TV:n)
 Scan with a phone's camera to join	Skanna med en telefons kamera för att ansluta
 Scan with your phone	Skanna med telefonen
@@ -260,7 +264,9 @@ Scan with your phone: it opens the page where the key is made	Skanna med telefon
 Send	Skicka
 Sending…	Skickar…
 Sent. Thank you so much for your support!	Skickat. Tusen tack för ditt stöd!
+Series	Serie
 Shown while {n} is selected in the dock	Visas medan {n} är vald i dockan
+Sources	Källor
 Support Glassio	Stöd Glassio
 Support me	Stöd mig
 Thank you!	Tack!
@@ -272,6 +278,8 @@ Type or speak… (OK)	Skriv eller tala… (OK)
 Type the code first	Skriv koden först
 Undo	Ångra
 Up: read it all	Upp: läs allt
+Watched	Sedd
+Watched mark removed	Markeringen Sedd togs bort
 Wi-Fi for guests	Wi-Fi för gäster
 Your name or a message (optional)	Ditt namn eller ett meddelande (valfritt)
 ▲ ▼ move it · OK puts it down	▲ ▼ flyttar den · OK sätter ner den
@@ -298,6 +306,8 @@ With the theme	Efter temat
 Yellow	Gul
 Glass blur	Glasoskärpa
 Glass like glass	Glas som glas
+Holding Home needs it. Turn it on again in Settings → System	Den behövs för att hålla in Hem. Slå på den igen i Inställningar → System
+The Home button service is off	Tjänsten för Hem-knappen är av
 UI hidden	Gränssnittet dolt
 When you leave	När du lämnar
 Glassio is the TV screensaver	Glassio är TV:ns skärmsläckare
@@ -315,7 +325,6 @@ Not registered	Inte registrerad
 Screen	Skärm
 Above the horizon	Över horisonten
 Alarms	Larm
-Automations	Automationer
 Below the horizon	Under horisonten
 Choices	Val
 Climate	Klimat
@@ -428,6 +437,7 @@ Change artwork	Byt bild
 Continue	Fortsätt
 Hide this title	Dölj den här titeln
 Loading…	Läser in…
+More…	Mer…
 Movie	Film
 Music apps	Musikappar
 Next up	Härnäst
@@ -438,11 +448,8 @@ One moment: the title is still being looked up	Ett ögonblick: titeln slås fort
 Open Catalogs	Öppna Kataloger
 Open Settings → Catalogs & add-ons to connect Nuvio and fill the carousel.	Öppna Inställningar → Kataloger och tillägg för att ansluta Nuvio och fylla karusellen.
 Play	Spela
-Series	Serie
-Sources	Källor
 Stop trailer	Stoppa trailern
 This plugin has no settings screen	Det här pluginet har ingen inställningsskärm
-Watched	Sedd
 Watching	Tittar
 {n}  (Settings → Carousel → Hidden titles)	{n}  (Inställningar → Karusell → Dolda titlar)
 {n} Seasons	{n} säsonger
@@ -568,19 +575,20 @@ Slow	Långsam
 Zoom in	Zooma in
 Nuvio connected as {n}	Nuvio anslutet som {n}
 Nuvio: {n}. Try again	Nuvio: {n}. Försök igen
+All	Alla
 Ask before removing	Fråga före borttagning
 Continue Watching	Fortsätt titta
 It stays on Simkl: its rating there would be deleted with it	Ligger kvar på Simkl: betyget där skulle raderas samtidigt
 Jellyfin · Favourites	Jellyfin · Favoriter
 Library	Bibliotek
+Movies	Filmer
 Nothing here yet. On the home screen, press + next to Play to save a title.	Inget här än. Tryck på + bredvid Spela på startskärmen för att spara en titel.
+Nothing in this tab yet	Inget i den här fliken än
 Nuvio library	Nuvio-bibliotek
 Nuvio: couldn't remove {n}	Nuvio: kunde inte ta bort {n}
 OK opens · hold OK for its trailer and more	OK öppnar · håll in OK för trailern och mer
 OK opens · hold OK for more	OK öppnar · håll in OK för mer
 On {n}	På {n}
-Open in {n}	Öppna i {n}
-Remove	Ta bort
 Remove “{n}”?	Ta bort ”{n}”?
 Removed from Continue Watching	Borttagen från Fortsätt titta
 Removed from Continue Watching and {n}	Borttagen från Fortsätt titta och {n}
@@ -588,7 +596,6 @@ Removed from Jellyfin's favourites	Borttagen från Jellyfins favoriter
 Removed from Simkl	Borttagen från Simkl
 Removed from the Trakt watchlist	Borttagen från Trakts bevakningslista
 Removed from your Nuvio library	Borttagen från ditt Nuvio-bibliotek
-Save to the Library	Spara i Biblioteket
 Saved	Sparad
 Saved titles	Sparade titlar
 Simkl · Plan to watch	Simkl · Planerar att se
@@ -1118,7 +1125,7 @@ A list of the places it can be watched in, the first of them at once (services f
 A list of your earlier searches under the bar while it is empty: OK on one searches it again	En lista över dina tidigare sökningar under fältet medan det är tomt: OK på en söker efter den igen
 A live camera in the corner, over any app	En livekamera i hörnet, över vilken app som helst
 A live notification on your phone (Home Assistant's app) with the title, its progress and Play / Pause, Next and TV off. Live Activities on iPhone and Live Updates on Android need Home Assistant 2026.7 or newer	En livenotis på telefonen (Home Assistants app) med titeln, förloppet och Spela / Pausa, Nästa och Stäng av TV. Live Activities på iPhone och Live Updates på Android kräver Home Assistant 2026.7 eller senare
-A live notification on your phone with the title, its progress and buttons	En liveavisering på telefonen med titeln, hur långt den kommit och knappar
+A live notification on your phone with the title, its progress and buttons, and events for your automations	En liveavisering på din telefon med titeln, dess förlopp och knappar, samt händelser för dina automationer
 A mouse on the home screen: pushed up against the top the menu opens; pushed down against the bottom, the dock's other rows, then the Library; resting at the left or right end, the dock's apps go by	En mus på startskärmen: tryckt mot överkanten öppnar den menyn; tryckt mot nederkanten dockans andra rader, sedan Biblioteket; vilande vid vänster eller höger ände glider dockans appar förbi
 A mouse's pointer resting on an app in the dock, or on the carousel, selects it; a click opens it	Muspekaren markerar en app i dockan, eller karusellen, när den vilar på den; ett klick öppnar den
 A music app selected in the dock with nothing playing: its icon and Play. Off: its rows, or the carousel (its player still comes while its song is on)	En musikapp vald i dockan utan att något spelas: dess ikon och Spela. Av: dess rader, eller karusellen (dess spelare visas ändå medan dess låt spelas)
@@ -1156,12 +1163,14 @@ A tall poster or a wide card with the title's backdrop. The name, the year and t
 A tap on the notification opens the TV's remote: inside Home Assistant's app when the remote is there (the row under these), else in the phone's browser	Ett tryck på aviseringen öppnar TV:ns fjärrkontroll: i Home Assistants app när fjärrkontrollen finns där (raden under dessa), annars i telefonens webbläsare
 A tap opens	Ett tryck öppnar
 A tap opens the remote	Ett tryck öppnar fjärrkontrollen
+A tick on the posters and cards of the titles you marked as watched: hold OK on a title → Watched. It shows with the details off too	En bock på affischer och kort för de titlar du har markerat som sedda: håll in OK på en titel → Sedd. Den visas även med detaljerna avstängda
 A title here opens in its own app: Nuvio Legacy, Nuvio or Stremio (Trakt and Simkl titles: Open titles in)	En titel här öppnas i sin egen app: Nuvio Legacy, Nuvio eller Stremio (titlar från Trakt och Simkl: Öppna titlar i)
 A title that is on Netflix, Apple TV, Prime Video or Disney+ opens on its own page in that app, if it is installed; a title from an app's catalogs, in that app. Any other title opens as before	En titel som finns på Netflix, Apple TV, Prime Video eller Disney+ öppnas på sin egen sida i den appen, om den är installerad; en titel från en apps kataloger, i den appen. Alla andra titlar öppnas som förut
 A two-hour film of up to {n} GB plays through. In its weaker moments it gives {n} Mbit/s	En två timmar lång film på upp till {n} GB spelas utan avbrott. I svagare stunder ger det {n} Mbit/s
 A very soft light around the selected app or poster (also in the Library)	Ett mycket mjukt ljus runt den valda appen eller affischen (även i Bibliotek)
 A very soft light around the selected card, like in the Library	Ett mycket mjukt ljus runt det valda kortet, som i Bibliotek
 A wallpaper plugin's videos	Ett bakgrundsplugins videor
+A webhook when a title opens from Glassio, and Nuvio Legacy's playback as an event, for your Home Assistant automations	En webhook när en titel öppnas från Glassio, och Nuvio Legacys uppspelning som en händelse, för dina Home Assistant-automationer
 A wide icon fills its plate, cut a little at the sides. Off: the whole icon	En bred ikon fyller sin platta, lite beskuren i sidorna. Av: hela ikonen
 About	Om
 Above the dock, over your photos or videos: a button to the menu's Background page and an arrow to the next one. Hold OK on them to make the photo a favourite	Ovanför dockan, över dina foton eller videor: en knapp till menyns sida Bakgrund och en pil till nästa. Håll OK på dem för att göra fotot till en favorit
@@ -1205,7 +1214,6 @@ Alert volume	Volym för aviseringar
 Alerts	Aviseringar
 Alerts and cards	Aviseringar och kort
 Alerts for	Aviseringar för
-All	Alla
 All apps	Alla appar
 All of Glassio's writing a step bolder	All text i Glassio ett steg fetare
 All of Glassio's writing larger or smaller	All text i Glassio större eller mindre
@@ -1294,6 +1302,7 @@ Automatic: one row when the cameras fit at this size, else a grid (two by two, t
 Automatic: what you change on the main TV shows here a moment later. Manual: only when you press Sync now	Automatiskt: det du ändrar på huvud-TV:n visas här en stund senare. Manuellt: bara när du trycker på Synka nu
 Automatic: your background with see-through glass over a video, else the song's artwork. Your background: your video or picture stays behind the player. The song's artwork: its picture fills the page	Automatiskt: din bakgrund med genomskinligt glas över en video, annars låtens omslag. Din bakgrund: din video eller bild ligger kvar bakom spelaren. Låtens omslag: dess bild fyller sidan
 Automatic: {n}	Automatiskt: {n}
+Automations	Automationer
 Back as they were	Tillbaka som de var
 Back from Nuvio, the carousel shows that title first	Tillbaka från Nuvio visar karusellen den titeln först
 Back on the home screen starts it	Bakåt på startskärmen startar den
@@ -1542,6 +1551,7 @@ Empty: the name in Nuvio	Tomt: namnet i Nuvio
 English	Engelska
 Entertainment	Underhållning
 Entertainment area	Underhållningsområde
+Events for automations	Händelser för automationer
 Every	Var
 Every alert's sound	Ljudet för varje avisering
 Every alert's sound: Home Assistant's, the doorbell's, matches and prayer times	Ljudet för varje avisering: Home Assistant, dörrklockan, matcher och bönetider
@@ -1736,6 +1746,7 @@ Hold: set	Håll: inställt
 Hold: something else	Håll: något annat
 Hold: {n}	Håll: {n}
 Holding Home shows a camera in the corner, over any app: chosen with what Hold Home does	Att hålla Hem visar en kamera i hörnet, över vilken app som helst: väljs med vad Håll Hem gör
+Holding volume keeps changing it	Att hålla in volymen fortsätter ändra den
 Home Assistant answered: {n} devices	Home Assistant svarade: {n} enheter
 Home Assistant cameras	Home Assistant-kameror
 Home Assistant device	Home Assistant-enhet
@@ -1847,6 +1858,7 @@ It goes away on its own after this (Back or holding Home again closes it sooner)
 It is off: without it no service is found for a title	Det är av: utan det hittas ingen tjänst för en titel
 It is the TV's screensaver now	Det är TV:ns skärmsläckare nu
 It is the TV's screensaver: choose another one first	Det är TV:ns skärmsläckare: välj en annan först
+It needs the Home button service, which is off now: turn it on above	Kräver tjänsten för Hem-knappen, som är av just nu: slå på den ovan
 It starts at once, and the app you open titles in picks the source by its own settings (Stremio Origin and the Nuvio apps; Stremio opens its page)	Det startar direkt, och appen du öppnar titlar i väljer källan enligt sina egna inställningar (Stremio Origin och Nuvio-apparna; Stremio öppnar sidan)
 It stays below the screen until you go down to it (the dots go down too)	Den ligger under skärmen tills du går ned till den (punkterna går också ned)
 It takes a TMDB key to know a title's own language	Det krävs en TMDB-nyckel för att veta titelns eget språk
@@ -1984,6 +1996,7 @@ Middle	Mitten
 Mixed with catalogs	Blandat med kataloger
 Mode	Läge
 More apps make the icons smaller	Fler appar gör ikonerna mindre
+More button	Mer-knapp
 More results	Fler resultat
 Mouse wheel	Mushjul
 Move, hide and change it like an app	Flytta, dölj och ändra den som en app
@@ -2546,6 +2559,7 @@ Smoothest: lighter pictures, quick fades, flat glass	Mjukast: lättare bilder, s
 Software	Programvara
 Software keeps the TV's own video playing while a camera shows (some TVs stopped it)	Programvara låter TV:ns egen video fortsätta spelas medan en kamera visas (vissa TV-apparater stoppade den)
 Solid writing	Tydlig text
+Some TVs change the volume by one step however long the button is held while the Home button service is on. On: Glassio reads the remote through TV access (ADB) and makes the other steps	Vissa TV-apparater ändrar volymen ett enda steg hur länge knappen än hålls in medan tjänsten för hemknappen är på. På: Glassio läser fjärrkontrollen via TV-åtkomst (ADB) och gör de övriga stegen
 Someone is at the door	Någon står vid dörren
 Song and artist	Låt och artist
 Songs and videos	Låtar och videor
@@ -2554,6 +2568,7 @@ Sound	Ljud
 Sound follows the selection	Ljudet följer markeringen
 Sound, size, logo, details and synopsis of the trailer screensaver	Ljud, storlek, logotyp, detaljer och handling för trailerskärmsläckaren
 SoundCloud's songs under the titles, and Spotify's own search with the words in it	SoundClouds låtar under titlarna, och Spotifys egen sökning med orden ifyllda
+Source	Källa
 Sources dubbed into another one come after the others	Källor dubbade till ett annat språk kommer efter de andra
 Sources without a direct address (marked P2P). Stremio plays them only where its streaming server runs; on most TVs they don't start	Källor utan direktadress (märkta P2P). Stremio spelar dem bara där dess streamingserver körs; på de flesta TV-apparater startar de inte
 Space	Rymden
@@ -2606,12 +2621,12 @@ Synopsis	Handling
 Synopsis and cast	Handling och skådespelare
 Synopsis language	Handlingens språk
 S{n}E{n}	S{n}A{n}
+Tabs	Flikar
 Take back my agreement	Ta tillbaka mitt godkännande
 Take it out	Ta bort den
 Taken back	Återtaget
 Tall digits	Höga siffror
 Tall, narrow digits in every style, like Still Glass's. Off: the wide ones	Höga, smala siffror i alla stilar, som i Stilla glas. Av: de breda
-Tell Home Assistant	Berätta för Home Assistant
 Tell it when a title opens	Meddela när en titel öppnas
 Temperature	Temperatur
 Temperature + city	Temperatur + stad
@@ -2683,6 +2698,7 @@ The light stream	Lätt
 The lights follow its videos	Lamporna följer dess videor
 The lights that follow the screen, the part of it each one follows and how it takes its colour	Lamporna som följer skärmen, vilken del av den var och en följer och hur den tar sin färg
 The line before each one	Raden före varje
+The line's and the scores' colour. Grey: softer and heavier letters, as the lines some add-ons draw into their posters	Radens och betygens färg. Grå: mjukare och kraftigare bokstäver, som raderna vissa tillägg ritar in i sina affischer
 The lines go away 4 s after the last one comes in	Raderna försvinner 4 s efter att den sista har kommit in
 The link must start with http	Länken måste börja med http
 The live camera in the menu is with the cameras	Livekameran i menyn finns hos kamerorna
@@ -2716,6 +2732,7 @@ The performance mode and what it sets: picture quality, glass detail and refract
 The phone must be on the same network as the TV.	Telefonen måste vara på samma nätverk som TV:n.
 The phone page's QR code: change settings from your phone	Telefonsidans QR-kod: ändra inställningar från telefonen
 The photo on screen now (also in the menu's Background page)	Fotot som visas nu (även på menyns sida Bakgrund)
+The picture a notification names (image: what the doorbell saw) above its words	Bilden som aviseringen anger (image: det dörrklockan såg) ovanför texten
 The picture's colour	Bildens färg
 The place, credit, time, date and weather over your photos or videos	Plats, upphov, tid, datum och väder över dina foton eller videor
 The plugin failed	Pluginet misslyckades
@@ -2784,6 +2801,7 @@ The words Pexels and Pixabay search for, from a list (or type your own above)	Or
 Their look	Deras utseende
 Their order in the dock, the hidden ones, and each app's options	Deras ordning i dockan, de dolda och varje apps alternativ
 Their own colour, at 20 %	Deras egen färg, på 20 %
+Their pictures	Deras bilder
 Their pictures as the background	Deras bilder som bakgrund
 Their videos among the videos	Deras videor bland videorna
 Theme	Tema
@@ -2812,6 +2830,7 @@ This TV in Home Assistant	Den här TV:n i Home Assistant
 This TV no longer follows {n}	Den här TV:n följer inte längre {n}
 This TV's name	Den här TV:ns namn
 Three dots	Tre punkter
+Three dots before Next: the apps the title opens in, and more about it	Tre punkter före Nästa: apparna som titeln öppnas i, och mer om den
 Three lines	Tre linjer
 Time, date and weather when open	Tid, datum och väder när den är öppen
 Title	Titel
@@ -2875,6 +2894,7 @@ Type or paste a code someone shared (also from Manage from phone → Look, menu 
 Type the code and press Send: it comes straight to me. Thank you!	Skriv koden och tryck på Skicka: den kommer direkt till mig. Tack!
 Type with the keys below	Skriv med tangenterna nedan
 Under the clock, like Apple TV	Under klockan, som på Apple TV
+Under the Library's heading: All, Movies, Series and one for each of your lists · ◀ ▶ choose, and the one chosen is remembered	Under bibliotekets rubrik: Alla, Filmer, Serier och en för var och en av dina listor · ◀ ▶ väljer, och det valda kommer ihåg
 Under the weather in the menu: IP, CPU, GPU, RAM, storage, network, VPN, Bluetooth	Under vädret i menyn: IP, CPU, GPU, RAM, lagring, nätverk, VPN, Bluetooth
 Under the weather: IP, CPU, GPU, RAM, storage (CPU and GPU need TV access (ADB))	Under vädret: IP, CPU, GPU, RAM, lagring (CPU och GPU kräver TV-åtkomst (ADB))
 Unknown	Okänd
@@ -2915,6 +2935,7 @@ Waiting…	Väntar…
 Wallpaper plugins	Bakgrundsplugin
 Wallpaper plugins made for Projectivy Launcher work here too: install one (its APK), and its pictures become a source of Photos, its videos a collection of Videos	Bakgrundsplugin gjorda för Projectivy Launcher fungerar här också: installera ett (dess APK), så blir dess bilder en källa för Foton och dess videor en samling i Videor
 Watched badge	Märke för sedda
+Watched mark	Markeringen Sedd
 Weather city	Väderstad
 WebDAV · with a name and password	WebDAV · med namn och lösenord
 What comes first	Vad som kommer först
@@ -2967,6 +2988,7 @@ Where the logo and its text go. Rotating puts each title in a different place	Va
 Where the photo or video was taken and who took it	Var fotot eller videon togs och vem som tog den
 Where the photos come from, how often they change, and your favourite photos	Varifrån fotona kommer, hur ofta de byts och dina favoritfoton
 Where the video was filmed	Var videon filmades
+Where the weather is read from, none needs a key. One that doesn't answer hands over to the others by itself	Varifrån vädret läses; ingen behöver en nyckel. En som inte svarar lämnar själv över till de andra
 Where the words are looked for. All are asked at once and the best answer is kept: word by word before line by line, the song's own writing before Latin letters	Var texten söks. Alla tillfrågas samtidigt och det bästa svaret behålls: ord för ord före rad för rad, låtens egen skrift före latinska bokstäver
 Which apps are locked, the code and its reminder	Vilka appar som är låsta, koden och dess påminnelse
 Which camera opens when you hold Home	Vilken kamera som öppnas när du håller in Hem
@@ -3015,6 +3037,7 @@ Words	Ord
 Words from a list	Ord från en lista
 Write	Skriv
 Write a few more words, so the problem can be found	Skriv några ord till, så att problemet kan hittas
+Writing	Skrift
 Writing size	Textstorlek
 Year	År
 your account	ditt konto
@@ -3274,6 +3297,7 @@ Trakt isn't signed in	Trakt är inte inloggat
 Trakt: your list of favorites is full	Trakt: din favoritlista är full
 Trakt: your watchlist is full	Trakt: din bevakningslista är full
 screensaver did not start	skärmsläckaren startade inte
+Musical	Musikal
 Arabic	Arabiska
 Chinese (Simplified)	Kinesiska (förenklad)
 Chinese (Traditional)	Kinesiska (traditionell)
@@ -3848,7 +3872,6 @@ Quote of the day	Dagens citat
 Send pictures from the phone	Skicka bilder från mobilen
 Shows	Visar
 Shuffled	Blandat
-Source	Källa
 Stocks · symbols	Aktier · symboler
 Symbols	Symboler
 Take it out of the row	Ta bort den ur raden

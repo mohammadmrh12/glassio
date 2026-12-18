@@ -301,7 +301,7 @@ object Health {
 
     private fun watchMemory(app: GlassApp) = Bg.io("glass-health-mem") {
         val am = app.getSystemService(android.app.ActivityManager::class.java)
-        var lowSeen = false
+        var lowSeen = false; var manySeen = false
         while (true) {
             val rt = Runtime.getRuntime()
             val mi = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
@@ -313,6 +313,8 @@ object Health {
             // says what held it the minute before (#85: a TV of 1.5 GB, closed 7 times, nothing to go by).
             val parts = memParts(app)
             prefs(app).edit().putString("memParts", "${java.text.SimpleDateFormat("HH:mm", java.util.Locale.ENGLISH).format(java.util.Date())} $parts").apply()
+            // (Far more threads than Glassio has (60-80 on the Streamer): which ones, said once, before Android refuses the next one, #156.)
+            if (!manySeen && Thread.activeCount() > 250) { manySeen = true; Glog.w("Health: Glassio holds many threads · " + DeviceFacts.processFacts(app).substringBefore('\n')) }
             // (The day's problems go out when it is time: checked once a minute.)
             release(app)
             runCatching { DeviceFacts.lineWatch(app) }.onFailure { Glog.w("Line speed", it) }
@@ -323,6 +325,8 @@ object Health {
 
     /** Glassio's memory by part, in one line: the pictures' caches, the page pictures and glass copies, the depth model,
      *  Java / native / graphics, threads, the widgets and live cameras. Only sizes and counts. */
+    /** The last minute's note of what Glassio held, with its time ([memParts]): for the crash file. */
+    fun lastParts(ctx: Context): String = prefs(ctx).getString("memParts", "").orEmpty()
     fun memParts(app: GlassApp): String = runCatching {
         val mb = { b: Long -> "${b / 1048576}" }
         val mc = runCatching { coil3.SingletonImageLoader.get(app).memoryCache }.getOrNull()
@@ -414,7 +418,7 @@ object Health {
 
     // The last changes of settings (for safe mode), kept in the TV's own file.
     class Change(val key: String, val old: String, val at: Long)
-    private val NOT_UNDONE = setOf("tourSeen", "settingsNewFor", "settingsNewSeen", "widgets", "menuRowOrder", "perfOwn", "hevcFailed", "photoFavs", "settingsLastCat")
+    private val NOT_UNDONE = setOf("tourSeen", "settingsNewFor", "settingsNewSeen", "widgets", "menuRowOrder", "perfOwn", "hevcFailed", "photoFavs", "settingsLastCat", "libraryTab")
     private val NOT_UNDONE_PREFIX = listOf("settingsLast", "lastRow", "qa")
     /** A setting safe mode may undo (the others aren't noted at all). */
     fun undoable(k: String) = k !in NOT_UNDONE && NOT_UNDONE_PREFIX.none { k.startsWith(it) }

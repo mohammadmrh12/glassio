@@ -33,7 +33,7 @@ class AppRepository(private val ctx: Context, private val settings: Settings, pr
     val apps: StateFlow<List<AppEntry>> = _apps
 
     /** A new install's dock, the owner's own order: these first, the rest by name. ("input:": every input of the TV.) */
-    private val order by lazy { listOf(NuvioLaunch.LEGACY_PKG, NuvioLaunch.OFFICIAL_PKG, NuvioLaunch.OFFICIAL_PLAY_PKG, NuvioLaunch.ARC_PKG, NuvioLaunch.RESHAPED_PKG, NuvioLaunch.ONE_PKG, NuvioLaunch.IPTV_PKG) +
+    private val order by lazy { listOf(NuvioLaunch.LEGACY_PKG, NuvioLaunch.OFFICIAL_PKG, NuvioLaunch.OFFICIAL_PLAY_PKG, NuvioLaunch.ARC_PKG, NuvioLaunch.RESHAPED_PKG, NuvioLaunch.ONE_PKG, NuvioLaunch.IPTV_PKG, NuvioLaunch.NUVIOFY_PKG) +
         Search.YOUTUBE_APPS + listOf("com.google.android.apps.youtube.unplugged",
             com.glasslauncher.tv.ui.WidgetsUi.DOCK_PKG, com.glasslauncher.tv.ui.MusicUi.DOCK_PKG, com.glasslauncher.tv.ui.SearchUi.DOCK_PKG, Inputs.DOCK_PKG, Inputs.PREFIX,
             "com.android.vending", "com.google.android.videos", "com.apple.atve.androidtv.appletv", "com.netflix.ninja", "com.disney.disneyplus", "com.amazon.amazonvideo.livingroom",

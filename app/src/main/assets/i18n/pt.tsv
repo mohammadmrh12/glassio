@@ -80,6 +80,7 @@ Rounded	Arredondados
 See-through	Transparente
 See-through has no plate behind the words	Transparente não tem fundo atrás das palavras
 Size	Tamanho
+Smoked glass	Vidro fumê
 Sound (Atmos, DTS:X)	Som (Atmos, DTS:X)
 Square	Quadrado
 Starts the app's own pick	Inicia a que o próprio app escolher
@@ -224,6 +225,7 @@ Couldn't send it. Check the internet and try again	Não foi possível enviar. Ve
 Done	Pronto
 e.g. a smaller dock and red glass · living room lights at 30 % · a heist film in space	ex.: dock menor e vidro vermelho · luzes da sala em 30 % · um filme de assalto no espaço
 e.g. calm autumn colours with a big white clock	ex.: cores de outono calmas com um relógio branco grande
+Film	Filme
 Get the key	Obter a chave
 Glassio uses Android's Accessibility API for two things: to notice the buttons of your remote, and to know which app is in front (its name only). That is how the Home button opens Glassio instead of the TV's own home screen, the remote buttons you choose do what you set, Recent apps lists the apps you used, Glassio comes back when you leave an app it opened, it waits while the TV asks you to allow USB debugging, and a camera, the doorbell, your widgets or an alert can show over another app.\n\nThe service does not read what is on the screen, does not read what you type, and collects or shares nothing: what it notices stays on this TV. It only works after you turn it on yourself in the TV's Accessibility settings, and you can turn it off there at any time.	O Glassio usa a API de Acessibilidade do Android para duas coisas: perceber os botões do seu controle e saber qual app está na frente (apenas o nome). É assim que o botão Home abre o Glassio em vez da tela inicial da própria TV, os botões do controle que você escolhe fazem o que você definiu, Apps recentes lista os apps que você usou, o Glassio volta quando você sai de um app que ele abriu, ele espera enquanto a TV pede para permitir a depuração USB, e uma câmera, a campainha, seus widgets ou um alerta podem aparecer sobre outro app.\n\nO serviço não lê o que está na tela, não lê o que você digita e não coleta nem compartilha nada: o que ele percebe fica nesta TV. Ele só funciona depois que você mesmo o ativa nos ajustes de Acessibilidade da TV, e você pode desativá-lo lá a qualquer momento.
 Glassio uses the AccessibilityService API	O Glassio usa a API AccessibilityService
@@ -241,6 +243,7 @@ Not now	Agora não
 Not set	Não definido
 Nothing	Nada
 OK picks a row up · Back saves	OK pega a linha · Voltar salva
+Open in {n}	Abrir em {n}
 Play/Pause	Reproduzir/Pausar
 Press OK to type	Pressione OK para digitar
 Press OK to type it (XXXX-XXXX-XXXX)	Pressione OK para digitar (XXXX-XXXX-XXXX)
@@ -248,10 +251,12 @@ Press the button on the remote you want to use (Back cancels)	Pressione o botão
 Press the button you want	Pressione o botão desejado
 Put back	Restaurado
 Red	Vermelho
+Remove	Remover
 Report a problem	Relatar um problema
 Report sent	Relatório enviado
 Rows from	Linhas de
 Save	Salvar
+Save to the Library	Salvar na Biblioteca
 Scan the code with your phone: it opens a new issue on GitHub with a short summary (this build can't send from the TV)	Leia o código com o celular: ele abre um novo problema no GitHub com um resumo curto (esta versão não envia pela TV)
 Scan with a phone's camera to join	Leia com a câmera de um celular para entrar
 Scan with your phone	Leia com o celular
@@ -260,7 +265,9 @@ Scan with your phone: it opens the page where the key is made	Leia com o celular
 Send	Enviar
 Sending…	Enviando…
 Sent. Thank you so much for your support!	Enviado. Muito obrigado pelo seu apoio!
+Series	Série
 Shown while {n} is selected in the dock	Exibido enquanto {n} está selecionado na dock
+Sources	Fontes
 Support Glassio	Apoiar o Glassio
 Support me	Apoie-me
 Thank you!	Obrigado!
@@ -272,6 +279,8 @@ Type or speak… (OK)	Digite ou fale… (OK)
 Type the code first	Digite o código primeiro
 Undo	Desfazer
 Up: read it all	Para cima: ler tudo
+Watched	Assistido
+Watched mark removed	Marca de assistido removida
 Wi-Fi for guests	Wi-Fi para convidados
 Your name or a message (optional)	Seu nome ou uma mensagem (opcional)
 ▲ ▼ move it · OK puts it down	▲ ▼ move · OK solta
@@ -301,6 +310,8 @@ With the theme	Com o tema
 Yellow	Amarelo
 Glass blur	Desfoque do vidro
 Glass like glass	Vidro como vidro
+Holding Home needs it. Turn it on again in Settings → System	Segurar o botão Home precisa dele. Ligue-o de novo em Ajustes → Sistema
+The Home button service is off	O serviço do botão Home está desligado
 UI hidden	Interface oculta
 When you leave	Quando você sai
 Glassio is the TV screensaver	O Glassio é o protetor de tela da TV
@@ -318,7 +329,6 @@ Not registered	Não registrado
 Screen	Tela
 Above the horizon	Acima do horizonte
 Alarms	Alarmes
-Automations	Automações
 Below the horizon	Abaixo do horizonte
 Choices	Opções
 Climate	Climatização
@@ -430,6 +440,7 @@ Change artwork	Mudar a arte
 Continue	Continuar
 Hide this title	Ocultar este título
 Loading…	Carregando…
+More…	Mais…
 Movie	Filme
 Music apps	Apps de música
 Next up	A seguir
@@ -440,11 +451,8 @@ One moment: the title is still being looked up	Um momento: o título ainda está
 Open Catalogs	Abrir Catálogos
 Open Settings → Catalogs & add-ons to connect Nuvio and fill the carousel.	Abra Ajustes → Catálogos e complementos para conectar o Nuvio e preencher o carrossel.
 Play	Reproduzir
-Series	Série
-Sources	Fontes
 Stop trailer	Parar trailer
 This plugin has no settings screen	Este plugin não tem tela de ajustes
-Watched	Assistido
 Watching	Assistindo
 {n}  (Settings → Carousel → Hidden titles)	{n}  (Ajustes → Carrossel → Títulos ocultos)
 {n} Seasons	{n} temporadas
@@ -571,19 +579,20 @@ Slow	Lento
 Zoom in	Aproximar
 Nuvio connected as {n}	Nuvio conectado como {n}
 Nuvio: {n}. Try again	Nuvio: {n}. Tente de novo
+All	Todos
 Ask before removing	Perguntar antes de remover
 Continue Watching	Continuar assistindo
 It stays on Simkl: its rating there would be deleted with it	Fica no Simkl: a nota dele lá seria apagada junto
 Jellyfin · Favourites	Jellyfin · Favoritos
 Library	Biblioteca
+Movies	Filmes
 Nothing here yet. On the home screen, press + next to Play to save a title.	Nada aqui ainda. Na tela inicial, pressione + ao lado de Reproduzir para salvar um título.
+Nothing in this tab yet	Ainda não há nada nesta aba
 Nuvio library	Biblioteca do Nuvio
 Nuvio: couldn't remove {n}	Nuvio: não foi possível remover {n}
 OK opens · hold OK for its trailer and more	OK abre · segure OK para o trailer e mais
 OK opens · hold OK for more	OK abre · segure OK para mais
 On {n}	Em {n}
-Open in {n}	Abrir em {n}
-Remove	Remover
 Remove “{n}”?	Remover “{n}”?
 Removed from Continue Watching	Removido de Continuar assistindo
 Removed from Continue Watching and {n}	Removido de Continuar assistindo e de {n}
@@ -591,7 +600,6 @@ Removed from Jellyfin's favourites	Removido dos favoritos do Jellyfin
 Removed from Simkl	Removido do Simkl
 Removed from the Trakt watchlist	Removido da lista de interesse do Trakt
 Removed from your Nuvio library	Removido da sua biblioteca do Nuvio
-Save to the Library	Salvar na Biblioteca
 Saved	Salvo
 Saved titles	Salvos
 Simkl · Plan to watch	Simkl · Planejo assistir
@@ -1070,7 +1078,6 @@ Open in Nuvio	Abrir no Nuvio
 Remove from Library	Remover da Biblioteca
 Removed from Library	Removido da Biblioteca
 Saved to Library	Salvo na Biblioteca
-Film	Filme
 Films and series	Filmes e séries
 Install the Jellyfin app to open {n}	Instale o app Jellyfin para abrir {n}
 Its own search	Busca própria
@@ -1134,7 +1141,7 @@ A list of the places it can be watched in, the first of them at once (services f
 A list of your earlier searches under the bar while it is empty: OK on one searches it again	Uma lista das suas buscas anteriores sob a barra quando ela está vazia: OK em uma busca de novo
 A live camera in the corner, over any app	Uma câmera ao vivo no canto, sobre qualquer app
 A live notification on your phone (Home Assistant's app) with the title, its progress and Play / Pause, Next and TV off. Live Activities on iPhone and Live Updates on Android need Home Assistant 2026.7 or newer	Uma notificação ao vivo no celular (app do Home Assistant) com o título, o progresso e Reproduzir / Pausar, Próximo e Desligar TV. As Atividades ao Vivo no iPhone e as Atualizações ao vivo no Android exigem o Home Assistant 2026.7 ou mais recente
-A live notification on your phone with the title, its progress and buttons	Uma notificação ao vivo no seu celular com o título, o progresso e botões
+A live notification on your phone with the title, its progress and buttons, and events for your automations	Uma notificação ao vivo no seu telefone com o título, o progresso e botões, e eventos para as suas automações
 A mouse on the home screen: pushed up against the top the menu opens; pushed down against the bottom, the dock's other rows, then the Library; resting at the left or right end, the dock's apps go by	Um mouse na tela inicial: empurrado contra o topo, abre o menu; contra a parte de baixo, as outras linhas da dock e depois a Biblioteca; parado na ponta esquerda ou direita, os apps da dock vão passando
 A mouse's pointer resting on an app in the dock, or on the carousel, selects it; a click opens it	O ponteiro do mouse parado sobre um app da dock, ou sobre o carrossel, o seleciona; um clique o abre
 A music app selected in the dock with nothing playing: its icon and Play. Off: its rows, or the carousel (its player still comes while its song is on)	Um app de música selecionado na dock sem nada tocando: seu ícone e Reproduzir. Desligado: suas linhas, ou o carrossel (o player dele ainda aparece enquanto a música toca)
@@ -1172,12 +1179,14 @@ A tall poster or a wide card with the title's backdrop. The name, the year and t
 A tap on the notification opens the TV's remote: inside Home Assistant's app when the remote is there (the row under these), else in the phone's browser	Um toque na notificação abre o controle da TV: dentro do app do Home Assistant quando o controle está lá (a linha abaixo destas), senão no navegador do celular
 A tap opens	Um toque abre
 A tap opens the remote	Um toque abre o controle
+A tick on the posters and cards of the titles you marked as watched: hold OK on a title → Watched. It shows with the details off too	Uma marca nos pôsteres e cartões dos títulos que você marcou como assistidos: segure OK em um título → Assistido. Aparece também com os detalhes desligados
 A title here opens in its own app: Nuvio Legacy, Nuvio or Stremio (Trakt and Simkl titles: Open titles in)	Um título aqui abre no próprio app: Nuvio Legacy, Nuvio ou Stremio (títulos do Trakt e Simkl: Abrir títulos em)
 A title that is on Netflix, Apple TV, Prime Video or Disney+ opens on its own page in that app, if it is installed; a title from an app's catalogs, in that app. Any other title opens as before	Um título que está na Netflix, Apple TV, Prime Video ou Disney+ abre na própria página desse app, se estiver instalado; um título dos catálogos de um app, nesse app. Qualquer outro título abre como antes
 A two-hour film of up to {n} GB plays through. In its weaker moments it gives {n} Mbit/s	Um filme de duas horas de até {n} GB roda sem pausas. Nos momentos mais fracos ela dá {n} Mbit/s
 A very soft light around the selected app or poster (also in the Library)	Uma luz bem suave ao redor do app ou pôster selecionado (também na Biblioteca)
 A very soft light around the selected card, like in the Library	Uma luz bem suave ao redor do cartão selecionado, como na Biblioteca
 A wallpaper plugin's videos	Os vídeos de um plugin de papel de parede
+A webhook when a title opens from Glassio, and Nuvio Legacy's playback as an event, for your Home Assistant automations	Um webhook quando um título abre pelo Glassio, e a reprodução do Nuvio Legacy como evento, para as suas automações do Home Assistant
 A wide icon fills its plate, cut a little at the sides. Off: the whole icon	Um ícone largo preenche a placa, um pouco cortado nas laterais. Desligado: o ícone inteiro
 About	Sobre
 Above the dock, over your photos or videos: a button to the menu's Background page and an arrow to the next one. Hold OK on them to make the photo a favourite	Acima da dock, sobre suas fotos ou vídeos: um botão para a página Plano de fundo do menu e uma seta para a próxima. Segure OK neles para marcar a foto como favorita
@@ -1222,7 +1231,6 @@ Alert volume	Volume dos alertas
 Alerts	Alertas
 Alerts and cards	Alertas e cartões
 Alerts for	Alertas para
-All	Todos
 All apps	Todos os apps
 All of Glassio's writing a step bolder	Todo o texto do Glassio um nível mais forte
 All of Glassio's writing larger or smaller	Todo o texto do Glassio maior ou menor
@@ -1312,6 +1320,7 @@ Automatic: one row when the cameras fit at this size, else a grid (two by two, t
 Automatic: what you change on the main TV shows here a moment later. Manual: only when you press Sync now	Automático: o que você muda na TV principal aparece aqui um instante depois. Manual: só quando você pressiona Sincronizar agora
 Automatic: your background with see-through glass over a video, else the song's artwork. Your background: your video or picture stays behind the player. The song's artwork: its picture fills the page	Automático: seu plano de fundo com vidro transparente sobre um vídeo, senão a capa da música. Seu plano de fundo: seu vídeo ou imagem fica atrás do player. Capa da música: a imagem preenche a página
 Automatic: {n}	Automático: {n}
+Automations	Automações
 Back as they were	Voltar como estavam
 Back from Nuvio, the carousel shows that title first	Ao voltar do Nuvio, o carrossel mostra esse título primeiro
 Back on the home screen starts it	Voltar na tela inicial o inicia
@@ -1559,6 +1568,7 @@ Empty: automatic (	Vazio: automático (
 Empty: the name in Nuvio	Vazio: o nome no Nuvio
 Entertainment	Entretenimento
 Entertainment area	Área de entretenimento
+Events for automations	Eventos para automações
 Every	A cada
 Every alert's sound	O som de cada alerta
 Every alert's sound: Home Assistant's, the doorbell's, matches and prayer times	O som de cada alerta: Home Assistant, a campainha, os jogos e os horários de oração
@@ -1752,6 +1762,7 @@ Hold: set	Segurar: definir
 Hold: something else	Segurar: outra coisa
 Hold: {n}	Segurar: {n}
 Holding Home shows a camera in the corner, over any app: chosen with what Hold Home does	Segurar Home mostra uma câmera no canto, sobre qualquer app: escolhida em O que Segurar Home faz
+Holding volume keeps changing it	Segurar o volume continua a alterá-lo
 Home Assistant answered: {n} devices	O Home Assistant respondeu: {n} dispositivos
 Home Assistant cameras	Câmeras do Home Assistant
 Home Assistant device	Dispositivo do Home Assistant
@@ -1863,6 +1874,7 @@ It goes away on its own after this (Back or holding Home again closes it sooner)
 It is off: without it no service is found for a title	Está desligado: sem isso nenhum serviço é encontrado para um título
 It is the TV's screensaver now	Agora é o protetor de tela da TV
 It is the TV's screensaver: choose another one first	É o protetor de tela da TV: escolha outro primeiro
+It needs the Home button service, which is off now: turn it on above	Precisa do serviço do botão Home, que está desligado agora: ligue-o acima
 It starts at once, and the app you open titles in picks the source by its own settings (Stremio Origin and the Nuvio apps; Stremio opens its page)	Começa na hora, e o app em que você abre os títulos escolhe a fonte pelos ajustes dele (Stremio Origin e os apps do Nuvio; o Stremio abre a página)
 It stays below the screen until you go down to it (the dots go down too)	Fica abaixo da tela até você descer até ela (os pontos descem junto)
 It takes a TMDB key to know a title's own language	É preciso uma chave do TMDB para saber o idioma original
@@ -1994,6 +2006,7 @@ Middle	Meio
 Mixed with catalogs	Misturado com catálogos
 Mode	Modo
 More apps make the icons smaller	Mais apps deixam os ícones menores
+More button	Botão Mais
 More results	Mais resultados
 Mouse wheel	Roda do mouse
 Move, hide and change it like an app	Mova, oculte e mude como um app
@@ -2556,6 +2569,7 @@ Smooth	Fluido
 Smoothest: lighter pictures, quick fades, flat glass	Mais fluido: imagens mais leves, transições rápidas, vidro plano
 Software keeps the TV's own video playing while a camera shows (some TVs stopped it)	Software mantém o vídeo da própria TV tocando enquanto uma câmera aparece (algumas TVs o paravam)
 Solid writing	Texto sólido
+Some TVs change the volume by one step however long the button is held while the Home button service is on. On: Glassio reads the remote through TV access (ADB) and makes the other steps	Algumas TVs alteram o volume em um só passo, por mais que o botão seja segurado, enquanto o serviço do botão Início está ativo. Ligado: o Glassio lê o controle pelo acesso à TV (ADB) e faz os outros passos
 Someone is at the door	Alguém está na porta
 Song and artist	Música e artista
 Songs and videos	Músicas e vídeos
@@ -2564,6 +2578,7 @@ Sound	Som
 Sound follows the selection	O som segue a seleção
 Sound, size, logo, details and synopsis of the trailer screensaver	Som, tamanho, logo, detalhes e sinopse do protetor de tela de trailers
 SoundCloud's songs under the titles, and Spotify's own search with the words in it	Músicas do SoundCloud abaixo dos títulos e a busca própria do Spotify com as palavras digitadas
+Source	Fonte
 Sources dubbed into another one come after the others	As fontes dubladas em outro idioma vêm depois das outras
 Sources without a direct address (marked P2P). Stremio plays them only where its streaming server runs; on most TVs they don't start	Fontes sem endereço direto (marcadas P2P). O Stremio só as reproduz onde seu servidor de streaming roda; na maioria das TVs elas não iniciam
 Space	Espaço
@@ -2618,12 +2633,12 @@ Synopsis	Sinopse
 Synopsis and cast	Sinopse e elenco
 Synopsis language	Idioma da sinopse
 System	Sistema
+Tabs	Abas
 Take back my agreement	Retirar meu consentimento
 Take it out	Tirar
 Taken back	Retirado
 Tall digits	Dígitos altos
 Tall, narrow digits in every style, like Still Glass's. Off: the wide ones	Dígitos altos e estreitos em todos os estilos, como os do Vidro estático. Desligado: os largos
-Tell Home Assistant	Informar o Home Assistant
 Tell it when a title opens	Avisar quando um título abrir
 Temperature	Temperatura
 Temperature + city	Temperatura + cidade
@@ -2696,6 +2711,7 @@ The light stream	Leve
 The lights follow its videos	As luzes seguem seus vídeos
 The lights that follow the screen, the part of it each one follows and how it takes its colour	As luzes que seguem a tela, a parte que cada uma segue e como ela pega a cor
 The line before each one	A linha antes de cada um
+The line's and the scores' colour. Grey: softer and heavier letters, as the lines some add-ons draw into their posters	A cor da linha e das notas. Cinza: letras mais suaves e mais pesadas, como as linhas que alguns complementos desenham nos seus pôsteres
 The lines go away 4 s after the last one comes in	As linhas somem 4 s depois que a última entra
 The link must start with http	O link deve começar com http
 The live camera in the menu is with the cameras	A câmera ao vivo no menu fica junto às câmeras
@@ -2729,6 +2745,7 @@ The performance mode and what it sets: picture quality, glass detail and refract
 The phone must be on the same network as the TV.	O celular precisa estar na mesma rede que a TV.
 The phone page's QR code: change settings from your phone	O código QR da página do celular: altere os ajustes pelo celular
 The photo on screen now (also in the menu's Background page)	A foto na tela agora (também na página Plano de fundo do menu)
+The picture a notification names (image: what the doorbell saw) above its words	A imagem que a notificação indica (image: o que a campainha viu) acima do texto
 The picture's colour	A cor da imagem
 The place, credit, time, date and weather over your photos or videos	O lugar, o crédito, a hora, a data e o clima sobre suas fotos ou vídeos
 The plugin failed	O plugin falhou
@@ -2797,6 +2814,7 @@ The words Pexels and Pixabay search for, from a list (or type your own above)	As
 Their look	A aparência deles
 Their order in the dock, the hidden ones, and each app's options	A ordem deles na dock, os ocultos e as opções de cada app
 Their own colour, at 20 %	A própria cor, a 20 %
+Their pictures	As imagens deles
 Their pictures as the background	As imagens delas como plano de fundo
 Their videos among the videos	Os vídeos delas entre os vídeos
 Theme	Tema
@@ -2825,6 +2843,7 @@ This TV in Home Assistant	Esta TV no Home Assistant
 This TV no longer follows {n}	Esta TV não segue mais {n}
 This TV's name	Nome desta TV
 Three dots	Três pontos
+Three dots before Next: the apps the title opens in, and more about it	Três pontos antes de Próximo: os apps em que o título abre e mais sobre ele
 Three lines	Três linhas
 Time, date and weather when open	Hora, data e clima quando aberta
 Title	Título
@@ -2886,6 +2905,7 @@ Type or paste a code someone shared (also from Manage from phone → Look, menu 
 Type the code and press Send: it comes straight to me. Thank you!	Digite o código e pressione Enviar: ele vem direto para mim. Obrigado!
 Type with the keys below	Digite com as teclas abaixo
 Under the clock, like Apple TV	Sob o relógio, como no Apple TV
+Under the Library's heading: All, Movies, Series and one for each of your lists · ◀ ▶ choose, and the one chosen is remembered	Sob o título da Biblioteca: Tudo, Filmes, Séries e uma para cada uma das suas listas · ◀ ▶ escolhem, e a escolhida é lembrada
 Under the weather in the menu: IP, CPU, GPU, RAM, storage, network, VPN, Bluetooth	Abaixo do clima no menu: IP, CPU, GPU, RAM, armazenamento, rede, VPN, Bluetooth
 Under the weather: IP, CPU, GPU, RAM, storage (CPU and GPU need TV access (ADB))	Sob o clima: IP, CPU, GPU, RAM, armazenamento (CPU e GPU precisam do acesso à TV (ADB))
 Unknown	Desconhecido
@@ -2926,6 +2946,7 @@ Waiting…	Aguardando…
 Wallpaper plugins	Plugins de papel de parede
 Wallpaper plugins made for Projectivy Launcher work here too: install one (its APK), and its pictures become a source of Photos, its videos a collection of Videos	Plugins de papel de parede feitos para o Projectivy Launcher também funcionam aqui: instale um (o APK dele) e as imagens viram uma fonte de Fotos, e os vídeos, uma coleção de Vídeos
 Watched badge	Selo de assistido
+Watched mark	Marca de assistido
 Weather city	Cidade do clima
 WebDAV · with a name and password	WebDAV · com usuário e senha
 What comes first	O que vem primeiro
@@ -2978,6 +2999,7 @@ Where the logo and its text go. Rotating puts each title in a different place	On
 Where the photo or video was taken and who took it	Onde a foto ou o vídeo foi feito e por quem
 Where the photos come from, how often they change, and your favourite photos	De onde vêm as fotos, com que frequência mudam e suas fotos favoritas
 Where the video was filmed	Onde o vídeo foi filmado
+Where the weather is read from, none needs a key. One that doesn't answer hands over to the others by itself	De onde o tempo é lido; nenhuma precisa de chave. A que não responde dá lugar às outras por conta própria
 Where the words are looked for. All are asked at once and the best answer is kept: word by word before line by line, the song's own writing before Latin letters	Onde a letra é procurada. Todas são consultadas ao mesmo tempo e a melhor resposta é mantida: palavra por palavra antes de linha por linha, a escrita original da música antes das letras latinas
 Which apps are locked, the code and its reminder	Quais apps estão bloqueados, o código e o lembrete dele
 Which camera opens when you hold Home	Qual câmera abre quando você segura Home
@@ -3025,6 +3047,7 @@ Words	Palavras
 Words from a list	Palavras de uma lista
 Write	Escrever
 Write a few more words, so the problem can be found	Escreva mais algumas palavras, para que o problema possa ser encontrado
+Writing	Escrita
 Writing size	Tamanho do texto
 Year	Ano
 your account	sua conta
@@ -3875,7 +3898,6 @@ Quote of the day	Citação do dia
 Send pictures from the phone	Enviar imagens pelo celular
 Shows	Mostra
 Shuffled	Aleatório
-Source	Fonte
 Stocks · symbols	Ações · símbolos
 Symbols	Símbolos
 Take it out of the row	Tirar da fileira

@@ -82,6 +82,7 @@ Rounded	角丸
 See-through	シースルー
 See-through has no plate behind the words	「シースルー」は文字の後ろに背景がありません
 Size	サイズ
+Smoked glass	スモークガラス
 Sound (Atmos, DTS:X)	音声 (Atmos、DTS:X)
 Square	四角形
 Starts the app's own pick	アプリが選んだソースで開始
@@ -227,6 +228,7 @@ Couldn't send it. Check the internet and try again	送信できませんでし�
 Done	完了
 e.g. a smaller dock and red glass · living room lights at 30 % · a heist film in space	例：小さめのドックと赤いガラス · リビングの照明を 30 % · 宇宙での強盗映画
 e.g. calm autumn colours with a big white clock	例：大きな白い時計と落ち着いた秋の色
+Film	映画
 Get the key	キーを取得
 Glassio uses Android's Accessibility API for two things: to notice the buttons of your remote, and to know which app is in front (its name only). That is how the Home button opens Glassio instead of the TV's own home screen, the remote buttons you choose do what you set, Recent apps lists the apps you used, Glassio comes back when you leave an app it opened, it waits while the TV asks you to allow USB debugging, and a camera, the doorbell, your widgets or an alert can show over another app.\n\nThe service does not read what is on the screen, does not read what you type, and collects or shares nothing: what it notices stays on this TV. It only works after you turn it on yourself in the TV's Accessibility settings, and you can turn it off there at any time.	Glassio は Android のユーザー補助 API を 2 つの目的で使用します。リモコンのボタンを検知することと、どのアプリが前面にあるか (名前のみ) を知ることです。これにより、ホームボタンでテレビ本来のホーム画面ではなく Glassio が開き、選んだリモコンのボタンが設定どおりに動作し、「最近使ったアプリ」に使用したアプリが並び、Glassio から開いたアプリを終了すると Glassio に戻り、テレビが USB デバッグの許可を求めている間は待機し、カメラ、ドアベル、ウィジェット、通知を他のアプリの上に表示できます。\n\nこのサービスは画面の内容を読み取らず、入力内容も読み取らず、何も収集・共有しません。検知した内容はこのテレビ内にとどまります。テレビのユーザー補助設定でご自身がオンにした後にのみ動作し、いつでもそこでオフにできます。
 Glassio uses the AccessibilityService API	Glassio は AccessibilityService API を使用します
@@ -244,6 +246,7 @@ Not now	今はしない
 Not set	未設定
 Nothing	なし
 OK picks a row up · Back saves	OK で行を持ち上げる · 戻るで保存
+Open in {n}	{n} で開く
 Play/Pause	再生/一時停止
 Press OK to type	OK を押して入力
 Press OK to type it (XXXX-XXXX-XXXX)	OK を押して入力 (XXXX-XXXX-XXXX)
@@ -251,10 +254,12 @@ Press the button on the remote you want to use (Back cancels)	使用したいリ
 Press the button you want	使用したいボタンを押してください
 Put back	元に戻しました
 Red	レッド
+Remove	削除
 Report a problem	問題を報告
 Report sent	レポートを送信しました
 Rows from	行の取得元
 Save	保存
+Save to the Library	ライブラリに保存
 Scan the code with your phone: it opens a new issue on GitHub with a short summary (this build can't send from the TV)	スマートフォンでコードをスキャンすると、短い概要付きの新しい Issue が GitHub で開きます(このビルドではテレビから送信できません)
 Scan with a phone's camera to join	スマートフォンのカメラでスキャンして接続
 Scan with your phone	スマートフォンでスキャン
@@ -263,7 +268,9 @@ Scan with your phone: it opens the page where the key is made	スマートフォ
 Send	送信
 Sending…	送信中…
 Sent. Thank you so much for your support!	送信しました。ご支援に心から感謝します!
+Series	シリーズ
 Shown while {n} is selected in the dock	ドックで {n} を選択中に表示
+Sources	ソース
 Support Glassio	Glassio を支援
 Support me	開発者を支援
 Thank you!	ありがとうございます!
@@ -271,10 +278,13 @@ That isn't a PSN code: 12 letters and digits	PSN コードではありません�
 The arrows and OK move around Glassio: pick another button	矢印と OK は Glassio 内の移動に使います。別のボタンを選んでください
 This button sends nothing Glassio can tell apart: pick another button	このボタンは Glassio が区別できる信号を送りません。別のボタンを選んでください
 This is everything that will be sent. It becomes a public issue on GitHub: addresses, keys, emails and names were removed	送信される内容はこれですべてです。GitHub の公開 Issue になります。アドレス、キー、メールアドレス、名前は削除済みです
+Trailer	予告編
 Type or speak… (OK)	入力または音声で…（OK）
 Type the code first	先にコードを入力してください
 Undo	元に戻す
 Up: read it all	上: すべて読む
+Watched	視聴済み
+Watched mark removed	「視聴済み」のマークを外しました
 Wi-Fi for guests	ゲスト用 Wi-Fi
 Your name or a message (optional)	お名前またはメッセージ(任意)
 ▲ ▼ move it · OK puts it down	▲ ▼ で移動 · OK で置く
@@ -305,6 +315,8 @@ With the theme	テーマに合わせる
 Yellow	イエロー
 Glass blur	ガラスのぼかし
 Glass like glass	ガラスらしいガラス
+Holding Home needs it. Turn it on again in Settings → System	ホーム長押しに必要です。設定 → システムでもう一度オンにしてください
+The Home button service is off	ホームボタンサービスがオフです
 UI hidden	UI 非表示
 When you leave	離れたとき
 Glassio is the TV screensaver	Glassio がテレビのスクリーンセーバーです
@@ -322,7 +334,6 @@ Not registered	未登録
 Screen	画面
 Above the horizon	地平線より上
 Alarms	アラーム
-Automations	オートメーション
 Below the horizon	地平線より下
 Choices	選択肢
 Climate	空調
@@ -435,6 +446,7 @@ Change artwork	アートワークを変更
 Continue	続きから再生
 Hide this title	この作品を非表示
 Loading…	読み込み中…
+More…	その他…
 Movie	映画
 Music apps	ミュージックアプリ
 Next up	次のエピソード
@@ -445,12 +457,8 @@ One moment: the title is still being looked up	少々お待ちください。タ
 Open Catalogs	カタログを開く
 Open Settings → Catalogs & add-ons to connect Nuvio and fill the carousel.	設定 → カタログとアドオンを開いて Nuvio を接続し、カルーセルに作品を表示しましょう。
 Play	再生
-Series	シリーズ
-Sources	ソース
 Stop trailer	予告編を停止
 This plugin has no settings screen	このプラグインには設定画面がありません
-Trailer	予告編
-Watched	視聴済み
 Watching	視聴中
 {n}  (Settings → Carousel → Hidden titles)	{n}  (設定 → カルーセル → 非表示の作品)
 {n} Seasons	{n} シーズン
@@ -576,19 +584,20 @@ Slow	遅い
 Zoom in	ズームイン
 Nuvio connected as {n}	Nuvio に {n} として接続しました
 Nuvio: {n}. Try again	Nuvio: {n}。もう一度お試しください
+All	すべて
 Ask before removing	削除前に確認
 Continue Watching	続きを見る
 It stays on Simkl: its rating there would be deleted with it	Simkl に残します：削除すると評価も一緒に消えるためです
 Jellyfin · Favourites	Jellyfin · お気に入り
 Library	ライブラリ
+Movies	映画
 Nothing here yet. On the home screen, press + next to Play to save a title.	まだ何もありません。ホーム画面で「再生」の隣の + を押すと作品を保存できます。
+Nothing in this tab yet	このタブにはまだ何もありません
 Nuvio library	Nuvio ライブラリ
 Nuvio: couldn't remove {n}	Nuvio: {n} を削除できませんでした
 OK opens · hold OK for its trailer and more	OK で開く · OK 長押しで予告編など
 OK opens · hold OK for more	OK で開く · OK 長押しでその他の操作
 On {n}	{n} で配信中
-Open in {n}	{n} で開く
-Remove	削除
 Remove “{n}”?	“{n}” を削除しますか?
 Removed from Continue Watching	「続きを見る」から削除しました
 Removed from Continue Watching and {n}	「続きを見る」と {n} から削除しました
@@ -596,7 +605,6 @@ Removed from Jellyfin's favourites	Jellyfin のお気に入りから削除しま
 Removed from Simkl	Simkl から削除しました
 Removed from the Trakt watchlist	Trakt ウォッチリストから削除しました
 Removed from your Nuvio library	Nuvio ライブラリから削除しました
-Save to the Library	ライブラリに保存
 Saved	保存済み
 Saved titles	保存した作品
 Simkl · Plan to watch	Simkl · 見る予定
@@ -1092,7 +1100,6 @@ Open in Nuvio	Nuvio で開く
 Remove from Library	ライブラリから削除
 Removed from Library	ライブラリから削除しました
 Saved to Library	ライブラリに保存しました
-Film	映画
 Films and series	映画とシリーズ
 Install the Jellyfin app to open {n}	{n} を開くには Jellyfin アプリをインストールしてください
 Its own search	アプリ自身の検索
@@ -1149,7 +1156,7 @@ A list of the places it can be watched in, the first of them at once (services f
 A list of your earlier searches under the bar while it is empty: OK on one searches it again	バーが空のとき、その下に以前の検索のリストを表示: OK でもう一度検索します
 A live camera in the corner, over any app	どのアプリの上にも、コーナーにライブカメラを表示
 A live notification on your phone (Home Assistant's app) with the title, its progress and Play / Pause, Next and TV off. Live Activities on iPhone and Live Updates on Android need Home Assistant 2026.7 or newer	スマートフォン (Home Assistant のアプリ) にライブ通知: タイトル、進行状況、再生 / 一時停止、次へ、テレビオフ。iPhone のライブアクティビティと Android のライブアップデートには Home Assistant 2026.7 以降が必要です
-A live notification on your phone with the title, its progress and buttons	タイトル、進行状況、ボタン付きのライブ通知をスマートフォンに表示します
+A live notification on your phone with the title, its progress and buttons, and events for your automations	タイトル、進行状況、ボタンを表示するスマートフォンのライブ通知と、オートメーション用のイベント
 A mouse on the home screen: pushed up against the top the menu opens; pushed down against the bottom, the dock's other rows, then the Library; resting at the left or right end, the dock's apps go by	ホーム画面のマウス: 画面の上端に押し当てるとメニューが開き、下端に押し当てるとドックの他の行、次にライブラリが開きます。左端または右端で止めると、ドックのアプリが順に流れます
 A mouse's pointer resting on an app in the dock, or on the carousel, selects it; a click opens it	マウスのポインターをドックのアプリやカルーセルの上で止めると選択され、クリックで開きます
 A music app selected in the dock with nothing playing: its icon and Play. Off: its rows, or the carousel (its player still comes while its song is on)	ドックで選択したミュージックアプリで何も再生していないとき: アイコンと再生ボタンを表示。オフ: アプリの行、またはカルーセル(曲の再生中はプレーヤーが表示されます)
@@ -1187,12 +1194,14 @@ A tall poster or a wide card with the title's backdrop. The name, the year and t
 A tap on the notification opens the TV's remote: inside Home Assistant's app when the remote is there (the row under these), else in the phone's browser	通知をタップするとテレビのリモコンが開きます。リモコンが Home Assistant アプリ内にあればその中で（この下の行）、なければスマートフォンのブラウザで開きます
 A tap opens	タップで開く
 A tap opens the remote	タップでリモコンを開く
+A tick on the posters and cards of the titles you marked as watched: hold OK on a title → Watched. It shows with the details off too	視聴済みにしたタイトルのポスターとカードにチェックマークを表示します。タイトルで OK を長押し → 視聴済み。詳細がオフでも表示されます
 A title here opens in its own app: Nuvio Legacy, Nuvio or Stremio (Trakt and Simkl titles: Open titles in)	ここの作品はそれぞれのアプリで開きます: Nuvio Legacy、Nuvio、Stremio(Trakt と Simkl の作品: 「作品を開くアプリ」)
 A title that is on Netflix, Apple TV, Prime Video or Disney+ opens on its own page in that app, if it is installed; a title from an app's catalogs, in that app. Any other title opens as before	Netflix、Apple TV、Prime Video、Disney+ にある作品は、そのアプリがインストールされていれば、アプリ内の作品ページで開きます。アプリのカタログの作品は、そのアプリで開きます。それ以外の作品は従来どおりに開きます
 A two-hour film of up to {n} GB plays through. In its weaker moments it gives {n} Mbit/s	2 時間の映画なら {n} GB まで途切れずに再生できます。弱いときの速度は {n} Mbit/s です
 A very soft light around the selected app or poster (also in the Library)	選択中のアプリやポスターのまわりのごくやわらかい光(ライブラリでも)
 A very soft light around the selected card, like in the Library	選択中のカードのまわりに、ライブラリと同じごくやわらかい光
 A wallpaper plugin's videos	壁紙プラグインのビデオ
+A webhook when a title opens from Glassio, and Nuvio Legacy's playback as an event, for your Home Assistant automations	Glassio からタイトルを開いたときの Webhook と、Nuvio Legacy の再生状況のイベント。Home Assistant のオートメーション用
 A wide icon fills its plate, cut a little at the sides. Off: the whole icon	横長のアイコンをプレートいっぱいに表示し、左右を少し切り取ります。オフ: アイコン全体を表示
 About	情報
 Above the dock, over your photos or videos: a button to the menu's Background page and an arrow to the next one. Hold OK on them to make the photo a favourite	写真やビデオの上、ドックの上に、メニューの背景ページを開くボタンと次へ進む矢印を表示します。OK を長押しすると写真をお気に入りにします
@@ -1237,7 +1246,6 @@ Alert volume	通知の音量
 Alerts	アラート
 Alerts and cards	アラートとカード
 Alerts for	通知の対象
-All	すべて
 All apps	すべてのアプリ
 All of Glassio's writing a step bolder	Glassio のすべての文字を一段階太くします
 All of Glassio's writing larger or smaller	Glassio のすべての文字を大きく・小さく
@@ -1331,6 +1339,7 @@ Automatic: one row when the cameras fit at this size, else a grid (two by two, t
 Automatic: what you change on the main TV shows here a moment later. Manual: only when you press Sync now	自動: メインのテレビでの変更が少し後にここへ反映されます。手動: 「今すぐ同期」を押したときのみ
 Automatic: your background with see-through glass over a video, else the song's artwork. Your background: your video or picture stays behind the player. The song's artwork: its picture fills the page	自動: ビデオの上でシースルーガラスを使っているときは自分の背景、それ以外は曲のアートワーク。自分の背景: ビデオや画像がプレーヤーの背後に残ります。曲のアートワーク: その画像がページ全体に表示されます
 Automatic: {n}	自動: {n}
+Automations	オートメーション
 Back as they were	元の状態に戻す
 Back from Nuvio, the carousel shows that title first	Nuvio から戻ると、カルーセルにその作品を最初に表示します
 Back on the home screen starts it	ホーム画面で「戻る」を押すと開始
@@ -1579,6 +1588,7 @@ Empty: automatic (	空欄: 自動 (
 Empty: the name in Nuvio	空欄: Nuvio での名前
 Entertainment	エンターテインメント
 Entertainment area	エンターテインメントエリア
+Events for automations	オートメーション用のイベント
 Every	間隔
 Every alert's sound	すべての通知の音
 Every alert's sound: Home Assistant's, the doorbell's, matches and prayer times	すべての通知の音：Home Assistant、ドアチャイム、試合、礼拝の時刻
@@ -1774,6 +1784,7 @@ Hold: set	長押し: 設定済み
 Hold: something else	長押し: 別の操作
 Hold: {n}	長押し: {n}
 Holding Home shows a camera in the corner, over any app: chosen with what Hold Home does	ホームを長押しすると、どのアプリの上にもコーナーにカメラを表示: 「ホーム長押し」の動作で選択します
+Holding volume keeps changing it	音量ボタンの長押しで変わり続ける
 Home Assistant answered: {n} devices	Home Assistant が応答しました: デバイス {n} 台
 Home Assistant cameras	Home Assistant のカメラ
 Home Assistant device	Home Assistant のデバイス
@@ -1885,6 +1896,7 @@ It goes away on its own after this (Back or holding Home again closes it sooner)
 It is off: without it no service is found for a title	オフです: オフのままでは作品のサービスが見つかりません
 It is the TV's screensaver now	現在テレビのスクリーンセーバーになっています
 It is the TV's screensaver: choose another one first	テレビのスクリーンセーバーになっています: 先に別のものを選んでください
+It needs the Home button service, which is off now: turn it on above	ホームボタンサービスが必要ですが、今はオフです: 上でオンにしてください
 It starts at once, and the app you open titles in picks the source by its own settings (Stremio Origin and the Nuvio apps; Stremio opens its page)	すぐに再生を始め、作品を開くアプリが自分の設定でソースを選びます（Stremio Origin と Nuvio 系アプリ。Stremio は作品のページを開きます）
 It stays below the screen until you go down to it (the dots go down too)	下に移動するまで画面の下に隠れます(ドットも下がります)
 It takes a TMDB key to know a title's own language	作品の原語を知るには TMDB のキーが必要です
@@ -2021,6 +2033,7 @@ Middle	中央
 Mixed with catalogs	カタログと混ぜる
 Mode	モード
 More apps make the icons smaller	アプリが多いほどアイコンが小さくなります
+More button	その他ボタン
 More results	結果をさらに表示
 Mouse wheel	マウスホイール
 Move, hide and change it like an app	アプリと同じように移動、非表示、変更が可能
@@ -2589,6 +2602,7 @@ Smoothest: lighter pictures, quick fades, flat glass	最も滑らか: 軽い画�
 Software	ソフトウェア
 Software keeps the TV's own video playing while a camera shows (some TVs stopped it)	ソフトウェア: カメラの表示中もテレビ本体のビデオ再生を続けます(一部のテレビでは止まっていました)
 Solid writing	くっきりした文字
+Some TVs change the volume by one step however long the button is held while the Home button service is on. On: Glassio reads the remote through TV access (ADB) and makes the other steps	一部のテレビでは、ホームボタンのサービスがオンの間、ボタンをどれだけ長く押しても音量が 1 段階しか変わりません。オン: Glassio がテレビへのアクセス (ADB) でリモコンを読み取り、残りの段階を行います
 Someone is at the door	玄関に誰か来ています
 Song and artist	曲とアーティスト
 Songs and videos	曲と動画
@@ -2597,6 +2611,7 @@ Sound	サウンド
 Sound follows the selection	音声を選択に追従
 Sound, size, logo, details and synopsis of the trailer screensaver	予告編スクリーンセーバーの音声、サイズ、ロゴ、詳細、あらすじ
 SoundCloud's songs under the titles, and Spotify's own search with the words in it	作品の下に SoundCloud の曲を表示し、検索語を入れた状態で Spotify の検索を開けます
+Source	ソース
 Sources dubbed into another one come after the others	別の言語に吹き替えられたソースは後回しになります
 Sources without a direct address (marked P2P). Stremio plays them only where its streaming server runs; on most TVs they don't start	直接のアドレスを持たないソース(P2P と表示)。Stremio はストリーミングサーバーが動作している環境でのみ再生でき、ほとんどのテレビでは開始しません
 Space	宇宙
@@ -2651,12 +2666,12 @@ Synopsis	あらすじ
 Synopsis and cast	あらすじとキャスト
 Synopsis language	あらすじの言語
 System	システム
+Tabs	タブ
 Take back my agreement	同意を取り消す
 Take it out	取り除く
 Taken back	取り消しました
 Tall digits	縦長の数字
 Tall, narrow digits in every style, like Still Glass's. Off: the wide ones	すべてのスタイルで、スティルガラスのような縦長で細い数字を使用。オフ: 幅広の数字
-Tell Home Assistant	Home Assistant に伝える
 Tell it when a title opens	作品を開いたときに通知
 Temperature	気温
 Temperature + city	気温 + 都市
@@ -2729,6 +2744,7 @@ The light stream	ライト
 The lights follow its videos	照明がビデオに追従します
 The lights that follow the screen, the part of it each one follows and how it takes its colour	画面に追従する照明、それぞれが追従する画面の部分、色の取得方法
 The line before each one	各項目の前の行
+The line's and the scores' colour. Grey: softer and heavier letters, as the lines some add-ons draw into their posters	行と評価の色。グレー: 一部のアドオンがポスターに描く行のような、やわらかく太い文字
 The lines go away 4 s after the last one comes in	最後の行が表示されてから 4 秒後に行が消えます
 The link must start with http	リンクは http で始まる必要があります
 The live camera in the menu is with the cameras	メニューのライブカメラはカメラの項目にあります
@@ -2762,6 +2778,7 @@ The performance mode and what it sets: picture quality, glass detail and refract
 The phone must be on the same network as the TV.	スマートフォンはテレビと同じネットワーク上にある必要があります。
 The phone page's QR code: change settings from your phone	スマートフォンページの QR コード: スマートフォンから設定を変更できます
 The photo on screen now (also in the menu's Background page)	現在画面に表示されている写真(メニューの背景ページにもあります)
+The picture a notification names (image: what the doorbell saw) above its words	通知で指定された画像 (image: ドアホンが捉えたもの) を文章の上に表示します
 The picture's colour	画像の色
 The place, credit, time, date and weather over your photos or videos	写真やビデオの上に表示する場所、クレジット、時刻、日付、天気
 The plugin failed	プラグインでエラーが発生しました
@@ -2830,6 +2847,7 @@ The words Pexels and Pixabay search for, from a list (or type your own above)	Pe
 Their look	外観
 Their order in the dock, the hidden ones, and each app's options	ドックでの順序、非表示のもの、各アプリのオプション
 Their own colour, at 20 %	アイコン自体の色(20 %)
+Their pictures	カードの画像
 Their pictures as the background	その画像を背景に
 Their videos among the videos	そのビデオをビデオに含める
 Theme	テーマ
@@ -2858,6 +2876,7 @@ This TV in Home Assistant	Home Assistant 内のこのテレビ
 This TV no longer follows {n}	このテレビは {n} のフォローをやめました
 This TV's name	このテレビの名前
 Three dots	3 つのドット
+Three dots before Next: the apps the title opens in, and more about it	「次へ」の前の三点: タイトルを開けるアプリと、その詳細
 Three lines	3 本線
 Time, date and weather when open	開いたときに時刻、日付、天気を表示
 Title	タイトル
@@ -2924,6 +2943,7 @@ Type or paste a code someone shared (also from Manage from phone → Look, menu 
 Type the code and press Send: it comes straight to me. Thank you!	コードを入力して「送信」を押してください: 開発者に直接届きます。ありがとうございます!
 Type with the keys below	下のキーで入力してください
 Under the clock, like Apple TV	時計の下、Apple TV と同じ
+Under the Library's heading: All, Movies, Series and one for each of your lists · ◀ ▶ choose, and the one chosen is remembered	ライブラリの見出しの下: すべて、映画、シリーズ、そして各リストのタブ · ◀ ▶ で選び、選んだものは記憶されます
 Under the weather in the menu: IP, CPU, GPU, RAM, storage, network, VPN, Bluetooth	メニューの天気の下：IP、CPU、GPU、RAM、ストレージ、ネットワーク、VPN、Bluetooth
 Under the weather: IP, CPU, GPU, RAM, storage (CPU and GPU need TV access (ADB))	天気の下: IP、CPU、GPU、RAM、ストレージ(CPU と GPU にはテレビアクセス (ADB) が必要)
 Unknown	不明
@@ -2966,6 +2986,7 @@ Waiting…	待機中…
 Wallpaper plugins	壁紙プラグイン
 Wallpaper plugins made for Projectivy Launcher work here too: install one (its APK), and its pictures become a source of Photos, its videos a collection of Videos	Projectivy Launcher 用の壁紙プラグインはここでも使えます。プラグイン (APK) をインストールすると、その画像が「写真」のソースに、ビデオが「ビデオ」のコレクションになります
 Watched badge	視聴済みバッジ
+Watched mark	視聴済みマーク
 Weather city	天気の都市
 WebDAV · with a name and password	WebDAV · 名前とパスワードあり
 What comes first	優先するもの
@@ -3018,6 +3039,7 @@ Where the logo and its text go. Rotating puts each title in a different place	�
 Where the photo or video was taken and who took it	写真やビデオの撮影場所と撮影者
 Where the photos come from, how often they change, and your favourite photos	写真の取得元、切り替えの頻度、お気に入りの写真
 Where the video was filmed	ビデオの撮影場所
+Where the weather is read from, none needs a key. One that doesn't answer hands over to the others by itself	天気の取得元。どれもキーは不要です。応答しない取得元は自動的に他のものに切り替わります
 Where the words are looked for. All are asked at once and the best answer is kept: word by word before line by line, the song's own writing before Latin letters	歌詞を探す場所。すべてに同時に問い合わせ、最良の結果を採用します: 行単位より単語単位、ラテン文字より曲本来の文字を優先
 Which apps are locked, the code and its reminder	ロックするアプリ、コードとそのヒント
 Which camera opens when you hold Home	ホームを長押ししたときに開くカメラ
@@ -3065,6 +3087,7 @@ Words	テキスト
 Words from a list	リストから検索語を選択
 Write	入力
 Write a few more words, so the problem can be found	問題を特定できるよう、もう少し詳しく書いてください
+Writing	文字
 Writing size	文字のサイズ
 Year	年
 your account	自分のアカウント
@@ -3325,6 +3348,7 @@ Trakt asked to wait	Trakt が待つよう求めています
 Trakt isn't signed in	Trakt にサインインしていません
 Trakt: your list of favorites is full	Trakt: お気に入りのリストがいっぱいです
 Trakt: your watchlist is full	Trakt: ウォッチリストがいっぱいです
+Musical	ミュージカル
 Arabic	アラビア語
 Chinese (Simplified)	中国語 (簡体字)
 Chinese (Traditional)	中国語 (繁体字)
@@ -3935,7 +3959,6 @@ Real Madrid	レアル・マドリード
 Send pictures from the phone	スマートフォンから画像を送信
 Shows	表示内容
 Shuffled	シャッフル
-Source	ソース
 Stocks · symbols	株価 · 銘柄
 Symbols	銘柄
 Take it out of the row	行から取り除く

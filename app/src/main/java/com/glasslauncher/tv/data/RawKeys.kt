@@ -66,6 +66,46 @@ object RawKeys {
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
     private class StopWatching : RuntimeException("no raw button mapped")
 
+    // ---- A held volume button (#155). With an accessibility service that asks for the remote's keys, Android on a TV changes the
+    // volume inside that key filter (KeyboardInterceptor.getEventDelay -> PhoneWindowManager.interceptKeyBeforeDispatching ->
+    // AudioService.handleVolumeKey) and drops the press there: it never reaches the queue where a held key's repeats are made, nor
+    // the service. One step however long it is held. The remote is read here; the steps after the first are Glassio's.
+    private var volAm: android.media.AudioManager? = null
+    private var volDir = 0; private var volFrom = 0L; private var volSeen = -1; private var volLast = -1; private var volSteps = 0
+
+    /** Whether Glassio makes the next step of a held volume button ([first]: none made yet in this hold). */
+    fun volumeStep(first: Boolean, now: Int, seen: Int, last: Int, max: Int, fixed: Boolean, heldMs: Long): Boolean = when {
+        fixed || heldMs > 8_000 || now >= max -> false  // not this device's own volume (a soundbar, the TV set over HDMI), too long, the top
+        first -> now == seen                             // it moved since it was looked at: the TV repeats by itself
+        else -> now != last                              // the step before changed nothing: the bottom, or not its own volume
+    }
+    private val volLook = Runnable { volSeen = volAm?.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) ?: -1 }
+    private val volTick = object : Runnable {
+        override fun run() {
+            val am = volAm ?: return
+            val v = am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC)
+            if (volDir == 0 || !volumeStep(volSteps == 0, v, volSeen, volLast, am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC), am.isVolumeFixed,
+                    android.os.SystemClock.uptimeMillis() - volFrom)) { volDir = 0; return }
+            volLast = v; volSteps++
+            runCatching { am.adjustSuggestedStreamVolume(volDir, android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.FLAG_SHOW_UI) }
+            main.postDelayed(this, 70)
+        }
+    }
+    /** A volume button went down ([dir] 1 up, -1 down) or was let go (0; also when the remote can no longer be read). Main thread. */
+    private fun volume(app: GlassApp, dir: Int) {
+        main.removeCallbacks(volLook); main.removeCallbacks(volTick)
+        if (volSteps > 0) Glog.i("Volume held: $volSteps steps made by Glassio")
+        volDir = 0; volSteps = 0; volLast = -1; volSeen = -1
+        if (dir == 0 || !app.settings.volumeHold) return
+        volAm = app.getSystemService(android.media.AudioManager::class.java) ?: return
+        volDir = dir; volFrom = android.os.SystemClock.uptimeMillis()
+        main.postDelayed(volLook, 250)
+        // (After the TV's own first repeat would have come: where it repeats by itself the volume has moved by then.)
+        main.postDelayed(volTick, android.view.ViewConfiguration.getKeyRepeatTimeout() + 200L)
+    }
+    /** The setting changed: the watcher looks again at once. */
+    fun wake() { kick = android.os.SystemClock.uptimeMillis() }
+
     // (Glassio's own Shuffle / Multi-view / Corner camera buttons too: they learn through the same window.)
     private fun mapped(st: Settings) = (RemoteMap.all(st).map { it.code } + listOf(st.shuffleKey, st.multiKey, st.cornerKey)).filter { isRaw(it) }.distinct()
     fun launchOf(st: Settings, id: Int): String? = st.rawLaunches.firstOrNull { it.substringBefore('=') == id.toString() }?.substringAfter('=')?.takeIf { it.isNotBlank() }
@@ -79,9 +119,10 @@ object RawKeys {
         Bg.io("glass-raw-keys") {
             var wait = 5_000L
             while (true) {
-                if (mapped(app.settings).isEmpty()) { setState("waiting"); pause(15_000); continue }
+                if (mapped(app.settings).isEmpty() && !(app.settings.volumeHold && LocalShell.worked(app))) { setState("waiting"); pause(15_000); continue }
                 val began = android.os.SystemClock.uptimeMillis()
                 runCatching { watch(app) }.onFailure { if (it !is StopWatching) Glog.w("Raw buttons", it) }
+                main.post { volume(app, 0) }   // the remote can't be read any more: no step goes on without its release
                 if (state == "watching") setState("dropped", "the connection to the remote ended, trying again")
                 // (A connection that lasted resets the wait; one that drops at once waits longer each time.)
                 wait = if (android.os.SystemClock.uptimeMillis() - began > 60_000) 5_000L else (wait * 2).coerceAtMost(60_000L)
@@ -116,11 +157,17 @@ object RawKeys {
             when {
                 "MSC_SCAN" in line -> line.trim().split(Regex("\\s+")).lastOrNull()?.toIntOrNull(16)?.let { scan[dev] = it }
                 "EV_KEY" in line && (line.trimEnd().endsWith("DOWN") || line.trimEnd().endsWith("UP")) -> {
+                    // (A volume button: its held steps, #155. Never a raw button.)
+                    val vol = keyNameOf(line)
+                    if (vol == "KEY_VOLUMEUP" || vol == "KEY_VOLUMEDOWN") {
+                        val dir = if (!line.trimEnd().endsWith("DOWN")) 0 else if (vol == "KEY_VOLUMEUP") 1 else -1
+                        main.post { volume(app, dir) }; return@stream
+                    }
                     val usage = scan[dev] ?: return@stream
                     val id = idOf(usage)
                     // (The last raw button removed: the stream ends here, its adb connection with it.)
                     val ids = mapped(app.settings)
-                    if (ids.isEmpty()) throw StopWatching()
+                    if (ids.isEmpty() && !app.settings.volumeHold) throw StopWatching()
                     // (While a button is being learnt the learning window reads the remote itself.)
                     if (com.glasslauncher.tv.KeyHub.capture != null || id !in ids) return@stream
                     // (A remote whose OK or arrow has another number than the known ones: told by the key's name here.)

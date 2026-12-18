@@ -85,6 +85,7 @@ Rounded	مستديرة
 See-through	شفاف
 See-through has no plate behind the words	«شفاف» بلا خلفية وراء الكلمات
 Size	الحجم
+Smoked glass	زجاج مدخّن
 Sound (Atmos, DTS:X)	الصوت (Atmos، DTS:X)
 Square	مربع
 Starts the app's own pick	يبدأ ما يختاره التطبيق
@@ -230,6 +231,7 @@ Couldn't send it. Check the internet and try again	تعذّر الإرسال. ت
 Done	تم
 e.g. a smaller dock and red glass · living room lights at 30 % · a heist film in space	مثلاً: شريط أصغر وزجاج أحمر · أضواء الصالة على 30 % · فيلم سرقة في الفضاء
 e.g. calm autumn colours with a big white clock	مثلاً: ألوان خريفية هادئة مع ساعة بيضاء كبيرة
+Film	فيلم
 Get the key	احصل على المفتاح
 Glassio uses Android's Accessibility API for two things: to notice the buttons of your remote, and to know which app is in front (its name only). That is how the Home button opens Glassio instead of the TV's own home screen, the remote buttons you choose do what you set, Recent apps lists the apps you used, Glassio comes back when you leave an app it opened, it waits while the TV asks you to allow USB debugging, and a camera, the doorbell, your widgets or an alert can show over another app.\n\nThe service does not read what is on the screen, does not read what you type, and collects or shares nothing: what it notices stays on this TV. It only works after you turn it on yourself in the TV's Accessibility settings, and you can turn it off there at any time.	يستخدم Glassio واجهة إمكانية الوصول في Android لأمرين: رصد أزرار جهاز التحكم، ومعرفة التطبيق الظاهر في المقدمة (اسمه فقط). بهذا يفتح زر Home تطبيق Glassio بدلًا من الشاشة الرئيسية الخاصة بالتلفاز، وتنفّذ أزرار جهاز التحكم التي تختارها ما حدّدته، وتعرض «التطبيقات الأخيرة» التطبيقات التي استخدمتها، ويعود Glassio عند مغادرتك تطبيقًا فتحه، وينتظر عندما يطلب التلفاز منك السماح بتصحيح USB، ويمكن أن تظهر كاميرا أو جرس الباب أو أدواتك المصغّرة أو تنبيه فوق تطبيق آخر.\n\nالخدمة لا تقرأ ما على الشاشة، ولا تقرأ ما تكتبه، ولا تجمع أو تشارك أي شيء: ما ترصده يبقى على هذا التلفاز. ولا تعمل إلا بعد أن تشغّلها بنفسك من إعدادات إمكانية الوصول في التلفاز، ويمكنك إيقافها من هناك في أي وقت.
 Glassio uses the AccessibilityService API	يستخدم Glassio واجهة AccessibilityService API
@@ -247,6 +249,7 @@ Not now	ليس الآن
 Not set	غير محدد
 Nothing	لا شيء
 OK picks a row up · Back saves	OK لالتقاط الصف · Back للحفظ
+Open in {n}	فتح في {n}
 Play/Pause	تشغيل/إيقاف مؤقت
 Press OK to type	اضغط OK للكتابة
 Press OK to type it (XXXX-XXXX-XXXX)	اضغط OK لكتابته (XXXX-XXXX-XXXX)
@@ -254,10 +257,12 @@ Press the button on the remote you want to use (Back cancels)	اضغط الزر 
 Press the button you want	اضغط الزر الذي تريده
 Put back	أُعيدت
 Red	أحمر
+Remove	إزالة
 Report a problem	الإبلاغ عن مشكلة
 Report sent	تم إرسال البلاغ
 Rows from	الصفوف من
 Save	حفظ
+Save to the Library	حفظ في المكتبة
 Scan the code with your phone: it opens a new issue on GitHub with a short summary (this build can't send from the TV)	امسح الرمز بهاتفك: يفتح بلاغًا جديدًا على GitHub مع ملخص قصير (لا يمكن لهذا الإصدار الإرسال من التلفاز)
 Scan with a phone's camera to join	امسح الرمز بكاميرا الهاتف للانضمام
 Scan with your phone	امسح بهاتفك
@@ -266,7 +271,9 @@ Scan with your phone: it opens the page where the key is made	امسح الرم�
 Send	إرسال
 Sending…	جارٍ الإرسال…
 Sent. Thank you so much for your support!	تم الإرسال. شكرًا جزيلًا على دعمك!
+Series	مسلسل
 Shown while {n} is selected in the dock	يظهر عند تحديد {n} في شريط التطبيقات
+Sources	المصادر
 Support Glassio	دعم Glassio
 Support me	ادعمني
 Thank you!	شكرًا لك!
@@ -274,10 +281,13 @@ That isn't a PSN code: 12 letters and digits	هذا ليس رمز PSN: يتكو�
 The arrows and OK move around Glassio: pick another button	تُستخدم الأسهم وOK للتنقل داخل Glassio: اختر زرًا آخر
 This button sends nothing Glassio can tell apart: pick another button	هذا الزر لا يرسل ما يمكن لـ Glassio تمييزه: اختر زرًا آخر
 This is everything that will be sent. It becomes a public issue on GitHub: addresses, keys, emails and names were removed	هذا كل ما سيتم إرساله. سيصبح بلاغًا عامًا على GitHub: تمت إزالة العناوين والمفاتيح والبريد الإلكتروني والأسماء
+Trailer	إعلان تشويقي
 Type or speak… (OK)	اكتب أو تحدّث… (OK)
 Type the code first	اكتب الرمز أولًا
 Undo	تراجع
 Up: read it all	للأعلى: قراءة الكل
+Watched	تمت المشاهدة
+Watched mark removed	أُزيلت علامة «تمت المشاهدة»
 Wi-Fi for guests	Wi-Fi للضيوف
 Your name or a message (optional)	اسمك أو رسالة (اختياري)
 ▲ ▼ move it · OK puts it down	▲ ▼ للتحريك · OK للإفلات
@@ -308,6 +318,8 @@ With the theme	مع السمة
 Yellow	أصفر
 Glass blur	ضبابية الزجاج
 Glass like glass	زجاج شفاف
+Holding Home needs it. Turn it on again in Settings → System	يحتاجها الضغط المطوّل على زر Home. شغّلها من جديد في الإعدادات ← النظام
+The Home button service is off	خدمة زر Home متوقفة
 UI hidden	الواجهة مخفية
 When you leave	عند المغادرة
 Glassio is the TV screensaver	Glassio هو شاشة التوقف للتلفاز
@@ -325,7 +337,6 @@ Not registered	غير مسجَّل
 Screen	الشاشة
 Above the horizon	فوق الأفق
 Alarms	أنظمة الإنذار
-Automations	الأتمتة
 Below the horizon	تحت الأفق
 Choices	الاختيارات
 Climate	التكييف
@@ -438,6 +449,7 @@ Change artwork	تغيير الصورة
 Continue	متابعة
 Hide this title	إخفاء هذا العنوان
 Loading…	جارٍ التحميل…
+More…	المزيد…
 Movie	فيلم
 Music apps	تطبيقات الموسيقى
 Next up	التالي
@@ -448,12 +460,8 @@ One moment: the title is still being looked up	لحظة: ما زال البحث 
 Open Catalogs	فتح الكتالوجات
 Open Settings → Catalogs & add-ons to connect Nuvio and fill the carousel.	افتح الإعدادات ← الكتالوجات والإضافات لربط Nuvio وملء العرض الدوّار.
 Play	تشغيل
-Series	مسلسل
-Sources	المصادر
 Stop trailer	إيقاف الإعلان التشويقي
 This plugin has no settings screen	لا توجد شاشة إعدادات لهذا الملحق
-Trailer	إعلان تشويقي
-Watched	تمت المشاهدة
 Watching	قيد المشاهدة
 {n}  (Settings → Carousel → Hidden titles)	{n}  (الإعدادات ← العرض الدوّار ← العناوين المخفية)
 {n} Seasons	{n} مواسم
@@ -579,19 +587,20 @@ Slow	بطيء
 Zoom in	تكبير
 Nuvio connected as {n}	تم ربط Nuvio باسم {n}
 Nuvio: {n}. Try again	Nuvio: {n}. حاول مرة أخرى
+All	الكل
 Ask before removing	السؤال قبل الإزالة
 Continue Watching	متابعة المشاهدة
 It stays on Simkl: its rating there would be deleted with it	يبقى في Simkl: إزالته تحذف تقييمه هناك أيضًا
 Jellyfin · Favourites	Jellyfin · المفضلة
 Library	المكتبة
+Movies	أفلام
 Nothing here yet. On the home screen, press + next to Play to save a title.	لا يوجد شيء هنا بعد. في الشاشة الرئيسية، اضغط + بجانب زر «تشغيل» لحفظ عنوان.
+Nothing in this tab yet	لا شيء في هذا التبويب بعد
 Nuvio library	مكتبة Nuvio
 Nuvio: couldn't remove {n}	Nuvio: تعذّرت إزالة {n}
 OK opens · hold OK for its trailer and more	OK للفتح · اضغط مطولًا على OK للإعلان التشويقي والمزيد
 OK opens · hold OK for more	OK للفتح · اضغط مطولًا على OK للمزيد
 On {n}	على {n}
-Open in {n}	فتح في {n}
-Remove	إزالة
 Remove “{n}”?	إزالة «{n}»؟
 Removed from Continue Watching	تمت الإزالة من متابعة المشاهدة
 Removed from Continue Watching and {n}	تمت الإزالة من متابعة المشاهدة ومن {n}
@@ -599,7 +608,6 @@ Removed from Jellyfin's favourites	تمت الإزالة من مفضلة Jellyfi
 Removed from Simkl	تمت الإزالة من Simkl
 Removed from the Trakt watchlist	تمت الإزالة من قائمة المشاهدة في Trakt
 Removed from your Nuvio library	تمت الإزالة من مكتبتك في Nuvio
-Save to the Library	حفظ في المكتبة
 Saved	تم الحفظ
 Saved titles	العناوين المحفوظة
 Simkl · Plan to watch	Simkl · أخطط لمشاهدته
@@ -1092,7 +1100,6 @@ Open in Nuvio	فتح في Nuvio
 Remove from Library	إزالة من المكتبة
 Removed from Library	تمت الإزالة من المكتبة
 Saved to Library	تم الحفظ في المكتبة
-Film	فيلم
 Films and series	الأفلام والمسلسلات
 Install the Jellyfin app to open {n}	ثبّت تطبيق Jellyfin لفتح {n}
 Its own search	بحث خاص به
@@ -1153,7 +1160,7 @@ A list of the places it can be watched in, the first of them at once (services f
 A list of your earlier searches under the bar while it is empty: OK on one searches it again	قائمة بعمليات بحثك السابقة أسفل الشريط عندما يكون فارغًا: اضغط OK على إحداها للبحث عنها مجددًا
 A live camera in the corner, over any app	كاميرا مباشرة في الزاوية فوق أي تطبيق
 A live notification on your phone (Home Assistant's app) with the title, its progress and Play / Pause, Next and TV off. Live Activities on iPhone and Live Updates on Android need Home Assistant 2026.7 or newer	إشعار مباشر على هاتفك (تطبيق Home Assistant) يعرض العنوان وتقدّمه مع تشغيل / إيقاف مؤقت، التالي وإيقاف التلفاز. تتطلب Live Activities على iPhone و Live Updates على Android إصدار Home Assistant 2026.7 أو أحدث
-A live notification on your phone with the title, its progress and buttons	إشعار مباشر على هاتفك يعرض العنوان وتقدّمه وأزرار التحكم
+A live notification on your phone with the title, its progress and buttons, and events for your automations	إشعار حي على هاتفك بالعنوان وتقدمه وأزراره، وأحداث لأتمتتك
 A mouse on the home screen: pushed up against the top the menu opens; pushed down against the bottom, the dock's other rows, then the Library; resting at the left or right end, the dock's apps go by	الماوس على الشاشة الرئيسية: عند دفعه نحو أعلى الشاشة تُفتح القائمة؛ وعند دفعه نحو أسفلها تظهر صفوف شريط التطبيقات الأخرى ثم المكتبة؛ وعند إبقائه عند الطرف الأيسر أو الأيمن تتوالى تطبيقات شريط التطبيقات
 A mouse's pointer resting on an app in the dock, or on the carousel, selects it; a click opens it	عند استقرار مؤشر الماوس على تطبيق في شريط التطبيقات أو على العرض الدوّار يُحدَّد؛ والنقر يفتحه
 A music app selected in the dock with nothing playing: its icon and Play. Off: its rows, or the carousel (its player still comes while its song is on)	تطبيق موسيقى محدد في شريط التطبيقات دون تشغيل شيء: أيقونته وزر «تشغيل». عند الإيقاف: صفوفه أو العرض الدوّار (يظهر مشغّله أثناء تشغيل أغنيته)
@@ -1191,12 +1198,14 @@ A tall poster or a wide card with the title's backdrop. The name, the year and t
 A tap on the notification opens the TV's remote: inside Home Assistant's app when the remote is there (the row under these), else in the phone's browser	النقر على الإشعار يفتح جهاز التحكم بالتلفاز: داخل تطبيق Home Assistant إذا كان جهاز التحكم موجودًا فيه (الصف أسفل هذه)، وإلا ففي متصفح الهاتف
 A tap opens	النقر يفتح
 A tap opens the remote	النقر يفتح جهاز التحكم
+A tick on the posters and cards of the titles you marked as watched: hold OK on a title → Watched. It shows with the details off too	علامة صح على ملصقات وبطاقات العناوين التي علّمتها كمُشاهَدة: اضغط OK مطولًا على عنوان ← تمت المشاهدة. تظهر حتى مع إيقاف التفاصيل
 A title here opens in its own app: Nuvio Legacy, Nuvio or Stremio (Trakt and Simkl titles: Open titles in)	يُفتح العنوان هنا في تطبيقه الخاص: Nuvio Legacy أو Nuvio أو Stremio (عناوين Trakt وSimkl: فتح العناوين في)
 A title that is on Netflix, Apple TV, Prime Video or Disney+ opens on its own page in that app, if it is installed; a title from an app's catalogs, in that app. Any other title opens as before	العنوان المتوفر على Netflix أو Apple TV أو Prime Video أو Disney+ يُفتح في صفحته داخل ذلك التطبيق إن كان مثبّتًا؛ وعنوان كتالوجات تطبيق ما يُفتح في ذلك التطبيق. أما أي عنوان آخر فيُفتح كما كان
 A two-hour film of up to {n} GB plays through. In its weaker moments it gives {n} Mbit/s	فيلم مدته ساعتان بحجم يصل إلى {n} GB يعمل من دون توقف. وفي أضعف لحظاته يعطي الإنترنت {n} Mbit/s
 A very soft light around the selected app or poster (also in the Library)	توهج خفيف جدًا حول التطبيق أو الملصق المحدد (وفي المكتبة أيضًا)
 A very soft light around the selected card, like in the Library	توهج خفيف جدًا حول البطاقة المحددة، كما في المكتبة
 A wallpaper plugin's videos	فيديوهات ملحق خلفيات
+A webhook when a title opens from Glassio, and Nuvio Legacy's playback as an event, for your Home Assistant automations	‏Webhook عند فتح عنوان من Glassio، وتشغيل Nuvio Legacy كحدث، لأتمتة Home Assistant لديك
 A wide icon fills its plate, cut a little at the sides. Off: the whole icon	الأيقونة العريضة تملأ لوحتها مع قص يسير من الجانبين. إيقاف: الأيقونة كاملة
 About	حول
 Above the dock, over your photos or videos: a button to the menu's Background page and an arrow to the next one. Hold OK on them to make the photo a favourite	فوق شريط التطبيقات، على صورك أو فيديوهاتك: زر لصفحة الخلفية في القائمة وسهم للتالي. اضغط مطولًا على OK عليهما لإضافة الصورة إلى المفضلة
@@ -1241,7 +1250,6 @@ Alert volume	مستوى صوت التنبيهات
 Alerts	التنبيهات
 Alerts and cards	التنبيهات والبطاقات
 Alerts for	التنبيهات لـ
-All	الكل
 All apps	كل التطبيقات
 All of Glassio's writing a step bolder	جميع نصوص Glassio بخط أغمق بدرجة
 All of Glassio's writing larger or smaller	كل كتابة Glassio أكبر أو أصغر
@@ -1335,6 +1343,7 @@ Automatic: one row when the cameras fit at this size, else a grid (two by two, t
 Automatic: what you change on the main TV shows here a moment later. Manual: only when you press Sync now	تلقائي: ما تغيّره في التلفاز الرئيسي يظهر هنا بعد لحظات. يدوي: فقط عند الضغط على مزامنة الآن
 Automatic: your background with see-through glass over a video, else the song's artwork. Your background: your video or picture stays behind the player. The song's artwork: its picture fills the page	تلقائي: خلفيتك مع الزجاج الشفاف فوق الفيديو، وإلا غلاف الأغنية. خلفيتك: يبقى الفيديو أو الصورة الخاصة بك خلف المشغّل. غلاف الأغنية: تملأ صورته الصفحة
 Automatic: {n}	تلقائي: {n}
+Automations	الأتمتة
 Back as they were	إعادتها كما كانت
 Back from Nuvio, the carousel shows that title first	عند العودة من Nuvio، يعرض العرض الدوّار ذلك العنوان أولًا
 Back on the home screen starts it	Back في الشاشة الرئيسية يبدأه
@@ -1584,6 +1593,7 @@ Empty: automatic (	فارغ: تلقائي (
 Empty: the name in Nuvio	فارغ: الاسم في Nuvio
 Entertainment	الترفيه
 Entertainment area	منطقة الترفيه
+Events for automations	أحداث للأتمتة
 Every	كل
 Every alert's sound	صوت كل تنبيه
 Every alert's sound: Home Assistant's, the doorbell's, matches and prayer times	صوت كل تنبيه: Home Assistant وجرس الباب والمباريات وأوقات الصلاة
@@ -1779,6 +1789,7 @@ Hold: set	الضغط المطوّل: تعيين
 Hold: something else	الضغط المطوّل: شيء آخر
 Hold: {n}	الضغط المطوّل: {n}
 Holding Home shows a camera in the corner, over any app: chosen with what Hold Home does	الضغط المطول على Home يعرض كاميرا في الزاوية فوق أي تطبيق: تُختار مع ما يفعله الضغط المطول على Home
+Holding volume keeps changing it	الضغط المطول على الصوت يستمر في تغييره
 Home Assistant answered: {n} devices	أجاب Home Assistant: عدد الأجهزة {n}
 Home Assistant cameras	كاميرات Home Assistant
 Home Assistant device	جهاز Home Assistant
@@ -1890,6 +1901,7 @@ It goes away on its own after this (Back or holding Home again closes it sooner)
 It is off: without it no service is found for a title	هو متوقف: وبدونه لا يتم العثور على أي خدمة للعنوان
 It is the TV's screensaver now	إنها الآن شاشة توقف التلفاز
 It is the TV's screensaver: choose another one first	إنها شاشة توقف التلفاز: اختر نوعًا آخر أولًا
+It needs the Home button service, which is off now: turn it on above	يحتاج إلى خدمة زر Home وهي متوقفة الآن: شغّلها من الأعلى
 It starts at once, and the app you open titles in picks the source by its own settings (Stremio Origin and the Nuvio apps; Stremio opens its page)	يبدأ التشغيل فورًا، ويختار التطبيق الذي تُفتح فيه العناوين المصدر حسب إعداداته (Stremio Origin وتطبيقات Nuvio، أما Stremio فيفتح صفحة العنوان)
 It stays below the screen until you go down to it (the dots go down too)	يبقى أسفل الشاشة إلى أن تنزل إليه (وتنزل النقاط أيضًا)
 It takes a TMDB key to know a title's own language	معرفة اللغة الأصلية للعنوان تحتاج إلى مفتاح TMDB
@@ -2026,6 +2038,7 @@ Middle	المنتصف
 Mixed with catalogs	ممزوج مع الكتالوجات
 Mode	الوضع
 More apps make the icons smaller	كلما زادت التطبيقات صغرت الأيقونات
+More button	زر المزيد
 More results	نتائج أكثر
 Mouse wheel	عجلة الماوس
 Move, hide and change it like an app	انقله أو أخفه أو غيّره كأي تطبيق
@@ -2593,6 +2606,7 @@ Smoothest: lighter pictures, quick fades, flat glass	الأكثر سلاسة: ص
 Software	برمجي
 Software keeps the TV's own video playing while a camera shows (some TVs stopped it)	الوضع البرمجي يُبقي فيديو التلفاز نفسه قيد التشغيل أثناء عرض الكاميرا (بعض أجهزة التلفاز أوقفته)
 Solid writing	كتابة سميكة
+Some TVs change the volume by one step however long the button is held while the Home button service is on. On: Glassio reads the remote through TV access (ADB) and makes the other steps	بعض التلفزيونات تغيّر الصوت خطوة واحدة مهما طال الضغط على الزر ما دامت خدمة زر Home تعمل. عند التشغيل: يقرأ Glassio الريموت عبر وصول التلفزيون (ADB) ويُجري بقية الخطوات
 Someone is at the door	شخص ما عند الباب
 Song and artist	الأغنية والفنان
 Songs and videos	الأغاني ومقاطع الفيديو
@@ -2601,6 +2615,7 @@ Sound	الصوت
 Sound follows the selection	الصوت يتبع التحديد
 Sound, size, logo, details and synopsis of the trailer screensaver	الصوت والحجم والشعار والتفاصيل والملخص لشاشة توقف الإعلانات التشويقية
 SoundCloud's songs under the titles, and Spotify's own search with the words in it	أغاني SoundCloud أسفل العناوين، وبحث Spotify نفسه بالكلمات المدخلة
+Source	المصدر
 Sources dubbed into another one come after the others	المصادر المدبلجة إلى لغة أخرى تأتي بعد غيرها
 Sources without a direct address (marked P2P). Stremio plays them only where its streaming server runs; on most TVs they don't start	مصادر بلا عنوان مباشر (موسومة P2P). يشغّلها Stremio فقط حيث يعمل خادم البث الخاص به؛ وفي معظم أجهزة التلفاز لا تبدأ
 Space	الفضاء
@@ -2655,12 +2670,12 @@ Synopsis	الملخص
 Synopsis and cast	الملخص وطاقم التمثيل
 Synopsis language	لغة الملخص
 System	النظام
+Tabs	التبويبات
 Take back my agreement	سحب موافقتي
 Take it out	أزلها
 Taken back	تم السحب
 Tall digits	أرقام طويلة
 Tall, narrow digits in every style, like Still Glass's. Off: the wide ones	أرقام طويلة ونحيلة في كل الأنماط، كأرقام «زجاج ثابت». إيقاف: الأرقام العريضة
-Tell Home Assistant	إبلاغ Home Assistant
 Tell it when a title opens	إبلاغه عند فتح عنوان
 Temperature	درجة الحرارة
 Temperature + city	درجة الحرارة + المدينة
@@ -2733,6 +2748,7 @@ The light stream	خفيف
 The lights follow its videos	تتبع الإضاءات فيديوهاتها
 The lights that follow the screen, the part of it each one follows and how it takes its colour	الإضاءات التي تتبع الشاشة، والجزء الذي تتبعه كل منها، وطريقة أخذها للون
 The line before each one	السطر قبل كل واحد
+The line's and the scores' colour. Grey: softer and heavier letters, as the lines some add-ons draw into their posters	لون السطر والتقييمات. رمادي: حروف أنعم وأثقل، كالسطور التي ترسمها بعض الإضافات داخل ملصقاتها
 The lines go away 4 s after the last one comes in	تختفي الأسطر بعد 4 ثوانٍ من ظهور آخر سطر
 The link must start with http	يجب أن يبدأ الرابط بـ http
 The live camera in the menu is with the cameras	الكاميرا المباشرة في القائمة ضمن الكاميرات
@@ -2766,6 +2782,7 @@ The performance mode and what it sets: picture quality, glass detail and refract
 The phone must be on the same network as the TV.	يجب أن يكون الهاتف على الشبكة نفسها التي عليها التلفاز.
 The phone page's QR code: change settings from your phone	رمز QR لصفحة الهاتف: غيّر الإعدادات من هاتفك
 The photo on screen now (also in the menu's Background page)	الصورة المعروضة الآن (وأيضًا في صفحة الخلفية في القائمة)
+The picture a notification names (image: what the doorbell saw) above its words	الصورة التي يذكرها الإشعار (image: ما رآه جرس الباب) فوق كلماته
 The picture's colour	لون الصورة
 The place, credit, time, date and weather over your photos or videos	المكان والمصوّر والوقت والتاريخ والطقس فوق صورك أو فيديوهاتك
 The plugin failed	فشل الملحق
@@ -2834,6 +2851,7 @@ The words Pexels and Pixabay search for, from a list (or type your own above)	ا
 Their look	مظهرها
 Their order in the dock, the hidden ones, and each app's options	ترتيبها في شريط التطبيقات، والمخفية منها، وخيارات كل تطبيق
 Their own colour, at 20 %	بلونها الخاص، بنسبة 20 %
+Their pictures	صورها
 Their pictures as the background	صورها كخلفية
 Their videos among the videos	فيديوهاتها ضمن الفيديوهات
 Theme	السمة
@@ -2862,6 +2880,7 @@ This TV in Home Assistant	هذا التلفاز في Home Assistant
 This TV no longer follows {n}	هذا التلفاز لم يعد يتبع {n}
 This TV's name	اسم هذا التلفاز
 Three dots	ثلاث نقاط
+Three dots before Next: the apps the title opens in, and more about it	ثلاث نقاط قبل «التالي»: التطبيقات التي يُفتح فيها العنوان، والمزيد عنه
 Three lines	ثلاثة أسطر
 Time, date and weather when open	الوقت والتاريخ والطقس عند الفتح
 Title	العنوان
@@ -2926,6 +2945,7 @@ Type or paste a code someone shared (also from Manage from phone → Look, menu 
 Type the code and press Send: it comes straight to me. Thank you!	اكتب الرمز واضغط إرسال: يصلني مباشرة. شكرًا لك!
 Type with the keys below	اكتب بالأزرار أدناه
 Under the clock, like Apple TV	تحت الساعة، كما في Apple TV
+Under the Library's heading: All, Movies, Series and one for each of your lists · ◀ ▶ choose, and the one chosen is remembered	تحت عنوان المكتبة: الكل، أفلام، مسلسلات وتبويب لكل قائمة من قوائمك · ◀ ▶ للاختيار، ويُتذكَّر ما اخترته
 Under the weather in the menu: IP, CPU, GPU, RAM, storage, network, VPN, Bluetooth	تحت الطقس في القائمة: IP والمعالج ووحدة الرسومات والذاكرة والتخزين والشبكة وVPN وBluetooth
 Under the weather: IP, CPU, GPU, RAM, storage (CPU and GPU need TV access (ADB))	تحت الطقس: IP وCPU وGPU وRAM والتخزين (يتطلب CPU وGPU الوصول إلى التلفاز (ADB))
 Unknown	غير معروف
@@ -2967,6 +2987,7 @@ Waiting…	جارٍ الانتظار…
 Wallpaper plugins	ملحقات الخلفيات
 Wallpaper plugins made for Projectivy Launcher work here too: install one (its APK), and its pictures become a source of Photos, its videos a collection of Videos	ملحقات الخلفيات المصمَّمة لـ Projectivy Launcher تعمل هنا أيضًا: ثبّت أحدها (ملف APK الخاص به)، فتصبح صوره مصدرًا لـ«الصور» وفيديوهاته مجموعة ضمن «الفيديوهات»
 Watched badge	شارة «تمت المشاهدة»
+Watched mark	علامة «تمت المشاهدة»
 Weather city	مدينة الطقس
 WebDAV · with a name and password	WebDAV · باسم مستخدم وكلمة مرور
 What comes first	ما الذي يأتي أولًا
@@ -3019,6 +3040,7 @@ Where the logo and its text go. Rotating puts each title in a different place	م
 Where the photo or video was taken and who took it	مكان التقاط الصورة أو الفيديو ومن التقطه
 Where the photos come from, how often they change, and your favourite photos	مصدر الصور، وكم مرة تتغير، وصورك المفضلة
 Where the video was filmed	مكان تصوير الفيديو
+Where the weather is read from, none needs a key. One that doesn't answer hands over to the others by itself	من أين يُقرأ الطقس، ولا يحتاج أيٌّ منها مفتاحًا. المصدر الذي لا يستجيب يحلّ محلّه غيره تلقائيًا
 Where the words are looked for. All are asked at once and the best answer is kept: word by word before line by line, the song's own writing before Latin letters	أين يُبحث عن الكلمات. تُسأل جميعها معًا ويُحتفظ بأفضل نتيجة: كلمة بكلمة قبل سطر بسطر، وكتابة الأغنية الأصلية قبل الحروف اللاتينية
 Which apps are locked, the code and its reminder	التطبيقات المقفلة، والرمز وتذكيره
 Which camera opens when you hold Home	الكاميرا التي تُفتح عند الضغط المطول على Home
@@ -3067,6 +3089,7 @@ Words	الكلمات
 Words from a list	كلمات من قائمة
 Write	اكتب
 Write a few more words, so the problem can be found	اكتب بضع كلمات إضافية لكي يمكن العثور على المشكلة
+Writing	الكتابة
 Writing size	حجم الكتابة
 Year	السنة
 your account	حسابك
@@ -3332,6 +3355,7 @@ Trakt isn't signed in	لم يتم تسجيل الدخول إلى Trakt
 Trakt: your list of favorites is full	Trakt: قائمة المفضلة لديك ممتلئة
 Trakt: your watchlist is full	Trakt: قائمة المشاهدة لديك ممتلئة
 screensaver did not start	لم تبدأ شاشة التوقف
+Musical	موسيقي
 Arabic	العربية
 Chinese (Simplified)	الصينية (المبسّطة)
 Chinese (Traditional)	الصينية (التقليدية)
@@ -3941,7 +3965,6 @@ Real Madrid	ريال مدريد
 Send pictures from the phone	إرسال الصور من الهاتف
 Shows	يعرض
 Shuffled	ترتيب عشوائي
-Source	المصدر
 Stocks · symbols	الأسهم · الرموز
 Symbols	الرموز
 Take it out of the row	إخراجها من الصف

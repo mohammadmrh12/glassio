@@ -11,6 +11,32 @@ import android.content.Context
 object DeviceFacts {
     private fun gb(b: Long) = "%.1f GB".format(java.util.Locale.US, b / 1_073_741_824.0)
 
+    /** A thread's kind from its name: the letters it starts with ("Binder:4321_2" → "Binder", "pool-3-thread-1" → "pool"). A name cut from an address (OkHttp names a thread after its link) is never shown. */
+    private fun threadKind(name: String): String = name.trim().let { n ->
+        if ('.' in n || '/' in n) "(address)" else n.takeWhile { it.isLetter() || it == '-' || it == '_' || it == ':' }.trimEnd('-', '_', ':').ifEmpty { "?" } }
+    /** Threads by kind, the most first: "DefaultDispatch ×64, OkHttp ×12 · 9 other kinds". */
+    fun threadKinds(names: List<String>, top: Int = 12): String {
+        val by = names.groupingBy(::threadKind).eachCount().entries.sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
+        return by.take(top).joinToString(", ") { it.key + " ×" + it.value } + if (by.size > top) " · " + (by.size - top) + " other kinds" else ""
+    }
+    /**
+     * What the process holds now, for the crash file and Health (#156: "pthread_create failed" says a thread couldn't be made, never why):
+     * every thread by kind (the native ones too), address space, mappings, open files, the TV's free memory, how long it ran, where.
+     * Counts, sizes and thread kinds only. Starts no thread.
+     */
+    fun processFacts(ctx: Context): String = runCatching {
+        val names = java.io.File("/proc/self/task").list().orEmpty().map { runCatching { java.io.File("/proc/self/task/$it/comm").readText() }.getOrDefault("?") }
+        val status = runCatching { java.io.File("/proc/self/status").readLines() }.getOrDefault(emptyList())
+        fun mb(key: String) = status.firstOrNull { it.startsWith("$key:") }?.filter { it.isDigit() }?.toLongOrNull()?.div(1024) ?: -1
+        val maps = runCatching { java.io.File("/proc/self/maps").useLines { it.count() } }.getOrDefault(-1)
+        val files = java.io.File("/proc/self/fd").list()?.size ?: -1
+        val mi = android.app.ActivityManager.MemoryInfo().also { ctx.getSystemService(android.app.ActivityManager::class.java)?.getMemoryInfo(it) }
+        val up = (android.os.SystemClock.elapsedRealtime() - android.os.Process.getStartElapsedRealtime()) / 60_000
+        "threads " + names.size + ": " + threadKinds(names) + "\n" +
+            "address space " + mb("VmSize") + " MB (" + (if (android.os.Process.is64Bit()) 64 else 32) + "-bit) · in memory " + mb("VmRSS") + " MB · mappings " + maps + " · open files " + files +
+            " · TV free " + mi.availMem / 1048576 + " MB · ran " + up / 60 + " h " + up % 60 + " min · at " + Health.place
+    }.getOrElse { "(not read: " + it.javaClass.simpleName + ")" }
+
     fun line(ctx: Context): String = runCatching {
         val pm = ctx.packageManager
         val am = ctx.getSystemService(android.app.ActivityManager::class.java)
@@ -27,7 +53,7 @@ object DeviceFacts {
             else @Suppress("DEPRECATION") pm.getInstallerPackageName(ctx.packageName)
         }.getOrNull() ?: "sideloaded"
         listOf(
-            "ram ${gb(mi.totalMem)} (free ${gb(mi.availMem)}, Glassio ${pss} MB)",
+            "ram ${gb(mi.totalMem)} (free ${gb(mi.availMem)}, Glassio ${pss} MB, ${if (android.os.Process.is64Bit()) 64 else 32}-bit)",
             "storage free ${gb(free)}",
             "video ${decoders()}",
             "plays ${plays(ctx)}",

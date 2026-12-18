@@ -1616,6 +1616,7 @@ private fun carouselMenuRows(app: com.glasslauncher.tv.GlassApp, pick: (DialogSt
                             val o = listOf("apple", "play", "hidden"); st.heroButtons = o[(o.indexOf(st.heroButtons).coerceAtLeast(0) + 1).mod(o.size)] })
                         add(Triple("+ button", onOff(st.heroPlus)) { st.heroPlus = !st.heroPlus })
                         if (!com.glasslauncher.tv.data.Store.PLAY) add(Triple("Trailer button", onOff(st.trailerButton)) { st.trailerButton = !st.trailerButton })
+                        add(Triple("More button", onOff(st.heroMoreBtn)) { st.heroMoreBtn = !st.heroMoreBtn })
                         add(Triple("Button look", if (st.heroButtonLook == "theme") "With the theme" else "Dark") { st.heroButtonLook = if (st.heroButtonLook == "theme") "dark" else "theme" })
                         add(Triple("Carousel shade", if (st.carouselShade == "off") "Off" else "On") { st.carouselShade = if (st.carouselShade == "off") "on" else "off" })
                         if (st.carouselShade != "off") {

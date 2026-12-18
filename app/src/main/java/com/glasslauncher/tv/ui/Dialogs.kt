@@ -142,6 +142,83 @@ fun rowsFromDialog(app: com.glasslauncher.tv.GlassApp, pkg: String, label: Strin
     return PickDialog("$label · Rows from", "Shown while $label is selected in the dock", rows, st.menuStyle)
 }
 
+/** A menu of choices on the menus' glass: a choice closes it and acts. The choice named [ticked] shows a tick. */
+internal fun glassMenu(title: String, note: String, opts: List<Pair<String, () -> Unit>>, style: String, ticked: String = "", close: () -> Unit) =
+    PickDialog(title, note, opts.map { (label, act) -> PickRow(label, "", { if (label == ticked) "✓" else "" }) { close(); act() } }, style)
+
+/** Blocking. What is known of a title for sure (year, genres, length, age rating, cast, the scores read from their own services), for Gemini to build on. */
+private fun knownOf(app: com.glasslauncher.tv.GlassApp, item: com.glasslauncher.tv.data.HeroItem): String {
+    val TX = com.glasslauncher.tv.data.TitleExtras
+    runCatching { TX.loadCard(app, item, SCORES.keys.toList(), SCORES.size) }
+    val x = runCatching { TX.load(app, item) }.getOrNull(); val c = TX.cardOf(item)
+    return listOfNotNull(item.year.ifBlank { c?.year.orEmpty() }.takeIf { it.isNotBlank() }?.let { "year " + it },
+        item.genres.ifEmpty { x?.genres.orEmpty() }.takeIf { it.isNotEmpty() }?.let { "genres " + it.joinToString(", ") },
+        x?.takeIf { it.seasons > 0 }?.let { it.seasons.toString() + " seasons" }, x?.takeIf { it.minutes > 0 }?.let { it.minutes.toString() + " minutes" },
+        x?.cert?.takeIf { it.isNotBlank() }?.let { "certificate " + it }, x?.cast?.takeIf { it.isNotEmpty() }?.let { l -> "cast " + l.joinToString(", ") { it.name } },
+        x?.score?.takeIf { it.isNotBlank() }?.let { "TMDB " + it },
+        c?.scores?.filterValues { it.isNotBlank() }?.takeIf { it.isNotEmpty() }?.let { m -> m.entries.joinToString(", ") { (SCORES[it.key] ?: it.key) + " " + it.value } }).joinToString("; ")
+}
+
+/**
+ * A title's *About this movie / series ✦* row (Gemini: GitHub build, a key; else null), for any list of a title: what it is, who
+ * made it and is in it, and what the critics gave it (his ask). What Glassio knows for sure goes with the question.
+ */
+internal fun aboutTitle(app: com.glasslauncher.tv.GlassApp, item: com.glasslauncher.tv.data.HeroItem, show: (DialogState?) -> Unit): Pair<String, () -> Unit>? =
+    if (!AskUi.available(app)) null else (if (item.type == "series") "About this series  ✦" else "About this movie  ✦") to {
+        AskUi.answer(app, item.name, show) { com.glasslauncher.tv.data.AiMore.about(app.settings, item.name, item.year, item.type == "series", knownOf(app, app.catalogs.enrichedItems.value[item.key] ?: item)) } }
+
+/**
+ * Watched: the person's own mark on a title, kept in this profile (pressed again, it comes off). No account's history is told.
+ * Marking one in progress also takes it out of Continue Watching, as its card's Remove does (his decision); taking the mark off
+ * brings nothing back.
+ */
+internal fun markWatched(app: com.glasslauncher.tv.GlassApp, ctx: Context, item: com.glasslauncher.tv.data.HeroItem, on: Boolean) {
+    val st = app.settings
+    st.setWatched(item.key, on)
+    if (on) {
+        com.glasslauncher.tv.data.Channels.inProgress(st).filter { it.item.key == item.key }.forEach { com.glasslauncher.tv.data.Channels.takeOff(st, it) }
+        if (app.cw.items.value.any { it.key == item.key }) app.cw.remove(item.key)
+    }
+    toast(ctx, (if (on) "Watched" else "Watched mark removed") + " · ${item.name}")
+}
+
+/**
+ * A title's menu, the same wherever a title stands (the Library's posters and cards, the carousel's three dots): the apps it opens
+ * in, its sources, trailer, Gemini's rows, Remove / Save. [show] puts a window up where the caller shows its own (null closes it);
+ * [remove] is given where the title can be taken out of the list it stands in; [trailer] plays it the caller's way.
+ */
+internal fun titleMenu(app: com.glasslauncher.tv.GlassApp, ctx: Context, item: com.glasslauncher.tv.data.HeroItem, show: (DialogState?) -> Unit,
+                       remove: (() -> Unit)? = null, trailer: (() -> Unit)? = null): DialogState {
+    val NuvioLaunch = com.glasslauncher.tv.data.NuvioLaunch
+    val opts = mutableListOf<Pair<String, () -> Unit>>()
+    // (A title only its own app knows has no number another one could open it by.)
+    if (item.id.isNotBlank()) NuvioLaunch.installedTargets(ctx).forEach { (t, n) -> opts += com.glasslauncher.tv.data.I18n.say("Open in {n}", n) to { NuvioLaunch.openIn(ctx, t, item) } }
+    val enriched = app.catalogs.enrichedItems.value[item.key] ?: item
+    NuvioLaunch.platformApp(ctx, enriched.platform)?.let { pkg ->
+        val label = runCatching { ctx.packageManager.getApplicationLabel(ctx.packageManager.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(enriched.platform)
+        // The title's own page there when its link is known or found; the app's home page otherwise.
+        opts += com.glasslauncher.tv.data.I18n.say("Open in {n}", label) to { com.glasslauncher.tv.data.PlatformLinks.openOr(ctx, app.settings, enriched) { NuvioLaunch.openApp(ctx, pkg) } }
+    }
+    // Its sources, to choose one by hand (Stremio or Stremio Origin plays it).
+    if (com.glasslauncher.tv.data.BestSource.canChoose(ctx)) com.glasslauncher.tv.data.Search.startId(item)?.let { id -> opts += "Sources" to { show(SourcesDialog(item, id)) } }
+    // Its trailer (the Library: over the whole screen; the carousel: in its own player).
+    if (trailer != null && !com.glasslauncher.tv.data.Store.PLAY && item.id.startsWith("tt")) opts += "Trailer" to trailer
+    // Gemini (GitHub build, a key): what happened before the episode in progress, and why a pick was picked.
+    if (AskUi.available(app) && item.type == "series" && item.sub.contains("E"))
+        opts += "Previously on  ✦" to { AskUi.answer(app, item.name + " · " + item.sub, show) {
+            com.glasslauncher.tv.data.AiMore.recap(app.settings, item.name, item.year, item.sub) } }
+    aboutTitle(app, item, show)?.let { opts += it }
+    if (item.overview.isNotBlank() && AskUi.available(app) && item.key in AskUi.picked)
+        opts += "Why this one  ✦" to { show(AskUi.say(item.name, item.overview, app.settings.menuStyle, show)) }
+    val seen = app.settings.watched(item.key)
+    opts += "Watched" to { markWatched(app, ctx, item, !seen) }
+    // A title of a platform row isn't in the Library yet: it can be saved from here.
+    if (remove != null) opts += "Remove" to remove
+    else if (!app.library.has(item.key)) opts += "Save to the Library" to { app.library.toggle(item); toast(ctx, "Saved · ${item.name}") }
+    // On the menus' own glass, which reads the posters behind it (his ask; it was the plain grey window).
+    return glassMenu(item.name, listOf(item.year, com.glasslauncher.tv.data.I18n.tr(if (item.type == "series") "Series" else "Film")).filter { it.isNotBlank() }.joinToString("  ·  "), opts, app.settings.menuStyle, if (seen) "Watched" else "") { show(null) }
+}
+
 /** A problem report before it goes: what will be sent, Send, and a QR code for the phone when it can't be sent from here. */
 class ReportDialog(val data: com.glasslauncher.tv.data.Report.Data, val title: String = "Report a problem",
     /** A problem Glassio found itself: *Always* (send such reports by themselves) and *Never* beside Send. */

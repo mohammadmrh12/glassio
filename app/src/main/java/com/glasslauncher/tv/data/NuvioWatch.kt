@@ -80,6 +80,20 @@ object NuvioWatch {
         }
     }
 
+    internal val startRe = Regex("""\[atividade] inicio (tt\d+) T(\d+)E(\d+) (\d+)%""")
+    /** What plays in Nuvio Legacy, read from its own log (it has no media session): for the phones' notification and the TV's sensors. */
+    class Now(val imdb: String, val season: Int, val episode: Int, val playing: Boolean, val positionS: Long, val durationS: Long)
+    /** Null: its player isn't open, or its log isn't followed. */
+    fun now(): Now? = if (!running) null else synchronized(lock) {
+        if (!inPlayer) null else startRe.find(slots[0].orEmpty())?.let { m -> Now(m.groupValues[1], m.groupValues[2].toInt(), m.groupValues[3].toInt(), playing, position().toLong().coerceAtLeast(0), duration.toLong()) } }
+    /** Its log is followed for the event (Send Nuvio playback), and for what plays on the phones and the TV's own sensors: those only on the
+     *  GitHub build, with the app here and where TV access has worked before (never the TV's USB debugging window for it). */
+    private fun wanted(app: com.glasslauncher.tv.GlassApp): Boolean {
+        val st = app.settings
+        if (st.haUrl.isBlank() || st.haToken.isBlank()) return false
+        return st.nuvioPush || (!Store.PLAY && (st.haLive || st.haDevice) && NuvioLaunch.installed(app, PKG) && LocalShell.worked(app))
+    }
+
     fun onWindow(pkg: String, cls: String) {
         val f = "$pkg/$cls"
         if (f != focus) { focus = f; dirty = true }
@@ -88,7 +102,7 @@ object NuvioWatch {
     fun start(ctx: Context) {
         val app = ctx.applicationContext
         val st = (app as com.glasslauncher.tv.GlassApp).settings
-        if (running || !st.nuvioPush || st.haUrl.isBlank() || st.haToken.isBlank()) return
+        if (running || !wanted(app)) return
         running = true
         store = java.io.File(app.filesDir, "nuvio-watch.txt")
         // What was known before Glassio restarted (the title's start line is gone from the TV's log after a while).
@@ -104,7 +118,7 @@ object NuvioWatch {
         }
         // The log, as one stream (reconnects if it drops).
         Bg.io("glass-nuvio-log") {
-            while (running && st.nuvioPush) {
+            while (running && wanted(app)) {
                 runCatching { LocalShell.stream(app, "logcat -v threadtime -s nuvio:I") { onLine(it) } }
                     .onFailure { Glog.w("Nuvio watch: log stream", it) }
                 if (running) Thread.sleep(5000)
@@ -113,7 +127,7 @@ object NuvioWatch {
         }
         // Sends: a change at once (at most one a second), otherwise a heartbeat (15 s while Nuvio is open, 60 s otherwise).
         Bg.io("glass-nuvio-send") {
-            while (running && st.nuvioPush) {
+            while (running && wanted(app)) {
                 Thread.sleep(1000)
                 val now = System.currentTimeMillis()
                 val front = focus.startsWith(PKG)
@@ -127,13 +141,12 @@ object NuvioWatch {
                     }
                 }
                 val beat = if (front || nuvioAlive) 15_000 else 60_000
-                if ((dirty && now - lastSent >= 1000) || now - lastSent >= beat) { dirty = false; send(st) }
+                // (The event itself only with its own switch.)
+                if (st.nuvioPush && ((dirty && now - lastSent >= 1000) || now - lastSent >= beat)) { dirty = false; send(st) }
             }
         }
         Glog.i("Nuvio watch on")
     }
-
-    fun stop() { running = false }
 
     private val rx = Regex("""^\d\d-\d\d \d\d:\d\d:\d\d\.\d+\s+(\d+)\s+\d+\s+\w\s""")
 
@@ -150,7 +163,8 @@ object NuvioWatch {
             } else if (line.contains("vai-ocultar") && focus.startsWith(PKG)) { focus = "?/?"; dirty = true }
             var changed = true
             when {
-                line.contains("[atividade] inicio") -> { slots[0] = line; keep() }
+                // (A new title: the length of the one before does not stand for it until its own is logged.)
+                line.contains("[atividade] inicio") -> { slots[0] = line; duration = 0.0; setPos(0.0); keep() }
                 line.contains("[visto] ponto gravado") -> slots[1] = line
                 Regex("""\[trakt\] (start|pause|stop|scrobble)""").containsMatchIn(line) -> { slots[2] = line; keep() }
                 line.contains("playWhenReady=") -> slots[3] = line

@@ -33,6 +33,8 @@ object AppSources {
         Source("Nuvio Arc", NuvioLaunch.ARC_PKG, "ysosrs123/NuvioTV-Fork", "Nuvio with Jellyfin, Emby, watch parties and a calendar") { n, w -> abi(n, w, "-arm64-v8a-", "-armeabi-v7a-") },
         Source("Nuvio One", NuvioLaunch.ONE_PKG, "zoga2o3-ops/Nuvio-One", "A fork of Nuvio") { n, w -> abi(n, w, "-arm64-v8a-", "-armeabi-v7a-", "-universal-") },
         Source("Nuvio + IPTV", NuvioLaunch.IPTV_PKG, "homelessbrian/NuvioPlusIPTV", "Nuvio with live TV (test releases only)", pre = true) { n, w -> abi(n, w, "-arm64-v8a-", "-armeabi-v7a-", "-universal-") },
+        // (Its maker tests the 32-bit file only: that one wherever the TV runs 32-bit apps.)
+        Source("Nuviofy", NuvioLaunch.NUVIOFY_PKG, "jyan1992/nuviofy", "A fork of Nuvio") { n, w -> abi(n, w && "armeabi-v7a" !in Build.SUPPORTED_ABIS, "-arm64.apk", "-armv7.apk") },
         // (Stremio's own page lists its Android TV builds as "…/v1.10.4-androidTV/com.stremio.one-1.10.4-…-armeabi-v7a.apk";
         // test builds carry "-rc" / "-beta" in the version and are left out.)
         Source("Stremio", NuvioLaunch.STREMIO_PKG, "", "The official app, from Stremio's own page", page = "https://www.stremio.com/downloads") { n, w ->

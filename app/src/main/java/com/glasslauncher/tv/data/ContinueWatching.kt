@@ -81,8 +81,8 @@ class ContinueWatching(
                     // Simkl counts every request against a daily limit: every 10 minutes (2 when back on the home screen).
                     if (settings.cwSimkl && simkl.connected && !simkl.limited && now - (syncedAt["Simkl"] ?: 0L) > (if (woke) 120_000L else 600_000L)) { syncedAt["Simkl"] = now; syncSimkl() }
                     if (settings.cwJellyfin && jellyfin.connected && due("Jellyfin")) { syncedAt["Jellyfin"] = now; syncJellyfin() }
-                    // Not signed in (or Jellyfin's switch off): that account's titles leave (nothing would replace them any more).
-                    for ((name, on) in listOf("Trakt" to trakt.connected, "Stremio" to stremio.connected, "Simkl" to simkl.connected, "Jellyfin" to (settings.cwJellyfin && jellyfin.connected)))
+                    // Not signed in, or its switch off: that account's titles leave (nothing would replace them any more).
+                    for ((name, on) in listOf("Trakt" to (settings.cwTrakt && trakt.connected), "Stremio" to (settings.cwStremio && stremio.connected), "Simkl" to (settings.cwSimkl && simkl.connected), "Jellyfin" to (settings.cwJellyfin && jellyfin.connected)))
                         if (!on && entries.value.any { it.app == name }) mirror(name, emptyList())
                     if (!stremio.connected) stremioSeen.value = emptyMap()
                     val n = nuvio
@@ -138,6 +138,7 @@ class ContinueWatching(
                 val e = CwEntry(p.imdb, p.season, p.episode, p.percent, p.at, "Trakt")
                 if (p.percent >= 92) { recordFinished(e); continue }
                 val other = list.firstOrNull { it.imdb == p.imdb }
+                if (other == null && list.size < 30 && ours("trakt", e)) { scope.launch(Dispatchers.IO) { trakt.removePlayback(p.id) }; continue }
                 if (other != null && !replaces(other, e, "Trakt")) continue
                 list.removeAll { it.imdb == p.imdb }
                 list.add(e)
@@ -150,6 +151,35 @@ class ContinueWatching(
         }
         traktStatus.value = "${paused.size} paused on Trakt"
         rebuildItems()
+    }
+
+    /**
+     * A place the accounts' sync itself put on Trakt or Simkl for a title watched in another app (its marks, [sentMarks]), which
+     * that app has let go of since (finished or removed there): it is only Glassio's own copy, which came back as "paused at 77%"
+     * after the film was finished in Nuvio Legacy. It leaves the account and never shows. Not while the list is full: a title
+     * may only have been pushed out of it.
+     */
+    private fun ours(acc: String, e: CwEntry): Boolean {
+        val sent = Profiles.prefs(ctx, "glass_sync")
+        val marks = sentMarks(acc, e.imdb, e.season, e.episode, e.percent).filter { sent.getBoolean(it, false) }
+        if (marks.isEmpty()) return false
+        sent.edit().apply { marks.forEach { remove(it) } }.apply()
+        Glog.i("Continue Watching: a place the sync put on $acc was let go of where it was watched, taken off there")
+        return true
+    }
+
+    /** The same for an account that isn't one of Continue Watching's sources (so never read above): called by the accounts' sync. Blocking. */
+    fun letGoOurs() {
+        // (Without the accounts' own entries: one left here from when its switch was on is no sign of it being watched.)
+        if (entries.value.size >= 30) return
+        val here = entries.value.filter { it.app != "Trakt" && it.app != "Simkl" }
+        val marks = Profiles.prefs(ctx, "glass_sync").all.keys
+        if (trakt.connected && !settings.cwTrakt && marks.any { it.startsWith("cw|trakt|") }) runCatching { trakt.playback() }.getOrNull()?.let { l ->
+            val gone = l.filter { p -> here.none { it.imdb == p.imdb } }
+            Glog.i("Sync: ${l.size} paused on Trakt, ${gone.size} of them not in progress here any more")
+            gone.forEach { p -> if (ours("trakt", CwEntry(p.imdb, p.season, p.episode, p.percent, p.at, "Trakt"))) trakt.removePlayback(p.id) } }
+        if (simkl.connected && !settings.cwSimkl && marks.any { it.startsWith("cw|simkl|") }) simkl.playback()?.forEach { p ->
+            if (here.none { it.imdb == p.imdb } && ours("simkl", CwEntry(p.imdb, p.season, p.episode, p.percent, p.at, "Simkl"))) simkl.removePlayback(p.id) }
     }
 
     private class Remote(val e: CwEntry, val ref: String)
@@ -244,6 +274,7 @@ class ContinueWatching(
                 if (r.e.percent >= 92) { recordFinished(r.e); continue }
                 if (r.e.percent < 1) continue
                 val other = list.firstOrNull { it.imdb == r.e.imdb }
+                if (other == null && app == "Simkl" && list.size < 40 && ours("simkl", r.e)) { r.ref.toLongOrNull()?.let { id -> scope.launch(Dispatchers.IO) { simkl.removePlayback(id) } }; continue }
                 if (other != null && !replaces(other, r.e, app)) continue
                 list.removeAll { it.imdb == r.e.imdb }
                 list.add(r.e)
@@ -296,7 +327,7 @@ class ContinueWatching(
     }
 
     private val epochLine = Regex("""^(\d+)\.(\d+)\s+\d+\s+\d+\s+[A-Z]\s+nuvio\s*:\s(.*)$""")
-    private val startRe = Regex("""\[atividade] inicio (tt\d+) T(\d+)E(\d+) (\d+)%""")
+    private val startRe get() = NuvioWatch.startRe
     private val pointRe = Regex("""\[visto] ponto gravado .*?\((\d+)%\)""")
     private val exitRe = Regex("""\[player] saida""")
 
@@ -445,3 +476,7 @@ class ContinueWatching(
         sp.edit().putString("entries", a.toString()).apply()
     }
 }
+
+/** The sync's marks ([Sync]) a paused place of [percent] on an account may have come from: it sends 79 for anything above. */
+internal fun sentMarks(acc: String, imdb: String, season: Int, episode: Int, percent: Int): List<String> =
+    (if (percent == 79) 15..18 else percent / 5..percent / 5).map { "cw|$acc|$imdb:$season:$episode:$it" }

@@ -839,6 +839,8 @@ internal fun HeroSection(
                         if (pictures.size > 1) PopOption("Change artwork", thumbs = PopThumbs("Artwork · ${shown.name}", pictures,
                             pictures.indexOf(shown.background).coerceAtLeast(0)) { url -> settings.setArtPick(shown.key, url) })
                         else PopOption("Change artwork", "—") { toast(ctx, "No other pictures for ${shown.name} (add a TMDB token for more)") },
+                        // The title's whole menu (the apps it opens in, about it…): the one way to it where the row has no three dots.
+                        PopOption("More…") { heroMenu(app, ctx, shown) { startTrailer(shown) } },
                         // Not for you: off the carousel for good (Settings → Carousel → Hidden titles brings it back).
                         if (items.size > 1) PopOption("Hide this title") {
                             app.navAt = System.currentTimeMillis()
@@ -849,6 +851,7 @@ internal fun HeroSection(
                 },
                 modifier = Modifier.align(Alignment.TopStart).graphicsLayer { this.alpha = infoA },
                 onTrailer = { startTrailer(shown) },
+                onMore = { heroMenu(app, ctx, shown) { startTrailer(shown) } },
             )
         } else {
             EmptyHint(status, s, heroFocus, firstTile, Modifier.align(Alignment.TopStart)) {
@@ -906,7 +909,7 @@ private fun EmptyHint(
 private fun HeroInfo(
     item: HeroItem, app: GlassApp, s: Float, focused: Boolean, heroFocus: FocusRequester, firstTile: FocusRequester,
     onFocus: (Boolean) -> Unit, onPrev: () -> Unit, onNext: () -> Unit, onOpen: () -> Unit, onLong: () -> Unit,
-    modifier: Modifier, onTrailer: () -> Unit = {},
+    modifier: Modifier, onTrailer: () -> Unit = {}, onMore: () -> Unit = {},
 ) {
     val settings = app.settings
     val ms = settings.transitionMs
@@ -921,9 +924,11 @@ private fun HeroInfo(
     val right = pos.endsWith("r")
     val vert = pos.firstOrNull() ?: 'c' 
     // 0 = Play, 1 = + (save to Library), 2 = Next.
-    // 3 = Trailer (before Next).
-    val order = (if (settings.heroPlus) listOf(0, 1) else listOf(0)) + (if (settings.trailerButton) listOf(3) else emptyList()) + listOf(2)
+    // 3 = Trailer (before Next). 5 = More: the title's menu (before Next).
+    val order = (if (settings.heroPlus) listOf(0, 1) else listOf(0)) + (if (settings.trailerButton) listOf(3) else emptyList()) + (if (settings.heroMoreBtn) listOf(5) else emptyList()) + listOf(2)
     var btn by remember { mutableIntStateOf(0) }
+    // (A button switched off from the side menu while it was the selected one.)
+    if (btn !in order) btn = 0
     val savedList by app.library.saved.collectAsState()
     val isSaved = savedList.any { it.key == item.key }
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -946,6 +951,7 @@ private fun HeroInfo(
                     }
                     ev.isSelect && nextBtn && btn == 2 -> { if (ev.type == KeyEventType.KeyDown) onNext(); true }
                     ev.isSelect && nextBtn && btn == 3 -> { if (ev.type == KeyEventType.KeyDown && ev.nativeKeyEvent.repeatCount == 0) onTrailer(); true }
+                    ev.isSelect && nextBtn && btn == 5 -> { if (ev.type == KeyEventType.KeyDown && ev.nativeKeyEvent.repeatCount == 0) onMore(); true }
                     ev.isSelect && nextBtn && btn == 1 -> {
                         if (ev.type == KeyEventType.KeyDown && ev.nativeKeyEvent.repeatCount == 0) {
                             val now = app.library.toggle(item)
@@ -1081,7 +1087,7 @@ private fun HeroInfo(
         if (badges == "play" && fixed) Box(Modifier.height((last * s).dp), contentAlignment = Alignment.TopStart) { androidx.compose.runtime.key(item.key) { SourceBadges(settings, item, s) } }
         // Apple TV buttons stay put while the title changes; only the text above fades.
         if (nextBtn) Box(Modifier.onGloballyPositioned { PopAnchors.play = it.boundsInRoot() }) {
-            HeroButtons(focused, btn, s, settings.cornerRadius, settings.heroPlus, isSaved, trailer = settings.trailerButton, trailerOn = Trailers.isPlaying(item.key), look = HeroLook.of(settings), note = com.glasslauncher.tv.data.BestSource.line(settings, item))
+            HeroButtons(focused, btn, s, settings.cornerRadius, settings.heroPlus, isSaved, trailer = settings.trailerButton, trailerOn = Trailers.isPlaying(item.key), look = HeroLook.of(settings), more = settings.heroMoreBtn, note = com.glasslauncher.tv.data.BestSource.line(settings, item))
         }
       }
       }
@@ -1106,10 +1112,12 @@ private fun ComfortInfo(app: GlassApp, it: HeroItem, s: Float) {
     if (style == "backdrop") { Spacer(Modifier.height(1.dp)) } else Column {
         Box(Modifier.height((78 * s).dp), contentAlignment = Alignment.BottomStart) { Title(it, settings.titleMode, (settings.titleScale * 1.5f).coerceAtMost(1.15f), s) }
         if (style == "full") {
-        FactsLine(app, it, extra, s, (14 * s).dp)
+        // (A title in progress: its episode and how far, with the bar, as the compact layout has; a film has only the percent.
+        // Watching / Watched / Next up stands at that row's end (his ask), in the facts' line only where there is no such row.)
+        val progressRow = (it.nextUp && it.sub.isNotBlank() || it.progress >= 0f) && settings.cwProgress
+        FactsLine(app, it, extra, s, (14 * s).dp, badge = !progressRow)
         if (settings.srcBadges && settings.badgePlace == "facts") { Spacer(Modifier.height((9 * s).dp)); SourceBadges(settings, it, s) }
-        // (A title in progress: its episode and how far, with the bar, as the compact layout has; a film has only the percent.)
-        if ((it.nextUp && it.sub.isNotBlank() || it.progress >= 0f) && settings.cwProgress) {
+        if (progressRow) {
             Spacer(Modifier.height((8 * s).dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(if (it.nextUp) it.sub else listOfNotNull(it.sub.takeIf { x -> x.isNotBlank() }, "${(it.progress * 100).toInt()}%").joinToString("  ·  "), color = Color.White, fontSize = (10.5f * s).sp, fontWeight = FontWeight.Medium)
@@ -1118,6 +1126,7 @@ private fun ComfortInfo(app: GlassApp, it: HeroItem, s: Float) {
                     Box(Modifier.width((90 * s).dp).height((3 * s).dp).clipR((2 * s).dp).background(Color.White.copy(alpha = 0.25f))) {
                         Box(Modifier.fillMaxWidth(it.progress.coerceIn(0f, 1f)).height((3 * s).dp).background(Color.White)) }
                 }
+                watchedWord(settings, it).let { w -> if (w.isNotBlank()) { Spacer(Modifier.width((8 * s).dp)); WatchedBadge(w, s) } }
             }
         }
         val lines = settings.comfySynopsis.toIntOrNull() ?: 0
@@ -1196,7 +1205,7 @@ internal fun extraOf(app: GlassApp, it: HeroItem): androidx.compose.runtime.Stat
  * own switch (*Comfortable's look*). The search has it too, for the title selected there.
  */
 @Composable
-internal fun FactsLine(app: GlassApp, it: HeroItem, extra: com.glasslauncher.tv.data.TitleExtras.Extra?, s: Float, top: Dp = 0.dp) {
+internal fun FactsLine(app: GlassApp, it: HeroItem, extra: com.glasslauncher.tv.data.TitleExtras.Extra?, s: Float, top: Dp = 0.dp, badge: Boolean = true) {
     val settings = app.settings
     val TX = com.glasslauncher.tv.data.TitleExtras
     val more by androidx.compose.runtime.produceState(TX.scoresOf(it), it.key, settings.comfyImdb, settings.comfyTrakt, extra != null) {
@@ -1210,7 +1219,7 @@ internal fun FactsLine(app: GlassApp, it: HeroItem, extra: com.glasslauncher.tv.
         runCatching { com.glasslauncher.tv.data.I18n.date("d MMM", java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).parse(d)!!) }.getOrNull() }.orEmpty()
     val length = extra?.let { e -> when { e.seasons == 1 -> com.glasslauncher.tv.data.I18n.tr("1 Season"); e.seasons > 1 -> com.glasslauncher.tv.data.I18n.tr("{n} Seasons").replace("{n}", e.seasons.toString())
         else -> listOf(e.minutes / 60 to "h", e.minutes % 60 to "min").filter { (n, _) -> n > 0 }.joinToString(" ") { (n, u) -> com.glasslauncher.tv.data.I18n.tr("$n $u", "$n$u") } } }.orEmpty()
-    val watched = when { !settings.comfyWatched -> ""; it.nextUp -> "Next up"; it.progress >= 0.9f -> "Watched"; it.progress >= 0f -> "Watching"; else -> "" }
+    val watched = if (badge) watchedWord(settings, it) else ""
     val words = listOf(if (settings.comfyRelease) release else "", if (settings.comfyRuntime) length else "", if (settings.comfyGenres) it.genres.ifEmpty { extra?.genres.orEmpty() }.take(2).joinToString(if (com.glasslauncher.tv.data.I18n.rtl) "، " else ", ") { g -> genreWord(g) } else "").filter { x -> x.isNotBlank() }
     val imdb = if (settings.comfyImdb && !com.glasslauncher.tv.data.Store.PLAY) more?.imdb.orEmpty() else ""
     val trakt = if (settings.comfyTrakt) more?.trakt.orEmpty() else ""
@@ -1251,12 +1260,20 @@ internal fun FactsLine(app: GlassApp, it: HeroItem, extra: com.glasslauncher.tv.
                 color = Color.White, fontSize = f, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
             if (watched.isNotBlank()) {
                 Spacer(Modifier.width((8 * s).dp))
-                Text(watched, color = Color(0xFF111114), fontSize = (9 * s).sp, fontWeight = FontWeight.Bold, style = plainText(),
-                    modifier = Modifier.clipR((8 * s).dp).background(Color.White.copy(alpha = 0.92f)).padding(horizontal = (6 * s).dp, vertical = (1 * s).dp))
+                WatchedBadge(watched, s)
             }
         }
     }
 }
+
+/** The carousel's badge of where a title stands; a mark by hand counts last, so a title in progress again still says Watching. */
+internal fun watchedWord(on: Boolean, nextUp: Boolean, progress: Float, marked: Boolean) =
+    when { !on -> ""; nextUp -> "Next up"; progress >= 0.9f -> "Watched"; progress >= 0f -> "Watching"; marked -> "Watched"; else -> "" }
+private fun watchedWord(settings: com.glasslauncher.tv.data.Settings, it: HeroItem) = watchedWord(settings.comfyWatched, it.nextUp, it.progress, settings.watched(it.key))
+
+@Composable
+private fun WatchedBadge(word: String, s: Float) = Text(word, color = Color(0xFF111114), fontSize = (9 * s).sp, fontWeight = FontWeight.Bold, style = plainText(),
+    modifier = Modifier.clipR((8 * s).dp).background(Color.White.copy(alpha = 0.92f)).padding(horizontal = (6 * s).dp, vertical = (1 * s).dp))
 
 /** The carousel's text style without the shadow the writing gets when the left shade is off (the buttons' own). */
 internal val LocalPlainText = androidx.compose.runtime.compositionLocalOf<androidx.compose.ui.text.TextStyle?> { null }
@@ -1424,7 +1441,7 @@ private fun LiquidDots(total: Int, current: Int, max: Int, s: Float, modifier: M
  */
 @Composable
 private fun HeroButtons(focused: Boolean, btn: Int, s: Float, corner: Int, plus: Boolean = false, saved: Boolean = false,
-                        trailer: Boolean = false, trailerOn: Boolean = false, look: HeroLook? = null, gear: Boolean = false, play: Boolean = true, arrow: Boolean = true, note: String = "") {
+                        trailer: Boolean = false, trailerOn: Boolean = false, look: HeroLook? = null, gear: Boolean = false, more: Boolean = false, play: Boolean = true, arrow: Boolean = true, note: String = "") {
     val h = (30 * s).dp
     Column {
         Spacer(Modifier.height((14 * s).dp))
@@ -1475,6 +1492,15 @@ private fun HeroButtons(focused: Boolean, btn: Int, s: Float, corner: Int, plus:
                         drawLine(fg, androidx.compose.ui.geometry.Offset(w * 0.06f, hh * 0.68f), androidx.compose.ui.geometry.Offset(w * 0.94f, hh * 0.68f), sw, androidx.compose.ui.graphics.StrokeCap.Round)
                         drawCircle(fg, w * 0.15f, androidx.compose.ui.geometry.Offset(w * 0.66f, hh * 0.32f))
                         drawCircle(fg, w * 0.15f, androidx.compose.ui.geometry.Offset(w * 0.34f, hh * 0.68f))
+                    }
+                }
+                Spacer(Modifier.width((10 * s).dp))
+            }
+            if (more) {
+                // More: three dots, the title's menu (the apps it opens in, sources, trailer, about).
+                HeroPlate(focused && btn == 5, 1.12f, Modifier.size(h), h / 2, s, look) { fg ->
+                    Canvas(Modifier.size((12 * s).dp)) {
+                        for (i in 0..2) drawCircle(fg, size.width * 0.1f, androidx.compose.ui.geometry.Offset(size.width * (0.16f + 0.34f * i), size.height * 0.5f))
                     }
                 }
                 Spacer(Modifier.width((10 * s).dp))
@@ -1618,6 +1644,14 @@ internal fun PluginHeroButtons(app: GlassApp, s: Float, bottom: Float, side: Flo
         }
     }
 }
+
+/** The carousel's title menu (the three-dots button, More… in the held-OK menu): the Library's, shown by the home screen. [trailer]: in the carousel's own player. */
+private fun heroMenu(app: GlassApp, ctx: android.content.Context, item: HeroItem, trailer: () -> Unit) = AskUi.home(titleMenu(app, ctx, item, AskUi::home,
+    // (Taken out as the Library's own Saved row does it: from the accounts too when they are kept the same.)
+    remove = if (!app.library.has(item.key)) null else ({
+        if (app.settings.syncAll) app.library.removeEverywhere(item) else app.library.remove(item.key)
+        toast(ctx, "Removed from Library · ${item.name}") }),
+    trailer = trailer))
 
 /**
  * The carousel buttons' plates when they follow the theme: [style] is the icons' plate style (what a theme sets:

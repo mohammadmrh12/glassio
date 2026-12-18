@@ -2,6 +2,39 @@
 
 What changed in each version of Glassio. Downloads: [Releases](https://github.com/mohammadmrh12/glassio/releases) · [العربية](docs/CHANGELOG.ar.md)
 
+## 6.3.1 — holding Home, pictures from Home Assistant
+
+- **Holding Home (and the remote's own buttons) stopped after an update** (#154): where Glassio's *Home button service* had been
+  turned on by hand, Glassio couldn't put it back once the TV dropped it, and said nothing. It turns itself on again through the
+  TV's own access; on a TV without that, a card says it is off, and OK opens the place to turn it on. *Hold Home* in Settings →
+  System says it too.
+- **Pictures in Home Assistant's notifications** (#153): `image` in a notification's data (a path of Home Assistant's, like
+  `/api/image_proxy/…` or `/api/camera_proxy/…`, or a full address) shows above the words, in its own shape, also over other
+  apps and the screensaver. When it can't be loaded, the card comes with its words alone. The same for the event `glassio_notify`. Off: Smart home →
+  *Alerts and cards* → *Their pictures*.
+- **A film finished in another app came back as "paused" on Trakt or Simkl**: with *Sync Library, likes and Continue Watching* on, the place
+  Glassio put on those accounts for a title watched elsewhere stayed there after the title was finished or removed. It is taken off now, and a
+  Continue Watching source that is switched off lets its titles go.
+- **The Library's menus are on the menus' glass** and read the posters behind them. With a Gemini key (GitHub build): *About this movie* /
+  *About this series* there tells what it is about, who made it and plays in it, its details and its ratings.
+- **Smoked glass**, a new look for the badges and scores (a grey plate with a deeper line), and Comfortable's *Watching* badge stands beside the progress bar.
+- **The Library has tabs** under its heading: All, Movies, Series, then one for each of your lists (Continue Watching, Saved, Nuvio, Trakt, the platforms' rows…).
+  ◀ ▶ choose and the one chosen is remembered; ▲ from the first row goes to them. Off: Continue Watching & Library → *Tabs*.
+- **Watched**: a title's menu marks it as watched (a tick on its poster and card; pressed again it comes off). One in progress leaves Continue Watching.
+- **The carousel has a three-dots button** (Carousel → *More button*): the same list a title has in the Library, with every app and platform it
+  opens in, its sources, trailer, *About this movie / series* and Watched. The search's list has *About this* and Watched too.
+- **The genre on a poster** is the title's main one (TMDB's first where you have its key), not the first of an alphabetical list, which made nearly
+  everything "Action". *Writing* → Grey draws the line and the scores softer and heavier.
+- **Home Assistant**: what plays in Nuvio Legacy shows in the phones' live notification (a tap opens the remote, Play / Pause works) and in the TV's
+  sensors; the group *Tell Home Assistant* moved into *What plays, on your phone* → *Events for automations*.
+- **Weather source** (Look, menu & widgets → Weather → *Source*): Open-Meteo, MET Norway or wttr.in, none with a key; one that doesn't answer
+  hands over to the others. The weather comes back within seconds once the network is back (it waited up to a quarter of an hour, so a TV
+  that started before its network showed none that long), and it is kept fresh for the screensaver, the background's info and the widgets too.
+- **Nuviofy** is one of the apps titles open in, and in *Get apps*.
+- **Holding volume keeps changing it** (#155, System, off): on a TV where a held volume button moves one step while the Home button service is on
+  (Android's own key filter does that), Glassio reads the remote through TV access and makes the other steps.
+- A crash's report says what Glassio held when it closed: its threads by kind, memory, open files and the log before it (#156).
+
 ## 6.3.0 — your photos on the screensaver, an account for each person
 
 - **A new start:** a new install opens with the setup Glassio's maker uses: the *Comfortable* carousel with badges, Play

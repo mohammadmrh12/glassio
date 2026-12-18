@@ -6,6 +6,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.focusable
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -92,40 +93,20 @@ fun LibraryScreen(app: GlassApp, onTopUp: (() -> Unit)? = null, active: Boolean 
     var ask by remember { mutableStateOf<DialogState?>(null) }
     val askFn: (String, () -> Unit) -> Unit = { name, f ->
         if (!app.settings.libraryConfirm) f()
-        else ask = MenuDialog("Remove “$name”?", listOf("Remove" to f, "Cancel" to {}))
+        else ask = glassMenu("Remove “$name”?", "", listOf("Remove" to f, "Cancel" to {}), app.settings.menuStyle) { ask = null }
     }
     val ctx = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
+    // (The menu itself is the one every title has: titleMenu in Dialogs.kt.)
     val menuFn: (HeroItem, (() -> Unit)?) -> Unit = { item, remove ->
-        val opts = mutableListOf<Pair<String, () -> Unit>>()
-        // (A title only its own app knows has no number another one could open it by.)
-        if (item.id.isNotBlank()) NuvioLaunch.installedTargets(ctx).forEach { (t, n) -> opts += com.glasslauncher.tv.data.I18n.say("Open in {n}", n) to { NuvioLaunch.openIn(ctx, t, item) } }
-        val enriched = app.catalogs.enrichedItems.value[item.key] ?: item
-        NuvioLaunch.platformApp(ctx, enriched.platform)?.let { pkg ->
-            val label = runCatching { ctx.packageManager.getApplicationLabel(ctx.packageManager.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(enriched.platform)
-            // The title's own page there when its link is known or found; the app's home page otherwise.
-            opts += com.glasslauncher.tv.data.I18n.say("Open in {n}", label) to { com.glasslauncher.tv.data.PlatformLinks.openOr(ctx, app.settings, enriched) { NuvioLaunch.openApp(ctx, pkg) } }
-        }
-        // Its sources, to choose one by hand (Stremio or Stremio Origin plays it).
-        if (com.glasslauncher.tv.data.BestSource.canChoose(ctx)) com.glasslauncher.tv.data.Search.startId(item)?.let { id -> opts += "Sources" to { ask = SourcesDialog(item, id) } }
-        // Its trailer, over the whole screen (Back stops it).
-        if (!com.glasslauncher.tv.data.Store.PLAY && item.id.startsWith("tt")) opts += "Trailer" to {
+        ask = titleMenu(app, ctx, item, { ask = it }, remove) {
+            // Its trailer, over the whole screen (Back stops it).
             scope.launch {
                 val got = withContext(Trailers.background) { runCatching { Trailers.prepare(app, item.type, item.id, item.name, item.year) }.getOrNull() }
                 if (got?.second == null) toast(ctx, com.glasslauncher.tv.data.I18n.say("No trailer for {n}", item.name))
                 else Trailers.play("lib:" + item.key, got.first, got.second, overlay = true)
             }
         }
-        // Gemini (GitHub build, a key): what happened before the episode in progress, and why a pick was picked.
-        if (com.glasslauncher.tv.ui.AskUi.available(app) && item.type == "series" && item.sub.contains("E"))
-            opts += "Previously on  ✦" to { com.glasslauncher.tv.ui.AskUi.answer(app, item.name + " · " + item.sub, { ask = it }) {
-                com.glasslauncher.tv.data.AiMore.recap(app.settings, item.name, item.year, item.sub) } }
-        if (item.overview.isNotBlank() && com.glasslauncher.tv.ui.AskUi.available(app) && item.key in com.glasslauncher.tv.ui.AskUi.picked)
-            opts += "Why this one  ✦" to { ask = com.glasslauncher.tv.ui.AskUi.say(item.name, item.overview, app.settings.menuStyle) { ask = it } }
-        // A title of a platform row isn't in the Library yet: it can be saved from here.
-        if (remove != null) opts += "Remove" to remove
-        else if (!app.library.has(item.key)) opts += "Save to the Library" to { app.library.toggle(item); toast(ctx, "Saved · ${item.name}") }
-        ask = MenuDialog(item.name, opts)
     }
     val overlay = Trailers.playing.value?.overlay == true
     androidx.compose.runtime.CompositionLocalProvider(LocalAsk provides askFn, LocalGlow provides app.settings.glow, LocalItemMenu provides menuFn,
@@ -149,7 +130,7 @@ private fun LibraryPage(app: GlassApp, onTopUp: (() -> Unit)?, active: Boolean, 
     val s = LocalScale.current
     val ctx = LocalContext.current
     val st = app.settings
-    val saved by app.library.saved.collectAsState()
+    val savedAll by app.library.saved.collectAsState()
     val watch by app.library.watchlist.collectAsState()
     val status by app.library.status.collectAsState()
     val first = remember { FocusRequester() }
@@ -167,27 +148,60 @@ private fun LibraryPage(app: GlassApp, onTopUp: (() -> Unit)?, active: Boolean, 
         if (active) withContext(Dispatchers.IO) { runCatching { app.platformRows.refresh() }.onFailure { com.glasslauncher.tv.data.Glog.w("Platform rows", it) } }
     }
     // *Picked for you* (Gemini, GitHub build, with a key): from what you saved and are watching; asked once a day.
-    val aiSeeds = remember(saved, cwItems, nuvioAll) { (cwItems + saved + nuvioAll).distinctBy { it.id }.take(25).map { it.name + (if (it.type == "movie") " (film)" else " (series)") } }
+    val aiSeeds = remember(savedAll, cwItems, nuvioAll) { (cwItems + savedAll + nuvioAll).distinctBy { it.id }.take(25).map { it.name + (if (it.type == "movie") " (film)" else " (series)") } }
     val picks by androidx.compose.runtime.produceState<List<HeroItem>>(emptyList(), active, st.libraryAi, aiSeeds) {
         if (active && st.libraryAi && com.glasslauncher.tv.data.AiMore.on(st)) value = withContext(Dispatchers.IO) {
             runCatching { com.glasslauncher.tv.data.AiMore.picks(app.http, st, aiSeeds) }.getOrNull().orEmpty()
                 .also { l -> com.glasslauncher.tv.ui.AskUi.picked.addAll(l.map { it.key }) } }
     }
     // (Gemini is told 25 of the names: what it picks may be in one of the lists already.)
-    val ownKeys = remember(saved, nuvioAll, watch, simklAll) { (saved + nuvioAll + watch + simklAll).map { it.key }.toSet() }
+    val ownKeys = remember(savedAll, nuvioAll, watch, simklAll) { (savedAll + nuvioAll + watch + simklAll).map { it.key }.toSet() }
     val pickRow = picks.filterNot { it.key in ownKeys }.let { if (it.isEmpty()) emptyList() else listOf(com.glasslauncher.tv.data.PlatformRows.Row(
         com.glasslauncher.tv.data.PlatformRows.Service("ai", "Picked for you", emptyList(), ""), it)) }
-    val plat = pickRow + (if (st.libraryPlatforms == com.glasslauncher.tv.data.PlatformRows.OFF) emptyList() else platAll)
+    val platRows = pickRow + (if (st.libraryPlatforms == com.glasslauncher.tv.data.PlatformRows.OFF) emptyList() else platAll)
+    // Its own setting: switching Continue Watching off in the carousel leaves it here.
+    // (With the apps' own lists, of those chosen as sources: the one watched last first, a title in both from where it was watched last.)
+    val rowsNow = com.glasslauncher.tv.data.Channels.all.value
+    val appTitles = remember(rowsNow, st.cwApps, st.cwAppsGone, st.lockedApps) { com.glasslauncher.tv.data.Channels.inProgress(st) }
+    // (Stremio's account knows better when a title was watched there than the app's card says: Origin writes many of them anew at once.)
+    val seen by app.cw.stremioSeen.collectAsState()
+    val cwAll = if (!st.libraryCw) emptyList() else remember(cwItems, cwEntries, appTitles, seen) {
+        if (appTitles.isEmpty()) cwItems else (appTitles.map { it.item to (seen[it.item.id]?.first?.takeIf { _ -> "stremio" in it.pkg } ?: it.program.at) } + cwItems.map { it to app.cw.at(it.key) }).sortedByDescending { it.second }.map { it.first }.distinctBy { it.key }
+    }
+    val appNames = remember(appTitles) { appTitles.map { it.pkg }.distinct().associateWith { com.glasslauncher.tv.data.Search.appLabel(ctx, it) } }
+    // The tabs under the heading (his ask): All, Movies, Series, then one for each list that has titles. Every list below is what
+    // the tab chosen shows of it, so the first row, the selection's rules and the way to Continue Watching follow by themselves.
+    val sections = buildList {
+        if (cwAll.isNotEmpty()) add(LibTab("cw", "Continue Watching"))
+        if (savedAll.isNotEmpty()) add(LibTab("saved", com.glasslauncher.tv.data.I18n.tr("Saved titles", "Saved"), false))
+        if (st.libraryNuvio && app.library.nuvio.connected && nuvioAll.isNotEmpty()) add(LibTab("nuvio", "Nuvio", false))
+        if (st.libraryTrakt && app.cw.trakt.connected && watch.isNotEmpty()) add(LibTab("trakt", "Trakt", false))
+        if (st.librarySimkl && app.cw.simkl.connected && simklAll.isNotEmpty()) add(LibTab("simkl", "Simkl", false))
+        if (st.libraryJellyfin && app.cw.jellyfin.connected && jfAll.isNotEmpty()) add(LibTab("jellyfin", "Jellyfin", false))
+        platRows.forEach { add(if (it.service.key == "ai") LibTab("p:ai", "Picked for you  ✦") else LibTab("p:" + it.service.key, it.service.name, false)) }
+    }
+    // (What the Library has at all: its heading's words and its own selection are for a Library with nothing in it.)
+    val anyAll = sections.isNotEmpty()
+    val tabs = if (!st.libraryTabs || !anyAll) emptyList() else listOf(LibTab("all", "All"), LibTab("movie", "Movies"), LibTab("series", "Series")) + (if (sections.size > 1) sections else emptyList())
+    val tabsOn = tabs.isNotEmpty()
+    // (A remembered list that isn't there now, signed out or still loading, shows All and stays remembered.)
+    val tab = LibTabs.pick(if (tabsOn) st.libraryTab else "all", tabs.map { it.key })
+    val saved = LibTabs.of(tab, "saved", savedAll)
+    val cw = LibTabs.of(tab, "cw", cwAll)
+    // (Whole rows only, as the rows come; a service's own tab shows all it has.)
+    val plat = if (tab == "all") platRows else platRows.mapNotNull { r ->
+        LibTabs.of(tab, "p:" + r.service.key, r.items).let { l -> if (tab.startsWith("p:") || l.size < st.libraryColumns) l else l.take(l.size - l.size % st.libraryColumns) }
+            .takeIf { it.isNotEmpty() }?.let { com.glasslauncher.tv.data.PlatformRows.Row(r.service, it) } }
     val savedKeys = remember(saved) { saved.map { it.key }.toSet() }
     // The same title in several lists shows once: saved here, then Nuvio, then Trakt.
-    val nuvio = if (st.libraryNuvio) nuvioAll.filterNot { it.key in savedKeys } else emptyList()
+    val nuvio = LibTabs.of(tab, "nuvio", if (st.libraryNuvio) nuvioAll.filterNot { it.key in savedKeys } else emptyList())
     val nuvioKeys = remember(nuvio) { nuvio.map { it.key }.toSet() }
-    val trakt = if (st.libraryTrakt) watch.filterNot { it.key in savedKeys || it.key in nuvioKeys } else emptyList()
+    val trakt = LibTabs.of(tab, "trakt", if (st.libraryTrakt) watch.filterNot { it.key in savedKeys || it.key in nuvioKeys } else emptyList())
     val traktKeys = remember(trakt) { trakt.map { it.key }.toSet() }
-    val simkl = if (st.librarySimkl) simklAll.filterNot { it.key in savedKeys || it.key in nuvioKeys || it.key in traktKeys } else emptyList()
+    val simkl = LibTabs.of(tab, "simkl", if (st.librarySimkl) simklAll.filterNot { it.key in savedKeys || it.key in nuvioKeys || it.key in traktKeys } else emptyList())
     val simklKeys = remember(simkl) { simkl.map { it.key }.toSet() }
     // Jellyfin's favourites (#27), after the other lists.
-    val jf = if (st.libraryJellyfin && app.cw.jellyfin.connected) jfAll.filterNot { it.key in savedKeys || it.key in nuvioKeys || it.key in traktKeys || it.key in simklKeys } else emptyList()
+    val jf = LibTabs.of(tab, "jellyfin", if (st.libraryJellyfin && app.cw.jellyfin.connected) jfAll.filterNot { it.key in savedKeys || it.key in nuvioKeys || it.key in traktKeys || it.key in simklKeys } else emptyList())
     // Posters loaded ahead (the Library is built a few seconds after the home screen): the first screens straight
     // into memory, so they're there the moment you go down; the rest only onto the TV's disk cache.
     val platItems = remember(plat) { plat.flatMap { it.items } }
@@ -202,16 +216,6 @@ private fun LibraryPage(app: GlassApp, onTopUp: (() -> Unit)?, active: Boolean, 
             }
         }
     }
-    // Its own setting: switching Continue Watching off in the carousel leaves it here.
-    // (With the apps' own lists, of those chosen as sources: the one watched last first, a title in both from where it was watched last.)
-    val rowsNow = com.glasslauncher.tv.data.Channels.all.value
-    val appTitles = remember(rowsNow, st.cwApps, st.cwAppsGone, st.lockedApps) { com.glasslauncher.tv.data.Channels.inProgress(st) }
-    // (Stremio's account knows better when a title was watched there than the app's card says: Origin writes many of them anew at once.)
-    val seen by app.cw.stremioSeen.collectAsState()
-    val cw = if (!st.libraryCw) emptyList() else remember(cwItems, cwEntries, appTitles, seen) {
-        if (appTitles.isEmpty()) cwItems else (appTitles.map { it.item to (seen[it.item.id]?.first?.takeIf { _ -> "stremio" in it.pkg } ?: it.program.at) } + cwItems.map { it to app.cw.at(it.key) }).sortedByDescending { it.second }.map { it.first }.distinctBy { it.key }
-    }
-    val appNames = remember(appTitles) { appTitles.map { it.pkg }.distinct().associateWith { com.glasslauncher.tv.data.Search.appLabel(ctx, it) } }
     val hasAny = saved.isNotEmpty() || trakt.isNotEmpty() || nuvio.isNotEmpty() || simkl.isNotEmpty() || jf.isNotEmpty() || cw.isNotEmpty() || plat.isNotEmpty()
     val ownEmpty = saved.isEmpty() && nuvio.isEmpty() && trakt.isEmpty() && simkl.isEmpty() && jf.isEmpty()
     // Opened with Down from the dock: Up from the top row goes back to the dock (like the Apple TV home page).
@@ -278,10 +282,15 @@ private fun LibraryPage(app: GlassApp, onTopUp: (() -> Unit)?, active: Boolean, 
     fun keep(list: String, i: Int): Modifier = Modifier.focusRequester(itemReqs.getOrPut("$list:$i") { FocusRequester() })
         .onFocusChanged { if (it.isFocused) { lastAt[0] = list; lastAt[1] = i } }
     fun topReq(list: String, i: Int): Modifier = if (list == posterFirst && i < minOf(st.libraryColumns, 8)) Modifier.focusRequester(topRow[i]).then(toCw()) else Modifier
-    fun up(list: String, i: Int): Modifier = if (onTopUp != null && list == firstList && (list == "c" || i < st.libraryColumns))
+    // Up from the first row goes to the tabs, on the one chosen (his ask), and from there on as before. Never swallowed when
+    // the tabs can't take the selection.
+    val tabReqs = remember { HashMap<String, FocusRequester>() }
+    val tabHas = remember { booleanArrayOf(false) }
+    fun toTabs(): Boolean = tabsOn && runCatching { tabReqs[tab]?.requestFocus() ?: false }.getOrDefault(false)
+    fun up(list: String, i: Int): Modifier = if ((tabsOn || onTopUp != null) && list == firstList && (list == "c" || i < st.libraryColumns))
         Modifier.onPreviewKeyEvent { e ->
             if (e.key != androidx.compose.ui.input.key.Key.DirectionUp) return@onPreviewKeyEvent false
-            if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) goHome()
+            if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown && !toTabs() && onTopUp != null) goHome()
             true
         } else Modifier
     // The page stays built between visits (ready for Down from the dock): each visit starts at the top again,
@@ -300,37 +309,41 @@ private fun LibraryPage(app: GlassApp, onTopUp: (() -> Unit)?, active: Boolean, 
             ?.let { (it.offset.y + it.size.height + info.afterContentPadding - info.viewportEndOffset).toFloat() }
     } }
     val rowGlide = remember(cwRow) { Glide(cwRow, scope) }
+    val tabScroll = androidx.compose.foundation.rememberScrollState()
+    val tabGlide = remember(tabScroll) { Glide(tabScroll, scope) }
     // Back at the top once it has slid away (done at once, building the first rows again took ~100 ms right as the
     // home screen came back, and the slide caught).
     LaunchedEffect(active) { if (!active) { delay(900); runCatching { grid.scrollToItem(0); cwRow.scrollToItem(0) } } }
-    LaunchedEffect(hasAny, active) { if (hasAny && active) { runCatching { grid.scrollToItem(0); cwRow.scrollToItem(0) }; delay(30); runCatching { first.requestFocus() } } }
+    // (Not while the selection is on the tabs: walking them changes the lists under it, and it would be pulled down onto a title.)
+    LaunchedEffect(hasAny, active) { if (hasAny && active && !tabHas[0]) { runCatching { grid.scrollToItem(0); cwRow.scrollToItem(0) }; delay(30); runCatching { first.requestFocus() } } }
     // Open with nothing selected (the list had just changed, e.g. Continue Watching switched off, so the first
     // title wasn't there yet when it was asked for): the remote did nothing. Its first title is selected then.
     LaunchedEffect(active) { if (!active) lastAt[0] = null }
-    LaunchedEffect(active, hasAny, libFocused, cw.isEmpty()) {
-        if (!active || !hasAny || libFocused) return@LaunchedEffect
+    LaunchedEffect(active, hasAny, libFocused, cw.isEmpty(), tabsOn) {
+        if (!active || !(hasAny || tabsOn) || libFocused) return@LaunchedEffect
         repeat(10) {
             delay(60)
             if (libFocused) return@LaunchedEffect
             (lastAt[0] as? String)?.let { l -> val i = lastAt[1] as Int
                 for (k in listOf(i, i - 1)) if (k >= 0 && runCatching { itemReqs["$l:$k"]?.requestFocus() ?: false }.getOrDefault(false)) return@LaunchedEffect }
-            runCatching { first.requestFocus() }.onFailure { runCatching { topRow[0].requestFocus() } }
+            // (A tab with nothing in it: the selection stays on the tabs.)
+            if (!hasAny) { if (toTabs()) return@LaunchedEffect } else runCatching { first.requestFocus() }.onFailure { runCatching { topRow[0].requestFocus() } }
         }
     }
     // An empty Library (every new install) had nothing to select: Down from the dock opened it and the remote did
     // nothing but Back (#33, seen on the Play build). Its heading takes the selection then, and Up leaves.
     val emptyReq = remember { FocusRequester() }
-    LaunchedEffect(active, hasAny) {
-        if (!active || hasAny) return@LaunchedEffect
+    LaunchedEffect(active, anyAll) {
+        if (!active || anyAll) return@LaunchedEffect
         repeat(10) { delay(60); if (runCatching { emptyReq.requestFocus() }.isSuccess && libFocused) return@LaunchedEffect }
     }
     // Back from the screensaver (or another app) nothing had the focus here and the remote did nothing.
     val life = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
-    androidx.compose.runtime.DisposableEffect(life, active) {
+    androidx.compose.runtime.DisposableEffect(life, active, hasAny, tabsOn) {
         val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
             // Only when nothing here is selected any more (a title you were on stays selected).
-            if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME && active && hasAny && !libFocused) scope.launch {
-                runCatching { grid.scrollToItem(0); cwRow.scrollToItem(0) }; delay(30); runCatching { first.requestFocus() }
+            if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME && active && (hasAny || tabsOn) && !libFocused) scope.launch {
+                runCatching { grid.scrollToItem(0); cwRow.scrollToItem(0) }; delay(30); if (hasAny) runCatching { first.requestFocus() } else toTabs()
             }
         }
         life.addObserver(obs); onDispose { life.removeObserver(obs) }
@@ -353,7 +366,7 @@ private fun LibraryPage(app: GlassApp, onTopUp: (() -> Unit)?, active: Boolean, 
             if (ev.type != KeyEventType.KeyDown) {
                 // The finger is off: the page eases out onto the row the selection reached.
                 LibPace.held = false; LibPace.run = 0
-                pageGlide.release(); rowGlide.release()
+                pageGlide.release(); rowGlide.release(); tabGlide.release()
                 return@onPreviewKeyEvent false
             }
             if (ev.nativeKeyEvent.repeatCount == 0) { LibPace.held = false; LibPace.run = 0; lastMove[0] = now; return@onPreviewKeyEvent false }
@@ -379,7 +392,9 @@ private fun LibraryPage(app: GlassApp, onTopUp: (() -> Unit)?, active: Boolean, 
         androidx.compose.foundation.Image(bg, null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
         // TV scrolling: the selected row always sits at the same height. Moving left / right inside a row never
         // scrolls (the default "just bring it into view" nudged the page up and down with every poster).
-        val pivot = remember(grid) { PivotScroll(grid, pageGlide) }
+        // (With the tabs the heading is taller: the first row's top is a little lower on the first screen, which must still stay put.)
+        val tabsShown = rememberUpdatedState(tabsOn)
+        val pivot = remember(grid) { PivotScroll(grid, pageGlide) { if (tabsShown.value) 0.52f else 0.42f } }
         // Settings → Library: posters in a row, their size (smaller ones leave more room at the sides) and spacing.
         val cols = st.libraryColumns
         val gap = (22 * s * st.librarySpacing).dp
@@ -391,7 +406,8 @@ private fun LibraryPage(app: GlassApp, onTopUp: (() -> Unit)?, active: Boolean, 
         val cardX = remember { mutableMapOf<Int, Float>() }
         val shown = rememberUpdatedState(active)
         val look = remember(st.posterInfo, posterW) { if (st.posterInfo == "off") null else PosterLook(app, posterW.value, shown) }
-        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides pivot, LocalPosterLook provides look) {
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides pivot, LocalPosterLook provides look,
+            LocalWatched provides (if (st.posterWatched) st.watchedKeys() else emptySet())) {
         LazyVerticalGrid(
             state = grid,
             columns = GridCells.Fixed(cols),
@@ -401,7 +417,7 @@ private fun LibraryPage(app: GlassApp, onTopUp: (() -> Unit)?, active: Boolean, 
             modifier = Modifier.fillMaxSize(),
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Column(if (hasAny) Modifier else Modifier.focusRequester(emptyReq)
+                Column(if (anyAll) Modifier else Modifier.focusRequester(emptyReq)
                     .onPreviewKeyEvent { e ->
                         if (e.key != androidx.compose.ui.input.key.Key.DirectionUp) return@onPreviewKeyEvent false
                         if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) goHome()
@@ -410,11 +426,22 @@ private fun LibraryPage(app: GlassApp, onTopUp: (() -> Unit)?, active: Boolean, 
                     Text("Library", color = Color.White, fontSize = (26 * s).sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height((4 * s).dp))
                     Text(
-                        if (hasAny) (if (com.glasslauncher.tv.data.Store.PLAY) "OK opens · hold OK for more" else "OK opens · hold OK for its trailer and more") else "Nothing here yet. On the home screen, press + next to Play to save a title.",
+                        if (anyAll) (if (com.glasslauncher.tv.data.Store.PLAY) "OK opens · hold OK for more" else "OK opens · hold OK for its trailer and more") else "Nothing here yet. On the home screen, press + next to Play to save a title.",
                         color = Color.White.copy(alpha = 0.55f), fontSize = (10 * s).sp,
                     )
+                    // (Inside the heading's own item: one of their own would shift every row's place and add a row's spacing.)
+                    if (tabsOn) {
+                        Spacer(Modifier.height((10 * s).dp))
+                        LibraryTabs(tabs, tab, s, tabReqs, tabHas, tabScroll, tabGlide,
+                            onPick = { k -> if (st.libraryTab != k) { lastAt[0] = null; st.libraryTab = k; android.util.Log.d("GlassLibrary", "tab|$k") } },
+                            onUp = if (onTopUp != null) ({ goHome() }) else null,
+                            onDown = { wait -> scope.launch { if (wait) androidx.compose.runtime.withFrameNanos { }
+                                repeat(8) { if (runCatching { first.requestFocus() }.getOrDefault(false)) return@launch; androidx.compose.runtime.withFrameNanos { } } } })
+                    }
                 }
             }
+            if (tabsOn && !hasAny) item(span = { GridItemSpan(maxLineSpan) }, key = "tab-empty") {
+                Text("Nothing in this tab yet", color = Color.White.copy(alpha = 0.55f), fontSize = (10 * s).sp, modifier = Modifier.padding(top = (14 * s).dp)) }
             // Continue Watching: one row of cards with everything inside them (where it came from, episode, progress).
             if (cw.isNotEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) { Section("Continue Watching", s) }
@@ -465,7 +492,7 @@ private fun LibraryPage(app: GlassApp, onTopUp: (() -> Unit)?, active: Boolean, 
                         onRemove = { if (st.syncAll) app.library.removeEverywhere(it) else app.library.remove(it.key); toast(ctx, "Removed · ${it.name}") })
                 }
             }
-            if (st.libraryNuvio && app.library.nuvio.connected && (nuvio.isNotEmpty() || nuvioStatus.isNotBlank())) {
+            if (st.libraryNuvio && app.library.nuvio.connected && LibTabs.shows(tab, "nuvio") && (nuvio.isNotEmpty() || nuvioStatus.isNotBlank())) {
                 item(span = { GridItemSpan(maxLineSpan) }) { Section(if (nuvioStatus.isNotBlank()) "Nuvio library · $nuvioStatus" else "Nuvio library", s) }
                 itemsIndexed(nuvio, key = { _, it -> "n:" + it.key }) { i, it ->
                     Poster(it, s, st.libraryTitles, up("n", i).then(topReq("n", i)).then(keep("n", i)).then(if (i == 0 && saved.isEmpty() && cw.isEmpty()) Modifier.focusRequester(first) else Modifier),
@@ -473,7 +500,7 @@ private fun LibraryPage(app: GlassApp, onTopUp: (() -> Unit)?, active: Boolean, 
                         onRemove = { app.library.removeFromNuvio(it) { ok -> toast(ctx.applicationContext, if (ok) "Removed from your Nuvio library · ${it.name}" else com.glasslauncher.tv.data.I18n.say("Nuvio: couldn't remove {n}", it.name)) } })
                 }
             }
-            if (st.libraryTrakt && app.cw.trakt.connected && (trakt.isNotEmpty() || status.isNotBlank())) {
+            if (st.libraryTrakt && app.cw.trakt.connected && LibTabs.shows(tab, "trakt") && (trakt.isNotEmpty() || status.isNotBlank())) {
                 item(span = { GridItemSpan(maxLineSpan) }) { Section(if (status.isNotBlank()) "Trakt watchlist · $status" else "Trakt watchlist", s) }
                 itemsIndexed(trakt, key = { _, it -> "t:" + it.key }) { i, it ->
                     Poster(it, s, st.libraryTitles, up("t", i).then(topReq("t", i)).then(keep("t", i)).then(if (i == 0 && saved.isEmpty() && nuvio.isEmpty() && cw.isEmpty()) Modifier.focusRequester(first) else Modifier),
@@ -585,7 +612,7 @@ internal class Glide(
 }
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-private class PivotScroll(private val grid: androidx.compose.foundation.lazy.grid.LazyGridState, private val glide: Glide) : androidx.compose.foundation.gestures.BringIntoViewSpec {
+private class PivotScroll(private val grid: androidx.compose.foundation.lazy.grid.LazyGridState, private val glide: Glide, private val top: () -> Float = { 0.42f }) : androidx.compose.foundation.gestures.BringIntoViewSpec {
     private val soft = androidx.compose.animation.core.spring(dampingRatio = 1f, stiffness = 420f, visibilityThreshold = 0.5f)
     @Deprecated("still read by Compose 1.9 for bring-into-view scrolling")
     override val scrollAnimationSpec: androidx.compose.animation.core.AnimationSpec<Float> get() = soft
@@ -603,7 +630,7 @@ private class PivotScroll(private val grid: androidx.compose.foundation.lazy.gri
         if (grid.firstVisibleItemIndex == 0) {
             val scrolled = grid.firstVisibleItemScrollOffset.toFloat()
             // (by the row's top: big posters reach below 72% of the page and the title was cut again)
-            if (offset + scrolled <= containerSize * 0.42f) return -scrolled
+            if (offset + scrolled <= containerSize * top()) return -scrolled
         }
         // Further down: the selected row high on the page like Apple TV, its section title just above it.
         val target = containerSize * 0.20f
@@ -661,6 +688,56 @@ internal object LibTrace {
     }
 }
 
+/** A tab of the Library. [own]: Glassio's own word (translated); else a name. */
+internal class LibTab(val key: String, val label: String, val own: Boolean = true)
+internal object LibTabs {
+    fun pick(saved: String, there: List<String>): String = if (saved in there) saved else "all"
+    fun shows(tab: String, section: String): Boolean = tab == "all" || tab == "movie" || tab == "series" || tab == section
+    /** What [tab] shows of the list [section] (the same titles, never copies: Continue Watching knows an app's card by itself). */
+    fun of(tab: String, section: String, list: List<HeroItem>): List<HeroItem> = when (tab) {
+        "all", section -> list; "movie" -> list.filter { it.type == "movie" }; "series" -> list.filter { it.type != "movie" }; else -> emptyList() }
+}
+
+/**
+ * The Library's tabs: ◀ ▶ walk them and the one the selection rests on is shown (after a moment, so a walk builds the page once);
+ * OK or a click shows it at once. The selection always comes in on the one chosen ([reqs]). ▼ goes to the first row.
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
+@Composable
+private fun LibraryTabs(tabs: List<LibTab>, chosen: String, s: Float, reqs: MutableMap<String, FocusRequester>, has: BooleanArray, scroll: androidx.compose.foundation.ScrollState, glide: Glide,
+                        onPick: (String) -> Unit, onUp: (() -> Unit)?, onDown: (Boolean) -> Unit) {
+    var want by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(want) { want?.let { delay(180); onPick(it); want = null } }
+    val margin = with(androidx.compose.ui.platform.LocalDensity.current) { (16 * s).dp.toPx() }
+    // (Its own rule for moving sideways, as the Continue Watching row has: the page's own would take a tab's place for a row's.)
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides remember(margin, glide) { RowScroll(margin, glide) }) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(scroll).focusProperties { enter = { reqs[chosen] ?: FocusRequester.Default } }.focusGroup().onFocusChanged { has[0] = it.hasFocus },
+            horizontalArrangement = Arrangement.spacedBy((6 * s).dp)) {
+            tabs.forEachIndexed { i, t -> androidx.compose.runtime.key(t.key) {
+                var f by remember { mutableStateOf(false) }
+                val on = t.key == chosen
+                val ink = if (f) Color(0xFF111114) else Color.White.copy(alpha = if (on) 1f else 0.8f)
+                val weight = if (on || f) FontWeight.SemiBold else FontWeight.Medium
+                Box(Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = if (f) 0.94f else if (on) 0.24f else 0.08f))
+                    .focusRequester(reqs.requester(t.key)).onFocusChanged { f = it.isFocused }
+                    .tvPress(onKey = { e ->
+                        val down = e.type == KeyEventType.KeyDown
+                        when (e.key) {
+                            Key.DirectionLeft, Key.DirectionRight -> { if (down) tabs.getOrNull(if (e.key == Key.DirectionLeft) i - 1 else i + 1)?.let { n ->
+                                if (runCatching { reqs[n.key]?.requestFocus() ?: false }.getOrDefault(false)) want = n.key }; true }
+                            Key.DirectionDown -> { if (down) { val p = want; want = null; if (p != null) onPick(p); onDown(p != null) }; true }
+                            Key.DirectionUp -> if (onUp == null) false else { if (down) onUp(); true }
+                            else -> false
+                        } }, onClick = { want = null; onPick(t.key) })
+                    .padding(horizontal = (12 * s).dp, vertical = (5 * s).dp)) {
+                    if (t.own) Text(t.label, color = ink, fontSize = (10.5f * s).sp, fontWeight = weight, maxLines = 1)
+                    else Plain(t.label, color = ink, fontSize = (10.5f * s).sp, fontWeight = weight, maxLines = 1)
+                }
+            } }
+        }
+    }
+}
+
 @Composable
 private fun Section(title: String, s: Float) {
     Text(title, color = Color.White.copy(alpha = 0.8f), fontSize = (13 * s).sp, fontWeight = FontWeight.SemiBold,
@@ -714,7 +791,9 @@ internal fun Poster(item: HeroItem, s: Float, titles: Boolean, modifier: Modifie
                 loaded = true
                 if ((glow == "color" || hueApp != null) && gc == null) { val b = r.result.image; Bg.io("glass-glow") { gc = Glow.colorOf("p:" + item.key, (b as? coil3.BitmapImage)?.bitmap) } }
             })
-            if (loaded) LocalPosterLook.current?.let { PosterInfo(it, item) }
+            // (The watched tick shows with the details off too.)
+            val look = LocalPosterLook.current; val seen = item.key in LocalWatched.current
+            if (loaded) { if (look != null) PosterInfo(look, item, seen) else if (seen) Tick((15 * s).dp, Modifier.align(Alignment.TopStart).padding((6 * s).dp)) }
         }
         if (titles) Plain(item.name, color = Color.White.copy(alpha = if (focused) 0.95f else 0.6f), fontSize = (9.5f * s).sp,
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = (7 * s).dp))
@@ -772,6 +851,8 @@ private fun CwCard(item: HeroItem, source: String, s: Float, wide: Boolean, show
             Spacer(Modifier.width((5 * s).dp))
             Text(source, color = Color.White, fontSize = (8 * s).sp, fontWeight = FontWeight.SemiBold)
         }
+        // (Marked as watched: the tick at the top right, the source's pill is at the left.)
+        if (item.key in LocalWatched.current) Tick((15 * s).dp, Modifier.align(Alignment.TopEnd).padding((7 * s).dp))
         Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = (9 * s).dp, vertical = (8 * s).dp)) {
             Plain(item.name, color = Color.White, fontSize = (10.5f * s).sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val pct = (item.progress * 100).toInt().coerceIn(0, 100)

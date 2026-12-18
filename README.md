@@ -315,8 +315,9 @@ data:
   title: Front door
   message: Someone is at the door
   data:
-    camera: Front door   # optional: that camera pops up with it
+    image: /api/image_proxy/image.front_door   # optional: a picture on the card (a path of Home Assistant's, or a full address)
     seconds: 20
+    # camera: Front door   # or, instead of a picture: that camera pops up live
 ```
 
 `message: command_screensaver` (or `command_tv_off`, `command_launch_app` with `package_name`) runs a command instead,
@@ -457,7 +458,7 @@ They are also listed in Glassio itself, under Settings → About.
 ## Credits & license
 
 Inter, Manrope, DM Sans, Outfit, Figtree, Readex Pro and Oswald typefaces (SIL Open Font License) · Icons from
-[Octicons](https://primer.style/octicons) (MIT) · Weather by [Open-Meteo](https://open-meteo.com) · Scores from ESPN ·
+[Octicons](https://primer.style/octicons) (MIT) · Weather by [Open-Meteo](https://open-meteo.com), [MET Norway](https://api.met.no) or [wttr.in](https://wttr.in) · Scores from ESPN ·
 Lyrics from LRCLIB and others · Photos and videos from their makers on Pexels, Pixabay and Unsplash · Catalog data from
 your add-ons · This product uses the TMDB API but is not endorsed or certified by TMDB · Where to watch: JustWatch ·
 Not affiliated with Apple, Google, Nuvio or Stremio.

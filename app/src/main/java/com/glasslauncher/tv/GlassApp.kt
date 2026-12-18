@@ -181,9 +181,14 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
         // A launcher must never vanish silently: keep the last crash for Settings → About.
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            val f = java.io.File(filesDir, "last-crash.txt")
+            runCatching { f.writeText(java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date()) + "\n" + e.stackTraceToString().take(2400)) }
+            // (The stack says where it ended, never why: "pthread_create failed" came with the log of the start after it and nothing else, #156.
+            // Apart from the stack, so that is never lost to these.)
             runCatching {
-                java.io.File(filesDir, "last-crash.txt").writeText(
-                    java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date()) + "\n" + e.stackTraceToString().take(4000))
+                f.appendText("\n\nWhen it closed: " + com.glasslauncher.tv.data.DeviceFacts.processFacts(this) +
+                    "\nThe minute before: " + com.glasslauncher.tv.data.Health.lastParts(this).take(400).ifBlank { "not known" } +
+                    "\n\nThe log before it:\n" + com.glasslauncher.tv.data.Glog.recent(6).joinToString("\n") { it.take(140) })
             }
             // (Two crashes right after starting: the next start is in safe mode, Health.)
             runCatching { com.glasslauncher.tv.data.Health.crashed(this) }
@@ -392,7 +397,10 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
      */
     fun ensureHomeService() {
         if (com.glasslauncher.tv.data.Store.PLAY || !settings.interceptHome) return
-        if (checkSelfPermission(android.Manifest.permission.WRITE_SECURE_SETTINGS) != android.content.pm.PackageManager.PERMISSION_GRANTED) return
+        if (checkSelfPermission(android.Manifest.permission.WRITE_SECURE_SETTINGS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            com.glasslauncher.tv.data.Bg.io("home-service") { serviceBack() }
+            return
+        }
         runCatching {
             val me = "$packageName/${HomeKeyService::class.java.name}"
             val cr = contentResolver
@@ -417,5 +425,25 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
                 }.onFailure { com.glasslauncher.tv.data.Glog.w("Home button service restart", it) }
             }, 8_000)
         }
+    }
+
+    /**
+     * The same where the service was turned on by hand, so Glassio never got that right: holding Home, the remote's own buttons and the alerts over apps were gone without a word (#154). On again
+     * through the TV's access, which gives the right too; where there is none, it is said, once a version.
+     */
+    private suspend fun serviceBack() {
+        val sp = getSharedPreferences("glass_home_key", MODE_PRIVATE); val sys = com.glasslauncher.tv.data.SystemSetup
+        if (!sp.getBoolean("keys", false) || sys.homeKeyOn(this)) return
+        if (com.glasslauncher.tv.data.LocalShell.worked(this) && sys.enableHomeKey(this)) { com.glasslauncher.tv.data.Glog.i("Home button service: it was off, on again through the TV's access"); return }
+        if (sp.getInt("told", 0) == BuildConfig.VERSION_CODE) return
+        // (Once the home screen itself has been there for a while: after an update the tour stands over it, and at the TV's start Glassio may run long before anybody looks.)
+        var there = 0
+        while (there < 3) { kotlinx.coroutines.delay(2_000); there = if (KeyHub.homeInFront && !com.glasslauncher.tv.ui.WhatsNew.open.value && !com.glasslauncher.tv.ui.ProfilesUi.open.value) there + 1 else 0 }
+        if (sys.homeKeyOn(this)) return
+        sp.edit().putInt("told", BuildConfig.VERSION_CODE).apply()
+        val tr = com.glasslauncher.tv.data.I18n
+        Notice.show(this, Notice.Card("Glassio", tr.tr("The Home button service is off"), tr.tr("Holding Home needs it. Turn it on again in Settings → System"), emptyList(), 15, {
+            requestSettings.intValue = com.glasslauncher.tv.ui.CATEGORY_ORDER.indexOf("System"); requestSettingsRev.intValue++
+        }), chime = false)
     }
 }

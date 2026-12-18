@@ -84,6 +84,7 @@ object ThemeCode {
         "shadeStrength", "shadeTint", "heroLayout", "comfyStyle", "comfyPos", "comfySynopsis", "heroCast", "heroCastPhotos", "heroServices",
         "fontFace", "textSize",
         "badgeStyle", "badgeCorners", "badgeSize", "badgeKinds", "posterInfo", "posterBadgeStyle", "posterBadgeSize", "posterKinds", "posterScores", "badgePlace",
+        "posterInk",
     )
     /** **Only ever added to at the end**, like [TABLE]: the text values a look usually has. */
     internal val WORDS = listOf(

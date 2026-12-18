@@ -109,6 +109,9 @@ object DevHooks {
         if (i.getBooleanExtra("widget_clear", false)) android.os.Handler(android.os.Looper.getMainLooper()).post { app.settings.let { st -> com.glasslauncher.tv.ui.Widgets.save(st, com.glasslauncher.tv.ui.Widgets.list(st).filterNot { it.id.startsWith("qa") }) } }
         if (i.getBooleanExtra("matches_goal", false)) com.glasslauncher.tv.data.Matches.fakeGoal()
         // ("title|line|sound": with a third part, the card plays that sound (Chime's kinds); "alarm" rings until OK.)
+        // (The weather read now, from the source in the settings; "fail:N": no network for it for N seconds first. Tag GlassWeather.)
+        i.getStringExtra("weather_now")?.let { w -> if (w.startsWith("fail:")) com.glasslauncher.tv.data.NetState.failUntil = System.currentTimeMillis() + (w.substringAfter(':').toLongOrNull() ?: 30) * 1000
+            app.weather.reload() }
         i.getStringExtra("notice_test")?.let { t -> val p = t.split('|')
             com.glasslauncher.tv.Notice.show(app, com.glasslauncher.tv.Notice.Card("Test", p[0], p.getOrElse(1) { "" }, emptyList(), 8, null, sound = p.getOrElse(2) { com.glasslauncher.tv.Chime.NOTIFY }), p.size > 2) }
     }

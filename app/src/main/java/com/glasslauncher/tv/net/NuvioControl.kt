@@ -99,6 +99,9 @@ object NuvioControl {
         return cond()
     }
 
+    /** Play / pause from the phones' notification or a Home Assistant command ([want] null: the other one). Blocking. */
+    fun play(app: GlassApp, want: Boolean?) = synchronized(busy) { setPlaying(app, want ?: !NuvioWatch.playing) }
+
     private fun setPlaying(app: GlassApp, want: Boolean): Boolean {
         repeat(4) {
             // Right after a seek Nuvio re-buffers, and while its seek bar shows (layers 1) Play/Pause is ignored

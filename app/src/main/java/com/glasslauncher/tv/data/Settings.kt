@@ -313,6 +313,18 @@ class Settings(private val ctx: Context) {
         val rest = list("likes").filterNot { it == key }
         putList("likes", if (on) (rest + key).takeLast(2000) else rest)
     }
+    /** Titles marked as watched by hand (a title's menu → Watched): their keys, newest last. No account is told. */
+    private val watchedSet = java.util.concurrent.atomic.AtomicReference<Pair<List<String>, Set<String>>?>(null)
+    /** The marked keys, parsed once per stored value (the same Set while nothing changed: the Library's posters read it). */
+    fun watchedKeys(): Set<String> {
+        val l = list("watched")
+        return (watchedSet.get()?.takeIf { it.first === l } ?: (l to l.toSet()).also { watchedSet.set(it) }).second
+    }
+    fun watched(key: String): Boolean = key in watchedKeys()
+    fun setWatched(key: String, on: Boolean) {
+        val rest = list("watched").filterNot { it == key }
+        putList("watched", if (on) (rest + key).takeLast(3000) else rest)
+    }
     /** max = original pictures (4K source, sharpest) | high = 1280 px pictures (faster, lighter) */
     var imageQuality: String get() = s("imageQuality", "max"); set(v) = putS("imageQuality", v)
     /** How many slides ahead are prepared (pictures, logos, glass). */
@@ -561,6 +573,8 @@ class Settings(private val ctx: Context) {
     var menuStyle: String get() = s("menuStyle", "water_still"); set(v) = putS("menuStyle", v)
     /** The + button next to Play (save to Library). */
     var heroPlus: Boolean get() = b("heroPlus", true); set(v) = putB("heroPlus", v)
+    /** The round three-dots button before Next in the carousel: the title's menu (the apps it opens in, sources, trailer, about). */
+    var heroMoreBtn: Boolean get() = b("heroMoreBtn", true); set(v) = putB("heroMoreBtn", v)
     /** The carousel buttons' plates: "dark" (the Apple TV app's) or "theme" (the icons' plate style). */
     var heroButtonLook: String get() = s("heroButtonLook", "dark"); set(v) = putS("heroButtonLook", v)
     var libraryTrakt: Boolean get() = b("libraryTrakt", true); set(v) = putB("libraryTrakt", v)
@@ -609,7 +623,11 @@ class Settings(private val ctx: Context) {
     var posterYear: Boolean get() = b("posterYear", false); set(v) = putB("posterYear", v)
     var posterGenre: Boolean get() = b("posterGenre", false); set(v) = putB("posterGenre", v)
     var posterBadgeStyle: String get() = s("posterBadgeStyle", "clear"); set(v) = putS("posterBadgeStyle", v)
+    /** The writing over a poster's bottom (the line, the scores' numbers): "white", or "grey" (softer and heavier, as the lines some add-ons draw into their posters). */
+    var posterInk: String get() = s("posterInk", "white"); set(v) = putS("posterInk", v)
     var posterBadgeSize: Int get() = i("posterBadgeSize", 80); set(v) = putI("posterBadgeSize", v.coerceIn(80, 150))
+    /** The tick on the Library's posters and cards of the titles marked watched. */
+    var posterWatched: Boolean get() = b("posterWatched", true); set(v) = putB("posterWatched", v)
     var heroServices: Boolean get() = b("heroServices", true); set(v) = putB("heroServices", v)
     // The Comfortable layout's own choices, in the order they stand on screen (as the wallpaper plugin he showed has them).
     /** What stands over the picture: "full" (logo, facts, synopsis, cast, services), "logo" (the logo alone), "backdrop" (nothing but the buttons). */
@@ -710,6 +728,9 @@ class Settings(private val ctx: Context) {
     var playJellyfin: Boolean get() = b("playJellyfin", true); set(v) = putB("playJellyfin", v)
     /** Continue Watching at the top of the Library: on, card shape (backdrop | poster), size, where it came from. */
     var libraryCw: Boolean get() = b("libraryCw", true); set(v) = putB("libraryCw", v)
+    /** The Library's tabs under its heading, and the one chosen last: "all", "movie", "series" or a list's own key ("cw", "saved", "nuvio", "trakt", "simkl", "jellyfin", "p:<service>"). */
+    var libraryTabs: Boolean get() = b("libraryTabs", true); set(v) = putB("libraryTabs", v)
+    var libraryTab: String get() = s("libraryTab", "all"); set(v) = putS("libraryTab", v)
     var libraryCwShape: String get() = s("libraryCwShape", "backdrop"); set(v) = putS("libraryCwShape", v)
     var libraryCwSize: Float get() = f("libraryCwSize", 1.0f); set(v) = putF("libraryCwSize", v.coerceIn(0.7f, 1.5f))
     /** Library posters: size (1 = fills the row), how many in a row, and the space between them (1 = normal). */
@@ -762,6 +783,8 @@ class Settings(private val ctx: Context) {
     var weatherMode: String get() = s("weatherMode", "off"); set(v) = putS("weatherMode", v)
     // "" = automatic: the city of the TV's own time zone (Asia/Baghdad → Baghdad). It was "Baghdad" for everyone
     // who never typed one (#37: a TV in Canada showed Baghdad's weather).
+    /** Where the weather is read from ([Weather.SOURCES]); one that doesn't answer hands over to the others. */
+    var weatherSource: String get() = s("weatherSource", "meteo"); set(v) = putS("weatherSource", v)
     var weatherCity: String get() = s("weatherCity", ""); set(v) = putS("weatherCity", v.trim())
     /** The city the weather is for: the one typed, else the time zone's. */
     val weatherPlace: String get() = weatherCity.ifBlank { zoneCity() }
@@ -1078,6 +1101,8 @@ class Settings(private val ctx: Context) {
     var keyMaps: List<String> get() = list("keyMaps"); set(v) = putList("keyMaps", v)
     /** "raw button id=package": the app the TV itself opens for a raw button ([RawKeys]), closed when it is pressed. */
     var rawLaunches: List<String> get() = list("rawLaunches"); set(v) = putList("rawLaunches", v)
+    /** A held volume button keeps changing the volume: its steps after the first are made by Glassio, the remote read through TV access ([RawKeys], #155). */
+    var volumeHold: Boolean get() = b("volumeHold", false); set(v) = putB("volumeHold", v)
     var doorbellChime: Boolean get() = b("doorbellChime", true); set(v) = putB("doorbellChime", v)
     /** Doorbell straight from Home Assistant (no automation): its link, a long-lived token, and the sensor to watch. */
     var haUrl: String get() = s("haUrl", ""); set(v) = putS("haUrl", v.trim().trimEnd('/'))
@@ -1102,6 +1127,8 @@ class Settings(private val ctx: Context) {
     var haAlertSpeak: Boolean get() = b("haAlertSpeak", false); set(v) = putB("haAlertSpeak", v)
     /** Home Assistant's event glassio_notify shows a card on this TV. */
     var haNotify: Boolean get() = b("haNotify", true); set(v) = putB("haNotify", v)
+    /** The picture such a card names ("image") on it too. */
+    var haPicture: Boolean get() = b("haPicture", true); set(v) = putB("haPicture", v)
     /** Home Assistant's event glassio_command runs one of the remote buttons' jobs on this TV. */
     var haCommands: Boolean get() = b("haCommands", false); set(v) = putB("haCommands", v)
     /** This TV is a device in Home Assistant (its Mobile App integration): sensors of what it shows and plays, and notify.mobile_app_<tv>. Turned on by linking with the QR code. */

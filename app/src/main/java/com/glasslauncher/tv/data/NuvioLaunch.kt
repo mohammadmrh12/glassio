@@ -21,18 +21,22 @@ object NuvioLaunch {
     const val ONE_PKG = "app.onetube.tv"
     /** Nuvio+IPTV (homelessbrian/NuvioPlusIPTV): a fork of Nuvio TV with live TV, its own package, the same nuvio:// links. */
     const val IPTV_PKG = "com.nuvio.livetv"
+    /** Nuviofy (jyan1992/nuviofy): Nuvio Legacy under another name and package, with Legacy's links under its own scheme (nuviofy://meta/…, nuviofy://play/…; its manifest and src/deeplink.c). */
+    const val NUVIOFY_PKG = "casa.nuviofy.tv"
+    private fun legacyKind(target: String) = target == "legacy" || target == "nuviofy"
+    private fun legacyScheme(target: String) = if (target == "nuviofy") "nuviofy" else "nuvio-legacy"
     const val STREMIO_PKG = "com.stremio.one"
     /** Stremio Origin (stremio-origin/androidtv): its own Stremio app; stremioorigin:///detail/… and stremioorigin://play/… (read in its source). */
     const val ORIGIN_PKG = "app.stremioorigin.tv"
 
     /** Setting value → package, in the "auto" priority order. */
     val TARGETS = linkedMapOf(
-        "legacy" to LEGACY_PKG, "official" to OFFICIAL_PKG, "arc" to ARC_PKG, "reshaped" to RESHAPED_PKG, "one" to ONE_PKG, "iptv" to IPTV_PKG, "stremio" to STREMIO_PKG,
+        "legacy" to LEGACY_PKG, "official" to OFFICIAL_PKG, "arc" to ARC_PKG, "reshaped" to RESHAPED_PKG, "one" to ONE_PKG, "iptv" to IPTV_PKG, "nuviofy" to NUVIOFY_PKG, "stremio" to STREMIO_PKG,
         "origin" to ORIGIN_PKG,
     )
     val NAMES = mapOf(
         "auto" to "Auto", "legacy" to "Nuvio Legacy", "official" to "Nuvio (official)",
-        "arc" to "Nuvio Arc", "reshaped" to "Nuvio Re-Shaped", "one" to "Nuvio One", "iptv" to "Nuvio+IPTV", "stremio" to "Stremio",
+        "arc" to "Nuvio Arc", "reshaped" to "Nuvio Re-Shaped", "one" to "Nuvio One", "iptv" to "Nuvio+IPTV", "nuviofy" to "Nuviofy", "stremio" to "Stremio",
         "origin" to "Stremio Origin", "fork" to "Nuvio",
     )
 
@@ -108,7 +112,7 @@ object NuvioLaunch {
     private fun numbered(ctx: Context, target: String, type: String, id: String, go: () -> Boolean): Boolean {
         legacyOpen?.cancel()
         val no = id.trim()
-        if (target != "legacy" || type.equals("movie", true) || !no.startsWith("tt") || tmdbNo.containsKey(no) || !installed(ctx, LEGACY_PKG)) return go()
+        if (!legacyKind(target) || type.equals("movie", true) || !no.startsWith("tt") || tmdbNo.containsKey(no) || !installed(ctx, pkgOf(ctx, target))) return go()
         val app = ctx.applicationContext as com.glasslauncher.tv.GlassApp
         val known = kotlinx.coroutines.CompletableDeferred<Unit>()
         Bg.io("tmdb-number") {
@@ -130,12 +134,12 @@ object NuvioLaunch {
 
     private var legacyPlay: kotlinx.coroutines.Job? = null
     /** [video]: "tt…:2:4", the episode in progress ([Search.videoId]); without one the app plays the series' next by its own account. It takes no season 0. */
-    internal fun legacyLink(type: String, id: String, video: String?): String =
-        "nuvio-legacy://play/$type/$id" + video?.split(':')?.takeIf { v -> v.size == 3 && v.drop(1).all { (it.toIntOrNull() ?: 0) > 0 } }?.let { "/${it[1]}/${it[2]}" }.orEmpty()
+    internal fun legacyLink(type: String, id: String, video: String?, scheme: String = "nuvio-legacy"): String =
+        "$scheme://play/$type/$id" + video?.split(':')?.takeIf { v -> v.size == 3 && v.drop(1).all { (it.toIntOrNull() ?: 0) > 0 } }?.let { "/${it[1]}/${it[2]}" }.orEmpty()
     /** How long a process has run, in seconds, from ps ("17:26", "02:01:09", "3-04:05:06"); 0: not told. */
     internal fun age(etime: String): Int = etime.trim().split('-', ':').map { it.toIntOrNull() ?: return 0 }.let { l -> l.zip(listOf(86_400, 3600, 60, 1).takeLast(l.size)).sumOf { (n, s) -> n * s } }
     /** Was Nuvio Legacy running before the link it was just given? Blocking, through the TV's access; null: not known. */
-    private fun legacyRan(ctx: Context): Boolean? = if (!LocalShell.worked(ctx)) null else LocalShell.run(ctx, "ps -o ETIME= -p $(pidof $LEGACY_PKG)").getOrNull()?.let { age(it) > 5 }
+    private fun legacyRan(ctx: Context, pkg: String): Boolean? = if (!LocalShell.worked(ctx)) null else LocalShell.run(ctx, "ps -o ETIME= -p $(pidof $pkg)").getOrNull()?.let { age(it) > 5 }
     /** Android 10 and later refuse a start from behind another app without one of these. */
     internal fun startsFromBehind(ctx: Context) = android.os.Build.VERSION.SDK_INT < 29 || com.glasslauncher.tv.HomeKeyService.instance != null || android.provider.Settings.canDrawOverlays(ctx)
 
@@ -163,16 +167,16 @@ object NuvioLaunch {
         val pkg = pkgOf(ctx, target)
         val i = when {
             target == "origin" -> Search.startId(item)?.let { originLink(item, it) }
-            target == "legacy" -> {
-                fun play(by: String) = Intent(Intent.ACTION_VIEW, Uri.parse(legacyLink(t, by, Search.videoId(item)))).setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            legacyKind(target) -> {
+                fun play(by: String) = Intent(Intent.ACTION_VIEW, Uri.parse(legacyLink(t, by, Search.videoId(item), legacyScheme(target)))).setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 val no = legacyId(t, id, tmdbNo[id] ?: 0)
                 legacyPlay?.cancel()
-                if (!startsFromBehind(ctx)) play(no).also { NuvioWatch.opened(t, id) }
+                if (!startsFromBehind(ctx)) play(no).also { if (target == "legacy") NuvioWatch.opened(t, id) }
                 else {
                     val app = ctx.applicationContext
                     legacyPlay = Bg.io("legacy-play") {
                         val ran = kotlinx.coroutines.CompletableDeferred<Boolean?>()
-                        if (no != id) Bg.io("legacy-ran") { ran.complete(legacyRan(app)) } else ran.complete(null)
+                        if (no != id) Bg.io("legacy-ran") { ran.complete(legacyRan(app, pkg)) } else ran.complete(null)
                         kotlinx.coroutines.delay(600)
                         val by = if (no != id && kotlinx.coroutines.withTimeoutOrNull(900) { ran.await() } == true) id else no
                         // (Home pressed meanwhile: it doesn't come back over it.)
@@ -239,9 +243,9 @@ object NuvioLaunch {
         } else if (target == "stremio") {
             // Stremio's own link: stremio:///detail/movie/tt0111161 (its page for the title, with your add-ons' streams).
             Uri.parse("stremio:///detail/$t/${id.trim()}/${if (t == "movie") id.trim() else ""}".trimEnd('/'))
-        } else if (target == "legacy") {
+        } else if (legacyKind(target)) {
             // (As it is, not encoded: the app doesn't decode the colon of "tmdb:1396".)
-            Uri.parse("nuvio-legacy://meta/$t/${legacyId(t, id.trim(), tmdbNo[id.trim()] ?: 0)}")
+            Uri.parse("${legacyScheme(target)}://meta/$t/${legacyId(t, id.trim(), tmdbNo[id.trim()] ?: 0)}")
         } else {
             // Official Nuvio TV, Nuvio Arc, Re-Shaped, Nuvio One and Nuvio+IPTV all read nuvio://meta?type=…&id=…
             Uri.Builder().scheme("nuvio").authority("meta")
@@ -254,7 +258,7 @@ object NuvioLaunch {
     @Volatile var cwSource: (String) -> String? = { null }
 
     /** The Nuvio apps, which all go with the Nuvio account: a fork without a name here last, it may only take the same links. */
-    private val NUVIO = listOf("official", "arc", "reshaped", "one", "iptv", "legacy", "fork")
+    private val NUVIO = listOf("official", "arc", "reshaped", "one", "iptv", "legacy", "nuviofy", "fork")
     /** The account says a title was watched in one of them, not in which: the one chosen when it is one, else the first that is [here]. */
     internal fun nuvioApp(chosen: String, here: (String) -> Boolean): String? = (listOf(chosen) + NUVIO).firstOrNull { it in NUVIO && here(it) }
 

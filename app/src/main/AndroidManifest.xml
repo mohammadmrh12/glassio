@@ -73,6 +73,7 @@
         <package android:name="com.nuvioreshaped.tv"/>
         <package android:name="app.onetube.tv"/>
         <package android:name="com.nuvio.livetv"/>
+        <package android:name="casa.nuviofy.tv"/>
         <package android:name="com.stremio.one"/>
         <package android:name="app.stremioorigin.tv"/>
         <package android:name="org.jellyfin.androidtv"/>

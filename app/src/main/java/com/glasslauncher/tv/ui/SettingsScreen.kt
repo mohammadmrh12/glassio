@@ -110,7 +110,7 @@ private fun norm(t: String) = t.trim().removePrefix("→").trim().trimStart('·'
  * A new version's list replaces the last one's.
  */
 private val NEW_IN = mapOf(
-    "6.3.0" to listOf("Screensaver photos", "Copy add-ons", "Details on posters", "Details of the selected title", "Internet speed") + (if (com.glasslauncher.tv.data.Store.PLAY) listOf("Play starts it at once") else listOf("Play and sources", "Link Stremio Origin", "Source badges")),
+    "6.3.0" to listOf("Screensaver photos", "Copy add-ons", "Details on posters", "Details of the selected title", "Internet speed", "  · Their pictures", "  · More button", "Watched mark", "Writing", "Tabs", "Events for automations", "Holding volume keeps changing it", "  · Source") + (if (com.glasslauncher.tv.data.Store.PLAY) listOf("Play starts it at once") else listOf("Play and sources", "Link Stremio Origin", "Source badges")),
     "6.2.0" to listOf("Font", "Your font", "Text size", "Get apps", "  · Sign a Nuvio app in", "  · Sign a Stremio app in",
         "  · When each one alerts", "Alert volume", "Quiet hours", "Read alerts aloud"),
     "6.1.0" to listOf("Network folders", "Buttons over the background", "  · Settings button", "  · Next arrow", "  · The plugin's settings button", "  · The next picture arrow"),
@@ -1152,10 +1152,12 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 add(Note("Library look"))
                 add(Toggle("Ask before removing", "Hold OK on a title asks \"Remove?\" first", { st.libraryConfirm }, { st.libraryConfirm = it }))
                 add(Toggle("Titles under posters", "In the Library", { st.libraryTitles }, { st.libraryTitles = it }))
+                add(Toggle("Tabs", "Under the Library's heading: All, Movies, Series and one for each of your lists · ◀ ▶ choose, and the one chosen is remembered", { st.libraryTabs }, { st.libraryTabs = it }))
                 add(pageRow("Details on posters", "Over each poster's picture: badges (4K, Dolby Vision), the year, the genre, the rating or the critics' scores, each on or off by itself",
                     more(when (st.posterInfo) { "line" -> "Genre, year and rating"; "scores" -> "Critics' scores"; else -> "Off" }), sp = SubPage("Details on posters") { buildList {
                         add(Adjust("Layout", "Genre, year and rating: one line at the poster's bottom. Critics' scores: each service's score side by side, with the year at the top",
                             { when (st.posterInfo) { "line" -> "Genre, year and rating"; "scores" -> "Critics' scores"; else -> "Off" } }, { st.posterInfo = cycle(listOf("off", "line", "scores"), st.posterInfo, it) }))
+                        add(Toggle("Watched mark", "A tick on the posters and cards of the titles you marked as watched: hold OK on a title → Watched. It shows with the details off too", { st.posterWatched }, { st.posterWatched = it }))
                         if (st.posterInfo != "off") {
                             add(Act("Badge look", BADGE_LOOK, badgeLookName(st.posterBadgeStyle)) { dialog = badgeLooks(app, { st.posterBadgeStyle }, false, { dialog = it }) { st.posterBadgeStyle = it } })
                             if (hasCorners(st.posterBadgeStyle)) add(Adjust("Badge corners", "", { com.glasslauncher.tv.data.I18n.tr(BADGE_CORNERS[st.badgeCorners] ?: "Rounded") }, { st.badgeCorners = cycle(BADGE_CORNERS.keys.toList(), st.badgeCorners, it) }))
@@ -1168,6 +1170,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                 add(Note("Scores at the bottom: the first three of these that a title has"))
                                 SCORES.forEach { (k, name) -> add(Toggle(name, "", { k in st.posterScores }, { on -> st.posterScores = SCORES.keys.filter { if (it == k) on else it in st.posterScores }.toSet() })) }
                             }
+                            add(Adjust("Writing", "The line's and the scores' colour. Grey: softer and heavier letters, as the lines some add-ons draw into their posters", { if (st.posterInk == "grey") "Grey" else "White" }, { st.posterInk = cycle(listOf("white", "grey"), st.posterInk, it) }))
                             if (!com.glasslauncher.tv.data.Store.PLAY) {
                                 add(Note("Badges at the top right. Your add-ons are asked about the titles on screen, once every two days"))
                                 BADGE_KINDS.forEach { (k, name) -> add(Toggle(name, "", { k in st.posterKinds }, { on -> st.posterKinds = BADGE_KINDS.keys.filter { if (it == k) on else it in st.posterKinds }.toSet() })) }
@@ -1329,6 +1332,8 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 add(Adjust("  · Button look", "Dark: as in the Apple TV app · Follow the theme: the plates of your theme (glass, Black AMOLED, Black on white), the selected one as Selected icon plate says",
                     { if (st.heroButtonLook == "theme") "Follow the theme" else "Dark" }, { st.heroButtonLook = if (st.heroButtonLook == "theme") "dark" else "theme" }))
                 add(Toggle("  · + button", "Between Play and Next: saves the title to your Library", { st.heroPlus }, { st.heroPlus = it }))
+                // (Only where the carousel has its row of buttons.)
+                if (!compact || st.heroButtons == "apple") add(Toggle("  · More button", "Three dots before Next: the apps the title opens in, and more about it", { st.heroMoreBtn }, { st.heroMoreBtn = it }))
 
                 add(Note("Dots"))
                 add(Adjust("Dots style", "", {
@@ -1651,6 +1656,9 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     dialog = TextEntry("Weather city", st.weatherCity, "Empty: automatic (" + com.glasslauncher.tv.data.zoneCity().ifBlank { "your city" } + ")") { st.weatherCity = it; app.weather.reload() }
                 })
                 if (st.weatherMode != "off" || st.menuWeather) add(Toggle("  · Fahrenheit", "", { st.weatherF }, { st.weatherF = it }))
+                add(Adjust("  · Source", "Where the weather is read from, none needs a key. One that doesn't answer hands over to the others by itself",
+                    { com.glasslauncher.tv.data.Weather.SOURCES.firstOrNull { it.first == st.weatherSource }?.second ?: "Open-Meteo" },
+                    { st.weatherSource = cycle(com.glasslauncher.tv.data.Weather.SOURCES.map { it.first }, st.weatherSource, it); app.weather.reload() }))
 
                 // ── The Apple TV-style menu at the settings button.
                 add(Note("Menu"))
@@ -2877,6 +2885,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                             }
                             add(Toggle("Cards from Home Assistant", "An automation fires the event glassio_notify with a title and a message (seconds, camera and tv are optional; sound: doorbell, door, motion, arrive, alarm, notify or none): the card shows over any app",
                                 { st.haNotify }, { st.haNotify = it; net.restart(); net.start(app) }))
+                            if (st.haNotify) add(Toggle("  · Their pictures", "The picture a notification names (image: what the doorbell saw) above its words", { st.haPicture }, { st.haPicture = it }))
                             add(Note("Every alert's sound"))
                             add(Adjust("Alert volume", "Every alert's sound: Home Assistant's, the doorbell's, matches and prayer times", { "${st.haAlertVolume}%" }, { st.haAlertVolume = st.haAlertVolume + it * 10; com.glasslauncher.tv.Chime.sample(app) }))
                             add(Act("Quiet hours", "No sound then (the card still shows); smoke, gas, a leak and alarms still sound",
@@ -2910,7 +2919,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                 com.glasslauncher.tv.net.TvRemote.newCode(app); toast(ctx, "The remote has a new code") })
                         }
                     }))
-                    add(pageRow("What plays, on your phone", "A live notification on your phone with the title, its progress and buttons", more(if (st.haLive) 6 else 1), sp = SubPage("What plays, on your phone") {
+                    add(pageRow("What plays, on your phone", "A live notification on your phone with the title, its progress and buttons, and events for your automations", more(if (st.haLive) 7 else 2), sp = SubPage("What plays, on your phone") {
                         buildList {
                             val set = net.ready(app)
                             add(Toggle("What plays, on your phone", "A live notification on your phone (Home Assistant's app) with the title, its progress and Play / Pause, Next and TV off. Live Activities on iPhone and Live Updates on Android need Home Assistant 2026.7 or newer",
@@ -2939,19 +2948,28 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                                 add(Adjust("  · For", "Songs, films, episodes and videos; or whatever any app reports as playing", { if (st.haLiveWhat == "all") "Everything that plays" else "Songs and videos" },
                                     { st.haLiveWhat = if (st.haLiveWhat == "all") "media" else "all" }))
                             }
+                            // (What was the group "Tell Home Assistant" on the section's page: the same kind of job, his ask.)
+                            add(Note("Automations"))
+                            add(pageRow("Events for automations", "A webhook when a title opens from Glassio, and Nuvio Legacy's playback as an event, for your Home Assistant automations",
+                                more(if (st.nuvioPush || (st.haOnLaunch && st.haWebhook.startsWith("http"))) "On" else "Off"), sp = SubPage("Events for automations") {
+                                tvRev.intValue
+                                buildList {
+                                    add(Act("Home Assistant webhook", "Full webhook URL from your Home Assistant", if (st.haWebhook.isBlank()) "Not set" else "Set",
+                                        ok = if (st.haWebhook.startsWith("http")) true else null) {
+                                        dialog = TextEntry("Home Assistant webhook", st.haWebhook, "http://homeassistant.local:8123/api/webhook/…") { st.haWebhook = it; tvRev.intValue++ }
+                                    })
+                                    if (st.haWebhook.startsWith("http")) {
+                                        add(Toggle("  · Tell it when a title opens", "Sends title, type and id as JSON", { st.haOnLaunch }, { st.haOnLaunch = it }))
+                                        add(Act("  · Send a test event", "") { io { NuvioLaunch.testWebhook(st, app.http) } })
+                                    }
+                                    add(Toggle("Send Nuvio playback", if (st.haUrl.isBlank() || st.haToken.isBlank()) "Needs Home Assistant linked first (Link Home Assistant)"
+                                        else "Nuvio Legacy's title, play / pause and position, as it happens (event glassio_nuvio): Home Assistant no longer needs to ask the TV over ADB",
+                                        { st.nuvioPush }, { on -> st.nuvioPush = on; if (on) com.glasslauncher.tv.data.NuvioWatch.start(ctx) }))
+                                }
+                            }))
                         }
                     }))
                 }
-                add(Note("Tell Home Assistant"))
-                add(Act("Home Assistant webhook", "Full webhook URL from your Home Assistant", if (st.haWebhook.isBlank()) "Not set" else "Set",
-                    ok = if (st.haWebhook.startsWith("http")) true else null) {
-                    dialog = TextEntry("Home Assistant webhook", st.haWebhook, "http://homeassistant.local:8123/api/webhook/…") { st.haWebhook = it }
-                })
-                add(Toggle("  · Tell it when a title opens", "Sends title, type and id as JSON", { st.haOnLaunch }, { st.haOnLaunch = it }))
-                add(Toggle("  · Send Nuvio playback", if (st.haUrl.isBlank() || st.haToken.isBlank()) "Needs Home Assistant linked first (Link Home Assistant)"
-                    else "Nuvio Legacy's title, play / pause and position, as it happens (event glassio_nuvio): Home Assistant no longer needs to ask the TV over ADB",
-                    { st.nuvioPush }, { on -> st.nuvioPush = on; if (on) com.glasslauncher.tv.data.NuvioWatch.start(ctx) else com.glasslauncher.tv.data.NuvioWatch.stop() }))
-                add(Act("  · Send a test event", "") { io { NuvioLaunch.testWebhook(st, app.http) } })
             }
         },
         Category("System") {
@@ -3136,12 +3154,15 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 }))
 
                 add(Note("Home button & recent apps"))
-                add(Act("Hold Home", "What holding the Home button does, in any app", when (st.homeLong) {
+                add(Act("Hold Home", if (homeKeyOn) "What holding the Home button does, in any app" else "It needs the Home button service, which is off now: turn it on above", when (st.homeLong) {
                     "recents" -> "Recent apps"; "camera" -> "Corner camera"; "library" -> "The Library"; "menu" -> "The menu"; else -> "Nothing" }) {
                     dialog = ThumbDialog("Hold Home", listOf("recents" to ("Recent apps" to "The open apps, like the Apple TV app switcher"),
                         "camera" to ("Corner camera" to "A live camera in the corner, over any app"), "library" to ("The Library" to ""),
                         "menu" to ("The menu" to ""), "off" to ("Nothing" to "")).map { (k, v) -> ThumbItem(v.first, v.second, null, checked = st.homeLong == k) { st.homeLong = k; tvRev.intValue++ } })
                 })
+                if (homeKeyOn) add(Toggle("Holding volume keeps changing it", "Some TVs change the volume by one step however long the button is held while the Home button service is on. On: Glassio reads the remote through TV access (ADB) and makes the other steps",
+                    { st.volumeHold }, { on -> st.volumeHold = on; com.glasslauncher.tv.data.RawKeys.wake()
+                        if (on && !com.glasslauncher.tv.data.LocalShell.worked(ctx)) toast(ctx, "Allow TV access (ADB) first: Glassio settings → System") }))
                 add(Toggle("Recent apps use TV access (ADB)", "On: the exact open apps, while USB debugging is on. Off, or with USB debugging off: the apps used lately, no ADB needed",
                     { st.recentsAdb }, { st.recentsAdb = it }))
                 add(Act("  · Usage access for Recent apps", "Optional: also lists apps opened before Glassio started",

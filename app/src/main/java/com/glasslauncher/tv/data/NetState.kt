@@ -42,11 +42,12 @@ object NetState {
         val cm = ctx.getSystemService(ConnectivityManager::class.java) ?: return
         runCatching {
             cm.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
-                @Volatile var up = true
+                // (A TV that started before its network was up: the first working network counts as "back" too.)
+                @Volatile var up = runCatching { cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true }.getOrDefault(true)
                 override fun onLost(network: Network) { up = false }
                 override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
                     val ok = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
-                    if (ok && !up) { up = true; if (failedSince != 0L) bump("the network is back") }
+                    if (ok && !up) { up = true; if (failedSince != 0L) bump("the network is back"); runCatching { (ctx.applicationContext as? com.glasslauncher.tv.GlassApp)?.weather?.wake() } }
                     else if (!ok) up = false
                 }
             })

@@ -96,7 +96,7 @@ object Profiles {
         // Cameras, the doorbell, Home Assistant
         "cameras", "cornerCamera", "cameraCycleSec", "cameraScale", "cameraCornerSec", "multiCams", "multiScale", "multiLayout", "cameraMenuFull", "cameraSoundFollows", "multiSec", "saverMultiCam",
         // The remote
-        "keyMaps", "rawLaunches", "homeLong", "multiKey", "cornerKey",
+        "keyMaps", "rawLaunches", "homeLong", "multiKey", "cornerKey", "volumeHold",
         // Inputs
         "inputsIcon", "inputsHidden", "inputsOrder", "inputPlayer",
         // Nuvio's link to this TV, and what opens a title
@@ -129,7 +129,7 @@ object Profiles {
     /** Which likes an account already has: the home profile's accounts, not a new one's. */
     private val LIKES_SENT = setOf("likeSent_trakt", "likeSent_simkl")
     // (The accounts' sync too: it joins this person's own accounts for good, so each one turns it on.)
-    private val NOT_COPIED = setOf("likes", "hiddenTitles", "artPicks", "settingsIcon", "musicLastPkg", "syncAll", "cwApps", "cwAppsGone") + ACCOUNT_SWITCHES + LIKES_SENT
+    private val NOT_COPIED = setOf("likes", "watched", "hiddenTitles", "artPicks", "settingsIcon", "musicLastPkg", "syncAll", "cwApps", "cwAppsGone") + ACCOUNT_SWITCHES + LIKES_SENT
     private val OFF_AT_FIRST = setOf("cwJellyfin", "libraryJellyfin")
 
     /** What a new profile's settings start with, from the home profile's [all] (kept apart for tests). */

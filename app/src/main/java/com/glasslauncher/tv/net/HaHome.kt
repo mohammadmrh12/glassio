@@ -7,6 +7,7 @@ import com.glasslauncher.tv.data.Bg
 import com.glasslauncher.tv.data.Glog
 import com.glasslauncher.tv.data.I18n
 import com.glasslauncher.tv.ui.deviceWord
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -771,7 +772,30 @@ object HaHome {
     private fun forMe(app: GlassApp, d: JSONObject): Boolean = d.optString("tv").let { it.isBlank() || it.equals(tvName(app), true) || (slug(it).isNotEmpty() && slug(it) == slug(tvName(app))) }
     fun slug(s: String) = s.lowercase().replace(Regex("[^a-z0-9]+"), "_").trim('_')
 
-    /** Event `glassio_notify` {title, message, seconds, camera, tv}: a card over whatever is on screen; with a camera, the pop-up. */
+    /** [card]'s words with the picture [d] names ("image"), once it is here; alone when it names none, or when it doesn't come (#153). */
+    fun show(app: GlassApp, d: JSONObject, chime: Boolean, card: (android.graphics.Bitmap?) -> com.glasslauncher.tv.Notice.Card) {
+        val at = if (app.settings.haPicture) d.optString("image").trim() else ""
+        if (at.isBlank()) com.glasslauncher.tv.Notice.show(app, card(null), chime)
+        else Bg.io("glass-ha-image") { com.glasslauncher.tv.Notice.show(app, card(runCatching { picture(app, at) }.onFailure { Glog.w("Home Assistant: a notification's picture (${if (it is IllegalStateException) it.message else it.javaClass.simpleName})") }.getOrNull()), chime) }
+    }
+
+    /** The picture at [at] ([haImage]), small enough for a card. Blocking, five seconds at most. */
+    private fun picture(app: GlassApp, at: String): android.graphics.Bitmap? {
+        val (to, own) = haImage(url(app), at) ?: error("not an address")
+        // (A redirect to another place goes on without the token: OkHttp takes it off.)
+        val req = Request.Builder().url(to).apply { if (own) header("Authorization", "Bearer ${token(app)}") }.build()
+        val b = http.newBuilder().callTimeout(5, TimeUnit.SECONDS).build().newCall(req).execute().use { r ->
+            check(r.isSuccessful) { "HTTP ${r.code}" }
+            (r.body ?: error("empty")).source().let { s -> check(!s.request(12L shl 20)) { "too large" }; s.readByteArray() }
+        }
+        val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        android.graphics.BitmapFactory.decodeByteArray(b, 0, b.size, o)
+        check(o.outWidth > 0) { "not a picture" }
+        var k = 1; while (maxOf(o.outWidth, o.outHeight) / (k * 2) >= 700) k *= 2
+        return android.graphics.BitmapFactory.decodeByteArray(b, 0, b.size, android.graphics.BitmapFactory.Options().apply { inSampleSize = k })
+    }
+
+    /** Event `glassio_notify` {title, message, seconds, image, camera, tv}: a card over whatever is on screen; with a camera, the pop-up. */
     private fun notify(app: GlassApp, d: JSONObject) {
         if (!forMe(app, d)) return
         if (d.optString("camera").isNotBlank() || d.optString("video_url").isNotBlank()) {
@@ -783,8 +807,8 @@ object HaHome {
         if (title.isBlank() && msg.isBlank()) return
         Glog.i("Home Assistant: a card to show")
         val (sound, chime) = soundAsked(app, d)
-        com.glasslauncher.tv.Notice.show(app, com.glasslauncher.tv.Notice.Card("Home Assistant", title.ifBlank { msg }, if (title.isBlank()) "" else msg, emptyList(),
-            d.optInt("seconds", 0).takeIf { it in 3..120 } ?: app.settings.haAlertSec, null, sound = sound), chime)
+        show(app, d, chime) { p -> com.glasslauncher.tv.Notice.Card("Home Assistant", title.ifBlank { msg }, if (title.isBlank()) "" else msg, emptyList(),
+            d.optInt("seconds", 0).takeIf { it in 3..120 } ?: app.settings.haAlertSec, null, sound = sound, photo = p) }
     }
 
     /** The jobs Home Assistant may ask for: the remote buttons' own, never a key press or a shell command. */
@@ -806,4 +830,14 @@ object HaHome {
             else -> main.post { com.glasslauncher.tv.data.RemoteMap.run(app, com.glasslauncher.tv.data.RemoteMap.Map(0, job, label)) }
         }
     }
+}
+
+/**
+ * Where a notification's picture is: a path of Home Assistant's ("/api/image_proxy/…", "/local/…") or a whole address, as its own phone app takes it; and whether that is Home Assistant
+ * itself at [base], the only place its token goes to.
+ */
+internal fun haImage(base: String, at: String): Pair<okhttp3.HttpUrl, Boolean>? {
+    val home = base.toHttpUrlOrNull()
+    val to = (if (at.startsWith("/")) base.trimEnd('/') + at else at).toHttpUrlOrNull() ?: return null
+    return to to (home != null && to.scheme == home.scheme && to.host == home.host && to.port == home.port)
 }

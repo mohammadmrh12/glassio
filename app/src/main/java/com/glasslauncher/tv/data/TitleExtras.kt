@@ -48,18 +48,30 @@ object TitleExtras {
     }
 
     /** What a poster of the Library says of its title, as far as it is known. [scores]: whose ("imdb", "rt", "mc", "trakt", "tmdb") is how much; "" where there is none. */
-    class Card(val year: String, val genre: String, val scores: Map<String, String>)
+    class Card(val year: String, val genre: String, val scores: Map<String, String>,
+        /** Its genre is TMDB's, or TMDB can't be asked: one that isn't is asked for again the next time its poster shows. */
+        val sure: Boolean = false)
     private val cards = androidx.compose.runtime.mutableStateMapOf<String, Card>()
     fun cardOf(item: HeroItem): Card? = cards[item.type + "|" + item.id]
     /** Blocking. The year, genre and IMDb's score (Cinemeta), then the scores of [whose] in their order, until [enough] of them are there. */
-    fun loadCard(app: GlassApp, item: HeroItem, whose: List<String>, enough: Int) {
+    /** With [genre], the one genre is TMDB's first where the person has a token: TMDB lists them by weight, IMDb (Cinemeta's) by the alphabet. */
+    fun loadCard(app: GlassApp, item: HeroItem, whose: List<String>, enough: Int, genre: Boolean = false) {
         val key = item.type + "|" + item.id
         val tt = item.id.takeIf { it.startsWith("tt") } ?: return
         val isTv = item.type.equals("series", true) || item.type.equals("tv", true)
-        var c = cards[key] ?: app.http.json("https://v3-cinemeta.strem.io/meta/${if (isTv) "series" else "movie"}/$tt.json", 3 * 24L * 3600_000).optJSONObject("meta").let { m ->
+        val had = cards[key]
+        var c: Card = if (had != null && (!genre || had.sure)) had else {
+            val m = app.http.json("https://v3-cinemeta.strem.io/meta/${if (isTv) "series" else "movie"}/$tt.json", 3 * 24L * 3600_000).optJSONObject("meta")
             // (IMDb's score is the GitHub build's only, see comfyImdb.)
             val imdb = if (Store.PLAY) "" else m?.optString("imdbRating")?.takeIf { it.toFloatOrNull() != null }.orEmpty()
-            Card(m?.optString("releaseInfo").orEmpty().take(4), m?.optJSONArray("genres")?.optString(0).orEmpty(), mapOf("imdb" to imdb)) }.also { cards[key] = it }
+            val listed = m?.optJSONArray("genres")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty()
+            // (TMDB is asked before the card is first written: a poster doesn't say one genre and then turn into another.)
+            val token = app.settings.tmdbToken.isNotBlank()
+            val tmdb = if (genre && token) load(app, item)?.genres?.firstOrNull { it.isNotBlank() } else null
+            val next = Card(m?.optString("releaseInfo").orEmpty().take(4), tmdb ?: mainGenre(listed), had?.scores ?: mapOf("imdb" to imdb), tmdb != null || !token)
+            if (had == null || had.genre != next.genre || had.sure != next.sure) cards[key] = next
+            next
+        }
         for (w in whose) {
             if (whose.count { !c.scores[it].isNullOrBlank() } >= enough) break
             if (w in c.scores) continue
@@ -68,7 +80,7 @@ object TitleExtras {
                 "rt", "mc" -> critics(app.http, tt)
                 else -> (if (w == "trakt") loadScores(app, item, false, true)?.trakt else load(app, item)?.score)?.takeIf { it.isNotBlank() }?.let { mapOf(w to it) }
             } }.onFailure { Glog.w("Critics' scores", it) }.getOrNull() ?: continue
-            c = Card(c.year, c.genre, c.scores + got); cards[key] = c
+            c = Card(c.year, c.genre, c.scores + got, c.sure); cards[key] = c
         }
     }
 
@@ -99,6 +111,16 @@ object TitleExtras {
     /** The service behind one of its plans (Standard with Ads, Essential, Premium Plus …): its name without the plan's. */
     internal fun serviceOf(name: String): String = name.replace(Regex("(?i)\\s*\\b(free with ads|with ads?|ads?[- ]supported|with showtime)\\b"), "")
         .replace(Regex("(?i)(\\s+(standard|basic|premium|essential|kids)(\\s+plus)?)+$"), "").replace("Amazon ", "").trim().lowercase()
+
+    /** The genres from the most telling to the most general: for a list that came by the alphabet (IMDb's, through Cinemeta), where the first says little ("Action" of Action, Horror, Mystery). */
+    private val TELLING = listOf("Horror", "Science Fiction", "Sci-Fi", "Sci-Fi & Fantasy", "Fantasy", "Animation", "Documentary", "Western", "War", "War & Politics", "Musical", "Music", "Mystery", "Romance", "Thriller",
+        "Crime", "Biography", "History", "Sport", "Family", "Kids", "Reality", "Talk", "News", "Soap", "Comedy", "Adventure", "Action & Adventure", "Action", "Drama", "TV Movie")
+    /** The one genre to say of a title. A list in an order of its own (TMDB's, by weight) keeps its first; one in the alphabet's order (IMDb puts Animation before it) gives its most telling. */
+    internal fun mainGenre(genres: List<String>): String {
+        val l = genres.map { it.trim() }.filter { it.isNotBlank() }
+        val byAlphabet = l.size > 1 && l.drop(if (l[0] == "Animation") 1 else 0).let { it == it.sortedBy(String::lowercase) }
+        return if (!byAlphabet) l.firstOrNull().orEmpty() else l.minByOrNull { g -> TELLING.indexOf(g).let { if (it < 0) TELLING.size else it } }.orEmpty()
+    }
 
     private fun keyOf(item: HeroItem) = item.type + "|" + item.id + "|" + region
     fun of(item: HeroItem): Extra? = kept[keyOf(item)]

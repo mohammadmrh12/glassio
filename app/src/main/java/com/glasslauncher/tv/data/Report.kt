@@ -67,7 +67,7 @@ object Report {
     // ---- What goes in ----
 
     /** The settings that say how Glassio is set up (looks, modes, sizes): names and plain values, never text a person typed. */
-    private val SETTINGS = listOf("theme", "dockStyle", "dockPos", "dockTiles", "skinColor", "skinPlain", "focusLook", "tileStyle", "dockColumns", "bgMode", "bgClockStyle", "saverMode", "libraryCw", "bgContinue", "islandStyle", "islandPausedSec", "musicIsland", "islandHome",
+    private val SETTINGS = listOf("theme", "dockStyle", "dockPos", "dockTiles", "skinColor", "skinPlain", "focusLook", "tileStyle", "dockColumns", "bgMode", "bgClockStyle", "saverMode", "libraryCw", "libraryTabs", "libraryTab", "bgContinue", "islandStyle", "islandPausedSec", "musicIsland", "islandHome",
         "menuStyle", "menuMode", "settingsIcon", "slideAnim", "heroAutoplay", "transitionMs", "perfMode", "memTier", "glassRes", "imageQuality",
         "pageScale", "prefetchDepth", "refraction", "libraryColumns", "libraryPlatforms", "playInApp", "continueMode", "updateChannel",
         "nuvioTarget", "interceptHome", "descLang", "bgVideos", "saverInHome", "searchOn", "saverQuality", "hevcFailed", "photoSource", "saverPhotoSource", "lyricsOn", "lyricsSaver", "lyricsSourcesOff",
@@ -91,7 +91,7 @@ object Report {
         val all = s.dumpAll()
         val set = SETTINGS.mapNotNull { k -> all[k]?.let { v -> "$k=" + v.toString().take(40) } }.joinToString("  ") +
             // (Buttons the TV keeps for itself, read through TV access: whether one is set and the watcher runs, #52.)
-            "  profilePins=" + ProfilePin.status(ctx) + "  rawButtons=" + RawKeys.status(s) +
+            "  profilePins=" + ProfilePin.status(ctx) + "  rawButtons=" + RawKeys.status(s) + "  volumeHold=" + s.volumeHold +
             // (Which button does what, without the names people gave: #137 could not be read without it.)
             "  buttons=" + (RemoteMap.all(s).joinToString(",") { m -> (if (RawKeys.isRaw(m.code)) "%06X".format(RawKeys.usageOf(m.code)) else m.code.toString()) +
                 (if (m.kind.isBlank()) "" else "~" + m.kind) + ">" + m.action.substringBefore(':') }.ifBlank { "none" }).take(300) +
@@ -100,7 +100,7 @@ object Report {
         // (Only a crash of the version installed now: an older one stayed in every report until cleared by hand, and
         // the relay filed a new report under that old crash's issue (a 4.7.0 "green screensaver" went to #39).)
         val updated = runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).lastUpdateTime }.getOrDefault(0L)
-        val crash = runCatching { java.io.File(ctx.filesDir, "last-crash.txt").takeIf { it.isFile && it.lastModified() >= updated }?.readText() }.getOrNull().orEmpty().take(3000)
+        val crash = runCatching { java.io.File(ctx.filesDir, "last-crash.txt").takeIf { it.isFile && it.lastModified() >= updated }?.readText() }.getOrNull().orEmpty().take(4000)
         val dm = ctx.resources.displayMetrics
         val known = Profiles.known(ctx).size.coerceAtLeast(1)
         return Data(

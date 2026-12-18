@@ -174,7 +174,8 @@ class Sync(
         if (trakt.connected) sendLikes("trakt") { trakt.setFavorite(true, it) }
         if (simkl.connected && !simkl.limited) sendLikes("simkl") { simkl.setLiked(true, it) }
 
-        // Continue Watching: what was paused in another app goes to Trakt and Simkl.
+        // Continue Watching: what was paused in another app goes to Trakt and Simkl, and leaves them once that app let go of it.
+        runCatching { cw.letGoOurs() }.onFailure { Glog.w("Sync: places let go of", it) }
         var paused = 0
         for (e in cw.entries.value) {
             if (e.percent !in 2..90) continue

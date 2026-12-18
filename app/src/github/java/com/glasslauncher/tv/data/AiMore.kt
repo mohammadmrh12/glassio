@@ -138,6 +138,21 @@ object AiMore {
         }
     }
 
+    /** A title at a glance (the Library's menu → About this movie / series). [known]: what Glassio read from the services themselves. */
+    fun about(st: Settings, name: String, year: String, series: Boolean, known: String): String? = kept("about|$series|$name|$year|${I18n.lang}", 30) {
+        own("about") {
+            ask(st, """
+                Tell about the ${if (series) "series" else "film"} "$name"${if (year.isNotBlank()) " ($year)" else ""} for someone deciding whether to watch it. In ${langName(st)},
+                plain text with no markdown, each part on a line of its own that starts with its name and a colon, in this order:
+                what it is about in two or three sentences with no spoilers; ${if (series) "who created it" else "the director"}; the main cast, four to six
+                names each with the role; year, genres, ${if (series) "seasons and whether it has ended" else "length"}, country and language; the ratings: IMDb,
+                Rotten Tomatoes (critics and audience), Metacritic, TMDB, Trakt, Letterboxd, each with its own scale; awards or what it is
+                known for, in one line. Known for sure, use these as they are: ${known.ifBlank { "nothing" }}. A rating or a fact you aren't sure of is
+                left out, never guessed. If you don't know the title, say so in one sentence.
+            """.trimIndent(), TEXT, own = true).optString("text").trim().ifBlank { null }
+        }
+    }
+
     // ---- 6. What a song is about ----
 
     fun songAbout(st: Settings, title: String, artist: String, words: String): String? = kept("song|$title|$artist|${I18n.lang}", 180) {
