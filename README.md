@@ -4,7 +4,7 @@
 <a href="https://github.com/mohammadmrh12/glassio/discussions"><img height="24" src="https://img.shields.io/badge/Discussions-GitHub-2EA2C4?style=for-the-badge&logo=github&logoColor=white" alt="Discussions"></a><br>
 <a href="#install"><img height="24" src="https://img.shields.io/badge/Downloader-8383651-F37A22?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0xMSAzaDJ2MTBsMy41LTMuNSAxLjQgMS40TDEyIDE2LjggNi4xIDEwLjlsMS40LTEuNEwxMSAxM3pNNSAxOWgxNHYySDV6Ii8+PC9zdmc+" alt="Downloader code 8383651"></a>&nbsp;<a href="https://github.com/mohammadmrh12/glassio/releases/latest"><img height="24" src="https://img.shields.io/github/v/release/mohammadmrh12/glassio?style=for-the-badge&label=Download&color=6E5BFF" alt="Download the latest release"></a><br>
 <a href="https://play.google.com/store/apps/details?id=com.glasslauncher.tv.play"><img height="24" src="https://img.shields.io/badge/Get_it_on-Google_Play-34A853?style=for-the-badge&logo=googleplay&logoColor=white" alt="Get it on Google Play"></a>
-<a href="#support-glassio"><img height="24" src="https://img.shields.io/badge/Support-Glassio-DB2777?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Support Glassio"></a>
+<a href="https://docs.google.com/forms/d/e/1FAIpQLSfkYGUIjlmiILScad6Vj4ci7Ix2RatqrXdyCWbM-sSh04rAzg/viewform"><img height="24" src="https://img.shields.io/badge/Support-Glassio-DB2777?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Support Glassio"></a>
 <a href="https://github.com/mohammadmrh12/glassio/releases"><img height="24" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmohammadmrh12%2Fglassio%2Fbadges%2Fdownloads.json&style=for-the-badge&cacheSeconds=1800" alt="Total downloads across all releases"></a>
 </p>
 
@@ -459,8 +459,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for testing from a computer and the setti
 ## Support Glassio
 
 Glassio is free, with no ads and nothing sold. If you'd like to help it keep going, you can send a **PlayStation gift card (PSN, USA)**
-from inside Glassio: Settings → About → *Support me* → type the card's code and press Send. It comes straight to the developer
-(GitHub version). A star on this repository, a report of what broke, or telling a friend helps just as much.
+on **[the support page](https://docs.google.com/forms/d/e/1FAIpQLSfkYGUIjlmiILScad6Vj4ci7Ix2RatqrXdyCWbM-sSh04rAzg/viewform)**: type the card's code, and a note if you like. The same can be sent from inside Glassio (GitHub version):
+Settings → About → *Support me*. Either way it comes straight to the developer. A star on this repository, a report of what broke, or telling a friend helps just as much.
 
 ## Supporters
 

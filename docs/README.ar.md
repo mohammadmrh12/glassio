@@ -4,7 +4,7 @@
 <a href="https://github.com/mohammadmrh12/glassio/discussions"><img height="24" src="https://img.shields.io/badge/Discussions-GitHub-2EA2C4?style=for-the-badge&logo=github&logoColor=white" alt="Discussions"></a><br>
 <a href="#التثبيت"><img height="24" src="https://img.shields.io/badge/Downloader-8383651-F37A22?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0xMSAzaDJ2MTBsMy41LTMuNSAxLjQgMS40TDEyIDE2LjggNi4xIDEwLjlsMS40LTEuNEwxMSAxM3pNNSAxOWgxNHYySDV6Ii8+PC9zdmc+" alt="Downloader code 8383651"></a>&nbsp;<a href="https://github.com/mohammadmrh12/glassio/releases/latest"><img height="24" src="https://img.shields.io/github/v/release/mohammadmrh12/glassio?style=for-the-badge&label=Download&color=6E5BFF" alt="Download the latest release"></a><br>
 <a href="https://play.google.com/store/apps/details?id=com.glasslauncher.tv.play"><img height="24" src="https://img.shields.io/badge/Get_it_on-Google_Play-34A853?style=for-the-badge&logo=googleplay&logoColor=white" alt="Get it on Google Play"></a>
-<a href="#ادعم-glassio"><img height="24" src="https://img.shields.io/badge/Support-Glassio-DB2777?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="ادعم Glassio"></a>
+<a href="https://docs.google.com/forms/d/e/1FAIpQLSfkYGUIjlmiILScad6Vj4ci7Ix2RatqrXdyCWbM-sSh04rAzg/viewform"><img height="24" src="https://img.shields.io/badge/Support-Glassio-DB2777?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="ادعم Glassio"></a>
 <a href="https://github.com/mohammadmrh12/glassio/releases"><img height="24" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmohammadmrh12%2Fglassio%2Fbadges%2Fdownloads.json&style=for-the-badge&cacheSeconds=1800" alt="Total downloads across all releases"></a>
 </p>
 
@@ -245,8 +245,8 @@ Home Assistant webhook. المثال الكامل بالـ [README الإنكل�
 [سياسة الخصوصية](PRIVACY.md).
 
 ## ادعم Glassio
-Glassio مجاني، بدون إعلانات وبدون أي شي ينباع. إذا تحب تساعده يستمر، تگدر ترسل **بطاقة هدايا PlayStation (PSN، أمريكي)** من داخل Glassio:
-الإعدادات ← About ← *Support me* ← اكتب كود البطاقة ودوس Send، ويوصل مباشرة للمطوّر (نسخة GitHub). ونجمة للمستودع، أو تقرير عن مشكلة، أو تخبر صديق، كلها تساعد بنفس القدر.
+Glassio مجاني، بدون إعلانات وبدون أي شي ينباع. إذا تحب تساعده يستمر، تگدر ترسل **بطاقة هدايا PlayStation (PSN، أمريكي)** من **[صفحة الدعم](https://docs.google.com/forms/d/e/1FAIpQLSfkYGUIjlmiILScad6Vj4ci7Ix2RatqrXdyCWbM-sSh04rAzg/viewform)**: اكتب كود البطاقة، وملاحظة إذا تحب. ونفس الشي من داخل Glassio (نسخة GitHub):
+الإعدادات ← About ← *Support me*. بالحالتين يوصل مباشرة للمطوّر. ونجمة للمستودع، أو تقرير عن مشكلة، أو تخبر صديق، كلها تساعد بنفس القدر.
 
 ## الداعمين
 شكرًا للي يدعمون Glassio ويخلّونه يستمر: **EB** ([EbM-Tech](https://github.com/EbM-Tech))، و**Narmeen**، و**Azad**. أسماؤهم موجودة هم داخل Glassio بالإعدادات ← About.
