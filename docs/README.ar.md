@@ -3,6 +3,7 @@
 <p align="center">
 <a href="https://github.com/mohammadmrh12/glassio/discussions"><img height="24" src="https://img.shields.io/badge/Discussions-GitHub-2EA2C4?style=for-the-badge&logo=github&logoColor=white" alt="Discussions"></a><br>
 <a href="#التثبيت"><img height="24" src="https://img.shields.io/badge/Downloader-8383651-F37A22?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0xMSAzaDJ2MTBsMy41LTMuNSAxLjQgMS40TDEyIDE2LjggNi4xIDEwLjlsMS40LTEuNEwxMSAxM3pNNSAxOWgxNHYySDV6Ii8+PC9zdmc+" alt="Downloader code 8383651"></a>&nbsp;<a href="https://github.com/mohammadmrh12/glassio/releases/latest"><img height="24" src="https://img.shields.io/github/v/release/mohammadmrh12/glassio?style=for-the-badge&label=Download&color=6E5BFF" alt="Download the latest release"></a><br>
+<a href="https://play.google.com/store/apps/details?id=com.glasslauncher.tv.play"><img height="24" src="https://img.shields.io/badge/Get_it_on-Google_Play-34A853?style=for-the-badge&logo=googleplay&logoColor=white" alt="Get it on Google Play"></a>
 <a href="https://github.com/mohammadmrh12/glassio/releases"><img height="24" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmohammadmrh12%2Fglassio%2Fbadges%2Fdownloads.json&style=for-the-badge&cacheSeconds=1800" alt="Total downloads across all releases"></a>
 </p>
 
@@ -12,7 +13,7 @@
 
 **لانشر لـ Google TV / Android TV بشكل Apple TV.** زجاج سائل حقيقي، كتلوكات نوفيو وستريمو وJellyfin ويا تريلرات،
 ويدجت بكل مكان، Home Assistant، موسيقى ويا لايرك، سكرين سيفر 4K و HDR، وهواية غيرها. مجاني ومفتوح المصدر. مجرّب على
-Google TV Streamer (4K) وعلى TCL بـ 2 GB، وموجود هم على Google Play (تجريبي).
+Google TV Streamer (4K) وعلى TCL بـ 2 GB، وموجود هم [على Google Play](https://play.google.com/store/apps/details?id=com.glasslauncher.tv.play).
 
 [English](../README.md) · [التثبيت](#التثبيت) · [سجل التغييرات](CHANGELOG.ar.md) · [Discussions](https://github.com/mohammadmrh12/glassio/discussions) · [بلّغ عن مشكلة](https://github.com/mohammadmrh12/glassio/issues/new/choose)
 
@@ -104,6 +105,8 @@ Google TV Streamer (4K) وعلى TCL بـ 2 GB، وموجود هم على Google
 4. دوس **Install** وبعدين **Open**. داونلودر يگدر يمسح الملف بعدها حتى يفرّغ مساحة.
 
 التحديثات بعدها تجي من داخل Glassio نفسه، فداونلودر تحتاجه مرة وحدة بس.
+
+**من Google Play:** [Glassio: TV Home Screen](https://play.google.com/store/apps/details?id=com.glasslauncher.tv.play)، ويتحدث من المتجر. هو تطبيق منفصل بقوانين المتجر: بدون تريلرات ولايرك ومساعدات Gemini و*Get apps* وتثبيت باكات الأيقونات، وصلاحياته تنطى باليد. نسخة GitHub بيها كلشي، والنسختين يتشاركن الباك أب.
 
 **طرق ثانية:** نزّل `Glassio-x.y.z.apk` من [آخر ريليس](https://github.com/mohammadmrh12/glassio/releases/latest) وثبّته بفلاشة،
 أو من الكمبيوتر: `adb connect <ip>:5555` ثم `adb install -r Glassio-x.y.z.apk`.

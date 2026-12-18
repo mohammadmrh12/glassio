@@ -3,13 +3,14 @@
 <p align="center">
 <a href="https://github.com/mohammadmrh12/glassio/discussions"><img height="24" src="https://img.shields.io/badge/Discussions-GitHub-2EA2C4?style=for-the-badge&logo=github&logoColor=white" alt="Discussions"></a><br>
 <a href="#install"><img height="24" src="https://img.shields.io/badge/Downloader-8383651-F37A22?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0xMSAzaDJ2MTBsMy41LTMuNSAxLjQgMS40TDEyIDE2LjggNi4xIDEwLjlsMS40LTEuNEwxMSAxM3pNNSAxOWgxNHYySDV6Ii8+PC9zdmc+" alt="Downloader code 8383651"></a>&nbsp;<a href="https://github.com/mohammadmrh12/glassio/releases/latest"><img height="24" src="https://img.shields.io/github/v/release/mohammadmrh12/glassio?style=for-the-badge&label=Download&color=6E5BFF" alt="Download the latest release"></a><br>
+<a href="https://play.google.com/store/apps/details?id=com.glasslauncher.tv.play"><img height="24" src="https://img.shields.io/badge/Get_it_on-Google_Play-34A853?style=for-the-badge&logo=googleplay&logoColor=white" alt="Get it on Google Play"></a>
 <a href="https://github.com/mohammadmrh12/glassio/releases"><img height="24" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmohammadmrh12%2Fglassio%2Fbadges%2Fdownloads.json&style=for-the-badge&cacheSeconds=1800" alt="Total downloads across all releases"></a>
 </p>
 
 **An Apple TV–style home screen for Google TV / Android TV.** Real liquid glass, your Nuvio, Stremio and Jellyfin
 catalogs with trailers, widgets everywhere, Home Assistant, music with lyrics, a 4K / HDR screensaver and much more.
 Free and open source, built with Kotlin and Jetpack Compose. Tested on the Google TV Streamer (4K) and a 2 GB TCL;
-also on Google Play (testing).
+also [on Google Play](https://play.google.com/store/apps/details?id=com.glasslauncher.tv.play).
 
 [العربية — دليل الاستخدام](docs/README.ar.md) · [Install](#install) · [Changelog](CHANGELOG.md) · [Discussions](https://github.com/mohammadmrh12/glassio/discussions) · [Report a bug](https://github.com/mohammadmrh12/glassio/issues/new/choose) · [Contributing](CONTRIBUTING.md)
 
@@ -126,6 +127,8 @@ Assistant linked by a code, a remote on your phone, the Comfortable carousel, wa
 <details>
 <summary><img src="docs/icons/download.svg" width="18" alt=""> <b>Other ways to install</b> — release page, computer or USB stick</summary>
 
+- **Google Play**: [Glassio: TV Home Screen](https://play.google.com/store/apps/details?id=com.glasslauncher.tv.play), updated by the store. It is a separate app with Play's rules: no trailers, lyrics, Gemini helpers,
+  *Get apps* or icon pack installs, and its permissions are given by hand. The GitHub version above has everything; the two can share a backup.
 - **Release page**: download `Glassio-x.y.z.apk` from [the latest release](https://github.com/mohammadmrh12/glassio/releases/latest).
 - **From a computer** (TV access on, same network):
   ```sh
