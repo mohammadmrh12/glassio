@@ -101,7 +101,7 @@ Assistant linked by a code, a remote on your phone, the Comfortable carousel, wa
 - **Ask Glassio** (GitHub version, your own free Gemini key) — say what you want in your own words: it changes settings,
   opens apps, dims the lights and finds a film from a description, with Undo.
 - **Easy to live with** — first-run setup with QR sign-ins, backup and restore, sync between your TVs, managing from your
-  phone, 14 languages (the TV's own by default), updates from GitHub, *Recommended for this TV* and Lite for weaker TVs,
+  phone, 15 languages (the TV's own by default), updates from GitHub, *Recommended for this TV* and Lite for weaker TVs,
   Glassio checking itself and fixing what it can (Health), touch on tablets.
 
 ---
