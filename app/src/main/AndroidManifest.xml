@@ -76,6 +76,7 @@
         <package android:name="casa.nuviofy.tv"/>
         <package android:name="com.stremio.one"/>
         <package android:name="app.stremioorigin.tv"/>
+        <package android:name="dev.alder"/>
         <package android:name="org.jellyfin.androidtv"/>
     </queries>
 

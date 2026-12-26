@@ -701,10 +701,20 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                         }
                     }
                 })
+                add(Act("Alder profile ID", "The matching Alder profile number for this Glassio profile. Optional for the dock shortcut; required to open titles in Alder",
+                    st.alderProfileId.ifBlank { "Not set" }) {
+                    dialog = TextEntry("Alder profile ID", st.alderProfileId, "For example, 1") { value ->
+                        val id = value.trim()
+                        if (id.isEmpty() || id.toIntOrNull()?.let { it > 0 } == true) {
+                            st.alderProfileId = id
+                            tvRev.intValue++
+                        } else toast(ctx, "Enter a positive Alder profile number")
+                    }
+                })
                 // (Signed in here: a Nuvio app on the TV signed in with the same account, its code approved by Glassio.)
                 if (!com.glasslauncher.tv.data.Store.PLAY && nv.connected) add(Act("  · Sign a Nuvio app in", "The official app or a fork, with this account: open its sign-in page, Glassio approves its code (TV access)",
                     if (com.glasslauncher.tv.data.AppSignIn.busy) "…" else "") {
-                    val apps = (NuvioLaunch.TARGETS.filterKeys { it != "stremio" && it != "origin" }.map { (k, _) -> NuvioLaunch.pkgOf(ctx, k) to (NuvioLaunch.NAMES[k] ?: k) } +
+                    val apps = (NuvioLaunch.TARGETS.filterKeys { it != "stremio" && it != "origin" && it != "alder" }.map { (k, _) -> NuvioLaunch.pkgOf(ctx, k) to (NuvioLaunch.NAMES[k] ?: k) } +
                         listOfNotNull(NuvioLaunch.forkPkg(ctx)?.let { it to NuvioLaunch.forkName(ctx) }))
                         .distinctBy { it.first }.filter { (p, _) -> com.glasslauncher.tv.data.AppSources.version(ctx, p) != null }
                     if (apps.isEmpty()) toast(ctx, "No Nuvio app on the TV: Get apps has them")
@@ -728,7 +738,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                         }
                     }
                 })
-                add(Adjust("Open titles in", "Auto uses the first installed: Nuvio Legacy, Nuvio (official), Nuvio Arc, Nuvio Re-Shaped, then any other Nuvio fork", {
+                add(Adjust("Open titles in", "Choose Alder for profile-aware title pages. Auto uses the first installed Nuvio or Stremio app", {
                     // (A fork with no name of its own here shows under the app's own name.)
                     fun nameOf(t: String) = if (t == "fork") NuvioLaunch.forkName(ctx) else NuvioLaunch.NAMES[t] ?: "Auto"
                     val r = NuvioLaunch.resolve(ctx, st)

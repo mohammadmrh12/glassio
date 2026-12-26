@@ -64,6 +64,7 @@ object AppLock {
             else if (e.pkg == SearchUi.DOCK_PKG) { SearchUi.typeAsked = true; SearchUi.typeByMouse = Touch.justClicked(); if (SearchUi.inPlace(app.settings)) { if (!SearchUi.page.value || DockFocus.lowerRow) SearchUi.open(app.settings) else SearchUi.type.intValue++ } else SearchUi.open(app.settings) }
             else if (e.pkg == WidgetsUi.DOCK_PKG) WidgetsUi.open(ctx as? android.app.Activity)
             else if (com.glasslauncher.tv.data.Inputs.isInput(e.pkg)) com.glasslauncher.tv.data.Inputs.open(ctx, e.pkg)
+            else if (e.pkg == com.glasslauncher.tv.data.NuvioLaunch.ALDER_PKG) com.glasslauncher.tv.data.NuvioLaunch.openAlderHome(ctx, app.settings)
             else app.apps.launchIntent(e)?.let { LaunchFx.open(ctx, app.settings, it, e.pkg, app.apps.cachedArtwork(e)?.bmp, e.label) }
             Unit
         }
