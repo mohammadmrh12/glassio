@@ -10,7 +10,7 @@ Glassio can open movie and series pages in [Alder](https://github.com/aradhyas8/
 
 Alder assigns numeric profile IDs when profiles are created. Glassio cannot inspect Alder's private profile list, so confirm the mapping before relying on it. If a configured ID no longer exists, Glassio requests Alder's profile picker, including when Alder has only one profile. An ID that belongs to a different existing Alder profile cannot be detected by Glassio. Alder still enforces its own PIN and sign-in checks. Glassio shows a message when Alder is missing or a required mapping is blank or invalid.
 
-The Alder ID is stored with the active Glassio profile's settings and is not copied to newly created profiles. Glassio's existing configuration backup includes it in each profile's settings. The mapping contains no Alder password or authentication key.
+The Alder ID is stored with the active Glassio profile's settings and is not copied to newly created profiles. Glassio's existing configuration backup includes it in each profile's settings. TV-to-TV configuration sync leaves each TV's Alder mapping local, even when the main TV has a different mapping or none. The mapping contains no Alder password or authentication key.
 
 ## What opens
 

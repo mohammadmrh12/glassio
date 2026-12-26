@@ -169,6 +169,11 @@ class PureLogicTest {
         assertEquals("glass_p2", p.fileName("glass", 2, 1))
     }
 
+    @Test fun alderProfileMappingStaysOnEachTvDuringPeerSync() {
+        // Both incoming values and resets for absent main-TV values pass through groupOf.
+        assertNull(com.glasslauncher.tv.data.PeerSync.groupOf("alderProfileId"))
+    }
+
     @Test fun alderDockWorksWithoutMappingAndConfiguredIdsKeepPickerFallback() {
         val launch = com.glasslauncher.tv.data.NuvioLaunch
         assertEquals(com.glasslauncher.tv.data.NuvioLaunch.AlderRequest(null, null, null), launch.alderRequest(" "))
