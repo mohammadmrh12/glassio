@@ -964,6 +964,8 @@ class Settings(private val ctx: Context) {
     // ---- Nuvio / Home Assistant
     /** auto (first installed: Legacy, official, Arc, Re-Shaped) | legacy | official | arc | reshaped */
     var nuvioTarget: String get() = s("nuvioTarget", "auto"); set(v) = putS("nuvioTarget", v)
+    /** Alder's profile number corresponding to the active Glassio profile. Kept per profile. */
+    var alderProfileId: String get() = s("alderProfileId", ""); set(v) = putS("alderProfileId", v)
     var haWebhook: String get() = s("haWebhook", ""); set(v) = putS("haWebhook", v.trim())
     var haOnLaunch: Boolean get() = b("haOnLaunch", false); set(v) = putB("haOnLaunch", v)
 

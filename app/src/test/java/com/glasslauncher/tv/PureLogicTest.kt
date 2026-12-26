@@ -161,6 +161,41 @@ class PureLogicTest {
         assertEquals(false, seed.containsKey("cwTrakt")); assertEquals(false, seed.containsKey("syncAll")); assertEquals(false, seed["cwJellyfin"]); assertEquals(false, com.glasslauncher.tv.data.Profiles.seed(mapOf("likeSent_trakt" to "movie:tt1")).containsKey("likeSent_trakt"))
     }
 
+    @Test fun alderProfileMappingBelongsToItsOwnProfileAndBackup() {
+        val p = com.glasslauncher.tv.data.Profiles
+        assertFalse(p.isDevice("alderProfileId"))
+        assertFalse(p.seed(mapOf("alderProfileId" to "2", "theme" to "water")).containsKey("alderProfileId"))
+        assertFalse(com.glasslauncher.tv.data.Backup.secret("glass_p2", "alderProfileId"))
+        assertEquals("glass_p2", p.fileName("glass", 2, 1))
+    }
+
+    @Test fun alderDockWorksWithoutMappingAndConfiguredIdsKeepPickerFallback() {
+        val launch = com.glasslauncher.tv.data.NuvioLaunch
+        assertEquals(com.glasslauncher.tv.data.NuvioLaunch.AlderRequest(null, null, null), launch.alderRequest(" "))
+        assertFalse(launch.alderRequest("").pick)
+        val mapped = launch.alderRequest(" 2 ")
+        assertEquals("2", mapped.profileId)
+        assertTrue(mapped.pick)
+        assertNull(mapped.id)
+    }
+
+    @Test fun alderTitlesRequireMappingAndKeepTypeAndId() {
+        val launch = com.glasslauncher.tv.data.NuvioLaunch
+        assertEquals(com.glasslauncher.tv.data.NuvioLaunch.AlderRequest("2", "movie", "tt0111161"), launch.alderRequest("2", "MOVIE", " tt0111161 "))
+        assertEquals(com.glasslauncher.tv.data.NuvioLaunch.AlderRequest("2", "series", "tt0903747"), launch.alderRequest("2", "series", "tt0903747"))
+        assertTrue(launch.alderRequest("2", "series", "tt0903747").pick)
+        assertTrue(runCatching { launch.alderRequest("", "movie", "tt0111161") }.isFailure)
+        for (profile in listOf("0", "-1", "not-a-number")) assertTrue(runCatching { launch.alderRequest(profile) }.isFailure)
+        assertTrue(runCatching { launch.alderRequest("2", "movie", " ") }.isFailure)
+    }
+
+    @Test fun alderIsAnExplicitTarget() {
+        val launch = com.glasslauncher.tv.data.NuvioLaunch
+        assertEquals("dev.alder", launch.TARGETS["alder"])
+        assertFalse("alder" in launch.automaticTargets())
+        assertTrue("stremio" in launch.automaticTargets())
+    }
+
     /** A profile's accounts are its own: no class may open the TV-wide file, and a backup without sign-ins leaves out every profile's. */
     @Test fun accountsBelongToAProfile() {
         val p = com.glasslauncher.tv.data.Profiles; val b = com.glasslauncher.tv.data.Backup

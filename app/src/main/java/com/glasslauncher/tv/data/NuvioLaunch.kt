@@ -28,17 +28,19 @@ object NuvioLaunch {
     const val STREMIO_PKG = "com.stremio.one"
     /** Stremio Origin (stremio-origin/androidtv): its own Stremio app; stremioorigin:///detail/… and stremioorigin://play/… (read in its source). */
     const val ORIGIN_PKG = "app.stremioorigin.tv"
+    const val ALDER_PKG = "dev.alder"
 
     /** Setting value → package, in the "auto" priority order. */
     val TARGETS = linkedMapOf(
         "legacy" to LEGACY_PKG, "official" to OFFICIAL_PKG, "arc" to ARC_PKG, "reshaped" to RESHAPED_PKG, "one" to ONE_PKG, "iptv" to IPTV_PKG, "nuviofy" to NUVIOFY_PKG, "stremio" to STREMIO_PKG,
-        "origin" to ORIGIN_PKG,
+        "origin" to ORIGIN_PKG, "alder" to ALDER_PKG,
     )
     val NAMES = mapOf(
         "auto" to "Auto", "legacy" to "Nuvio Legacy", "official" to "Nuvio (official)",
         "arc" to "Nuvio Arc", "reshaped" to "Nuvio Re-Shaped", "one" to "Nuvio One", "iptv" to "Nuvio+IPTV", "nuviofy" to "Nuviofy", "stremio" to "Stremio",
-        "origin" to "Stremio Origin", "fork" to "Nuvio",
+        "origin" to "Stremio Origin", "alder" to "Alder", "fork" to "Nuvio",
     )
+    internal fun automaticTargets() = TARGETS.keys.filter { it != "alder" }
 
     /**
      * A Nuvio fork Glassio has no name for: any other installed app that takes nuvio:// links (they all read
@@ -76,12 +78,61 @@ object NuvioLaunch {
         // without a name of its own last. None at all: the chosen one, so the note names it.)
         if (t == "fork" && forkPkg(ctx) != null) return t
         if (t in TARGETS && has(ctx, t)) return t
-        return TARGETS.keys.firstOrNull { has(ctx, it) } ?: (if (forkPkg(ctx) != null) "fork" else if (t in TARGETS) t else "legacy")
+        return automaticTargets().firstOrNull { has(ctx, it) } ?: (if (forkPkg(ctx) != null) "fork" else if (t in TARGETS) t else "legacy")
     }
 
     fun packageName(ctx: Context, s: Settings) = pkgOf(ctx, resolve(ctx, s))
 
     fun intent(ctx: Context, s: Settings, type: String, id: String): Intent = intentFor(ctx, resolve(ctx, s), type, id)
+
+    /** Alder's picker is a safe fallback if a configured ID no longer exists. */
+    internal data class AlderRequest(val profileId: String?, val type: String?, val id: String?) {
+        val pick: Boolean get() = profileId != null
+    }
+
+    /** An unmapped dock launch is Alder's ordinary launcher entry; title launches need a mapping. */
+    internal fun alderRequest(profileId: String, type: String? = null, id: String? = null): AlderRequest {
+        val profile = profileId.trim().takeIf { it.isNotEmpty() }
+        require(profile != null || id == null) { "Set the Alder profile ID in Accounts & profiles" }
+        require(profile == null || profile.toIntOrNull()?.let { it > 0 } == true) { "Set a valid Alder profile ID in Accounts & profiles" }
+        if (id == null) return AlderRequest(profile, null, null)
+        val titleId = id.trim()
+        require(titleId.isNotEmpty()) { "Alder needs a title ID" }
+        return AlderRequest(profile, if (type.equals("movie", true)) "movie" else "series", titleId)
+    }
+
+    fun alderIntent(s: Settings, type: String? = null, id: String? = null): Intent {
+        val request = alderRequest(s.alderProfileId, type, id)
+        return Intent().setClassName(ALDER_PKG, "$ALDER_PKG.ProfilesActivity")
+            .apply {
+                request.profileId?.let { putExtra("signIn", it) }
+                if (request.pick) putExtra("pick", true)
+                request.id?.let { putExtra("type", request.type); putExtra("id", it) }
+            }
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+
+    private fun alderReady(ctx: Context, s: Settings, title: Boolean): Boolean {
+        if (!installed(ctx, ALDER_PKG)) {
+            com.glasslauncher.tv.Notice.toast(ctx, "Install Alder to open it")
+            return false
+        }
+        if (title && s.alderProfileId.isBlank()) {
+            com.glasslauncher.tv.Notice.toast(ctx, "Set the Alder profile ID in Accounts & profiles")
+            return false
+        }
+        if (runCatching { alderRequest(s.alderProfileId) }.isFailure) {
+            com.glasslauncher.tv.Notice.toast(ctx, "Set a valid Alder profile ID in Accounts & profiles")
+            return false
+        }
+        return true
+    }
+
+    fun openAlderHome(ctx: Context, s: Settings): Boolean {
+        if (!alderReady(ctx, s, title = false)) return false
+        return runCatching { ctx.startActivity(alderIntent(s)) }
+            .onFailure { com.glasslauncher.tv.Notice.toast(ctx, it.message ?: "Alder could not open") }.isSuccess
+    }
 
     /** The app a source found here is handed to: Stremio and Stremio Origin ([OriginLink]) take one from outside, no Nuvio app does. The one titles open in first; null: neither is on the TV. */
     fun taker(ctx: Context, s: Settings): String? = listOf(s.nuvioTarget, "stremio", "origin").firstOrNull { (it == "stremio" || it == "origin") && has(ctx, it) }
@@ -95,8 +146,13 @@ object NuvioLaunch {
         TARGETS.keys.filter { has(ctx, it) }.map { it to NAMES.getValue(it) } + (forkPkg(ctx)?.let { listOf("fork" to forkName(ctx)) } ?: emptyList())
 
     /** Opens the title in one particular app ([target] as in [TARGETS]). */
-    fun openIn(ctx: Context, target: String, item: HeroItem): Boolean = numbered(ctx, target, item.type, item.id) { runCatching { ctx.startActivity(intentFor(ctx, target, item.type, item.id)) }
-        .onFailure { Glog.w("Open in $target", it); com.glasslauncher.tv.Notice.toast(ctx, I18n.say("{n} can't open this title", NAMES[target] ?: target)) }.isSuccess }
+    fun openIn(ctx: Context, target: String, item: HeroItem): Boolean {
+        if (target == "alder" && !alderReady(ctx, Settings(ctx), title = true)) return false
+        return numbered(ctx, target, item.type, item.id) {
+            runCatching { ctx.startActivity(intentFor(ctx, target, item.type, item.id)) }
+                .onFailure { Glog.w("Open in $target", it); com.glasslauncher.tv.Notice.toast(ctx, I18n.say("{n} can't open this title", NAMES[target] ?: target)) }.isSuccess
+        }
+    }
 
     /** TMDB's numbers of series, by IMDb's (0: it has none). */
     private val tmdbNo = java.util.concurrent.ConcurrentHashMap<String, Int>()
@@ -157,6 +213,8 @@ object NuvioLaunch {
      * - Stremio Origin: it picks and starts by itself when Glassio asks it as a phone does ([OriginLink]).
      */
     fun play(ctx: Context, target: String, item: HeroItem): Boolean {
+        // Alder exposes a title page, not an external play intent.
+        if (target == "alder") return openIn(ctx, target, item)
         if (target == "origin" && !Store.PLAY) Search.startId(item)?.let { OriginLink.play(ctx, item, it, null); return true }
         return numbered(ctx, target, item.type, item.id) { playNow(ctx, target, item) }
     }
@@ -237,6 +295,7 @@ object NuvioLaunch {
             else Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
         val pkg = pkgOf(ctx, target)
         val t = if (type.equals("movie", true)) "movie" else "series"
+        if (target == "alder") return alderIntent(Settings(ctx), type, id)
         val uri = if (target == "origin") {
             // Stremio Origin's own link: its page for the title (it reads it at a cold start and while running).
             Uri.parse("stremioorigin:///detail/$t/${id.trim()}")
@@ -267,7 +326,8 @@ object NuvioLaunch {
         "Nuvio Legacy" -> "legacy".takeIf { installed(ctx, LEGACY_PKG) }
         "Nuvio" -> nuvioApp(chosen) { has(ctx, it) }
         // (Stremio Origin syncs with the same Stremio account.)
-        "Stremio" -> "stremio".takeIf { installed(ctx, STREMIO_PKG) } ?: "origin".takeIf { installed(ctx, ORIGIN_PKG) }
+        "Stremio" -> if (chosen == "alder") "alder" else
+            "stremio".takeIf { installed(ctx, STREMIO_PKG) } ?: "origin".takeIf { installed(ctx, ORIGIN_PKG) }
         else -> null  // Trakt, Simkl: no app of their own
     }
 
@@ -304,7 +364,9 @@ object NuvioLaunch {
     }
 
     private fun openUsual(ctx: Context, s: Settings, http: Http, item: HeroItem, own: String?) {
+        if (own == null && s.nuvioTarget == "alder" && !alderReady(ctx, s, title = true)) return
         val target = own ?: resolve(ctx, s)
+        if (target == "alder" && own != null && !alderReady(ctx, s, title = true)) return
         try {
             val does = s.playDoes
             // (A title in progress in a Nuvio app goes on there.)
