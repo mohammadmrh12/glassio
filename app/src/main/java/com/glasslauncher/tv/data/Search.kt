@@ -228,7 +228,7 @@ object Search {
     fun openClip(ctx: Context, pkg: String, url: String): Boolean = runCatching {
         val i = Intent(Intent.ACTION_VIEW, Uri.parse(url)).setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (android.os.Build.VERSION.SDK_INT >= 29) i.identifier = "glassio-" + android.os.SystemClock.uptimeMillis()
-        ctx.startActivity(i)
+        ctx.startActivity(Channels.account(Settings(ctx), pkg, i))
     }.onFailure { Glog.w("Search: open in $pkg", it) }.isSuccess
 
     /**

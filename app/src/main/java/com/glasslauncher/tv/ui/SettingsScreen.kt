@@ -110,6 +110,8 @@ private fun norm(t: String) = t.trim().removePrefix("→").trim().trimStart('·'
  * A new version's list replaces the last one's.
  */
 private val NEW_IN = mapOf(
+    "6.4.0" to listOf("Posters move", "Library glow", "  · Glow size", "Selected poster", "Hide watched titles", "Watched on my accounts too", "Catalogs in the Library", "Nuvio profile number", "  · SmartTube account",
+        "  · Tell other apps the profile", "Video's sound", "Network at the top", "VPN at the top", "Headphones at the top", "Memory and processor in Recent apps") + (if (com.glasslauncher.tv.data.Store.PLAY) emptyList() else listOf("Store icon")),
     "6.3.0" to listOf("Screensaver photos", "Copy add-ons", "Details on posters", "Details of the selected title", "Internet speed", "  · Their pictures", "  · More button", "Watched mark", "Writing", "Tabs", "Events for automations", "Holding volume keeps changing it", "  · Source") + (if (com.glasslauncher.tv.data.Store.PLAY) listOf("Play starts it at once") else listOf("Play and sources", "Link Stremio Origin", "Source badges")),
     "6.2.0" to listOf("Font", "Your font", "Text size", "Get apps", "  · Sign a Nuvio app in", "  · Sign a Stremio app in",
         "  · When each one alerts", "Alert volume", "Quiet hours", "Read alerts aloud"),
@@ -248,8 +250,10 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
     }
     var homeKeyOn by remember { mutableStateOf(isHomeKeyOn(ctx)) }
     var adbAccess by remember { mutableStateOf<Boolean?>(if (app.cw.hasLogAccess()) true else null) }
-    val catalogs by app.catalogs.catalogs.collectAsState()
+    val catalogsAll by app.catalogs.catalogs.collectAsState()
     val selected by app.catalogs.selectedKeys.collectAsState()
+    // (Without those that give nothing until asked for words or a genre, unless one is in use.)
+    val catalogs = remember(catalogsAll, selected, app.settings.libraryCatalogs) { catalogsAll.filter { !it.ask || it.key in selected || it.key in app.settings.libraryCatalogs } }
     val addons by app.catalogs.addonList.collectAsState()
     val accountAddons by app.catalogs.accountAddons.collectAsState()
     val status by app.catalogs.status.collectAsState()
@@ -349,48 +353,28 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
     /** A row that opens a list: its count on the right. */
     fun more(n: Any) = "${com.glasslauncher.tv.data.I18n.tr(n.toString())}  ›"
     /** The apps Glassio gets from their own pages (System, and Accounts & profiles under *Open titles in*). */
-    fun getAppsRow(): SRow = pageRow("Get apps", "Nuvio and its forks, Stremio, SmartTube, Electric Eel and TizenTube, straight from their makers' own pages",
+    fun getAppsRow(): SRow = pageRow("Get apps", "Nuvio and its forks, Stremio, Alder, SmartTube, Electric Eel and TizenTube, straight from their makers' own pages",
         more(com.glasslauncher.tv.data.AppSources.SOURCES.size), sp = SubPage("Get apps") {
             val doing by com.glasslauncher.tv.data.AppSources.status.collectAsState()
             // (Read so the rows follow an app installed or removed meanwhile, here or elsewhere.)
             val appsNow by app.apps.apps.collectAsState()
-            val rev = remember { androidx.compose.runtime.mutableIntStateOf(0) }
             val walking = LocalWalking.current
-            val rels by produceState<Map<String, com.glasslauncher.tv.data.AppSources.Release?>?>(null, rev.intValue) {
+            val rels by produceState<Map<String, com.glasslauncher.tv.data.AppSources.Release?>?>(null) {
                 if (!walking) value = kotlinx.coroutines.withContext(Dispatchers.IO) { com.glasslauncher.tv.data.AppSources.releaseAll(ctx) }
             }
             buildList {
                 com.glasslauncher.tv.data.AppSources.SOURCES.forEach { src ->
                     val have = appsNow.let { com.glasslauncher.tv.data.AppSources.version(ctx, src.pkg) }
-                    val fromPlay = have == null && src.alt.any { com.glasslauncher.tv.data.AppSources.version(ctx, it) != null }
-                    val rel = rels?.get(src.pkg)
                     val now = doing[src.pkg]
                     val busy = now != null && !now.startsWith("Failed")
-                    val value = when {
-                        busy -> "…"
-                        fromPlay -> "Installed from Google Play"
-                        rels == null -> if (have != null) "Installed" else ""
-                        rel == null -> if (have != null) "Installed" else "Not found"
-                        have == null -> "Install " + rel.version
-                        com.glasslauncher.tv.data.AppSources.same(have, rel.version) -> "Up to date"
-                        else -> "Update to " + rel.version
-                    }
+                    val state = StoreUi.state(ctx, src, rels)
                     val desc = now ?: (src.about + (have?.let { " · on the TV " + it } ?: "") + " · " + src.site)
-                    add(Act(src.name, desc, value, ok = if (have != null && rel != null && com.glasslauncher.tv.data.AppSources.same(have, rel.version)) true else null) {
-                        if (busy) return@Act
+                    add(Act(src.name, desc, if (busy) "…" else state, ok = if (state == "Up to date") true else null) {
+                        if (busy) { if (now != "Cancelling…") StoreUi.cancel(ctx, src); return@Act }
                         // (Nothing to get: up to date, or the same app from Google Play. Stremio's page builds are behind Play's.)
-                        if (fromPlay) { toast(ctx, com.glasslauncher.tv.data.I18n.say("{n} is on the TV from Google Play", src.name)); return@Act }
-                        if (have != null && rel != null && com.glasslauncher.tv.data.AppSources.same(have, rel.version)) { toast(ctx, com.glasslauncher.tv.data.I18n.say("{n} is up to date", src.name)); return@Act }
-                        scope.launch(Dispatchers.IO) {
-                            com.glasslauncher.tv.data.AppSources.install(ctx, src) { f -> app.updater.installWithPackageInstaller(f, own = false) }
-                            app.apps.reload()
-                            if (com.glasslauncher.tv.data.AppSources.version(ctx, src.pkg) != have) {
-                                toast(ctx, com.glasslauncher.tv.data.I18n.say("{n} is on the TV now", src.name))
-                                // (A Nuvio app new on the TV: signed in with this TV's Nuvio account right away.)
-                                com.glasslauncher.tv.data.AppSignIn.afterInstall(app, src.pkg, src.name, have == null) { line -> toast(ctx, line) }
-                            }
-                            kotlinx.coroutines.withContext(Dispatchers.Main) { rev.intValue++ }
-                        }
+                        if (state == "Installed from Google Play") toast(ctx, com.glasslauncher.tv.data.I18n.say("{n} is on the TV from Google Play", src.name))
+                        else if (state == "Up to date") toast(ctx, com.glasslauncher.tv.data.I18n.say("{n} is up to date", src.name))
+                        else StoreUi.install(app, src)
                     })
                 }
                 add(Note("Each app comes from its maker's own page (GitHub, Stremio's site), the newest release for this TV's processor. Glassio checks nothing inside them: they are their makers' apps. With TV access they install by themselves, else Android asks first."))
@@ -666,6 +650,12 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
             },
             Act("  · Picture", "Shown for this profile and as the settings button (one picture for both). From your phone (QR code) or a link",
                 if (app.icons.has(com.glasslauncher.tv.data.SETTINGS_BUTTON_ICON)) "Change" else "Add") { pictureDialog() },
+        ) + listOfNotNull(
+            // (Only with SmartTube or a fork of it on the TV.)
+            if (com.glasslauncher.tv.data.Channels.SMARTTUBE.none { com.glasslauncher.tv.data.NuvioLaunch.installed(ctx, it) }) null
+            else Act("  · SmartTube account", "SmartTube opens on this account in this profile: its name as SmartTube shows it. Empty: the account it was left on", st.tubeAccount.ifBlank { "As it is" }) {
+                dialog = TextEntry("SmartTube account", st.tubeAccount, "Its name in SmartTube") { st.tubeAccount = it } },
+            Toggle("  · Tell other apps the profile", "A broadcast with its number and name when the profile changes (com.glasslauncher.tv.action.PROFILE_CHANGED), for apps that follow it", { st.profileTell }, { st.profileTell = it }),
         ) + profilePinRows(nameOf(P.active(ctx)))
     }
 
@@ -701,10 +691,28 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                         }
                     }
                 })
+                // (Only with Alder on the TV, or chosen.)
+                if (NuvioLaunch.installed(ctx, NuvioLaunch.ALDER_PKG) || st.nuvioTarget == "alder") add(Act("Alder profile ID", "The matching Alder profile number for this Glassio profile. Optional for the dock shortcut; required to open titles in Alder",
+                    st.alderProfileId.ifBlank { "Not set" }) {
+                    dialog = TextEntry("Alder profile ID", st.alderProfileId, "For example, 1") { value ->
+                        val id = value.trim()
+                        if (id.isEmpty() || id.toIntOrNull()?.let { it > 0 } == true) {
+                            st.alderProfileId = id
+                            tvRev.intValue++
+                        } else toast(ctx, "Enter a positive Alder profile number")
+                    }
+                })
+                add(Act("Nuvio profile number", "Goes with every opening of a Nuvio app, so it opens on this person's profile. Works once that app takes it: asked of its developers",
+                    when (val n = st.nuvioProfile) { null -> if (st.nuvioProfileId.isBlank()) "Automatic" else "Not sent"; else -> if (st.nuvioProfileId.isBlank()) "Automatic · $n" else "$n" }) {
+                    dialog = TextEntry("Nuvio profile number", st.nuvioProfileId, "Empty: automatic · 0: not sent") { value ->
+                        val id = value.trim()
+                        if (id.isEmpty() || id.toIntOrNull()?.let { it >= 0 } == true) { st.nuvioProfileId = id; tvRev.intValue++ } else toast(ctx, "Enter a number")
+                    }
+                })
                 // (Signed in here: a Nuvio app on the TV signed in with the same account, its code approved by Glassio.)
                 if (!com.glasslauncher.tv.data.Store.PLAY && nv.connected) add(Act("  · Sign a Nuvio app in", "The official app or a fork, with this account: open its sign-in page, Glassio approves its code (TV access)",
                     if (com.glasslauncher.tv.data.AppSignIn.busy) "…" else "") {
-                    val apps = (NuvioLaunch.TARGETS.filterKeys { it != "stremio" && it != "origin" }.map { (k, _) -> NuvioLaunch.pkgOf(ctx, k) to (NuvioLaunch.NAMES[k] ?: k) } +
+                    val apps = (NuvioLaunch.TARGETS.filterKeys { it != "stremio" && it != "origin" && it != "alder" }.map { (k, _) -> NuvioLaunch.pkgOf(ctx, k) to (NuvioLaunch.NAMES[k] ?: k) } +
                         listOfNotNull(NuvioLaunch.forkPkg(ctx)?.let { it to NuvioLaunch.forkName(ctx) }))
                         .distinctBy { it.first }.filter { (p, _) -> com.glasslauncher.tv.data.AppSources.version(ctx, p) != null }
                     if (apps.isEmpty()) toast(ctx, "No Nuvio app on the TV: Get apps has them")
@@ -728,7 +736,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                         }
                     }
                 })
-                add(Adjust("Open titles in", "Auto uses the first installed: Nuvio Legacy, Nuvio (official), Nuvio Arc, Nuvio Re-Shaped, then any other Nuvio fork", {
+                add(Adjust("Open titles in", "Auto uses the first installed Nuvio or Stremio app", {
                     // (A fork with no name of its own here shows under the app's own name.)
                     fun nameOf(t: String) = if (t == "fork") NuvioLaunch.forkName(ctx) else NuvioLaunch.NAMES[t] ?: "Auto"
                     val r = NuvioLaunch.resolve(ctx, st)
@@ -1151,6 +1159,14 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
 
                 add(Note("Library look"))
                 add(Toggle("Ask before removing", "Hold OK on a title asks \"Remove?\" first", { st.libraryConfirm }, { st.libraryConfirm = it }))
+                add(Adjust("Library glow", "A very soft light around the selected poster, here and in the search: apart from the dock's", { when (st.libraryGlow) { "color" -> "In its own colour"; "white" -> "White"; else -> "Off" } },
+                    { st.libraryGlow = cycle(listOf("off", "color", "white"), st.libraryGlow, it) }))
+                if (st.libraryGlow != "off") add(Adjust("  · Glow size", "", { pct(st.libraryGlowSize) }, { st.libraryGlowSize = ((st.libraryGlowSize * 10).roundToInt() + it) / 10f }))
+                add(Adjust("Selected poster", "Lifts: it grows with its light. Thin border: a thin line round it too", { if (st.libraryFocus == "border") "Thin border" else "Lifts" },
+                    { st.libraryFocus = if (st.libraryFocus == "border") "lift" else "border" }))
+                if (st.libraryFocus == "border") add(Adjust("  · Border colour", "", { if (st.libraryBorder == "art") "The poster's colour" else "White" }, { st.libraryBorder = if (st.libraryBorder == "art") "white" else "art" }))
+                add(Toggle("Hide watched titles", "Titles you mark as watched leave the Library's lists. Off: they stay, with a tick. Continue Watching shows what is in progress either way", { st.libraryHideWatched }, { st.libraryHideWatched = it }))
+                add(Toggle("Watched on my accounts too", "Marking a title also marks it on Trakt, Simkl, Nuvio, Stremio and Jellyfin, those signed in (a series: every episode that is out). Taking the mark off takes back only what it added", { st.watchedEverywhere }, { st.watchedEverywhere = it }))
                 add(Toggle("Titles under posters", "In the Library", { st.libraryTitles }, { st.libraryTitles = it }))
                 add(Toggle("Tabs", "Under the Library's heading: All, Movies, Series and one for each of your lists · ◀ ▶ choose, and the one chosen is remembered", { st.libraryTabs }, { st.libraryTabs = it }))
                 add(pageRow("Details on posters", "Over each poster's picture: badges (4K, Dolby Vision), the year, the genre, the rating or the critics' scores, each on or off by itself",
@@ -1231,6 +1247,15 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 if (st.libraryPlatforms != PR.OFF)
                     add(Adjust("  · Rows per platform", "", { "${st.libraryPlatformRows}" }, { st.libraryPlatformRows = st.libraryPlatformRows + it }))
                 add(link("Catalogs & add-ons", "Country", "What each service has differs by country: it sets these rows too"))
+                add(pageRow("Catalogs in the Library", "Catalogs of your add-ons as rows of posters, each with a tab of its own", more(st.libraryCatalogs.count { k -> catalogs.any { it.key == k } }), sp = SubPage("Catalogs in the Library") { buildList {
+                    add(Adjust("Rows per catalog", "Its tab shows all of it", { "${st.libraryCatalogRows}" }, { st.libraryCatalogRows = st.libraryCatalogRows + it }))
+                    if (catalogs.isEmpty()) add(Note("No catalogs yet: Catalogs & add-ons → Add-ons"))
+                    // (By add-on, as the carousel's page has them.)
+                    catalogs.groupBy { it.addonName }.forEach { (n, l) ->
+                        add(Note(com.glasslauncher.tv.net.HaHome.raw(n)))
+                        l.forEach { c -> add(Toggle(c.name, c.type.replaceFirstChar { it.uppercase() }, { c.key in st.libraryCatalogs }, { on -> st.libraryCatalogs = st.libraryCatalogs - c.key + (if (on) listOf(c.key) else emptyList()) })) }
+                    }
+                } }))
                 add(Toggle("Continue Watching in the Library", "At the top, with where each title came from", { st.libraryCw }, { st.libraryCw = it }))
                 add(Adjust("  · Card", "", { if (st.libraryCwShape == "poster") "Poster" else "Backdrop" }, { st.libraryCwShape = if (st.libraryCwShape == "poster") "backdrop" else "poster" }))
                 add(Adjust("  · Card size", "", { pct(st.libraryCwSize) }, { st.libraryCwSize = ((st.libraryCwSize * 10).roundToInt() + it) / 10f }))
@@ -1529,6 +1554,8 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 add(Note("Extra icons"))
                 if (st.musicOn)
                     add(Toggle("Music icon", "A Music icon (move, hide and change it like an app): opens the player", { st.musicDock }, { st.musicDock = it; app.apps.reload() }))
+                if (!com.glasslauncher.tv.data.Store.PLAY) add(Toggle("Store icon", "A Store icon (move, hide and change it like an app): the apps of Get apps with their pictures, to install or update",
+                    { st.storeDock }, { st.storeDock = it; if (it) app.apps.placeNearFront(StoreUi.DOCK_PKG); app.apps.reload() }))
                 add(Toggle("Inputs icon", "One Inputs icon (move, hide and change it like an app): its inputs show above the dock, like the Music icon's music apps. Hold OK on an input there: its icon, order, hide",
                     { st.inputsIcon }, { st.inputsIcon = it; scope.launch(Dispatchers.IO) { com.glasslauncher.tv.data.Inputs.refresh(ctx); app.apps.reload() } }))
                 add(Toggle("Inputs in the dock", "Each input as an icon: move, hide and change its icon like an app",
@@ -1622,7 +1649,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 })
 
                 add(Note("Selection"))
-                add(Adjust("Glow", "A very soft light around the selected app or poster (also in the Library)", { when (st.glow) { "color" -> "In its own colour"; "white" -> "White"; else -> "Off" } },
+                add(Adjust("Glow", "A very soft light around the selected app. The Library has its own: Continue Watching & Library → Library look", { when (st.glow) { "color" -> "In its own colour"; "white" -> "White"; else -> "Off" } },
                     { st.glow = cycle(listOf("off", "color", "white"), st.glow, it) }))
                 add(Adjust("  · Glow size", "How far and how strong it is", { pct(st.glowSize) }, { st.glowSize = ((st.glowSize * 10).roundToInt() + it) / 10f }))
 
@@ -1659,6 +1686,10 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 add(Adjust("  · Source", "Where the weather is read from, none needs a key. One that doesn't answer hands over to the others by itself",
                     { com.glasslauncher.tv.data.Weather.SOURCES.firstOrNull { it.first == st.weatherSource }?.second ?: "Open-Meteo" },
                     { st.weatherSource = cycle(com.glasslauncher.tv.data.Weather.SOURCES.map { it.first }, st.weatherSource, it); app.weather.reload() }))
+
+                add(Toggle("Network at the top", "Next to the weather: the Wi-Fi's name, or Ethernet", { st.topNet }, { st.topNet = it }))
+                add(Toggle("VPN at the top", "Shows only while a VPN is on", { st.topVpn }, { st.topVpn = it }))
+                add(Toggle("Headphones at the top", "Shows only while a Bluetooth headphone or speaker is connected, with its name", { st.topBt }, { st.topBt = it }))
 
                 // ── The Apple TV-style menu at the settings button.
                 add(Note("Menu"))
@@ -1862,6 +1893,8 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                 if (st.bgMode == "video" || st.bgMode == "aerial") add(pageRow("Background video", "Its quality, whether it moves on to the next one, and the same video as the screensaver",
                     more(if (st.bgMode == "video") "One video" else if (st.bgShuffle) "Moves on" else "Loops one"), sp = SubPage("Background video") {
                         buildList {
+                            add(Adjust("Video's sound", "The background video's own sound on the home screen; silent while a song or a trailer plays. A YouTube video has it from the next one that starts",
+                                { if (st.bgSound == 0) "Off" else "${st.bgSound} %" }, { st.bgSound += it * 10 }))
                             if (st.bgMode == "aerial") {
                                     add(Adjust("Quality", "1080p is lightest behind the glass; the screensaver's quality also plays the videos it saved on the TV", {
                                         if (st.bgAerialQuality == "saver") "Screensaver's quality" else "1080p"
@@ -2083,6 +2116,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                         else -> "Posters with logos"
                     }
                 }, { st.saverMode = cycle(if (com.glasslauncher.tv.data.Store.PLAY) listOf("aerial", "photos", "slideshow", "system") else listOf("aerial", "photos", "slideshow", "trailer", "system"), st.saverMode, it) }))
+                if (st.saverMode == "slideshow") add(Adjust("Posters move", "Slide: slowly from left to right. Zoom: a little closer while it shows", { posterMove(st) }, { st.saverPosterMove = cycle(POSTER_MOVES, st.saverPosterMove, it) }))
                 if (st.saverMode == "slideshow") add(Note("OK on a poster opens the title in Nuvio · ◀ ▶ the next or the one before"))
                 add(Act("Preview now", "") { ctx.startActivity(Intent(ctx, ScreensaverActivity::class.java)) })
                 add(Note("Screensaver · When"))
@@ -3165,6 +3199,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                         if (on && !com.glasslauncher.tv.data.LocalShell.worked(ctx)) toast(ctx, "Allow TV access (ADB) first: Glassio settings → System") }))
                 add(Toggle("Recent apps use TV access (ADB)", "On: the exact open apps, while USB debugging is on. Off, or with USB debugging off: the apps used lately, no ADB needed",
                     { st.recentsAdb }, { st.recentsAdb = it }))
+                add(Toggle("Memory and processor in Recent apps", "Above the cards: the RAM, the processor (needs TV access) and the storage in use", { st.recentsInfo }, { st.recentsInfo = it }))
                 add(Act("  · Usage access for Recent apps", "Optional: also lists apps opened before Glassio started",
                     if (com.glasslauncher.tv.data.AppHistory.usageAccess(ctx)) "On" else "Off", ok = if (com.glasslauncher.tv.data.AppHistory.usageAccess(ctx)) true else null) {
                     val i = android.content.Intent(android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)

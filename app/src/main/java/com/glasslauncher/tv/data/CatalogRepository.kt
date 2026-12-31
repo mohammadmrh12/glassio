@@ -37,7 +37,8 @@ fun heroOf(jf: Jellyfin, i: Jellyfin.Item): HeroItem {
     )
 }
 
-data class CatalogRef(val addon: String, val addonName: String, val type: String, val id: String, val name: String) {
+data class CatalogRef(val addon: String, val addonName: String, val type: String, val id: String, val name: String,
+                      /** It answers only to a choice (words to search, a genre): empty when it is asked for its titles alone. */ val ask: Boolean = false) {
     val key: String get() = "$addon|$type|$id"
 }
 
@@ -185,6 +186,10 @@ class CatalogRepository(private val ctx: Context, private val settings: Settings
         f.delete()
     }
 
+    /** Whether a manifest's catalog names something it must be asked with ("isRequired", or the older "extraRequired"). */
+    internal fun needsChoice(c: JSONObject): Boolean = (c.optJSONArray("extraRequired")?.length() ?: 0) > 0 ||
+        c.optJSONArray("extra")?.let { a -> (0 until a.length()).any { a.optJSONObject(it)?.optBoolean("isRequired") == true } } == true
+
     private fun parseCatalogs(url: String, fallbackName: String, manifest: JSONObject): List<CatalogRef> {
         val arr = manifest.optJSONArray("catalogs") ?: JSONArray()
         val name = manifest.optString("name").ifBlank { fallbackName }
@@ -192,7 +197,7 @@ class CatalogRepository(private val ctx: Context, private val settings: Settings
             val c = arr.optJSONObject(i) ?: return@mapNotNull null
             val type = c.optString("type"); val id = c.optString("id")
             if (type.isBlank() || id.isBlank()) null
-            else CatalogRef(url, name, type, id, c.optString("name").ifBlank { id })
+            else CatalogRef(url, name, type, id, c.optString("name").ifBlank { id }, needsChoice(c))
         }
     }
 
@@ -310,14 +315,27 @@ class CatalogRepository(private val ctx: Context, private val settings: Settings
         if (links.isNotEmpty()) Glog.i("Catalogs of apps: " + links.entries.joinToString(" · ") { (p, k) -> "${p.substringAfterLast('.')} ${k.size} catalogs, ${appItems.value[p]?.size ?: 0} titles" })
     }
 
+    /** The catalogs the person put in the Library (`libraryCatalogs`), each with its titles, in their order; each title once (two of one closed the page: a list's keys are its titles'). */
+    val libraryRows = MutableStateFlow<List<Pair<CatalogRef, List<HeroItem>>>>(emptyList())
+    /** Reads them (kept 15 minutes by the web cache). A catalog that didn't answer keeps the titles it had. */
+    suspend fun loadLibrary() = withContext(Dispatchers.IO) {
+        val all = catalogs.value.associateBy { it.key }
+        val before = libraryRows.value.associate { it.first.key to it.second }
+        val gate = Semaphore(4)
+        val rows = coroutineScope { settings.libraryCatalogs.mapNotNull { all[it] }.map { c ->
+            async { gate.withPermit { c to runCatching { fetchCatalog(c, 40, fromTop = true).distinctBy { it.key } }.onFailure { Glog.w("Catalog ${c.name} for the Library", it) }.getOrDefault(emptyList()).ifEmpty { before[c.key].orEmpty() } } } }.awaitAll() }
+        // (The add-ons still being read: what is shown stays.)
+        if (catalogs.value.isNotEmpty() || settings.libraryCatalogs.isEmpty()) libraryRows.value = rows.filter { it.second.isNotEmpty() }
+    }
+
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 
-    private fun fetchCatalog(c: CatalogRef, limit: Int): List<HeroItem> {
+    private fun fetchCatalog(c: CatalogRef, limit: Int, fromTop: Boolean = false): List<HeroItem> {
         if (c.addon == JELLYFIN) return fetchJellyfin(c, limit)
         val base = c.addon.removeSuffix("/manifest.json").trimEnd('/')
         val out = mutableListOf<HeroItem>()
         // Surprise me: start further down the catalog now and then (a different mix each time).
-        val start = if (settings.surprise) listOf(0, 0, 100, 200).random() else 0
+        val start = if (settings.surprise && !fromTop) listOf(0, 0, 100, 200).random() else 0
         var skip = start
         while (out.size < limit && skip < 1000) {
             val url = "$base/catalog/${enc(c.type)}/${enc(c.id)}.json?skip=$skip&limit=100"

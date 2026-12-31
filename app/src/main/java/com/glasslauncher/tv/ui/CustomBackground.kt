@@ -347,7 +347,7 @@ fun VideoBackground(list: List<String>, start: Int, playing: Boolean, advance: B
         // network (#34), for a gain in memory too small to measure.)
         val load = androidx.media3.exoplayer.DefaultLoadControl.Builder().setBufferDurationsMs(15_000, 50_000, 2_500, 5_000).build()
         androidx.media3.exoplayer.ExoPlayer.Builder(ctx)
-            .setMediaSourceFactory(com.glasslauncher.tv.saver.VideoCache.factory(ctx, st.saverCache, st.saverCacheGb) { st.saverSound > 0 && st.saverInHome })
+            .setMediaSourceFactory(com.glasslauncher.tv.saver.VideoCache.factory(ctx, st.saverCache, st.saverCacheGb) { st.bgSound > 0 || st.saverSound > 0 && st.saverInHome })
             .setLoadControl(load).build().apply {
                 volume = 0f
                 // (No frame rate told to the TV: it held all of Glassio at the video's 30 frames a second at rest.)
@@ -602,14 +602,17 @@ fun VideoBackground(list: List<String>, start: Int, playing: Boolean, advance: B
             if (li >= 0 && li != player.currentMediaItemIndex) toNext(700, li - player.currentMediaItemIndex) else if (advance || homeSaver) toNext(700)
         }
     }
-    // One player on this video: the screensaver's sound for it while the screensaver shows (#63), none on the home screen.
-    androidx.compose.runtime.LaunchedEffect(homeSaver) {
+    // One player on this video: the screensaver's sound for it while the screensaver shows (#63); on the home screen its own
+    // (*Sound*, off at first, #163), never over a song or a trailer.
+    val heard = st.bgSound > 0
+    androidx.compose.runtime.LaunchedEffect(homeSaver, heard) {
         var v = player.volume
         while (true) {
-            val want = if (homeSaver) com.glasslauncher.tv.saver.SaverSound.videoVolume(st) else 0f
+            val want = if (homeSaver) com.glasslauncher.tv.saver.SaverSound.videoVolume(st)
+                else if (com.glasslauncher.tv.saver.SaverSound.songElsewhere() || Trailers.playing.value != null) 0f else st.bgSound / 100f
             v += (want - v).coerceIn(-0.05f, 0.05f)
             player.volume = v
-            if (!homeSaver && v == 0f) break
+            if (!homeSaver && !heard && v == 0f) break
             kotlinx.coroutines.delay(100)
         }
     }

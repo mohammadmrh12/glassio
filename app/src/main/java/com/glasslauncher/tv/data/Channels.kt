@@ -243,13 +243,14 @@ object Channels {
      * does), else as the card says.
      */
     fun open(ctx: Context, pkg: String, p: Program, from: String = pkg) {
+        val st = Settings(ctx.applicationContext)
         runCatching {
             val i = Intent.parseUri(p.intent, Intent.URI_INTENT_SCHEME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             val link = i.data
             if (from != pkg && link != null && (link.scheme == "https" || link.scheme == "http")) {
                 val here = Intent(Intent.ACTION_VIEW, link).setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 if (here.resolveActivity(ctx.packageManager) != null) {
-                    ctx.startActivity(here)
+                    ctx.startActivity(account(st, pkg, here))
                     // SmartTube refreshes its rows when asked (so the video lands in its History row), as TubeRows asks it.
                     if (from in SMARTTUBE) refreshSmartTube(ctx, from, delayMs = 2 * 60_000L)
                     return
@@ -258,9 +259,9 @@ object Channels {
             // In the row's own app when it takes the link (a web link went to the browser otherwise).
             if (i.component == null && i.`package` == null) {
                 val own = Intent(i).setPackage(pkg)
-                if (own.resolveActivity(ctx.packageManager) != null) { ctx.startActivity(own); return }
+                if (own.resolveActivity(ctx.packageManager) != null) { ctx.startActivity(account(st, pkg, own)); return }
             }
-            ctx.startActivity(i)
+            ctx.startActivity(account(st, i.component?.packageName ?: i.`package` ?: pkg, i))
         }.onFailure {
             Glog.w("Channel card", it)
             runCatching { ctx.packageManager.getLeanbackLaunchIntentForPackage(pkg)?.let { l -> ctx.startActivity(l.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
@@ -289,6 +290,11 @@ object Channels {
             }.onFailure { Glog.w("SmartTube refresh", it) }
         }, delayMs)
     }
+
+    /** SmartTube and its forks open on this profile's account when one is named (their own `account_name` extra, read in SmartTube's IntentExtractor; #168). */
+    fun account(st: Settings, pkg: String?, i: Intent): Intent =
+        if (pkg in SMARTTUBE && st.tubeAccount.isNotBlank()) i.putExtra("account_name", st.tubeAccount)
+        else if (NuvioLaunch.isNuvio(pkg)) NuvioLaunch.onProfile(st, i) else i
 
     /** When [pkg] shows SmartTube's rows: asks SmartTube for fresh ones if it wasn't asked in the last 30 minutes. */
     fun freshen(ctx: Context, st: Settings, pkg: String) {

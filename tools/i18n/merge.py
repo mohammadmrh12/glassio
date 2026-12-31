@@ -6,7 +6,7 @@ Only strings that extract.py finds on the screens are kept; a translation equal 
 shows the same anyway). Run from the repository's root: tools/i18n/extract.py, translate, tools/i18n/merge.py.
 """
 import glob, json, os, re, sys
-LANGS = ["ar", "fa", "tr", "fr", "es", "de", "ru", "pt", "it", "ja", "hi", "ms", "sv"]
+LANGS = ["ar", "fa", "tr", "fr", "es", "de", "ru", "pt", "it", "ja", "hi", "ms", "sv", "nl"]
 # (Files are read in the order of their numbers: a later one corrects an earlier one. By name, 60 came before 7.)
 rx = re.compile(r"\.(\d+)\.json$")
 num = lambda f: int(rx.search(f).group(1))
@@ -17,7 +17,7 @@ if os.path.exists("build/i18n/en_table_only.json"):
 os.makedirs("app/src/main/assets/i18n", exist_ok=True)
 os.makedirs("app/src/github/assets/i18n", exist_ok=True)
 # What marks a text of the GitHub build's own (Gemini's helpers and Your own widget).
-GITHUB_ONLY = ("Gemini", "best source", "No source that fits", "none fits your rules", "REMUX", "Source badges", "never its address", "Your add-ons are asked about", "Badges for every title", "a pack people made for Nuvio", "adge pack", "packs people made", "pack's look", "The pack couldn't", "No badges could", "Make a pack", "Glassio's own look", "a pack's link", "that very source to Stremio", "source from outside", "one exact source", "the source it is given", "Stremio Origin plays the one", "started in Stremio or", "Link Stremio Origin", "Stremio Origin is linked", "four digits it shows", "Stremio Origin takes no code", "Stremio Origin starts a title", "F-Droid", "ift card", "aistudio", "Your own widget", "Ask Glassio", "Describe a look", "Picked for you", "Search by description", "\u2726",
+GITHUB_ONLY = ("Gemini", "best source", "No source that fits", "none fits your rules", "REMUX", "Source badges", "never its address", "Your add-ons are asked about", "Store icon", "A store in your dock", "The new Store icon", "OK installs or updates an app", "Badges for every title", "a pack people made for Nuvio", "adge pack", "packs people made", "pack's look", "The pack couldn't", "No badges could", "Make a pack", "Glassio's own look", "a pack's link", "that very source to Stremio", "source from outside", "one exact source", "the source it is given", "Stremio Origin plays the one", "started in Stremio or", "Link Stremio Origin", "Stremio Origin is linked", "four digits it shows", "Stremio Origin takes no code", "Stremio Origin starts a title", "F-Droid", "ift card", "aistudio", "Your own widget", "Ask Glassio", "Describe a look", "Picked for you", "Search by description", "\u2726",
                "Say what you want in your own words", "It changes settings, opens apps", "A song's lyrics translated under", "Search by a description, a row", "Widgets \u2192 \u2728")
 esc = lambda s: s.replace("\r", "").replace("\n", "\\n")
 bad = 0

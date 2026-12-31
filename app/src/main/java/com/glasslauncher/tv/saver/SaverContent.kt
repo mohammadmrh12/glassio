@@ -784,15 +784,15 @@ object SaverFrames {
     val dim = androidx.compose.runtime.mutableFloatStateOf(0f)
     /** What is on screen when it isn't a video: a photo, a title's picture ([saverGlass]). */
     internal val still = androidx.compose.runtime.mutableStateOf<Still?>(null)
-    /** A picture came on screen: a small copy of it and that one made soft ([Still.softOf]), and how it grows ([zoom]). Its fade is run by whoever shows it. */
-    internal fun show(small: android.graphics.Bitmap, soft: androidx.compose.ui.graphics.ImageBitmap, zoom: androidx.compose.runtime.State<Float>? = null): Still =
-        Still(small.asImageBitmap(), soft, still.value?.let { Still(it.sharp, it.soft, null, it.zoom) }, zoom).also { still.value = it; sharp.value = it.sharp }
+    /** A picture came on screen: a small copy of it and that one made soft ([Still.softOf]), and how it grows ([zoom]) and moves sideways ([pan]). Its fade is run by whoever shows it. */
+    internal fun show(small: android.graphics.Bitmap, soft: androidx.compose.ui.graphics.ImageBitmap, zoom: androidx.compose.runtime.State<Float>? = null, pan: androidx.compose.runtime.State<Float>? = null): Still =
+        Still(small.asImageBitmap(), soft, still.value?.let { Still(it.sharp, it.soft, null, it.zoom, it.pan) }, zoom, pan).also { still.value = it; sharp.value = it.sharp }
     /** [mine] is gone (one another has taken the place of stays). */
     internal fun clear(mine: Still?) { if (mine != null && still.value === mine) { still.value = null; sharp.value = null } }
 }
 
 /** A picture as the screensaver's glass reads it: as it is, and soft; over the one [before] it while [mix] goes from 0 to 1. */
-internal class Still(val sharp: androidx.compose.ui.graphics.ImageBitmap, val soft: androidx.compose.ui.graphics.ImageBitmap, val before: Still?, val zoom: androidx.compose.runtime.State<Float>? = null) {
+internal class Still(val sharp: androidx.compose.ui.graphics.ImageBitmap, val soft: androidx.compose.ui.graphics.ImageBitmap, val before: Still?, val zoom: androidx.compose.runtime.State<Float>? = null, val pan: androidx.compose.runtime.State<Float>? = null) {
     val mix = Animatable(if (before == null) 1f else 0f)
 }
 
@@ -809,7 +809,7 @@ internal fun saverGlass(st: com.glasslauncher.tv.data.Settings, w: Int, h: Int):
     return remember(w, h, st.blurRadius, st.glassTint, st.refraction, p, old) {
         val none = androidx.compose.ui.graphics.ImageBitmap(1, 1)
         com.glasslauncher.tv.ui.GlassEnv(p?.soft ?: none, p?.sharp ?: none, p?.soft ?: none, w, h, st.glassTint, st.refraction, blurDp = st.blurRadius * 0.45f,
-            prevBmp = old?.soft, prevSharp = old?.sharp, mix = p?.mix?.asState(), ignoreVideo = p != null, noShade = p != null, zoom = p?.zoom, prevZoom = old?.zoom)
+            prevBmp = old?.soft, prevSharp = old?.sharp, mix = p?.mix?.asState(), ignoreVideo = p != null, noShade = p != null, zoom = p?.zoom, prevZoom = old?.zoom, pan = p?.pan, prevPan = old?.pan)
     }
 }
 

@@ -154,6 +154,7 @@ class DefaultsTest {
         assertEquals("false", defaultOf("musicMode"))
         for (k in listOf("widgetsOn", "widgetsDock", "menuWidgets")) assertEquals(k, "true", defaultOf(k))
         assertEquals("row", defaultOf("widgetsDockPage"))
+        assertEquals("true", defaultOf("storeDock"))
         assertTrue("\"badgeStyle\", if (Store.PLAY) \"outline\" else BadgePack.GLOW_BAR" in src)
         assertTrue(com.glasslauncher.tv.data.Store.PLAY || com.glasslauncher.tv.data.BadgePack.GLOW_BAR in com.glasslauncher.tv.data.BadgePack.READY)
     }
@@ -183,9 +184,8 @@ class DefaultsTest {
     /** A theme code gives the look it was made from, whichever defaults stood behind it. */
     @Test fun themeCodesKeepTheirLook() {
         val T = com.glasslauncher.tv.data.ThemeCode; val O = com.glasslauncher.tv.data.OldDefaults
-        // The look a new install starts with, as the tour and the changelog give it.
+        // The look a new install starts with, as 6.3's changelog gives it.
         assertEquals("GL3-HM15R", T.make(mapOf("skinColor" to "auto")) { null }); assertEquals(mapOf<String, Any>("skinColor" to "auto"), T.read("gl3 hm15r"))
-        assertTrue(java.io.File("src/main/java/com/glasslauncher/tv/ui/WhatsNew.kt").readText().contains("GL3-HM15R"))
         // From before 6.3: what it leaves out is what the default was then.
         val old = T.read(T.encodeShort(mapOf("skinColor" to "gold", "textSize" to 110)))!!
         assertEquals("gold", old["skinColor"]); assertEquals(110, old["textSize"]); assertEquals("compact", old["heroLayout"]); assertEquals(true, old["dockStrip"])

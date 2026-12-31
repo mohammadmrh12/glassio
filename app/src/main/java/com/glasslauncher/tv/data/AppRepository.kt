@@ -27,6 +27,10 @@ data class Art(val bmp: ImageBitmap, val transparent: Boolean, val light: Boolea
     val onLight: ImageBitmap by lazy { makeOnLight?.invoke() ?: bmp }
 }
 
+/** [pkg] after [first], the first icon that shows. What is in [saved] and not here now (an input the TV hasn't named yet at the start) keeps its place. */
+internal fun nearFront(saved: List<String>, all: List<String>, first: String?, pkg: String): List<String> =
+    (saved + all).distinct().filter { it != pkg }.toMutableList().apply { add(indexOf(first) + 1, pkg) }
+
 class AppRepository(private val ctx: Context, private val settings: Settings, private val packs: IconPacks, private val icons: IconStore) {
     private val pm: PackageManager = ctx.packageManager
     private val _apps = MutableStateFlow<List<AppEntry>>(emptyList())
@@ -35,7 +39,7 @@ class AppRepository(private val ctx: Context, private val settings: Settings, pr
     /** A new install's dock, the owner's own order: these first, the rest by name. ("input:": every input of the TV.) */
     private val order by lazy { listOf(NuvioLaunch.LEGACY_PKG, NuvioLaunch.OFFICIAL_PKG, NuvioLaunch.OFFICIAL_PLAY_PKG, NuvioLaunch.ARC_PKG, NuvioLaunch.RESHAPED_PKG, NuvioLaunch.ONE_PKG, NuvioLaunch.IPTV_PKG, NuvioLaunch.NUVIOFY_PKG) +
         Search.YOUTUBE_APPS + listOf("com.google.android.apps.youtube.unplugged",
-            com.glasslauncher.tv.ui.WidgetsUi.DOCK_PKG, com.glasslauncher.tv.ui.MusicUi.DOCK_PKG, com.glasslauncher.tv.ui.SearchUi.DOCK_PKG, Inputs.DOCK_PKG, Inputs.PREFIX,
+            com.glasslauncher.tv.ui.WidgetsUi.DOCK_PKG, com.glasslauncher.tv.ui.MusicUi.DOCK_PKG, com.glasslauncher.tv.ui.SearchUi.DOCK_PKG, com.glasslauncher.tv.ui.StoreUi.DOCK_PKG, Inputs.DOCK_PKG, Inputs.PREFIX,
             "com.android.vending", "com.google.android.videos", "com.apple.atve.androidtv.appletv", "com.netflix.ninja", "com.disney.disneyplus", "com.amazon.amazonvideo.livingroom",
             NuvioLaunch.STREMIO_PKG, NuvioLaunch.ORIGIN_PKG, "net.mbc.shahidTV", "com.spotify.tv.android", "com.soundcloud.android") }
     /** The order of before 6.3, for a TV that had Glassio then ([Settings.fromBefore]). */
@@ -43,7 +47,7 @@ class AppRepository(private val ctx: Context, private val settings: Settings, pr
         "space.nuvio.nativelegacy", "com.nuvio.tv", "com.nuvio.app", "com.nuvio.tv.test", "com.nuvioreshaped.tv", "com.apple.atve.androidtv.appletv",
         "com.google.android.youtube.tv", "com.google.android.apps.youtube.unplugged",
         "com.netflix.ninja", "com.disney.disneyplus", "com.amazon.amazonvideo.livingroom",
-        "com.google.android.videos", "com.android.vending",
+        "com.google.android.videos", "com.android.vending", com.glasslauncher.tv.ui.StoreUi.DOCK_PKG,
     )
 
     private val receiver = object : BroadcastReceiver() {
@@ -142,6 +146,7 @@ class AppRepository(private val ctx: Context, private val settings: Settings, pr
             AppEntry(com.glasslauncher.tv.ui.SearchUi.DOCK_PKG, "Search", ComponentName(ctx.packageName, "search"), true)
         if (settings.widgetsOn && settings.widgetsDock) found[com.glasslauncher.tv.ui.WidgetsUi.DOCK_PKG] =
             AppEntry(com.glasslauncher.tv.ui.WidgetsUi.DOCK_PKG, "Widgets", ComponentName(ctx.packageName, "widgets"), true)
+        if (!Store.PLAY && settings.storeDock) found[com.glasslauncher.tv.ui.StoreUi.DOCK_PKG] = AppEntry(com.glasslauncher.tv.ui.StoreUi.DOCK_PKG, "Store", ComponentName(ctx.packageName, "store"), true)
         if (settings.inputsIcon) found[Inputs.DOCK_PKG] = AppEntry(Inputs.DOCK_PKG, "Inputs", ComponentName(ctx.packageName, "inputs"), true)
         if (settings.musicOn && settings.musicDock) found[com.glasslauncher.tv.ui.MusicUi.DOCK_PKG] =
             AppEntry(com.glasslauncher.tv.ui.MusicUi.DOCK_PKG, "Music", ComponentName(ctx.packageName, "music"), true)
@@ -149,8 +154,9 @@ class AppRepository(private val ctx: Context, private val settings: Settings, pr
         // Search is on from the start since 4.1 (his decision): a dock arranged before it has no place for its icon,
         // so it gets one near the front once, as turning it on in Settings does. A new install's dock has no saved
         // order yet and puts it second by itself (ordered()).
-        val search = com.glasslauncher.tv.ui.SearchUi.DOCK_PKG
-        if (search in found && settings.dockOrder.isNotEmpty() && search !in settings.dockOrder) placeNearFront(search)
+        // (The Store icon the same, on from the start too.)
+        for (own in listOf(com.glasslauncher.tv.ui.SearchUi.DOCK_PKG, com.glasslauncher.tv.ui.StoreUi.DOCK_PKG))
+            if (own in found && settings.dockOrder.isNotEmpty() && own !in settings.dockOrder) placeNearFront(own)
     }
 
     // The dock's order as it is and as it was before its last change (see [dockHeir]).
@@ -201,9 +207,7 @@ class AppRepository(private val ctx: Context, private val settings: Settings, pr
      */
     fun placeNearFront(pkg: String) {
         if (pkg in settings.dockOrder) return
-        val order = ordered(includeHidden = true).map { it.pkg }.filter { it != pkg }.toMutableList()
-        order.add(minOf(1, order.size), pkg)
-        settings.dockOrder = order
+        settings.dockOrder = nearFront(settings.dockOrder, ordered(includeHidden = true).map { it.pkg }, ordered().firstOrNull { it.pkg != pkg }?.pkg, pkg)
     }
 
     fun move(pkg: String, delta: Int) {
@@ -237,9 +241,9 @@ class AppRepository(private val ctx: Context, private val settings: Settings, pr
         settings.hiddenApps = h
     }
 
-    fun launchIntent(e: AppEntry): Intent? = if (Inputs.isInput(e.pkg) || e.pkg == Inputs.DOCK_PKG || e.pkg == com.glasslauncher.tv.ui.MusicUi.DOCK_PKG || e.pkg == com.glasslauncher.tv.ui.SearchUi.DOCK_PKG || e.pkg == com.glasslauncher.tv.ui.WidgetsUi.DOCK_PKG) null else
+    fun launchIntent(e: AppEntry): Intent? = if (Inputs.isInput(e.pkg) || e.pkg == Inputs.DOCK_PKG || e.pkg == com.glasslauncher.tv.ui.MusicUi.DOCK_PKG || e.pkg == com.glasslauncher.tv.ui.SearchUi.DOCK_PKG || e.pkg == com.glasslauncher.tv.ui.WidgetsUi.DOCK_PKG || e.pkg == com.glasslauncher.tv.ui.StoreUi.DOCK_PKG) null else
         (pm.getLeanbackLaunchIntentForPackage(e.pkg) ?: pm.getLaunchIntentForPackage(e.pkg))
-            ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)?.let { Channels.account(settings, e.pkg, it) }
 
     private val cache = object : LruCache<String, Art>(64 * 1024) {
         override fun sizeOf(key: String, value: Art) = value.bmp.width * value.bmp.height * 4 / 1024
@@ -265,6 +269,8 @@ class AppRepository(private val ctx: Context, private val settings: Settings, pr
                     Inputs.dockIcon()
                 } else if (e.pkg == com.glasslauncher.tv.ui.SearchUi.DOCK_PKG) {
                     com.glasslauncher.tv.ui.SearchUi.dockIcon()
+                } else if (e.pkg == com.glasslauncher.tv.ui.StoreUi.DOCK_PKG) {
+                    com.glasslauncher.tv.ui.StoreUi.dockIcon()
                 } else if (e.pkg == com.glasslauncher.tv.ui.WidgetsUi.DOCK_PKG) {
                     com.glasslauncher.tv.ui.WidgetsUi.dockIcon()
                 } else if (e.pkg == com.glasslauncher.tv.ui.MusicUi.DOCK_PKG) {

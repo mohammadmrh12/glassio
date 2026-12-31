@@ -16,6 +16,7 @@ Underwater	Under vattnet
 Waterfall	Vattenfall
 Done in part:	Delvis klart:
 Glassio couldn't do that	Glassio kunde inte göra det
+Google Play Protect blocked it	Google Play Protect blockerade den
 The board is full: take a widget off first	Tavlan är full: ta bort en widget först
 Add your TMDB key first	Lägg till din TMDB-nyckel först
 Add your Unsplash key first	Lägg först till din Unsplash-nyckel
@@ -42,6 +43,7 @@ Stremio couldn't be reached	Det gick inte att nå Stremio
 A fork of Nuvio	En fork av Nuvio
 A native app for Stremio's add-ons	En inbyggd app för Stremios tillägg
 A SmartTube with background play	En SmartTube med uppspelning i bakgrunden
+An Android TV client for Stremio accounts, a profile per person	En Android TV-klient för Stremio-konton, en profil per person
 Downloading 40%	Laddar ner 40%
 Downloading…	Laddar ner…
 Installing…	Installerar…
@@ -51,7 +53,6 @@ The download isn't this app	Nedladdningen är inte den här appen
 The official app	Den officiella appen
 The official app, from Stremio's own page	Den officiella appen, från Stremios egen sida
 YouTube without ads, the stable release	YouTube utan reklam, den stabila versionen
-YouTube's TV page with its own extras	YouTubes TV-sida med egna extra funktioner
 Couldn't download the depth model ({n})	Det gick inte att ladda ner djupmodellen ({n})
 couldn't save it	kunde inte spara den
 Depth effect failed: {n}	Djupeffekten misslyckades: {n}
@@ -269,6 +270,7 @@ Shown while {n} is selected in the dock	Visas medan {n} är vald i dockan
 Sources	Källor
 Support Glassio	Stöd Glassio
 Support me	Stöd mig
+Taken back on {n}	Ångrat på {n}
 Thank you!	Tack!
 That isn't a PSN code: 12 letters and digits	Det där är ingen PSN-kod: 12 bokstäver och siffror
 The arrows and OK move around Glassio: pick another button	Pilarna och OK används för att navigera i Glassio: välj en annan knapp
@@ -280,8 +282,10 @@ Undo	Ångra
 Up: read it all	Upp: läs allt
 Watched	Sedd
 Watched mark removed	Markeringen Sedd togs bort
+Watched on {n}	Sedd på {n}
 Wi-Fi for guests	Wi-Fi för gäster
 Your name or a message (optional)	Ditt namn eller ett meddelande (valfritt)
+{n} didn't take it	{n} tog inte emot det
 ▲ ▼ move it · OK puts it down	▲ ▼ flyttar den · OK sätter ner den
 Apps	Appar
 black on white	svart på vitt
@@ -558,6 +562,7 @@ Wisdom	Visdom
 Switching to {n}…	Byter till {n}…
 No TV inputs found	Inga TV-ingångar hittades
 Episode	Avsnitt
+Played	Spelad
 Quick Connect is off on this server: sign in with a password	Quick Connect är av på den här servern: logga in med ett lösenord
 User	Användare
 Wrong user name or password	Fel användarnamn eller lösenord
@@ -660,10 +665,16 @@ Add the server's anon key (Supabase → Project Settings → API)	Lägg till ser
 The code expired	Koden har gått ut
 The code was cancelled	Koden avbröts
 This server has no TV sign-in page: sign in with email instead	Den här servern har ingen inloggningssida för TV: logga in med e-post i stället
+Alder could not open	Alder kunde inte öppnas
+Alder needs a title ID	Alder behöver titelns ID
+Install Alder to open it	Installera Alder för att öppna den
 Install the Jellyfin app and sign in to open this title	Installera Jellyfin-appen och logga in för att öppna den här titeln
 Nuvio (official)	Nuvio (officiell)
 Nuvio is not installed	Nuvio är inte installerad
+Set a valid Alder profile ID in Accounts & profiles	Ange ett giltigt profilnummer för Alder i Konton och profiler
+Set the Alder profile ID in Accounts & profiles	Ange Alders profilnummer i Konton och profiler
 Set the webhook URL first	Ange webhook-adressen först
+Settings → Accounts & profiles → Open titles in	Inställningar → Konton och profiler → Öppna titlar i
 Who's watching?	Vem tittar?
 Wrong camera login	Fel inloggning till kameran
 Couldn't copy the font	Kunde inte kopiera typsnittet
@@ -900,7 +911,6 @@ No music on the screensaver	Ingen musik på skärmsläckaren
 Not a picture	Det är ingen bild
 Not enough space on the TV	Inte nog med utrymme på TV:n
 Not in this build	Finns inte i den här versionen
-Not sent	Inte skickat
 On the whole screen, the selected camera is heard	På hela skärmen hörs den valda kameran
 One colour for the look: on the dock's glass and its icons (all the glass with Same colours everywhere on the TV), and the floating icons' plain plates	En färg för utseendet: på dockans glas och dess ikoner (allt glas med Samma färger överallt på TV:n) och de svävande ikonernas enfärgade plattor
 One look for the dock, the icons and the menu	Ett utseende för dockan, ikonerna och menyn
@@ -1108,6 +1118,7 @@ Videos · My videos	Videor · Mina videor
 4 digits, 0000 at first. Asks for the current code, then the new one: OK saves it (the same code again is fine too)	4 siffror, 0000 från början. Frågar efter den nuvarande koden, sedan den nya: OK sparar den (samma kod igen går också bra)
 A .ttf or .otf file: from the TV's Download folder or a USB drive (TV access), or sent from the phone page	En .ttf- eller .otf-fil: från TV:ns Hämtade filer eller ett USB-minne (TV-åtkomst), eller skickad från telefonsidan
 A board of widgets over the home screen: clock, weather, prayer times, matches, now playing, games and more	En tavla med widgetar över startskärmen: klocka, väder, bönetider, matcher, spelas nu, spel med mera
+A broadcast with its number and name when the profile changes (com.glasslauncher.tv.action.PROFILE_CHANGED), for apps that follow it	Ett meddelande med nummer och namn när profilen byts (com.glasslauncher.tv.action.PROFILE_CHANGED), för appar som följer den
 A button of your remote (Netflix, YouTube, a colour button…) opens what you choose; Glassio's own: shuffle, multi-view, corner camera	En knapp på fjärrkontrollen (Netflix, YouTube, en färgknapp…) öppnar det du väljer; Glassios egna: blanda, flervy, hörnkamera
 A card on the TV when a device changes, or when Home Assistant sends one	Ett kort på TV:n när en enhet ändras eller när Home Assistant skickar ett
 A card over any app when a device you choose changes: a door opens, motion, a leak, someone comes home	Ett kort över vilken app som helst när en enhet du valt ändras: en dörr öppnas, rörelse, en läcka, någon kommer hem
@@ -1167,12 +1178,14 @@ A tick on the posters and cards of the titles you marked as watched: hold OK on 
 A title here opens in its own app: Nuvio Legacy, Nuvio or Stremio (Trakt and Simkl titles: Open titles in)	En titel här öppnas i sin egen app: Nuvio Legacy, Nuvio eller Stremio (titlar från Trakt och Simkl: Öppna titlar i)
 A title that is on Netflix, Apple TV, Prime Video or Disney+ opens on its own page in that app, if it is installed; a title from an app's catalogs, in that app. Any other title opens as before	En titel som finns på Netflix, Apple TV, Prime Video eller Disney+ öppnas på sin egen sida i den appen, om den är installerad; en titel från en apps kataloger, i den appen. Alla andra titlar öppnas som förut
 A two-hour film of up to {n} GB plays through. In its weaker moments it gives {n} Mbit/s	En två timmar lång film på upp till {n} GB spelas utan avbrott. I svagare stunder ger det {n} Mbit/s
-A very soft light around the selected app or poster (also in the Library)	Ett mycket mjukt ljus runt den valda appen eller affischen (även i Bibliotek)
+A very soft light around the selected app. The Library has its own: Continue Watching & Library → Library look	Ett mycket mjukt ljus runt den valda appen. Biblioteket har sitt eget: Fortsätt titta och Bibliotek → Bibliotekets utseende
 A very soft light around the selected card, like in the Library	Ett mycket mjukt ljus runt det valda kortet, som i Bibliotek
+A very soft light around the selected poster, here and in the search: apart from the dock's	Ett mycket mjukt ljus runt den valda affischen, här och i sökningen, skilt från dockans
 A wallpaper plugin's videos	Ett bakgrundsplugins videor
 A webhook when a title opens from Glassio, and Nuvio Legacy's playback as an event, for your Home Assistant automations	En webhook när en titel öppnas från Glassio, och Nuvio Legacys uppspelning som en händelse, för dina Home Assistant-automationer
 A wide icon fills its plate, cut a little at the sides. Off: the whole icon	En bred ikon fyller sin platta, lite beskuren i sidorna. Av: hela ikonen
 About	Om
+Above the cards: the RAM, the processor (needs TV access) and the storage in use	Ovanför korten: RAM, processorn (kräver TV-åtkomst) och använt lagringsutrymme
 Above the dock, over your photos or videos: a button to the menu's Background page and an arrow to the next one. Hold OK on them to make the photo a favourite	Ovanför dockan, över dina foton eller videor: en knapp till menyns sida Bakgrund och en pil till nästa. Håll OK på dem för att göra fotot till en favorit
 Accessibility service turned on	Tillgänglighetstjänsten är påslagen
 Accounts & profiles	Konton och profiler
@@ -1209,6 +1222,7 @@ After you finish an episode, the next one waits here (from the Nuvio account and
 After you leave this screen. The address and code stay the same, so the page saved on your phone works whenever the page is on. Always: whenever Glassio runs	Efter att du lämnat den här skärmen. Adressen och koden förblir desamma, så sidan som sparats på telefonen fungerar när sidan är på. Alltid: så länge Glassio körs
 After {n} s	Efter {n} s
 Age rating	Åldersgräns
+Alder profile ID	Alders profilnummer
 Alert sound	Aviseringsljud
 Alert volume	Volym för aviseringar
 Alerts	Aviseringar
@@ -1280,6 +1294,7 @@ As before	Som förut
 As before Hue Sync	Som före Hue Sync
 As Glassio shows this profile. Empty: the name it has in Nuvio	Så som Glassio visar den här profilen. Tomt: namnet den har i Nuvio
 As in Nuvio	Som i Nuvio
+As it is	Som det är
 As many as fit	Så många som får plats
 As the theme	Som temat
 As the theme: the theme's own selected plate. Deepens: it gets darker. Outline: a line round it, white or in the icon's colour. With Colour on focus, a white, dark or black plate behind it	Som temat: temats egen valda platta. Fördjupas: den blir mörkare. Kontur: en linje runt den, vit eller i ikonens färg. Med Färg vid fokus en vit, mörk eller svart platta bakom den
@@ -1291,7 +1306,7 @@ At each of the five prayers, where the weather's city is	Vid var och en av de fe
 At once	Direkt
 At the start	I början
 At the top, with where each title came from	Högst upp, med var varje titel kom ifrån
-Auto uses the first installed: Nuvio Legacy, Nuvio (official), Nuvio Arc, Nuvio Re-Shaped, then any other Nuvio fork	Auto använder den första installerade: Nuvio Legacy, Nuvio (officiell), Nuvio Arc, Nuvio Re-Shaped, sedan någon annan Nuvio-fork
+Auto uses the first installed Nuvio or Stremio app	Auto använder den första installerade Nuvio- eller Stremio-appen
 Auto-hide	Dölj automatiskt
 Auto-hide the top bar	Dölj det övre fältet automatiskt
 Auto-play	Automatisk uppspelning
@@ -1348,6 +1363,7 @@ Blur on clear glass	Oskärpa på klart glas
 Blurred card	Oskarpt kort
 Board size	Tavlans storlek
 Bold text	Fet text
+Border colour	Kantens färg
 Bottom	Nederkant
 Bottom left	Nere till vänster
 Bottom right	Nere till höger
@@ -1375,6 +1391,7 @@ Cameras on the screensaver: ▼ brings them up from the bottom	Kameror på skär
 Cameras on the whole screen	Kameror på hela skärmen
 Can't reach Home Assistant	Home Assistant går inte att nå
 Cancelled	Avbrutet
+Cancelling…	Avbryter…
 Card	Kort
 Card size	Kortstorlek
 Cards from Home Assistant	Kort från Home Assistant
@@ -1390,6 +1407,8 @@ Cast photos	Foton på skådespelarna
 Catalogs for apps	Kataloger för appar
 Catalogs from Stremio's add-ons	Kataloger från Stremios tillägg
 Catalogs in the carousel	Kataloger i karusellen
+Catalogs in the Library	Kataloger i biblioteket
+Catalogs of your add-ons as rows of posters, each with a tab of its own	Dina tilläggs kataloger som rader av affischer, var och en med en egen flik
 Centre left	Mitten till vänster
 Centre right	Mitten till höger
 Change	Ändra
@@ -1547,8 +1566,11 @@ Each profile of your Nuvio account has its own Glassio: its look, dock, catalogs
 Each title's own picture, or yours: a picture, photos or videos	Varje titels egen bild, eller din: en bild, foton eller videor
 Empties every app's cache and closes the apps waiting in the background (what plays stays). Needs TV access (ADB). Also a row in the menu	Tömmer alla appars cache och stänger apparna som väntar i bakgrunden (det som spelas blir kvar). Kräver TV-åtkomst (ADB). Även en rad i menyn
 Empty: automatic (	Tomt: automatiskt (
+Empty: automatic · 0: not sent	Tomt: automatiskt · 0: skickas inte
 Empty: the name in Nuvio	Tomt: namnet i Nuvio
 English	Engelska
+Enter a number	Ange ett tal
+Enter a positive Alder profile number	Ange ett positivt profilnummer för Alder
 Entertainment	Underhållning
 Entertainment area	Underhållningsområde
 Events for automations	Händelser för automationer
@@ -1622,6 +1644,7 @@ Font files on the TV	Typsnittsfiler på TV:n
 Fonts: Inter (SIL OFL) · Weather: Open-Meteo · This product uses the TMDB API but is not endorsed or certified by TMDB. · Where to watch: JustWatch	Typsnitt: Inter (SIL OFL) · Väder: Open-Meteo · Den här produkten använder TMDB:s API men är inte godkänd eller certifierad av TMDB. · Var du kan titta: JustWatch
 Footer	Sidfot
 For	För
+For example, 1	Till exempel 1
 for this TV	för den här TV:n
 For your favourite teams' games or every game the widget shows	För dina favoritlags matcher eller alla matcher som widgeten visar
 Forget	Glöm
@@ -1708,6 +1731,7 @@ Goals and games, prayer times: a note in the corner over any app	Mål och matche
 Goes round your cameras on its own	Går runt bland dina kameror av sig själv
 Goes round your cameras on its own, starting with the doorbell's	Går runt bland dina kameror av sig själv, med början på dörrklockans
 Goes to GitHub with Glassio's log. You see it all before it is sent	Skickas till GitHub med Glassios logg. Du ser allt innan det skickas
+Goes with every opening of a Nuvio app, so it opens on this person's profile. Works once that app takes it: asked of its developers	Skickas med varje gång en Nuvio-app öppnas, så att den öppnas på den här personens profil. Fungerar när appen stöder det: utvecklarna är tillfrågade
 Google Play is not available on this device	Google Play är inte tillgängligt på den här enheten
 Greeting	Hälsning
 Grid	Rutnät
@@ -1715,6 +1739,7 @@ Guest room	Gästrum
 Hands and hour marks in place of the digits (its place: Large clock → Analog clock's place)	Visare och timmarkeringar i stället för siffrorna (dess plats: Stor klocka → Den analoga klockans plats)
 Hands and hour marks with nothing behind them, in place of the digits (the screensaver's is its own switch)	Visare och timmarkeringar utan något bakom, i stället för siffrorna (skärmsläckarens har sin egen omkopplare)
 Hardware	Maskinvara
+Headphones at the top	Hörlurar högst upp
 Health	Hälsa
 Hear the sounds	Lyssna på ljuden
 Hello	Hej
@@ -1729,6 +1754,7 @@ Hidden while you browse the apps	Dold medan du bläddrar bland apparna
 Hide everything during trailers	Dölj allt under trailrar
 Hide from dock	Dölj från dockan
 Hide the dock	Dölj dockan
+Hide watched titles	Dölj sedda titlar
 Hide when complete	Dölj när den är klar
 Hide:	Dölj:
 High (1280 px)	Hög (1280 px)
@@ -1866,6 +1892,7 @@ Its address (http://nas:5005/photos), then a name and password if it asks for th
 Its anon (public) key	Dess anon-nyckel (publik)
 Its catalogs show instead (OK → Show)	Dess kataloger visas i stället (OK → Visa)
 Its libraries in the carousel, what you are watching, your favourites, the search, Play	Dess bibliotek i karusellen, det du tittar på, dina favoriter, sökningen, Spela
+Its name in SmartTube	Dess namn i SmartTube
 its own	sin egen
 Its page there	Dess sida där
 Its picture	Dess bild
@@ -1876,6 +1903,7 @@ Its quality, whether it moves on to the next one, and the same video as the scre
 Its ratings, year, length and genre beside its row's name, as in the carousel	Betyg, år, längd och genre bredvid radens namn, som i karusellen
 Its settings	Dess inställningar
 Its size, camera, how long it shows, its words and chime	Dess storlek, kamera, hur länge den visas, dess text och klockspel
+Its tab shows all of it	Dess flik visar allt
 Its TV sign-in page (optional)	Dess inloggningssida för TV (valfritt)
 Its videos among the videos	Dess videor bland videorna
 Jellyfin account	Jellyfin-konto
@@ -1916,9 +1944,12 @@ Left shade	Vänster skugga
 Left, like Apple TV	Till vänster, som Apple TV
 Let the video go while away	Släpp videon när du är borta
 Libraries in the carousel	Bibliotek i karusellen
+Library glow	Bibliotekets sken
 Library look	Bibliotekets utseende
 Library rows	Bibliotekets rader
 Lift selected icon	Lyft den valda ikonen
+Lifts	Lyfts
+Lifts: it grows with its light. Thin border: a thin line round it too	Lyfts: den växer med sitt ljus. Tunn kant: även en tunn linje runt den
 Light	Ljus
 Lights	Lampor
 Lights & areas	Lampor och områden
@@ -1974,6 +2005,7 @@ Manage from phone	Hantera från telefonen
 Manual	Manuellt
 Many icons at once: copy <package>.png files (e.g. com.netflix.ninja.png) into the icon folder below, then Import.	Många ikoner på en gång: kopiera <package>.png-filer (t.ex. com.netflix.ninja.png) till ikonmappen nedan och välj sedan Importera.
 Mark them all as seen	Markera alla som sedda
+Marking a title also marks it on Trakt, Simkl, Nuvio, Stremio and Jellyfin, those signed in (a series: every episode that is out). Taking the mark off takes back only what it added	Att markera en titel markerar den även på Trakt, Simkl, Nuvio, Stremio och Jellyfin, de som är inloggade (en serie: alla avsnitt som har kommit). Att ta bort markeringen ångrar bara det den lade till
 Marks the titles you are watching or have watched (from Continue Watching)	Markerar titlar du tittar på eller har sett (från Fortsätt titta)
 Match alerts	Matchaviseringar
 Matches	Matcher
@@ -1983,6 +2015,7 @@ Measure	Mät
 Measured by itself	Mäts av sig själv
 Measuring…	Mäter…
 Media folder (empty: all)	Mediemapp (tom: alla)
+Memory and processor in Recent apps	Minne och processor i senaste appar
 Memory:	Minne:
 Memory: Glassio {n} MB (Java {n}, native {n})	Minne: Glassio {n} MB (Java {n}, native {n})
 Menu	Meny
@@ -2050,6 +2083,7 @@ Neither Spotify nor SoundCloud is on this TV	Varken Spotify eller SoundCloud fin
 Netflix (one by one)	Netflix (en i taget)
 Netflix, Apple TV, Prime Video, Disney+: the ones on this TV that have the title in your country (JustWatch)	Netflix, Apple TV, Prime Video, Disney+: de på den här TV:n som har titeln i ditt land (JustWatch)
 Network	Nätverk
+Network at the top	Nätverk högst upp
 Network folders	Nätverksmappar
 Never synced: Nuvio, Stremio, Trakt and Simkl sign-ins. Each of them hands one TV a sign-in that the next use replaces: shared, the two TVs would sign each other out. Sign in on each TV once.	Synkas aldrig: inloggningar till Nuvio, Stremio, Trakt och Simkl. Var och en ger en TV en inloggning som nästa användning ersätter: om de delades skulle de två TV-apparaterna logga ut varandra. Logga in en gång på varje TV.
 New	Nytt
@@ -2067,6 +2101,7 @@ Next arrow	Nästa-pil
 Next prayer	Nästa bön
 Next to Play (Apple TV buttons). Hold OK on Play has Trailer too	Bredvid Spela (Apple TV-knappar). Håll in OK på Spela har också Trailer
 Next to the settings button	Bredvid inställningsknappen
+Next to the weather: the Wi-Fi's name, or Ethernet	Bredvid vädret: Wi-Fi-nätets namn eller Ethernet
 Next video when one ends	Nästa video när en tar slut
 No .ttf or .otf file in Download, Fonts or on a USB drive: send it from the phone page instead	Ingen .ttf- eller .otf-fil i Hämtade filer, Fonts eller på ett USB-minne: skicka den från telefonsidan i stället
 No add-ons yet	Inga tillägg ännu
@@ -2079,6 +2114,7 @@ No cameras answered. Add one with its RTSP link below	Inga kameror svarade. Läg
 No cameras yet: find them on your network or add a link above. From the phone page you can also add, rename and remove them.	Inga kameror ännu: hitta dem i ditt nätverk eller lägg till en länk ovan. Från telefonsidan kan du också lägga till, byta namn på och ta bort dem.
 No catalogs yet. Add an add-on first	Inga kataloger ännu. Lägg till ett tillägg först
 No catalogs yet. Add an add-on first.	Inga kataloger ännu. Lägg till ett tillägg först.
+No catalogs yet: Catalogs & add-ons → Add-ons	Inga kataloger än: Kataloger och tillägg → Tillägg
 No entertainment area on the bridge. Make one in the Hue app (Settings → Entertainment areas) and place the lights around the TV: each then takes the colour of its side of the screen by itself	Inget underhållningsområde på bryggan. Skapa ett i Hue-appen (Inställningar → Underhållningsområden) och placera lamporna runt TV:n: då tar var och en färgen från sin sida av skärmen av sig själv
 No favourite photos yet: while a photo shows, ♥ it from the menu (Background page)	Inga favoritfoton ännu: medan ett foto visas, ♥ det från menyn (sidan Bakgrund)
 No favourite photos yet: ♥ one first	Inga favoritfoton ännu: ♥ ett först
@@ -2117,11 +2153,11 @@ Not a theme code	Inte en temakod
 Not allowed yet: press OK, then Always allow on the TV	Inte tillåtet ännu: tryck på OK och sedan Tillåt alltid på TV:n
 Not available in this build	Inte tillgängligt i den här versionen
 Not chosen yet: your Nuvio profile's picture shows (the sliders without one). Add your own from your phone (QR code) or a link	Inte vald ännu: din Nuvio-profils bild visas (reglagen om det inte finns någon). Lägg till din egen från telefonen (QR-kod) eller en länk
-Not found	Hittades inte
 not installed, OK installs it	inte installerad, OK installerar den
 Not linked	Inte länkad
 Not needed while Glassio is the TV screensaver	Behövs inte när Glassio är TV:ns skärmsläckare
 Not only the selected one: every icon's glass bends the picture at its rim. More work for the TV	Inte bara den valda: varje ikons glas böjer bilden vid kanten. Mer arbete för TV:n
+Not sent	Skickas inte
 Not set (the Hue app shows it: Settings → Bridges)	Inte angiven (Hue-appen visar den: Inställningar → Bryggor)
 Not synced with another TV	Inte synkad med en annan TV
 Not there yet	Inte där än
@@ -2134,7 +2170,7 @@ Now the TV uses {n}	Nu använder TV:n {n}
 Now: {n}	Nu: {n}
 Nuvio account	Nuvio-konto
 Nuvio account connected	Nuvio-kontot är anslutet
-Nuvio and its forks, Stremio, SmartTube, Electric Eel and TizenTube, straight from their makers' own pages	Nuvio och dess forkar, Stremio, SmartTube, Electric Eel och TizenTube, direkt från skaparnas sidor
+Nuvio and its forks, Stremio, Alder, SmartTube, Electric Eel and TizenTube, straight from their makers' own pages	Nuvio och dess forkar, Stremio, Alder, SmartTube, Electric Eel och TizenTube, direkt från skaparnas sidor
 Nuvio and Stremio	Nuvio och Stremio
 Nuvio and Stremio apps	Nuvio- och Stremio-appar
 Nuvio and Stremio first	Nuvio och Stremio först
@@ -2144,6 +2180,7 @@ Nuvio Legacy's title, play / pause and position, as it happens (event glassio_nu
 Nuvio Legacy, your Nuvio account, Trakt, Stremio, Simkl, Jellyfin, and the apps on this TV: which of them fill Continue Watching	Nuvio Legacy, ditt Nuvio-konto, Trakt, Stremio, Simkl, Jellyfin och apparna på den här TV:n: vilka av dem som fyller Fortsätt titta
 Nuvio password	Lösenord för Nuvio
 Nuvio plays at once	Nuvio spelar direkt
+Nuvio profile number	Nuvio-profilnummer
 Nuvio server	Nuvio-server
 Nuvio server address (empty: the official one)	Nuvio-serverns adress (tom: den officiella)
 Nuvio server set: sign in again	Nuvio-servern är inställd: logga in igen
@@ -2324,6 +2361,7 @@ Popular titles of each streaming service, under your lists	Populära titlar frå
 Poster	Affisch
 Poster size	Affischstorlek
 Posters in a row	Affischer i en rad
+Posters move	Affischernas rörelse
 Posters with logos	Affischer med logotyper
 Posters, backdrops and logos kept on the TV, so browsing back is instant. Applies after a restart	Affischer, bakgrundsbilder och logotyper sparas på TV:n, så att det går direkt att bläddra tillbaka. Gäller efter en omstart
 Prayer alerts	Böneaviseringar
@@ -2405,6 +2443,7 @@ Rows	Rader
 Rows above the dock	Rader ovanför dockan
 Rows from: {n}	Rader från: {n}
 Rows one above the other, or one row in the middle that ▲ / ▼ switch	Rader ovanför varandra, eller en rad i mitten som ▲ / ▼ byter
+Rows per catalog	Rader per katalog
 Rows per platform	Rader per plattform
 rtsp://user:password@ip:554/… , an HLS (.m3u8) or video link	rtsp://user:password@ip:554/… , en HLS-länk (.m3u8) eller videolänk
 Run setup again	Kör konfigurationen igen
@@ -2446,6 +2485,7 @@ Select all catalogs	Välj alla kataloger
 Select none	Välj inga
 Selected icon	Vald ikon
 Selected in the dock: nothing until OK opens the board, or your widgets in a row above the dock, like an app's rows	Vald i dockan: ingenting förrän OK öppnar tavlan, eller dina widgetar i en rad ovanför dockan, som en apps rader
+Selected poster	Vald affisch
 Selection	Markering
 Send a test event	Skicka en testhändelse
 Send Nuvio playback	Skicka Nuvio-uppspelning
@@ -2505,6 +2545,8 @@ Shows Continue · S1 · E3 · 42% under the title	Visar Fortsätt · S1 · A3 ·
 Shows for	Visas i
 Shows one now, as a goal would come	Visar en nu, så som ett mål skulle komma
 Shows one now, as a prayer time would come	Visar en nu, så som en bönetid skulle komma
+Shows only while a Bluetooth headphone or speaker is connected, with its name	Visas bara medan hörlurar eller en högtalare är anslutna via Bluetooth, med namn
+Shows only while a VPN is on	Visas bara medan en VPN är på
 Shows the pop-up now with your camera	Visar popup-rutan nu med din kamera
 Shuffle	Blanda
 Shuffle all catalogs	Blanda alla kataloger
@@ -2541,6 +2583,7 @@ Sleep timer	Insomningstimer
 Slide	Glid
 Slide animation	Bildbytesanimering
 Slide time	Tid per bild
+Slide: slowly from left to right. Zoom: a little closer while it shows	Glid: långsamt från vänster till höger. Zooma: lite närmare medan den visas
 Sliders	Reglage
 Slides	Bilder
 Slides at the start	Bilder i början
@@ -2554,6 +2597,8 @@ Smaller icons, with the same room between them	Mindre ikoner, med samma utrymme 
 Smaller makes the dock and its icons narrower	Mindre gör dockan och dess ikoner smalare
 Smaller posters leave more room at the sides	Mindre affischer lämnar mer utrymme på sidorna
 Smart home	Smarta hem
+SmartTube account	SmartTube-konto
+SmartTube opens on this account in this profile: its name as SmartTube shows it. Empty: the account it was left on	SmartTube öppnas med det här kontot i den här profilen: namnet som SmartTube visar det. Tomt: kontot som användes senast
 Smooth	Mjuk
 Smoothest: lighter pictures, quick fades, flat glass	Mjukast: lättare bilder, snabba toningar, platt glas
 Software	Programvara
@@ -2628,6 +2673,7 @@ Taken back	Återtaget
 Tall digits	Höga siffror
 Tall, narrow digits in every style, like Still Glass's. Off: the wide ones	Höga, smala siffror i alla stilar, som i Stilla glas. Av: de breda
 Tell it when a title opens	Meddela när en titel öppnas
+Tell other apps the profile	Meddela profilen till andra appar
 Temperature	Temperatur
 Temperature + city	Temperatur + stad
 Temperature + sky	Temperatur + himmel
@@ -2656,6 +2702,7 @@ The app's name over the rows: white, or in its icon's colour	Appens namn över r
 The Apple TV-style menu at the settings button	Menyn i Apple TV-stil vid inställningsknappen
 The Apps folder	Mappen Appar
 The arrow at the end of the buttons	Pilen i slutet av knapparna
+The background video's own sound on the home screen; silent while a song or a trailer plays. A YouTube video has it from the next one that starts	Bakgrundsvideons eget ljud på hemskärmen; tyst medan en låt eller trailer spelas. En YouTube-video har det från och med nästa
 The best picture	Den bästa bilden
 The board is full: remove one or make one smaller	Tavlan är full: ta bort en eller gör en mindre
 The board is the home screen itself, always: Back stays on it, ⚙ on it opens Settings, apps open from an Apps widget or the board's ⌂	Tavlan är själva startskärmen, alltid: Bakåt stannar på den, ⚙ på den öppnar Inställningar, appar öppnas från en Appar-widget eller tavlans ⌂
@@ -2706,6 +2753,7 @@ The long token starting eyJ… (not the 32-character API Key). Easier from the p
 The main actors under the synopsis, on one line (needs the TMDB key)	Huvudrollerna under handlingen, på en rad (kräver TMDB-nyckeln)
 the main TV	huvud-TV:n
 The main TV: the TVs that follow it take its setup	Huvud-TV:n: de TV-apparater som följer den tar dess konfiguration
+The matching Alder profile number for this Glassio profile. Optional for the dock shortcut; required to open titles in Alder	Numret på Alder-profilen som hör till den här Glassio-profilen. Valfritt för ikonen i dockan; krävs för att öppna titlar i Alder
 The menu	Menyn
 The menu, the dock and the icons with square corners	Menyn, dockan och ikonerna med raka hörn
 The menus, the island, the dots, the search bar, the player's and the carousel's buttons and every other glass take the colour too. Off: only the dock and its icons	Menyerna, ön, punkterna, sökfältet, spelarens och karusellens knappar och allt annat glas tar också färgen. Av: bara dockan och dess ikoner
@@ -2737,6 +2785,7 @@ The picture's colour	Bildens färg
 The place, credit, time, date and weather over your photos or videos	Plats, upphov, tid, datum och väder över dina foton eller videor
 The plugin failed	Pluginet misslyckades
 The plugin's settings button	Pluginets inställningsknapp
+The poster's colour	Affischens färg
 The remote has a new code	Fjärrkontrollen har en ny kod
 The remote was taken out of Home Assistant	Fjärrkontrollen togs bort från Home Assistant
 The remote's saved pages and codes stop working, the page inside Home Assistant gets the new one. For when someone who shouldn't have it has the remote's address	Fjärrkontrollens sparade sidor och koder slutar fungera, sidan i Home Assistant får den nya. För när någon som inte borde ha den har fått fjärrkontrollens adress
@@ -2814,6 +2863,7 @@ Then it goes away by itself	Sedan försvinner den av sig själv
 Then it goes away on its own (Back closes it sooner)	Sedan försvinner den av sig själv (Bakåt stänger den tidigare)
 They couldn't be added	De kunde inte läggas till
 They need a new code to follow it again	De behöver en ny kod för att följa den igen
+Thin border	Tunn kant
 This add-on has no catalogs for the carousel	Det här tillägget har inga kataloger för karusellen
 This build has no Trakt app id.	Den här versionen har inget app-id för Trakt.
 This closes by itself once you approve.	Det här stängs av sig självt när du har godkänt.
@@ -2843,6 +2893,7 @@ Titles in progress open the carousel of the app whose service has them in your c
 Titles per catalog	Titlar per katalog
 Titles saved in Glassio's Library, and likes	Titlar sparade i Glassios Bibliotek, och gillanden
 Titles under posters	Titlar under affischer
+Titles you mark as watched leave the Library's lists. Off: they stay, with a tick. Continue Watching shows what is in progress either way	Titlar du markerar som sedda lämnar bibliotekets listor. Av: de stannar, med en bock. Fortsätt titta visar ändå det som pågår
 TMDB rating	TMDB-betyg
 TMDB token	TMDB-token
 TMDB's score	TMDB:s betyg
@@ -2905,7 +2956,6 @@ Until closed	Tills den stängs
 Up	Upp
 Up {n}	Upp {n}
 Upcoming titles and next episodes (needs the TMDB key)	Kommande titlar och nästa avsnitt (kräver TMDB-nyckeln)
-Update to	Uppdatera till
 Updates	Uppdateringar
 Updates come from Google Play.	Uppdateringar kommer från Google Play.
 Upright photos whole	Stående foton hela
@@ -2922,6 +2972,7 @@ Video from a link	Video från en länk
 Video from the folder	Video från mappen
 Video link	Videolänk
 Video words	Videoord
+Video's sound	Videons ljud
 Videos	Videor
 Videos from aerial-videos.netlify.app	Videor från aerial-videos.netlify.app
 Videos in the folder	Videor i mappen
@@ -2931,11 +2982,13 @@ Videos you chose never to see again. OK on one shows it again	Videor du valt att
 Vivid	Livfull
 Volume	Volym
 VPN app	VPN-app
+VPN at the top	VPN högst upp
 Waiting…	Väntar…
 Wallpaper plugins	Bakgrundsplugin
 Wallpaper plugins made for Projectivy Launcher work here too: install one (its APK), and its pictures become a source of Photos, its videos a collection of Videos	Bakgrundsplugin gjorda för Projectivy Launcher fungerar här också: installera ett (dess APK), så blir dess bilder en källa för Foton och dess videor en samling i Videor
 Watched badge	Märke för sedda
 Watched mark	Markeringen Sedd
+Watched on my accounts too	Sedd även på mina konton
 Weather city	Väderstad
 WebDAV · with a name and password	WebDAV · med namn och lösenord
 What comes first	Vad som kommer först
@@ -3256,10 +3309,13 @@ Whole tile	Hela rutan
 Widgets on the screensaver	Widgetar på skärmsläckaren
 With the picture	Med bilden
 Won't show again · Settings → Background & screensaver → Videos → Hidden videos brings it back	Visas inte igen · Inställningar → Bakgrund och skärmsläckare → Videor → Dolda videor tar tillbaka den
+Zoom	Zooma
 {n} needs its free key first: Glassio settings → Background & screensaver → Photos, or Manage from phone	{n} behöver först sin gratisnyckel: Glassio-inställningar → Bakgrund och skärmsläckare → Foton, eller Hantera från telefonen
 Add a Simkl app id first	Lägg till ett app-id för Simkl först
 Simkl asked to wait a few minutes	Simkl bad oss vänta några minuter
 Simkl doesn't accept this app id	Simkl godtar inte det här app-id:t
+Simkl doesn't know this title	Simkl känner inte till titeln
+Simkl refused the change	Simkl nekade ändringen
 Simkl's daily limit for your account is used up; Glassio tries again tomorrow	Simkls dagsgräns för ditt konto är förbrukad; Glassio försöker igen i morgon
 The sleep timer could not put the TV to sleep	Insomningstimern kunde inte försätta TV:n i vila
 The TV sleeps in a minute (sleep timer)	TV:n går i vila om en minut (insomningstimer)
@@ -3285,6 +3341,12 @@ This TV may not play it, or show its colours wrong	Den här TV:n kanske inte kan
 Too heavy	För tung
 Your service doesn't have it yet: it downloads it first	Din tjänst har den inte än: den laddar ner den först
 Your service has to download it first	Din tjänst måste ladda ner den först
+From their makers' own pages	Från skaparnas sidor
+Not found	Hittades inte
+OK again cancels	OK igen avbryter
+Store	Butik
+Too late to cancel: the update is being installed	För sent att avbryta: uppdateringen installeras
+Update to	Uppdatera till
 Sign-in failed	Inloggningen misslyckades
 Stremio answered something else	Stremio svarade något annat
 Stremio didn't take them	Stremio tog inte emot dem
@@ -3449,80 +3511,27 @@ War & Politics	Krig och politik
 Western	Västern
 Wet	Blöt
 Windy	Blåsigt
-A card on the TV when a door opens or someone is at home, and cards your automations send.	Ett kort på TV:n när en dörr öppnas eller någon är hemma, och kort som dina automationer skickar.
-A name or a line cut with dots slides by on the selected widget and Settings row.	Ett namn eller en rad som kapats med punkter glider förbi på vald widget och inställningsrad.
-A new install now starts with a new look. The same here: Settings → Look, menu & widgets → Use a theme code → GL3-HM15R	En ny installation börjar nu med ett nytt utseende. Samma här: Inställningar → Utseende, meny och widgetar → Använd en temakod → GL3-HM15R
-A Nuvio or Stremio app is signed in with your account in Glassio: no typing. Icon packs install from Change icon too.	En Nuvio- eller Stremio-app loggas in med ditt konto i Glassio: inget att skriva. Ikonpaket installeras också från Byt ikon.
-A page from the TV itself: swipe to move, tap to select, volume, Play, Back, Home and power, for the whole TV.	En sida från själva TV:n: svep för att flytta, tryck för att välja, volym, Spela, Bakåt, Hem och ström, för hela TV:n.
-A remote on your phone	En fjärrkontroll på telefonen
-A second layout for the carousel: a larger logo, one line with the rating, year, age rating and length, the synopsis, the cast with their pictures and where to watch.	En andra layout för karusellen: en större logotyp, en rad med betyg, år, åldersgräns och längd, handlingen, skådespelarna med bilder och var du kan titta.
-A settings button and an arrow above the dock, over your photos, your videos and a wallpaper plugin's pictures, in your theme's look. Each one on or off.	En inställningsknapp och en pil ovanför dockan, över dina foton, dina videor och ett bakgrundsplugins bilder, i ditt temas utseende. Var och en kan slås på eller av.
-A stronger shade gathers under the carousel's writing, in the picture's own colour if you like.	En starkare toning samlas under karusellens text, i bildens egen färg om du vill.
+A background video can play its own sound.	En bakgrundsvideo kan spela sitt eget ljud.
+A tidier Library	Ett prydligare bibliotek
 A ⭐ on GitHub and sharing Glassio with friends keeps it going.	En ⭐ på GitHub och att dela Glassio med vänner håller det igång.
-Alerts when a number goes above or below a limit, or a door stays open; a sound for each kind, its volume, quiet hours, and the alert read aloud.	Aviseringar när ett tal går över eller under en gräns, eller en dörr står öppen; ett ljud för varje sort, dess volym, tysta timmar och aviseringen uppläst.
-Also in Glassio 6.1	Också i Glassio 6.1
-Also in Glassio 6.2	Också i Glassio 6.2
-An account for each person	Ett konto för varje person
-An app that keeps its own list of what you are watching (Stremio Origin, Netflix and others) can be in the Library's Continue Watching, each by its own switch.	En app som har sin egen lista över det du tittar på (Stremio Origin, Netflix och andra) kan vara med i Bibliotekets Fortsätt titta, var och en med sitt eget reglage.
-Any time: hold OK on Play → Sources.	När som helst: håll OK på Spela → Källor.
-Buttons over your background	Knappar över din bakgrund
-Choose what it shows and where it stands, how dark the shades are, and find the carousel's choices in the menu's Background page.	Välj vad den visar och var den står, hur mörka toningarna är, och hitta karusellens val på menyns sida Bakgrund.
-Continue Watching from your apps	Fortsätt titta från dina appar
-Copy add-ons between Nuvio, Stremio and your profiles: you see what is new there and choose. Nothing there is changed or taken out.	Kopiera tillägg mellan Nuvio, Stremio och dina profiler: du ser vad som är nytt där och väljer. Inget där ändras eller tas bort.
-Each profile signs in to its own Trakt, Simkl and Stremio: likes, lists and signing out stay with that person.	Varje profil loggar in på sitt eget Trakt, Simkl och Stremio: gillningar, listor och utloggning stannar hos den personen.
-Everything new since Glassio 6, the newest first. Your setup stays as it is: each new thing is a choice.	Allt nytt sedan Glassio 6, det senaste först. Din uppsättning förblir som den är: varje nyhet är ett val.
-Get your apps	Hämta dina appar
+An app you closed no longer comes back in Recent apps, and the memory, processor and storage in use stand above the cards.	En app du stängt kommer inte längre tillbaka i Senaste appar, och minnet, processorn och lagringen som används står ovanför korten.
+Beside the clock: the network's name, the VPN while it is on, and the headphones that are connected. Each by its own switch.	Bredvid klockan: nätverkets namn, VPN medan det är på och hörlurarna som är anslutna. Var och en med sin egen brytare.
+Don't want it in the dock? Hold OK on it → Hide.	Vill du inte ha den i dockan? Håll OK på den → Dölj.
 Glassio is free and open source. Scan the code to see every version, report a problem or ask for a feature.	Glassio är gratis och har öppen källkod. Skanna koden för att se alla versioner, rapportera ett problem eller önska en funktion.
-Glassio knows your screen and measures your internet: a source that is too heavy, one your service still has to download, or another episode's file comes last.	Glassio känner din skärm och mäter ditt internet: en källa som är för tung, en som din tjänst först måste ladda ner eller ett annat avsnitts fil kommer sist.
 Glassio on GitHub	Glassio på GitHub
-Hold OK on them to keep the photo among your favourites.	Håll OK på dem för att spara fotot bland dina favoriter.
-Keeping accounts in sync is safer: a list that comes back empty or half-read never removes your titles.	Att hålla konton synkade är säkrare: en lista som kommer tom eller halv tar aldrig bort dina titlar.
-Link it by scanning a code with your phone: nothing to type. Your lights, switches, thermostat, blinds and sensors become widgets, remote buttons and a Home page in the menu.	Länka det genom att skanna en kod med telefonen: inget att skriva. Dina lampor, strömbrytare, termostat, persienner och sensorer blir widgetar, knappar på fjärrkontrollen och en Hem-sida i menyn.
-Menu → Background · Settings → Background & screensaver	Meny → Bakgrund · Inställningar → Bakgrund och skärmsläckare
-Menu → Manage from phone · Settings → Catalogs & add-ons → Copy add-ons	Meny → Hantera från telefonen · Inställningar → Kataloger och tillägg → Kopiera tillägg
-More from Home Assistant	Mer från Home Assistant
-New cards: a room (its lights, warmth, an open door), a player with its artwork, low batteries, and your scenes in a row.	Nya kort: ett rum (lampor, värme, en öppen dörr), en spelare med omslag, svaga batterier och dina scener på en rad.
-Nuvio and its forks, Stremio, Stremio Origin, SmartTube, Electric Eel and TizenTube, installed and updated straight from their makers' pages.	Nuvio och dess forkar, Stremio, Stremio Origin, SmartTube, Electric Eel och TizenTube, installerade och uppdaterade direkt från skaparnas sidor.
 OK  Done	OK  Klar
 OK  Next  ▶	OK  Nästa  ▶
-OK on a card goes on in its app, right where you stopped.	OK på ett kort fortsätter i dess app, precis där du slutade.
-Photos and videos straight from a folder on your NAS, PC or home server (WebDAV), or from Home Assistant's media library: nothing to copy to the TV.	Foton och videor direkt från en mapp på din NAS, PC eller hemserver (WebDAV), eller från Home Assistants mediebibliotek: inget att kopiera till TV:n.
-Portrait doorbell cameras keep their shape, and any Nuvio fork opens your titles.	Stående dörrklockskameror behåller sin form, och vilken Nuvio-fork som helst öppnar dina titlar.
 Press ▶ to see what's new.	Tryck på ▶ för att se vad som är nytt.
-Scan one code, and your phone shows every step of the setup: each gets its tick by itself as soon as the TV has it.	Skanna en kod, så visar telefonen varje steg i inställningen: vart och ett bockas av sig självt så snart TV:n har det.
+Recent apps and the top bar	Senaste appar och det övre fältet
 Settings → About → What's new	Inställningar → Om → Nyheter
-Settings → Accounts & profiles	Inställningar → Konton och profiler
-Settings → Accounts & profiles → Open titles in	Inställningar → Konton och profiler → Öppna titlar i
-Settings → Accounts & profiles → Play and sources	Inställningar → Konton och profiler → Uppspelning och källor
-Settings → Background & screensaver → Network folders	Inställningar → Bakgrund och skärmsläckare → Nätverksmappar
-Settings → Background & screensaver → Type → Photos	Inställningar → Bakgrund och skärmsläckare → Typ → Foton
-Settings → Carousel · Settings → Accounts & profiles → Open titles in	Inställningar → Karusell · Inställningar → Konton och profiler → Öppna titlar i
-Settings → Carousel → Layout · Settings → Background & screensaver → Wallpaper plugins	Inställningar → Karusell → Layout · Inställningar → Bakgrund och skärmsläckare → Bakgrundsplugin
-Settings → Continue Watching & Library → Sources	Inställningar → Fortsätt titta och Bibliotek → Källor
-Settings → Look, menu & widgets → Font	Inställningar → Utseende, meny och widgetar → Typsnitt
-Settings → Smart home → Link Home Assistant	Inställningar → Smarta hem → Länka Home Assistant
-Settings → Smart home → This TV in Home Assistant → Remote on your phone	Inställningar → Smarta hem → Den här TV:n i Home Assistant → Fjärrkontroll på telefonen
-Settings → System → Get apps · Accounts & profiles	Inställningar → System → Hämta appar · Konton och profiler
-Six fonts to choose from, or your own font from the TV's storage or sent from your phone.	Sex typsnitt att välja mellan, eller ditt eget typsnitt från TV:ns lagring eller skickat från telefonen.
-Smoother slides: the glass does less work while the carousel moves.	Mjukare bildbyten: glaset gör mindre arbete medan karusellen rör sig.
+Settings → Continue Watching & Library	Inställningar → Fortsätt titta och Bibliotek
+Settings → Look, menu & widgets → Clock & weather	Inställningar → Utseende, meny och widgetar → Klocka och väder
 Something wrong? Settings → About → Report a problem.	Något fel? Inställningar → Om → Rapportera ett problem.
-Stremio Origin can open your titles, and Recent apps shows the apps you used when none are open (#151).	Stremio Origin kan öppna dina titlar, och Senaste appar visar apparna du använt när inga är öppna (#151).
-Tap the TV's name at the top to type on the TV with your phone's keyboard.	Tryck på TV:ns namn högst upp för att skriva på TV:n med telefonens tangentbord.
-Text size makes all of Glassio's writing bigger or smaller, and Bold text works with your font too.	Textstorlek gör all Glassios text större eller mindre, och fet text fungerar med ditt typsnitt också.
-The accounts you were signed in to stay with the main profile. In the others, sign in once.	Kontona du var inloggad på stannar hos huvudprofilen. I de andra loggar du in en gång.
-The carousel, comfortable	Karusellen, luftig
-The right source for your TV	Rätt källa för din TV
-The screensaver can show photos: your own, sent from your phone as many at a time as you like, a network folder, your favourites, or a collection.	Skärmsläckaren kan visa foton: dina egna, skickade från telefonen hur många du vill på en gång, en nätverksmapp, dina favoriter eller en samling.
-The TV shows up in Home Assistant as a device, with a remote for it there, and what plays appears on your phone with Play, Pause and TV off.	TV:n syns i Home Assistant som en enhet, med en fjärrkontroll för den där, och det som spelas visas på telefonen med Spela, Pausa och Stäng av TV.
-Their pictures as the background, their videos with your own videos for the background and the screensaver.	Deras bilder som bakgrund, deras videor med dina egna videor för bakgrunden och skärmsläckaren.
-Under the year and genre, right above Play, or beside the platforms.	Under år och genre, precis ovanför Spela eller bredvid plattformarna.
-Upright photos are shown whole. ◀ ▶ change the photo, and holding OK makes it a favourite.	Stående foton visas hela. ◀ ▶ byter foto, och håll ned OK för att göra det till favorit.
-Wallpaper plugins made for Projectivy work here too, with Play, Library and Trailer buttons over a title's picture.	Bakgrundsplugin gjorda för Projectivy fungerar här också, med knapparna Spela, Bibliotek och Trailer över en titels bild.
-Welcome to Glassio 6.3	Välkommen till Glassio 6.3
-Widget store → Home Assistant · Settings → Smart home → Alerts and cards	Widgetbutik → Home Assistant · Inställningar → Smarta hem → Aviseringar och kort
-Your font, your size	Ditt typsnitt, din storlek
-Your network folders	Dina nätverksmappar
-Your photos on the screensaver	Dina foton på skärmsläckaren
+The selected poster has its own glow, and a thin border if you like.	Den valda affischen har sitt eget sken, och en tunn ram om du vill.
+Titles you marked as watched leave the lists, and the mark reaches Trakt, Simkl, Nuvio, Stremio and Jellyfin, those you are signed in to.	Titlar du markerat som sedda lämnar listorna, och markeringen når Trakt, Simkl, Nuvio, Stremio och Jellyfin, de du är inloggad på.
+Welcome to Glassio 6.4	Välkommen till Glassio 6.4
+Your add-ons' catalogs can be rows there, each with a tab of its own.	Dina tilläggs kataloger kan vara rader där, var och en med sin egen flik.
+Your setup stays as it is: each new thing is a choice.	Din konfiguration förblir som den är: allt nytt är ett val.
 (not there yet: a plain ground)	(inte där än: en enkel grund)
 12 hours	12 timmar
 24 hours	24 timmar
@@ -3651,6 +3660,7 @@ Saturday	Lördag
 Scan with your phone and choose a picture. This closes by itself when it arrives.	Skanna med mobilen och välj en bild. Det här stängs av sig självt när den kommer.
 Scenes	Scener
 Score	Poäng
+Second line	Andra raden
 Seconds	Sekunder
 Security	Säkerhet
 Shortcut	Genväg
@@ -3713,6 +3723,7 @@ Week numbers	Veckonummer
 Week starts on	Veckan börjar på
 Well done	Bra gjort
 What is behind the home screen and what comes next · OK shows the next one	Vad som finns bakom hemskärmen och vad som kommer härnäst · OK visar nästa
+What OK does and when it last ran, under the name	Vad OK gör och när det senast kördes, under namnet
 Which camera	Vilken kamera
 Which scenes are on the card	Vilka scener som finns på kortet
 Wi-Fi name	Wi-Fi-namn

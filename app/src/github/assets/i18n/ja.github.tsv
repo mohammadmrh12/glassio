@@ -62,6 +62,7 @@ A few words ("calm autumn colours, a big white clock") and Gemini sets the look,
 A few words, typed or spoken: Gemini changes settings, the lights or searches	数語を入力または音声で：Gemini が設定や照明を変えたり検索したりします
 A line by Gemini at full time	試合終了時に Gemini の一文
 A row of titles Gemini picks from what you saved and are watching, once a day. Their names go to Google	保存・視聴中の作品から Gemini が選ぶ作品の列（1 日 1 回）。作品名は Google に送られます
+A Store icon (move, hide and change it like an app): the apps of Get apps with their pictures, to install or update	ストアアイコン(アプリと同じように移動、非表示、変更が可能): 「アプリを入手」のアプリを画像付きで表示し、インストールや更新ができます
 All of them in a list, and Stremio or Stremio Origin plays the one you pick (no Nuvio app takes one from outside). Nuvio Legacy can show its own list: Pick the source yourself, in its settings	すべてを一覧で表示し、選んだものを Stremio または Stremio Origin が再生します（Nuvio 系アプリは外部からソースを受け取れません）。Nuvio Legacy は自分の一覧を表示できます: 設定の「ソースを自分で選ぶ」
 Ask Glassio in the menu	メニューに Glassio に聞く
 Badges at the top right. Your add-ons are asked about the titles on screen, once every two days	右上のバッジ。画面上の作品について、2 日に 1 回アドオンに問い合わせます
@@ -80,6 +81,7 @@ PlayStation gift card (PSN, USA)	PlayStation ギフトカード(PSN、米国)
 Search by description	説明で検索
 Sign in to Stremio in Glassio too: Stremio Origin starts a title at once only where Glassio knows how far you are in it	Glassio でも Stremio にサインインしてください: Glassio が視聴位置を知っている場合だけ、Stremio Origin は作品をすぐに再生します
 Source badges	ソースのバッジ
+Store icon	ストアアイコン
 Straight from the packs' own pages (GitHub, F-Droid)	パックの配布ページから直接入手(GitHub、F-Droid)
 Stremio and Stremio Origin take one exact source from Glassio: you choose it from the list of them all, or the best one plays at once. A held OK on a title always offers the list, for a series too	Stremio と Stremio Origin は、Glassio から特定のソースを受け取れます。全ソースの一覧から選ぶか、最適なものをすぐに再生します。作品で OK を長押しすると、シリーズでもいつでも一覧が出ます
 The best source	最適なソース
@@ -90,11 +92,10 @@ Under each title, what its best source is: 4K, Dolby Vision, REMUX, size, add-on
 Your add-ons are asked about each title that shows, once every two days. Only what the source is gets kept on the TV, never its address	表示された作品ごとに、2 日に 1 回アドオンに問い合わせます。テレビに保存するのはソースの内容だけで、アドレスは保存しません
 Search, posters and pictures, platform rows, Picked for you. Free: an account, then Settings → API	検索、ポスターと画像、サービス別の列、あなたへのおすすめ。無料：アカウント、次に設定 → API
 Your own widget, Ask Glassio, lyrics' translation and more. Free: sign in, Get API key	自分のウィジェット、Glassio に聞く、歌詞の翻訳など。無料：サインインして Get API key
-Badges for every title	すべての作品にバッジ
-Settings → Carousel → Source badges · Continue Watching & Library → Details on posters	設定 → カルーセル → ソースのバッジ · 続きを見るとライブラリ → ポスターに情報を表示
-The Library's posters can carry them too, with the year, the genre and the critics' scores. Each badge on or off, in Glassio's seven looks or a pack people made for Nuvio.	ライブラリのポスターにも、年、ジャンル、批評家のスコアと一緒に表示できます。バッジは個別にオン / オフでき、Glassio の 7 種類の見た目か、Nuvio 用に作られたパックを選べます。
-Under each title in the carousel: what its best source is (4K, Dolby Vision, REMUX, size, add-on), found by itself while the title shows.	カルーセルの各作品の下に、いちばん良いソースの内容 (4K、Dolby Vision、REMUX、サイズ、アドオン) を表示します。作品の表示中に自動で見つけます。
-What Play does is your choice: the title's page, the best source at once, what the app itself picks, or a list where you choose. Stremio and Stremio Origin play the one you choose.	再生ボタンの動作は選べます: 作品ページを開く、最適なソースをすぐに再生する、アプリ自身に選ばせる、または一覧から自分で選ぶ。選んだものは Stremio と Stremio Origin が再生します。
+A store in your dock	ドックにストア
+OK installs or updates an app, OK again cancels, and an app that is up to date opens.	OK でインストールや更新、もう一度 OK でキャンセル、最新のアプリは開きます。
+Settings → Dock & icons → Store icon	設定 → ドックとアイコン → ストアアイコン
+The new Store icon has Nuvio and its forks, Stremio, Alder, SmartTube and more, with their pictures, straight from their makers' pages.	新しいストアアイコンには Nuvio とそのフォーク、Stremio、Alder、SmartTube などが画像付きで並び、作者のページから直接入手できます。
 Describe it in a few words and Gemini designs it, with your own Gemini key · OK reads it again	数語で説明すると、あなた自身の Gemini キーで Gemini が設計します · OK で再読み込み
 Your own widget	自分だけのウィジェット
 Your own widget · AI	自分だけのウィジェット · AI

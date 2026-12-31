@@ -94,6 +94,9 @@ data class GlassEnv(
     /** The page's picture grows slowly around its middle (a screensaver's slow zoom), and the one before it: the glass with it. */
     val zoom: androidx.compose.runtime.State<Float>? = null,
     val prevZoom: androidx.compose.runtime.State<Float>? = null,
+    /** It moves sideways too (the screensaver's posters), in parts of the page's width, and the one before it. */
+    val pan: androidx.compose.runtime.State<Float>? = null,
+    val prevPan: androidx.compose.runtime.State<Float>? = null,
 )
 
 const val SLIDE_PUSH = 1
@@ -317,13 +320,14 @@ private fun DrawScope.drawBackdropRegion(bmp: ImageBitmap, rootW: Int, rootH: In
 }
 
 /** The page's two shades in screen space: side (left) and, unless [sideOnly], bottom. */
-private fun DrawScope.drawScrims(rootW: Int, rootH: Int, pos: Offset, bottom: Boolean) {
+private fun DrawScope.drawScrims(rootW: Int, rootH: Int, pos: Offset, bottom: Boolean, ink: Int = Scrims.inkNow) {
     // Pre-painted shade pictures instead of live gradients: a gradient over a large area cost the TV GPU
     // many times more than drawing a small picture scaled up.
     val full = androidx.compose.ui.unit.IntSize(rootW, rootH)
     translate(-pos.x, -pos.y) {
-        drawImage(Scrims.side, dstSize = full, filterQuality = androidx.compose.ui.graphics.FilterQuality.Low, colorFilter = Scrims.sideFilter())
-        if (bottom) drawImage(Scrims.bottom, dstSize = full, filterQuality = androidx.compose.ui.graphics.FilterQuality.Low)
+        drawImage(Scrims.side, dstSize = full, filterQuality = androidx.compose.ui.graphics.FilterQuality.Low, colorFilter = Scrims.sideFilter(ink))
+        // (In the picture's colour like the page's own: black here, the frosted dock went black inside a coloured rim in every slide.)
+        if (bottom) drawImage(Scrims.bottom, dstSize = full, filterQuality = androidx.compose.ui.graphics.FilterQuality.Low, colorFilter = Scrims.sideFilter(ink))
     }
 }
 
@@ -404,11 +408,11 @@ object Scrims {
         fun ch(s: Int) = (((a shr s) and 255) + ((((b shr s) and 255) - ((a shr s) and 255)) * t)).toInt().coerceIn(0, 255)
         return (ch(16) shl 16) or (ch(8) shl 8) or ch(0)
     }
-    /** The live side shade's colour filter: none while the shades are black. */
+    /** The live shades' colour filter (side and bottom): none while the shades are black. */
     @Volatile private var filterKept: Pair<Int, androidx.compose.ui.graphics.ColorFilter>? = null
-    fun sideFilter(): androidx.compose.ui.graphics.ColorFilter? {
-        if (!tint || (inkNow and 0xFFFFFF) == 0) return null
-        val k = inkNow; filterKept?.let { if (it.first == k) return it.second }
+    fun sideFilter(ink: Int = inkNow): androidx.compose.ui.graphics.ColorFilter? {
+        if (!tint || (ink and 0xFFFFFF) == 0) return null
+        val k = ink; filterKept?.let { if (it.first == k) return it.second }
         return androidx.compose.ui.graphics.ColorFilter.tint(Color(0xFF000000.toInt() or k), androidx.compose.ui.graphics.BlendMode.SrcIn).also { filterKept = k to it }
     }
     /** Black at [alpha] (0-255) times the strength. */
@@ -541,11 +545,14 @@ fun LiquidSurface(
         // Page pictures carry their shades (with Slide all but the side shade); small copies carry none.
         fun androidx.compose.ui.graphics.drawscope.DrawScope.shade(n: GlassNow, b: ImageBitmap) {
             if (n.env.noShade) return
-            if (!n.isPage(b)) drawScrims(n.env.rootW, n.env.rootH, pos.value, true)
-            else if (n.env.pageNoSideShade) drawScrims(n.env.rootW, n.env.rootH, pos.value, false)
+            // (Still glass by its own picture's colour: it is drawn once and kept, and at a start that was before the carousel had said its own, so the dock stayed black until the first slide.)
+            val ink = if (n.sliding || !n.env.sharpIsPage || !Scrims.tint) Scrims.inkNow else Scrims.inkOf(if (b === n.prev) n.env.prevSharp ?: b else n.env.sharp ?: b)
+            if (!n.isPage(b)) drawScrims(n.env.rootW, n.env.rootH, pos.value, true, ink)
+            else if (n.env.pageNoSideShade) drawScrims(n.env.rootW, n.env.rootH, pos.value, false, ink)
         }
         fun androidx.compose.ui.graphics.drawscope.DrawScope.picture(n: GlassNow, b: ImageBitmap, shift: Float, withShade: Boolean = true) {
-            if (DebugHide.intValue and 64 == 0) drawBackdropRegion(b, n.env.rootW, n.env.rootH, pos.value, scrims = false, shift = shift, zoom = (if (b === n.prev) n.env.prevZoom else n.env.zoom)?.value ?: 1f)
+            if (DebugHide.intValue and 64 == 0) drawBackdropRegion(b, n.env.rootW, n.env.rootH, pos.value, scrims = false, zoom = (if (b === n.prev) n.env.prevZoom else n.env.zoom)?.value ?: 1f,
+                shift = shift + ((if (b === n.prev) n.env.prevPan else n.env.pan)?.value ?: 0f) * n.env.rootW)
             if (withShade && DebugHide.intValue and 128 == 0) shade(n, b)
         }
         fun androidx.compose.ui.graphics.drawscope.DrawScope.veil(n: GlassNow) {

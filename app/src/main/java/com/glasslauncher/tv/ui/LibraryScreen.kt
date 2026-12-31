@@ -83,6 +83,16 @@ import kotlinx.coroutines.withContext
 /** Asks before a title is removed (Settings: "Ask before removing"). */
 private val LocalAsk = androidx.compose.runtime.staticCompositionLocalOf<(String, () -> Unit) -> Unit> { { _, f -> f() } }
 internal val LocalGlow = androidx.compose.runtime.staticCompositionLocalOf { "off" }
+/** How big the light is here (the dock's has its own size). */
+internal val LocalGlowSize = androidx.compose.runtime.staticCompositionLocalOf { 0.8f }
+/** The thin line round the selected poster: "" (none), "white" or "art" (the poster's own colour). */
+internal val LocalThinLine = androidx.compose.runtime.staticCompositionLocalOf { "" }
+/** Marked as watched, and the tick is on (an add-on's title may be known by TMDB's number: by its name then). */
+@Composable
+private fun isSeen(item: HeroItem): Boolean = item.key in LocalWatched.current ||
+    item.id.startsWith("tmdb:") && (LocalContext.current.applicationContext as GlassApp).settings.let { it.posterWatched && it.watched(item) }
+internal fun thinLine(st: com.glasslauncher.tv.data.Settings) = if (st.libraryFocus == "border") st.libraryBorder else ""
+internal fun lineColour(line: String, art: Color?) = if (line == "art") art ?: Color.White else Color.White.copy(alpha = 0.9f)
 /** The app, when the Hue lights follow the selected poster (else null). */
 internal val LocalHuePosters = androidx.compose.runtime.staticCompositionLocalOf<com.glasslauncher.tv.GlassApp?> { null }
 /** Hold OK on a title: its menu (open it in one of your apps, or remove it). */
@@ -109,7 +119,7 @@ fun LibraryScreen(app: GlassApp, onTopUp: (() -> Unit)? = null, active: Boolean 
         }
     }
     val overlay = Trailers.playing.value?.overlay == true
-    androidx.compose.runtime.CompositionLocalProvider(LocalAsk provides askFn, LocalGlow provides app.settings.glow, LocalItemMenu provides menuFn,
+    androidx.compose.runtime.CompositionLocalProvider(LocalAsk provides askFn, LocalGlow provides app.settings.libraryGlow, LocalGlowSize provides app.settings.libraryGlowSize, LocalThinLine provides thinLine(app.settings), LocalItemMenu provides menuFn,
         LocalHuePosters provides (if (app.settings.huePosters && com.glasslauncher.tv.data.HueSync.ready(app.settings)) app else null)) {
         // While a trailer plays over the Library, the remote is its own: Back stops it, nothing else moves below.
         Box(Modifier.fillMaxSize().onPreviewKeyEvent { ev ->
@@ -130,15 +140,20 @@ private fun LibraryPage(app: GlassApp, onTopUp: (() -> Unit)?, active: Boolean, 
     val s = LocalScale.current
     val ctx = LocalContext.current
     val st = app.settings
-    val savedAll by app.library.saved.collectAsState()
-    val watch by app.library.watchlist.collectAsState()
+    // The titles marked as watched are left out of every list of posters (`libraryHideWatched`), never out of Continue Watching:
+    // one in progress again belongs there.
+    val gone = if (st.libraryHideWatched) st.watchedKeys() else emptySet()
+    fun List<HeroItem>.left(): List<HeroItem> = if (gone.isEmpty() || none { st.watched(it) }) this else filterNot { st.watched(it) }
+    val savedRaw by app.library.saved.collectAsState()
+    val watchRaw by app.library.watchlist.collectAsState()
+    val savedAll = remember(savedRaw, gone) { savedRaw.left() }; val watch = remember(watchRaw, gone) { watchRaw.left() }
     val status by app.library.status.collectAsState()
     val first = remember { FocusRequester() }
     BackHandler(enabled = active) { onClose() }
-    val nuvioAll by app.library.nuvioList.collectAsState()
+    val nuvioRaw by app.library.nuvioList.collectAsState(); val nuvioAll = remember(nuvioRaw, gone) { nuvioRaw.left() }
     val nuvioStatus by app.library.nuvioStatus.collectAsState()
-    val simklAll by app.library.simklList.collectAsState()
-    val jfAll by app.library.jellyfinList.collectAsState()
+    val simklRaw by app.library.simklList.collectAsState(); val simklAll = remember(simklRaw, gone) { simklRaw.left() }
+    val jfRaw by app.library.jellyfinList.collectAsState(); val jfAll = remember(jfRaw, gone) { jfRaw.left() }
     val cwItems by app.cw.items.collectAsState()
     val cwEntries by app.cw.entries.collectAsState()
     LaunchedEffect(active) { if (active) withContext(Dispatchers.IO) { app.library.refreshWatchlist(); app.library.refreshNuvio(); app.library.refreshSimkl(); app.library.refreshJellyfin() } }
@@ -148,7 +163,8 @@ private fun LibraryPage(app: GlassApp, onTopUp: (() -> Unit)?, active: Boolean, 
         if (active) withContext(Dispatchers.IO) { runCatching { app.platformRows.refresh() }.onFailure { com.glasslauncher.tv.data.Glog.w("Platform rows", it) } }
     }
     // *Picked for you* (Gemini, GitHub build, with a key): from what you saved and are watching; asked once a day.
-    val aiSeeds = remember(savedAll, cwItems, nuvioAll) { (cwItems + savedAll + nuvioAll).distinctBy { it.id }.take(25).map { it.name + (if (it.type == "movie") " (film)" else " (series)") } }
+    // (The watched ones too, hidden or not: they say what the person likes, and aren't to be picked.)
+    val aiSeeds = remember(savedRaw, cwItems, nuvioRaw) { (cwItems + savedRaw + nuvioRaw).distinctBy { it.id }.take(25).map { it.name + (if (it.type == "movie") " (film)" else " (series)") } }
     val picks by androidx.compose.runtime.produceState<List<HeroItem>>(emptyList(), active, st.libraryAi, aiSeeds) {
         if (active && st.libraryAi && com.glasslauncher.tv.data.AiMore.on(st)) value = withContext(Dispatchers.IO) {
             runCatching { com.glasslauncher.tv.data.AiMore.picks(app.http, st, aiSeeds) }.getOrNull().orEmpty()
@@ -158,7 +174,13 @@ private fun LibraryPage(app: GlassApp, onTopUp: (() -> Unit)?, active: Boolean, 
     val ownKeys = remember(savedAll, nuvioAll, watch, simklAll) { (savedAll + nuvioAll + watch + simklAll).map { it.key }.toSet() }
     val pickRow = picks.filterNot { it.key in ownKeys }.let { if (it.isEmpty()) emptyList() else listOf(com.glasslauncher.tv.data.PlatformRows.Row(
         com.glasslauncher.tv.data.PlatformRows.Service("ai", "Picked for you", emptyList(), ""), it)) }
-    val platRows = pickRow + (if (st.libraryPlatforms == com.glasslauncher.tv.data.PlatformRows.OFF) emptyList() else platAll)
+    // Catalogs of the add-ons as rows of their own (Settings → Library → Catalogs in the Library).
+    val catAll by app.catalogs.libraryRows.collectAsState(); val catKnown by app.catalogs.catalogs.collectAsState()
+    LaunchedEffect(active, st.libraryCatalogs, catKnown.size) { if (active || catAll.isEmpty()) runCatching { app.catalogs.loadLibrary() }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; com.glasslauncher.tv.data.Glog.w("The Library's catalogs", it) } }
+    val catRows = remember(catAll, st.libraryCatalogs, com.glasslauncher.tv.data.I18n.rev.intValue) { catAll.filter { it.first.key in st.libraryCatalogs }.map { (c, l) -> com.glasslauncher.tv.data.PlatformRows.Row(
+        com.glasslauncher.tv.data.PlatformRows.Service("cat:" + c.key, c.name + (when (c.type) { "movie" -> "Movies"; "series" -> "Series"; else -> "" }).let { if (it.isEmpty()) "" else " · " + com.glasslauncher.tv.data.I18n.tr(it) }, emptyList(), ""), l) } }
+    val platRows = remember(picks, ownKeys, catRows, platAll, st.libraryPlatforms, gone) { (pickRow + catRows + (if (st.libraryPlatforms == com.glasslauncher.tv.data.PlatformRows.OFF) emptyList() else platAll))
+        .mapNotNull { r -> r.items.left().takeIf { it.isNotEmpty() }?.let { com.glasslauncher.tv.data.PlatformRows.Row(r.service, it) } } }
     // Its own setting: switching Continue Watching off in the carousel leaves it here.
     // (With the apps' own lists, of those chosen as sources: the one watched last first, a title in both from where it was watched last.)
     val rowsNow = com.glasslauncher.tv.data.Channels.all.value
@@ -189,7 +211,9 @@ private fun LibraryPage(app: GlassApp, onTopUp: (() -> Unit)?, active: Boolean, 
     val saved = LibTabs.of(tab, "saved", savedAll)
     val cw = LibTabs.of(tab, "cw", cwAll)
     // (Whole rows only, as the rows come; a service's own tab shows all it has.)
-    val plat = if (tab == "all") platRows else platRows.mapNotNull { r ->
+    // (As many rows of each as chosen, whole ones; its own tab has all of it.)
+    val plat = if (tab == "all") platRows.map { r -> if (r.service.key == "ai") r else com.glasslauncher.tv.data.PlatformRows.Row(r.service,
+        LibTabs.whole(r.items, st.libraryColumns, if (r.service.key.startsWith("cat:")) st.libraryCatalogRows else st.libraryPlatformRows)) } else platRows.mapNotNull { r ->
         LibTabs.of(tab, "p:" + r.service.key, r.items).let { l -> if (tab.startsWith("p:") || l.size < st.libraryColumns) l else l.take(l.size - l.size % st.libraryColumns) }
             .takeIf { it.isNotEmpty() }?.let { com.glasslauncher.tv.data.PlatformRows.Row(r.service, it) } }
     val savedKeys = remember(saved) { saved.map { it.key }.toSet() }
@@ -525,7 +549,7 @@ private fun LibraryPage(app: GlassApp, onTopUp: (() -> Unit)?, active: Boolean, 
                 }
             }
             plat.forEachIndexed { r, row ->
-                item(span = { GridItemSpan(maxLineSpan) }, key = "ph:" + row.service.key) { Section(if (row.service.key == "ai") "Picked for you  ✦" else com.glasslauncher.tv.data.I18n.say("On {n}", row.service.name), s) }
+                item(span = { GridItemSpan(maxLineSpan) }, key = "ph:" + row.service.key) { Section(if (row.service.key == "ai") "Picked for you  ✦" else if (row.service.key.startsWith("cat:")) row.service.name else com.glasslauncher.tv.data.I18n.say("On {n}", row.service.name), s) }
                 itemsIndexed(row.items, key = { _, it -> "p:" + row.service.key + ":" + it.key }) { i, it ->
                     Poster(it, s, st.libraryTitles, up("p$r", i).then(topReq("p$r", i)).then(keep("p$r", i)).then(if (r == 0 && i == 0 && ownEmpty && cw.isEmpty()) Modifier.focusRequester(first) else Modifier),
                         onOpen = { NuvioLaunch.open(ctx, st, app.http, it) }, onRemove = null)
@@ -693,6 +717,8 @@ internal class LibTab(val key: String, val label: String, val own: Boolean = tru
 internal object LibTabs {
     fun pick(saved: String, there: List<String>): String = if (saved in there) saved else "all"
     fun shows(tab: String, section: String): Boolean = tab == "all" || tab == "movie" || tab == "series" || tab == section
+    /** [rows] rows of [cols] at most, whole ones; fewer than one row's worth stays as it is. */
+    fun <T> whole(l: List<T>, cols: Int, rows: Int): List<T> = l.take(cols * rows).let { if (it.size < cols) it else it.take(it.size - it.size % cols) }
     /** What [tab] shows of the list [section] (the same titles, never copies: Continue Watching knows an app's card by itself). */
     fun of(tab: String, section: String, list: List<HeroItem>): List<HeroItem> = when (tab) {
         "all", section -> list; "movie" -> list.filter { it.type == "movie" }; "series" -> list.filter { it.type != "movie" }; else -> emptyList() }
@@ -751,7 +777,7 @@ internal fun Poster(item: HeroItem, s: Float, titles: Boolean, modifier: Modifie
     val itemMenu = LocalItemMenu.current
     @Suppress("NAME_SHADOWING") val onRemove = { itemMenu(item, removeNow) }
     var focused by remember { mutableStateOf(false) }
-    val glow = LocalGlow.current
+    val glow = LocalGlow.current; val glowSize = LocalGlowSize.current; val line = LocalThinLine.current
     var gc by remember(item.key) { mutableStateOf(Glow.cached("p:" + item.key)) }
     val hueApp = LocalHuePosters.current
     if (hueApp != null) HueFocus(hueApp, true, focused, gc, poster = true)
@@ -777,22 +803,23 @@ internal fun Poster(item: HeroItem, s: Float, titles: Boolean, modifier: Modifie
                     // Soft shadow from one pre-blurred picture (smooth on every TV; elevation shadows banded): light
                     // under every poster, deeper under the selected one as it lifts.
                     softShadow(PosterShadow.get(), PosterShadow.PAD, lift, cornerPx)
-                    with(Glow) { glow(if (glow == "white") Color.White else gc ?: Color.White, glowA, tallShape = true, corner = cornerPx) }
+                    with(Glow) { glow(if (glow == "white") Color.White else gc ?: Color.White, glowA, tallShape = true, corner = cornerPx, amt = glowSize) }
                 }
                 .clip(shape)
                 // The grey card and the name are only the stand-in until the picture is there (under it they were
                 // two more layers for the TV GPU on every poster).
-                .then(if (loaded) Modifier else Modifier.background(Color(0xFF4A4A50))),
+                .then(if (loaded) Modifier else Modifier.background(Color(0xFF4A4A50)))
+                .then(if (focused && line != "") Modifier.border(1.dp, lineColour(line, gc), shape) else Modifier),
             contentAlignment = Alignment.Center,
         ) {
             if (!loaded) Plain(item.name, color = Color.White.copy(alpha = 0.6f), fontSize = (10 * s).sp, textAlign = TextAlign.Center,
                 modifier = Modifier.padding((8 * s).dp))
             AsyncImage(req, item.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(), onSuccess = { r ->
                 loaded = true
-                if ((glow == "color" || hueApp != null) && gc == null) { val b = r.result.image; Bg.io("glass-glow") { gc = Glow.colorOf("p:" + item.key, (b as? coil3.BitmapImage)?.bitmap) } }
+                if ((glow == "color" || line == "art" || hueApp != null) && gc == null) { val b = r.result.image; Bg.io("glass-glow") { gc = Glow.colorOf("p:" + item.key, (b as? coil3.BitmapImage)?.bitmap) } }
             })
             // (The watched tick shows with the details off too.)
-            val look = LocalPosterLook.current; val seen = item.key in LocalWatched.current
+            val look = LocalPosterLook.current; val seen = isSeen(item)
             if (loaded) { if (look != null) PosterInfo(look, item, seen) else if (seen) Tick((15 * s).dp, Modifier.align(Alignment.TopStart).padding((6 * s).dp)) }
         }
         if (titles) Plain(item.name, color = Color.White.copy(alpha = if (focused) 0.95f else 0.6f), fontSize = (9.5f * s).sp,
@@ -818,7 +845,7 @@ private fun CwCard(item: HeroItem, source: String, s: Float, wide: Boolean, show
     val itemMenu = LocalItemMenu.current
     @Suppress("NAME_SHADOWING") val onRemove = { itemMenu(item, removeNow) }
     var focused by remember { mutableStateOf(false) }
-    val glow = LocalGlow.current
+    val glow = LocalGlow.current; val glowSize = LocalGlowSize.current; val line = LocalThinLine.current
     var gc by remember(item.key) { mutableStateOf(Glow.cached("c:" + item.key)) }
     val hueApp = LocalHuePosters.current
     if (hueApp != null) HueFocus(hueApp, true, focused, gc, poster = true)
@@ -833,12 +860,12 @@ private fun CwCard(item: HeroItem, source: String, s: Float, wide: Boolean, show
             .onFocusChanged { focused = it.isFocused }
             .tvPress(onLong = onRemove, onKey = { ev -> if (ev.key == Key.Menu) { if (ev.type == KeyEventType.KeyDown) onRemove(); true } else false }, onClick = onOpen)
             .graphicsLayer { scaleX = k; scaleY = k }
-            .drawBehind { with(Glow) { glow(if (glow == "white") Color.White else gc ?: Color.White, glowA, tallShape = !wide, corner = (12 * s).dp.toPx()) } }
+            .drawBehind { with(Glow) { glow(if (glow == "white") Color.White else gc ?: Color.White, glowA, tallShape = !wide, corner = (12 * s).dp.toPx(), amt = glowSize) } }
             .clip(shape).background(Color(0xFF4A4A50))
-            .border(if (focused) 1.5.dp else 0.dp, Color.White.copy(alpha = if (focused) 0.85f else 0f), shape),
+            .then(if (!focused) Modifier else if (line != "") Modifier.border(1.dp, lineColour(line, gc), shape) else Modifier.border(1.5.dp, Color.White.copy(alpha = 0.85f), shape)),
     ) {
         AsyncImage(req, item.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(), onSuccess = { r ->
-            if ((glow == "color" || hueApp != null) && gc == null) { val b = r.result.image; Bg.io("glass-glow") { gc = Glow.colorOf("c:" + item.key, (b as? coil3.BitmapImage)?.bitmap) } }
+            if ((glow == "color" || line == "art" || hueApp != null) && gc == null) { val b = r.result.image; Bg.io("glass-glow") { gc = Glow.colorOf("c:" + item.key, (b as? coil3.BitmapImage)?.bitmap) } }
         })
         // Soft shade at the bottom for the text (a small picture, painted once).
         androidx.compose.foundation.Image(CwShade.get(), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
@@ -852,7 +879,7 @@ private fun CwCard(item: HeroItem, source: String, s: Float, wide: Boolean, show
             Text(source, color = Color.White, fontSize = (8 * s).sp, fontWeight = FontWeight.SemiBold)
         }
         // (Marked as watched: the tick at the top right, the source's pill is at the left.)
-        if (item.key in LocalWatched.current) Tick((15 * s).dp, Modifier.align(Alignment.TopEnd).padding((7 * s).dp))
+        if (isSeen(item)) Tick((15 * s).dp, Modifier.align(Alignment.TopEnd).padding((7 * s).dp))
         Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = (9 * s).dp, vertical = (8 * s).dp)) {
             Plain(item.name, color = Color.White, fontSize = (10.5f * s).sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val pct = (item.progress * 100).toInt().coerceIn(0, 100)

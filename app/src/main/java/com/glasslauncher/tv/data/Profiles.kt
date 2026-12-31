@@ -89,7 +89,7 @@ object Profiles {
      * app locks, the keys of outside services), not how Glassio looks or what it shows.
      */
     // (The mouse and touch settings: what is connected to this TV, as its remote's buttons are; a reviewer's find.)
-    private val DEVICE = setOf("touchMode", "mouseHover", "mouseEdges", "mouseWheel", "mouseKeyboard", "mouseKeyboardLayout", "vpnApp", "crashAutoSend", "autoReports", "selfTune", "usageCount", "hevcFailed", "photoFavs", 
+    private val DEVICE = setOf("profileTell", "touchMode", "mouseHover", "mouseEdges", "mouseWheel", "mouseKeyboard", "mouseKeyboardLayout", "vpnApp", "crashAutoSend", "autoReports", "selfTune", "usageCount", "hevcFailed", "photoFavs", 
         // Performance and storage (what this TV can carry)
         "perfMode", "perfOwn", "heroAutoplayWhere", "pageScale", "memTier", "glassRes", "imageQuality", "prefetchDepth", "cacheMb", "saverCache", "saverCacheGb",
         "photoCacheMb", "bgAerialQuality", "saverQuality", "multiQuality", "cameraDecoder",
@@ -129,7 +129,7 @@ object Profiles {
     /** Which likes an account already has: the home profile's accounts, not a new one's. */
     private val LIKES_SENT = setOf("likeSent_trakt", "likeSent_simkl")
     // (The accounts' sync too: it joins this person's own accounts for good, so each one turns it on.)
-    private val NOT_COPIED = setOf("likes", "watched", "hiddenTitles", "artPicks", "settingsIcon", "musicLastPkg", "syncAll", "cwApps", "cwAppsGone") + ACCOUNT_SWITCHES + LIKES_SENT
+    private val NOT_COPIED = setOf("likes", "watched", "watchedNames", "watchedSent", "hiddenTitles", "artPicks", "settingsIcon", "musicLastPkg", "syncAll", "cwApps", "cwAppsGone", "alderProfileId", "nuvioProfileId", "tubeAccount") + ACCOUNT_SWITCHES + LIKES_SENT
     private val OFF_AT_FIRST = setOf("cwJellyfin", "libraryJellyfin")
 
     /** What a new profile's settings start with, from the home profile's [all] (kept apart for tests). */
@@ -266,6 +266,17 @@ object Profiles {
         // (What was watched in Nuvio Legacy until now is this profile's, not the next one's: its log is the whole TV's.)
         prefs(ctx, "glass_cw", id).edit().putLong("lastAt", System.currentTimeMillis()).commit()
         store(ctx).edit().putInt("active", id).commit()
+        // (Small helper apps may follow the profile, #168: off unless turned on. Its number is Nuvio's.)
+        val now = Settings(ctx)
+        if (now.profileTell) {
+            val tell = android.content.Intent("com.glasslauncher.tv.action.PROFILE_CHANGED").putExtra("profile", id)
+                .putExtra("name", nameOverride(ctx, id).ifBlank { known(ctx).firstOrNull { it.id == id }?.name.orEmpty() })
+            // (Android 8 on gives a broadcast named by its action alone only to apps that are running and listening: one that names
+            // it in its manifest, asleep until then, is told by name.)
+            ctx.sendBroadcast(android.content.Intent(tell).addFlags(android.content.Intent.FLAG_RECEIVER_REGISTERED_ONLY))
+            runCatching { ctx.packageManager.queryBroadcastReceivers(tell, 0) }.getOrDefault(emptyList()).mapNotNull { it.activityInfo }.forEach {
+                runCatching { ctx.sendBroadcast(android.content.Intent(tell).setClassName(it.packageName, it.name).addFlags(android.content.Intent.FLAG_INCLUDE_STOPPED_PACKAGES)) } }
+        }
         return true
     }
 }

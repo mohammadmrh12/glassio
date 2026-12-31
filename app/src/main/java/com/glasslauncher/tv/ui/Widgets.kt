@@ -1326,6 +1326,8 @@ internal fun widgetOptions(app: GlassApp, w0: Widget, show: (DialogState?) -> Un
                 add(PickRow("Controls", "On and off, levels, modes: what this device can do", { com.glasslauncher.tv.net.HaHome.words(com.glasslauncher.tv.net.HaHome.state(id).value) + "  ›" }) { haControls(app, id, show) })
                 add(PickRow("Name", "The name on its card", { cur().o("label", "") }) {
                     show(TextEntry("Name", cur().o("label", ""), "A few words") { t -> if (t.isNotBlank()) set("label", t.take(40)) }) })
+                // (Scenes, scripts and buttons have no state: the line under the name says the same on every card, #166.)
+                if (haOneShot(id)) add(PickRow("Second line", "What OK does and when it last ran, under the name", { if (cur().o("line", "1") == "1") "On" else "Off" }) { set("line", if (cur().o("line", "1") == "1") "0" else "1") })
                 add(PickRow("Another device", "", { "›" }) { haPicker(app, "Home Assistant", show) { e -> show(null); Widgets.update(st, cur().with("act", "ha:" + e.id).with("label", e.name)) } })
             } else if (w0.o("act", "").startsWith("hue:")) {
                 val g = w0.o("act", "").removePrefix("hue:")
@@ -2060,7 +2062,7 @@ internal fun WidgetGame(app: GlassApp, w: Widget, s: Float, onExit: () -> Unit) 
     val movesNow by androidx.compose.runtime.rememberUpdatedState(moves)
     DisposableEffect(Unit) {
         WidgetsUi.gameKey = { e ->
-            WidgetsUi.gameKeyAt = System.currentTimeMillis()
+            WidgetsUi.gameKeyAt = android.os.SystemClock.elapsedRealtime()
             val code = e.keyCode
             val down = e.action == android.view.KeyEvent.ACTION_DOWN
             val k = when (code) {

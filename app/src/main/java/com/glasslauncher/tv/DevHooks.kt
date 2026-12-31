@@ -59,9 +59,11 @@ object DevHooks {
         // ("…|like": its ♥; "…|simkl": Remove in Simkl's row).
         i.getStringExtra("accounts_test")?.let { com.glasslauncher.tv.data.AccountsTest.base = it.takeIf { u -> u != "-" } }
         if (i.getBooleanExtra("accounts_sync", false)) app.sync.runSoon()
+        i.getStringExtra("top_fake")?.let { n -> android.os.Handler(android.os.Looper.getMainLooper()).post { com.glasslauncher.tv.ui.topFake.value = n.removePrefix("-") } }
         i.getStringExtra("save_title")?.split('|')?.takeIf { it.size >= 3 }?.let { w -> android.os.Handler(android.os.Looper.getMainLooper()).post {
             val (type, id, name) = w; val t = com.glasslauncher.tv.data.HeroItem("$type:$id", id, type, name, "", "", "", "", "", "", emptyList(), "")
             com.glasslauncher.tv.data.Glog.i("QA: $name " + when (w.getOrNull(3)) { "like" -> if (app.library.toggleLike(t)) "liked" else "not liked"; "simkl" -> if (app.library.removeFromSimkl(t)) "taken off Simkl" else "stays on Simkl"
+                "watched", "unwatched" -> { com.glasslauncher.tv.ui.markWatched(app, app, t, w[3] == "watched"); w[3] }
                 else -> if (app.library.toggle(t)) "saved" else "taken out" }) } }
         // The alerts over another app (#72): a pretend goal, or any words.
         // Home Assistant's devices against a pretend server: --es ha_test "http://host:port|token" ("-" ends it; in memory),

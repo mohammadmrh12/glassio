@@ -30,9 +30,11 @@ class MainActivity : ComponentActivity() {
     /** The screen on show (QA: dump_focus). */
     val screenName get() = screen.name
     private var resumed by mutableStateOf(false)
-    @Volatile private var lastInput = System.currentTimeMillis()
+    // (Time since the TV started, never its clock: a box that starts with an old date and corrects it from the network counted
+    // months without a key, and the screensaver came seconds after the start, #169. GlassApp.touch and gameKeyAt count the same way.)
+    @Volatile private var lastInput = android.os.SystemClock.elapsedRealtime()
     /** The last real key or touch: not counted again while the screensaver shows (for the TV's own sleep time). */
-    @Volatile private var userAt = System.currentTimeMillis()
+    @Volatile private var userAt = android.os.SystemClock.elapsedRealtime()
     /** One player stopped keeping the screen on: the TV's sleep time came (see the idle loop). */
     private val sleepLetGo = androidx.compose.runtime.mutableStateOf(false)
 
@@ -79,10 +81,10 @@ class MainActivity : ComponentActivity() {
                     com.glasslauncher.tv.data.Photos.readyFirst(app)
                     // A trailer playing counts as watching: the screensaver waits until it ends (and the full idle
                     // time after that).
-                    if (com.glasslauncher.tv.ui.Trailers.playing.value != null) lastInput = System.currentTimeMillis()
+                    if (com.glasslauncher.tv.ui.Trailers.playing.value != null) lastInput = android.os.SystemClock.elapsedRealtime()
                     // (A game in play counts too: thinking in Tic-tac-toe or a long rally isn't idle.)
                     // (Only with a key in the last three minutes: a game left open kept the screensaver away for ever.)
-                    if (com.glasslauncher.tv.ui.WidgetsUi.gameKey != null && System.currentTimeMillis() - com.glasslauncher.tv.ui.WidgetsUi.gameKeyAt < 180_000) lastInput = System.currentTimeMillis()
+                    if (com.glasslauncher.tv.ui.WidgetsUi.gameKey != null && android.os.SystemClock.elapsedRealtime() - com.glasslauncher.tv.ui.WidgetsUi.gameKeyAt < 180_000) lastInput = android.os.SystemClock.elapsedRealtime()
                     // (Keys in Glassio's pop-up windows reach their own window, not this one: they count through
                     // GlassApp.touch. Without them the screensaver started under a pop-up in use, his video.)
                     val tapped = app.interaction.longValue
@@ -90,10 +92,10 @@ class MainActivity : ComponentActivity() {
                         userAt = tapped; if (tapped > lastInput) lastInput = tapped
                         if (sleepLetGo.value) { sleepLetGo.value = false; com.glasslauncher.tv.ui.CustomBackground.resting.value = false }
                     }
-                    val idle = System.currentTimeMillis() - lastInput
-                    if (com.glasslauncher.tv.saver.HomeSaver.state.value != 0) lastInput = System.currentTimeMillis()
+                    val idle = android.os.SystemClock.elapsedRealtime() - lastInput
+                    if (com.glasslauncher.tv.saver.HomeSaver.state.value != 0) lastInput = android.os.SystemClock.elapsedRealtime()
                     if (secs > 0 && idle > secs * 1000L && !sleepLetGo.value && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) && !systemSaverFirst(secs)) {
-                        lastInput = System.currentTimeMillis()
+                        lastInput = android.os.SystemClock.elapsedRealtime()
                         com.glasslauncher.tv.saver.HomeSaver.begin(this@MainActivity)
                     }
                     // One player keeps the screen on, so the TV never slept under it (measured: 5.6 min with a 4 min
@@ -103,7 +105,7 @@ class MainActivity : ComponentActivity() {
                     // sleep, also before One player existed. Then the TV goes on as it would: its screensaver, its sleep.)
                     if (!sleepLetGo.value && resumed) {
                         val sleep = tvSleepMs()
-                        if (sleep > 0 && System.currentTimeMillis() - userAt > sleep) {
+                        if (sleep > 0 && android.os.SystemClock.elapsedRealtime() - userAt > sleep) {
                             sleepLetGo.value = true
                             com.glasslauncher.tv.ui.CustomBackground.resting.value = true
                             com.glasslauncher.tv.saver.HomeSaver.exit()
@@ -282,7 +284,7 @@ class MainActivity : ComponentActivity() {
         com.glasslauncher.tv.ui.LaunchFx.clear(onResume = true)
         // Pictures that failed while Glassio was up are asked again now (the network may be back meanwhile).
         com.glasslauncher.tv.data.NetState.retryIfFailed("back on the home screen")
-        lastInput = System.currentTimeMillis(); userAt = lastInput; sleepLetGo.value = false; com.glasslauncher.tv.ui.CustomBackground.resting.value = false
+        lastInput = android.os.SystemClock.elapsedRealtime(); userAt = lastInput; sleepLetGo.value = false; com.glasslauncher.tv.ui.CustomBackground.resting.value = false
         hideBars()
         (application as GlassApp).cw.pollNow()
         com.glasslauncher.tv.data.PeerSync.resumed()
@@ -360,7 +362,7 @@ class MainActivity : ComponentActivity() {
             if (!(application as GlassApp).settings.widgetsHomeMode) com.glasslauncher.tv.ui.WidgetsUi.closed()
             (application as GlassApp).homeRev.intValue++
         }
-        lastInput = System.currentTimeMillis(); userAt = lastInput; sleepLetGo.value = false; com.glasslauncher.tv.ui.CustomBackground.resting.value = false
+        lastInput = android.os.SystemClock.elapsedRealtime(); userAt = lastInput; sleepLetGo.value = false; com.glasslauncher.tv.ui.CustomBackground.resting.value = false
     }
 
     /** What of a mouse wakes the screensaver on the home screen (not the pointer coming in after the click that started it). */
@@ -415,7 +417,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onUserInteraction() {
-        lastInput = System.currentTimeMillis()
+        lastInput = android.os.SystemClock.elapsedRealtime()
         userAt = lastInput; sleepLetGo.value = false; com.glasslauncher.tv.ui.CustomBackground.resting.value = false
         (application as GlassApp).touch()
     }

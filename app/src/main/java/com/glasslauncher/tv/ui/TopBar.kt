@@ -117,7 +117,7 @@ internal fun TopBar(app: GlassApp, s: Float, gearReq: FocusRequester, menuOpen: 
     val gearFocus: (Boolean) -> Unit = {
         gearOn = it
         if (it && settings.menuMode == "auto" && android.os.SystemClock.uptimeMillis() - since > 1200 &&
-            System.currentTimeMillis() - app.interaction.longValue < 2500) onMenu(false)
+            android.os.SystemClock.elapsedRealtime() - app.interaction.longValue < 2500) onMenu(false)
     }
     val time by produceState(clockText(settings.clock24h), settings.clock24h) {
         while (true) { value = clockText(settings.clock24h); delay(10_000) }
@@ -144,7 +144,8 @@ internal fun TopBar(app: GlassApp, s: Float, gearReq: FocusRequester, menuOpen: 
     val a by animateFloatAsState(if (visible) 1f else 0f, tween(if (visible) 140 else 350), label = "topAlpha")
     val date by produceState(dateText(), Unit) { while (true) { value = dateText(); delay(60_000) } }
     val wx by app.weather.now.collectAsState()
-    val shade = TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.5f), blurRadius = 8f))
+    // (The short shadow all writing on a picture has: a soft wide one left it unread over a bright picture.)
+    val shade = TextStyle(shadow = inkShadow(TileSkin.still.value ?: Color.White))
     Row(
         modifier.padding(top = (18 * s).dp, start = (56 * s).dp, end = (34 * s).dp).graphicsLayer { alpha = a },
         verticalAlignment = Alignment.Top,
@@ -187,7 +188,9 @@ internal fun TopBar(app: GlassApp, s: Float, gearReq: FocusRequester, menuOpen: 
                 GearButton(s, settings.settingsIcon, settings.settingsFrame, gearClick, gearReq, gearUp, gearPic) { barFocused = it; gearFocus(it) }
             }
             weatherRow()
+            if (settings.topVpn || settings.topNet || settings.topBt) TopStatus(app, s, barInk, shade)
         } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy((10 * s).dp)) {
+            if (settings.topVpn || settings.topNet || settings.topBt) TopStatus(app, s, barInk, shade)
             weatherRow()
             UpdateDot(app, s) { barFocused = it }
             GearButton(s, settings.settingsIcon, settings.settingsFrame, gearClick, gearReq, gearUp, gearPic) { barFocused = it; gearFocus(it) }
@@ -195,10 +198,72 @@ internal fun TopBar(app: GlassApp, s: Float, gearReq: FocusRequester, menuOpen: 
     }
 }
 
+/** A VPN that is on, the network's name and a Bluetooth headphone that is connected, each its own switch. Told by Android as they change, never asked for in turns. */
+@Composable
+private fun TopStatus(app: GlassApp, s: Float, ink: Color, shade: TextStyle) {
+    val st = app.settings
+    val main = remember { android.os.Handler(android.os.Looper.getMainLooper()) }
+    var net by remember { mutableStateOf("") }; var vpn by remember { mutableStateOf(false) }; var phones by remember { mutableStateOf("") }
+    var rev by remember { mutableIntStateOf(0) }
+    if (st.topVpn || st.topNet) {
+        androidx.compose.runtime.DisposableEffect(Unit) {
+            val cm = app.getSystemService(android.net.ConnectivityManager::class.java)
+            val cb = object : android.net.ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: android.net.Network) { rev++ }
+                override fun onLost(network: android.net.Network) { rev++ }
+            }
+            // (A request leaves VPNs out unless told otherwise.)
+            runCatching { cm.registerNetworkCallback(android.net.NetworkRequest.Builder().removeCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_VPN).build(), cb, main) }
+                .onFailure { com.glasslauncher.tv.data.Glog.w("Top bar: network", it) }
+            onDispose { runCatching { cm.unregisterNetworkCallback(cb) } }
+        }
+        LaunchedEffect(rev, st.topNet) {
+            // (Several come together as a network changes.)
+            delay(400)
+            vpn = withContext(Dispatchers.IO) { com.glasslauncher.tv.data.Vpn.active(app) }
+            // (Android hides the Wi-Fi's name and the TV's shell says it, which may not be ready right after a start: asked a few times more.)
+            if (st.topNet) for (i in 0 until 4) {
+                net = withContext(Dispatchers.IO) { com.glasslauncher.tv.data.SystemInfo.network(app, fresh = true) }
+                if (net != "Wi-Fi") break
+                delay(20_000)
+            }
+        }
+    }
+    if (st.topBt) androidx.compose.runtime.DisposableEffect(Unit) {
+        val am = app.getSystemService(android.media.AudioManager::class.java)
+        fun read() { phones = runCatching { bluetoothSound(am.getDevices(android.media.AudioManager.GET_DEVICES_OUTPUTS).map { it.type to it.productName?.toString().orEmpty() }) }.getOrDefault("") }
+        val cb = object : android.media.AudioDeviceCallback() {
+            override fun onAudioDevicesAdded(d: Array<out android.media.AudioDeviceInfo>?) = read()
+            override fun onAudioDevicesRemoved(d: Array<out android.media.AudioDeviceInfo>?) = read()
+        }
+        am.registerAudioDeviceCallback(cb, main)
+        onDispose { am.unregisterAudioDeviceCallback(cb) }
+    }
+    @Composable fun one(glyph: String, words: String) = Row(verticalAlignment = Alignment.CenterVertically) {
+        Canvas(Modifier.size((10 * s).dp)) { if (shade.shadow != null) translate(0f, 1.dp.toPx()) { menuGlyph(glyph, Color.Black.copy(alpha = 0.45f)) }; menuGlyph(glyph, ink) }
+        Spacer(Modifier.width((4 * s).dp))
+        Plain(words, color = ink.copy(alpha = if (ink == Color.White) 0.9f else 1f), fontSize = (9.5f * s).sp, fontWeight = FontWeight.Medium, style = shade,
+            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = (110 * s).dp))
+    }
+    val fake = topFake.value; val sound = fake.ifEmpty { phones }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy((10 * s).dp)) {
+        if (st.topBt && sound.isNotEmpty()) one("headphones", sound)
+        if (st.topVpn && (vpn || fake.isNotEmpty())) one("vpn", "VPN")
+        if (st.topNet && net.isNotEmpty()) one(if (net == "Ethernet") "ethernet" else "wifi", com.glasslauncher.tv.data.I18n.tr(net))
+    }
+}
+
+/** The Bluetooth headphones and speakers among the TV's sound outputs ([outputs]: Android's type and the name), by name. */
+internal fun bluetoothSound(outputs: List<Pair<Int, String>>): String =
+    // (A2DP, a hearing aid, LE headset and LE speaker; the call profile, SCO, is the same device a second time.)
+    outputs.filter { it.first == 8 || it.first == 23 || it.first == 26 || it.first == 27 }.map { it.second.trim().ifEmpty { "Bluetooth" } }.distinct().joinToString(", ")
+
 /** True while the Update pill in the top bar is selected: the banner below it shows what's new. */
 private val updateFocused = mutableStateOf(false)
 /** For [warmStates]. */
-internal fun topBarStates(): Any = updateFocused
+internal fun topBarStates(): Any = listOf(updateFocused, topFake)
+/** QA: a headphone of this name connected and a VPN on, in memory ("": what is real). */
+internal val topFake = mutableStateOf("")
 
 /**
  * A small pill when a new version is on GitHub, next to the settings button. Select it (Up, then Left)

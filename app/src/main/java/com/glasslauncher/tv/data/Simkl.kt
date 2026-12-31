@@ -308,6 +308,28 @@ class Simkl(ctx: Context) {
         }.all { it }
     }.getOrElse { Glog.w("Simkl plan to watch", it); false }
 
+    /** Moves a title to what was watched. Where it was before ("none" in no list), to take it back by; "": it was there already. Fails with an exception. */
+    fun markWatched(item: HeroItem): String {
+        val w = whereAre(listOf(item))[0]
+        check(w.has("list")) { "Simkl doesn't know this title" }
+        val was = if (w.isNull("list")) "none" else w.getString("list")
+        if (was == "completed") return ""
+        check(change("/sync/add-to-list", titlesBody(listOf(item)) { put("to", "completed") })) { "Simkl refused the change" }
+        return was
+    }
+
+    /**
+     * Puts it back where it was. One that was in no list is taken out again, unless the person rated it meanwhile (its rating would go with
+     * it); one that was being watched is in that list again, its episodes still marked: Simkl keeps no record of which the mark added.
+     */
+    fun unmarkWatched(item: HeroItem, was: String) {
+        val done = when (was) {
+            "none" -> { planAct = null; rows().any { it.imdb == item.id && it.rating > 0 } || change("/sync/history/remove", titlesBody(listOf(item))) }
+            else -> change("/sync/add-to-list", titlesBody(listOf(item)) { put("to", was) })
+        }
+        check(done) { "Simkl refused the change" }
+    }
+
     companion object {
         /** The rows of /sync/all-items that Glassio needs. (App ids of before get "null" for an empty list.) */
         internal fun rowsIn(text: String): List<Row> {

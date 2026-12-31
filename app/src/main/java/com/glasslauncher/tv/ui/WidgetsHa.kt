@@ -205,6 +205,9 @@ private fun DrawScope.haGlyph(domain: String, cls: String, ink: Color, lit: Colo
     }
 }
 
+/** Things that only run and have no state of their own. */
+internal fun haOneShot(id: String) = id.substringBefore('.') in setOf("scene", "script", "button", "input_button")
+
 /** A door, a window, a garage door: open for long, its card turns red. */
 private val OPENINGS = setOf("door", "garage_door", "window", "opening")
 private val Warn = Color(0xFFFF5A5A)
@@ -259,6 +262,7 @@ internal fun HaBody(app: GlassApp, w: Widget, s: Float, ink: Color, soft: Color)
     val unit = e?.attrs?.optString("unit_of_measurement").orEmpty()
     // What it does now, and since when ("Open · 12 min"); a number's trend over the last hour instead.
     val words = if (adjusting) "▲ ▼  " + HaHome.words(e)
+        else if (haOneShot(id) && w.o("line", "1") == "0" && e?.gone != true) ""
         else if (number) hist?.let { h -> trend(h, e!!.state.toFloat(), now) }.orEmpty()
         else listOf(HaHome.words(e), since(e?.changed ?: 0L, now).takeIf { e?.gone == false }.orEmpty()).filter { it.isNotBlank() }.joinToString(" · ")
     @Composable fun Picture() {

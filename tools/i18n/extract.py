@@ -76,7 +76,7 @@ for m in list(re.finditer(r'Pref\(((?:[^()]|\([^()]*\))*)\)',_ps))+list(re.findi
         if len(t)>1 and re.search(r'[A-Za-z]{2}',t) and (' ' in t or t[0].isupper()) and not re.fullmatch(r'[a-z0-9_]+',t): out.setdefault(t,'PhoneServer.kt')
 # Sentences shown through I18n.tr from places this script doesn't read as screens (the Gemini helpers' data code), and
 # words it takes for texts that aren't: named here by hand.
-for k in ("Gemini is busy: try again in a moment", "Glassio couldn't do that", "Done in part:", "The board is full: take a widget off first"):
+for k in ("Gemini is busy: try again in a moment", "Glassio couldn't do that", "Done in part:", "The board is full: take a widget off first", "Google Play Protect blocked it"):
     out.setdefault(k,'AiMore.kt')
 for k in ("EEE d MMM, HH:mm", "[the person then undid this]"): out.pop(k,None)
 # The subjects of photos and videos: lists of plain words, shown with a capital.

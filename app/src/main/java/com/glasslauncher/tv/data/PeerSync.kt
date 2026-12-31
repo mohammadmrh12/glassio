@@ -62,7 +62,7 @@ object PeerSync {
         // (The Wi-Fi widget's code for guests: the network of the home this TV is in.)
         "wifiQrName", "wifiQrPass", "wifiQrSec",
         "interceptHome", "volumeHold", "a11yConsent", "a11yAsked", "inputs", "inputPlayer", "setupDone", "tourSeen", "musicLastPkg", "bootStart", "recentsAdb",
-        "nuvioToken", "nuvioTarget", "cameraDecoder", "phoneMinutes", "phoneAlways", "photoLast", "syncAll", "nuvioPush", "aerialUrls", "netFolders", "bgImage", "bgVideo",
+        "nuvioToken", "nuvioTarget", "alderProfileId", "nuvioProfileId", "cameraDecoder", "phoneMinutes", "phoneAlways", "photoLast", "syncAll", "nuvioPush", "aerialUrls", "netFolders", "bgImage", "bgVideo",
         // (Which of this TV's own links are off: the links stay on each TV, so does this.)
         "saverYtOff",
         // (The apps whose own list fills Continue Watching, and the titles taken off it: each TV has its own apps.)
@@ -92,9 +92,10 @@ object PeerSync {
     private val LOOK = setOf(
         "theme", "glass", "glassColor", "glassColorAmount", "glassTint", "blurRadius", "refraction", "waterBlur", "iconRefract", "glassSheen", "tileStyle", "tileBacking", "tileLift",
         "tileZoom", "dockStyle", "menuStyle", "panelStyle", "focusColor", "focusPlate", "focusLook", "focusInk", "skinColor", "skinAlpha", "skinPlain", "heroButtonLook", "carouselShade", "shadeStrength", "shadeTint", "heroLayout", "comfyStyle", "comfyPos", "comfySynopsis", "heroCast", "heroCastPhotos", "heroServices", "badgePlace", "badgeStyle", "badgeCorners", "badgeSize", "badgeKinds", "posterInfo", "posterBadgeStyle", "posterBadgeSize", "posterKinds", "posterScores", "posterInk", "stagePageBg", "glow", "glowSize", "cornerRadius", "squareCorners",
+        "libraryGlow", "libraryGlowSize", "libraryFocus", "libraryBorder",
         "boldText", "fontFace", "textSize", "settingsAccent", "settingsIcon", "settingsFrame", "logoWhite", "edgeBounce", "transitionMs", "slideAnim", "iconPack", "lang",
     )
-    private val LISTS = setOf("library", "likes", "watched", "artPicks", "artChoice")
+    private val LISTS = setOf("library", "likes", "watched", "watchedNames", "watchedSent", "artPicks", "artChoice")
 
     /** The group a setting syncs with, or null for one that stays on each TV. */
     fun groupOf(k: String): String? = when {

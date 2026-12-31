@@ -85,6 +85,7 @@ object ThemeCode {
         "fontFace", "textSize",
         "badgeStyle", "badgeCorners", "badgeSize", "badgeKinds", "posterInfo", "posterBadgeStyle", "posterBadgeSize", "posterKinds", "posterScores", "badgePlace",
         "posterInk",
+        "libraryGlow", "libraryGlowSize", "libraryFocus", "libraryBorder",
     )
     /** **Only ever added to at the end**, like [TABLE]: the text values a look usually has. */
     internal val WORDS = listOf(
@@ -95,6 +96,7 @@ object ThemeCode {
         "compact", "comfortable", "full", "backdrop", "tl", "cl", "bl", "tr", "cr", "br", "rotate", "grouped", "each", "2", "4", "8",
         "inter", "manrope", "dmsans", "outfit", "figtree", "readex",
         "outline", "colour", "text", "scores", "facts", "play", "services", "comfortaa",
+        "lift", "border",
     )
     private const val ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 

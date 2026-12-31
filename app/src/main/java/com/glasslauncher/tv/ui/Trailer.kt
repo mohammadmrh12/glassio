@@ -463,7 +463,7 @@ private fun NativeTrailer(app: GlassApp, s: Float, req: Trailers.Req, streams: c
         if (!req.overlay) androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
             val full = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt())
             drawImage(Scrims.side, dstSize = full, filterQuality = androidx.compose.ui.graphics.FilterQuality.Low, colorFilter = Scrims.sideFilter())
-            drawImage(Scrims.bottom, dstSize = full, filterQuality = androidx.compose.ui.graphics.FilterQuality.Low)
+            drawImage(Scrims.bottom, dstSize = full, filterQuality = androidx.compose.ui.graphics.FilterQuality.Low, colorFilter = Scrims.sideFilter())
         }
         if (cues.isNotBlank()) androidx.compose.material3.Text(written(cues), style = subStyle,
             // Above the dock while it shows, at the bottom while it is away.
@@ -593,7 +593,7 @@ object SaverPlan {
     suspend fun prepare(app: GlassApp) {
         if (app.settings.saverMode != "trailer" || !busy.compareAndSet(false, true)) return
         try {
-            val pool = app.catalogs.items.value.filter { it.id.startsWith("tt") }.shuffled()
+            val pool = SaverPlayed.order(app.catalogs.items.value.filter { it.id.startsWith("tt") }, SaverPlayed.keys(app)) { it.key }
             for (it in pool.take(6)) {
                 val got = kotlinx.coroutines.withContext(Trailers.background) { runCatching { Trailers.prepare(app, it.type, it.id, it.name, it.year, true) }.getOrNull() }
                 if (got?.second != null) { key = it.key; at = android.os.SystemClock.elapsedRealtime(); Glog.i("Screensaver trailer ready: ${it.name}"); return }
@@ -615,6 +615,20 @@ object SaverTest {
     val noTrailers = mutableStateOf(false)
 }
 
+/** What the screensaver showed lately, its trailers and its posters each for themselves (kept over restarts): every other title comes before one of them again (#159). */
+object SaverPlayed {
+    private const val MAX = 1500
+    private fun prefs(app: GlassApp, kind: String) = app.getSharedPreferences("saver_$kind", android.content.Context.MODE_PRIVATE)
+    fun keys(app: GlassApp, kind: String = "trailers"): List<String> = prefs(app, kind).getString("keys", "").orEmpty().split('\n').filter { it.isNotBlank() }
+    fun add(app: GlassApp, key: String, kind: String = "trailers") = prefs(app, kind).edit().putString("keys", (keys(app, kind) - key + key).takeLast(MAX).joinToString("\n")).apply()
+    /** Titles not played lately in any order, then the played ones, the longest ago first. */
+    fun <T> order(all: List<T>, played: List<String>, key: (T) -> String): List<T> {
+        val when_ = played.withIndex().associate { (i, k) -> k to i }
+        val (old, new) = all.partition { key(it) in when_ }
+        return new.shuffled() + old.sortedBy { when_.getValue(key(it)) }
+    }
+}
+
 @Composable
 fun SaverTrailers(app: GlassApp) {
     if (com.glasslauncher.tv.data.Store.PLAY) return
@@ -628,19 +642,22 @@ fun SaverTrailers(app: GlassApp) {
     // its size changed, and the choosing below started over with it: the trailer on screen was replaced a few
     // seconds in, by another one or by itself from the beginning (the one found ahead was put first every time).
     var pool by remember { mutableStateOf(emptyList<com.glasslauncher.tv.data.HeroItem>()) }
+    // Where we are in the list.
+    var at by remember { mutableIntStateOf(0) }
     LaunchedEffect(raw) {
         val have = pool.map { it.key }.toSet()
-        val fresh = raw.filter { it.id.startsWith("tt") && it.key !in have }.shuffled()
+        val fresh = SaverPlayed.order(raw.filter { it.id.startsWith("tt") && it.key !in have }, SaverPlayed.keys(app)) { it.key }
         if (fresh.isEmpty()) return@LaunchedEffect
-        pool = if (pool.isNotEmpty()) pool + fresh else {
+        // (Mixed in after the one playing and the next, not put at the end: with the first catalogs' few titles there when
+        // it started, only those played, again and again, whatever came after, #159.)
+        pool = if (pool.isNotEmpty()) (at + 2).coerceIn(0, pool.size).let { i -> pool.take(i) + SaverPlayed.order(pool.drop(i) + fresh, SaverPlayed.keys(app)) { it.key } } else {
             val first = fresh.indexOfFirst { it.key == SaverPlan.key }
             if (first > 0) listOf(fresh[first]) + fresh.filterIndexed { i, _ -> i != first } else fresh
         }
     }
     DisposableEffect(Unit) { onDispose { SaverPlan.used(app) } }
     val full = true
-    // Where we are in the list, and what plays.
-    var at by remember { mutableIntStateOf(0) }
+    // What plays.
     var want by remember { mutableIntStateOf(0) }
     var dir by remember { mutableIntStateOf(1) }
     var tick by remember { mutableIntStateOf(0) }
@@ -670,6 +687,7 @@ fun SaverTrailers(app: GlassApp) {
         val (it, yt) = f.second
         cur = it to Trailers.Req("saver:" + it.key, yt.first, ++rev, yt.second, overlay = true)
         Glog.i("Screensaver trailer: ${it.name} (${yt.first})")
+        SaverPlayed.add(app, it.key)
         com.glasslauncher.tv.saver.TrailerSaver.rev.intValue++
         // The next one gets ready while this one plays.
         val n = item(at + dir)

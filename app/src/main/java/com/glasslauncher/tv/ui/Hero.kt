@@ -1006,6 +1006,7 @@ private fun HeroInfo(
             if (comfy) ComfortInfo(app, it, s) else Column {
               Column(Modifier.onSizeChanged { sz -> headW = sz.width }) {
                 Title(it, settings.titleMode, settings.titleScale, s)
+                if (settings.comfyWatched && it.progress < 0f && !it.nextUp && settings.watched(it)) { Spacer(Modifier.height((8 * s).dp)); WatchedBadge("Watched", s) }
                 if (settings.showMeta) {
                     Spacer(Modifier.height((16 * s).dp))
                     Row(horizontalArrangement = Arrangement.spacedBy((6 * s * m).dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1269,7 +1270,7 @@ internal fun FactsLine(app: GlassApp, it: HeroItem, extra: com.glasslauncher.tv.
 /** The carousel's badge of where a title stands; a mark by hand counts last, so a title in progress again still says Watching. */
 internal fun watchedWord(on: Boolean, nextUp: Boolean, progress: Float, marked: Boolean) =
     when { !on -> ""; nextUp -> "Next up"; progress >= 0.9f -> "Watched"; progress >= 0f -> "Watching"; marked -> "Watched"; else -> "" }
-private fun watchedWord(settings: com.glasslauncher.tv.data.Settings, it: HeroItem) = watchedWord(settings.comfyWatched, it.nextUp, it.progress, settings.watched(it.key))
+private fun watchedWord(settings: com.glasslauncher.tv.data.Settings, it: HeroItem) = watchedWord(settings.comfyWatched, it.nextUp, it.progress, settings.watched(it))
 
 @Composable
 private fun WatchedBadge(word: String, s: Float) = Text(word, color = Color(0xFF111114), fontSize = (9 * s).sp, fontWeight = FontWeight.Bold, style = plainText(),

@@ -203,4 +203,23 @@ class Stremio(ctx: Context, /** Whose sign-in: each of Glassio's profiles has it
         api("datastorePut", JSONObject().put("collection", "libraryItem").put("changes", JSONArray().put(o)))
         true
     }.getOrElse { Glog.w("Stremio dismiss", it); false }
+
+    private fun watchedChange(imdb: String, change: (JSONObject) -> Unit): Boolean {
+        val o = api("datastoreGet", JSONObject().put("collection", "libraryItem").put("ids", JSONArray().put(imdb)).put("all", false)).optJSONArray("result")?.optJSONObject(0) ?: return false
+        change(o.optJSONObject("state") ?: return false)
+        o.put("_mtime", java.time.Instant.now().toString())
+        api("datastorePut", JSONObject().put("collection", "libraryItem").put("changes", JSONArray().put(o)))
+        return true
+    }
+
+    /**
+     * Marks a title as watched, as Stremio's own apps do (`LibraryItem::mark_as_watched` in stremio-core): the title, not each episode.
+     * "": it was watched already; null: the account doesn't have it. Fails with an exception.
+     */
+    fun markWatched(imdb: String): String? {
+        var was = false
+        val there = watchedChange(imdb) { s -> was = s.optInt("timesWatched") > 0; if (!was) { s.put("timesWatched", 1); s.put("timeOffset", 0); s.put("lastWatched", java.time.Instant.now().toString()) } }
+        return if (!there) null else if (was) "" else "1"
+    }
+    @Suppress("UNUSED_PARAMETER") fun unmarkWatched(imdb: String, note: String) { watchedChange(imdb) { s -> if (s.optInt("timesWatched") == 1) s.put("timesWatched", 0) } }
 }

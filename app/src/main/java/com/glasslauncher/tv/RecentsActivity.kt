@@ -45,7 +45,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * Hold Home: the apps open in the background, like the Apple TV app switcher — big cards side by side,
- * the app's icon and name above each one. OK opens it, Up throws it away (the app is closed for real,
+ * the app's name above each one. OK opens it, Up throws it away (the app is closed for real,
  * force-stopped, so it isn't there next time), Back returns. Only apps with a running process are listed
  * (no PiPup, launchers or system screens). With the TV's ADB access the list is exact (apps with a running process)
  * and closing force-stops; without it (USB debugging off) the apps Glassio saw on screen lately are listed
@@ -104,20 +104,18 @@ class RecentsActivity : ComponentActivity() {
         }
 
         /** Without ADB the card goes from the list; the app's background process ends where Android allows it (up to Android 13; newer TVs free its memory themselves). */
-        fun closeApp(ctx: android.content.Context, pkg: String) {
-            AppHistory.forget(ctx, pkg)
+        fun closeApp(ctx: android.content.Context, pkg: String, last: Boolean) {
+            if (last) AppHistory.forgetAll(ctx, emptyList()) else AppHistory.forget(ctx, pkg)
             if (viaAdb) LocalShell.run(ctx, "am force-stop $pkg; true")
             else runCatching { ctx.getSystemService(android.app.ActivityManager::class.java).killBackgroundProcesses(pkg) }
         }
 
         /** Apps with a task and a running process, newest first (needs ADB). */
         private fun openAdb(app: GlassApp): List<AppEntry>? {
-            val out = LocalShell.run(app, "dumpsys activity recents | grep -E 'Recent #|realActivity='; echo '=====PS'; ps -A -o NAME; true").getOrNull() ?: return null
+            val out = LocalShell.run(app, "dumpsys activity recents | grep -E 'Recent #|realActivity=|lastActiveTime='; echo '=====PS'; ps -A -o NAME; true").getOrNull() ?: return null
             val recents = out.substringBefore("=====PS"); val ps = out.substringAfter("=====PS")
             val running = ps.lineSequence().map { it.trim().substringBefore(':') }.filter { it.isNotBlank() }.toHashSet()
             val known = app.apps.apps.value.associateBy { it.pkg }
-            val pkgs = (Regex("type=standard A=\\d+:([A-Za-z0-9_.]+)").findAll(recents).map { it.groupValues[1] } +
-                Regex("realActivity=\\{?([A-Za-z0-9_.]+)/").findAll(recents).map { it.groupValues[1] }).distinct()
             val pm = app.packageManager
             fun pkgOf(a: String): String? {
                 var x = a
@@ -127,10 +125,16 @@ class RecentsActivity : ComponentActivity() {
                 }
                 return null
             }
-            val tasks = pkgs.mapNotNull { pkgOf(it) }.distinct().filter { it !in SKIP && !it.startsWith("com.google.android.apps.tv.launcher") }.toList()
+            // Each task: its app and when it was last used ("inactive for 106s").
+            val now = System.currentTimeMillis()
+            val named = Regex("type=standard A=\\d+:([A-Za-z0-9_.]+)"); val real = Regex("realActivity=\\{?([A-Za-z0-9_.]+)/"); val idle = Regex("inactive for (\\d+)s")
+            val tasks = recents.split(Regex("""\* Recent #""")).drop(1).mapNotNull { t ->
+                val p = (named.find(t)?.let { pkgOf(it.groupValues[1]) } ?: real.find(t)?.let { pkgOf(it.groupValues[1]) }) ?: return@mapNotNull null
+                p to idle.find(t)?.let { now - it.groupValues[1].toLong() * 1000 }
+            }.filter { (p, _) -> p !in SKIP && !p.startsWith("com.google.android.apps.tv.launcher") }
             // (Open ones first; with none still running, the TV's own recent tasks: switching to one starts it again.)
-            val open = tasks.filter { it in running }.ifEmpty { tasks }
-            com.glasslauncher.tv.data.Glog.i("Recent apps: ${tasks.size} tasks, ${tasks.count { it in running }} running (TV access)")
+            val open = AppHistory.open(tasks, running, now) { AppHistory.goneAt(app, it) }
+            com.glasslauncher.tv.data.Glog.i("Recent apps: ${tasks.size} tasks, ${tasks.count { it.first in running }} running, ${open.size} listed (TV access)")
             return open
                 .mapNotNull { p ->
                     known[p] ?: runCatching {
@@ -170,7 +174,9 @@ private fun Recents(app: GlassApp, close: () -> Unit) {
         val cardW = maxWidth * 0.62f; val cardH = cardW * 9f / 16f
         val side = (maxWidth - cardW) / 2
         val state = rememberLazyListState()
-        Column(Modifier.align(Alignment.Center).fillMaxWidth()) {
+        if (app.settings.recentsInfo) RecentInfo(app, Modifier.align(Alignment.TopCenter).padding(top = 14.dp))
+        // (A little lower with the figures above.)
+        Column(Modifier.align(Alignment.Center).fillMaxWidth().padding(top = if (app.settings.recentsInfo) 24.dp else 0.dp)) {
             if (shown.isEmpty()) {
                 Text(if (list == null) " " else "No apps used lately",
                     color = Color.White.copy(alpha = 0.65f), fontSize = 18.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
@@ -184,7 +190,7 @@ private fun Recents(app: GlassApp, close: () -> Unit) {
                             onClose = {
                                 gone.add(e.pkg)
                                 // Closed for real (it stayed in the list and came back otherwise).
-                                scope.launch(Dispatchers.IO) { RecentsActivity.closeApp(ctx, e.pkg) }
+                                scope.launch(Dispatchers.IO) { RecentsActivity.closeApp(ctx, e.pkg, last = shown.size <= 1) }
                                 if (shown.size <= 1) scope.launch { delay(400); close() }
                             })
                     }
@@ -218,6 +224,35 @@ private fun Recents(app: GlassApp, close: () -> Unit) {
     }
 }
 
+/** What the TV has in use, over the cards: memory, processor (through TV access) and storage, read again every two seconds. */
+@Composable
+private fun RecentInfo(app: GlassApp, modifier: Modifier) {
+    val SI = com.glasslauncher.tv.data.SystemInfo
+    val y by produceState(SI.latest) {
+        value = withContext(Dispatchers.IO) { SI.read(app, false) }
+        // (Never asks the TV for access by itself.)
+        while (true) { value = withContext(Dispatchers.IO) { SI.read(app, LocalShell.worked(app)) }; delay(2000) }
+    }
+    @Composable fun one(name: String, words: String, part: Float) = Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(name, color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp, fontWeight = FontWeight.Medium)
+        Spacer(Modifier.width(7.dp))
+        Text(words, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.width(8.dp))
+        val p by animateFloatAsState(part.coerceIn(0f, 1f), tween(400), label = "part")
+        val ink = if (part > 0.9f) Color(0xFFFF6B5E) else Color.White.copy(alpha = 0.85f)
+        androidx.compose.foundation.Canvas(Modifier.size(54.dp, 4.dp)) {
+            val r = androidx.compose.ui.geometry.CornerRadius(size.height / 2)
+            drawRoundRect(Color.White.copy(alpha = 0.18f), cornerRadius = r)
+            if (p > 0f) drawRoundRect(ink, size = androidx.compose.ui.geometry.Size((size.width * p).coerceAtLeast(size.height), size.height), cornerRadius = r)
+        }
+    }
+    y?.let { v -> Row(modifier, horizontalArrangement = Arrangement.spacedBy(26.dp)) {
+        if (v.ramTotal > 0) one("RAM", "${SI.gb(v.ramUsed)} / ${SI.gb(v.ramTotal)}", v.ramUsed.toFloat() / v.ramTotal)
+        if (v.cpu >= 0) one("CPU", "${v.cpu}%", v.cpu / 100f)
+        if (v.storeTotal > 0) one("Storage", "${SI.gb(v.storeUsed)} / ${SI.gb(v.storeTotal)}", v.storeUsed.toFloat() / v.storeTotal)
+    } }
+}
+
 /** The selected card sits in the middle of the screen. */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 private object CenterSpec : androidx.compose.foundation.gestures.BringIntoViewSpec {
@@ -248,14 +283,8 @@ private fun RecentCard(app: GlassApp, e: AppEntry, w: androidx.compose.ui.unit.D
                 }
             }.focusable(),
     ) {
-        // Above the card: the app's icon and name (Apple TV).
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp, bottom = 12.dp)) {
-            Box(Modifier.size(46.dp, 28.dp).clip(RoundedCornerShape(7.dp)).background(Color.White.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
-                art?.let { a -> Image(a.bmp, null, contentScale = if (a.transparent) ContentScale.Fit else ContentScale.Crop, modifier = Modifier.fillMaxSize().padding(if (a.transparent) 4.dp else 0.dp)) }
-            }
-            Spacer(Modifier.width(10.dp))
-            Plain(e.label, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-        }
+        // Above the card: the app's name (its icon is on the card itself), close to it and clear of the figures at the top.
+        Plain(e.label, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 6.dp, bottom = 6.dp))
         val shape = RoundedCornerShape(26.dp)
         Box(Modifier.size(w, h).clip(shape).background(Color(0xFF1C1C21)), contentAlignment = Alignment.Center) {
             // The app's own picture, large and blurred behind (Apple shows the app's last screen; Android keeps

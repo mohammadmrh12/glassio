@@ -1,6 +1,6 @@
 # Glassio: privacy policy
 
-Last updated: 2026-11-23. This covers Glassio from GitHub (`com.glasslauncher.tv`) and Glassio from Google Play
+Last updated: 2026-12-31. This covers Glassio from GitHub (`com.glasslauncher.tv`) and Glassio from Google Play
 (`com.glasslauncher.tv.play`).
 
 **In short:** Glassio has no account of its own, no ads and no analytics. The developer receives nothing from your
@@ -28,7 +28,7 @@ as any website does, and what is asked for:
 | The catalogs and add-ons you added (Stremio add-ons, Cinemeta), TMDB | Lists of titles, their pictures and details. In Glassio from GitHub, with *Source badges* (on from the start in a new install since 6.3) or *Details on posters* on, when Play starts the best source, or when you open a title's sources, your add-ons are also asked what sources there are for the titles on screen; what the best one is (4K, its size, the add-on's name) stays on the TV, never its address |
 | GitHub, or the address of a badge pack you chose (Glassio from GitHub; wsrv.nl for a pack's SVG drawings) | Nothing about you: the pack's list and its pictures are downloaded |
 | Wikidata, Cinemeta, Trakt, TMDB (*Details on posters*, the critics' scores) | The titles' ids, for their year, genre and scores |
-| Nuvio, Stremio, Trakt, Simkl (only when you sign in) | Your own lists and progress there, with your token. A profile's PIN set in Nuvio is checked by Nuvio: the digits you type go to it, and only a salted hash of the PIN it accepted stays on the TV. A PIN made in Glassio never leaves the TV. *Copy add-ons* sends the addresses of the add-ons you tick from one of your accounts to the other, only when you press Copy |
+| Nuvio, Stremio, Trakt, Simkl (only when you sign in) | Your own lists and progress there, with your token. A title you mark as watched is marked there too (*Watched on my accounts too*, on unless you turn it off). A profile's PIN set in Nuvio is checked by Nuvio: the digits you type go to it, and only a salted hash of the PIN it accepted stays on the TV. A PIN made in Glassio never leaves the TV. *Copy add-ons* sends the addresses of the add-ons you tick from one of your accounts to the other, only when you press Copy |
 | Your Jellyfin server (only when you connect it) | Its libraries, your progress and favourites there, and their pictures, with your token |
 | Wikidata, JustWatch (with *Play opens the streaming app* on, or from the search) | A title's id and your country, to find where it can be watched and its page in a streaming app |
 | Cloudflare (`www.cloudflare.com/cdn-cgi/trace`, only with *VPN* in the menu or the TV info) | Nothing is sent: the answer says which country the TV's connection is seen from (with a VPN, the VPN's) |
@@ -43,7 +43,7 @@ as any website does, and what is asked for:
 | wsrv.nl | Simkl's posters, resized |
 | YouTube (oEmbed and thumbnails) | The artwork of a video playing in a music app |
 | Hugging Face | A one-time download of the depth model for the clock behind a photo |
-| GitHub (Glassio from GitHub only) | The latest release, to offer an update; an icon pack you choose to install (also F-Droid) |
+| GitHub (Glassio from GitHub only) | The latest release, to offer an update; an icon pack you choose to install (also F-Droid); while *Get apps* or the Store is open, the newest release and the picture of each app listed there, and the app you choose to install |
 | YouTube, Google Translate (Glassio from GitHub only) | A title's trailer, and its subtitles put into your language; YouTube links and playlists you add as videos |
 | YouTube, SoundCloud (Glassio from GitHub only, only when you search) | The words you searched for |
 | LRCLIB, NetEase Cloud Music, KuGou, lyrics.ovh (Glassio from GitHub only, only while *Lyrics* is on, and only the sources left on under *Lyrics sources*. Since 6.3 a new install starts with it on: the lyrics button of the player or Settings → Music & app rows turns it off) | The name, artist and length of the song that is playing, to find its lyrics |

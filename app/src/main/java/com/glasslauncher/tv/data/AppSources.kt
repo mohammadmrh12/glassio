@@ -11,16 +11,18 @@ import java.io.File
 
 /**
  * Apps Glassio can get straight from their own GitHub releases (Settings → System → *Get apps*, GitHub build only):
- * the Nuvio apps and the YouTube clients. The APK for this TV's processor (else the universal one) is downloaded and
+ * the Nuvio and Stremio apps and the YouTube clients (also the dock's Store icon, `StoreUi`). The APK for this TV's processor (else the universal one) is downloaded and
  * installed like an icon pack: the TV's own shell (TV access, silent), else Android's installer.
  */
 object AppSources {
     /** [pick]: the release's APK for a 64-bit ([wide]) or a 32-bit TV, from its file names. [pre]: also test releases.
      *  [page]: an app whose APKs are links on its maker's own download page instead of a GitHub release (Stremio). */
-    class Source(val name: String, val pkg: String, val repo: String, val about: String, val pre: Boolean = false, val page: String? = null,
+    class Source(val name: String, picture: String, val pkg: String, val repo: String, val about: String, val pre: Boolean = false, val page: String? = null,
                  /** The same app under another package (Nuvio from Google Play): on the TV, nothing is installed beside it. */
                  val alt: List<String> = emptyList(),
                  val pick: (List<String>, Boolean) -> String?) {
+        /** Its TV banner (or icon) as its maker keeps it in the project. */
+        val art = "https://raw.githubusercontent.com/$picture"
         val site get() = page?.removePrefix("https://")?.removePrefix("www.") ?: "github.com/$repo"
     }
 
@@ -28,24 +30,25 @@ object AppSources {
         names.firstOrNull { it.contains(if (wide) a64 else a32) } ?: any?.let { u -> names.firstOrNull { it.contains(u) } }
 
     val SOURCES = listOf(
-        Source("Nuvio", NuvioLaunch.OFFICIAL_PKG, "NuvioMedia/NuvioTV", "The official app", alt = listOf(NuvioLaunch.OFFICIAL_PLAY_PKG)) { n, w -> abi(n, w, "-arm64-v8a-", "-armeabi-v7a-", "-universal-") },
-        Source("Nuvio Legacy", NuvioLaunch.LEGACY_PKG, "iqui27/nuvio-native-legacy", "The first Nuvio, kept going") { n, _ -> n.firstOrNull { Regex("^Nuvio-[0-9.]+-android\\.apk$").matches(it) } },
-        Source("Nuvio Arc", NuvioLaunch.ARC_PKG, "ysosrs123/NuvioTV-Fork", "Nuvio with Jellyfin, Emby, watch parties and a calendar") { n, w -> abi(n, w, "-arm64-v8a-", "-armeabi-v7a-") },
-        Source("Nuvio One", NuvioLaunch.ONE_PKG, "zoga2o3-ops/Nuvio-One", "A fork of Nuvio") { n, w -> abi(n, w, "-arm64-v8a-", "-armeabi-v7a-", "-universal-") },
-        Source("Nuvio + IPTV", NuvioLaunch.IPTV_PKG, "homelessbrian/NuvioPlusIPTV", "Nuvio with live TV (test releases only)", pre = true) { n, w -> abi(n, w, "-arm64-v8a-", "-armeabi-v7a-", "-universal-") },
+        Source("Nuvio", "NuvioMedia/NuvioTV/dev/app/src/main/res/mipmap-xhdpi/banner.png", NuvioLaunch.OFFICIAL_PKG, "NuvioMedia/NuvioTV", "The official app", alt = listOf(NuvioLaunch.OFFICIAL_PLAY_PKG)) { n, w -> abi(n, w, "-arm64-v8a-", "-armeabi-v7a-", "-universal-") },
+        Source("Nuvio Legacy", "iqui27/nuvio-native-legacy/master/android/app/src/main/res/drawable-nodpi/banner.png", NuvioLaunch.LEGACY_PKG, "iqui27/nuvio-native-legacy", "The first Nuvio, kept going") { n, _ -> n.firstOrNull { Regex("^Nuvio-[0-9.]+-android\\.apk$").matches(it) } },
+        Source("Nuvio Arc", "ysosrs123/NuvioTV-Fork/main/app/src/main/res/mipmap-xxxhdpi/banner.webp", NuvioLaunch.ARC_PKG, "ysosrs123/NuvioTV-Fork", "Nuvio with Jellyfin, Emby, watch parties and a calendar") { n, w -> abi(n, w, "-arm64-v8a-", "-armeabi-v7a-") },
+        Source("Nuvio One", "zoga2o3-ops/Nuvio-One/main/app/src/full/res/mipmap-xhdpi/iptv_banner.png", NuvioLaunch.ONE_PKG, "zoga2o3-ops/Nuvio-One", "A fork of Nuvio") { n, w -> abi(n, w, "-arm64-v8a-", "-armeabi-v7a-", "-universal-") },
+        Source("Nuvio + IPTV", "homelessbrian/NuvioPlusIPTV/dev/app/src/full/res/mipmap-xhdpi/iptv_banner.png", NuvioLaunch.IPTV_PKG, "homelessbrian/NuvioPlusIPTV", "Nuvio with live TV (test releases only)", pre = true) { n, w -> abi(n, w, "-arm64-v8a-", "-armeabi-v7a-", "-universal-") },
         // (Its maker tests the 32-bit file only: that one wherever the TV runs 32-bit apps.)
-        Source("Nuviofy", NuvioLaunch.NUVIOFY_PKG, "jyan1992/nuviofy", "A fork of Nuvio") { n, w -> abi(n, w && "armeabi-v7a" !in Build.SUPPORTED_ABIS, "-arm64.apk", "-armv7.apk") },
+        Source("Nuviofy", "jyan1992/nuviofy/main/android/app/src/main/res/drawable-nodpi/banner.png", NuvioLaunch.NUVIOFY_PKG, "jyan1992/nuviofy", "A fork of Nuvio") { n, w -> abi(n, w && "armeabi-v7a" !in Build.SUPPORTED_ABIS, "-arm64.apk", "-armv7.apk") },
         // (Stremio's own page lists its Android TV builds as "…/v1.10.4-androidTV/com.stremio.one-1.10.4-…-armeabi-v7a.apk";
         // test builds carry "-rc" / "-beta" in the version and are left out.)
-        Source("Stremio", NuvioLaunch.STREMIO_PKG, "", "The official app, from Stremio's own page", page = "https://www.stremio.com/downloads") { n, w ->
+        Source("Stremio", "Stremio/stremio-web/development/assets/images/icon_512x512.png", NuvioLaunch.STREMIO_PKG, "", "The official app, from Stremio's own page", page = "https://www.stremio.com/downloads") { n, w ->
             val tv = n.mapNotNull { u -> Regex("/v([0-9.]+)-androidTV/").find(u)?.let { it.groupValues[1] to u } }
             val newest = tv.maxByOrNull { (v, _) -> v.split('.').map { it.toIntOrNull() ?: 0 }.fold(0L) { a, x -> a * 1000 + x } }?.first
             tv.filter { it.first == newest }.map { it.second }.let { abi(it, w, "-arm64-v8a.apk", "-armeabi-v7a.apk") }
         },
-        Source("Stremio Origin", "app.stremioorigin.tv", "stremio-origin/androidtv", "A native app for Stremio's add-ons") { n, _ -> n.firstOrNull { it == "stremio-origin-androidtv.apk" } },
-        Source("SmartTube", "org.smarttube.stable", "yuliskov/SmartTube", "YouTube without ads, the stable release") { n, w -> abi(n.filter { "_stable_" in it }, w, "_arm64-v8a", "_armeabi-v7a", "_universal") },
-        Source("Electric Eel", "org.cygnusx1.electriceel.stable", "cygnusx-1-org/electriceel", "A SmartTube with background play") { n, w -> abi(n, w, "_arm64-v8a", "_armeabi-v7a") },
-        Source("TizenTube", "io.gh.reisxd.tizentube.cobalt", "reisxd/TizenTubeCobalt", "YouTube's TV page with its own extras") { n, w -> abi(n, w, "cobalt-arm64.apk", "cobalt-arm.apk") },
+        Source("Stremio Origin", "stremio-origin/androidtv/main/androidtv/app/src/main/res/drawable-xhdpi/banner.png", "app.stremioorigin.tv", "stremio-origin/androidtv", "A native app for Stremio's add-ons") { n, _ -> n.firstOrNull { it == "stremio-origin-androidtv.apk" } },
+        Source("Alder", "aradhyas8/Alder/main/branding/house-lights/alder_tv_banner_1280x720.png", NuvioLaunch.ALDER_PKG, "aradhyas8/Alder", "An Android TV client for Stremio accounts, a profile per person") { n, _ -> n.firstOrNull { it == "Alder.apk" } },
+        Source("SmartTube", "yuliskov/SmartTube/master/images/app_banner.png", "org.smarttube.stable", "yuliskov/SmartTube", "YouTube without ads, the stable release") { n, w -> abi(n.filter { "_stable_" in it }, w, "_arm64-v8a", "_armeabi-v7a", "_universal") },
+        Source("Electric Eel", "cygnusx-1-org/electriceel/master/smarttubetv/src/ststable/res/mipmap-nodpi/app_banner.png", "org.cygnusx1.electriceel.stable", "cygnusx-1-org/electriceel", "A SmartTube with background play") { n, w -> abi(n, w, "_arm64-v8a", "_armeabi-v7a") },
+        Source("TizenTube", "reisxd/TizenTubeCobalt/main/cobalt/shell/android/java/res/drawable-xxxhdpi/app_banner.png", "io.gh.reisxd.tizentube.cobalt", "reisxd/TizenTubeCobalt", "YouTube's TV page with its own extras") { n, w -> abi(n, w, "cobalt-arm64.apk", "cobalt-arm.apk") },
     )
 
     /** A source's newest release: its version, the APK's address and size. */
@@ -158,27 +161,51 @@ object AppSources {
         return a.size >= b.size
     }
 
+    /** Asked to stop ([cancel]), by package; [install] looks between its steps. */
+    private val stopped = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    private class Cancelled : Exception()
+    private val lines = java.util.concurrent.ConcurrentHashMap<String, java.net.HttpURLConnection>()
+
+    /** Stops [s]'s download or install. False: too late (an update the TV is already putting in place can't be taken back). */
+    fun cancel(ctx: Context, s: Source): Boolean {
+        val now = status.value[s.pkg]
+        if (now == null || now.startsWith("Failed") || now == "Installing…" && version(ctx, s.pkg) != null) return false
+        stopped += s.pkg
+        say(s.pkg, "Cancelling…")
+        // (A server that has stopped answering would hold it: the line is cut.)
+        lines[s.pkg]?.let { c -> Bg.io("glass-store") { c.disconnect() } }
+        return true
+    }
+
     /** Blocking: downloads [s]'s newest APK and installs it; [installer] is Android's installer for a TV without TV access. */
     fun install(ctx: Context, s: Source, installer: (File) -> Unit) {
         if (Store.PLAY || !claim(status, s.pkg)) return
+        stopped -= s.pkg
+        val fresh = version(ctx, s.pkg) == null
+        fun goOn() { if (s.pkg in stopped) throw Cancelled() }
         val f = File(ctx.cacheDir, "getapp-${s.pkg}.apk")
         try {
             val r = release(ctx, s) ?: error(I18n.tr("No APK for this TV in its newest release"))
             val c = IconPackStore.get(r.url)
+            lines[s.pkg] = c
             val total = c.contentLengthLong.takeIf { it > 0 } ?: r.bytes
             // (A Nuvio One is 125 MB: room for the download and the installed copy, or it fails half way.)
             if (android.os.StatFs(ctx.cacheDir.path).availableBytes < total * 2 + 50_000_000L) { c.disconnect(); error(I18n.tr("Not enough space on the TV")) }
             c.inputStream.use { i -> f.outputStream().use { o ->
                 val buf = ByteArray(64 * 1024); var done = 0L; var shown = -1
-                while (true) { val n = i.read(buf); if (n < 0) break; o.write(buf, 0, n); done += n
+                while (true) { val n = i.read(buf); if (n < 0) break; goOn(); o.write(buf, 0, n); done += n
                     val pc = if (total > 0) (done * 100 / total).toInt() else -1
                     if (pc != shown) { shown = pc; say(s.pkg, "Downloading $pc%") } }
             } }
             // (Another app under this name, from a changed or hijacked release, is never installed.)
             check(isPackage(ctx, f, s.pkg)) { I18n.tr("The download isn't this app") }
+            goOn()
             say(s.pkg, "Installing…")
             val viaShell = LocalShell.run(ctx, "true").let { if (it.isSuccess) IconPackStore.shellInstall(ctx, f) else Result.failure(it.exceptionOrNull() ?: Exception()) }
+            // (Cancelled while the TV was installing it: a new app goes again, as if it had never been asked for.)
+            if (s.pkg in stopped) { if (viaShell.isSuccess && fresh) LocalShell.run(ctx, "pm uninstall ${s.pkg}"); throw Cancelled() }
             if (viaShell.isFailure) {
+                (viaShell.exceptionOrNull() as? IconPackStore.Blocked)?.let { throw it }
                 val why = viaShell.exceptionOrNull()?.message.orEmpty()
                 // (Another signature: the copy on the TV came from elsewhere; Android's installer would say the same.)
                 if ("UPDATE_INCOMPATIBLE" in why || "SIGNATURE" in why) error(I18n.tr("The copy on the TV was signed by someone else: uninstall it first"))
@@ -189,10 +216,11 @@ object AppSources {
             forget(ctx, s.pkg)
             say(s.pkg, null)
         } catch (e: Exception) {
+            if (s.pkg in stopped) { Glog.i("Get apps: ${s.name} cancelled"); say(s.pkg, null); return }
             Glog.w("Get apps: ${s.name}", e)
             say(s.pkg, "Failed: ${e.why}")
             // (A dead address kept 6 hours would fail every try: asked again next time.)
             forget(ctx, s.pkg)
-        } finally { f.delete() }
+        } finally { lines -= s.pkg; f.delete() }
     }
 }

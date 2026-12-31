@@ -184,13 +184,31 @@ class ScreensaverActivity : ComponentActivity() {
     }
 }
 
-/** Slow Ken Burns over the catalog backdrops, with each title's logo. */
+/** How a poster moves while it shows (*Posters move*): the page's picture and the glass over it read the same two. */
+private class Drift(how: String) {
+    val go = androidx.compose.animation.core.Animatable(0f)
+    val zoom = androidx.compose.runtime.derivedStateOf { when (how) { "zoom" -> 1f + 0.14f * go.value; "off" -> 1f; else -> 1.12f } }
+    // (Never past the picture's edge: half of what the zoom adds on each side.)
+    val pan = androidx.compose.runtime.derivedStateOf { if (how == "slide") (go.value - 0.5f) * 0.12f else 0f }
+}
+
+/** The catalog backdrops, slowly moving, with each title's logo. */
 @Composable
 internal fun Slideshow(app: GlassApp) {
     val raw by app.catalogs.items.collectAsState()
     val enriched by app.catalogs.enrichedItems.collectAsState()
-    val items = remember(raw) { raw.filter { it.background.isNotBlank() } }
+    // The ones not shown lately first, as the trailers (it went through the carousel's order from its first title at every start: the same few each time).
+    var items by remember { mutableStateOf(emptyList<com.glasslauncher.tv.data.HeroItem>()) }
     var index by remember { mutableIntStateOf(0) }
+    LaunchedEffect(raw) {
+        val have = items.map { it.key }.toSet()
+        val fresh = raw.filter { it.background.isNotBlank() && it.key !in have }.distinctBy { it.key }
+        if (fresh.isEmpty()) return@LaunchedEffect
+        val shown = com.glasslauncher.tv.ui.SaverPlayed.keys(app, "posters")
+        if (items.isNotEmpty()) index = index.mod(items.size)
+        val i = if (items.isEmpty()) 0 else (index + 2).coerceAtMost(items.size)
+        items = items.take(i) + com.glasslauncher.tv.ui.SaverPlayed.order(items.drop(i) + fresh, shown) { it.key }
+    }
     var skip by remember { mutableIntStateOf(0) }
     LaunchedEffect(items.size, skip) { while (items.size > 1) { delay(12_000); index++ } }
     // ◀ ▶: the one before or the next (the 12 s start again).
@@ -202,8 +220,15 @@ internal fun Slideshow(app: GlassApp) {
         }
     }
     val item = items.takeIf { it.isNotEmpty() }?.let { val r = it[index.mod(it.size)]; enriched[r.key] ?: r }
-    // OK opens the title on screen in Nuvio.
+    // (Passed over quickly with ◀ ▶: not counted as shown.)
+    LaunchedEffect(item?.key) { item?.key?.let { delay(4_000); com.glasslauncher.tv.ui.SaverPlayed.add(app, it, "posters") } }
     val ctx = androidx.compose.ui.platform.LocalContext.current
+    // The next one's picture and logo are got ready while this one shows (titles from anywhere in the list aren't on the TV yet: the screen went black till theirs came).
+    LaunchedEffect(index, items) {
+        val n = items.takeIf { it.size > 1 }?.let { val r = it[(index + 1).mod(it.size)]; enriched[r.key] ?: r } ?: return@LaunchedEffect
+        for (u in listOf(n.background, n.logo)) if (u.isNotBlank()) coil3.SingletonImageLoader.get(ctx).enqueue(coil3.request.ImageRequest.Builder(ctx).data(u).size(ctx.resources.displayMetrics.widthPixels, ctx.resources.displayMetrics.heightPixels).build())
+    }
+    // OK opens the title on screen in Nuvio.
     val itemNow = androidx.compose.runtime.rememberUpdatedState(item)
     // Held OK: the title's menu, as on the trailers (it opened the title like OK, and the next keys went to Nuvio).
     var pop by remember { mutableStateOf<com.glasslauncher.tv.ui.PopState?>(null) }
@@ -231,27 +256,27 @@ internal fun Slideshow(app: GlassApp) {
     }
     LaunchedEffect(pop) { SaverControl.popOpen.value = pop != null }
     val url = item?.background
-    val t = rememberInfiniteTransition(label = "kb")
-    val grown = t.animateFloat(1.0f, 1.14f, infiniteRepeatable(tween(12_000, easing = LinearEasing), RepeatMode.Reverse), label = "s")
-    val scale by grown
     // (The glass over the posters shows the one on screen: a small copy of it, made as it comes.)
     val st = app.settings
-    var came by remember { mutableStateOf<Pair<String, coil3.Image>?>(null) }
+    var came by remember { mutableStateOf<Triple<String, coil3.Image, Drift>?>(null) }
     val mine = remember { arrayOfNulls<Still>(1) }
     LaunchedEffect(came) {
-        val (u, pic) = came ?: return@LaunchedEffect
+        val (u, pic, drift) = came ?: return@LaunchedEffect
         val (small, soft) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             runCatching { cut(pic.toBitmap().let { b -> if (b.config == android.graphics.Bitmap.Config.HARDWARE) b.copy(android.graphics.Bitmap.Config.ARGB_8888, false) else b }, 720, 405)
                 .let { it to com.glasslauncher.tv.ui.blurredBackdrop(it, st.blurRadius) } }.getOrNull()
         } ?: return@LaunchedEffect
-        if (u == itemNow.value?.background) { mine[0] = SaverFrames.show(small, soft, grown); mine[0]?.mix?.animateTo(1f, tween(1200)) }
+        if (u == itemNow.value?.background) { mine[0] = SaverFrames.show(small, soft, drift.zoom, drift.pan); mine[0]?.mix?.animateTo(1f, tween(1200)) }
     }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { SaverFrames.clear(mine[0]) } }
     Crossfade(targetState = url, animationSpec = tween(1600), label = "show") { u ->
+        // Each poster its own movement, from its start (one for all of them turned round with every second poster).
+        val drift = remember { Drift(st.saverPosterMove) }
+        LaunchedEffect(Unit) { drift.go.animateTo(1f, infiniteRepeatable(tween(16_000, easing = LinearEasing), RepeatMode.Reverse)) }
         Box(Modifier.fillMaxSize().clipToBounds()) {
             if (u != null) AsyncImage(
-                model = u, contentDescription = null, contentScale = ContentScale.Crop, onSuccess = { if (u == itemNow.value?.background) came = u to it.result.image },
-                modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = scale; scaleY = scale }.alpha(0.95f),
+                model = u, contentDescription = null, contentScale = ContentScale.Crop, onSuccess = { if (u == itemNow.value?.background) came = Triple(u, it.result.image, drift) },
+                modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = drift.zoom.value; scaleY = scaleX; translationX = drift.pan.value * size.width }.alpha(0.95f),
             )
         }
     }

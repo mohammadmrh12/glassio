@@ -282,6 +282,25 @@ class Jellyfin(private val ctx: Context) {
         }.onFailure { Glog.w("Jellyfin: favourite", it) }
     }
 
+    private fun played(id: String, on: Boolean) {
+        val c = URL("$server/UserPlayedItems/$id?userId=$userId").openConnection() as HttpURLConnection
+        c.requestMethod = if (on) "POST" else "DELETE"; c.setRequestProperty("Authorization", auth())
+        c.connectTimeout = 6000; c.readTimeout = 8000
+        try { check(c.responseCode in 200..299) { "HTTP ${c.responseCode}" } } finally { c.disconnect() }
+        cache.remove("cw")
+    }
+
+    /** Marks a title of the server as played (a series: all of it). Its number there, to take it back by; "": all or some of it was played already; null: the server doesn't have it. */
+    fun markWatched(id: String): String? {
+        val item = (if (id.startsWith("jf:")) id.removePrefix("jf:") else find(id)?.id) ?: return null
+        val u = get("/Items/$item?userId=$userId").optJSONObject("UserData")
+        if (u?.optBoolean("Played") == true) return ""
+        val some = (u?.optDouble("PlayedPercentage", 0.0) ?: 0.0) > 0
+        played(item, true)
+        return if (some) "" else item
+    }
+    fun unmarkWatched(item: String) = played(item, false)
+
     /** Takes a title out of the server's "Continue watching" (it comes back if it is played again). Blocking. */
     fun hideFromResume(id: String) {
         if (!connected) return

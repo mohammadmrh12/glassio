@@ -168,13 +168,27 @@ internal fun aboutTitle(app: com.glasslauncher.tv.GlassApp, item: com.glasslaunc
         AskUi.answer(app, item.name, show) { com.glasslauncher.tv.data.AiMore.about(app.settings, item.name, item.year, item.type == "series", knownOf(app, app.catalogs.enrichedItems.value[item.key] ?: item)) } }
 
 /**
- * Watched: the person's own mark on a title, kept in this profile (pressed again, it comes off). No account's history is told.
+ * Watched: the person's own mark on a title, kept in this profile (pressed again, it comes off), and told to the accounts signed in
+ * (Seen, `watchedEverywhere`): taken off, only what the mark added there goes.
  * Marking one in progress also takes it out of Continue Watching, as its card's Remove does (his decision); taking the mark off
  * brings nothing back.
  */
 internal fun markWatched(app: com.glasslauncher.tv.GlassApp, ctx: Context, item: com.glasslauncher.tv.data.HeroItem, on: Boolean) {
     val st = app.settings
-    st.setWatched(item.key, on)
+    st.setWatched(item.key, on); st.setWatchedName(item, on)
+    val main = android.os.Handler(android.os.Looper.getMainLooper())
+    com.glasslauncher.tv.data.Bg.io("glass-watched") {
+        // (The search's titles carry TMDB's number, the lists and the accounts know them by IMDb's.)
+        val real = runCatching { com.glasslauncher.tv.data.Search.resolve(app.http, st, item) }.getOrNull() ?: return@io
+        main.post {
+            if (real.key != item.key) { if (st.watched(item.key) != on) return@post; st.setWatched(item.key, false); st.setWatched(real.key, on) }
+            if (st.watchedEverywhere || !on) com.glasslauncher.tv.data.Seen.tell(app, real, on) { ok, failed ->
+                val I = com.glasslauncher.tv.data.I18n
+                val words = listOfNotNull(ok.takeIf { it.isNotEmpty() }?.let { I.say(if (on) "Watched on {n}" else "Taken back on {n}", it.joinToString(", ")) },
+                    failed.takeIf { it.isNotEmpty() }?.let { I.say("{n} didn't take it", it.joinToString(", ")) })
+                if (words.isNotEmpty()) main.post { toast(app, words.joinToString(" · ")) } }
+        }
+    }
     if (on) {
         com.glasslauncher.tv.data.Channels.inProgress(st).filter { it.item.key == item.key }.forEach { com.glasslauncher.tv.data.Channels.takeOff(st, it) }
         if (app.cw.items.value.any { it.key == item.key }) app.cw.remove(item.key)
@@ -210,7 +224,7 @@ internal fun titleMenu(app: com.glasslauncher.tv.GlassApp, ctx: Context, item: c
     aboutTitle(app, item, show)?.let { opts += it }
     if (item.overview.isNotBlank() && AskUi.available(app) && item.key in AskUi.picked)
         opts += "Why this one  ✦" to { show(AskUi.say(item.name, item.overview, app.settings.menuStyle, show)) }
-    val seen = app.settings.watched(item.key)
+    val seen = app.settings.watched(item)
     opts += "Watched" to { markWatched(app, ctx, item, !seen) }
     // A title of a platform row isn't in the Library yet: it can be saved from here.
     if (remove != null) opts += "Remove" to remove
@@ -254,6 +268,7 @@ fun DialogHost(state: DialogState?, onDismiss: () -> Unit) {
             is ReportDialog -> ReportDialogView(state, onDismiss)
             is PickDialog -> PickDialogView(state, onDismiss)
             is AskDialog -> if (!com.glasslauncher.tv.data.Store.PLAY) AskDialogView(state, onDismiss)
+            is StoreDialog -> if (!com.glasslauncher.tv.data.Store.PLAY) StoreDialogView(onDismiss)
             is SourcesDialog -> if (!com.glasslauncher.tv.data.Store.PLAY) SourcesSheet(state, onDismiss)
         }
     } }
@@ -309,6 +324,8 @@ private fun DialogButton(text: String, modifier: Modifier = Modifier, onClick: (
     )
 }
 
+// (Closed first, then the answer: a window the answer opens (a name after an address, a password after an email) was
+// closed with this one, and nothing was saved, #158.)
 @Composable
 private fun TextEntryDialog(d: TextEntry, onDismiss: () -> Unit) {
     val st = (androidx.compose.ui.platform.LocalContext.current.applicationContext as com.glasslauncher.tv.GlassApp).settings
@@ -321,7 +338,7 @@ private fun TextEntryDialog(d: TextEntry, onDismiss: () -> Unit) {
     val fieldFocus = remember { booleanArrayOf(false) }
     var chosenTv by remember { mutableStateOf(false) }
     val kbTarget = remember { GlassKeys.Target(text = { text }, set = { text = it }, action = "Save",
-        onAction = { d.onDone(text); onDismiss() }, onClose = { kbUp = false }, onTv = { chosenTv = true; glass = false }) }
+        onAction = { onDismiss(); d.onDone(text) }, onClose = { kbUp = false }, onTv = { chosenTv = true; glass = false }) }
     GlassKeys.MouseBrings(!glass && !chosenTv && st.mouseKeyboard) { glass = true; kbUp = true }
     GlassDialog(onDismissRequest = onDismiss) {
         // (Glassio's keyboard is at the bottom of the screen: the window goes up to the top while it shows.)
@@ -375,14 +392,14 @@ private fun TextEntryDialog(d: TextEntry, onDismiss: () -> Unit) {
                 value = text, onValueChange = { text = it }, singleLine = true,
                 textStyle = androidx.compose.material3.LocalTextStyle.current.merge(TextStyle(color = Color.White, fontSize = grown(14.sp))), cursorBrush = SolidColor(Color.White),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { d.onDone(text); onDismiss() }),
+                keyboardActions = KeyboardActions(onDone = { onDismiss(); d.onDone(text) }),
                 modifier = with(GlassKeys) { Modifier.mouseTakes({ !glass && st.mouseKeyboard }) { glass = true; kbUp = true } }
                     .fillMaxWidth().clip(RoundedCornerShape(12.dp))
                     .background(Color.White.copy(alpha = 0.10f)).padding(10.dp).focusRequester(fr),
             )
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DialogButton("Save") { d.onDone(text); onDismiss() }
+                DialogButton("Save") { onDismiss(); d.onDone(text) }
                 DialogButton("Cancel", onClick = onDismiss)
             }
         }

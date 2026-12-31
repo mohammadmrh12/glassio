@@ -230,6 +230,50 @@ class Trakt(ctx: Context) {
     /** Adds titles to your Trakt favorites, or takes them out (what "Like" does). */
     fun setFavorite(add: Boolean, titles: List<HeroItem>): Boolean = change("/sync/favorites", add, titles)
 
+    /** The history entries of [item] there: their numbers and moments. (A film's history is asked by Trakt's own number.) */
+    private fun plays(item: HeroItem): List<Pair<Long, String>> {
+        val kind = if (item.type.equals("movie", true)) "movies" else "shows"
+        val (c, t) = call("GET", "/$kind/${item.id}")
+        check(c == 200) { "Trakt answered HTTP $c" }
+        val id = JSONObject(t).getJSONObject("ids").getLong("trakt")
+        return whole("/sync/history/$kind/$id?").map { it.getLong("id") to it.optString("watched_at") }
+    }
+
+    /**
+     * Marks a film, or every episode of a series that is out and not watched yet, as watched at [at]. The moment sent, to take it back
+     * by; "": it was watched there already. Fails with an exception.
+     */
+    fun markWatched(item: HeroItem, at: Long): String {
+        val time = java.time.Instant.ofEpochMilli(at).toString().removeSuffix("Z").substringBefore('.') + ".000Z"
+        val body = if (item.type.equals("movie", true)) {
+            if (plays(item).isNotEmpty()) return ""
+            titlesBody(listOf(item)) { put("watched_at", time) }
+        } else {
+            val (c, t) = call("GET", "/shows/${item.id}/progress/watched", auth = true)
+            check(c == 200) { "Trakt answered HTTP $c" }
+            val seasons = JSONObject(t).optJSONArray("seasons") ?: JSONArray()
+            val left = (0 until seasons.length()).map { seasons.getJSONObject(it) }.mapNotNull { s ->
+                val e = s.optJSONArray("episodes") ?: JSONArray()
+                val new = (0 until e.length()).map { e.getJSONObject(it) }.filter { !it.optBoolean("completed") }.map { JSONObject().put("number", it.getInt("number")).put("watched_at", time) }
+                if (new.isEmpty()) null else JSONObject().put("number", s.getInt("number")).put("episodes", JSONArray(new))
+            }
+            if (left.isEmpty()) return ""
+            titlesBody(listOf(item)) { put("seasons", JSONArray(left)) }
+        }
+        val (c, _) = call("POST", "/sync/history", body, auth = true)
+        check(c in 200..299) { "Trakt answered HTTP $c" }
+        return time
+    }
+
+    /** Takes back the plays sent at [time] (see [markWatched]): those alone. */
+    fun unmarkWatched(item: HeroItem, time: String) {
+        val moment = java.time.Instant.parse(time)
+        plays(item).filter { (_, w) -> runCatching { java.time.Instant.parse(w) }.getOrNull() == moment }.map { it.first }.chunked(500).forEach { some ->
+            val (c, _) = call("POST", "/sync/history/remove", JSONObject().put("ids", JSONArray(some)), auth = true)
+            check(c in 200..299) { "Trakt answered HTTP $c" }
+        }
+    }
+
     /** Removes a paused item on Trakt too, so it doesn't come back with the next sync. */
     fun removePlayback(id: Long) { runCatching { call("DELETE", "/sync/playback/$id", auth = true) }.onFailure { Glog.w("Trakt: remove from Continue Watching", it) } }
 }

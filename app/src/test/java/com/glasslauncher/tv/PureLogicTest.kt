@@ -161,6 +161,106 @@ class PureLogicTest {
         assertEquals(false, seed.containsKey("cwTrakt")); assertEquals(false, seed.containsKey("syncAll")); assertEquals(false, seed["cwJellyfin"]); assertEquals(false, com.glasslauncher.tv.data.Profiles.seed(mapOf("likeSent_trakt" to "movie:tt1")).containsKey("likeSent_trakt"))
     }
 
+    /** The Library's rows are whole ones, also with the watched titles left out; a title's year may be one apart. */
+    @Test fun libraryRowsAreWhole() {
+        val l = (1..14).toList(); val w = { n: Int, c: Int, r: Int -> com.glasslauncher.tv.ui.LibTabs.whole(l.take(n), c, r).size }
+        assertEquals(10, w(14, 5, 3)); assertEquals(5, w(14, 5, 1)); assertEquals(3, w(3, 5, 2)); assertEquals(5, w(9, 5, 2)); assertEquals(0, w(0, 5, 2))
+    }
+
+    /** Recent apps: an app closed from Glassio isn't listed again until it is used again, though the TV keeps its task. */
+    @Test fun recentAppsForgetWhatWasClosed() {
+        val h = 3_600_000L; val now = 100 * h
+        val tasks = listOf("a" to now - 60_000L, "b" to now - 2 * h, "old" to now - 30 * h, "a" to now - 5 * h)
+        fun open(running: Set<String>, gone: Map<String, Long> = emptyMap(), all: Long = 0, kept: String = "") =
+            com.glasslauncher.tv.data.AppHistory.open(tasks, running, now) { p -> maxOf(gone[p] ?: 0L, if (p == kept) 0L else all) }
+        assertEquals(listOf("a", "b"), open(setOf("a", "b"))); assertEquals(listOf("a", "b"), open(emptySet()))
+        assertEquals(listOf("b"), open(emptySet(), mapOf("a" to now - 30_000L)))
+        assertEquals("started again by itself", listOf("b"), open(setOf("a", "b"), mapOf("a" to now - 30_000L)))
+        assertEquals("used again since", listOf("a", "b"), open(setOf("a", "b"), mapOf("a" to now - 90_000L)))
+        assertEquals("all closed", emptyList<String>(), open(emptySet(), all = now - 10_000L)); assertEquals("left running by a clean", listOf("b"), open(setOf("b"), all = now - 10_000L, kept = "b"))
+        assertEquals("started by itself after a clean", emptyList<String>(), open(setOf("b"), all = now - 10_000L))
+    }
+
+    @Test fun bluetoothHeadphonesAmongTheOutputs() {
+        val f = { l: List<Pair<Int, String>> -> com.glasslauncher.tv.ui.bluetoothSound(l) }
+        assertEquals("AirPods", f(listOf(9 to "HDMI", 8 to "AirPods", 7 to "AirPods"))); assertEquals("", f(listOf(9 to "TV"))); assertEquals("Bluetooth", f(listOf(26 to " ")))
+    }
+
+    /** Trailers played lately come last, the longest ago first (#159). */
+    @Test fun trailersNotPlayedLatelyComeFirst() {
+        val got = com.glasslauncher.tv.ui.SaverPlayed.order(listOf("a", "b", "c", "d", "e"), listOf("d", "x", "a")) { it }
+        assertEquals(setOf("b", "c", "e"), got.take(3).toSet()); assertEquals(listOf("d", "a"), got.drop(3))
+    }
+
+    /** The largest free piece and what fills the space, from /proc/self/maps (#162). */
+    @Test fun addressSpaceIsRead() {
+        val (n, s) = com.glasslauncher.tv.data.DeviceFacts.mapFacts(sequenceOf("00100000-00300000 rw-p 00000000 00:00 0          [anon:scudo:primary]", "00300000-00400000 r--p 00000000 fd:00 12 /system/lib/libc.so",
+            "00c00000-00d00000 rw-s 00000000 00:01 9 /dev/mali0", "not a line", "01000000-01100000 rw-p 00000000 00:00 0"))
+        assertEquals(4, n); assertTrue(s, s.startsWith("largest free piece 8 MB")); assertTrue(s, "scudo:primary 2" in s && "mali0 1" in s && "files 1" in s && "unnamed 1" in s)
+    }
+
+    /** SmartTube's account is a profile's own; a scene has no state of its own, a light has. */
+    @Test fun profileTubeAccountAndOneShotCards() {
+        val p = com.glasslauncher.tv.data.Profiles
+        assertFalse(p.isDevice("tubeAccount")); assertFalse(p.seed(mapOf("tubeAccount" to "Me")).containsKey("tubeAccount")); assertTrue(p.isDevice("profileTell"))
+        assertTrue(com.glasslauncher.tv.ui.haOneShot("scene.film")); assertFalse(com.glasslauncher.tv.ui.haOneShot("light.sofa"))
+    }
+
+    @Test fun alderProfileMappingBelongsToItsOwnProfileAndBackup() {
+        val p = com.glasslauncher.tv.data.Profiles
+        assertFalse(p.isDevice("alderProfileId"))
+        assertFalse(p.seed(mapOf("alderProfileId" to "2", "theme" to "water")).containsKey("alderProfileId"))
+        assertFalse(com.glasslauncher.tv.data.Backup.secret("glass_p2", "alderProfileId"))
+        assertEquals("glass_p2", p.fileName("glass", 2, 1))
+    }
+
+    @Test fun alderProfileMappingStaysOnEachTvDuringPeerSync() {
+        // Both incoming values and resets for absent main-TV values pass through groupOf.
+        assertNull(com.glasslauncher.tv.data.PeerSync.groupOf("alderProfileId"))
+    }
+
+    @Test fun newIconKeepsTheOthersPlaces() {
+        // "hid" is hidden, the input isn't known yet at the start: both keep their places, the new icon comes after the first that shows.
+        assertEquals(listOf("hid", "a", "store:all", "input:HW1", "b", "c"), com.glasslauncher.tv.data.nearFront(listOf("hid", "a", "input:HW1", "b"), listOf("hid", "a", "b", "c"), "a", "store:all"))
+        assertEquals(listOf("store:all"), com.glasslauncher.tv.data.nearFront(emptyList(), emptyList(), null, "store:all"))
+    }
+
+    @Test fun nuvioProfileGoesWithTheLink() {
+        val n = com.glasslauncher.tv.data.NuvioLaunch
+        assertEquals("nuvio-legacy://meta/series/tmdb:1396?profile=2", n.withProfile("nuvio-legacy://meta/series/tmdb:1396", 2))
+        assertEquals("nuvio://meta?type=movie&id=tt0111161&profile=1", n.withProfile("nuvio://meta?type=movie&id=tt0111161", 1))
+        assertTrue(n.isNuvio("casa.nuviofy.tv")); assertTrue(n.isNuvio("com.nuvio.app")); assertFalse(n.isNuvio("com.stremio.one")); assertFalse(n.isNuvio(null))
+        assertFalse(com.glasslauncher.tv.data.Profiles.seed(mapOf("nuvioProfileId" to "2")).containsKey("nuvioProfileId"))
+        assertNull(com.glasslauncher.tv.data.PeerSync.groupOf("nuvioProfileId"))
+    }
+
+    @Test fun alderDockWorksWithoutMappingAndConfiguredIdsKeepPickerFallback() {
+        val launch = com.glasslauncher.tv.data.NuvioLaunch
+        assertEquals(com.glasslauncher.tv.data.NuvioLaunch.AlderRequest(null, null, null), launch.alderRequest(" "))
+        assertFalse(launch.alderRequest("").pick)
+        val mapped = launch.alderRequest(" 2 ")
+        assertEquals("2", mapped.profileId)
+        assertTrue(mapped.pick)
+        assertNull(mapped.id)
+    }
+
+    @Test fun alderTitlesRequireMappingAndKeepTypeAndId() {
+        val launch = com.glasslauncher.tv.data.NuvioLaunch
+        assertEquals(com.glasslauncher.tv.data.NuvioLaunch.AlderRequest("2", "movie", "tt0111161"), launch.alderRequest("2", "MOVIE", " tt0111161 "))
+        assertEquals(com.glasslauncher.tv.data.NuvioLaunch.AlderRequest("2", "series", "tt0903747"), launch.alderRequest("2", "series", "tt0903747"))
+        assertTrue(launch.alderRequest("2", "series", "tt0903747").pick)
+        assertTrue(runCatching { launch.alderRequest("", "movie", "tt0111161") }.isFailure)
+        for (profile in listOf("0", "-1", "not-a-number")) assertTrue(runCatching { launch.alderRequest(profile) }.isFailure)
+        assertTrue(runCatching { launch.alderRequest("2", "movie", " ") }.isFailure)
+    }
+
+    @Test fun alderIsAnExplicitTarget() {
+        val launch = com.glasslauncher.tv.data.NuvioLaunch
+        assertEquals("dev.alder", launch.TARGETS["alder"])
+        assertFalse("alder" in launch.automaticTargets())
+        assertTrue("stremio" in launch.automaticTargets())
+    }
+
     /** A profile's accounts are its own: no class may open the TV-wide file, and a backup without sign-ins leaves out every profile's. */
     @Test fun accountsBelongToAProfile() {
         val p = com.glasslauncher.tv.data.Profiles; val b = com.glasslauncher.tv.data.Backup

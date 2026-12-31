@@ -346,7 +346,7 @@ internal fun SearchStage(app: GlassApp, s: Float, bottom: Float, leave: () -> Un
             if (places.none { it.sources } && com.glasslauncher.tv.data.BestSource.canChoose(ctx)) Search.startId(item)?.let { id -> rows += PickRow("Sources", "", { "›" }) { dialog = SourcesDialog(item, id) } }
             // (About this movie / series, as in the Library's and the carousel's menu: Gemini, with a key.)
             aboutTitle(app, item) { d -> if (d == null) close() else dialog = d }?.let { (label, act) -> rows += PickRow(label, "", { "" }) { close(); act() } }
-            rows += PickRow("Watched", "", { if (st.watched(item.key)) "✓" else "" }) { close(); markWatched(app, ctx, item, !st.watched(item.key)) }
+            rows += PickRow("Watched", "", { if (st.watched(item)) "✓" else "" }) { close(); markWatched(app, ctx, item, !st.watched(item)) }
             if (!app.library.has(item.key)) rows += PickRow("Save to the Library", "", { "" }) { app.library.toggle(item); toast(ctx, I18n.tr("Saved") + " · ${item.name}"); close() }
             dialog = PickDialog(item.name, listOf(item.year, I18n.tr(if (item.type == "movie") "Film" else "Series")).filter { it.isNotBlank() }.joinToString("  ·  "), rows, st.menuStyle)
         }
@@ -494,7 +494,7 @@ internal fun SearchStage(app: GlassApp, s: Float, bottom: Float, leave: () -> Un
         CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides remember(g, margin) { RowScroll(margin, g) }) { content(g) }
     }
 
-    CompositionLocalProvider(LocalGlow provides st.glow) {
+    CompositionLocalProvider(LocalGlow provides st.libraryGlow, LocalGlowSize provides st.libraryGlowSize, LocalThinLine provides thinLine(st)) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // (At the top: the island never shows with the search.)
         val top = (if (!st.topAutoHide && st.showClock) 64 else 24) * s
@@ -625,7 +625,7 @@ internal fun SearchStage(app: GlassApp, s: Float, bottom: Float, leave: () -> Un
                                     val wide = st.searchShape == "card"
                                     SearchCard(if (wide) item.background.ifBlank { item.poster } else item.poster.ifBlank { item.background }, item.name, sub, s,
                                         (if (wide) 150f else 96f) * z, if (wide) 16f / 9f else 2f / 3f, cw?.progress,
-                                        Modifier.focusRequester(reqs.at(i)).onFocusChanged { if (it.hasFocus) { back[0] = reqs.at(i); sel = i; if (i >= titles.lastIndex - 3) more("titles") } }, onLong = { open(item, list = true) }) { open(item) }
+                                        Modifier.focusRequester(reqs.at(i)).onFocusChanged { if (it.hasFocus) { back[0] = reqs.at(i); sel = i; if (i >= titles.lastIndex - 3) more("titles") } }, onLong = { open(item, list = true) }, seen = st.posterWatched && st.watched(item)) { open(item) }
                                 }
                             } }
                         }
@@ -810,12 +810,12 @@ private fun List<FocusRequester>.at(i: Int): FocusRequester = getOrNull(i) ?: sp
  */
 @Composable
 private fun SearchCard(picture: String, name: String, sub: String, s: Float, width: Float, ratio: Float, progress: Float?, modifier: Modifier,
-                       onLong: (() -> Unit)? = null, onOpen: () -> Unit) {
+                       onLong: (() -> Unit)? = null, seen: Boolean = false, onOpen: () -> Unit) {
     var f by remember { mutableStateOf(false) }
     // Selected as in the Library: a poster grows by 11 %, a wide card by 6 %, with the glow (Settings → Look: Glow)
     // in the picture's own colour. No white rim (his ask).
     val tall = ratio < 1f
-    val glow = LocalGlow.current
+    val glow = LocalGlow.current; val glowSize = LocalGlowSize.current; val line = LocalThinLine.current
     var gc by remember(picture) { mutableStateOf(Glow.cached("s:$picture")) }
     val glowA by animateFloatAsState(if (f && glow != "off") 1f else 0f, tween(220), label = "glow")
     val k by animateFloatAsState(if (f) (if (tall) 1.11f else 1.06f) else 1f, tween(160, easing = androidx.compose.animation.core.FastOutSlowInEasing), label = "card")
@@ -827,12 +827,13 @@ private fun SearchCard(picture: String, name: String, sub: String, s: Float, wid
         .drawBehind {
             // The Library's soft shadow under every card, deeper under the selected one.
             if (ratio > 1.2f) softShadow(PosterShadow.wide(), PosterShadow.WIDE_PAD, lift, cornerPx) else softShadow(PosterShadow.get(), PosterShadow.PAD, lift, cornerPx)
-            with(Glow) { glow(if (glow == "white") Color.White else gc ?: Color.White, glowA, tallShape = tall, corner = cornerPx) }
+            with(Glow) { glow(if (glow == "white") Color.White else gc ?: Color.White, glowA, tallShape = tall, corner = cornerPx, amt = glowSize) }
         }
-        .clip(shape).background(Color(0xFF2A2A30))) {
+        .clip(shape).background(Color(0xFF2A2A30)).then(if (f && line != "") Modifier.border(1.dp, lineColour(line, gc), shape) else Modifier)) {
         AsyncImage(picture, name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(), onSuccess = { r ->
-            if (glow == "color" && gc == null) { val b = r.result.image; com.glasslauncher.tv.data.Bg.io("glass-glow") { gc = Glow.colorOf("s:$picture", (b as? coil3.BitmapImage)?.bitmap) } }
+            if ((glow == "color" || line == "art") && gc == null) { val b = r.result.image; com.glasslauncher.tv.data.Bg.io("glass-glow") { gc = Glow.colorOf("s:$picture", (b as? coil3.BitmapImage)?.bitmap) } }
         })
+        if (seen) Tick((13 * s).dp, Modifier.align(Alignment.TopStart).padding((6 * s).dp))
         Column(Modifier.align(Alignment.BottomStart).fillMaxWidth()
             .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.62f), Color.Black.copy(alpha = 0.88f))))
             .padding(start = (7 * s).dp, end = (7 * s).dp, top = (18 * s).dp, bottom = (6 * s).dp)) {

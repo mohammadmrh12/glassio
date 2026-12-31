@@ -128,8 +128,11 @@ internal fun solidWeight(given: FontWeight?, size: TextUnit, style: TextStyle = 
 }
 
 @Composable
-internal fun solidStyle(style: TextStyle): TextStyle =
-    if (!LocalWidgetSolid.current || style.shadow != null) style else style.copy(shadow = SolidShadow)
+internal fun solidStyle(style: TextStyle): TextStyle {
+    // (A style made for its shadow alone names no font: those texts, the top bar's clock and the widgets' numbers, stood in the TV's own, whatever *Font* said.)
+    val st = if (style.fontFamily != null) style else LocalTextStyle.current.fontFamily?.let { style.copy(fontFamily = it) } ?: style
+    return if (!LocalWidgetSolid.current || st.shadow != null) st else st.copy(shadow = SolidShadow)
+}
 
 /** A line height in sp (the text's own, else its style's) grown as much as the size was: lines of a grown text met. */
 internal fun grownLine(given: TextUnit, from: TextUnit, to: TextUnit, style: TextStyle): TextUnit {

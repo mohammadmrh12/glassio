@@ -239,19 +239,21 @@ class ContinueWatching(
     }
 
     /** The episode after season [s] episode [e] that is already out (Cinemeta's list), or null. */
-    private fun nextEpisode(imdb: String, s: Int, e: Int): Pair<Int, Int>? = runCatching {
-        val meta = http.json("https://v3-cinemeta.strem.io/meta/series/$imdb.json", 24L * 3600 * 1000).optJSONObject("meta") ?: return null
-        val vids = meta.optJSONArray("videos") ?: return null
+    private fun nextEpisode(imdb: String, s: Int, e: Int): Pair<Int, Int>? = runCatching { airedEpisodes(imdb) }.getOrNull()?.firstOrNull { (vs, ve) -> vs > s || (vs == s && ve > e) }
+
+    /** Every episode of a series that is out, in order (Cinemeta's list). Blocking; fails when it doesn't answer. */
+    fun airedEpisodes(imdb: String): List<Pair<Int, Int>> {
+        val vids = http.json("https://v3-cinemeta.strem.io/meta/series/$imdb.json", 24L * 3600 * 1000).optJSONObject("meta")?.optJSONArray("videos") ?: return emptyList()
         val now = System.currentTimeMillis()
-        (0 until vids.length()).mapNotNull { i ->
+        return (0 until vids.length()).mapNotNull { i ->
             val v = vids.optJSONObject(i) ?: return@mapNotNull null
             val vs = v.optInt("season"); val ve = v.optInt("episode", v.optInt("number"))
             if (vs <= 0 || ve <= 0) return@mapNotNull null
             val rel = v.optString("released").takeIf { it.isNotBlank() && it != "null" }?.let { r -> runCatching { java.time.Instant.parse(r).toEpochMilli() }.getOrNull() }
             if (rel != null && rel > now) return@mapNotNull null
             vs to ve
-        }.distinct().sortedWith(compareBy({ it.first }, { it.second })).firstOrNull { (vs, ve) -> vs > s || (vs == s && ve > e) }
-    }.getOrNull()
+        }.distinct().sortedWith(compareBy({ it.first }, { it.second }))
+    }
 
     private fun loadNext(): List<CwEntry> = runCatching {
         val a = JSONArray(sp.getString("next", "[]"))

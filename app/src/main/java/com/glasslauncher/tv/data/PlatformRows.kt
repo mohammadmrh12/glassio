@@ -122,11 +122,12 @@ class PlatformRows(private val ctx: Context, private val settings: Settings, pri
         val out = ArrayList<Row>()
         var failed = false
         for (sv in services) {
-            val half = n / 2 + 2
+            // (A row more than shown: the titles marked as watched are left out there, and the rows stay whole.)
+            val more = n + settings.libraryColumns; val half = more / 2 + 2
             val movies = runCatching { list(sv, "movie", region, token, half) }.onFailure { failed = true; Glog.w("Platform row ${sv.name} (films)", it) }.getOrDefault(emptyList())
             val series = runCatching { list(sv, "tv", region, token, half) }.onFailure { failed = true; Glog.w("Platform row ${sv.name} (series)", it) }.getOrDefault(emptyList())
             // Whole rows only: a last row with two posters in it looks unfinished.
-            val items = mix(movies, series, n).let { l -> l.take(l.size - l.size % settings.libraryColumns) }
+            val items = mix(movies, series, more).let { l -> l.take(l.size - l.size % settings.libraryColumns) }
             if (items.isNotEmpty()) out += Row(sv, items)
             Glog.i("Platform row ${sv.name} in $region: ${items.size} titles (${movies.size} films, ${series.size} series read)")
             // Shown as they come: the first service doesn't wait for the last.

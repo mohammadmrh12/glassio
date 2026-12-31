@@ -858,7 +858,7 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                     // The screensaver's own things; the video library (shared with a video background) is its own page.
                     val opts = buildList<Triple<String, String, () -> Unit>> {
                         if (st.saverMode == "aerial") add(Triple("Sources", "›") { libFrom = "saver"; libRow = current; target = 0; libPage = true })
-                        if (st.saverMode == "photos") addAll(saverPhotoMenuRows(app) { pickList = it })
+                        if (st.saverMode == "photos" || st.saverMode == "slideshow") addAll(saverPhotoMenuRows(app) { pickList = it })
                         // The screensaver on the home screen itself (one player, back at once).
                         // (Always here: with the TV's screensaver app as the type it reads Off, and On makes the type Videos, #40.)
                         add(Triple("One player", if (st.saverInHome && st.saverMode != "system") "On" else "Off") { st.saverInHome = !(st.saverInHome && st.saverMode != "system") })
@@ -1070,6 +1070,9 @@ fun SideMenu(app: GlassApp, s0: Float, onClose: () -> Unit, onLibrary: () -> Uni
                         if (st.musicOn && st.musicIsland) add(Line("Island look", when (st.islandStyle) { "glass" -> "Glass"; "black" -> "Black"; "none" -> "No background"; else -> "With the theme" }, { c -> glyph("more", c) })
                             { st.islandStyle = nextOf(listOf("theme", "glass", "black", "none"), st.islandStyle) })
                         add(Line("Clock at the top", if (st.showClock) "On" else "Off", dot(st.showClock)) { st.showClock = !st.showClock })
+                        add(Line("Network at the top", if (st.topNet) "On" else "Off", dot(st.topNet)) { st.topNet = !st.topNet })
+                        add(Line("VPN at the top", if (st.topVpn) "On" else "Off", dot(st.topVpn)) { st.topVpn = !st.topVpn })
+                        add(Line("Headphones at the top", if (st.topBt) "On" else "Off", dot(st.topBt)) { st.topBt = !st.topBt })
                         // An animation as an app opens (#57).
                         add(Line("Opening an app", LaunchFx.label(st.launchFx), dot(st.launchFx != "none")) { st.launchFx = nextOf(LaunchFx.STYLES.map { it.first }, st.launchFx) })
                         add(Line("Bold text", if (st.boldText) "On" else "Off", dot(st.boldText)) { st.boldText = !st.boldText; TextLook.bold.value = st.boldText })
@@ -1392,6 +1395,16 @@ private fun DrawScope.glyph(kind: String, c: Color) {
             for (r in listOf(0.30f, 0.56f, 0.82f)) drawArc(c, -135f, 90f, false, Offset(o.x - w * r, o.y - w * r), Size(w * r * 2, w * r * 2), style = st)
             drawCircle(c, w * 0.07f, o)
         }
+        "ethernet" -> {
+            // A socket with its cable.
+            drawRoundRect(c, Offset(w * 0.12f, w * 0.12f), Size(w * 0.76f, w * 0.56f), CornerRadius(w * 0.10f), style = st)
+            for (x in listOf(0.34f, 0.5f, 0.66f)) drawLine(c, Offset(w * x, w * 0.28f), Offset(w * x, w * 0.44f), w * 0.08f, StrokeCap.Round)
+            drawLine(c, Offset(w * 0.5f, w * 0.70f), Offset(w * 0.5f, w * 0.92f), w * 0.09f, StrokeCap.Round)
+        }
+        "headphones" -> {
+            drawArc(c, 180f, 180f, false, Offset(w * 0.12f, w * 0.12f), Size(w * 0.76f, w * 0.76f), style = st)
+            for (x in listOf(0.08f, 0.72f)) drawRoundRect(c, Offset(w * x, w * 0.52f), Size(w * 0.20f, w * 0.34f), CornerRadius(w * 0.08f))
+        }
         "ha" -> {
             // A house.
             val p = Path().apply { moveTo(w * 0.14f, w * 0.5f); lineTo(w * 0.5f, w * 0.16f); lineTo(w * 0.86f, w * 0.5f) }
@@ -1585,9 +1598,13 @@ private fun InputTile(app: GlassApp, input: com.glasslauncher.tv.data.Inputs.Inp
     }
 }
 
-/** The menu's Screensaver page with *Photos* chosen: that kind's own rows. (A function of its own: the menu's is at the JVM's limit.) */
+internal val POSTER_MOVES = listOf("slide", "zoom", "off")
+internal fun posterMove(st: com.glasslauncher.tv.data.Settings) = when (st.saverPosterMove) { "zoom" -> "Zoom"; "off" -> "Off"; else -> "Slide" }
+
+/** The menu's Screensaver page with *Photos* or *Posters* chosen: that kind's own rows. (A function of its own: the menu's is at the JVM's limit.) */
 private fun saverPhotoMenuRows(app: GlassApp, pick: (PickDialog) -> Unit): List<Triple<String, String, () -> Unit>> = buildList {
     val st = app.settings; val P = com.glasslauncher.tv.data.Photos; val src = P.saverSource(st)
+    if (st.saverMode == "slideshow") { add(Triple("Posters move", posterMove(st)) { st.saverPosterMove = POSTER_MOVES[(POSTER_MOVES.indexOf(st.saverPosterMove) + 1).mod(POSTER_MOVES.size)] }); return@buildList }
     add(Triple("Show photos from", P.nameOf(app, src).substringBefore(" (") + " ›") {
         pick(PickDialog("Show photos from", "", P.forSaverSources(app).map { k -> PickRow(P.nameOf(app, k), "", { if (P.saverSource(st) == k) "✓" else "" }) { st.saverPhotoSource = k } }, st.menuStyle)) })
     if (src in P.WITH_SUBJECT) add(Triple("Subject", P.topicName(st.photoTopic) + " ›") {

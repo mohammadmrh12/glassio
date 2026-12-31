@@ -62,6 +62,7 @@ A few words ("calm autumn colours, a big white clock") and Gemini sets the look,
 A few words, typed or spoken: Gemini changes settings, the lights or searches	कुछ शब्द, लिखकर या बोलकर: Gemini सेटिंग्स, लाइटें बदलता है या खोजता है
 A line by Gemini at full time	मैच के अंत में Gemini की एक पंक्ति
 A row of titles Gemini picks from what you saved and are watching, once a day. Their names go to Google	आपके सहेजे और देखे जा रहे से Gemini द्वारा चुने शीर्षकों की पंक्ति, दिन में एक बार। उनके नाम Google को जाते हैं
+A Store icon (move, hide and change it like an app): the apps of Get apps with their pictures, to install or update	स्टोर आइकॉन (ऐप की तरह खिसकाएं, छिपाएं और बदलें): "ऐप पाएँ" के ऐप अपनी तस्वीरों के साथ, इंस्टॉल या अपडेट करने के लिए
 All of them in a list, and Stremio or Stremio Origin plays the one you pick (no Nuvio app takes one from outside). Nuvio Legacy can show its own list: Pick the source yourself, in its settings	सारे एक सूची में, और आपका चुना हुआ Stremio या Stremio Origin चलाता है (कोई Nuvio ऐप बाहर से सोर्स नहीं लेता)। Nuvio Legacy अपनी सूची दिखा सकता है: उसकी सेटिंग में Pick the source yourself
 Ask Glassio in the menu	मेन्यू में Glassio से पूछें
 Badges at the top right. Your add-ons are asked about the titles on screen, once every two days	ऊपर दाईं ओर बैज। स्क्रीन पर मौजूद टाइटलों के बारे में आपके ऐड-ऑन से दो दिन में एक बार पूछा जाता है
@@ -80,6 +81,7 @@ PlayStation gift card (PSN, USA)	PlayStation गिफ़्ट कार्ड 
 Search by description	विवरण से खोजें
 Sign in to Stremio in Glassio too: Stremio Origin starts a title at once only where Glassio knows how far you are in it	Glassio में भी Stremio में साइन इन करें: Stremio Origin कोई शीर्षक तुरंत तभी शुरू करता है जब Glassio जानता है कि आप उसमें कहाँ तक पहुँचे हैं
 Source badges	सोर्स के बैज
+Store icon	स्टोर आइकॉन
 Straight from the packs' own pages (GitHub, F-Droid)	सीधे पैक के अपने पेजों से (GitHub, F-Droid)
 Stremio and Stremio Origin take one exact source from Glassio: you choose it from the list of them all, or the best one plays at once. A held OK on a title always offers the list, for a series too	Stremio और Stremio Origin, Glassio से एक तय सोर्स लेते हैं: आप उसे सबकी सूची से चुनते हैं, या सबसे अच्छा तुरंत चलता है। किसी टाइटल पर OK दबाए रखने से सूची हमेशा मिलती है, सीरीज़ के लिए भी
 The best source	सबसे अच्छा सोर्स
@@ -90,11 +92,10 @@ Under each title, what its best source is: 4K, Dolby Vision, REMUX, size, add-on
 Your add-ons are asked about each title that shows, once every two days. Only what the source is gets kept on the TV, never its address	दिखने वाले हर टाइटल के बारे में आपके ऐड-ऑन से दो दिन में एक बार पूछा जाता है। टीवी पर सिर्फ़ यह रहता है कि सोर्स क्या है, उसका पता कभी नहीं
 Search, posters and pictures, platform rows, Picked for you. Free: an account, then Settings → API	खोज, पोस्टर और चित्र, प्लेटफ़ॉर्म पंक्तियाँ, आपके लिए चुने गए। मुफ़्त: एक खाता, फिर Settings → API
 Your own widget, Ask Glassio, lyrics' translation and more. Free: sign in, Get API key	आपका अपना विजेट, Glassio से पूछें, गीत अनुवाद और बहुत कुछ। मुफ़्त: साइन इन करें, Get API key
-Badges for every title	हर टाइटल के लिए बैज
-Settings → Carousel → Source badges · Continue Watching & Library → Details on posters	सेटिंग → कैरोसेल → सोर्स के बैज · देखना जारी रखें और लाइब्रेरी → पोस्टरों पर जानकारी
-The Library's posters can carry them too, with the year, the genre and the critics' scores. Each badge on or off, in Glassio's seven looks or a pack people made for Nuvio.	लाइब्रेरी के पोस्टरों पर भी ये आ सकते हैं, साल, शैली और समीक्षकों के स्कोर के साथ। हर बैज अलग से चालू या बंद, Glassio के सात रूपों में या Nuvio के लिए बने किसी पैक में।
-Under each title in the carousel: what its best source is (4K, Dolby Vision, REMUX, size, add-on), found by itself while the title shows.	कैरोसेल में हर टाइटल के नीचे: उसका सबसे अच्छा सोर्स क्या है (4K, Dolby Vision, REMUX, साइज़, ऐड-ऑन), जो टाइटल दिखते समय अपने आप मिल जाता है।
-What Play does is your choice: the title's page, the best source at once, what the app itself picks, or a list where you choose. Stremio and Stremio Origin play the one you choose.	चलाएँ क्या करे, यह आप चुनते हैं: टाइटल का पेज, सबसे अच्छा सोर्स तुरंत, ऐप का अपना चुना हुआ, या एक सूची जिसमें से आप चुनें। आपका चुना हुआ Stremio और Stremio Origin चलाते हैं।
+A store in your dock	आपके डॉक में एक स्टोर
+OK installs or updates an app, OK again cancels, and an app that is up to date opens.	OK ऐप को इंस्टॉल या अपडेट करता है, फिर से OK रद्द करता है, और अप-टू-डेट ऐप खुल जाता है.
+Settings → Dock & icons → Store icon	सेटिंग → डॉक और आइकॉन → स्टोर आइकॉन
+The new Store icon has Nuvio and its forks, Stremio, Alder, SmartTube and more, with their pictures, straight from their makers' pages.	नए स्टोर आइकॉन में Nuvio और उसके फ़ोर्क, Stremio, Alder, SmartTube और अन्य ऐप अपनी तस्वीरों के साथ हैं, सीधे उनके निर्माताओं के पेज से.
 Describe it in a few words and Gemini designs it, with your own Gemini key · OK reads it again	कुछ शब्दों में बताएँ और Gemini आपकी अपनी Gemini कुंजी से उसे डिज़ाइन करता है · OK दोबारा पढ़ता है
 Your own widget	आपका अपना विजेट
 Your own widget · AI	आपका अपना विजेट · AI

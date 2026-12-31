@@ -2,6 +2,34 @@
 
 What changed in each version of Glassio. Downloads: [Releases](https://github.com/mohammadmrh12/glassio/releases) · [العربية](docs/CHANGELOG.ar.md)
 
+## 6.4.0 — a store in your dock, a tidier Library
+
+- **Store** (GitHub version): a new icon in the dock with the apps of *Get apps* as cards with their own pictures, straight from their makers'
+  pages: Nuvio and its forks, Stremio, Stremio Origin, Alder, SmartTube, Electric Eel and TizenTube. OK installs or updates, OK again cancels, and an
+  app that is up to date opens. An app Google Play Protect blocks is left alone, and the card says so. Off: Dock & icons → *Store icon*.
+- **Watched titles leave the Library's lists** (*Hide watched titles*, on; off: they stay with a tick), and marking a title marks it on Trakt, Simkl, Nuvio,
+  Stremio and Jellyfin too, those you are signed in to (*Watched on my accounts too*, on). Taking the mark off takes back only what Glassio added.
+- **Your add-ons' catalogs in the Library** as rows of posters, each with its own tab (*Catalogs in the Library*).
+- **The Library's own look**: its glow and the glow's size are apart from the dock's, and the selected poster can have a thin border, white or in the poster's colour.
+- **Recent apps**: an app you closed came back when the list was opened again, even after *Clean and speed up*. Fixed. Above the cards: the memory, processor and
+  storage in use (System → *Memory and processor in Recent apps*).
+- **At the top of the home screen** (each off at first): the network's name, the VPN while one is on, and the Bluetooth headphone or speaker that is connected.
+- **Alder** (#167, by paulokwa): titles open in it, on the Alder profile that matches the Glassio profile.
+- **Dutch** (#165, by okkies), the fifteenth language.
+- **A profile's own SmartTube account** (#168): SmartTube opens on it. *Tell other apps the profile* sends a broadcast when the profile changes, for apps that
+  want to follow it. The profile's number goes along to the Nuvio apps too; none of them reads it yet (asked of their developers).
+- **A background video can play its own sound** (#163, Background video → *Video's sound*, off).
+- **The trailer and poster screensavers repeat less** (#159): titles shown lately come last, also after a restart. The posters started with the same titles every time.
+- **The posters screensaver slides slowly from left to right** instead of zooming (*Posters move*: Slide, Zoom or Off), and the glass over it moves along.
+- **Adding a WebDAV folder on the TV did nothing** (#158): the window that asks for its name was closed with the one before it. The same fixed signing in with an
+  email to Nuvio and Stremio, and a Nuvio server of your own.
+- **The screensaver started seconds after a cold boot** when the TV's clock jumped (#169). Fixed.
+- **A Home Assistant scene, script or button card can leave out its second line** (#166, the widget's options).
+- A crash that is Android itself going down is no longer reported as Glassio's (#157), and a crash for lack of memory says what filled it (#162).
+- **The chosen font** reaches the top bar and the widgets' numbers.
+- **The dock went black inside a coloured rim during a slide** with *Shade colour* and *Blur on clear glass* on: its frosted middle took a black shade while the page and the
+  rims took the picture's colour. Fixed.
+
 ## 6.3.1 — holding Home, pictures from Home Assistant
 
 - **Holding Home (and the remote's own buttons) stopped after an update** (#154): where Glassio's *Home button service* had been

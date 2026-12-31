@@ -563,7 +563,8 @@ private fun ThemedNumerals(text: String, style: TextStyle, look: String, blurOn:
                 val mag = 1.06f
                 val sc0 = max(rootW / pic.width.toFloat(), rootH / pic.height.toFloat()) * (if (saver) com.glasslauncher.tv.saver.SaverFrames.still.value?.zoom?.value ?: 1f else 1f)
                 val cx = pos[0].x + this.size.width / 2f; val cy = pos[0].y + this.size.height / 2f
-                val ox = cx + ((rootW - pic.width * sc0) / 2f - cx) * mag - pos[0].x
+                val pan = if (saver) (com.glasslauncher.tv.saver.SaverFrames.still.value?.pan?.value ?: 0f) * rootW else 0f
+                val ox = cx + ((rootW - pic.width * sc0) / 2f + pan - cx) * mag - pos[0].x
                 val oy = cy + ((rootH - pic.height * sc0) / 2f - cy) * mag - pos[0].y
                 m.reset(); m.setScale(sc0 * mag, sc0 * mag); m.postTranslate(ox, oy)
                 paint.colorFilter = tint

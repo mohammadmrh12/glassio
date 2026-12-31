@@ -44,6 +44,7 @@ object Cleaner {
             pm.getInstalledApplications(0).map { it.packageName }.filter { it != ctx.packageName }.forEach { p ->
                 @Suppress("DEPRECATION") runCatching { am.killBackgroundProcesses(p) }
             }
+            AppHistory.forgetAll(ctx, listOfNotNull(NowPlaying.track.value?.takeIf { it.playing }?.pkg))
             Thread.sleep(1500)
             val after = free(ctx)
             return Done(-1, (after.second - before.second).coerceAtLeast(0)).also { Glog.i("Clean: no TV access, background apps closed (${SystemInfo.gb(it.memory)})") }
@@ -84,6 +85,7 @@ object Cleaner {
         // (Apps behind a TV input: live TV, an HDMI helper.)
         keep += runCatching { ctx.packageManager.queryIntentServices(android.content.Intent("android.media.tv.TvInputService"), 0).map { it.serviceInfo.packageName } }.getOrDefault(emptyList())
         val stop = ((installed intersect running) - keep).filter { p -> NEVER.none { p.startsWith(it) } }
+        AppHistory.forgetAll(ctx, keep intersect running)
         if (stop.isEmpty()) return
         stop.chunked(40).forEach { group -> LocalShell.run(ctx, group.joinToString("; ") { "am force-stop $it" } + "; true") }
         Glog.i("Clean: stopped ${stop.size} apps in the background (${stop.joinToString()})")

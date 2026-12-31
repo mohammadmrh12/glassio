@@ -67,6 +67,7 @@
         <intent><action android:name="com.novalauncher.THEME"/></intent>
         <intent><action android:name="com.gau.go.launcherex.theme"/></intent>
         <intent><action android:name="org.adw.launcher.icons.ACTION_PICK_ICON"/></intent>
+        <intent><action android:name="com.glasslauncher.tv.action.PROFILE_CHANGED"/></intent>
         <package android:name="space.nuvio.nativelegacy"/>
         <package android:name="com.nuvio.tv"/>
         <package android:name="com.nuvio.app"/>
@@ -76,6 +77,7 @@
         <package android:name="casa.nuviofy.tv"/>
         <package android:name="com.stremio.one"/>
         <package android:name="app.stremioorigin.tv"/>
+        <package android:name="dev.alder"/>
         <package android:name="org.jellyfin.androidtv"/>
     </queries>
 

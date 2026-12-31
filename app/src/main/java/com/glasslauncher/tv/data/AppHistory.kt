@@ -39,6 +39,36 @@ object AppHistory {
         if (last == pkg) last = null
     }
 
+    /**
+     * Everything closed at once (Clean and speed up, or the last card thrown away): what was used before now isn't listed again until it
+     * is opened again, not even if it starts again by itself, but for [kept] (what was left running: what plays, the VPN in use).
+     */
+    fun forgetAll(ctx: Context, kept: Collection<String>) = synchronized(lock) {
+        val now = System.currentTimeMillis()
+        write(ctx, read(ctx).filter { it.first in kept })
+        sp(ctx).edit().putLong("gone:*", now).putString("kept", kept.joinToString(" ")).apply()
+        if (last !in kept) last = null
+    }
+
+    /** When [pkg] was closed from Glassio, by itself or with everything (0: never). A moment still to come is none: the TV's clock was wrong then, and the app would stay hidden until it came. */
+    fun goneAt(ctx: Context, pkg: String): Long {
+        val sp = sp(ctx); val now = System.currentTimeMillis()
+        fun at(k: String) = sp.getLong(k, 0L).takeIf { it <= now } ?: 0L
+        return if (pkg in sp.getString("kept", "").orEmpty().split(' ')) at("gone:$pkg") else maxOf(at("gone:$pkg"), at("gone:*"))
+    }
+
+    /**
+     * What Recent apps lists of the TV's own [tasks] (package and when it was last used; null: the TV doesn't say): the ones [running];
+     * none running, the ones of the last hours (a TV short of memory ends them all, #151). The TV keeps the task of an app that was
+     * closed: it came back in the list whenever nothing else ran (his report), so one not used since it was closed is left out.
+     */
+    fun open(tasks: List<Pair<String, Long?>>, running: Set<String>, now: Long, gone: (pkg: String) -> Long): List<String> {
+        // (The TV counts in whole seconds.)
+        fun back(t: Pair<String, Long?>) = gone(t.first).let { g -> g == 0L || (t.second ?: 0L) > g + 1500 }
+        val live = tasks.filter { it.first in running && (it.second == null || back(it)) }
+        return live.ifEmpty { tasks.filter { back(it) && (it.second == null || now - it.second!! <= KEEP_MS) } }.map { it.first }.distinct()
+    }
+
     /** Newest first: this list and (with usage access) Android's usage history of the last hours. */
     fun recent(ctx: Context): List<String> {
         val now = System.currentTimeMillis()
@@ -53,8 +83,7 @@ object AppHistory {
                 if (e.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND) seen[e.packageName] = maxOf(seen[e.packageName] ?: 0L, e.timeStamp)
             }
         }
-        val gone = sp(ctx)
-        return seen.entries.filter { it.value > gone.getLong("gone:${it.key}", 0L) }
+        return seen.entries.filter { it.value > goneAt(ctx, it.key) }
             .sortedByDescending { it.value }.map { it.key }
     }
 

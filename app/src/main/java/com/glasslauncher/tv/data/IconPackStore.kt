@@ -88,6 +88,7 @@ object IconPackStore {
             check(AppSources.isPackage(ctx, f, p.pkg)) { I18n.tr("The download isn't this app") }
             say(p.pkg, "Installing…")
             val r = LocalShell.run(ctx, "true").let { if (it.isSuccess) shellInstall(ctx, f) else Result.failure(it.exceptionOrNull() ?: Exception()) }
+            (r.exceptionOrNull() as? Blocked)?.let { throw it }
             if (r.isFailure) installer(f)
             say(p.pkg, null)
             AppSources.forget(ctx, "pack:" + p.pkg)
@@ -101,6 +102,7 @@ object IconPackStore {
     }
 
     /** Through the TV's own shell: silent, and Glassio isn't restarted (it is not an update of Glassio). */
+    class Blocked(why: String) : Exception(why)
     internal fun shellInstall(ctx: Context, f: File): Result<Unit> = runCatching {
         // (The shell can read Glassio's cache only through a copy it can reach: /data/local/tmp.)
         // (Its own name: two installs at once shared one copy, and the first installed the second's APK.)
@@ -108,6 +110,8 @@ object IconPackStore {
         val bytes = f.length()
         LocalShell.push(ctx, f, tmp)
         val out = LocalShell.run(ctx, "pm install -r $tmp; rm -f $tmp").getOrThrow()
+        // (Refused by the TV's own protection: said as it is, and never tried again through another installer.)
+        if ("VERIFICATION_FAILURE" in out) throw Blocked(I18n.tr("Google Play Protect blocked it"))
         check(out.contains("Success")) { out.trim().ifBlank { "refused ($bytes bytes)" } }
     }
 }

@@ -33,26 +33,16 @@ also [on Google Play](https://play.google.com/store/apps/details?id=com.glasslau
 
 ---
 
-## What's new in 6.3
+## What's new in 6.4
 
-- **A new start** — a new install opens with the maker's own setup: the Comfortable carousel with badges, Play starting the
-  best source, the widgets' row and a calmer dock. A TV that has Glassio already stays as it is (for this look there, the
-  theme code is `GL3-HM15R`).
-- **Photos on the screensaver** — your own, sent many at a time from your phone, a network folder, or any photo source.
-- **Badges for every title** — 4K, Dolby Vision, REMUX, the size and the add-on under each title, found by themselves, in
-  Glassio's looks or any badge pack made for Nuvio; on the Library's posters too, with the critics' scores.
-- **Set up with your phone** — one scan, and every step gets its tick by itself.
-- **The right source for your TV** — Play opens the page, starts the best source at once, leaves the pick to the app, or lets
-  you choose from all of them; your screen and your internet's speed decide which is best (Stremio and Stremio Origin; a
-  Nuvio app makes its own pick).
-- **Continue Watching from your apps** — Stremio Origin, Netflix and others that keep such a list, in the Library's row.
-- **Copy add-ons** — between Nuvio and Stremio, or from one profile to another.
-- **An account for each person** — every profile signs in to its own Trakt, Simkl and Stremio.
-- **Safer accounts** — Glassio never wipes a watched record on Simkl, and the sync only removes what you took out
-  yourself. Please update if you use either.
-- **Arabic and Persian** sentences with names in Latin letters read in their right order.
+- **Store** — an icon in the dock with Nuvio and its forks, Stremio, Alder, SmartTube and more: OK installs, updates or cancels.
+- **A tidier Library** — watched titles leave the lists and are marked on your accounts, your add-ons' catalogs come as rows, and
+  the selected poster has a look of its own.
+- **Recent apps** — a closed app stays closed; the memory, processor and storage in use stand above the cards.
+- **At the top of the home screen** — the network's name, the VPN and the headphones that are connected.
+- **Alder**, **Dutch**, a SmartTube account for each profile, a background video's own sound, and many fixes.
 
-Before: **6.2** — Home Assistant cards and smarter alerts, fonts, Get apps · **6.1** — network folders (a NAS, Home Assistant's media), buttons over your background · **6.0** — Home
+Before: **6.3** — photos on the screensaver, badges for every title, the right source for your TV, set up with your phone, an account for each person · **6.2** — Home Assistant cards and smarter alerts, fonts, Get apps · **6.1** — network folders (a NAS, Home Assistant's media), buttons over your background · **6.0** — Home
 Assistant linked by a code, a remote on your phone, the Comfortable carousel, wallpaper plugins. Every version is in the
 [CHANGELOG](CHANGELOG.md).
 
@@ -101,7 +91,7 @@ Assistant linked by a code, a remote on your phone, the Comfortable carousel, wa
 - **Ask Glassio** (GitHub version, your own free Gemini key) — say what you want in your own words: it changes settings,
   opens apps, dims the lights and finds a film from a description, with Undo.
 - **Easy to live with** — first-run setup with QR sign-ins, backup and restore, sync between your TVs, managing from your
-  phone, 14 languages (the TV's own by default), updates from GitHub, *Recommended for this TV* and Lite for weaker TVs,
+  phone, 15 languages (the TV's own by default), updates from GitHub, *Recommended for this TV* and Lite for weaker TVs,
   Glassio checking itself and fixing what it can (Health), touch on tablets.
 
 ---
@@ -214,9 +204,9 @@ Glassio talks to the TV's adb on the TV itself; nothing leaves your home.
 <details>
 <summary><b><img src="docs/icons/download.svg" width="18" alt=""> Get apps</b> — Nuvio, Stremio, SmartTube and more, signed in with your account (GitHub version)</summary>
 
-- **System → Get apps** (also under **Accounts & profiles → Open titles in**): Nuvio, Nuvio Legacy, Nuvio Arc, Nuvio One,
-  Nuvio + IPTV, Stremio, Stremio Origin, SmartTube, Electric Eel and TizenTube, each from its maker's own page, the right
-  file for your TV. Each row says if it's up to date; OK installs or updates it (silently with TV access).
+- **The Store icon in the dock**, or **System → Get apps** (also under **Accounts & profiles → Open titles in**): Nuvio, Nuvio Legacy, Nuvio Arc, Nuvio One,
+  Nuvio + IPTV, Nuviofy, Stremio, Stremio Origin, Alder, SmartTube, Electric Eel and TizenTube, each from its maker's own page, the right
+  file for your TV. Each row says if it's up to date; OK installs or updates it (silently with TV access), OK again cancels.
 - Choose an app under *Open titles in* that isn't on the TV, and OK installs it.
 - **Signed in with your account**: a Nuvio or Stremio app installed from here is signed in with the account Glassio
   has. For one already on the TV: *Accounts & profiles → Nuvio → Sign a Nuvio app in* (or *Stremio → Sign a Stremio app

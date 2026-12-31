@@ -92,7 +92,7 @@ object RemoteMap {
                         val pm = app.packageManager
                         val i = (pm.getLeanbackLaunchIntentForPackage(pkg) ?: pm.getLaunchIntentForPackage(pkg))
                             ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
-                        if (i != null) app.startActivity(i)
+                        if (i != null) app.startActivity(Channels.account(app.settings, pkg, i))
                         else com.glasslauncher.tv.Notice.toast(app, com.glasslauncher.tv.data.I18n.tr("${m.label.ifBlank { pkg }} isn't installed"), long = false)
                     }
                 }

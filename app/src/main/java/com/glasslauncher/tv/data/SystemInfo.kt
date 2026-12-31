@@ -27,9 +27,12 @@ object SystemInfo {
 
     /** The network's name: Ethernet, or the Wi-Fi's (Android hides it from apps without the location permission: then
      *  asked of the TV's shell, once a minute, where TV access works). */
-    private fun network(ctx: Context): String = runCatching {
+    fun network(ctx: Context, fresh: Boolean = false): String = runCatching {
         val cm = ctx.getSystemService(ConnectivityManager::class.java)
-        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return@runCatching ""
+        // (A VPN's own network may say nothing of the one under it.)
+        fun real(c: android.net.NetworkCapabilities?) = c?.takeIf { it.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET) || it.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) }
+        @Suppress("DEPRECATION") val caps = real(cm.getNetworkCapabilities(cm.activeNetwork)) ?: cm.allNetworks.firstNotNullOfOrNull { real(cm.getNetworkCapabilities(it)) } ?: return@runCatching ""
+        if (fresh) { ssid = ""; ssidAt = 0L }
         when {
             caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
             caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) -> {

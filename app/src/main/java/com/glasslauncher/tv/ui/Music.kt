@@ -782,7 +782,7 @@ private fun findMusicApps(ctx: android.content.Context): List<Pair<String, Strin
 /** Opens a music app (the chosen platform), to pick something to play. */
 fun openMusicApp(ctx: android.content.Context, pkg: String) {
     val pm = ctx.packageManager
-    (pm.getLeanbackLaunchIntentForPackage(pkg) ?: pm.getLaunchIntentForPackage(pkg))?.let { runCatching { ctx.startActivity(it.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } }
+    (pm.getLeanbackLaunchIntentForPackage(pkg) ?: pm.getLaunchIntentForPackage(pkg))?.let { runCatching { ctx.startActivity(com.glasslauncher.tv.data.Channels.account(com.glasslauncher.tv.data.Settings(ctx), pkg, it.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))) } }
 }
 
 /**

@@ -62,6 +62,7 @@ A few words ("calm autumn colours, a big white clock") and Gemini sets the look,
 A few words, typed or spoken: Gemini changes settings, the lights or searches	Ein paar Worte, getippt oder gesprochen: Gemini ändert Einstellungen, das Licht oder sucht
 A line by Gemini at full time	Eine Zeile von Gemini zum Spielende
 A row of titles Gemini picks from what you saved and are watching, once a day. Their names go to Google	Eine Reihe von Titeln, die Gemini aus Gespeichertem und Laufendem auswählt, einmal am Tag. Ihre Namen gehen an Google
+A Store icon (move, hide and change it like an app): the apps of Get apps with their pictures, to install or update	Ein Store-Symbol (verschieben, ausblenden und ändern wie eine App): die Apps aus „Apps holen“ mit ihren Bildern, zum Installieren oder Aktualisieren
 All of them in a list, and Stremio or Stremio Origin plays the one you pick (no Nuvio app takes one from outside). Nuvio Legacy can show its own list: Pick the source yourself, in its settings	Alle in einer Liste, und Stremio oder Stremio Origin spielt die, die du wählst (keine Nuvio-App nimmt eine von außen). Nuvio Legacy kann seine eigene Liste zeigen: Quelle selbst wählen, in seinen Einstellungen
 Ask Glassio in the menu	Glassio fragen im Menü
 Badges at the top right. Your add-ons are asked about the titles on screen, once every two days	Abzeichen oben rechts. Deine Add-ons werden zu den Titeln auf dem Bildschirm einmal alle zwei Tage gefragt
@@ -80,6 +81,7 @@ PlayStation gift card (PSN, USA)	PlayStation-Geschenkkarte (PSN, USA)
 Search by description	Suche per Beschreibung
 Sign in to Stremio in Glassio too: Stremio Origin starts a title at once only where Glassio knows how far you are in it	Melde dich auch in Glassio bei Stremio an: Stremio Origin startet einen Titel nur dann sofort, wenn Glassio weiß, wie weit du bist
 Source badges	Abzeichen der Quelle
+Store icon	Store-Symbol
 Straight from the packs' own pages (GitHub, F-Droid)	Direkt von den eigenen Seiten der Pakete (GitHub, F-Droid)
 Stremio and Stremio Origin take one exact source from Glassio: you choose it from the list of them all, or the best one plays at once. A held OK on a title always offers the list, for a series too	Stremio und Stremio Origin nehmen eine bestimmte Quelle von Glassio: Du wählst sie aus der Liste aller, oder die beste startet sofort. OK halten auf einem Titel bietet die Liste immer an, auch bei einer Serie
 The best source	Die beste Quelle
@@ -90,11 +92,10 @@ Under each title, what its best source is: 4K, Dolby Vision, REMUX, size, add-on
 Your add-ons are asked about each title that shows, once every two days. Only what the source is gets kept on the TV, never its address	Deine Add-ons werden zu jedem gezeigten Titel einmal alle zwei Tage gefragt. Auf dem TV bleibt nur, was die Quelle ist, nie ihre Adresse
 Search, posters and pictures, platform rows, Picked for you. Free: an account, then Settings → API	Suche, Poster und Bilder, Plattform-Reihen, Für dich ausgewählt. Kostenlos: ein Konto, dann Einstellungen → API
 Your own widget, Ask Glassio, lyrics' translation and more. Free: sign in, Get API key	Dein eigenes Widget, Glassio fragen, Songtext-Übersetzung und mehr. Kostenlos: anmelden, Get API key
-Badges for every title	Abzeichen für jeden Titel
-Settings → Carousel → Source badges · Continue Watching & Library → Details on posters	Einstellungen → Karussell → Abzeichen der Quelle · Weiterschauen & Mediathek → Angaben auf Postern
-The Library's posters can carry them too, with the year, the genre and the critics' scores. Each badge on or off, in Glassio's seven looks or a pack people made for Nuvio.	Auch die Poster der Bibliothek können sie tragen, dazu Jahr, Genre und Kritikerwertungen. Jedes Abzeichen einzeln an oder aus, in Glassios sieben Looks oder einem für Nuvio gemachten Paket.
-Under each title in the carousel: what its best source is (4K, Dolby Vision, REMUX, size, add-on), found by itself while the title shows.	Unter jedem Titel im Karussell: was seine beste Quelle ist (4K, Dolby Vision, REMUX, Größe, Add-on), von selbst gefunden, während der Titel zu sehen ist.
-What Play does is your choice: the title's page, the best source at once, what the app itself picks, or a list where you choose. Stremio and Stremio Origin play the one you choose.	Was Wiedergabe tut, entscheidest du: die Seite des Titels, sofort die beste Quelle, was die App selbst wählt, oder eine Liste, aus der du wählst. Stremio und Stremio Origin spielen die, die du wählst.
+A store in your dock	Ein Store in deinem Dock
+OK installs or updates an app, OK again cancels, and an app that is up to date opens.	OK installiert oder aktualisiert eine App, nochmal OK bricht ab, und eine aktuelle App wird geöffnet.
+Settings → Dock & icons → Store icon	Einstellungen → Dock & Symbole → Store-Symbol
+The new Store icon has Nuvio and its forks, Stremio, Alder, SmartTube and more, with their pictures, straight from their makers' pages.	Das neue Store-Symbol hat Nuvio und seine Forks, Stremio, Alder, SmartTube und mehr, mit ihren Bildern, direkt von den Seiten ihrer Macher.
 Describe it in a few words and Gemini designs it, with your own Gemini key · OK reads it again	Beschreibe es in wenigen Worten und Gemini entwirft es, mit deinem eigenen Gemini-Schlüssel · OK liest es neu
 Your own widget	Dein eigenes Widget
 Your own widget · AI	Dein eigenes Widget · KI

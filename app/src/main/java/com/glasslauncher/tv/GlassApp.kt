@@ -145,7 +145,7 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
     /** Bumped to show the first-run setup again (System → Run setup again). */
     val requestSetup = androidx.compose.runtime.mutableIntStateOf(0)
     fun touch() {
-        val n = System.currentTimeMillis()
+        val n = android.os.SystemClock.elapsedRealtime()
         if (n - interaction.longValue > 400) interaction.longValue = n
     }
     lateinit var catalogs: CatalogRepository; private set
@@ -181,6 +181,8 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
         // A launcher must never vanish silently: keep the last crash for Settings → About.
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            // (Android itself went down and takes every app with it: nothing of Glassio's to report, or to start in safe mode for, #157.)
+            if (generateSequence(e) { it.cause }.take(8).any { it is android.os.DeadSystemException }) { previous?.uncaughtException(t, e); return@setDefaultUncaughtExceptionHandler }
             val f = java.io.File(filesDir, "last-crash.txt")
             runCatching { f.writeText(java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date()) + "\n" + e.stackTraceToString().take(2400)) }
             // (The stack says where it ended, never why: "pthread_create failed" came with the log of the start after it and nothing else, #156.
@@ -201,6 +203,7 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
         runCatching { settings.fixAutoplayWhere() }.onFailure { com.glasslauncher.tv.data.Glog.w("Carousel: Where", it) }
         runCatching { settings.mergeVideos() }.onFailure { com.glasslauncher.tv.data.Glog.w("Videos: merging the old choice", it) }
         runCatching { settings.mergeColours() }.onFailure { com.glasslauncher.tv.data.Glog.w("Colours: merging the old choices", it) }
+        runCatching { settings.splitGlow() }.onFailure { com.glasslauncher.tv.data.Glog.w("The Library's light: its own from now on", it) }
         com.glasslauncher.tv.ui.GlassTint.apply(settings)
         // Watching itself (Health): safe mode first (before anything reads the background), then the watches.
         runCatching { com.glasslauncher.tv.data.Health.startCheck(this) }.onFailure { com.glasslauncher.tv.data.Glog.w("Health: safe mode check", it) }

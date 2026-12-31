@@ -62,6 +62,7 @@ A few words ("calm autumn colours, a big white clock") and Gemini sets the look,
 A few words, typed or spoken: Gemini changes settings, the lights or searches	Beberapa perkataan, ditaip atau disebut: Gemini menukar tetapan, lampu atau mencari
 A line by Gemini at full time	Satu baris daripada Gemini pada akhir perlawanan
 A row of titles Gemini picks from what you saved and are watching, once a day. Their names go to Google	Satu baris tajuk yang dipilih Gemini daripada yang anda simpan dan tonton, sekali sehari. Namanya dihantar ke Google
+A Store icon (move, hide and change it like an app): the apps of Get apps with their pictures, to install or update	Ikon Kedai (alih, sembunyi dan tukar seperti apl): apl daripada Dapatkan aplikasi dengan gambarnya, untuk dipasang atau dikemas kini
 All of them in a list, and Stremio or Stremio Origin plays the one you pick (no Nuvio app takes one from outside). Nuvio Legacy can show its own list: Pick the source yourself, in its settings	Semuanya dalam satu senarai, dan Stremio atau Stremio Origin memainkan yang anda pilih (tiada apl Nuvio menerima sumber dari luar). Nuvio Legacy boleh menunjukkan senarainya sendiri: Pick the source yourself, dalam tetapannya
 Ask Glassio in the menu	Tanya Glassio dalam menu
 Badges at the top right. Your add-ons are asked about the titles on screen, once every two days	Lencana di atas sebelah kanan. Tambahan anda ditanya tentang tajuk di skrin, sekali setiap dua hari
@@ -80,6 +81,7 @@ PlayStation gift card (PSN, USA)	Kad hadiah PlayStation (PSN, AS)
 Search by description	Cari melalui huraian
 Sign in to Stremio in Glassio too: Stremio Origin starts a title at once only where Glassio knows how far you are in it	Log masuk ke Stremio dalam Glassio juga: Stremio Origin memulakan tajuk serta-merta hanya apabila Glassio tahu sejauh mana anda telah menonton
 Source badges	Lencana sumber
+Store icon	Ikon Kedai
 Straight from the packs' own pages (GitHub, F-Droid)	Terus daripada halaman pek itu sendiri (GitHub, F-Droid)
 Stremio and Stremio Origin take one exact source from Glassio: you choose it from the list of them all, or the best one plays at once. A held OK on a title always offers the list, for a series too	Stremio dan Stremio Origin menerima satu sumber tertentu daripada Glassio: anda memilihnya daripada senarai semuanya, atau yang terbaik bermula serta-merta. Menahan OK pada tajuk sentiasa memberikan senarai itu, untuk siri juga
 The best source	Sumber terbaik
@@ -90,11 +92,10 @@ Under each title, what its best source is: 4K, Dolby Vision, REMUX, size, add-on
 Your add-ons are asked about each title that shows, once every two days. Only what the source is gets kept on the TV, never its address	Tambahan anda ditanya tentang setiap tajuk yang dipaparkan, sekali setiap dua hari. Hanya perihal sumber disimpan di TV, bukan alamatnya
 Search, posters and pictures, platform rows, Picked for you. Free: an account, then Settings → API	Carian, poster dan gambar, baris platform, Dipilih untuk anda. Percuma: satu akaun, kemudian Settings → API
 Your own widget, Ask Glassio, lyrics' translation and more. Free: sign in, Get API key	Widget anda sendiri, Tanya Glassio, terjemahan lirik dan banyak lagi. Percuma: log masuk, Get API key
-Badges for every title	Lencana untuk setiap tajuk
-Settings → Carousel → Source badges · Continue Watching & Library → Details on posters	Tetapan → Karusel → Lencana sumber · Teruskan Menonton & Pustaka → Butiran pada poster
-The Library's posters can carry them too, with the year, the genre and the critics' scores. Each badge on or off, in Glassio's seven looks or a pack people made for Nuvio.	Poster Pustaka juga boleh memaparkannya, bersama tahun, genre dan skor pengkritik. Setiap lencana dihidupkan atau dimatikan sendiri, dalam tujuh rupa Glassio atau pek yang dibuat orang untuk Nuvio.
-Under each title in the carousel: what its best source is (4K, Dolby Vision, REMUX, size, add-on), found by itself while the title shows.	Di bawah setiap tajuk dalam karusel: apakah sumber terbaiknya (4K, Dolby Vision, REMUX, saiz, tambahan), ditemui sendiri semasa tajuk dipaparkan.
-What Play does is your choice: the title's page, the best source at once, what the app itself picks, or a list where you choose. Stremio and Stremio Origin play the one you choose.	Apa yang Main lakukan ialah pilihan anda: halaman tajuk, sumber terbaik serta-merta, pilihan apl itu sendiri, atau senarai untuk anda pilih. Stremio dan Stremio Origin memainkan yang anda pilih.
+A store in your dock	Kedai dalam dok anda
+OK installs or updates an app, OK again cancels, and an app that is up to date opens.	OK memasang atau mengemas kini apl, OK sekali lagi membatalkan, dan apl yang terkini dibuka.
+Settings → Dock & icons → Store icon	Tetapan → Dok & ikon → Ikon Kedai
+The new Store icon has Nuvio and its forks, Stremio, Alder, SmartTube and more, with their pictures, straight from their makers' pages.	Ikon Kedai baharu ada Nuvio dan fork-forknya, Stremio, Alder, SmartTube dan lagi, dengan gambarnya, terus dari halaman pembuatnya.
 Describe it in a few words and Gemini designs it, with your own Gemini key · OK reads it again	Terangkan dalam beberapa perkataan dan Gemini mereka bentuknya, dengan kunci Gemini anda sendiri · OK membacanya semula
 Your own widget	Widget anda sendiri
 Your own widget · AI	Widget anda sendiri · AI

@@ -325,6 +325,27 @@ class Settings(private val ctx: Context) {
         val rest = list("watched").filterNot { it == key }
         putList("watched", if (on) (rest + key).takeLast(3000) else rest)
     }
+    /** The same for a title as the search knows it (TMDB's number): by its name then, with the year when both have one. */
+    fun watched(item: HeroItem): Boolean = watched(item.key) || item.id.startsWith("tmdb:") && watchedNames.any { sameName(it, item) }
+    private fun sameName(line: String, item: HeroItem): Boolean {
+        val y = line.substringAfter('\t'); val mine = item.year.take(4)
+        return line.substringBefore('\t') == Search.nameKey(item.type, item.name) && sameYear(y, mine)
+    }
+    /** (A year apart too: TMDB gives a film's first showing, Cinemeta often its release.) */
+    internal fun sameYear(a: String, b: String): Boolean { val x = a.toIntOrNull() ?: return true; val y = b.toIntOrNull() ?: return true; return x - y in -1..1 }
+    fun setWatchedName(item: HeroItem, on: Boolean) {
+        val rest = watchedNames.filterNot { sameName(it, item) }
+        watchedNames = if (on) rest + (Search.nameKey(item.type, item.name) + "\t" + item.year.take(4)) else rest
+    }
+    /** What each account did when a title was marked (JSON, [Seen]), "" for nothing. */
+    fun watchedSent(key: String): String = list("watchedSent").firstOrNull { it.startsWith("$key\t") }?.substringAfter('\t').orEmpty()
+    fun setWatchedSent(key: String, v: String) { val rest = list("watchedSent").filterNot { it.startsWith("$key\t") }; putList("watchedSent", if (v.isEmpty()) rest else (rest + "$key\t$v").takeLast(3000)) }
+    /** The marked titles by kind and name (Search.nameKey): the search knows a title by TMDB's number, the lists by IMDb's. */
+    var watchedNames: List<String> get() = list("watchedNames"); set(v) = putList("watchedNames", v.takeLast(3000))
+    /** Watched is told to the accounts signed in too. */
+    var watchedEverywhere: Boolean get() = b("watchedEverywhere", true); set(v) = putB("watchedEverywhere", v)
+    /** The Library leaves out the titles marked as watched (Continue Watching shows what is in progress all the same). */
+    var libraryHideWatched: Boolean get() = b("libraryHideWatched", true); set(v) = putB("libraryHideWatched", v)
     /** max = original pictures (4K source, sharpest) | high = 1280 px pictures (faster, lighter) */
     var imageQuality: String get() = s("imageQuality", "max"); set(v) = putS("imageQuality", v)
     /** How many slides ahead are prepared (pictures, logos, glass). */
@@ -662,6 +683,8 @@ class Settings(private val ctx: Context) {
     var trailerMute: Boolean get() = b("trailerMute", false); set(v) = putB("trailerMute", v)
     /** Trailers' loudness, 10–100 % (the TV's own volume stays as it is). */
     var trailerVolume: Int get() = i("trailerVolume", 20); set(v) = putI("trailerVolume", v.coerceIn(10, 100))
+    /** The background video's own sound on the home screen, 0-100 (0: none). The screensaver has its own (`saverSound`). */
+    var bgSound: Int get() = i("bgSound", 0); set(v) = putI("bgSound", v.coerceIn(0, 100))
     var saverTrailerVolume: Int get() = i("saverTrailerVolume", 20); set(v) = putI("saverTrailerVolume", v.coerceIn(10, 100))
     var trailerSubs: Boolean get() = b("trailerSubs", true); set(v) = putB("trailerSubs", v)
     /** While a trailer fills the page, the dock and the page dots step aside (never with the trailer in its window). */
@@ -730,6 +753,17 @@ class Settings(private val ctx: Context) {
     var libraryCw: Boolean get() = b("libraryCw", true); set(v) = putB("libraryCw", v)
     /** The Library's tabs under its heading, and the one chosen last: "all", "movie", "series" or a list's own key ("cw", "saved", "nuvio", "trakt", "simkl", "jellyfin", "p:<service>"). */
     var libraryTabs: Boolean get() = b("libraryTabs", true); set(v) = putB("libraryTabs", v)
+    /** The Library's own light round the selected poster (off | color | white) and its size: apart from the dock's `glow`. */
+    var libraryGlow: String get() = s("libraryGlow", glow); set(v) = putS("libraryGlow", v)
+    var libraryGlowSize: Float get() = f("libraryGlowSize", glowSize); set(v) = putF("libraryGlowSize", v.coerceIn(0.3f, 1.6f))
+    /** Once: the Library's light starts as the dock's was and is its own from there on. */
+    fun splitGlow() { if (!sp("libraryGlow").contains("libraryGlow")) { libraryGlow = glow; libraryGlowSize = glowSize } }
+    /** The selected poster: lift (it grows, with the light) | border (a thin line round it too), the line white | art (the poster's colour). */
+    var libraryFocus: String get() = s("libraryFocus", "lift"); set(v) = putS("libraryFocus", v)
+    var libraryBorder: String get() = s("libraryBorder", "white"); set(v) = putS("libraryBorder", v)
+    /** Catalogs of the add-ons shown as rows in the Library (their keys), and how many rows of posters each has. */
+    var libraryCatalogs: List<String> get() = list("libraryCatalogs"); set(v) = putList("libraryCatalogs", v)
+    var libraryCatalogRows: Int get() = i("libraryCatalogRows", 1); set(v) = putI("libraryCatalogRows", v.coerceIn(1, 5))
     var libraryTab: String get() = s("libraryTab", "all"); set(v) = putS("libraryTab", v)
     var libraryCwShape: String get() = s("libraryCwShape", "backdrop"); set(v) = putS("libraryCwShape", v)
     var libraryCwSize: Float get() = f("libraryCwSize", 1.0f); set(v) = putF("libraryCwSize", v.coerceIn(0.7f, 1.5f))
@@ -964,6 +998,22 @@ class Settings(private val ctx: Context) {
     // ---- Nuvio / Home Assistant
     /** auto (first installed: Legacy, official, Arc, Re-Shaped) | legacy | official | arc | reshaped */
     var nuvioTarget: String get() = s("nuvioTarget", "auto"); set(v) = putS("nuvioTarget", v)
+    /** Alder's profile number corresponding to the active Glassio profile. Kept per profile. */
+    var alderProfileId: String get() = s("alderProfileId", ""); set(v) = putS("alderProfileId", v)
+    /** The Nuvio profile the Nuvio apps are asked to open on ([NuvioLaunch.onProfile]): "" = this profile's own number, "0" = none, else that number. Kept per profile. */
+    var nuvioProfileId: String get() = s("nuvioProfileId", ""); set(v) = putS("nuvioProfileId", v)
+    /** (By itself only for a profile that came from the Nuvio account: its number is Nuvio's then.) */
+    val nuvioProfile: Int? get() = if (nuvioProfileId.isBlank()) Profiles.active(ctx).takeIf { id -> Profiles.known(ctx).any { it.id == id } } else nuvioProfileId.toIntOrNull()?.takeIf { it > 0 }
+    /** The account SmartTube and its forks open on in this profile (its name there); empty: as they are. */
+    var tubeAccount: String get() = s("tubeAccount", ""); set(v) = putS("tubeAccount", v.trim().take(100))
+    /** Beside the clock and the weather on the home screen: a VPN that is on, the network's name, a Bluetooth headphone that is connected. */
+    var topVpn: Boolean get() = b("topVpn", false); set(v) = putB("topVpn", v)
+    var topNet: Boolean get() = b("topNet", false); set(v) = putB("topNet", v)
+    var topBt: Boolean get() = b("topBt", false); set(v) = putB("topBt", v)
+    /** Recent apps shows the memory, the processor and the storage in use above the cards. */
+    var recentsInfo: Boolean get() = b("recentsInfo", true); set(v) = putB("recentsInfo", v)
+    /** Other apps are told which profile was chosen (a broadcast). */
+    var profileTell: Boolean get() = b("profileTell", false); set(v) = putB("profileTell", v)
     var haWebhook: String get() = s("haWebhook", ""); set(v) = putS("haWebhook", v.trim())
     var haOnLaunch: Boolean get() = b("haOnLaunch", false); set(v) = putB("haOnLaunch", v)
 
@@ -999,6 +1049,8 @@ class Settings(private val ctx: Context) {
     var saverPhotoSec: Int get() = i("saverPhotoSec", 30).coerceIn(5, 3600); set(v) = putI("saverPhotoSec", v.coerceIn(5, 3600))
     var saverPhotoWhole: Boolean get() = b("saverPhotoWhole", true); set(v) = putB("saverPhotoWhole", v)
     var saverPhotoZoom: Boolean get() = b("saverPhotoZoom", true); set(v) = putB("saverPhotoZoom", v)
+    /** The posters screensaver's movement: "slide" (slowly from left to right), "zoom" or "off". */
+    var saverPosterMove: String get() = s("saverPosterMove", "slide"); set(v) = putS("saverPosterMove", v)
     // Screensaver "Trailers": the carousel's titles' trailers, one after another.
     var saverTrailerMute: Boolean get() = b("saverTrailerMute", false); set(v) = putB("saverTrailerMute", v)
     var saverTrailerSize: String get() = s("saverTrailerSize", "cinema"); set(v) = putS("saverTrailerSize", v)
@@ -1482,6 +1534,8 @@ class Settings(private val ctx: Context) {
     /** Music apps that show their rows (like other apps) when selected in the dock, instead of their player. */
     var channelsMusicRowApps: List<String> get() = list("channelsMusicRowApps"); set(v) = putList("channelsMusicRowApps", v)
     /** One Inputs icon in the dock: the TV's inputs above it (like the Music icon's music apps). */
+    /** The Store icon in the dock (Get apps' apps as cards; GitHub build). */
+    var storeDock: Boolean get() = b("storeDock", true); set(v) = putB("storeDock", v)
     var inputsIcon: Boolean get() = b("inputsIcon", false); set(v) = putB("inputsIcon", v)
     /** Inputs left out of the Inputs icon's page, and its order (ids as "input:…"). */
     var inputsHidden: List<String> get() = list("inputsHidden"); set(v) = putList("inputsHidden", v)

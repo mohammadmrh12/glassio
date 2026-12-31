@@ -16,6 +16,7 @@ Underwater	पानी के नीचे
 Waterfall	झरना
 Done in part:	आंशिक रूप से किया गया:
 Glassio couldn't do that	Glassio यह नहीं कर सका
+Google Play Protect blocked it	Google Play Protect ने इसे ब्लॉक किया
 The board is full: take a widget off first	बोर्ड भरा है: पहले एक विजेट हटाएँ
 Add your TMDB key first	पहले अपनी TMDB कुंजी जोड़ें
 Add your Unsplash key first	पहले अपनी Unsplash कुंजी जोड़ें
@@ -40,6 +41,7 @@ Stremio couldn't be reached	Stremio तक नहीं पहुँच सक�
 A fork of Nuvio	Nuvio का एक फ़ोर्क
 A native app for Stremio's add-ons	Stremio ऐड-ऑन के लिए नेटिव ऐप
 A SmartTube with background play	बैकग्राउंड में चलने वाला SmartTube
+An Android TV client for Stremio accounts, a profile per person	Stremio खातों के लिए Android TV क्लाइंट, हर व्यक्ति की अपनी प्रोफ़ाइल
 Downloading 40%	डाउनलोड हो रहा है 40%
 Downloading…	डाउनलोड हो रहा है…
 Installing…	इंस्टॉल हो रहा है…
@@ -49,7 +51,6 @@ The download isn't this app	डाउनलोड यह ऐप नहीं ह
 The official app	आधिकारिक ऐप
 The official app, from Stremio's own page	आधिकारिक ऐप, Stremio के अपने पेज से
 YouTube without ads, the stable release	बिना विज्ञापन YouTube, स्थिर रिलीज़
-YouTube's TV page with its own extras	YouTube का TV पेज, अपने अतिरिक्त फ़ीचर के साथ
 OK	ठीक है
 Couldn't download the depth model ({n})	डेप्थ मॉडल डाउनलोड नहीं हो सका ({n})
 couldn't save it	सेव नहीं हो सका
@@ -272,6 +273,7 @@ Shown while {n} is selected in the dock	डॉक में {n} चुने ह
 Sources	सोर्स
 Support Glassio	Glassio को सपोर्ट करें
 Support me	मुझे सपोर्ट करें
+Taken back on {n}	{n} पर वापस लिया गया
 Thank you!	धन्यवाद!
 That isn't a PSN code: 12 letters and digits	यह PSN कोड नहीं है: 12 अक्षर और अंक होने चाहिए
 The arrows and OK move around Glassio: pick another button	तीर और OK से Glassio में चला जाता है: कोई दूसरा बटन चुनें
@@ -284,8 +286,10 @@ Undo	पूर्ववत करें
 Up: read it all	ऊपर: पूरा पढ़ें
 Watched	देखा हुआ
 Watched mark removed	«देखा गया» निशान हटाया गया
+Watched on {n}	{n} पर देखा हुआ
 Wi-Fi for guests	मेहमानों के लिए Wi-Fi
 Your name or a message (optional)	आपका नाम या कोई संदेश (ज़रूरी नहीं)
+{n} didn't take it	{n} ने स्वीकार नहीं किया
 ▲ ▼ move it · OK puts it down	▲ ▼ से खिसकाएं · OK से रख दें
 Apps	ऐप
 black on white	सफ़ेद पर काला
@@ -566,6 +570,7 @@ This TV didn't open the input ({n})	इस टीवी ने इनपुट �
 Wisdom	ज्ञान की बातें
 Switching to {n}…	{n} पर स्विच हो रहा है…
 No TV inputs found	कोई टीवी इनपुट नहीं मिला
+Played	चलाया गया
 Quick Connect is off on this server: sign in with a password	इस सर्वर पर Quick Connect बंद है: पासवर्ड से साइन इन करें
 Wrong user name or password	यूज़र नेम या पासवर्ड गलत है
 3D flip	3D फ़्लिप
@@ -676,10 +681,16 @@ Add the server's anon key (Supabase → Project Settings → API)	सर्व�
 The code expired	कोड की समय-सीमा खत्म हो गई
 The code was cancelled	कोड रद्द कर दिया गया
 This server has no TV sign-in page: sign in with email instead	इस सर्वर पर टीवी साइन-इन पेज नहीं है: इसकी जगह ईमेल से साइन इन करें
+Alder could not open	Alder नहीं खुल सका
+Alder needs a title ID	Alder को शीर्षक की ID चाहिए
+Install Alder to open it	खोलने के लिए Alder इंस्टॉल करें
 Install the Jellyfin app and sign in to open this title	यह टाइटल खोलने के लिए Jellyfin ऐप इंस्टॉल करें और साइन इन करें
 Nuvio (official)	Nuvio (आधिकारिक)
 Nuvio is not installed	Nuvio इंस्टॉल नहीं है
+Set a valid Alder profile ID in Accounts & profiles	अकाउंट और प्रोफ़ाइल में सही Alder प्रोफ़ाइल नंबर सेट करें
+Set the Alder profile ID in Accounts & profiles	अकाउंट और प्रोफ़ाइल में Alder प्रोफ़ाइल नंबर सेट करें
 Set the webhook URL first	पहले वेबहुक URL सेट करें
+Settings → Accounts & profiles → Open titles in	सेटिंग → अकाउंट और प्रोफ़ाइल → टाइटल इसमें खोलें
 Who's watching?	कौन देख रहा है?
 Wrong camera login	कैमरे का लॉगिन गलत है
 Couldn't copy the font	फ़ॉन्ट कॉपी नहीं हो सका
@@ -925,7 +936,6 @@ No music on the screensaver	स्क्रीनसेवर पर संग�
 Not a picture	यह तस्वीर नहीं है
 Not enough space on the TV	TV पर पर्याप्त जगह नहीं
 Not in this build	इस बिल्ड में नहीं है
-Not sent	भेजा नहीं जा सका
 On the whole screen, the selected camera is heard	पूरी स्क्रीन पर चुना गया कैमरा सुनाई देता है
 One colour for the look: on the dock's glass and its icons (all the glass with Same colours everywhere on the TV), and the floating icons' plain plates	लुक का एक रंग: डॉक के ग्लास और उसके आइकॉन पर (टीवी पर "हर जगह वही रंग" के साथ सारा ग्लास), और तैरते आइकॉन की सादी प्लेटों पर
 One look for the dock, the icons and the menu	डॉक, आइकॉन और मेन्यू का एक लुक
@@ -1142,6 +1152,7 @@ Videos · My videos	वीडियो · मेरे वीडियो
 4 digits, 0000 at first. Asks for the current code, then the new one: OK saves it (the same code again is fine too)	4 अंक, शुरू में 0000। पहले मौजूदा कोड पूछता है, फिर नया: OK से सेव होता है (वही कोड दोबारा भी चलेगा)
 A .ttf or .otf file: from the TV's Download folder or a USB drive (TV access), or sent from the phone page	एक .ttf या .otf फ़ाइल: टीवी के Download फ़ोल्डर या USB ड्राइव से (टीवी एक्सेस), या फ़ोन पेज से भेजी गई
 A board of widgets over the home screen: clock, weather, prayer times, matches, now playing, games and more	होम स्क्रीन के ऊपर विजेट का बोर्ड: घड़ी, मौसम, नमाज़ के समय, मैच, अभी चल रहा है, गेम वगैरह
+A broadcast with its number and name when the profile changes (com.glasslauncher.tv.action.PROFILE_CHANGED), for apps that follow it	प्रोफ़ाइल बदलने पर उसके नंबर और नाम वाला ब्रॉडकास्ट (com.glasslauncher.tv.action.PROFILE_CHANGED), उन ऐप के लिए जो इसका अनुसरण करते हैं
 A button of your remote (Netflix, YouTube, a colour button…) opens what you choose; Glassio's own: shuffle, multi-view, corner camera	आपके रिमोट का कोई बटन (Netflix, YouTube, रंगीन बटन…) वही खोलता है जो आप चुनें; Glassio के अपने: शफ़ल, मल्टी-व्यू, कोने का कैमरा
 A card on the TV when a device changes, or when Home Assistant sends one	किसी डिवाइस के बदलने पर, या Home Assistant के भेजने पर टीवी पर एक कार्ड
 A card over any app when a device you choose changes: a door opens, motion, a leak, someone comes home	आपका चुना हुआ डिवाइस बदलने पर किसी भी ऐप के ऊपर कार्ड: दरवाज़ा खुले, हलचल, लीक, कोई घर आए
@@ -1201,12 +1212,14 @@ A tick on the posters and cards of the titles you marked as watched: hold OK on 
 A title here opens in its own app: Nuvio Legacy, Nuvio or Stremio (Trakt and Simkl titles: Open titles in)	यहां का टाइटल अपने ही ऐप में खुलता है: Nuvio Legacy, Nuvio या Stremio (Trakt और Simkl के टाइटल: ‘टाइटल इसमें खोलें’)
 A title that is on Netflix, Apple TV, Prime Video or Disney+ opens on its own page in that app, if it is installed; a title from an app's catalogs, in that app. Any other title opens as before	जो टाइटल Netflix, Apple TV, Prime Video या Disney+ पर है, वह उस ऐप में अपने पेज पर खुलता है, अगर ऐप इंस्टॉल है; किसी ऐप के कैटलॉग का टाइटल, उसी ऐप में। बाकी टाइटल पहले की तरह खुलते हैं
 A two-hour film of up to {n} GB plays through. In its weaker moments it gives {n} Mbit/s	{n} GB तक की दो घंटे की फ़िल्म बिना रुके चलती है। कमज़ोर पलों में यह {n} Mbit/s देता है
-A very soft light around the selected app or poster (also in the Library)	चुने गए ऐप या पोस्टर के चारों ओर बहुत हल्की रोशनी (लाइब्रेरी में भी)
+A very soft light around the selected app. The Library has its own: Continue Watching & Library → Library look	चुने हुए ऐप के चारों ओर बहुत हल्की रोशनी। लाइब्रेरी की अपनी है: देखना जारी रखें और लाइब्रेरी → लाइब्रेरी का लुक
 A very soft light around the selected card, like in the Library	चुने गए कार्ड के चारों ओर बहुत हल्की रोशनी, लाइब्रेरी की तरह
+A very soft light around the selected poster, here and in the search: apart from the dock's	चुने हुए पोस्टर के चारों ओर बहुत हल्की रोशनी, यहाँ और खोज में, डॉक की रोशनी से अलग
 A wallpaper plugin's videos	किसी वॉलपेपर प्लगइन के वीडियो
 A webhook when a title opens from Glassio, and Nuvio Legacy's playback as an event, for your Home Assistant automations	Glassio से कोई शीर्षक खुलने पर एक webhook, और Nuvio Legacy का प्लेबैक एक इवेंट के रूप में, आपके Home Assistant ऑटोमेशन के लिए
 A wide icon fills its plate, cut a little at the sides. Off: the whole icon	चौड़ा आइकॉन अपनी प्लेट भर देता है, किनारों से थोड़ा कटकर। बंद: पूरा आइकॉन
 About	जानकारी
+Above the cards: the RAM, the processor (needs TV access) and the storage in use	कार्ड के ऊपर: RAM, प्रोसेसर (TV एक्सेस चाहिए) और इस्तेमाल हुआ स्टोरेज
 Above the dock, over your photos or videos: a button to the menu's Background page and an arrow to the next one. Hold OK on them to make the photo a favourite	डॉक के ऊपर, आपकी फ़ोटो या वीडियो पर: मेन्यू के बैकग्राउंड पेज का बटन और अगले पर जाने का तीर। फ़ोटो को पसंदीदा बनाने के लिए उन पर OK दबाए रखें
 Accessibility service turned on	सुलभता सेवा चालू हो गई
 Accounts & profiles	अकाउंट और प्रोफ़ाइल
@@ -1243,6 +1256,7 @@ After you finish an episode, the next one waits here (from the Nuvio account and
 After you leave this screen. The address and code stay the same, so the page saved on your phone works whenever the page is on. Always: whenever Glassio runs	इस स्क्रीन से निकलने के बाद। पता और कोड वही रहते हैं, इसलिए फ़ोन पर सेव किया गया पेज तब भी काम करता है जब पेज चालू हो। हमेशा: जब भी Glassio चल रहा हो
 After {n} s	{n} से. बाद
 Age rating	आयु रेटिंग
+Alder profile ID	Alder प्रोफ़ाइल नंबर
 Alert sound	अलर्ट की आवाज़
 Alert volume	सूचनाओं की आवाज़
 Alerts	अलर्ट
@@ -1316,6 +1330,7 @@ As before	पहले की तरह
 As before Hue Sync	Hue Sync से पहले जैसा
 As Glassio shows this profile. Empty: the name it has in Nuvio	Glassio इस प्रोफ़ाइल को इसी नाम से दिखाता है। खाली: Nuvio में इसका जो नाम है
 As in Nuvio	Nuvio की तरह
+As it is	जैसा है
 As many as fit	जितने आ सकें
 As the theme	थीम की तरह
 As the theme: the theme's own selected plate. Deepens: it gets darker. Outline: a line round it, white or in the icon's colour. With Colour on focus, a white, dark or black plate behind it	थीम की तरह: थीम की अपनी चुनी हुई प्लेट। गहरा होता है: यह और गहरा हो जाता है। आउटलाइन: इसके चारों ओर एक रेखा, सफ़ेद या आइकॉन के रंग में। ‘फ़ोकस पर रंग’ के साथ, इसके पीछे सफ़ेद, गहरी या काली प्लेट
@@ -1329,7 +1344,7 @@ At the start	शुरू में
 At the top, with where each title came from	सबसे ऊपर, साथ में यह कि हर टाइटल कहां से आया
 Auto	ऑटो
 Auto ({n})	ऑटो ({n})
-Auto uses the first installed: Nuvio Legacy, Nuvio (official), Nuvio Arc, Nuvio Re-Shaped, then any other Nuvio fork	अपने-आप पहला इंस्टॉल किया हुआ इस्तेमाल होता है: Nuvio Legacy, Nuvio (आधिकारिक), Nuvio Arc, Nuvio Re-Shaped, फिर कोई भी दूसरा Nuvio फ़ोर्क
+Auto uses the first installed Nuvio or Stremio app	ऑटो पहला इंस्टॉल किया हुआ Nuvio या Stremio ऐप इस्तेमाल करता है
 Auto ·	ऑटो ·
 Auto-hide	अपने-आप छिपाएं
 Auto-hide the top bar	टॉप बार अपने-आप छिपाएं
@@ -1388,6 +1403,7 @@ Blur on clear glass	साफ़ ग्लास पर ब्लर
 Blurred card	धुंधला कार्ड
 Board size	बोर्ड का साइज़
 Bold text	बोल्ड टेक्स्ट
+Border colour	किनारे का रंग
 Bottom	नीचे
 Bottom left	नीचे बाएं
 Bottom right	नीचे दाएं
@@ -1415,6 +1431,7 @@ Cameras on the screensaver: ▼ brings them up from the bottom	स्क्र�
 Cameras on the whole screen	पूरी स्क्रीन पर कैमरे
 Can't reach Home Assistant	Home Assistant से कनेक्ट नहीं हो पा रहा
 Cancelled	रद्द किया गया
+Cancelling…	रद्द हो रहा है…
 Card	कार्ड
 Card size	कार्ड का साइज़
 Cards from Home Assistant	Home Assistant से कार्ड
@@ -1430,6 +1447,8 @@ Cast photos	कलाकारों की तस्वीरें
 Catalogs for apps	ऐप के लिए कैटलॉग
 Catalogs from Stremio's add-ons	Stremio के ऐड-ऑन के कैटलॉग
 Catalogs in the carousel	कैरोसेल में कैटलॉग
+Catalogs in the Library	लाइब्रेरी में कैटलॉग
+Catalogs of your add-ons as rows of posters, each with a tab of its own	आपके ऐड-ऑन के कैटलॉग पोस्टर की पंक्तियों में, हर एक का अपना टैब
 Centre left	बीच में बाएं
 Centre right	बीच में दाएं
 Change	बदलें
@@ -1588,7 +1607,10 @@ Each profile of your Nuvio account has its own Glassio: its look, dock, catalogs
 Each title's own picture, or yours: a picture, photos or videos	हर टाइटल की अपनी तस्वीर, या आपकी: एक तस्वीर, फ़ोटो या वीडियो
 Empties every app's cache and closes the apps waiting in the background (what plays stays). Needs TV access (ADB). Also a row in the menu	हर ऐप का कैश खाली करता है और बैकग्राउंड में रुके ऐप बंद करता है (जो चल रहा है वह चलता रहता है)। टीवी एक्सेस (ADB) चाहिए। मेन्यू में एक पंक्ति के रूप में भी
 Empty: automatic (	खाली: अपने-आप (
+Empty: automatic · 0: not sent	खाली: अपने-आप · 0: न भेजें
 Empty: the name in Nuvio	खाली: Nuvio वाला नाम
+Enter a number	एक संख्या डालें
+Enter a positive Alder profile number	Alder का धनात्मक प्रोफ़ाइल नंबर डालें
 Entertainment	मनोरंजन
 Entertainment area	एंटरटेनमेंट एरिया
 Events for automations	ऑटोमेशन के लिए इवेंट
@@ -1663,6 +1685,7 @@ Font files on the TV	टीवी पर फ़ॉन्ट फ़ाइले�
 Fonts: Inter (SIL OFL) · Weather: Open-Meteo · This product uses the TMDB API but is not endorsed or certified by TMDB. · Where to watch: JustWatch	फ़ॉन्ट: Inter (SIL OFL) · मौसम: Open-Meteo · यह प्रोडक्ट TMDB API का इस्तेमाल करता है, लेकिन TMDB द्वारा समर्थित या प्रमाणित नहीं है। · कहां देखें: JustWatch
 Footer	फ़ुटर
 For	किसके लिए
+For example, 1	जैसे 1
 for this TV	इस टीवी के लिए
 For your favourite teams' games or every game the widget shows	आपकी पसंदीदा टीमों के मैचों के लिए या विजेट में दिखने वाले हर मैच के लिए
 Forget	भूल जाएं
@@ -1749,6 +1772,7 @@ Goals and games, prayer times: a note in the corner over any app	गोल औ�
 Goes round your cameras on its own	अपने-आप आपके कैमरों पर बारी-बारी से जाता है
 Goes round your cameras on its own, starting with the doorbell's	अपने-आप आपके कैमरों पर बारी-बारी से जाता है, डोरबेल वाले से शुरू करके
 Goes to GitHub with Glassio's log. You see it all before it is sent	Glassio के लॉग के साथ GitHub पर जाती है। भेजे जाने से पहले आप इसे पूरा देखते हैं
+Goes with every opening of a Nuvio app, so it opens on this person's profile. Works once that app takes it: asked of its developers	Nuvio ऐप खुलने पर हर बार भेजा जाता है, ताकि वह इसी व्यक्ति की प्रोफ़ाइल पर खुले। ऐप के इसे अपनाने पर काम करेगा: डेवलपर से अनुरोध किया गया है
 Google Play is not available on this device	इस डिवाइस पर Google Play उपलब्ध नहीं है
 Greeting	अभिवादन
 Grid	ग्रिड
@@ -1756,6 +1780,7 @@ Guest room	मेहमानों का कमरा
 Hands and hour marks in place of the digits (its place: Large clock → Analog clock's place)	अंकों की जगह सुइयां और घंटे के निशान (इसकी जगह: बड़ी घड़ी → एनालॉग घड़ी की जगह)
 Hands and hour marks with nothing behind them, in place of the digits (the screensaver's is its own switch)	अंकों की जगह सुइयां और घंटे के निशान, जिनके पीछे कुछ नहीं (स्क्रीनसेवर का अपना अलग स्विच है)
 Hardware	हार्डवेयर
+Headphones at the top	ऊपर हेडफ़ोन
 Health	हेल्थ
 Hear the sounds	आवाज़ें सुनें
 Hello	नमस्ते
@@ -1770,6 +1795,7 @@ Hidden while you browse the apps	ऐप ब्राउज़ करते स�
 Hide everything during trailers	ट्रेलर के दौरान सब कुछ छिपाएं
 Hide from dock	डॉक से छिपाएं
 Hide the dock	डॉक छिपाएं
+Hide watched titles	देखे हुए छिपाएँ
 Hide when complete	पूरा होने पर छिपाएं
 Hide:	छिपाएं:
 High (1280 px)	हाई (1280 px)
@@ -1907,6 +1933,7 @@ Its address (http://nas:5005/photos), then a name and password if it asks for th
 Its anon (public) key	इसकी anon (public) कुंजी
 Its catalogs show instead (OK → Show)	इसकी जगह इसके कैटलॉग दिखते हैं (OK → दिखाएं)
 Its libraries in the carousel, what you are watching, your favourites, the search, Play	कैरोसेल में इसकी लाइब्रेरी, आप जो देख रहे हैं, आपके पसंदीदा, खोज, चलाना
+Its name in SmartTube	SmartTube में इसका नाम
 its own	इसका अपना
 Its page there	वहाँ इसका पेज
 Its picture	इसकी तस्वीर
@@ -1917,6 +1944,7 @@ Its quality, whether it moves on to the next one, and the same video as the scre
 Its ratings, year, length and genre beside its row's name, as in the carousel	उसकी रेटिंग, साल, अवधि और शैली उसकी पंक्ति के नाम के पास, जैसे कैरोसेल में
 Its settings	इसकी सेटिंग
 Its size, camera, how long it shows, its words and chime	इसका साइज़, कैमरा, कितनी देर दिखे, इसके शब्द और चाइम
+Its tab shows all of it	इसके टैब में सब दिखता है
 Its TV sign-in page (optional)	इसका टीवी साइन-इन पेज (ज़रूरी नहीं)
 Its videos among the videos	इसके वीडियो बाकी वीडियो के साथ
 Jellyfin account	Jellyfin अकाउंट
@@ -1957,9 +1985,12 @@ Left shade	बायां शेड
 Left, like Apple TV	बाएं, Apple TV की तरह
 Let the video go while away	दूर रहने पर वीडियो छोड़ दें
 Libraries in the carousel	कैरोसेल में लाइब्रेरी
+Library glow	लाइब्रेरी की चमक
 Library look	लाइब्रेरी का लुक
 Library rows	लाइब्रेरी की पंक्तियां
 Lift selected icon	चुना हुआ आइकॉन ऊपर उठाएं
+Lifts	बड़ा होता है
+Lifts: it grows with its light. Thin border: a thin line round it too	बड़ा होता है: रोशनी के साथ बढ़ता है। पतला किनारा: चारों ओर पतली रेखा भी
 Light	हल्का
 Lights	लाइटें
 Lights & areas	लाइटें और एरिया
@@ -2015,6 +2046,7 @@ Manage from phone	फ़ोन से मैनेज करें
 Manual	मैन्युअल
 Many icons at once: copy <package>.png files (e.g. com.netflix.ninja.png) into the icon folder below, then Import.	एक साथ कई आइकॉन: <package>.png फ़ाइलें (जैसे com.netflix.ninja.png) नीचे दिए आइकॉन फ़ोल्डर में कॉपी करें, फिर इंपोर्ट करें।
 Mark them all as seen	सभी को देखा हुआ मार्क करें
+Marking a title also marks it on Trakt, Simkl, Nuvio, Stremio and Jellyfin, those signed in (a series: every episode that is out). Taking the mark off takes back only what it added	किसी शीर्षक पर निशान लगाने से वह Trakt, Simkl, Nuvio, Stremio और Jellyfin पर भी, जिनमें साइन इन है, देखा हुआ हो जाता है (सीरीज़: आ चुके सभी एपिसोड)। निशान हटाने पर केवल वही वापस होता है जो उसने जोड़ा था
 Marks the titles you are watching or have watched (from Continue Watching)	जो टाइटल आप देख रहे हैं या देख चुके हैं उन पर निशान लगाता है (देखना जारी रखें से)
 Match alerts	मैच के अलर्ट
 Matches	मैच
@@ -2024,6 +2056,7 @@ Measure	मापें
 Measured by itself	अपने आप मापें
 Measuring…	मापा जा रहा है…
 Media folder (empty: all)	मीडिया फ़ोल्डर (खाली: सभी)
+Memory and processor in Recent apps	हाल के ऐप्स में मेमोरी और प्रोसेसर
 Memory: Glassio {n} MB (Java {n}, native {n})	मेमोरी: Glassio {n} MB (Java {n}, नेटिव {n})
 Menu	मेन्यू
 Menu & themes	मेन्यू और थीम
@@ -2090,6 +2123,7 @@ Neither Spotify nor SoundCloud is on this TV	इस टीवी पर न Spot
 Netflix (one by one)	Netflix (एक-एक करके)
 Netflix, Apple TV, Prime Video, Disney+: the ones on this TV that have the title in your country (JustWatch)	Netflix, Apple TV, Prime Video, Disney+: इस टीवी पर मौजूद वे ऐप जिनमें आपके देश में यह टाइटल है (JustWatch)
 Network	नेटवर्क
+Network at the top	ऊपर नेटवर्क
 Network folders	नेटवर्क फ़ोल्डर
 Never synced: Nuvio, Stremio, Trakt and Simkl sign-ins. Each of them hands one TV a sign-in that the next use replaces: shared, the two TVs would sign each other out. Sign in on each TV once.	कभी सिंक नहीं होते: Nuvio, Stremio, Trakt और Simkl के साइन-इन। इनमें से हर एक किसी एक टीवी को ऐसा साइन-इन देता है जिसे अगला इस्तेमाल बदल देता है: शेयर करने पर दोनों टीवी एक-दूसरे को साइन आउट कर देंगे। हर टीवी पर एक बार साइन इन करें।
 New	नया
@@ -2107,6 +2141,7 @@ Next arrow	अगला तीर
 Next prayer	अगली नमाज़
 Next to Play (Apple TV buttons). Hold OK on Play has Trailer too	‘चलाएं’ के पास (Apple TV बटन)। ‘चलाएं’ पर OK दबाए रखने पर भी ‘ट्रेलर’ मिलता है
 Next to the settings button	सेटिंग बटन के पास
+Next to the weather: the Wi-Fi's name, or Ethernet	मौसम के बगल में: Wi-Fi का नाम या Ethernet
 Next video when one ends	एक खत्म होने पर अगला वीडियो
 No .ttf or .otf file in Download, Fonts or on a USB drive: send it from the phone page instead	Download, Fonts या USB ड्राइव में कोई .ttf या .otf फ़ाइल नहीं: इसके बजाय फ़ोन पेज से भेजें
 No add-ons yet	अभी कोई ऐड-ऑन नहीं
@@ -2119,6 +2154,7 @@ No cameras answered. Add one with its RTSP link below	किसी कैमर�
 No cameras yet: find them on your network or add a link above. From the phone page you can also add, rename and remove them.	अभी कोई कैमरा नहीं: इन्हें अपने नेटवर्क पर खोजें या ऊपर लिंक जोड़ें। फ़ोन वाले पेज से भी आप इन्हें जोड़, नाम बदल और हटा सकते हैं।
 No catalogs yet. Add an add-on first	अभी कोई कैटलॉग नहीं। पहले ऐड-ऑन जोड़ें
 No catalogs yet. Add an add-on first.	अभी कोई कैटलॉग नहीं। पहले ऐड-ऑन जोड़ें।
+No catalogs yet: Catalogs & add-ons → Add-ons	अभी कोई कैटलॉग नहीं: कैटलॉग और ऐड-ऑन → ऐड-ऑन
 No entertainment area on the bridge. Make one in the Hue app (Settings → Entertainment areas) and place the lights around the TV: each then takes the colour of its side of the screen by itself	ब्रिज पर कोई एंटरटेनमेंट एरिया नहीं है। Hue ऐप में एक बनाएं (Settings → Entertainment areas) और लाइटों को टीवी के आस-पास रखें: फिर हर लाइट अपने-आप स्क्रीन के अपनी तरफ़ वाले हिस्से का रंग ले लेती है
 No favourite photos yet: while a photo shows, ♥ it from the menu (Background page)	अभी कोई पसंदीदा फ़ोटो नहीं: जब कोई फ़ोटो दिखे, मेन्यू (बैकग्राउंड पेज) से उसे ♥ करें
 No favourite photos yet: ♥ one first	अभी कोई पसंदीदा फ़ोटो नहीं: पहले किसी को ♥ करें
@@ -2157,11 +2193,11 @@ Not a theme code	यह थीम कोड नहीं है
 Not allowed yet: press OK, then Always allow on the TV	अभी अनुमति नहीं है: OK दबाएं, फिर टीवी पर ‘Always allow’ चुनें
 Not available in this build	इस बिल्ड में उपलब्ध नहीं
 Not chosen yet: your Nuvio profile's picture shows (the sliders without one). Add your own from your phone (QR code) or a link	अभी चुना नहीं गया: आपकी Nuvio प्रोफ़ाइल की तस्वीर दिखती है (तस्वीर न हो तो स्लाइडर)। अपने फ़ोन (QR कोड) या लिंक से अपनी तस्वीर जोड़ें
-Not found	नहीं मिला
 not installed, OK installs it	इंस्टॉल नहीं, OK इंस्टॉल करता है
 Not linked	लिंक नहीं है
 Not needed while Glassio is the TV screensaver	जब Glassio टीवी का स्क्रीनसेवर हो तब ज़रूरी नहीं
 Not only the selected one: every icon's glass bends the picture at its rim. More work for the TV	सिर्फ़ चुना हुआ नहीं: हर आइकन का ग्लास अपने किनारे पर तस्वीर को मोड़ता है। टीवी पर ज़्यादा काम
+Not sent	नहीं भेजा जाता
 Not set (the Hue app shows it: Settings → Bridges)	सेट नहीं है (Hue ऐप इसे दिखाता है: Settings → Bridges)
 Not synced with another TV	किसी दूसरे टीवी के साथ सिंक नहीं है
 Not there yet	अभी वहां नहीं है
@@ -2174,7 +2210,7 @@ Now the TV uses {n}	अब टीवी {n} इस्तेमाल करत�
 Now: {n}	अभी: {n}
 Nuvio account	Nuvio अकाउंट
 Nuvio account connected	Nuvio अकाउंट कनेक्ट है
-Nuvio and its forks, Stremio, SmartTube, Electric Eel and TizenTube, straight from their makers' own pages	Nuvio और उसके फ़ोर्क, Stremio, SmartTube, Electric Eel और TizenTube, सीधे उनके निर्माताओं के पेज से
+Nuvio and its forks, Stremio, Alder, SmartTube, Electric Eel and TizenTube, straight from their makers' own pages	Nuvio और उसके फ़ोर्क, Stremio, Alder, SmartTube, Electric Eel और TizenTube, सीधे उनके निर्माताओं के पेज से
 Nuvio and Stremio	Nuvio और Stremio
 Nuvio and Stremio apps	Nuvio और Stremio ऐप
 Nuvio and Stremio first	Nuvio और Stremio पहले
@@ -2184,6 +2220,7 @@ Nuvio Legacy's title, play / pause and position, as it happens (event glassio_nu
 Nuvio Legacy, your Nuvio account, Trakt, Stremio, Simkl, Jellyfin, and the apps on this TV: which of them fill Continue Watching	Nuvio Legacy, आपका Nuvio अकाउंट, Trakt, Stremio, Simkl, Jellyfin और इस टीवी के ऐप: इनमें से कौन ‘देखना जारी रखें’ भरते हैं
 Nuvio password	Nuvio पासवर्ड
 Nuvio plays at once	Nuvio तुरंत चलाता है
+Nuvio profile number	Nuvio प्रोफ़ाइल नंबर
 Nuvio server	Nuvio सर्वर
 Nuvio server address (empty: the official one)	Nuvio सर्वर का पता (खाली: आधिकारिक वाला)
 Nuvio server set: sign in again	Nuvio सर्वर सेट हो गया: दोबारा साइन इन करें
@@ -2369,6 +2406,7 @@ Position	पोज़िशन
 Poster	पोस्टर
 Poster size	पोस्टर का साइज़
 Posters in a row	एक पंक्ति में पोस्टर
+Posters move	पोस्टर की गति
 Posters with logos	लोगो वाले पोस्टर
 Posters, backdrops and logos kept on the TV, so browsing back is instant. Applies after a restart	पोस्टर, बैकड्रॉप और लोगो टीवी पर रखे जाते हैं, ताकि वापस ब्राउज़ करना तुरंत हो। रीस्टार्ट के बाद लागू होता है
 Prayer alerts	नमाज़ के अलर्ट
@@ -2450,6 +2488,7 @@ Rows	पंक्तियां
 Rows above the dock	डॉक के ऊपर पंक्तियां
 Rows from: {n}	पंक्तियां यहां से: {n}
 Rows one above the other, or one row in the middle that ▲ / ▼ switch	पंक्तियां एक के ऊपर एक, या बीच में एक पंक्ति जिसे ▲ / ▼ बदलते हैं
+Rows per catalog	हर कैटलॉग की पंक्तियाँ
 Rows per platform	हर प्लैटफ़ॉर्म की पंक्तियां
 rtsp://user:password@ip:554/… , an HLS (.m3u8) or video link	rtsp://user:password@ip:554/… , HLS (.m3u8) या वीडियो लिंक
 Run setup again	सेटअप दोबारा चलाएं
@@ -2491,6 +2530,7 @@ Select all catalogs	सभी कैटलॉग चुनें
 Select none	कोई न चुनें
 Selected icon	चुना हुआ आइकॉन
 Selected in the dock: nothing until OK opens the board, or your widgets in a row above the dock, like an app's rows	डॉक में चुने जाने पर: जब तक OK से बोर्ड न खुले तब तक कुछ नहीं, या डॉक के ऊपर एक पंक्ति में आपके विजेट, ऐप की पंक्तियों की तरह
+Selected poster	चुना हुआ पोस्टर
 Selection	चुनाव
 Send a test event	टेस्ट इवेंट भेजें
 Send Nuvio playback	Nuvio का प्लेबैक भेजें
@@ -2550,6 +2590,8 @@ Shows Continue · S1 · E3 · 42% under the title	टाइटल के नी�
 Shows for	इतनी देर दिखता है
 Shows one now, as a goal would come	अभी एक दिखाता है, जैसे गोल होने पर आता
 Shows one now, as a prayer time would come	अभी एक दिखाता है, जैसे नमाज़ का समय होने पर आता
+Shows only while a Bluetooth headphone or speaker is connected, with its name	केवल Bluetooth हेडफ़ोन या स्पीकर जुड़े रहने पर, उसके नाम के साथ दिखता है
+Shows only while a VPN is on	केवल VPN चालू रहने पर दिखता है
 Shows the pop-up now with your camera	आपके कैमरे के साथ पॉप-अप अभी दिखाता है
 Shuffle	शफ़ल
 Shuffle all catalogs	सभी कैटलॉग शफ़ल करें
@@ -2586,6 +2628,7 @@ Sleep timer	स्लीप टाइमर
 Slide	स्लाइड
 Slide animation	स्लाइड ऐनिमेशन
 Slide time	स्लाइड का समय
+Slide: slowly from left to right. Zoom: a little closer while it shows	स्लाइड: बाएँ से दाएँ धीरे-धीरे. ज़ूम: दिखते समय थोड़ा पास आता है
 Sliders	स्लाइडर
 Slides	स्लाइड
 Slides at the start	शुरुआत में स्लाइड
@@ -2599,6 +2642,8 @@ Smaller icons, with the same room between them	छोटे आइकॉन, उ
 Smaller makes the dock and its icons narrower	छोटा करने पर डॉक और उसके आइकॉन पतले हो जाते हैं
 Smaller posters leave more room at the sides	छोटे पोस्टर किनारों पर ज़्यादा जगह छोड़ते हैं
 Smart home	स्मार्ट होम
+SmartTube account	SmartTube खाता
+SmartTube opens on this account in this profile: its name as SmartTube shows it. Empty: the account it was left on	इस प्रोफ़ाइल में SmartTube इसी खाते से खुलता है: SmartTube में दिखने वाला नाम। खाली: जिस खाते पर छोड़ा गया था
 Smooth	स्मूद
 Smoothest: lighter pictures, quick fades, flat glass	सबसे स्मूद: हल्की तस्वीरें, तेज़ फ़ेड, सपाट ग्लास
 Software	सॉफ़्टवेयर
@@ -2675,6 +2720,7 @@ Taken back	वापस ले ली गई
 Tall digits	लंबे अंक
 Tall, narrow digits in every style, like Still Glass's. Off: the wide ones	हर स्टाइल में लंबे, पतले अंक, स्टिल ग्लास की तरह। बंद: चौड़े अंक
 Tell it when a title opens	टाइटल खुलने पर इसे बताएं
+Tell other apps the profile	दूसरे ऐप को प्रोफ़ाइल बताएँ
 Temperature	तापमान
 Temperature + city	तापमान + शहर
 Temperature + sky	तापमान + आसमान
@@ -2704,6 +2750,7 @@ The app's name over the rows: white, or in its icon's colour	पंक्ति�
 The Apple TV-style menu at the settings button	सेटिंग बटन पर Apple TV जैसा मेन्यू
 The Apps folder	ऐप फ़ोल्डर
 The arrow at the end of the buttons	बटनों के आख़िर का तीर
+The background video's own sound on the home screen; silent while a song or a trailer plays. A YouTube video has it from the next one that starts	होम स्क्रीन पर बैकग्राउंड वीडियो की अपनी आवाज़; गाना या ट्रेलर चलने पर बंद रहती है। YouTube वीडियो में अगले वीडियो से आती है
 The best picture	सबसे अच्छी तस्वीर
 The board is full: remove one or make one smaller	बोर्ड भर गया है: एक हटाएं या किसी को छोटा करें
 The board is the home screen itself, always: Back stays on it, ⚙ on it opens Settings, apps open from an Apps widget or the board's ⌂	बोर्ड ही होम स्क्रीन है, हमेशा: Back उसी पर रहता है, उस पर ⚙ से सेटिंग खुलती है, ऐप किसी ऐप विजेट या बोर्ड के ⌂ से खुलते हैं
@@ -2754,6 +2801,7 @@ The long token starting eyJ… (not the 32-character API Key). Easier from the p
 The main actors under the synopsis, on one line (needs the TMDB key)	सारांश के नीचे मुख्य अभिनेता, एक लाइन में (TMDB कुंजी चाहिए)
 the main TV	मुख्य टीवी
 The main TV: the TVs that follow it take its setup	मुख्य टीवी: इसे फ़ॉलो करने वाले टीवी इसका सेटअप ले लेते हैं
+The matching Alder profile number for this Glassio profile. Optional for the dock shortcut; required to open titles in Alder	इस Glassio प्रोफ़ाइल से मेल खाता Alder प्रोफ़ाइल नंबर। डॉक आइकन के लिए वैकल्पिक; Alder में शीर्षक खोलने के लिए ज़रूरी
 The menu	मेन्यू
 The menu, the dock and the icons with square corners	चौकोर कोनों वाले मेन्यू, डॉक और आइकॉन
 The menus, the island, the dots, the search bar, the player's and the carousel's buttons and every other glass take the colour too. Off: only the dock and its icons	मेन्यू, आइलैंड, डॉट, सर्च बार, प्लेयर और कैरोसेल के बटन और बाकी हर ग्लास भी यह रंग लेते हैं। बंद: सिर्फ़ डॉक और उसके आइकॉन
@@ -2785,6 +2833,7 @@ The picture's colour	तस्वीर का रंग
 The place, credit, time, date and weather over your photos or videos	आपकी फ़ोटो या वीडियो के ऊपर जगह, क्रेडिट, समय, तारीख और मौसम
 The plugin failed	प्लगइन विफल रहा
 The plugin's settings button	प्लगइन का सेटिंग बटन
+The poster's colour	पोस्टर का रंग
 The remote has a new code	रिमोट का कोड नया हो गया है
 The remote was taken out of Home Assistant	रिमोट Home Assistant से हटा दिया गया
 The remote's saved pages and codes stop working, the page inside Home Assistant gets the new one. For when someone who shouldn't have it has the remote's address	रिमोट के सेव किए गए पेज और कोड काम करना बंद कर देते हैं, Home Assistant के अंदर वाले पेज को नया कोड मिल जाता है। तब के लिए, जब रिमोट का पता किसी ऐसे व्यक्ति के पास हो जिसके पास नहीं होना चाहिए
@@ -2862,6 +2911,7 @@ Then it goes away by itself	फिर यह अपने-आप चला ज�
 Then it goes away on its own (Back closes it sooner)	फिर यह अपने-आप चला जाता है (Back से जल्दी बंद होता है)
 They couldn't be added	उन्हें जोड़ा नहीं जा सका
 They need a new code to follow it again	इसे दोबारा फ़ॉलो करने के लिए उन्हें नया कोड चाहिए
+Thin border	पतला किनारा
 This add-on has no catalogs for the carousel	इस ऐड-ऑन में कैरोसेल के लिए कोई कैटलॉग नहीं है
 This build has no Trakt app id.	इस बिल्ड में Trakt ऐप आईडी नहीं है।
 This closes by itself once you approve.	आपके मंज़ूरी देते ही यह अपने-आप बंद हो जाएगा।
@@ -2891,6 +2941,7 @@ Titles in progress open the carousel of the app whose service has them in your c
 Titles per catalog	हर कैटलॉग के टाइटल
 Titles saved in Glassio's Library, and likes	Glassio की लाइब्रेरी में सेव किए गए टाइटल, और पसंद
 Titles under posters	पोस्टरों के नीचे टाइटल
+Titles you mark as watched leave the Library's lists. Off: they stay, with a tick. Continue Watching shows what is in progress either way	देखे हुए शीर्षक लाइब्रेरी की सूचियों से हट जाते हैं। बंद: वे टिक के साथ रहते हैं। देखना जारी रखें दोनों में जारी चीज़ें दिखाता है
 TMDB rating	TMDB रेटिंग
 TMDB token	TMDB टोकन
 TMDB's score	TMDB का स्कोर
@@ -2955,7 +3006,6 @@ Until closed	बंद किए जाने तक
 Up	ऊपर
 Up {n}	ऊपर {n}
 Upcoming titles and next episodes (needs the TMDB key)	आने वाले टाइटल और अगले एपिसोड (TMDB कुंजी चाहिए)
-Update to	इस पर अपडेट करें
 Updates	अपडेट
 Updates come from Google Play.	अपडेट Google Play से आते हैं।
 Upright photos whole	खड़ी फ़ोटो पूरी
@@ -2973,6 +3023,7 @@ Video from the folder	फ़ोल्डर से वीडियो
 Video link	वीडियो लिंक
 Video words	वीडियो के शब्द
 Video {n} %	वीडियो {n} %
+Video's sound	वीडियो की आवाज़
 Videos	वीडियो
 Videos from aerial-videos.netlify.app	aerial-videos.netlify.app के वीडियो
 Videos in the folder	फ़ोल्डर के वीडियो
@@ -2982,11 +3033,13 @@ Videos you chose never to see again. OK on one shows it again	वे वीड�
 Vivid	चटख
 Volume	वॉल्यूम
 VPN app	VPN ऐप
+VPN at the top	ऊपर VPN
 Waiting…	इंतज़ार हो रहा है…
 Wallpaper plugins	वॉलपेपर प्लगइन
 Wallpaper plugins made for Projectivy Launcher work here too: install one (its APK), and its pictures become a source of Photos, its videos a collection of Videos	Projectivy Launcher के लिए बने वॉलपेपर प्लगइन यहां भी चलते हैं: एक इंस्टॉल करें (उसका APK), फिर उसकी तस्वीरें फ़ोटो का एक सोर्स बनती हैं और उसके वीडियो, वीडियो का एक कलेक्शन
 Watched badge	देखा हुआ बैज
 Watched mark	देखा गया निशान
+Watched on my accounts too	मेरे खातों पर भी देखा हुआ
 Weather city	मौसम का शहर
 WebDAV · with a name and password	WebDAV · नाम और पासवर्ड के साथ
 What comes first	पहले क्या आए
@@ -3310,10 +3363,13 @@ Whole tile	पूरी टाइल
 Widgets on the screensaver	स्क्रीनसेवर पर विजेट
 With the picture	तस्वीर के साथ
 Won't show again · Settings → Background & screensaver → Videos → Hidden videos brings it back	दोबारा नहीं दिखेगा · सेटिंग → बैकग्राउंड और स्क्रीनसेवर → वीडियो → छिपाए गए वीडियो से वापस आता है
+Zoom	ज़ूम
 {n} needs its free key first: Glassio settings → Background & screensaver → Photos, or Manage from phone	{n} के लिए पहले उसकी मुफ़्त कुंजी चाहिए: Glassio सेटिंग → बैकग्राउंड और स्क्रीनसेवर → फ़ोटो, या फ़ोन से मैनेज करें
 Add a Simkl app id first	पहले Simkl ऐप आईडी जोड़ें
 Simkl asked to wait a few minutes	Simkl ने कुछ मिनट रुकने को कहा
 Simkl doesn't accept this app id	Simkl यह ऐप आईडी स्वीकार नहीं करता
+Simkl doesn't know this title	Simkl इस शीर्षक को नहीं जानता
+Simkl refused the change	Simkl ने बदलाव अस्वीकार किया
 Simkl's daily limit for your account is used up; Glassio tries again tomorrow	आपके खाते की Simkl की रोज़ की सीमा खत्म हो गई; Glassio कल फिर कोशिश करेगा
 The sleep timer could not put the TV to sleep	स्लीप टाइमर टीवी को स्लीप में नहीं डाल सका
 The TV sleeps in a minute (sleep timer)	टीवी एक मिनट में स्लीप हो जाएगा (स्लीप टाइमर)
@@ -3339,6 +3395,12 @@ This TV may not play it, or show its colours wrong	हो सकता है �
 Too heavy	बहुत भारी
 Your service doesn't have it yet: it downloads it first	आपकी सर्विस के पास अभी नहीं है: पहले डाउनलोड करेगी
 Your service has to download it first	आपकी सर्विस को पहले डाउनलोड करना होगा
+From their makers' own pages	उनके निर्माताओं के पेज से
+Not found	नहीं मिला
+OK again cancels	OK फिर दबाने से रद्द होगा
+Store	स्टोर
+Too late to cancel: the update is being installed	रद्द करने में देर हो गई: अपडेट इंस्टॉल हो रहा है
+Update to	इस पर अपडेट करें
 Sign-in failed	साइन-इन विफल रहा
 Stremio answered something else	Stremio ने कुछ और जवाब दिया
 Stremio didn't take them	Stremio ने उन्हें नहीं लिया
@@ -3376,6 +3438,7 @@ Swedish	स्वीडिश
 Turkish	तुर्की
 Ukrainian	यूक्रेनी
 **Sharp glass**: …	**शार्प ग्लास**: …
+Ethernet	ईथरनेट
 Go up to Update and press OK	ऊपर ‘अपडेट करें’ पर जाएं और OK दबाएं
 Press OK to update now	अभी अपडेट करने के लिए OK दबाएं
 Sharp glass	शार्प ग्लास
@@ -3513,80 +3576,27 @@ War & Politics	युद्ध और राजनीति
 Western	वेस्टर्न
 Wet	गीला
 Windy	तेज़ हवा
-A card on the TV when a door opens or someone is at home, and cards your automations send.	दरवाज़ा खुलने पर या किसी के घर पर होने पर टीवी पर एक कार्ड, और वे कार्ड जो आपके ऑटोमेशन भेजते हैं।
-A name or a line cut with dots slides by on the selected widget and Settings row.	बिंदुओं से कटा नाम या पंक्ति चुने गए विजेट और सेटिंग की पंक्ति पर खिसकती है।
-A new install now starts with a new look. The same here: Settings → Look, menu & widgets → Use a theme code → GL3-HM15R	नया इंस्टॉल अब एक नए लुक से शुरू होता है। यहाँ भी वही: सेटिंग → लुक, मेन्यू और विजेट → थीम कोड इस्तेमाल करें → GL3-HM15R
-A Nuvio or Stremio app is signed in with your account in Glassio: no typing. Icon packs install from Change icon too.	Nuvio या Stremio ऐप में Glassio वाले आपके अकाउंट से साइन इन होता है: कुछ टाइप नहीं करना। आइकन पैक भी आइकन बदलें से इंस्टॉल होते हैं।
-A page from the TV itself: swipe to move, tap to select, volume, Play, Back, Home and power, for the whole TV.	टीवी का अपना एक पेज: चलने के लिए स्वाइप करें, चुनने के लिए टैप करें, वॉल्यूम, चलाएं, वापस, होम और पावर, पूरे टीवी के लिए।
-A remote on your phone	आपके फ़ोन पर रिमोट
-A second layout for the carousel: a larger logo, one line with the rating, year, age rating and length, the synopsis, the cast with their pictures and where to watch.	कैरोसेल के लिए दूसरा लेआउट: बड़ा लोगो, रेटिंग, साल, आयु रेटिंग और अवधि वाली एक लाइन, सारांश, तस्वीरों के साथ कलाकार और कहां देखें।
-A settings button and an arrow above the dock, over your photos, your videos and a wallpaper plugin's pictures, in your theme's look. Each one on or off.	डॉक के ऊपर एक सेटिंग बटन और एक तीर, आपकी फ़ोटो, वीडियो और वॉलपेपर प्लगइन की तस्वीरों पर, आपकी थीम के लुक में। हर एक को चालू या बंद करें।
-A stronger shade gathers under the carousel's writing, in the picture's own colour if you like.	कैरोसेल की लिखावट के नीचे गहरा शेड जमा होता है, चाहें तो तस्वीर के अपने रंग में।
+A background video can play its own sound.	बैकग्राउंड वीडियो अपनी आवाज़ चला सकता है.
+A tidier Library	ज़्यादा सुथरी लाइब्रेरी
 A ⭐ on GitHub and sharing Glassio with friends keeps it going.	GitHub पर एक ⭐ और दोस्तों के साथ Glassio शेयर करना इसे चलाए रखता है।
-Alerts when a number goes above or below a limit, or a door stays open; a sound for each kind, its volume, quiet hours, and the alert read aloud.	जब कोई संख्या सीमा से ऊपर या नीचे जाए, या दरवाज़ा खुला रह जाए, तो अलर्ट; हर तरह की अपनी आवाज़, उसका वॉल्यूम, शांत घंटे, और अलर्ट बोलकर पढ़ना।
-Also in Glassio 6.1	Glassio 6.1 में और भी
-Also in Glassio 6.2	Glassio 6.2 में और भी
-An account for each person	हर व्यक्ति का अपना अकाउंट
-An app that keeps its own list of what you are watching (Stremio Origin, Netflix and others) can be in the Library's Continue Watching, each by its own switch.	जो ऐप आपके देखे जा रहे टाइटल की अपनी सूची रखता है (Stremio Origin, Netflix और दूसरे), वह लाइब्रेरी के ‘देखना जारी रखें’ में आ सकता है, हर एक अपने स्विच के साथ।
-Any time: hold OK on Play → Sources.	कभी भी: चलाएँ पर OK दबाए रखें → सोर्स।
-Buttons over your background	आपके बैकग्राउंड पर बटन
-Choose what it shows and where it stands, how dark the shades are, and find the carousel's choices in the menu's Background page.	चुनें कि यह क्या दिखाए और कहां रहे, शेड कितने गहरे हों, और कैरोसेल के विकल्प मेन्यू के बैकग्राउंड पेज में पाएं।
-Continue Watching from your apps	आपके ऐप से ‘देखना जारी रखें’
-Copy add-ons between Nuvio, Stremio and your profiles: you see what is new there and choose. Nothing there is changed or taken out.	Nuvio, Stremio और अपनी प्रोफ़ाइलों के बीच ऐड-ऑन कॉपी करें: आप देखते हैं कि वहां नया क्या है और चुनते हैं। वहां कुछ भी बदला या हटाया नहीं जाता।
-Each profile signs in to its own Trakt, Simkl and Stremio: likes, lists and signing out stay with that person.	हर प्रोफ़ाइल अपने Trakt, Simkl और Stremio में साइन इन करती है: लाइक, सूचियां और साइन आउट उसी व्यक्ति के रहते हैं।
-Everything new since Glassio 6, the newest first. Your setup stays as it is: each new thing is a choice.	Glassio 6 के बाद की हर नई चीज़, सबसे नई पहले। आपकी सेटिंग जैसी है वैसी रहती है: हर नई चीज़ एक विकल्प है।
-Get your apps	अपने ऐप पाएँ
+An app you closed no longer comes back in Recent apps, and the memory, processor and storage in use stand above the cards.	बंद किया गया ऐप अब हाल के ऐप में वापस नहीं आता, और इस्तेमाल हो रही मेमोरी, प्रोसेसर और स्टोरेज कार्ड के ऊपर दिखती है.
+Beside the clock: the network's name, the VPN while it is on, and the headphones that are connected. Each by its own switch.	घड़ी के पास: नेटवर्क का नाम, चालू रहने पर VPN, और जुड़े हेडफ़ोन. हर एक का अपना स्विच.
+Don't want it in the dock? Hold OK on it → Hide.	इसे डॉक में नहीं चाहते? इस पर OK दबाए रखें → छिपाएं.
 Glassio is free and open source. Scan the code to see every version, report a problem or ask for a feature.	Glassio मुफ़्त और ओपन सोर्स है। हर वर्शन देखने, समस्या की रिपोर्ट करने या कोई फ़ीचर मांगने के लिए कोड स्कैन करें।
-Glassio knows your screen and measures your internet: a source that is too heavy, one your service still has to download, or another episode's file comes last.	Glassio आपकी स्क्रीन को जानता है और आपका इंटरनेट मापता है: बहुत भारी सोर्स, जिसे आपकी सर्विस को अभी डाउनलोड करना है, या किसी और एपिसोड की फ़ाइल आख़िर में आती है।
 Glassio on GitHub	GitHub पर Glassio
-Hold OK on them to keep the photo among your favourites.	फ़ोटो को अपनी पसंदीदा में रखने के लिए उन पर OK दबाए रखें।
-Keeping accounts in sync is safer: a list that comes back empty or half-read never removes your titles.	अकाउंट सिंक रखना अब ज़्यादा सुरक्षित है: खाली या अधूरी आई सूची आपके टाइटल कभी नहीं हटाती।
-Link it by scanning a code with your phone: nothing to type. Your lights, switches, thermostat, blinds and sensors become widgets, remote buttons and a Home page in the menu.	अपने फ़ोन से कोड स्कैन करके इसे लिंक करें: कुछ टाइप नहीं करना। आपकी लाइटें, स्विच, थर्मोस्टैट, ब्लाइंड और सेंसर विजेट, रिमोट बटन और मेन्यू में एक होम पेज बन जाते हैं।
-Menu → Background · Settings → Background & screensaver	मेन्यू → बैकग्राउंड · सेटिंग → बैकग्राउंड और स्क्रीनसेवर
-Menu → Manage from phone · Settings → Catalogs & add-ons → Copy add-ons	मेन्यू → फ़ोन से मैनेज करें · सेटिंग → कैटलॉग और ऐड-ऑन → ऐड-ऑन कॉपी करें
-More from Home Assistant	Home Assistant से और ज़्यादा
-New cards: a room (its lights, warmth, an open door), a player with its artwork, low batteries, and your scenes in a row.	नए कार्ड: एक कमरा (उसकी लाइटें, तापमान, खुला दरवाज़ा), आर्टवर्क के साथ प्लेयर, कम बैटरियाँ, और आपके सीन एक पंक्ति में।
-Nuvio and its forks, Stremio, Stremio Origin, SmartTube, Electric Eel and TizenTube, installed and updated straight from their makers' pages.	Nuvio और उसके फ़ोर्क, Stremio, Stremio Origin, SmartTube, Electric Eel और TizenTube, सीधे उनके बनाने वालों के पेज से इंस्टॉल और अपडेट।
 OK  Done	OK  हो गया
 OK  Next  ▶	OK  अगला  ▶
-OK on a card goes on in its app, right where you stopped.	कार्ड पर OK दबाने से वह अपने ऐप में वहीं से आगे चलता है जहाँ आपने छोड़ा था।
-Photos and videos straight from a folder on your NAS, PC or home server (WebDAV), or from Home Assistant's media library: nothing to copy to the TV.	आपके NAS, PC या होम सर्वर के किसी फ़ोल्डर (WebDAV) से या Home Assistant की मीडिया लाइब्रेरी से सीधे फ़ोटो और वीडियो: टीवी पर कुछ कॉपी करने की ज़रूरत नहीं।
-Portrait doorbell cameras keep their shape, and any Nuvio fork opens your titles.	पोर्ट्रेट डोरबेल कैमरे अपना आकार बनाए रखते हैं, और कोई भी Nuvio फ़ोर्क आपके टाइटल खोलता है।
 Press ▶ to see what's new.	नया क्या है, यह देखने के लिए ▶ दबाएं।
-Scan one code, and your phone shows every step of the setup: each gets its tick by itself as soon as the TV has it.	एक कोड स्कैन करें और आपका फ़ोन सेटअप का हर कदम दिखाता है: टीवी पर पूरा होते ही हर एक पर अपने आप सही का निशान लग जाता है।
+Recent apps and the top bar	हाल के ऐप और ऊपर की पट्टी
 Settings → About → What's new	सेटिंग → जानकारी → नया क्या है
-Settings → Accounts & profiles	सेटिंग → अकाउंट और प्रोफ़ाइल
-Settings → Accounts & profiles → Open titles in	सेटिंग → अकाउंट और प्रोफ़ाइल → टाइटल इसमें खोलें
-Settings → Accounts & profiles → Play and sources	सेटिंग → अकाउंट और प्रोफ़ाइल → प्लेबैक और सोर्स
-Settings → Background & screensaver → Network folders	सेटिंग → बैकग्राउंड और स्क्रीनसेवर → नेटवर्क फ़ोल्डर
-Settings → Background & screensaver → Type → Photos	सेटिंग → बैकग्राउंड और स्क्रीनसेवर → प्रकार → फ़ोटो
-Settings → Carousel · Settings → Accounts & profiles → Open titles in	सेटिंग → कैरोसेल · सेटिंग → अकाउंट और प्रोफ़ाइल → टाइटल इसमें खोलें
-Settings → Carousel → Layout · Settings → Background & screensaver → Wallpaper plugins	सेटिंग → कैरोसेल → लेआउट · सेटिंग → बैकग्राउंड और स्क्रीनसेवर → वॉलपेपर प्लगइन
-Settings → Continue Watching & Library → Sources	सेटिंग → देखना जारी रखें और लाइब्रेरी → सोर्स
-Settings → Look, menu & widgets → Font	सेटिंग → लुक, मेन्यू और विजेट → फ़ॉन्ट
-Settings → Smart home → Link Home Assistant	सेटिंग → स्मार्ट होम → Home Assistant लिंक करें
-Settings → Smart home → This TV in Home Assistant → Remote on your phone	सेटिंग → स्मार्ट होम → Home Assistant में यह टीवी → आपके फ़ोन पर रिमोट
-Settings → System → Get apps · Accounts & profiles	सेटिंग → सिस्टम → ऐप पाएँ · अकाउंट और प्रोफ़ाइल
-Six fonts to choose from, or your own font from the TV's storage or sent from your phone.	चुनने के लिए छह फ़ॉन्ट, या टीवी के स्टोरेज से या फ़ोन से भेजा गया आपका अपना फ़ॉन्ट।
-Smoother slides: the glass does less work while the carousel moves.	ज़्यादा स्मूद स्लाइड: कैरोसेल के चलते समय ग्लास कम काम करता है।
+Settings → Continue Watching & Library	सेटिंग → देखना जारी रखें और लाइब्रेरी
+Settings → Look, menu & widgets → Clock & weather	सेटिंग → लुक, मेन्यू और विजेट → घड़ी और मौसम
 Something wrong? Settings → About → Report a problem.	कुछ गड़बड़ है? सेटिंग → जानकारी → समस्या की रिपोर्ट करें।
-Stremio Origin can open your titles, and Recent apps shows the apps you used when none are open (#151).	Stremio Origin आपके टाइटल खोल सकता है, और जब कुछ खुला न हो तो हाल के ऐप आपके इस्तेमाल किए ऐप दिखाते हैं (#151)।
-Tap the TV's name at the top to type on the TV with your phone's keyboard.	अपने फ़ोन के कीबोर्ड से टीवी पर टाइप करने के लिए सबसे ऊपर टीवी के नाम पर टैप करें।
-Text size makes all of Glassio's writing bigger or smaller, and Bold text works with your font too.	टेक्स्ट का आकार Glassio का सारा लिखा बड़ा या छोटा करता है, और बोल्ड टेक्स्ट आपके फ़ॉन्ट के साथ भी चलता है।
-The accounts you were signed in to stay with the main profile. In the others, sign in once.	जिन अकाउंट में आप साइन इन थे वे मुख्य प्रोफ़ाइल के साथ रहते हैं। बाकी में एक बार साइन इन करें।
-The carousel, comfortable	कैरोसेल, आरामदायक
-The right source for your TV	आपके टीवी के लिए सही सोर्स
-The screensaver can show photos: your own, sent from your phone as many at a time as you like, a network folder, your favourites, or a collection.	स्क्रीनसेवर फ़ोटो दिखा सकता है: फ़ोन से एक साथ जितनी चाहें भेजी गई आपकी अपनी, कोई नेटवर्क फ़ोल्डर, आपकी पसंदीदा या कोई संग्रह।
-The TV shows up in Home Assistant as a device, with a remote for it there, and what plays appears on your phone with Play, Pause and TV off.	टीवी Home Assistant में एक डिवाइस के रूप में दिखता है, वहां उसका रिमोट भी होता है, और जो चल रहा है वह चलाएं, रोकें और टीवी बंद बटनों के साथ आपके फ़ोन पर दिखता है।
-Their pictures as the background, their videos with your own videos for the background and the screensaver.	उनकी तस्वीरें बैकग्राउंड के रूप में, और उनके वीडियो आपके अपने वीडियो के साथ बैकग्राउंड और स्क्रीनसेवर के लिए।
-Under the year and genre, right above Play, or beside the platforms.	साल और शैली के नीचे, चलाएँ के ठीक ऊपर, या प्लेटफ़ॉर्म के बगल में।
-Upright photos are shown whole. ◀ ▶ change the photo, and holding OK makes it a favourite.	खड़ी फ़ोटो पूरी दिखती हैं। ◀ ▶ फ़ोटो बदलते हैं, और OK दबाए रखने से वह पसंदीदा बनती है।
-Wallpaper plugins made for Projectivy work here too, with Play, Library and Trailer buttons over a title's picture.	Projectivy के लिए बने वॉलपेपर प्लगइन यहां भी काम करते हैं, टाइटल की तस्वीर पर चलाएं, लाइब्रेरी और ट्रेलर बटनों के साथ।
-Welcome to Glassio 6.3	Glassio 6.3 में आपका स्वागत है
-Widget store → Home Assistant · Settings → Smart home → Alerts and cards	विजेट स्टोर → Home Assistant · सेटिंग → स्मार्ट होम → अलर्ट और कार्ड
-Your font, your size	आपका फ़ॉन्ट, आपका आकार
-Your network folders	आपके नेटवर्क फ़ोल्डर
-Your photos on the screensaver	स्क्रीनसेवर पर आपकी फ़ोटो
+The selected poster has its own glow, and a thin border if you like.	चुने हुए पोस्टर की अपनी चमक है, और चाहें तो पतली किनारी.
+Titles you marked as watched leave the lists, and the mark reaches Trakt, Simkl, Nuvio, Stremio and Jellyfin, those you are signed in to.	देखे हुए चिह्नित शीर्षक सूचियों से हट जाते हैं, और निशान Trakt, Simkl, Nuvio, Stremio और Jellyfin तक पहुँचता है, जिनमें आप साइन इन हैं.
+Welcome to Glassio 6.4	Glassio 6.4 में आपका स्वागत है
+Your add-ons' catalogs can be rows there, each with a tab of its own.	आपके ऐड-ऑन के कैटलॉग वहाँ पंक्तियाँ बन सकते हैं, हर एक का अपना टैब.
+Your setup stays as it is: each new thing is a choice.	आपका सेटअप वैसा ही रहता है: हर नई चीज़ एक विकल्प है.
 (not there yet: a plain ground)	(अभी नहीं है: सादा बैकग्राउंड)
 12 hours	12 घंटे
 24 hours	24 घंटे
@@ -3635,7 +3645,6 @@ Dusk	सांझ
 Easy	आसान
 Empty removes it	खाली छोड़ने पर यह हट जाता है
 Empty: the network this TV is on	खाली: वह नेटवर्क जिससे यह टीवी जुड़ा है
-Ethernet	ईथरनेट
 Every widget Glassio has: OK adds it to the board	Glassio का हर विजेट: OK से वह बोर्ड में जुड़ता है
 Every widget takes it	हर विजेट इसे लेता है
 Expert	एक्सपर्ट
@@ -3731,6 +3740,7 @@ Saturday	शनिवार
 Scan with your phone and choose a picture. This closes by itself when it arrives.	अपने फ़ोन से स्कैन करें और कोई तस्वीर चुनें। तस्वीर आते ही यह अपने-आप बंद हो जाता है।
 Scenes	सीन
 Score	स्कोर
+Second line	दूसरी पंक्ति
 Seconds	सेकंड
 Security	सुरक्षा
 Shortcut	शॉर्टकट
@@ -3798,6 +3808,7 @@ Week numbers	हफ़्तों के नंबर
 Week starts on	हफ़्ता इस दिन से शुरू
 Well done	शाबाश
 What is behind the home screen and what comes next · OK shows the next one	होम स्क्रीन के पीछे क्या है और आगे क्या आएगा · OK अगला दिखाता है
+What OK does and when it last ran, under the name	नाम के नीचे: OK क्या करता है और पिछली बार कब चला
 Which camera	कौन-सा कैमरा
 Which scenes are on the card	कार्ड पर कौन से सीन हैं
 Wi-Fi name	Wi-Fi का नाम

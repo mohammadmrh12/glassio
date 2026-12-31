@@ -449,7 +449,7 @@ class NuvioAccount(ctx: Context) {
                 if (!imdb.startsWith("tt")) continue
                 val season = o.optInt("season", 0); val ep = o.optInt("episode", 0)
                 if (ep <= 0 || season <= 0) continue
-                val at = o.opt("watched_at").let { v -> (v as? Number)?.toLong() ?: runCatching { java.time.OffsetDateTime.parse(v.toString()).toInstant().toEpochMilli() }.getOrNull() } ?: 0L
+                val at = watchedAt(o)
                 out += Watched(imdb, season, ep, at)
             }
             if (a.length() < 900) break
@@ -457,6 +457,49 @@ class NuvioAccount(ctx: Context) {
         }
         out.sortedByDescending { it.at }
     }.getOrElse { Glog.w("Nuvio watched", it); null }
+
+    /** When, as a number or written out: servers give either. */
+    private fun watchedAt(o: JSONObject): Long = o.opt("watched_at").let { v -> (v as? Number)?.toLong() ?: runCatching { java.time.OffsetDateTime.parse(v.toString()).toInstant().toEpochMilli() }.getOrNull() } ?: 0L
+
+    private fun watchedCall(what: String, body: JSONObject): JSONArray {
+        var tok = access() ?: error("signed out")
+        var (c, t) = call("/rest/v1/rpc/sync_${what}_watched_items", body, tok)
+        if (c == 401) { tok = access(force = true) ?: error("signed out"); val r = call("/rest/v1/rpc/sync_${what}_watched_items", body, tok); c = r.first; t = r.second }
+        check(c in 200..299) { "Nuvio answered HTTP $c" }
+        return runCatching { JSONArray(t) }.getOrDefault(JSONArray())
+    }
+
+    /** What the account has of [id] among its watched ones: season and episode (null: the title itself) and when. */
+    private fun watchedOf(id: String): List<Triple<Int?, Int?, Long>> {
+        val out = ArrayList<Triple<Int?, Int?, Long>>()
+        for (page in 1..60) {
+            val a = watchedCall("pull", JSONObject().put("p_profile_id", profile).put("p_page", page).put("p_page_size", 900))
+            for (i in 0 until a.length()) { val o = a.optJSONObject(i) ?: continue
+                if (o.optString("content_id") == id) out += Triple(if (o.isNull("season")) null else o.optInt("season"), if (o.isNull("episode")) null else o.optInt("episode"), watchedAt(o)) }
+            if (a.length() < 900) break
+        }
+        return out
+    }
+
+    /**
+     * Marks a title as watched, as Nuvio's own apps do: a record of the title itself, and one for each of a series' [episodes] it doesn't
+     * have yet. The moment sent, to take it back by; "": it had them all. Fails with an exception.
+     */
+    fun markWatched(item: HeroItem, episodes: List<Pair<Int, Int>>, at: Long): String {
+        val had = watchedOf(item.id).map { it.first to it.second }.toSet()
+        val new = (listOf<Pair<Int?, Int?>>(null to null) + episodes).filter { it !in had }
+        if (new.isEmpty()) return ""
+        new.map { (s, e) -> JSONObject().put("content_id", item.id).put("content_type", if (item.type.equals("movie", true)) "movie" else "series").put("title", item.name.ifBlank { "Untitled" })
+            .put("season", s ?: JSONObject.NULL).put("episode", e ?: JSONObject.NULL).put("watched_at", at) }.chunked(500).forEach { some ->
+            watchedCall("push", JSONObject().put("p_profile_id", profile).put("p_origin_client_id", clientId).put("p_items", JSONArray(some))) }
+        return at.toString()
+    }
+
+    /** Takes back the records sent at [time] (see [markWatched]): those alone. */
+    fun unmarkWatched(item: HeroItem, time: String) {
+        watchedOf(item.id).filter { it.third == time.toLong() }.map { (s, e, _) -> JSONObject().put("content_id", item.id).apply { s?.let { put("season", it) }; e?.let { put("episode", it) } } }.chunked(500).forEach { some ->
+            watchedCall("delete", JSONObject().put("p_profile_id", profile).put("p_origin_client_id", clientId).put("p_keys", JSONArray(some))) }
+    }
 
     /** Takes a title out of the account's Continue Watching. */
     fun deleteProgress(key: String, profile: Int = this.profile): Boolean = runCatching {

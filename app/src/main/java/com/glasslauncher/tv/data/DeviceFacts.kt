@@ -28,14 +28,37 @@ object DeviceFacts {
         val names = java.io.File("/proc/self/task").list().orEmpty().map { runCatching { java.io.File("/proc/self/task/$it/comm").readText() }.getOrDefault("?") }
         val status = runCatching { java.io.File("/proc/self/status").readLines() }.getOrDefault(emptyList())
         fun mb(key: String) = status.firstOrNull { it.startsWith("$key:") }?.filter { it.isDigit() }?.toLongOrNull()?.div(1024) ?: -1
-        val maps = runCatching { java.io.File("/proc/self/maps").useLines { it.count() } }.getOrDefault(-1)
+        val space = runCatching { java.io.File("/proc/self/maps").useLines { mapFacts(it) } }.getOrNull()
         val files = java.io.File("/proc/self/fd").list()?.size ?: -1
         val mi = android.app.ActivityManager.MemoryInfo().also { ctx.getSystemService(android.app.ActivityManager::class.java)?.getMemoryInfo(it) }
         val up = (android.os.SystemClock.elapsedRealtime() - android.os.Process.getStartElapsedRealtime()) / 60_000
         "threads " + names.size + ": " + threadKinds(names) + "\n" +
-            "address space " + mb("VmSize") + " MB (" + (if (android.os.Process.is64Bit()) 64 else 32) + "-bit) · in memory " + mb("VmRSS") + " MB · mappings " + maps + " · open files " + files +
-            " · TV free " + mi.availMem / 1048576 + " MB · ran " + up / 60 + " h " + up % 60 + " min · at " + Health.place
+            "address space " + mb("VmSize") + " MB (" + (if (android.os.Process.is64Bit()) 64 else 32) + "-bit) · in memory " + mb("VmRSS") + " MB · mappings " + (space?.first ?: -1) + " · open files " + files +
+            " · TV free " + mi.availMem / 1048576 + " MB · ran " + up / 60 + " h " + up % 60 + " min · at " + Health.place +
+            (space?.let { "\n" + it.second + " · kernel " + System.getProperty("os.arch") } ?: "")
     }.getOrElse { "(not read: " + it.javaClass.simpleName + ")" }
+
+    /**
+     * How many mappings, and what fills the address space: the largest kinds and the largest free piece. A thread needs 1 MB in one piece:
+     * a 32-bit Glassio with less than that left can't start one ("pthread_create failed", #156, #162).
+     */
+    internal fun mapFacts(lines: Sequence<String>): Pair<Int, String> {
+        var n = 0; var end = -1L; var gap = 0L
+        val kinds = HashMap<String, Long>(); val gaps = Regex(" +")
+        for (l in lines) {
+            val dash = l.indexOf('-'); val sp = l.indexOf(' ')
+            if (dash < 1 || sp < dash) continue
+            val a = l.substring(0, dash).toLongOrNull(16) ?: continue; val b = l.substring(dash + 1, sp).toLongOrNull(16) ?: continue
+            n++
+            if (end in 0 until a) gap = maxOf(gap, a - end)
+            end = b
+            val name = l.split(gaps, 6).getOrElse(5) { "" }.trim()
+            val kind = when { name.isEmpty() -> "unnamed"; name.startsWith("/dev/") -> name.removePrefix("/dev/").substringBefore('/').substringBefore(' '); name.startsWith("[anon:") -> name.removePrefix("[anon:").substringBefore(']').substringBefore(" (").take(24)
+                name.startsWith("/") -> "files"; else -> name.trim('[', ']').take(24) }
+            kinds[kind] = (kinds[kind] ?: 0L) + (b - a)
+        }
+        return n to "largest free piece ${gap / 1048576} MB · filled by " + kinds.entries.sortedByDescending { it.value }.take(7).joinToString { "${it.key} ${it.value / 1048576}" } + " MB"
+    }
 
     fun line(ctx: Context): String = runCatching {
         val pm = ctx.packageManager
