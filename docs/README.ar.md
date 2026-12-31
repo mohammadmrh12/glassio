@@ -243,6 +243,9 @@ Glassio مجاني، بدون إعلانات وبدون أي شي ينباع. إ
 ## الداعمين
 شكرًا للي يدعمون Glassio ويخلّونه يستمر: **EB** ([EbM-Tech](https://github.com/EbM-Tech))، و**Narmeen**، و**Azad**. أسماؤهم موجودة هم داخل Glassio بالإعدادات ← About.
 
+## المساهمين
+شكرًا للي كودهم موجود بـ Glassio: [okkies](https://github.com/okkies) (اللغة الهولندية، [#165](https://github.com/mohammadmrh12/glassio/pull/165)) و[paulokwa](https://github.com/paulokwa) (تطبيق Alder، [#167](https://github.com/mohammadmrh12/glassio/pull/167)).
+
 ## الرخصة
 Glassio برنامج حر تحت رخصة [GPL-3.0](../LICENSE)، نفس رخصة نوفيو. تكدر تستخدمه وتعدّله وتشاركه، وأي نسخة معدّلة تنشرها لازم تبقى مفتوحة المصدر بنفس الرخصة.
 

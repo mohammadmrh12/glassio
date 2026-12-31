@@ -457,6 +457,11 @@ Settings → About → *Support me*. Either way it comes straight to the develop
 Thank you to the people who keep Glassio going: **EB** ([EbM-Tech](https://github.com/EbM-Tech)), **Narmeen** and **Azad**.
 They are also listed in Glassio itself, under Settings → About.
 
+## Contributors
+
+Thank you to the people whose code is in Glassio: [okkies](https://github.com/okkies) (Dutch, [#165](https://github.com/mohammadmrh12/glassio/pull/165)) and
+[paulokwa](https://github.com/paulokwa) (Alder, [#167](https://github.com/mohammadmrh12/glassio/pull/167)).
+
 ## Credits & license
 
 Inter, Manrope, DM Sans, Outfit, Figtree, Readex Pro and Oswald typefaces (SIL Open Font License) · Icons from
