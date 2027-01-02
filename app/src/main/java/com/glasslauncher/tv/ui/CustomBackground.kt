@@ -253,6 +253,57 @@ object VideoFrames {
      * with it (its copies of the video don't see the black layer on top of it). Survives the change of video.
      */
     val dim = androidx.compose.runtime.mutableFloatStateOf(0f)
+    /** How often a video may be copied here, and whether even the slow pace made it stutter: the glass over it is see-through then. */
+    val pace = CopyPace()
+    val tooSlow = mutableStateOf(false)
+    /** Copies asked for since the start (QA). */
+    @Volatile var copies = 0
+    @Volatile var counted = "-"
+
+    /**
+     * Each copy takes a little from the video's own drawing; on some boxes so much that the video stutters (#173: an onn 4K
+     * Pro, up to 8 frames of 10 lost under a glass island). The player's own count of lost frames says so, here every 3 s
+     * while [copying]: see [CopyPace]. Until Glassio starts again.
+     */
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+    suspend fun watch(p: androidx.media3.exoplayer.ExoPlayer, copying: () -> Boolean) {
+        var was: androidx.media3.exoplayer.DecoderCounters? = null; var shown = 0; var lost = 0; var whole = false
+        while (true) {
+            kotlinx.coroutines.delay(3_000)
+            val c = p.videoDecoderCounters; c?.ensureUpdated()
+            val now = c != null && p.isPlaying && (copying() || tooSlow.value)
+            if (c != null && c === was && whole && now) {
+                val s = c.renderedOutputBufferCount - shown; val l = c.droppedBufferCount - lost
+                counted = "$s shown, $l lost"
+                if (pace.window(s, l)) {
+                    tooSlow.value = pace.last
+                    Glog.i("Glass over the video: $l of ${s + l} frames lost in 3 s · " + if (pace.last) "see-through from now on" else if (pace.step == 0) "without copies too: as before" else "a copy every ${pace.wait} ms")
+                }
+            }
+            was = c; whole = now; shown = c?.renderedOutputBufferCount ?: 0; lost = c?.droppedBufferCount ?: 0
+        }
+    }
+}
+
+/** The pace of a video's copies: slower a step when it loses frames twice running (once is a busy moment), and back to the first for good when it loses them without copies too (they weren't the cause). */
+class CopyPace {
+    private val waits = longArrayOf(0, 200, 2_000)
+    var step = 0; private set
+    private var given = false
+    private var bad = 0
+    val wait get() = waits[step]
+    val last get() = step == waits.lastIndex
+    /** [shown] and [lost] frames of a few seconds; true when the pace changed. */
+    fun window(shown: Int, lost: Int): Boolean {
+        if (given || shown + lost < 20) return false
+        if (lost * 100 < 15 * (shown + lost)) { bad = 0; return false }
+        if (++bad < 2) return false
+        bad = 0
+        if (last) { step = 0; given = true } else step++
+        return true
+    }
+    /** QA: as if it had come to this step. */
+    fun set(s: Int) { step = s.coerceIn(0, waits.lastIndex); given = false }
 }
 
 /**
@@ -623,6 +674,10 @@ fun VideoBackground(list: List<String>, start: Int, playing: Boolean, advance: B
     val backRev = CustomBackground.back.intValue
     val seenBack = remember { intArrayOf(backRev) }
     androidx.compose.runtime.LaunchedEffect(backRev) { if (backRev != seenBack[0]) { seenBack[0] = backRev; toNext(300, -1) } }
+    // The screensaver on this video with nothing of glass over it: a copy now and then is enough (Hue, the cameras' cover).
+    val rest = { com.glasslauncher.tv.saver.HomeSaver.state.value == 1 && com.glasslauncher.tv.saver.HomeSaver.onBackground && !com.glasslauncher.tv.saver.saverGlassUp(st) &&
+        !(st.saverBigClock && !st.saverClockAnalog && com.glasslauncher.tv.saver.SaverControl.clockShown.value) }
+    androidx.compose.runtime.LaunchedEffect(player, playing) { if (playing) VideoFrames.watch(player) { rendered && !rest() } }
     androidx.compose.runtime.LaunchedEffect(ready, playing, view) {
         val v = view ?: return@LaunchedEffect
         if (!ready || !playing) return@LaunchedEffect
@@ -646,7 +701,9 @@ fun VideoBackground(list: List<String>, start: Int, playing: Boolean, advance: B
         try {
             while (true) {
                 // Frosted glass only: 10 a second is plenty for a blurred picture (the clear glass needs 15).
+                // (Waited in short pieces: glass that comes up gets its copy at once.)
                 kotlinx.coroutines.delay(if (VideoFrames.wantSharp) VideoFrames.interval else 100L)
+                if (android.os.SystemClock.uptimeMillis() - copyAt[0] < (if (rest()) 2_000L else VideoFrames.pace.wait)) continue
                 if (!v.holder.surface.isValid || !rendered || com.glasslauncher.tv.MultiCamOverlay.open.value) continue
                 // (Read each time: the screensaver's own copies, ended, cleared the frames and moved on their number,
                 // and this background's copies were then dropped for good: the glass stood still after the
@@ -658,7 +715,7 @@ fun VideoBackground(list: List<String>, start: Int, playing: Boolean, advance: B
                     if (android.os.SystemClock.uptimeMillis() - copyAt[0] > 2_000) { inFlight.set(false); com.glasslauncher.tv.data.Health.repaired(v.context, "glass copies of the video", "A copy of the background video never came back") }
                     continue
                 }
-                copyAt[0] = android.os.SystemClock.uptimeMillis()
+                copyAt[0] = android.os.SystemClock.uptimeMillis(); VideoFrames.copies++
                 val i = k++ % 4
                 val wantSharp = VideoFrames.wantSharp; val wantSoft = VideoFrames.wantSoft
                 val dst = if (wantSharp) sharpBufs[i] else smallBufs[i % 2]
@@ -769,8 +826,9 @@ private object Shades {
 /** The part of a video's surface on screen ([src], null = all of it) and where it sits on screen (fractions). */
 class FrameRegion(val src: android.graphics.Rect?, val dst: android.graphics.RectF)
 
-suspend fun copyVideoFrames(v: android.view.SurfaceView, rendered: () -> Boolean, region: () -> FrameRegion? = { null }) {
+suspend fun copyVideoFrames(v: android.view.SurfaceView, rendered: () -> Boolean, wanted: () -> Boolean = { true }, region: () -> FrameRegion? = { null }) {
     val inFlight = java.util.concurrent.atomic.AtomicBoolean(false)
+    var at = 0L
     val sharpBufs = Array(4) { android.graphics.Bitmap.createBitmap(720, 405, android.graphics.Bitmap.Config.ARGB_8888) }
     val smallBufs = Array(2) { android.graphics.Bitmap.createBitmap(320, 180, android.graphics.Bitmap.Config.ARGB_8888) }
     val softBufs = Array(4) { android.graphics.Bitmap.createBitmap(320, 180, android.graphics.Bitmap.Config.ARGB_8888) }
@@ -782,7 +840,7 @@ suspend fun copyVideoFrames(v: android.view.SurfaceView, rendered: () -> Boolean
     try {
         while (true) {
             kotlinx.coroutines.delay(if (VideoFrames.wantSharp) VideoFrames.interval else 100L)
-            if (!v.holder.surface.isValid || !rendered()) continue
+            if (!wanted() || android.os.SystemClock.uptimeMillis() - at < VideoFrames.pace.wait || !v.holder.surface.isValid || !rendered()) continue
             // (The video waits under the cameras: its picture doesn't change, and each copy cost the drawing thread
             // a fifth of its time while the cameras played.)
             if (com.glasslauncher.tv.MultiCamOverlay.open.value) continue
@@ -792,6 +850,7 @@ suspend fun copyVideoFrames(v: android.view.SurfaceView, rendered: () -> Boolean
             val myGen = VideoFrames.gen
             if (!VideoFrames.showing.value) VideoFrames.showing.value = true
             if (!inFlight.compareAndSet(false, true)) continue
+            at = android.os.SystemClock.uptimeMillis(); VideoFrames.copies++
             val i = k++ % 4
             val wantSharp = VideoFrames.wantSharp; val wantSoft = VideoFrames.wantSoft
             val dst = if (wantSharp) sharpBufs[i] else smallBufs[i % 2]

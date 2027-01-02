@@ -445,6 +445,10 @@ internal fun SaverContent(app: GlassApp, forceSlideshow: Boolean = false) {
             }
             // The music island in a glass look: live copies of this video for its glass (see MusicIsland).
             val islandGlass = saverIslandGlass(st)
+            // (Only while something of glass is up: with no song the island isn't there, and the copies alone made the video
+            // stutter on an onn 4K Pro, #173. Nor where the glass lets the video itself through.)
+            val copying = { islandGlass && saverGlassUp(st) && !com.glasslauncher.tv.ui.VideoGlass.clear.value && !com.glasslauncher.tv.ui.VideoFrames.tooSlow.value }
+            LaunchedEffect(islandGlass, glassClock) { com.glasslauncher.tv.ui.VideoFrames.watch(players[0]) { rendered[0] && (copying() || (glassClock && SaverControl.clockShown.value)) } }
             if (islandGlass) {
                 // (The home screen's choice of copies back afterwards: left at the island's, the home screen's clock and
                 // glass waited for copies that were no longer made.)
@@ -465,7 +469,7 @@ internal fun SaverContent(app: GlassApp, forceSlideshow: Boolean = false) {
                     while (view[0] == null) delay(50)
                     while (!rendered[0]) delay(100)
                     com.glasslauncher.tv.ui.VideoFrames.showing.value = true
-                    com.glasslauncher.tv.ui.copyVideoFrames(view[0]!!, { rendered[0] })
+                    com.glasslauncher.tv.ui.copyVideoFrames(view[0]!!, { rendered[0] }, wanted = copying)
                 }
                 DisposableEffect(Unit) { onDispose { com.glasslauncher.tv.ui.VideoFrames.clearForHome() } }
             }
@@ -479,7 +483,8 @@ internal fun SaverContent(app: GlassApp, forceSlideshow: Boolean = false) {
                 var k = 0
                 try {
                     while (true) {
-                        delay(66)
+                        delay(maxOf(66L, com.glasslauncher.tv.ui.VideoFrames.pace.wait))
+                        if (com.glasslauncher.tv.ui.VideoFrames.tooSlow.value) { SaverFrames.sharp.value = null; continue }
                         if (!SaverControl.clockShown.value || !rendered[0] || !v.holder.surface.isValid || com.glasslauncher.tv.MultiCamOverlay.open.value) continue
                         if (!busy.compareAndSet(false, true)) continue
                         val dst = bufs[k++ % 3]
@@ -834,6 +839,10 @@ internal fun softBlur(b: android.graphics.Bitmap, r: Int = 4) {
     repeat(3) { pass(px, tmp, true); pass(tmp, px, false) }
     b.setPixels(px, 0, w, 0, 0, w, h)
 }
+
+/** Glass shows over the screensaver's video now: the island, the held-OK menu or the widgets' row. */
+internal fun saverGlassUp(st: com.glasslauncher.tv.data.Settings): Boolean = (saverIslandGlass(st) && com.glasslauncher.tv.ui.MusicUi.islandUp()) ||
+    SaverControl.popOpen.value || com.glasslauncher.tv.ui.SaverWidgets.open.value || (st.widgetsOn && st.widgetsOnSaver)
 
 /** The music island over the screensaver in a glass look: it needs live copies of the video. */
 internal fun saverIslandGlass(st: com.glasslauncher.tv.data.Settings): Boolean = st.musicOn && st.musicIsland && st.islandStyle != "none" &&

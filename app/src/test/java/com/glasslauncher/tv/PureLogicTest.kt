@@ -445,6 +445,20 @@ class PureLogicTest {
     }
 
     /** The short theme code: what goes in comes out, typed loosely too; a wrong character is no code at all. */
+    /** A video's copies for the glass (#173): slower only when it keeps losing frames, and as before when they weren't the cause. */
+    @Test fun copyPace() {
+        val p = com.glasslauncher.tv.ui.CopyPace()
+        fun twice(shown: Int, lost: Int) { p.window(shown, lost); p.window(shown, lost) }
+        twice(75, 3); assertEquals(0, p.step)
+        p.window(40, 30); p.window(75, 0); p.window(40, 30); assertEquals(0, p.step) // busy moments
+        twice(5, 5); assertEquals(0, p.step) // too few frames to tell
+        twice(30, 45); assertEquals(200L, p.wait)
+        twice(40, 30); assertTrue(p.last)
+        twice(75, 0); assertTrue(p.last)
+        twice(30, 45); assertEquals(0, p.step) // lost without copies too
+        twice(30, 45); assertEquals(0, p.step)
+    }
+
     @Test fun shortThemeCode() {
         val T = com.glasslauncher.tv.data.ThemeCode
         val look = mapOf<String, Any>("theme" to "water", "skinColor" to "gold", "skinAlpha" to 0.15f, "skinPlain" to false, "dockTiles" to true, "tilesShape" to "wide",

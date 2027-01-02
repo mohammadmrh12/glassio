@@ -47,6 +47,11 @@ object DevHooks {
         i.getStringExtra("pref")?.let { android.os.Handler(android.os.Looper.getMainLooper()).post { app.settings.debugSet(it) } }
         i.getStringExtra("pref_unset")?.let { android.os.Handler(android.os.Looper.getMainLooper()).post { app.settings.debugUnset(it) } }
         // A remote button's job, as if it was pressed, without bringing Glassio forward: --es run_map widgets
+        // The video's copies for the glass: how many so far, and with 0-2 the pace as if they had been too slow (#173).
+        if (i.hasExtra("glass_copies")) com.glasslauncher.tv.ui.VideoFrames.run {
+            i.getIntExtra("glass_copies", -1).let { n -> if (n >= 0) { pace.set(n); tooSlow.value = pace.last } }
+            com.glasslauncher.tv.data.Glog.i("QA: copies $copies · last 3 s $counted · pace ${pace.step} · island ${com.glasslauncher.tv.ui.MusicUi.islandUp()} · see-through ${tooSlow.value}")
+        }
         if (i.hasExtra("run_map") && i.hasExtra("broadcast_map")) i.getStringExtra("run_map")?.let { act -> com.glasslauncher.tv.data.RemoteMap.run(app, com.glasslauncher.tv.data.RemoteMap.Map(0, act, "")) }
         // Glassio's memory by part, as a memory report carries it.
         if (i.getBooleanExtra("mem_parts", false)) com.glasslauncher.tv.data.Bg.io("qa-mem") { com.glasslauncher.tv.data.Glog.i("Memory parts: " + com.glasslauncher.tv.data.Health.memParts(app)) }

@@ -1851,12 +1851,11 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
             }
             buildList {
                 // The TV's own screensaver, switched through the TV's debugging connection (ADB).
-                tvRev.intValue
+                tvRev.intValue; com.glasslauncher.tv.data.SystemSetup.saverRev.intValue
                 val cr = ctx.contentResolver
                 val comp = runCatching { AndroidSettings.Secure.getString(cr, "screensaver_components") }.getOrNull().orEmpty()
                 val tvEnabled = runCatching { AndroidSettings.Secure.getInt(cr, "screensaver_enabled", 1) == 1 }.getOrDefault(true)
-                val glassDream = "${ctx.packageName}/com.glasslauncher.tv.saver.GlassDreamService"
-                val ours = tvEnabled && comp.startsWith(ctx.packageName)
+                val ours = tvEnabled && com.glasslauncher.tv.data.SystemSetup.isOurs(ctx, comp)
                 val tvAfter = runCatching { AndroidSettings.System.getInt(cr, "screen_off_timeout") }.getOrDefault(0)
                 fun tv(cmd: String, done: String) = io {
                     val r = com.glasslauncher.tv.data.LocalShell.run(ctx, cmd)
@@ -2111,7 +2110,7 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                     when (st.saverMode) {
                         "aerial" -> "Videos"
                         "photos" -> "Photos"
-                        "system" -> "The TV's screensaver app (" + (comp.substringBefore('/').substringAfterLast('.').ifBlank { "none" }) + ")"
+                        "system" -> "The TV's screensaver app (" + (if (ours) "Glassio" else comp.substringBefore('/').substringAfterLast('.').ifBlank { "none" }) + ")"
                         "trailer" -> "Trailers"
                         else -> "Posters with logos"
                     }
@@ -2131,15 +2130,16 @@ fun SettingsScreen(app: GlassApp, askedCat: Int, onClose: () -> Unit) {
                         // The TV's "undim detector" kept the screen on for 10 minutes after a couple of quick key presses,
                         // so the screensaver often didn't start at its time: switched off here.
                         // With the screensaver time at (or past) the TV's sleep time the TV just went to sleep: give it 5 minutes then.
-                        if (on) tv("settings put secure screensaver_components $glassDream && settings put secure screensaver_enabled 1 && settings put secure screensaver_activate_on_sleep 1; " +
-                            "t=\$(settings get system screen_off_timeout); sl=\$(settings get secure sleep_timeout); case \$sl in ''|null|-1|0) sl=1800000;; esac; " +
-                            "if [ \"\$t\" -ge \"\$sl\" ] 2>/dev/null || [ \"\$t\" -ge 1800000 ] 2>/dev/null; then settings put system screen_off_timeout 300000; fi; " +
-                            "device_config put attention_manager_service keep_screen_on_enabled false 2>/dev/null; true",
-                            "Glassio is now the TV screensaver")
-                        // Off: with no screensaver the TV goes to sleep at that idle time, so the screen then stays on
-                        // until the TV's own sleep time (Energy settings, sleep_timeout) instead.
-                        else tv("settings put secure screensaver_enabled 0 && s=\$(settings get secure sleep_timeout) && case \$s in ''|null|-1|0) s=1800000;; esac && settings put system screen_off_timeout \$s",
-                            "TV screensaver off (the TV now sleeps at its own sleep time)")
+                        // (SystemSetup.makeScreensaver does it.)
+                        if (on) io { if (com.glasslauncher.tv.data.SystemSetup.makeScreensaver(ctx)) "Glassio is now the TV screensaver" else "Allow USB debugging for Glassio when the TV asks (Always allow), then try again" }
+                        // Off: the one from before comes back. None: with no screensaver the TV goes to sleep at that idle time,
+                        // so the screen then stays on until the TV's own sleep time (Energy settings, sleep_timeout) instead.
+                        else io {
+                            if (com.glasslauncher.tv.data.SystemSetup.giveSaverBack(ctx, offToo = true)) return@io "The TV's own screensaver is back"
+                            val r = com.glasslauncher.tv.data.LocalShell.run(ctx, "settings put secure screensaver_enabled 0 && s=\$(settings get secure sleep_timeout) && case \$s in ''|null|-1|0) s=1800000;; esac && settings put system screen_off_timeout \$s")
+                            tvRev.intValue++
+                            if (r.isSuccess) "TV screensaver off (the TV now sleeps at its own sleep time)" else "Allow USB debugging for Glassio when the TV asks (Always allow), then try again"
+                        }
                     }))
                 add(Adjust("  · TV screensaver starts after", "The TV's own idle time, in any app (ADB)", {
                     when { tvAfter <= 0 -> "Unknown"; tvAfter < 60_000 -> "${tvAfter / 1000} s"; tvAfter >= 3_600_000 -> "${tvAfter / 3_600_000} h"; else -> com.glasslauncher.tv.data.I18n.tr("${tvAfter / 60_000} min") + (if (tvAfter % 60_000 != 0) " " + com.glasslauncher.tv.data.I18n.tr("${tvAfter % 60_000 / 1000} s") else "") }

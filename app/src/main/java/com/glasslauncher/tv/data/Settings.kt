@@ -1043,7 +1043,7 @@ class Settings(private val ctx: Context) {
     /** Glassio's writing's face ([com.glasslauncher.tv.ui.Faces]): inter, manrope, dmsans, outfit, figtree, readex. */
     var fontFace: String get() = s("fontFace", "comfortaa"); set(v) = putS("fontFace", v)
     /** Videos from the start (his decision, 2026-11-27; it was the trailers). (The play build has no trailers: there they read as the posters.) */
-    var saverMode: String get() = s("saverMode", "aerial").let { if (Store.PLAY && it == "trailer") "slideshow" else it }; set(v) = putS("saverMode", v)
+    var saverMode: String get() = s("saverMode", "aerial").let { if (Store.PLAY && it == "trailer") "slideshow" else it }; set(v) { putS("saverMode", v); (ctx.applicationContext as? com.glasslauncher.tv.GlassApp)?.let { SystemSetup.saverFollowsType(it) } }
     /** The photo screensaver: its source ("" = the background's), how long each stays, upright photos whole (else cut to fill), a slow zoom. */
     var saverPhotoSource: String get() = s("saverPhotoSource", "spotlight"); set(v) = putS("saverPhotoSource", v)
     var saverPhotoSec: Int get() = i("saverPhotoSec", 30).coerceIn(5, 3600); set(v) = putI("saverPhotoSec", v.coerceIn(5, 3600))

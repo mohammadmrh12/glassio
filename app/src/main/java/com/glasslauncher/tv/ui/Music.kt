@@ -331,6 +331,8 @@ object MusicUi {
     val islandSel = androidx.compose.runtime.mutableIntStateOf(2)
     /** The paused song the island went away from (it isn't shown again until something plays). */
     @Volatile var awayKey: String? = null
+    /** The island shows (where there is one): open, or a song that hasn't gone from it. */
+    fun islandUp() = islandOpen.value || NowPlaying.track.value?.let { it.playing || awayKey != it.key } == true
     /** Shuffle as the playing app last reported it (the island's shuffle button). */
     val shuffled = NowPlaying.shuffled
 

@@ -495,7 +495,7 @@ fun LiquidSurface(
     // Only that page (sharpIsPage): the windows with a fixed picture of their own (pop-ups over Settings, the pick
     // lists' copy of the screen, What's new, the inputs picker) stay frosted, the video never shows through them.)
     val ownPicture by remember(ref) { androidx.compose.runtime.derivedStateOf { ref.value.ignoreVideo && !ref.value.sharpIsPage } }
-    val passThrough = VideoGlass.clear.value && VideoFrames.showing.value && !ownPicture
+    val passThrough = (VideoGlass.clear.value || VideoFrames.tooSlow.value) && VideoFrames.showing.value && !ownPicture
     val pos = remember { mutableStateOf(Offset.Zero) }
     var sz by remember { mutableStateOf(IntSize.Zero) }
     val refractor = remember { Refractor() }

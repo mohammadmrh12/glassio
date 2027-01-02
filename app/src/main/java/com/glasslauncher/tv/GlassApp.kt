@@ -366,6 +366,7 @@ class GlassApp : Application(), coil3.SingletonImageLoader.Factory {
         updater = com.glasslauncher.tv.data.Updater(this, scope) { settings.updateChannel == "beta" }.also { it.start() }
         // If Glass was closed while the TV screensaver was being started, put the screen timeout back.
         Bg.io("glass-start") { com.glasslauncher.tv.saver.SystemDream.restoreIfPending(this) }
+        com.glasslauncher.tv.data.SystemSetup.saverFollowsType(this)
         // After an install or an update Android runs the app's code in its interpreter until it gets round to
         // compiling it (days, on a TV that is rarely idle and plugged in the way it wants): every page change then
         // has frames of 100-240 ms. The TV's own shell is asked to compile it now, from the profile shipped in the

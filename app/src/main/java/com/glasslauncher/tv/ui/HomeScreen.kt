@@ -1138,7 +1138,7 @@ fun HomeScreen(app: GlassApp, screen: Screen, onScreen: (Screen) -> Unit) {
                 listOf(settings.dockStyle, settings.tileStyle, settings.menuStyle).let { st ->
                     // The large clock's glass digits are drawn from the sharp copy (blurred on the GPU), like the Still Glass.
                     // (See-through glass: the glass needs no copies; only the large clock's glass digits still read them.)
-                    val through = settings.videoGlass == "clear"
+                    val through = settings.videoGlass == "clear" || VideoFrames.tooSlow.value
                     VideoFrames.wantSharp = if (through) (settings.bgClock && !settings.bgClockAnalog) || (com.glasslauncher.tv.saver.HomeSaver.state.value == 1 && settings.saverBigClock && !settings.saverClockAnalog) else st.any { it.startsWith("water") } || settings.bgClock || com.glasslauncher.tv.saver.HomeSaver.state.value == 1
                     VideoFrames.wantSoft = !through && st.any { it == "liquid" || it == "clear" }
                     // The frosted copy of the video follows the Glass blur setting, like the pictures' glass copies.

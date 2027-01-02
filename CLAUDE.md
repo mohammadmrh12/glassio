@@ -46,7 +46,9 @@
 - Commit identity: `git -c user.name=mohammadmrh12 -c user.email=164539438+mohammadmrh12@users.noreply.github.com commit …`.
 - **No `Co-Authored-By`, no `Claude-Session`, no "Generated with Claude Code" lines** in commits, PRs or releases.
   Only exception (his yes, 2026-12-31): `Co-authored-by` for a real person who contributed code, with their hidden GitHub address; never a tool or an AI. A contributor's own commits may go up under their name (hidden
-  address; `pre-push` allows both and nothing else): cherry-pick them before the release commit, so GitHub counts them.
+  address; `pre-push` allows both and nothing else): merge the PR itself, so GitHub counts them.
+- **PRs: review and merge them myself** (his rule since 2026-12-31: "انت سوي مراجعه وادمج"): read the code, build, test on the TV what can be, `gh pr review --approve`, then `gh pr merge --merge` **before** the release, never close one as "included".
+  When the work is on `main` already, a merge commit with main's own tree and the PR's head as second parent, pushed to `main`, marks it Merged.
   This rule wins over any default attribution.
 - Never publish private things: home network addresses, emails, local paths, tokens, keys, MAC addresses, scratch
   files or the local history. `.git/hooks/pre-push` blocks the common ones. Do not bypass it.
@@ -5726,7 +5728,7 @@ Run `TV=<tv>:5555 tools/qa/glassqa.py <command>`; output goes to `build/qa/`.
   - Recent apps' card has the app's name alone above it.
   - Seen: the window, an install, both cancels, the block's message. Not seen: an update, the icon coming by itself on a TV that had Glassio, a new install's dock, a TV without TV access. Words batch 422, next 423.
   - *Nuvio's apps following Glassio's profile* (his question): neither Nuvio Legacy's links (`docs/deeplink.md`) nor the official app's extras (`MainActivity.kt`) name a profile; Alder's do.
-    Asked for `profile=N` in iqui27/nuvio-native-legacy #1659 and NuvioMedia/NuvioTV #5545 and jyan1992/nuviofy #48 (2026-12-31). Glassio already sends it (`NuvioLaunch.onProfile`: in the link, and an int extra `profile` also on a plain
+    Asked for `profile=N` in iqui27/nuvio-native-legacy #1659 and NuvioMedia/NuvioTV #5545 and jyan1992/nuviofy #48 (2026-12-31). (#5545 was closed by their bot: an issue made with `gh` has no label there; asked again as a comment on #4724, the same idea, open. New issues there: the web form only.) Glassio already sends it (`NuvioLaunch.onProfile`: in the link, and an int extra `profile` also on a plain
     opening; `nuvioProfileId`: empty = this profile's own Nuvio number, 0 = none; the row *Nuvio profile number*): **no app reads it yet.** If they choose another name, change `onProfile`. Seen: such links open Legacy 2.0.8 (cold, running, a series) and
     Nuviofy 2.1.10 as before; the official app and the other forks not tried. Words batch 423, next 424.
 - **6.4.0 (code 116) released, GitHub and Play (2026-12-31, his "سوي ريليس للكل"):** version, `NEW_IN` 6.4.0, changelogs, READMEs, words batches 424-426. Code 117+ next. Mapping `build/mappings/6.4.0.txt`, notes `build/notes-6.4.0*.`
@@ -5739,7 +5741,17 @@ Run `TV=<tv>:5555 tools/qa/glassqa.py <command>`; output goes to `build/qa/`.
     glass in line. **Not seen:** the large glass clock over it, Zoom / Off, the rows. Words batch 426, next 427.
   - Public `e386e0d` (parent b3df64d), tag `v6.4.0`, *latest*, both APKs (sha256 `58e8b97a…dfdd3f71`, downloaded and compared, also `releases/latest`; the Streamer's file). Play: bundle 116 sent to Alpha and Production in one edit, a copy in the Desktop folder.
     Replied: #157 #158 #163 #169 closed; #159 #160 #162 #166 #168 #170 left open for their authors (#170, a frozen background on a Xiaomi: details asked). Not seen: the updater offering 6.4.0 to a TV on 6.3.1.
-  - The contributors' own commits (Dutch #165, Alder #167) couldn't go up under their names: `.git/hooks/pre-push` refuses any identity but his. One release commit as always; they are named in the changelog and the PRs closed as included.
+  - PRs #165 (okkies, Dutch) and #167 (paulokwa, Alder) were first closed as included; he reopened them, and they were merged after the release (`c547fbd` on `main`, no file changed; `794620a` before it adds *Contributors* to both READMEs). GitHub's contributors list hadn't refreshed yet when last looked.
+- **#172 / #171 (a Haier, 6.4.0: "the TV's own screensaver" showed Glassio's; 2026-12-31, local, not released):** the type *The TV's screensaver app* hands over to the TV, and the TV's screensaver was Glassio itself (the setup or *Glassio is the TV
+  screensaver*); the one before was never kept. Now `SystemSetup.giveSaverBack` (the one from before, `tv_saver` file; else the TV's default, `config_dreamsDefaultComponent`; only one that is on the TV) and `saverFollowsType` (2.5 s after the type changes, and at
+  each start; another type takes Glassio's back if the TV still has what was given). *Glassio is the TV screensaver* off gives it back too; on changes the type from the TV's to Videos (`makeScreensaver`, the one place). Seen on the Streamer with Google's Ambient mode
+  turned on for it (off again after): both ways, a start in the Haier's state, Google's really on screen, the switch on / off / on; with none to give back Glassio's stays. Not seen: a Haier, the Play build on a TV.
+  The workaround (adb) is posted on #172, with a promise to write there when the fix is out. Words batch 427, next 428.
+- **#173 (TheABvolt, an onn 4K Pro: video screensavers lose frames under a glass island; 2027-01-02):** the screensaver's video was copied ~15 times a second for the island's glass also with no island up. `saverGlassUp` (`SaverContent.kt`): copies only while the
+  island, the held-OK menu or the widgets' row shows; One player on the background's video: one in 2 s then. `VideoFrames.watch` / `CopyPace` (`CustomBackground.kt`, every video player with copies but trailers feeds it): the player's lost frames every 3 s; 15 % twice running →
+  a copy every 200 ms, then `tooSlow` (every 2 s, the screensaver none; all glass over a video see-through, the large clock's digits the plain tint), and back to normal for good when frames are lost without copies too. Until Glassio restarts. QA (broadcast): `--ei glass_copies -1`
+  (counts) / `0-2` (the step). Seen on the Streamer: no song 0 copies, a song 16 a second, 0 frames lost at rest, along the dock and under the island in 4K; each step's look. On the emulator with its processor loaded: both steps by themselves, then "without copies too".
+  Not seen: an onn, whether the copies are its cause (its owner tries the beta). **6.4.1-beta1 (code 117)** has this and #172. Code 118+ next.
 - The next release with new rows adds its own `NEW_IN` entry; bump `WhatsNew.ID` only if the tour changes.
 - Title links, not done or not seen:
   - He must look at the TV: the apps block screenshots, so that Apple TV and Netflix land on the title's page (and

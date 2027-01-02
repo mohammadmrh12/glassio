@@ -509,7 +509,7 @@ object Health {
         // The home app and the screensaver.
         add(if (SystemSetup.isHomeApp(app)) Check("Default home app", "ok", "Glassio")
             else Check("Default home app", "off", "Another app is the TV's home: the Home button service takes Home to Glassio", if (Store.PLAY) "" else "Make Glassio the home app") { if (SystemSetup.makeHomeApp(app)) "Glassio is the home app" else "The TV didn't allow it" })
-        if (st.saverMode == "system" || st.saverInHome) add(if (SystemSetup.isScreensaver(app)) Check("TV's screensaver", "ok", "Glassio's")
+        if (com.glasslauncher.tv.saver.HomeSaver.wanted(st)) add(if (SystemSetup.isScreensaver(app)) Check("TV's screensaver", "ok", "Glassio's")
             else Check("TV's screensaver", "info", "Another app is the TV's screensaver (One player still shows on the home screen)"))
         // Opening with the TV (needs "Display over other apps").
         if (st.bootStart) add(if (android.provider.Settings.canDrawOverlays(app)) Check("Open Glassio when the TV starts", "ok", "Allowed")

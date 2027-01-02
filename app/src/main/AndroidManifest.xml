@@ -31,6 +31,10 @@
     <uses-feature android:name="android.hardware.wifi" android:required="false"/>
 
     <queries>
+        <!-- The TV's other screensavers: the TV gets its own back (SystemSetup.giveSaverBack, #172). -->
+        <intent>
+            <action android:name="android.service.dreams.DreamService" />
+        </intent>
         <!-- The TV's voice engine, to read alerts aloud (Chime.say). -->
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />

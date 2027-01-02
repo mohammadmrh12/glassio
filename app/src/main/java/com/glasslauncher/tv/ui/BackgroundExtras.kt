@@ -553,7 +553,7 @@ private fun ThemedNumerals(text: String, style: TextStyle, look: String, blurOn:
             val video = VideoFrames.showing.value
             // On the screensaver: live copies of its own video (com.glasslauncher.tv.saver.SaverFrames).
             val pic = if (saver) com.glasslauncher.tv.saver.SaverFrames.sharp.value
-                else (if (video) VideoFrames.sharp.value ?: VideoFrames.soft.value else null) ?: pre ?: env.sharp ?: env.bmp
+                else if (video && VideoFrames.tooSlow.value) null else (if (video) VideoFrames.sharp.value ?: VideoFrames.soft.value else null) ?: pre ?: env.sharp ?: env.bmp
             val rootW = if (env.rootW > 0) env.rootW else rootView.width
             val rootH = if (env.rootH > 0) env.rootH else rootView.height
             // No picture to show through (the screensaver's own videos): see-through glass, the video behind it

@@ -45,6 +45,60 @@ object SystemSetup {
     fun isOurs(ctx: Context, comp: String) = comp.split(',').any { it.trim().substringBefore('/') == ctx.packageName }
     private fun pkg(ctx: Context) = ctx.packageName
 
+    /** Goes up when the TV's screensaver was changed from here (Settings' rows name it). */
+    val saverRev = androidx.compose.runtime.mutableIntStateOf(0)
+    /** What was the TV's screensaver before Glassio ("before"; "" = it was off), and what [saverFollowsType] gave it back to ("gave"). The TV's: never in a backup or a sync. */
+    private fun saverFile(ctx: Context) = ctx.getSharedPreferences("tv_saver", Context.MODE_PRIVATE)
+    private fun tvSaver(ctx: Context) = runCatching { android.provider.Settings.Secure.getString(ctx.contentResolver, "screensaver_components") }.getOrNull().orEmpty()
+    private fun tvSaverOn(ctx: Context) = runCatching { android.provider.Settings.Secure.getInt(ctx.contentResolver, "screensaver_enabled", 1) == 1 }.getOrDefault(true)
+
+    /**
+     * The TV's screensaver is again the one from before Glassio, else the TV's own default; false when neither is on this TV
+     * (or the TV didn't take it). [offToo]: false as well when the TV had it off before. Blocking.
+     */
+    fun giveSaverBack(ctx: Context, offToo: Boolean = false): Boolean {
+        val before = saverFile(ctx).getString("before", null)
+        if (offToo && before == "") return false
+        val here = ctx.packageManager.queryIntentServices(Intent(android.service.dreams.DreamService.SERVICE_INTERFACE), 0)
+            .map { android.content.ComponentName(it.serviceInfo.packageName, it.serviceInfo.name) }.filter { it.packageName != ctx.packageName }
+        val res = android.content.res.Resources.getSystem()
+        val to = listOf(
+            before,
+            runCatching { res.getString(res.getIdentifier("config_dreamsDefaultComponent", "string", "android")) }.getOrNull(),
+            runCatching { android.provider.Settings.Secure.getString(ctx.contentResolver, "screensaver_default_component") }.getOrNull(),
+        ).firstNotNullOfOrNull { c -> c?.let { android.content.ComponentName.unflattenFromString(it.substringBefore(',').trim()) }?.takeIf { it in here } }
+        if (to == null) { Glog.i("Screensaver: no other one on this TV to give it back to"); return false }
+        val name = to.flattenToString()
+        if (secureOk(ctx)) runCatching {
+            android.provider.Settings.Secure.putString(ctx.contentResolver, "screensaver_components", name)
+            android.provider.Settings.Secure.putInt(ctx.contentResolver, "screensaver_enabled", 1)
+        }
+        if (tvSaver(ctx) != name || !tvSaverOn(ctx)) LocalShell.run(ctx, "settings put secure screensaver_components '$name' && settings put secure screensaver_enabled 1")
+        saverRev.intValue++
+        return (tvSaver(ctx) == name && tvSaverOn(ctx)).also { Glog.i("Screensaver: given back to ${to.packageName}${if (it) "" else ", but the TV didn't take it"}") }
+    }
+
+    /**
+     * The type *The TV's screensaver app* while the TV's screensaver is Glassio itself brought Glassio's videos up again (#172):
+     * the TV gets its own back, and Glassio takes it again when another type is chosen after that. Asked at the start and at
+     * every change of the type, a moment later: the row passes over the types one by one.
+     */
+    @Volatile private var typeJob: kotlinx.coroutines.Job? = null
+    fun saverFollowsType(app: com.glasslauncher.tv.GlassApp) {
+        typeJob?.cancel()
+        typeJob = Bg.io("glass-saver-type") {
+            kotlinx.coroutines.delay(2_500)
+            if (!secureOk(app) && !LocalShell.worked(app)) return@io
+            val f = saverFile(app)
+            if (app.settings.saverMode == "system") {
+                if (ourSaver(app) && giveSaverBack(app)) f.edit().putString("gave", tvSaver(app)).apply()
+            } else f.getString("gave", null)?.let { gave ->
+                f.edit().remove("gave").apply()
+                if (tvSaverOn(app) && tvSaver(app) == gave) makeScreensaver(app)
+            }
+        }
+    }
+
     /** Glassio may use the TV's debugging connection (asks "Allow USB debugging?" on the TV the first time). Blocking. */
     fun adb(ctx: Context, ask: Boolean = true): Boolean = (if (ask) LocalShell.ask(ctx) else LocalShell.run(ctx, "echo ok")).getOrNull()?.contains("ok") == true
 
@@ -154,6 +208,10 @@ object SystemSetup {
     /** Glassio as the TV screensaver (in every app), as Settings → Screensaver does it. Blocking. */
     fun makeScreensaver(ctx: Context): Boolean {
         val dream = "${pkg(ctx)}/com.glasslauncher.tv.saver.GlassDreamService"
+        val now = tvSaver(ctx)
+        if (now.isNotBlank() && !isOurs(ctx, now)) saverFile(ctx).edit().putString("before", if (tvSaverOn(ctx)) now else "").apply()
+        // (Glassio's own screensaver can't show "the TV's": the two would hand over to each other.)
+        (ctx.applicationContext as? com.glasslauncher.tv.GlassApp)?.settings?.let { if (it.saverMode == "system") it.saverMode = "aerial" }
         if (secureOk(ctx)) runCatching {
             val cr = ctx.contentResolver
             android.provider.Settings.Secure.putString(cr, "screensaver_components", dream)
@@ -164,6 +222,7 @@ object SystemSetup {
             "t=\$(settings get system screen_off_timeout); sl=\$(settings get secure sleep_timeout); case \$sl in ''|null|-1|0) sl=1800000;; esac; " +
             "if [ \"\$t\" -ge \"\$sl\" ] 2>/dev/null || [ \"\$t\" -ge 1800000 ] 2>/dev/null; then settings put system screen_off_timeout 300000; fi; " +
             "device_config put attention_manager_service keep_screen_on_enabled false 2>/dev/null; true")
+        saverRev.intValue++
         return isScreensaver(ctx)
     }
 

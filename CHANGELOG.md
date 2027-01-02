@@ -2,6 +2,14 @@
 
 What changed in each version of Glassio. Downloads: [Releases](https://github.com/mohammadmrh12/glassio/releases) · [العربية](docs/CHANGELOG.ar.md)
 
+## 6.4.1-beta1 — smoother video screensavers, the TV's own screensaver back
+
+- **Video screensavers stuttered on some boxes under a glass island** (#173, an onn 4K Pro): the video was copied for the island's glass all the time, also with no island
+  on screen. Now only while glass shows over it. A box where the copies still make the video lose frames gets fewer of them, and if that isn't enough the glass lets the
+  video show through, until Glassio starts again. The same for a video as the home screen's background.
+- **"The TV's screensaver app" started Glassio's own videos** (#172, #171) when Glassio was registered as the TV's screensaver. Choosing it now puts the TV's earlier screensaver
+  back, or the TV's default; so does turning *Glassio is the TV screensaver* off. Another type makes Glassio the TV's screensaver again. Needs TV access.
+
 ## 6.4.0 — a store in your dock, a tidier Library
 
 - **Store** (GitHub version): a new icon in the dock with the apps of *Get apps* as cards with their own pictures, straight from their makers'
